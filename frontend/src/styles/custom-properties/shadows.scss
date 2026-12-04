@@ -1,25 +1,26 @@
-// Box-shadow tokens (--shadow-xs/sm/md/lg) built from the grey color scale.
-// Dark mode overrides strengthen the shadows for contrast on dark backgrounds.
+// Box-shadow tokens (--shadow-xs/sm/md/lg) for light and dark surfaces.
 
 :root {
-  --shadow-xs: 0 1px 3px hsla(var(--grey-500-hsl), .12),
-               0 1px 2px hsla(var(--grey-500-hsl), .24);
-  --shadow-sm: 0 3px 6px hsla(var(--grey-500-hsl), .12),
-               0 2px 4px hsla(var(--grey-500-hsl), .10);
-  --shadow-md: 0 10px 20px hsla(var(--grey-500-hsl), .12),
-               0 3px 6px hsla(var(--grey-500-hsl), .08);
-  --shadow-lg: 0 15px 25px hsla(var(--grey-500-hsl), .12),
-               0 5px 10px hsla(var(--grey-500-hsl), .05);
+  --shadow-xs: 0 1px 2px rgba(32, 35, 53, 0.05),
+               0 1px 1px rgba(32, 35, 53, 0.04);
+  --shadow-sm: 0 2px 6px rgba(32, 35, 53, 0.07),
+               0 1px 3px rgba(32, 35, 53, 0.05);
+  --shadow-md: 0 8px 20px rgba(32, 35, 53, 0.09),
+               0 2px 6px rgba(32, 35, 53, 0.05);
+  --shadow-lg: 0 16px 32px rgba(32, 35, 53, 0.12),
+               0 4px 10px rgba(32, 35, 53, 0.06);
 
   &.dark {
-    // Even darker shadows for dark mode
-    --shadow-xs: 0 1px 3px hsla(var(--grey-50-hsl), 0.4),
-                 0 1px 2px hsla(var(--grey-50-hsl), 0.8);
-    --shadow-sm: 0 3px 6px hsla(var(--grey-50-hsl), 0.8),
-                 0 2px 4px hsla(var(--grey-50-hsl), 0.6);
-    --shadow-md: 0 10px 20px hsla(var(--grey-50-hsl), 0.8),
-                 0 3px 6px hsla(var(--grey-50-hsl), 0.6);
-    --shadow-lg: 0 15px 25px hsla(var(--grey-50-hsl), 0.8),
-                 0 5px 10px hsla(var(--grey-50-hsl), 0.4);
+    @media screen {
+      // Crisp elevation with subtle edge separation over #10121b-#222738 dark surfaces
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35),
+                   0 0 0 1px rgba(44, 51, 71, 0.35);
+      --shadow-sm: 0 3px 8px rgba(0, 0, 0, 0.45),
+                   0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 24px rgba(0, 0, 0, 0.55),
+                   0 3px 8px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 18px 38px rgba(0, 0, 0, 0.65),
+                   0 6px 14px rgba(0, 0, 0, 0.45);
+    }
   }
 }

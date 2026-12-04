@@ -1,0 +1,64 @@
+// Semantic typography, spacing, border radius, layout dimension, z-index, and transition tokens.
+
+:root {
+  // Typography
+  --font-sans: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-display: 'Quicksand', var(--font-sans);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+
+  --text-page-title: clamp(1.625rem, 1.5rem + 0.5vw, 2rem);
+  --text-section-title: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
+  --text-card-title: clamp(0.9375rem, 0.9125rem + 0.15vw, 1.0625rem);
+  --text-body: clamp(0.875rem, 0.86rem + 0.08vw, 0.9375rem);
+  --text-meta: 0.8125rem;
+  --text-meta-xs: 0.75rem;
+
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.65;
+
+  // Spacing scale
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  // Border radius
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  // Layout dimensions
+  --sidebar-expanded-width: 250px;
+  --sidebar-collapsed-width: 64px;
+  --topbar-height: 56px;
+  --activity-panel-min-width: 380px;
+  --activity-panel-width: 400px;
+  --activity-panel-max-width: 440px;
+
+  // Z-index layers (aligned with Modal.vue top-layer and .keyboard-shortcuts-button at 4500)
+  --z-topbar: 30;
+  --z-sidebar: 40;
+  --z-dropdown: 1000;
+  --z-modal: 4000;
+  --z-toast: 5000;
+  --z-tooltip: 6000;
+
+  // Transitions
+  --transition-fast: 120ms ease;
+  --transition-base: 150ms ease;
+  --transition-panel: 200ms cubic-bezier(0.2, 0, 0, 1);
+
+  @media (prefers-reduced-motion: reduce) {
+    --transition-fast: 0.01ms;
+    --transition-base: 0.01ms;
+    --transition-panel: 0.01ms;
+  }
+}

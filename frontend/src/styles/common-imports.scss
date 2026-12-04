@@ -18,6 +18,12 @@ $family-sans-serif: 'Open Sans', Helvetica, Arial, sans-serif;
 // mobile minimum width
 $mobile: 320px;
 
+// Responsive layout breakpoints (aligned with redesign responsive tiers)
+$bp-mobile: 767px;
+$bp-tablet: 768px;
+$bp-laptop: 1024px;
+$bp-desktop: 1440px;
+
 $vikunja-font: 'Quicksand', sans-serif;
 
 $pagination-current-border: var(--primary);
