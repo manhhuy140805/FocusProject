@@ -177,6 +177,12 @@
 
 
   // Semantic design tokens (Light mode)
+  color-scheme: light;
+
+  @media print {
+    color-scheme: light !important;
+  }
+
   --bg-app: #f6f7fb;
   --bg-sidebar: #ffffff;
   --surface-primary: #ffffff;
@@ -305,6 +311,7 @@
   &.dark {
     @media screen {
       // Semantic design tokens (Dark mode)
+      color-scheme: dark;
       --bg-app: #10121b;
       --bg-sidebar: #151824;
       --surface-primary: #1b1f2d;
