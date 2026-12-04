@@ -50,7 +50,7 @@
 						</template>
 						<span
 							v-if="item.duplicates > 0"
-							class="tw:text-xs tw:font-bold tw:ml-1"
+							class="tw:text-xs tw:font-bold tw:ms-1"
 						>
 							×{{ item.duplicates + 1 }}
 						</span>
@@ -171,22 +171,30 @@ onBeforeUnmount(() => {
 
 // Matches Message.vue instead of the library's solid fills.
 .vue-notification {
-	z-index: 9999;
+	z-index: var(--z-toast, 9999);
 	// On the toast, not the group: a padded group stays visible when empty.
-	margin: 0 .75rem .75rem;
-	border: 1px solid;
-	border-radius: $radius;
-	color: var(--text);
-	font-size: .875rem;
+	margin-block: 0 0.75rem;
+	margin-inline: 0.75rem;
+	border: 1px solid var(--border-subtle, var(--border));
+	border-radius: var(--radius-lg, $radius);
+	background: var(--surface-elevated, var(--white));
+	color: var(--text-primary, var(--text));
+	font-size: 0.875rem;
 	box-shadow: var(--shadow-md);
 
 	.notification-title {
-		color: var(--text-strong);
+		color: var(--text-primary, var(--text-strong));
+		font-weight: 600;
 	}
 
 	&.success {
-		border-color: var(--success);
-		background: linear-gradient(hsla(var(--success-h), var(--success-s), var(--success-l), .08), hsla(var(--success-h), var(--success-s), var(--success-l), .08)), var(--white);
+		border-color: var(--status-success, var(--success));
+		background:
+			linear-gradient(
+				hsla(var(--success-h), var(--success-s), var(--success-l), 0.1),
+				hsla(var(--success-h), var(--success-s), var(--success-l), 0.1)
+			),
+			var(--surface-elevated, var(--white));
 
 		.notification-icon {
 			color: var(--success-text);
@@ -194,8 +202,13 @@ onBeforeUnmount(() => {
 	}
 
 	&.error {
-		border-color: var(--danger);
-		background: linear-gradient(hsla(var(--danger-h), var(--danger-s), var(--danger-l), .08), hsla(var(--danger-h), var(--danger-s), var(--danger-l), .08)), var(--white);
+		border-color: var(--status-danger, var(--danger));
+		background:
+			linear-gradient(
+				hsla(var(--danger-h), var(--danger-s), var(--danger-l), 0.1),
+				hsla(var(--danger-h), var(--danger-s), var(--danger-l), 0.1)
+			),
+			var(--surface-elevated, var(--white));
 
 		.notification-icon {
 			color: var(--danger-text);

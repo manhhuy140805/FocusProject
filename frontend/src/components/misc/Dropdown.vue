@@ -130,15 +130,45 @@ function toggleOpen() {
 	open.value = !open.value
 }
 
+function focusMenuItems(): HTMLElement[] {
+	if (!dropdownMenu.value) {
+		return []
+	}
+	return [...dropdownMenu.value.querySelectorAll<HTMLElement>(
+		'.dropdown-item:not([disabled]):not(.is-disabled):not([aria-disabled="true"])',
+	)]
+}
+
 function onKeydown(e: KeyboardEvent) {
-	if (e.key !== 'Escape' || !open.value) {
+	if (!open.value) {
 		return
 	}
-	// preventDefault cancels a wrapping native <dialog>'s Escape close request.
-	e.preventDefault()
-	e.stopPropagation()
-	close()
-	focusTrigger()
+	if (e.key === 'Escape') {
+		// preventDefault cancels a wrapping native <dialog>'s Escape close request.
+		e.preventDefault()
+		e.stopPropagation()
+		close()
+		focusTrigger()
+		return
+	}
+	const items = focusMenuItems()
+	if (items.length === 0) {
+		return
+	}
+	const currentIndex = items.indexOf(document.activeElement as HTMLElement)
+	if (e.key === 'ArrowDown') {
+		e.preventDefault()
+		items[(currentIndex + 1) % items.length]?.focus()
+	} else if (e.key === 'ArrowUp') {
+		e.preventDefault()
+		items[(currentIndex - 1 + items.length) % items.length]?.focus()
+	} else if (e.key === 'Home') {
+		e.preventDefault()
+		items[0]?.focus()
+	} else if (e.key === 'End') {
+		e.preventDefault()
+		items[items.length - 1]?.focus()
+	}
 }
 
 // Return focus to the trigger, which is the first focusable element that lives
@@ -190,18 +220,19 @@ onClickOutside(dropdown, (e) => {
 .dropdown-content {
 	max-block-size: var(--dropdown-max-height, none);
 	overflow-y: auto;
-	background-color: var(--scheme-main);
-	border-radius: $radius;
-	padding-block-end: .5rem;
-	padding-block-start: .5rem;
+	background-color: var(--surface-elevated, var(--scheme-main));
+	border: 1px solid var(--border-subtle, var(--border));
+	border-radius: var(--radius-lg, $radius);
+	padding: 0.375rem;
 	box-shadow: var(--shadow-md);
 }
 
 .dropdown-content :deep(.dropdown-divider) {
-	background-color: var(--border);
+	background-color: var(--border-subtle, var(--border));
 	border: none;
 	display: block;
 	block-size: 1px;
-	margin: 0.5rem 0;
+	margin-block: 0.375rem;
+	margin-inline: 0;
 }
 </style>

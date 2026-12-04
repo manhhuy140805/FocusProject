@@ -21,6 +21,11 @@ withDefaults(defineProps<{
 	min-inline-size: 600px;
 	max-inline-size: 100vw;
 
+	&.is-loading::after {
+		border-inline-start-color: var(--accent-primary, var(--primary));
+		border-block-end-color: var(--accent-primary, var(--primary));
+	}
+
 	&.is-loading-small {
 		min-block-size: 50px;
 		min-inline-size: 100px;

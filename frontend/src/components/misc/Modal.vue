@@ -288,7 +288,8 @@ $modal-width: 1024px;
 	// though getComputedStyle still reports the color. The dialog fills the
 	// viewport anyway, and its opacity transition fades the scrim with it —
 	// same as the old div-based .modal-mask.
-	background: rgba(0, 0, 0, .8);
+	background: rgba(16, 18, 27, 0.72);
+	backdrop-filter: blur(4px);
 	color: #ffffff;
 	// Fill viewport
 	position: fixed;
@@ -303,7 +304,11 @@ $modal-width: 1024px;
 	// closeDialog), and transitioning display triggers the Chromium paint
 	// bug above.
 	opacity: 0;
-	transition: opacity 150ms ease;
+	transition: opacity var(--transition-base, 150ms ease);
+
+	@media (prefers-reduced-motion: reduce) {
+		transition-duration: 0.01ms;
+	}
 
 	&[open]:not([data-closing]) {
 		opacity: 1;
@@ -363,13 +368,19 @@ $modal-width: 1024px;
 		overflow: visible;
 	}
 
+	:deep(.card) {
+		border-radius: var(--radius-xl, 16px);
+	}
+
 	.modal-header {
-		font-size: 2rem;
+		font-size: 1.5rem;
 		font-weight: 700;
+		color: var(--text-primary, var(--text-strong));
 	}
 
 	.button {
-		margin: 0 0.5rem;
+		margin-block: 0;
+		margin-inline: 0.5rem;
 	}
 }
 
@@ -485,19 +496,22 @@ $modal-width: 1024px;
 	inline-size: 100%;
 	overflow-x: hidden;
 	max-block-size: 92dvh;
-	background: var(--white);
-	color: var(--text);
-	border-radius: 18px 18px 0 0;
-	box-shadow: 0 -8px 30px hsla(var(--grey-500-hsl), .18);
+	background: var(--surface-primary, var(--white));
+	color: var(--text-primary, var(--text));
+	border-block-start: 1px solid var(--border-subtle, transparent);
+	border-start-start-radius: var(--radius-xl, 18px);
+	border-start-end-radius: var(--radius-xl, 18px);
+	box-shadow: var(--shadow-lg);
 	padding-block-end: env(safe-area-inset-bottom);
 }
 
 .bottom-sheet__handle {
 	inline-size: 2.5rem;
 	block-size: 5px;
-	margin: .5rem auto 0;
-	border-radius: $radius-rounded;
-	background: var(--grey-200);
+	margin-block: 0.5rem 0;
+	margin-inline: auto;
+	border-radius: var(--radius-full, $radius-rounded);
+	background: var(--border-subtle, var(--grey-200));
 	flex-shrink: 0;
 }
 
@@ -505,24 +519,25 @@ $modal-width: 1024px;
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	padding: .5rem 1rem .75rem;
+	padding-block: 0.5rem 0.75rem;
+	padding-inline: 1rem;
 	flex-shrink: 0;
 
 	:deep(.bottom-sheet__header-action) {
-		color: var(--primary);
-		font-family: $family-sans-serif;
+		color: var(--accent-primary, var(--primary));
+		font-family: var(--font-sans, $family-sans-serif);
 		font-weight: 700;
-		font-size: .85rem;
+		font-size: 0.85rem;
 		text-transform: uppercase;
-		letter-spacing: .04em;
+		letter-spacing: 0.04em;
 	}
 }
 
 .bottom-sheet__title {
-	font-family: $vikunja-font;
+	font-family: var(--font-display, $vikunja-font);
 	font-weight: 700;
 	font-size: 1.15rem;
-	color: var(--grey-900);
+	color: var(--text-primary, var(--grey-900));
 }
 
 .bottom-sheet__body {

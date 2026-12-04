@@ -36,34 +36,35 @@ const textAlignClass = computed(() => TEXT_ALIGN_MAP[props.textAlign])
 
 <style lang="scss" scoped>
 .message-wrapper {
-	border-radius: $radius;
-	background: var(--white);
+	border-radius: var(--radius-md, $radius);
+	background: var(--surface-primary, var(--white));
 	// Modal dialogs set white text for their dark backdrop
-	color: var(--text);
+	color: var(--text-primary, var(--text));
 }
 
 .message {
-	padding: .75rem 1rem;
-	border-radius: $radius;
+	padding-block: 0.75rem;
+	padding-inline: 1rem;
+	border-radius: var(--radius-md, $radius);
 }
 
 .info {
-	border: 1px solid var(--primary);
-	background: hsla(var(--primary-hsl), .05);
+	border: 1px solid var(--status-info, var(--primary));
+	background: hsla(var(--info-h), var(--info-s), var(--info-l), 0.08);
 }
 
 .danger {
-	border: 1px solid var(--danger);
-	background: hsla(var(--danger-h), var(--danger-s), var(--danger-l), .05);
+	border: 1px solid var(--status-danger, var(--danger));
+	background: hsla(var(--danger-h), var(--danger-s), var(--danger-l), 0.08);
 }
 
 .warning {
-	border: 1px solid var(--warning);
-	background: hsla(var(--warning-h), var(--warning-s), var(--warning-l), .05);
+	border: 1px solid var(--status-warning, var(--warning));
+	background: hsla(var(--warning-h), var(--warning-s), var(--warning-l), 0.08);
 }
 
 .success {
-	border: 1px solid var(--success);
-	background: hsla(var(--success-h), var(--success-s), var(--success-l), .05);
+	border: 1px solid var(--status-success, var(--success));
+	background: hsla(var(--success-h), var(--success-s), var(--success-l), 0.08);
 }
 </style>

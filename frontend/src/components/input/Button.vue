@@ -5,12 +5,13 @@
 			variantClass,
 			{
 				'is-loading': showLoading,
-				'has-no-shadow': !shadow || variant === 'tertiary',
+				'has-no-shadow': !shadow || variant === 'tertiary' || variant === 'ghost',
 				'is-danger': danger,
-			}
+				'is-small': size === 'sm',
+			},
 		]"
 		:disabled="disabled"
-		:aria-disabled="loading || undefined"
+		:aria-disabled="loading || ariaDisabled || undefined"
 		:style="{
 			'--button-white-space': wrap ? 'break-spaces' : 'nowrap',
 		}"
@@ -31,29 +32,35 @@
 				/>
 			</span>
 		</template>
-		<span>
+		<span v-if="$slots.default">
 			<slot />
 		</span>
 	</BaseButton>
 </template>
 
 <script setup lang="ts">
-import {computed, type PropType} from 'vue'
+import {
+	computed,
+	type PropType,
+} from 'vue'
+import type {IconProp} from '@fortawesome/fontawesome-svg-core'
 import BaseButton from '@/components/base/BaseButton.vue'
 import {useDelayedLoading} from '@/composables/useDelayedLoading'
-import type {IconProp} from '@fortawesome/fontawesome-svg-core'
 
-export type ButtonTypes = 'primary' | 'secondary' | 'tertiary'
+export type ButtonTypes = 'primary' | 'secondary' | 'tertiary' | 'ghost'
+export type ButtonSize = 'sm' | 'md'
 
 // Runtime prop declaration: with a type-only one, Vue casts absent boolean props
 // to false, so `shadow` and `wrap` would default to false instead of true.
 // Combining IconProp with withDefaults blows up the type checker (TS2590).
 const props = defineProps({
 	variant: {type: String as PropType<ButtonTypes>, default: 'primary'},
+	size: {type: String as PropType<ButtonSize>, default: 'md'},
 	icon: {type: [String, Array, Object] as PropType<IconProp>, default: undefined},
 	iconColor: {type: String, default: undefined},
 	loading: {type: Boolean, default: false},
 	disabled: {type: Boolean, default: false},
+	ariaDisabled: {type: Boolean, default: false},
 	shadow: {type: Boolean, default: true},
 	wrap: {type: Boolean, default: true},
 	danger: {type: Boolean, default: false},
@@ -65,6 +72,7 @@ const VARIANT_CLASS_MAP: Record<ButtonTypes, string> = {
 	primary: 'is-primary',
 	secondary: 'is-outlined',
 	tertiary: 'is-text is-inverted underline-none',
+	ghost: 'is-ghost underline-none',
 }
 
 const variantClass = computed<string>(() => VARIANT_CLASS_MAP[props.variant])
@@ -73,8 +81,7 @@ const showLoading = useDelayedLoading(() => props.loading)
 
 <style lang="scss" scoped>
 .button {
-	// Button text must stay white regardless of theme, so we use a fixed value
-	// instead of var(--white) which changes in dark mode.
+	// Button text must stay white on solid primary/danger fills regardless of theme.
 	--button-text-color: #ffffff;
 
 	// Base structure (replaces Bulma's .button)
@@ -87,35 +94,40 @@ const showLoading = useDelayedLoading(() => props.loading)
 	white-space: var(--button-white-space);
 
 	// Custom styles
-	transition: all $transition;
-	border: 0;
-	text-transform: uppercase;
-	font-size: 0.85rem;
-	font-weight: bold;
+	transition:
+		background-color var(--transition-fast, 120ms ease),
+		border-color var(--transition-fast, 120ms ease),
+		color var(--transition-fast, 120ms ease),
+		box-shadow var(--transition-fast, 120ms ease);
+	border: 1px solid transparent;
+	font-family: var(--font-sans, $family-sans-serif);
+	font-size: 0.875rem;
+	font-weight: 600;
 	block-size: auto;
 	min-block-size: $button-height;
-	box-shadow: var(--shadow-sm);
-	line-height: 1;
-	padding-inline: .5rem;
-	gap: .25rem;
+	box-shadow: var(--shadow-xs);
+	line-height: 1.1;
+	padding-inline: 0.75rem;
+	padding-block: 0.375rem;
+	gap: 0.375rem;
 
 	// Default/Primary variant colors
-	background-color: var(--primary);
+	background-color: var(--accent-primary, var(--primary));
 	color: var(--button-text-color);
-	border-radius: $radius;
+	border-radius: var(--radius-md, $radius);
 
 	[dir="rtl"] & {
 		flex-direction: row-reverse;
 	}
 
 	&:hover {
-		box-shadow: var(--shadow-md);
-		background-color: var(--primary-dark, color-mix(in srgb, var(--primary) 85%, black));
+		box-shadow: var(--shadow-sm);
+		background-color: var(--accent-hover, var(--primary-dark));
 	}
 
 	&:focus,
 	&:focus-visible {
-		outline: 2px solid var(--primary);
+		outline: 2px solid var(--accent-primary, var(--primary));
 		outline-offset: 2px;
 	}
 
@@ -140,32 +152,38 @@ const showLoading = useDelayedLoading(() => props.loading)
 
 	// Primary variant (default, explicit)
 	&.is-primary {
-		background-color: var(--primary);
+		background-color: var(--accent-primary, var(--primary));
 		color: var(--button-text-color);
 
 		&:hover {
-			background-color: var(--primary-dark, color-mix(in srgb, var(--primary) 85%, black));
+			background-color: var(--accent-hover, var(--primary-dark));
 		}
 	}
 
 	// Secondary/Outlined variant
 	&.is-outlined {
-		background-color: var(--scheme-main);
-		color: var(--grey-900);
+		background-color: var(--surface-primary, var(--scheme-main));
+		border-color: var(--border-subtle, var(--border));
+		color: var(--text-primary, var(--grey-900));
 
 		&:hover {
-			color: var(--grey-600);
+			background-color: var(--surface-elevated, var(--grey-100));
+			border-color: var(--border-subtle, var(--border-hover));
+			color: var(--text-primary, var(--grey-900));
 		}
 	}
 
-	// Tertiary/Text variant
-	&.is-text {
+	// Tertiary/Text & Ghost variants
+	&.is-text,
+	&.is-ghost {
 		background-color: transparent;
-		color: var(--text);
+		border-color: transparent;
+		color: var(--text-secondary, var(--text));
 		box-shadow: none;
 
 		&:hover {
-			background-color: var(--grey-100);
+			background-color: var(--surface-elevated, var(--grey-100));
+			color: var(--text-primary, var(--text-strong));
 			box-shadow: none;
 		}
 	}
@@ -182,7 +200,7 @@ const showLoading = useDelayedLoading(() => props.loading)
 		color: var(--button-text-color);
 
 		&:hover {
-			background-color: var(--danger-dark);
+			background-color: var(--danger-dark, color-mix(in srgb, var(--danger) 85%, black));
 			border-color: transparent;
 		}
 
@@ -195,7 +213,7 @@ const showLoading = useDelayedLoading(() => props.loading)
 		}
 
 		&:active {
-			background-color: var(--danger-dark);
+			background-color: var(--danger-dark, color-mix(in srgb, var(--danger) 85%, black));
 			border-color: transparent;
 		}
 	}
@@ -204,7 +222,7 @@ const showLoading = useDelayedLoading(() => props.loading)
 	&.is-danger.is-outlined {
 		background-color: transparent;
 		border: 1px solid var(--danger);
-		color: var(--danger);
+		color: var(--danger-text, var(--danger));
 
 		&:hover,
 		&:focus {
@@ -214,24 +232,27 @@ const showLoading = useDelayedLoading(() => props.loading)
 		}
 	}
 
-	// Danger + text/tertiary variant
-	&.is-danger.is-text {
+	// Danger + text/tertiary/ghost variant
+	&.is-danger.is-text,
+	&.is-danger.is-ghost {
 		background-color: transparent;
-		color: var(--danger);
+		border-color: transparent;
+		color: var(--danger-text, var(--danger));
 
 		&:hover {
-			background-color: hsla(var(--danger-h), var(--danger-s), var(--danger-l), 0.1);
+			background-color: hsla(var(--danger-h), var(--danger-s), var(--danger-l), 0.12);
 		}
 	}
 
-	// Danger loading spinner - white on solid, danger-colored on outlined/text
+	// Danger loading spinner - white on solid, danger-colored on outlined/text/ghost
 	&.is-danger.is-loading::after {
-		border-color: transparent transparent var(--white) var(--white);
+		border-color: transparent transparent var(--button-text-color) var(--button-text-color);
 	}
 
 	&.is-danger.is-outlined.is-loading::after,
-	&.is-danger.is-text.is-loading::after {
-		border-color: transparent transparent var(--danger) var(--danger);
+	&.is-danger.is-text.is-loading::after,
+	&.is-danger.is-ghost.is-loading::after {
+		border-color: transparent transparent var(--danger-text, var(--danger)) var(--danger-text, var(--danger));
 	}
 
 	// Loading state
@@ -259,10 +280,19 @@ const showLoading = useDelayedLoading(() => props.loading)
 	}
 
 	&.is-outlined.is-loading::after,
-	&.is-text.is-loading::after {
-		border-color: var(--grey-700);
+	&.is-text.is-loading::after,
+	&.is-ghost.is-loading::after {
+		border-color: var(--text-secondary, var(--grey-700));
 		border-inline-end-color: transparent;
 		border-block-start-color: transparent;
+	}
+
+	&.is-small {
+		min-block-size: 28px;
+		padding-inline: 0.625rem;
+		padding-block: 0.25rem;
+		font-size: 0.8125rem;
+		border-radius: var(--radius-sm, $radius);
 	}
 }
 
@@ -273,10 +303,6 @@ const showLoading = useDelayedLoading(() => props.loading)
 	to {
 		transform: rotate(360deg);
 	}
-}
-
-.is-small {
-	border-radius: $radius;
 }
 
 .underline-none {

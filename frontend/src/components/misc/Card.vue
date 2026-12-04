@@ -71,12 +71,12 @@ const showLoading = useDelayedLoading(() => props.loading)
 
 <style lang="scss" scoped>
 .card {
-	background-color: var(--white);
-	border-radius: $radius;
+	background-color: var(--surface-primary, var(--white));
+	border-radius: var(--radius-lg, $radius);
 	margin-block-end: 1rem;
-	border: 1px solid var(--card-border-color);
+	border: 1px solid var(--border-subtle, var(--card-border-color));
 	box-shadow: var(--shadow-sm);
-	color: var(--text);
+	color: var(--text-primary, var(--text));
 	max-inline-size: 100%;
 	position: relative;
 
@@ -88,20 +88,22 @@ const showLoading = useDelayedLoading(() => props.loading)
 
 .card-header {
 	background-color: transparent;
-	align-items: stretch;
+	align-items: center;
 	display: flex;
 	box-shadow: none;
-	border-block-end: 1px solid var(--card-border-color);
-	border-radius: $radius $radius 0 0;
+	border-block-end: 1px solid var(--border-subtle, var(--card-border-color));
+	border-start-start-radius: var(--radius-lg, $radius);
+	border-start-end-radius: var(--radius-lg, $radius);
 }
 
 .card-header-title {
 	align-items: center;
-	color: var(--text-strong);
+	color: var(--text-primary, var(--text-strong));
 	display: flex;
 	flex-grow: 1;
 	font-weight: 700;
-	padding: 0.75rem 1rem;
+	padding-block: 0.75rem;
+	padding-inline: 1rem;
 
 	&.is-centered {
 		justify-content: center;
@@ -113,7 +115,19 @@ const showLoading = useDelayedLoading(() => props.loading)
 	cursor: pointer;
 	display: flex;
 	justify-content: center;
-	padding: 0.75rem 1rem;
+	color: var(--text-secondary);
+	padding-block: 0.625rem;
+	padding-inline: 0.875rem;
+	border-radius: var(--radius-sm, $radius);
+	margin-inline-end: 0.25rem;
+	transition:
+		background-color var(--transition-fast, 120ms ease),
+		color var(--transition-fast, 120ms ease);
+
+	&:hover {
+		background-color: var(--surface-elevated);
+		color: var(--text-primary);
+	}
 }
 
 .card-content {
@@ -121,13 +135,13 @@ const showLoading = useDelayedLoading(() => props.loading)
 	padding: 1.5rem;
 
 	&:first-child {
-		border-start-start-radius: $radius;
-		border-start-end-radius: $radius;
+		border-start-start-radius: var(--radius-lg, $radius);
+		border-start-end-radius: var(--radius-lg, $radius);
 	}
 
 	&:last-child {
-		border-end-start-radius: $radius;
-		border-end-end-radius: $radius;
+		border-end-start-radius: var(--radius-lg, $radius);
+		border-end-end-radius: var(--radius-lg, $radius);
 	}
 
 	// Utility classes like .p-0 are defined globally with lower specificity
@@ -139,10 +153,14 @@ const showLoading = useDelayedLoading(() => props.loading)
 
 .card-footer {
 	align-items: stretch;
-	background-color: var(--grey-50);
-	border-block-start: 0;
-	padding: 20px;
+	background-color: var(--surface-elevated, var(--grey-50));
+	border-block-start: 1px solid var(--border-subtle, var(--card-border-color));
+	border-end-start-radius: var(--radius-lg, $radius);
+	border-end-end-radius: var(--radius-lg, $radius);
+	padding-block: 1rem;
+	padding-inline: 1.25rem;
 	display: flex;
 	justify-content: flex-end;
+	gap: 0.5rem;
 }
 </style>

@@ -48,5 +48,7 @@ const src = computed(() => typeof avatar.data.value === 'string' ? avatar.data.v
 	display: inline-block;
 	inline-size: var(--user-avatar-size);
 	block-size: var(--user-avatar-size);
+	background-color: var(--surface-elevated);
+	border-radius: var(--radius-full, 9999px);
 }
 </style>

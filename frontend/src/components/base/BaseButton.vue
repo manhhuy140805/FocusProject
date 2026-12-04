@@ -145,6 +145,11 @@ defineExpose({
 	font: inherit;
 	user-select: none;
 	pointer-events: auto; // disable possible resets
+	transition:
+		color var(--transition-fast, 120ms ease),
+		background-color var(--transition-fast, 120ms ease),
+		border-color var(--transition-fast, 120ms ease),
+		box-shadow var(--transition-fast, 120ms ease);
 
 	&:focus, &.is-focused {
 		outline: transparent;

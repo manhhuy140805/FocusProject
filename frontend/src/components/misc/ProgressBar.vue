@@ -28,9 +28,9 @@ withDefaults(defineProps<{
 <style lang="scss" scoped>
 .progress-bar {
 	--progress-height: #{$size-normal};
-	--progress-bar-background-color: var(--border-light, #{$border-light});
-	--progress-value-background-color: var(--grey-500, #{$text});
-	--progress-border-radius: #{$radius};
+	--progress-bar-background-color: var(--border-subtle, var(--border-light, #{$border-light}));
+	--progress-value-background-color: var(--accent-primary, var(--grey-500, #{$text}));
+	--progress-border-radius: var(--radius-full, #{$radius});
 	--progress-indeterminate-duration: 1.5s;
 
 	appearance: none;
@@ -42,7 +42,8 @@ withDefaults(defineProps<{
 	min-inline-size: 6vw;
 
 	inline-size: 50px;
-	margin: 0 .5rem 0 0;
+	margin-block: 0;
+	margin-inline: 0 0.5rem;
 	flex: 3 1 auto;
 
 	&::-moz-progress-bar,
@@ -51,7 +52,8 @@ withDefaults(defineProps<{
 	}
 
 	@media screen and (max-width: $tablet) {
-		margin: 0.5rem 0 0;
+		margin-block: 0.5rem 0;
+		margin-inline: 0;
 		order: 1;
 		inline-size: 100%;
 	}
@@ -120,6 +122,12 @@ withDefaults(defineProps<{
 
 	&.is-small {
 		--progress-height: #{$size-small};
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		&:indeterminate {
+			animation: none;
+		}
 	}
 }
 
