@@ -176,33 +176,54 @@
   // END core Bulma color variables
 
 
-  // Vikunja specific variables
-  --grey-50: hsl(210, 20%, 98%);
-  --grey-100-hsl: 220, 14.3%, 95.9%;
-  --grey-100: hsl(var(--grey-100-hsl));
-  --grey-200: hsl(220, 13%, 91%);
-  --grey-300: hsl(216, 12.2%, 83.9%);
-  --grey-400: hsl(217.9, 10.6%, 64.9%);
-  --grey-500-hsl: 220, 8.9%, 46.1%;
-  --grey-500: hsl(var(--grey-500-hsl));
-  --grey-600: hsl(215, 13.8%, 34.1%);
-  --grey-700: hsl(216.9, 19.1%, 26.7%);
-  --grey-800: hsl(215, 27.9%, 16.9%);
-  --grey-900: hsl(220.9, 39.3%, 11%);
-  --site-background: var(--grey-100);
+  // Semantic design tokens (Light mode)
+  --bg-app: #f6f7fb;
+  --bg-sidebar: #ffffff;
+  --surface-primary: #ffffff;
+  --surface-elevated: #f9fafd;
+  --border-subtle: #e6e8f0;
+  --text-primary: #202335;
+  --text-secondary: #697187;
+  --text-muted-token: #697187;
+  --accent-primary: #7055e8;
+  --accent-hover: #5e42dc;
+  --status-success: #1ca66b;
+  --status-warning: #d9931a;
+  --status-danger: #dc4556;
+  --status-info: #2e84de;
 
-  // Muted body text (metadata, counts) darkened from --grey-500 to clear 4.5:1 on both white and --grey-100
-  --text-muted: hsl(220, 8.9%, 42%);
+  // Vikunja specific variables
+  --grey-50: #f9fafd;
+  --grey-100-hsl: 228, 38.5%, 97.5%;
+  --grey-100: var(--bg-app);
+  --grey-200: var(--border-subtle);
+  --grey-300: hsl(224deg, 16%, 84%);
+  --grey-400: hsl(224deg, 14%, 64%);
+  --grey-500-hsl: 224, 12.5%, 47.1%;
+  --grey-500: var(--text-secondary);
+  --grey-600: hsl(228deg, 18%, 35%);
+  --grey-700: hsl(230deg, 21%, 26%);
+  --grey-800: var(--text-primary);
+  --grey-900: hsl(231.4deg, 28%, 12%);
+  --site-background: var(--bg-app);
+
+  // Muted body text (metadata, counts) clears 4.5:1 on both --surface-primary and --bg-app
+  --text-muted: var(--text-muted-token);
 
   // Overrides of Bulma defaults
-  --scheme-main: var(--white);
+  --scheme-main: var(--surface-primary);
+  --scheme-main-bis: var(--surface-elevated);
+  --scheme-main-ter: var(--bg-app);
+  --text: var(--text-primary);
+  --text-strong: var(--text-primary);
+  --text-light: var(--text-secondary);
   --grey-darker: var(--grey-700);
   --grey-dark: var(--grey-800);
   --grey: var(--grey-500);
   --grey-light: var(--grey-300);
   --grey-lighter: var(--grey-200);
   --grey-lightest: var(--grey-100);
-  --input-border-color: var(--grey-200);
+  --input-border-color: var(--border-subtle);
 
   --white-h: 0deg;
   --white-s: 0%;
@@ -217,17 +238,21 @@
   --black-a: 1;
   --black: hsla(var(--black-h), var(--black-s), var(--black-l), var(--black-a));
 
-  // $warning / $orange: #ff851b
-  --warning-h: 27.9deg;
-  --warning-s: 100%;
-  --warning-l: 55.3%;
+  --info-h: 210deg;
+  --info-s: 88.9%;
+  --info-l: 52.5%;
+  --info-a: 1;
+  --info: hsla(var(--info-h), var(--info-s), var(--info-l), var(--info-a));
+
+  --warning-h: 38.5deg;
+  --warning-s: 89.5%;
+  --warning-l: 48%;
   --warning-a: 1;
   --warning: hsla(var(--warning-h), var(--warning-s), var(--warning-l), var(--warning-a));
 
-  // $success / $green is #00db60
-  --success-h: 146.3deg;
-  --success-s: 100%;
-  --success-l: 42.9%;
+  --success-h: 154.9deg;
+  --success-s: 71.1%;
+  --success-l: 38%;
   --success-a: 1;
   --success: hsla(var(--success-h), var(--success-s), var(--success-l), var(--success-a));
 
@@ -235,29 +260,28 @@
   --success-text-l: 25%;
   --success-text: hsla(var(--success-h), var(--success-s), var(--success-text-l), var(--success-a));
 
-  // $danger / $red is #ff4136
-  --danger-h: 3.3deg;
-  --danger-s: 100%;
-  --danger-l: 60.6%;
+  --danger-h: 354.1deg;
+  --danger-s: 81.6%;
+  --danger-l: 56%;
   --danger-a: 1;
   --danger: hsla(var(--danger-h), var(--danger-s), var(--danger-l), var(--danger-a));
 
-  // Darker than --danger: --danger as text fails WCAG contrast (3.46:1 on white)
+  // Darker than --danger: --danger as text fails WCAG contrast on light surfaces
   --danger-text-l: 40%;
   --danger-text: hsla(var(--danger-h), var(--danger-s), var(--danger-text-l), var(--danger-a));
 
-  // var(--primary) / $blue is #1973ff
-  --primary-h: 217deg;
-  --primary-s: 98%;
-  --primary-l: 53%;
+  // Primary accent (#7055e8 in light mode) with HSL components for @mixin focus-ring
+  --primary-h: 251deg;
+  --primary-s: 76.2%;
+  --primary-l: 62.2%;
   --primary-a: 1;
   --primary-hsl: var(--primary-h), var(--primary-s), var(--primary-l);
   --primary: hsla(var(--primary-h), var(--primary-s), var(--primary-l), var(--primary-a));
 
-  --link: var(--primary);
-  --link-hover: hsla(var(--primary-h), var(--primary-s), var(--primary-l), .75);
-  --border: var(--grey-200);
-  --input-disabled-background-color: var(--grey-100);
+  --link: var(--accent-primary);
+  --link-hover: hsla(var(--primary-h), var(--primary-s), var(--primary-l), 0.75);
+  --border: var(--border-subtle);
+  --input-disabled-background-color: var(--bg-app);
   --input-disabled-border-color: var(--grey-300);
   --progress-value-background-color: var(--grey-500);
   // END Overrides of Bulma defaults
@@ -265,11 +289,11 @@
 
   // Define custom color variable to prevent change in dark mode
   --switch-view-color: hsla(var(--white-h), var(--white-s), var(--white-l), var(--white-a));
-  --switch-view-active-background: var(--primary);
+  --switch-view-active-background: var(--accent-primary);
 
   // Define custom color variable to allow change in dark mode
-  --card-border-color: var(--grey-200);
-  --logo-text-color: hsl(180, 1%, 15%);
+  --card-border-color: var(--border-subtle);
+  --logo-text-color: var(--text-primary);
 
   // Code colors
   --code-variable: #da2222;
@@ -280,67 +304,101 @@
 
   &.dark {
     @media screen {
-      // Light mode colours reversed for dark mode
-      --grey-900-hsl: 210, 20%, 98%;
-      --grey-900: hsl(var(--grey-900-hsl));
-      --grey-800: hsl(220, 14.3%, 95.9%);
-      --grey-700: hsl(220, 13%, 91%);
-      --grey-600: hsl(216, 12.2%, 83.9%);
-      --grey-500-hsl: 217.9, 10.6%, 64.9%;
-      --grey-500: hsl(var(--grey-500-hsl));
-      --grey-400: hsl(220, 8.9%, 46.1%);
-      --grey-300: hsl(215, 13.8%, 34.1%);
-      --grey-200: hsl(216.9, 19.1%, 26.7%);
-      --grey-100-hsl: 215, 27.9%, 16.9%;
-      --grey-100: hsl(var(--grey-100-hsl));
-      --grey-50-hsl: 220.9, 39.3%, 11%;
-      --grey-50: hsl(var(--grey-50-hsl));
+      // Semantic design tokens (Dark mode)
+      --bg-app: #10121b;
+      --bg-sidebar: #151824;
+      --surface-primary: #1b1f2d;
+      --surface-elevated: #222738;
+      --border-subtle: #2c3347;
+      --text-primary: #f4f5fa;
+      --text-secondary: #9ca3b8;
+      --text-muted-token: #737b92;
+      --accent-primary: #7655f6;
+      --accent-hover: #8a70ff;
+      --status-success: #22c983;
+      --status-warning: #f5b84b;
+      --status-danger: #f06b78;
+      --status-info: #55a5f5;
 
-      // Dark grey looks better than black
-      --white: var(--grey-50);
+      // Light mode colours reversed onto dark surfaces
+      --grey-900-hsl: 230, 37.5%, 96.9%;
+      --grey-900: var(--text-primary);
+      --grey-800: hsl(228deg, 30%, 92%);
+      --grey-700: hsl(226deg, 25%, 86%);
+      --grey-600: hsl(225deg, 20%, 78%);
+      --grey-500-hsl: 225, 16.5%, 66.7%;
+      --grey-500: var(--text-secondary);
+      --grey-400: var(--text-muted-token);
+      --grey-300: var(--border-subtle);
+      --grey-200: var(--surface-elevated);
+      --grey-100-hsl: 226.7, 25%, 14.1%;
+      --grey-100: var(--surface-primary);
+      --grey-50-hsl: 229.1, 25.6%, 8.4%;
+      --grey-50: var(--bg-app);
+
+      --site-background: var(--bg-app);
+
+      // Card/input base surface over #10121b app background
+      --white: var(--surface-primary);
       --black-l: 100%;
 
-      // Text renders better in grey than black
-      --text: var(--grey-800);
-      --text-invert: #000;
-      --text-light: var(--grey-300);
-      --text-strong: var(--grey-900);
+      // Text renders better in soft off-white than pure black/white
+      --text: var(--text-primary);
+      --text-invert: #000000;
+      --text-light: var(--text-secondary);
+      --text-strong: var(--text-primary);
 
       // Elements that rely on Bulma defaults in light mode but
       // need to be overridden in dark mode
       --input-placeholder-color: hsla(var(--grey-900-hsl), 0.6);
-      --tag-color: var(--grey-300);
-      --table-row-hover-background-color: var(--grey-100);
-      --dropdown-item-hover-background-color: var(--grey-100);
-      --dropdown-item-hover-color: var(--text);
-      --pre-background: var(--grey-200);
-      --code-background: var(--grey-200);
+      --input-disabled-background-color: var(--bg-sidebar);
+      --input-disabled-border-color: var(--border-subtle);
+      --tag-color: var(--grey-600);
+      --table-row-hover-background-color: var(--surface-elevated);
+      --dropdown-item-hover-background-color: var(--surface-elevated);
+      --dropdown-item-hover-color: var(--text-primary);
+      --pre-background: var(--surface-elevated);
+      --code-background: var(--surface-elevated);
       --code: var(--code-variable);
-      --button-text-hover-background-color: var(--grey-200);
-      --button-hover-color: var(--grey-600);
-      --button-active-color: var(--grey-600);
-      --button-focus-color: var(--grey-600);
+      --button-text-hover-background-color: var(--surface-elevated);
+      --button-hover-color: var(--text-primary);
+      --button-active-color: var(--text-primary);
+      --button-focus-color: var(--text-primary);
 
       // Custom color variables we need to override
-      --card-border-color: hsla(var(--grey-100-hsl), 0.3);
-      --logo-text-color: var(--grey-700);
+      --border: var(--border-subtle);
+      --card-border-color: var(--border-subtle);
+      --logo-text-color: var(--text-primary);
 
-      // Slightly different primary color to make sure it has a sufficient contrast ratio
-      --primary-h: 217deg;
-      --primary-s: 98%;
-      --primary-l: 58%;
+      // Primary accent (#7655f6) with HSL components for @mixin focus-ring
+      --primary-h: 252.3deg;
+      --primary-s: 89.9%;
+      --primary-l: 64.9%;
+      --link: var(--accent-hover);
 
-      // Muted text is a light grey on dark backgrounds and already passes; keep it
-      --text-muted: var(--grey-500);
-      // The lighter dark-mode primary fails white-text contrast on the active view tab, so darken it there
-      --switch-view-active-background: hsl(var(--primary-h), var(--primary-s), 50%);
+      // Muted text (#737b92) & primary text
+      --text-muted: var(--text-muted-token);
+      --switch-view-active-background: var(--accent-primary);
 
-      // Bright values already pass contrast on dark backgrounds; skip the light-theme darkening
-      --danger-text: var(--danger);
-      --success-text: var(--success);
+      // Status tokens pass >= 4.5:1 AA on #10121b and #1b1f2d
+      --info-h: 210deg;
+      --info-s: 88.9%;
+      --info-l: 64.7%;
+      --success-h: 154.9deg;
+      --success-s: 71.1%;
+      --success-l: 46.1%;
+      --warning-h: 38.5deg;
+      --warning-s: 89.5%;
+      --warning-l: 62.7%;
+      --danger-h: 354.1deg;
+      --danger-s: 81.6%;
+      --danger-l: 68%;
+      --danger-text: var(--status-danger);
+      --success-text: var(--status-success);
 
-      --scheme-main-bis: var(--grey-100);
-      --scheme-main-ter: var(--grey-100);
+      --scheme-main: var(--surface-primary);
+      --scheme-main-bis: var(--surface-elevated);
+      --scheme-main-ter: var(--bg-sidebar);
       --scheme-invert: var(--grey-900);
       --scheme-invert-bis: var(--grey-900);
       --scheme-invert-ter: var(--grey-800);

@@ -1,3 +1,20 @@
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme) prefix(tw);
 @import "tailwindcss/utilities.css" layer(utilities) prefix(tw);
+
+@theme {
+	--color-bg-app: var(--bg-app);
+	--color-bg-sidebar: var(--bg-sidebar);
+	--color-surface-primary: var(--surface-primary);
+	--color-surface-elevated: var(--surface-elevated);
+	--color-border-subtle: var(--border-subtle);
+	--color-text-primary: var(--text-primary);
+	--color-text-secondary: var(--text-secondary);
+	--color-text-muted: var(--text-muted-token);
+	--color-accent-primary: var(--accent-primary);
+	--color-accent-hover: var(--accent-hover);
+	--color-status-success: var(--status-success);
+	--color-status-warning: var(--status-warning);
+	--color-status-danger: var(--status-danger);
+	--color-status-info: var(--status-info);
+}
