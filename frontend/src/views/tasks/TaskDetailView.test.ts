@@ -35,7 +35,6 @@ import {taskKeys} from '@/client/queries/tasks'
 import EditLabels from '@/components/tasks/partials/EditLabels.vue'
 import PercentDoneSelect from '@/components/tasks/partials/PercentDoneSelect.vue'
 import Datepicker from '@/components/input/Datepicker.vue'
-import RelatedTasks from '@/components/tasks/partials/RelatedTasks.vue'
 import TaskDetailView from './TaskDetailView.vue'
 
 enableAutoUnmount(afterEach)
@@ -290,20 +289,30 @@ describe('TaskDetailView property sidebar', () => {
 
 	const renderButtons = {BaseButton: {template: '<button><slot/></button>'}}
 
-	it('keeps a section the user opened visible after saving another field', async () => {
+	it('keeps the activity panel mounted after saving another field', async () => {
 		serve()
-		const wrapper = await mountDetail()
-		expect(wrapper.findComponent(RelatedTasks).exists()).toBe(false)
+		const openRelations = vi.fn()
+		const wrapper = await mountDetail(1, {
+			stubs: {
+				ActivityPanel: {
+					name: 'ActivityPanel',
+					template: '<div class="activity-panel-stub" />',
+					methods: {openRelations},
+				},
+			},
+		})
+		expect(wrapper.find('.activity-panel-stub').exists()).toBe(true)
 
 		document.body.dispatchEvent(new KeyboardEvent('keydown', {code: 'KeyR', key: 'r', bubbles: true}))
 		await flushPromises()
-		expect(wrapper.findComponent(RelatedTasks).exists()).toBe(true)
+		expect(openRelations).toHaveBeenCalledOnce()
 
 		wrapper.findComponent(PercentDoneSelect).vm.$emit('update:modelValue', 0.9)
 		await flushPromises()
 
 		expect(sdk.patchTasksRead).toHaveBeenCalledOnce()
-		expect(wrapper.findComponent(RelatedTasks).exists()).toBe(true)
+		expect(openRelations).toHaveBeenCalledOnce()
+		expect(wrapper.find('.activity-panel-stub').exists()).toBe(true)
 	})
 
 	it('shows every property row to users who can edit the task', async () => {

@@ -121,47 +121,6 @@
 							/>
 						</div>
 
-						<!-- Attachments -->
-						<div
-							v-show="activeSections.attachments || hasAttachments"
-							class="content attachments"
-						>
-							<Attachments
-								:ref="e => { setFieldRef('attachments', e); attachmentsRef = e as any }"
-								:edit-enabled="canWrite"
-								:task="task"
-							/>
-						</div>
-
-						<!-- Parent & Related Tasks -->
-						<div
-							v-if="activeSections.relatedTasks || hasOtherRelations"
-							class="content details mbe-0"
-						>
-							<h2 class="task-section-title">
-								<span class="icon is-grey">
-									<Icon icon="sitemap" />
-								</span>
-								{{ $t('task.attributes.relatedTasks') }}
-							</h2>
-							<RelatedTasks
-								:ref="e => setFieldRef('relatedTasks', e)"
-								:edit-enabled="canWrite"
-								:initial-related-tasks="task.related_tasks"
-								:project-id="task.project_id"
-								:show-no-relations-notice="true"
-								:task-id="taskId"
-								mode="relations"
-							/>
-						</div>
-
-						<!-- Comments -->
-						<Comments
-							:can-write="canWrite"
-							:task-id="taskId"
-							:project-id="task.project_id"
-						/>
-
 						<!-- Marker element for scroll-to-bottom button visibility -->
 						<div
 							ref="contentBottomMarker"
@@ -195,7 +154,11 @@
 						v-show="isModal || !panelCollapsed"
 						class="panel-body"
 					>
-						<!-- Activity, files and relations move into this collaboration panel in E5-T6. -->
+						<ActivityPanel
+							ref="activityPanel"
+							:can-write="canWrite"
+							:task="task"
+						/>
 					</div>
 				</aside>
 			</div>
@@ -233,11 +196,9 @@ import {SHORTCUTS} from '@/constants/shortcuts'
 import BaseButton from '@/components/base/BaseButton.vue'
 
 // partials
-import Attachments from '@/components/tasks/partials/Attachments.vue'
 import TaskTimeTracking from '@/components/time-tracking/TaskTimeTracking.vue'
-import Comments from '@/components/tasks/partials/Comments.vue'
 import Description from '@/components/tasks/partials/Description.vue'
-import RelatedTasks from '@/components/tasks/partials/RelatedTasks.vue'
+import ActivityPanel from '@/components/tasks/workspace/ActivityPanel.vue'
 import TaskSubtasks from '@/components/tasks/workspace/TaskSubtasks.vue'
 import TaskHeader from '@/components/tasks/workspace/TaskHeader.vue'
 import TaskProperties, {withAutoEndDate} from '@/components/tasks/workspace/TaskProperties.vue'
@@ -342,9 +303,6 @@ function seedTask(loaded: ITask) {
 	taskColor.value = task.value.hex_color ?? ''
 }
 
-const hasAttachments = computed(() => (task.value.attachments?.length ?? 0) > 0)
-const hasOtherRelations = computed(() => Object.entries(task.value.related_tasks ?? {})
-	.some(([kind, tasks]) => kind !== 'subtask' && (tasks?.length ?? 0) > 0))
 const taskLoadError = computed(() => taskQuery.error.value ? taskLoadErrorAction(taskQuery.error.value) : null)
 const trashedTask = computed(() => taskLoadError.value?.action === 'inTrash'
 	? taskLoadError.value.inTrash
@@ -455,7 +413,7 @@ async function scrollToHeading() {
 	scrollIntoView(taskViewContainer.value?.querySelector<HTMLElement>('.task-header'))
 }
 
-const attachmentsRef = ref<InstanceType<typeof Attachments> | null>(null)
+const activityPanel = ref<InstanceType<typeof ActivityPanel> | null>(null)
 
 const taskViewContainer = ref<HTMLElement | null>(null)
 useFocusAfterRemoval(() => hasTrashNotice.value, () => taskViewContainer.value)
@@ -537,30 +495,24 @@ const taskBusy = useDelayedLoading(() => taskQuery.isFetching.value || taskMutat
 
 type FieldType =
 	| 'assignees'
-	| 'attachments'
 	| 'color'
 	| 'dueDate'
 	| 'labels'
 	| 'moveProject'
 	| 'priority'
-	| 'relatedTasks'
 	| 'reminders'
 	| 'timeTracking'
 
-type SectionType = 'attachments' | 'moveProject' | 'relatedTasks' | 'timeTracking'
+type SectionType = 'moveProject' | 'timeTracking'
 
 const activeSections: Record<SectionType, boolean> = reactive({
-	attachments: false,
 	moveProject: false,
-	relatedTasks: false,
 	timeTracking: false,
 })
 
 // Only reveals sections: a save must not hide one the user just opened.
 function revealSectionsWithData() {
-	activeSections.attachments ||= hasAttachments.value
 	activeSections.timeTracking ||= (task.value.time_entries_count ?? 0) > 0
-	activeSections.relatedTasks ||= hasOtherRelations.value
 }
 
 function resetSections() {
@@ -603,13 +555,11 @@ const taskProperties = ref<InstanceType<typeof TaskProperties> | null>(null)
 
 const activeFieldElements: { [id in FieldType]: HTMLElement | null } = reactive({
 	assignees: null,
-	attachments: null,
 	color: null,
 	dueDate: null,
 	labels: null,
 	moveProject: null,
 	priority: null,
-	relatedTasks: null,
 	reminders: null,
 	timeTracking: null,
 })
@@ -689,15 +639,16 @@ function handleFieldShortcut(event: KeyboardEvent) {
 onMounted(() => document.addEventListener('keydown', handleFieldShortcut))
 onBeforeUnmount(() => document.removeEventListener('keydown', handleFieldShortcut))
 
-function openAttachments() {
-	activeSections.attachments = true
-	nextTick(() => {
-		const el = activeFieldElements.attachments
-		if (el) {
-			scrollIntoView(el)
-		}
-		attachmentsRef.value?.openFilePicker()
-	})
+function expandPanelForActivity() {
+	if (!isModal.value && panelCollapsed.value) {
+		togglePanelCollapsed()
+	}
+}
+
+async function openAttachments() {
+	expandPanelForActivity()
+	await nextTick()
+	await activityPanel.value?.openFiles()
 }
 
 async function saveTask(
@@ -842,22 +793,9 @@ async function removeRepeatAfter() {
 }
 
 async function setRelatedTasksActive() {
-	setFieldActive('relatedTasks')
-
-	// The section is unmounted until activeSections flips, so wait for the ref to exist.
+	expandPanelForActivity()
 	await nextTick()
-
-	// If the related tasks are already available, show the form again
-	const el = activeFieldElements['relatedTasks']
-	if (!el) {
-		return
-	}
-	for (const child of Array.from(el.children)) {
-		if ((child as HTMLElement).id === 'showRelatedTasksFormButton') {
-			(child as HTMLElement).click()
-			break
-		}
-	}
+	await activityPanel.value?.openRelations()
 }
 </script>
 
@@ -954,10 +892,6 @@ h2 .button {
 	}
 }
 
-.attachments {
-	margin-block-end: 0;
-}
-
 .is-modal .task-sidebar {
 	--sidebar-top: 1rem;
 }
@@ -966,11 +900,14 @@ h2 .button {
 	display: grid;
 	grid-template-areas: "header" "sidebar" "content";
 
-	// The wrappers stay transparent, so the grid areas place their children
+	// The wrapper stays transparent, so the grid areas place its children
 	// directly and the modal layout is unchanged.
-	.workspace-center,
-	.panel-body {
+	.workspace-center {
 		display: contents;
+	}
+
+	.panel-body {
+		min-inline-size: 0;
 	}
 
 	&:not(.task-workspace) {
