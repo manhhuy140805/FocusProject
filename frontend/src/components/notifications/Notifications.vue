@@ -7,6 +7,7 @@
 		>
 			<BaseButton
 				class="trigger-button"
+				:aria-label="$t('notification.title')"
 				:aria-expanded="showNotifications"
 				@click.stop="showNotifications = !showNotifications"
 			>
@@ -200,43 +201,64 @@ function clearAll() { clearMutation.mutate() }
 	.trigger-button {
 		inline-size: 100%;
 		position: relative;
+		color: var(--text-secondary);
+		border-radius: var(--radius-sm);
+		transition: color var(--transition-fast), background-color var(--transition-fast);
+
+		&:hover {
+			color: var(--text-primary);
+			background-color: var(--surface-elevated);
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--accent-primary);
+			outline-offset: 2px;
+		}
 	}
 
 	.unread-indicator {
 		position: absolute;
-		inset-block-start: 1rem;
-		inset-inline-end: .5rem;
-		inline-size: .75rem;
-		block-size: .75rem;
+		inset-block-start: 0.75rem;
+		inset-inline-end: 0.5rem;
+		inline-size: 0.625rem;
+		block-size: 0.625rem;
 
-		background: var(--primary);
-		border-radius: 100%;
-		border: 2px solid var(--white);
+		background: var(--accent-primary);
+		border-radius: var(--radius-full);
+		border: 2px solid var(--surface-primary);
 	}
 
 	.notifications-list {
 		position: absolute;
-		inset-inline-end: 1rem;
-		inset-block-start: calc(100% + 1rem);
+		inset-inline-end: var(--space-4);
+		inset-block-start: calc(100% + var(--space-2));
 		max-block-size: 400px;
 		overflow-y: auto;
 
-		background: var(--white);
-		inline-size: 350px;
+		background: var(--surface-primary);
+		color: var(--text-primary);
+		border: 1px solid var(--border-subtle);
+		inline-size: 360px;
 		max-inline-size: calc(100vw - 2rem);
-		padding: .75rem .25rem;
-		border-radius: $radius;
-		box-shadow: var(--shadow-sm);
-		font-size: .85rem;
+		padding-block: var(--space-3);
+		padding-inline: var(--space-2);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-lg, var(--shadow-sm));
+		font-size: var(--text-meta);
+		z-index: var(--z-dropdown, 1000);
 
 		@media screen and (max-width: $tablet) {
-			max-block-size: calc(100vh - 1rem - #{$navbar-height});
+			max-block-size: calc(100dvh - 1rem - var(--topbar-height, #{$navbar-height}));
 		}
 
 		.head {
-			font-family: $vikunja-font;
+			font-family: var(--font-display);
 			font-size: 1rem;
-			padding: .5rem;
+			font-weight: 700;
+			padding-block: var(--space-2);
+			padding-inline: var(--space-2);
+			border-block-end: 1px solid var(--border-subtle);
+			margin-block-end: var(--space-1);
 			display: flex;
 			align-items: center;
 			justify-content: space-between;
@@ -244,16 +266,24 @@ function clearAll() { clearMutation.mutate() }
 			.actions {
 				display: flex;
 				align-items: center;
-				gap: .5rem;
+				gap: var(--space-2);
 			}
 
 			.action-link {
-				color: var(--grey-500);
-				transition: color $transition;
+				color: var(--text-secondary);
+				border-radius: var(--radius-sm);
+				padding: var(--space-1);
+				transition: color var(--transition-fast), background-color var(--transition-fast);
 
 				&:hover,
-				&:focus {
-					color: var(--primary);
+				&:focus-visible {
+					color: var(--accent-primary);
+					background-color: var(--surface-elevated);
+				}
+
+				&:focus-visible {
+					outline: 2px solid var(--accent-primary);
+					outline-offset: 2px;
 				}
 			}
 		}
@@ -261,25 +291,25 @@ function clearAll() { clearMutation.mutate() }
 		.single-notification {
 			display: flex;
 			align-items: center;
-			padding: 0.25rem 0;
-
-			transition: background-color $transition;
+			padding-block: var(--space-2);
+			padding-inline: var(--space-1);
+			border-radius: var(--radius-sm);
+			transition: background-color var(--transition-fast);
 
 			&.is-clickable {
 				cursor: pointer;
 			}
 
 			&:hover {
-				background: var(--grey-100);
-				border-radius: $radius;
+				background: var(--surface-elevated);
 			}
 
 			.read-indicator {
-				inline-size: .35rem;
-				block-size: .35rem;
-				background: var(--primary);
-				border-radius: 100%;
-				margin: 0 .5rem;
+				inline-size: 0.375rem;
+				block-size: 0.375rem;
+				background: var(--accent-primary);
+				border-radius: var(--radius-full);
+				margin-inline: var(--space-2);
 				flex-shrink: 0;
 
 				&.read {
@@ -291,10 +321,10 @@ function clearAll() { clearMutation.mutate() }
 				display: inline-flex;
 				align-items: center;
 				inline-size: auto;
-				margin: 0 .5rem;
+				margin-inline: var(--space-2);
 
 				span {
-					font-family: $family-sans-serif;
+					font-family: var(--font-sans);
 				}
 
 				.avatar {
@@ -307,25 +337,27 @@ function clearAll() { clearMutation.mutate() }
 			}
 
 			.created {
-				color: var(--grey-400);
+				color: var(--text-secondary);
+				font-size: var(--text-meta-xs);
 			}
 
 			&:last-child {
-				margin-block-end: .25rem;
+				margin-block-end: var(--space-1);
 			}
 
 			a {
-				color: var(--grey-800);
+				color: var(--text-primary);
 			}
 		}
 
 		.nothing {
 			text-align: center;
-			padding: 1rem 0;
-			color: var(--grey-500);
+			padding-block: var(--space-4);
+			padding-inline: 0;
+			color: var(--text-secondary);
 
 			.explainer {
-				font-size: .75rem;
+				font-size: var(--text-meta-xs);
 			}
 		}
 	}

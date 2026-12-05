@@ -4,67 +4,104 @@
 		aria-label="main navigation"
 		class="navbar d-print-none"
 	>
-		<RouterLink
-			:to="{ name: 'home' }"
-			class="logo-link"
-			:aria-label="$t('navigation.home')"
-		>
-			<Logo
-				width="164"
-				height="48"
-			/>
-		</RouterLink>
+		<div class="navbar-start">
+			<MenuButton class="menu-button" />
 
-		<MenuButton class="menu-button" />
-
-		<div
-			v-if="currentProject?.id"
-			class="project-title-wrapper"
-		>
-			<span class="project-title">
-				{{ currentProject.title === '' ? $t('misc.loading') : getProjectTitle(currentProject) }}
-			</span>
-
-			<BaseButton
-				v-if="!isEditorContentEmpty(currentProject.description)"
-				:to="{ name: 'project.info', params: { projectId: currentProject.id } }"
-				class="project-title-button"
+			<nav
+				aria-label="Breadcrumb"
+				class="breadcrumbs"
 			>
-				<span class="is-sr-only">{{ $t('project.description') }}</span>
-				<Icon icon="circle-info" />
-			</BaseButton>
-
-			<ProjectSettingsDropdown
-				v-if="canWriteCurrentProject && currentProject.id !== -1"
-				class="project-title-dropdown"
-				:project="currentProject"
-			>
-				<template #trigger="{ toggleOpen, open }">
-					<BaseButton
-						class="project-title-button"
-						:aria-expanded="open"
-						@click="toggleOpen"
+				<ol class="breadcrumb-list">
+					<li
+						v-for="(crumb, index) in breadcrumbs"
+						:key="`${crumb.label}-${index}`"
+						class="breadcrumb-item"
+						:class="{'is-secondary-crumb': !crumb.isCurrent}"
 					>
-						<span class="is-sr-only">{{ $t('project.openSettingsMenu') }}</span>
-						<Icon
-							icon="ellipsis-h"
-							class="icon"
-						/>
-					</BaseButton>
-				</template>
-			</ProjectSettingsDropdown>
+						<span
+							v-if="index > 0"
+							class="breadcrumb-separator is-secondary-crumb"
+							aria-hidden="true"
+						>
+							/
+						</span>
+						<RouterLink
+							v-if="crumb.to && !crumb.isCurrent"
+							:to="crumb.to"
+							class="breadcrumb-link"
+							:title="crumb.label"
+						>
+							{{ crumb.label }}
+						</RouterLink>
+						<span
+							v-else
+							class="breadcrumb-current"
+							:aria-current="crumb.isCurrent ? 'page' : undefined"
+							:title="crumb.label"
+						>
+							{{ crumb.label }}
+						</span>
+					</li>
+				</ol>
+			</nav>
+
+			<div
+				v-if="currentProject?.id"
+				class="project-actions"
+			>
+				<BaseButton
+					v-if="!isEditorContentEmpty(currentProject.description)"
+					:to="{ name: 'project.info', params: { projectId: currentProject.id } }"
+					class="project-title-button"
+					:aria-label="$t('project.description')"
+				>
+					<Icon icon="circle-info" />
+				</BaseButton>
+
+				<ProjectSettingsDropdown
+					v-if="canWriteCurrentProject && currentProject.id !== -1"
+					class="project-title-dropdown"
+					:project="currentProject"
+				>
+					<template #trigger="{ toggleOpen, open }">
+						<BaseButton
+							class="project-title-button"
+							:aria-label="$t('project.openSettingsMenu')"
+							:aria-expanded="open"
+							@click="toggleOpen"
+						>
+							<Icon
+								icon="ellipsis-h"
+								class="icon"
+							/>
+						</BaseButton>
+					</template>
+				</ProjectSettingsDropdown>
+			</div>
 		</div>
 
-		<div
-			v-else-if="pageTitle"
-			class="project-title-wrapper"
-		>
-			<span class="project-title">{{ pageTitle }}</span>
+		<div class="navbar-center">
+			<OpenQuickActions />
 		</div>
 
 		<div class="navbar-end">
+			<BaseButton
+				v-tooltip="$t('project.kanban.addTask')"
+				class="topbar-icon-button quick-create-button"
+				:aria-label="$t('project.kanban.addTask')"
+				@click="openQuickCreate"
+			>
+				<Icon icon="plus" />
+			</BaseButton>
 			<TimerBadge />
-			<OpenQuickActions />
+			<BaseButton
+				v-tooltip="isDark ? $t('user.settings.appearance.colorScheme.light') : $t('user.settings.appearance.colorScheme.dark')"
+				class="topbar-icon-button theme-toggle-button"
+				:aria-label="isDark ? $t('user.settings.appearance.colorScheme.light') : $t('user.settings.appearance.colorScheme.dark')"
+				@click="toggleColorScheme"
+			>
+				<Icon :icon="['far', 'sun']" />
+			</BaseButton>
 			<Notifications />
 			<Dropdown>
 				<template #trigger="{ toggleOpen, open }">
@@ -72,12 +109,13 @@
 						class="username-dropdown-trigger"
 						variant="secondary"
 						:shadow="false"
+						:aria-label="authStore.userDisplayName"
 						:aria-expanded="open"
 						@click="toggleOpen"
 					>
 						<UserAvatar
 							:user="authStore.info"
-							:size="40"
+							:size="32"
 							class="avatar"
 						/>
 						<span class="username">{{ authStore.userDisplayName }}</span>
@@ -124,7 +162,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, type RouteLocationRaw } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 import { PERMISSIONS as Permissions } from '@/constants/permissions'
@@ -135,7 +173,6 @@ import Dropdown from '@/components/misc/Dropdown.vue'
 import DropdownItem from '@/components/misc/DropdownItem.vue'
 import Notifications from '@/components/notifications/Notifications.vue'
 import TimerBadge from '@/components/time-tracking/TimerBadge.vue'
-import Logo from '@/components/home/Logo.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import MenuButton from '@/components/home/MenuButton.vue'
 import OpenQuickActions from '@/components/misc/OpenQuickActions.vue'
@@ -147,11 +184,20 @@ import { isEditorContentEmpty } from '@/helpers/editorContentEmpty'
 import { useBaseStore } from '@/stores/base'
 import { useConfigStore } from '@/stores/config'
 import { useAuthStore } from '@/stores/auth'
-import {useCurrentProject} from '@/composables/useCurrentProject'
-import {useLegalLinks} from '@/composables/useLegalLinks'
+import { useCurrentProject } from '@/composables/useCurrentProject'
+import { useProjects } from '@/composables/useProjects'
+import { useLegalLinks } from '@/composables/useLegalLinks'
+import { useColorScheme } from '@/composables/useColorScheme'
+
+interface BreadcrumbItem {
+	label: string,
+	to?: RouteLocationRaw,
+	isCurrent?: boolean,
+}
 
 const baseStore = useBaseStore()
-const {currentProject} = useCurrentProject()
+const projectList = useProjects()
+const { currentProject } = useCurrentProject()
 const background = computed(() => baseStore.background)
 const canWriteCurrentProject = computed(() =>
 	currentProject.value?.max_permission !== null &&
@@ -160,7 +206,6 @@ const canWriteCurrentProject = computed(() =>
 )
 const menuActive = computed(() => baseStore.menuActive)
 
-// Standalone pages (no project) surface their route's title in the header.
 const route = useRoute()
 const { t } = useI18n()
 const pageTitle = computed(() => {
@@ -168,37 +213,147 @@ const pageTitle = computed(() => {
 	return title ? t(title) : ''
 })
 
-const authStore = useAuthStore()
+const breadcrumbs = computed<BreadcrumbItem[]>(() => {
+	const project = currentProject.value
+	if (project?.id) {
+		if (project.id < 0) {
+			return [
+				{
+					label: getProjectTitle(project),
+					to: { name: 'project.index', params: { projectId: project.id } },
+					isCurrent: true,
+				},
+			]
+		}
 
+		const chain = projectList.getAncestors(project)
+		const nodes = chain.length > 0 ? chain : [project]
+		return [
+			{
+				label: t('project.projects'),
+				to: { name: 'projects.index' },
+			},
+			...nodes.map((node, index) => ({
+				label: node.title === '' ? t('misc.loading') : getProjectTitle(node),
+				to: { name: 'project.index', params: { projectId: node.id } },
+				isCurrent: index === nodes.length - 1,
+			})),
+		]
+	}
+
+	const routeName = route.name?.toString() ?? ''
+	if (routeName === 'task.detail') {
+		return [
+			{
+				label: t('navigation.overview'),
+				to: { name: 'home' },
+			},
+			{
+				label: `#${route.params.id}`,
+				isCurrent: true,
+			},
+		]
+	}
+
+	if (routeName.startsWith('user.settings')) {
+		const settingsLabel = t('user.settings.title')
+		if (pageTitle.value && pageTitle.value !== settingsLabel) {
+			return [
+				{
+					label: settingsLabel,
+					to: { name: 'user.settings' },
+				},
+				{
+					label: pageTitle.value,
+					isCurrent: true,
+				},
+			]
+		}
+		return [
+			{
+				label: settingsLabel,
+				isCurrent: true,
+			},
+		]
+	}
+
+	if (routeName.startsWith('admin')) {
+		const adminLabel = t('admin.title')
+		if (pageTitle.value && pageTitle.value !== adminLabel) {
+			return [
+				{
+					label: adminLabel,
+					to: { name: 'admin.overview' },
+				},
+				{
+					label: pageTitle.value,
+					isCurrent: true,
+				},
+			]
+		}
+		return [
+			{
+				label: adminLabel,
+				isCurrent: true,
+			},
+		]
+	}
+
+	if (pageTitle.value) {
+		return [
+			{
+				label: pageTitle.value,
+				isCurrent: true,
+			},
+		]
+	}
+
+	return [
+		{
+			label: t('navigation.overview'),
+			isCurrent: true,
+		},
+	]
+})
+
+function openQuickCreate() {
+	baseStore.setQuickActionsActive(true)
+}
+
+const { isDark, setColorScheme } = useColorScheme()
+function toggleColorScheme() {
+	setColorScheme(isDark.value ? 'light' : 'dark')
+}
+
+const authStore = useAuthStore()
 const configStore = useConfigStore()
 const legalLinks = useLegalLinks()
 const adminPanelEnabled = computed(() => configStore.isProFeatureEnabled(PRO_FEATURE.ADMIN_PANEL))
 </script>
 
 <style lang="scss" scoped>
-$user-dropdown-width-mobile: 5rem;
-
 .navbar {
-	--navbar-button-min-width: 40px;
-	--navbar-gap-width: 1rem;
-	--navbar-icon-size: 1.25rem;
+	--navbar-button-min-width: 36px;
+	--navbar-gap-width: var(--space-2);
+	--navbar-icon-size: 1.125rem;
 
 	position: fixed;
 	inset-block-start: 0;
-	inset-inline-start: 0;
-	inset-inline-end: 0;
-	z-index: 30;
+	inset-inline: 0;
+	z-index: var(--z-topbar, 30);
 
 	display: flex;
+	align-items: center;
 	justify-content: space-between;
 	gap: var(--navbar-gap-width);
-	min-block-size: $navbar-height;
+	min-block-size: var(--topbar-height, #{$navbar-height});
+	padding-inline: var(--space-3);
 
-	background: var(--site-background);
+	background: var(--surface-primary);
+	border-block-end: 1px solid var(--border-subtle);
 
 	@media screen and (min-width: $tablet) {
-		padding-inline-start: 2rem;
-		align-items: stretch;
+		padding-inline: var(--space-4);
 	}
 
 	&.menu-active {
@@ -207,117 +362,178 @@ $user-dropdown-width-mobile: 5rem;
 		}
 	}
 
-	// FIXME: notifications should provide a slot for the icon instead, so that we can style it as we want
 	:deep() {
 		.trigger-button {
-			color: var(--grey-400);
+			color: var(--text-secondary);
 			font-size: var(--navbar-icon-size);
 		}
 	}
 }
 
-.logo-link {
-	display: none;
+.navbar-start {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	flex: 1 1 auto;
+	min-inline-size: 0;
+}
 
-	@media screen and (min-width: $tablet) {
-		align-self: stretch;
-		display: flex;
-		align-items: center;
-		margin-inline-end: .5rem;
-	}
+.navbar-center {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
 }
 
 .menu-button {
-	margin-inline-end: auto;
-	align-self: stretch;
 	flex: 0 0 auto;
-
-	@media screen and (max-width: $tablet) {
-		margin-inline-start: 1rem;
-	}
 }
 
-.project-title-wrapper {
-	margin-inline: auto;
+.breadcrumbs {
+	min-inline-size: 0;
+	flex: 1 1 auto;
+}
+
+.breadcrumb-list {
 	display: flex;
 	align-items: center;
+	gap: var(--space-1);
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	min-inline-size: 0;
+}
 
-	// this makes the truncated text of the project title work
-	// inside the flexbox parent
+.breadcrumb-item {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1);
 	min-inline-size: 0;
 
-	@media screen and (min-width: $tablet) {
-		padding-inline: var(--navbar-gap-width);
+	&.is-secondary-crumb {
+		@media screen and (max-width: $tablet) {
+			display: none;
+		}
 	}
 }
 
-.project-title {
-	font-size: 1rem;
-	// We need the following for overflowing ellipsis to work
-	text-overflow: ellipsis;
-	overflow: hidden;
-	white-space: nowrap;
+.breadcrumb-separator {
+	color: var(--text-secondary);
+	font-size: var(--text-meta);
+	user-select: none;
 
-	@media screen and (min-width: $tablet) {
-		font-size: 1.75rem;
+	&.is-secondary-crumb {
+		@media screen and (max-width: $tablet) {
+			display: none;
+		}
 	}
+}
+
+.breadcrumb-link,
+.breadcrumb-current {
+	display: inline-block;
+	max-inline-size: 16rem;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: var(--text-body);
+
+	@media screen and (max-width: $tablet) {
+		max-inline-size: 9rem;
+	}
+}
+
+.breadcrumb-link {
+	color: var(--text-secondary);
+	text-decoration: none;
+	border-radius: var(--radius-sm);
+	padding-inline: var(--space-1);
+	transition: color var(--transition-fast);
+
+	&:hover {
+		color: var(--text-primary);
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--accent-primary);
+		outline-offset: 2px;
+	}
+}
+
+.breadcrumb-current {
+	color: var(--text-primary);
+	font-weight: 600;
+}
+
+.project-actions {
+	display: flex;
+	align-items: center;
+	flex: 0 0 auto;
 }
 
 .project-title-dropdown {
-	align-self: stretch;
-
-	.project-title-button {
-		flex-grow: 1;
-	}
+	display: inline-flex;
+	align-items: center;
 }
 
-.project-title-button {
-	align-self: stretch;
+.project-title-button,
+.topbar-icon-button {
 	min-inline-size: var(--navbar-button-min-width);
-	display: flex;
-	place-items: center;
+	min-block-size: var(--navbar-button-min-width);
+	display: inline-flex;
+	align-items: center;
 	justify-content: center;
+	border-radius: var(--radius-sm);
 	font-size: var(--navbar-icon-size);
-	color: var(--grey-400);
+	color: var(--text-secondary);
+	transition: color var(--transition-fast), background-color var(--transition-fast);
+
+	&:hover {
+		color: var(--text-primary);
+		background-color: var(--surface-elevated);
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--accent-primary);
+		outline-offset: 2px;
+	}
 }
 
 .navbar-end {
 	flex: 0 0 auto;
 	display: flex;
-	align-items: stretch;
+	align-items: center;
+	gap: var(--space-1);
 
-	>* {
+	> * {
 		min-inline-size: var(--navbar-button-min-width);
 	}
 }
 
 .username-dropdown-trigger {
-	padding-inline-start: .75rem;
+	padding-inline: var(--space-2);
 	display: inline-flex;
 	align-items: center;
-	font-size: .85rem;
-	font-weight: 700;
-	gap: .5rem;
-	
+	font-size: var(--text-meta);
+	font-weight: 600;
+	gap: var(--space-2);
+
 	:deep(.avatar) {
 		margin-inline-end: 0;
 	}
-	
+
 	[dir="rtl"] & {
 		flex-direction: row-reverse;
 	}
 
-	@media screen and (max-width: $tablet) {
-		padding-inline-end: .5rem;
-	}
-
-	@media screen and (min-width: $tablet) {
-		padding-inline-end: .75rem;
+	&:focus-visible {
+		outline: 2px solid var(--accent-primary);
+		outline-offset: 2px;
 	}
 }
 
 .username {
-	font-family: $vikunja-font;
+	font-family: var(--font-sans);
 
 	@media screen and (max-width: $tablet) {
 		display: none;
@@ -325,13 +541,12 @@ $user-dropdown-width-mobile: 5rem;
 }
 
 .dropdown-icon {
-	transition: transform $transition;
+	transition: transform var(--transition-fast);
 }
 
 .avatar {
-	border-radius: 100%;
+	border-radius: var(--radius-full);
 	vertical-align: middle;
-	block-size: 40px;
-	margin-inline-end: .5rem;
+	block-size: 32px;
 }
 </style>
