@@ -47,6 +47,11 @@
 						<Icon icon="star" />
 					</span>
 					<span
+						v-else
+						class="project-color-fallback"
+						aria-hidden="true"
+					/>
+					<span
 						v-if="canEditOrder && project.id > 0 && typeof project.max_permission === 'number' && project.max_permission > PERMISSIONS.READ"
 						class="icon menu-item-icon handle drag-handle"
 						@mousedown.stop
@@ -56,7 +61,10 @@
 						<Icon icon="grip-lines" />
 					</span>
 				</div>
-				<span class="project-menu-title">{{ getProjectTitle(project) }}</span>
+				<span
+					class="project-menu-title"
+					:title="getProjectTitle(project)"
+				>{{ getProjectTitle(project) }}</span>
 				<span
 					v-if="project.is_shared"
 					v-tooltip="$t('project.sharedWithOthers')"
@@ -302,6 +310,20 @@ async function toggleProjectFavorite() {
 	}
 }
 
+.project-color-fallback {
+	position: absolute;
+	inline-size: 10px;
+	block-size: 10px;
+	border-radius: var(--radius-full);
+	background-color: var(--text-secondary);
+	opacity: 0.45;
+	transition: opacity var(--transition-fast);
+}
+
+.list-menu:hover .color-bubble-wrapper > .project-color-fallback {
+	opacity: 0;
+}
+
 .drag-handle {
 	opacity: 0;
 	cursor: grab;
@@ -318,14 +340,17 @@ async function toggleProjectFavorite() {
 }
 
 .project-menu-title {
+	flex: 1 1 auto;
+	min-inline-size: 0;
 	overflow: hidden;
 	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .shared-icon {
 	flex-shrink: 0;
 	margin-inline-start: .375rem;
-	color: var(--grey-400);
+	color: var(--text-secondary);
 	font-size: .75rem;
 }
 
@@ -334,19 +359,20 @@ async function toggleProjectFavorite() {
 		display: none !important;
 	}
 
-	.color-bubble {
+	.color-bubble,
+	.project-color-fallback {
 		opacity: 1 !important;
 	}
 }
 
 .navigation-item {
 	position: relative;
-	transition: background-color $transition, box-shadow $transition;
+	transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .navigation-item:has(*:focus-visible) {
-	box-shadow: 0 0 0 2px hsla(var(--primary-hsl), 0.5);
-	background-color: var(--white);
+	box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-primary) 50%, transparent);
+	background-color: var(--surface-elevated);
 
 	.favorite, .menu-list-dropdown {
 		opacity: 1;
@@ -359,13 +385,13 @@ async function toggleProjectFavorite() {
 }
 
 .is-drop-target {
-	background-color: hsla(var(--primary-hsl), 0.15);
-	border-radius: $radius;
+	background-color: color-mix(in srgb, var(--accent-primary) 15%, transparent);
+	border-radius: var(--radius-md);
 
 	.navigation-item {
-		background-color: hsla(var(--primary-hsl), 0.1);
-		box-shadow: inset 0 0 0 2px var(--primary);
-		border-radius: $radius;
+		background-color: color-mix(in srgb, var(--accent-primary) 10%, transparent);
+		box-shadow: inset 0 0 0 2px var(--accent-primary);
+		border-radius: var(--radius-md);
 	}
 }
 </style>

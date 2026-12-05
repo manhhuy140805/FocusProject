@@ -1,16 +1,36 @@
 import {describe, it, expect, vi} from 'vitest'
 import {mount} from '@vue/test-utils'
-import {defineComponent, h, nextTick, type PropType} from 'vue'
+import {defineComponent, h, nextTick, ref, type PropType} from 'vue'
+import {createPinia, setActivePinia} from 'pinia'
+import {createI18n} from 'vue-i18n'
+import {createRouter, createMemoryHistory} from 'vue-router'
+import {QueryClient, VueQueryPlugin} from '@tanstack/vue-query'
 import draggable from 'zhyswan-vuedraggable'
 
 import ProjectsNavigation from './ProjectsNavigation.vue'
+import ProjectsNavigationItemReal from './ProjectsNavigationItem.vue'
 import type {ProjectResponse} from '@/client/queries/projects'
+import {PERMISSIONS} from '@/constants/permissions'
+import en from '@/i18n/lang/en.json'
 
-vi.mock('@/client/queries/projects', () => ({
+vi.mock('@/client/queries/projects', async importOriginal => ({
+	...await importOriginal<typeof import('@/client/queries/projects')>(),
 	useUpdateProjectMutation: () => ({mutateAsync: vi.fn()}),
+	usePatchProjectFavoriteMutation: () => ({mutateAsync: vi.fn()}),
+}))
+vi.mock('@/client/queries/savedFilters', () => ({
+	usePatchSavedFilterFavoriteMutation: () => ({mutateAsync: vi.fn()}),
 }))
 vi.mock('@/composables/useProjects', () => ({
-	useProjects: () => ({projects: {}}),
+	useProjects: () => ({
+		projects: {},
+		getChildProjects: () => [],
+	}),
+}))
+vi.mock('@/composables/useCurrentProject', () => ({
+	useCurrentProject: () => ({
+		currentProject: ref({id: 10}),
+	}),
 }))
 
 const ProjectsNavigationItem = defineComponent({
@@ -65,5 +85,99 @@ describe('ProjectsNavigation', () => {
 
 		wrapper.unmount()
 		otherList.remove()
+	})
+
+	it('marks negative-id pseudo projects as drag-disabled', () => {
+		const wrapper = mount(ProjectsNavigation, {
+			props: {
+				modelValue: projects(-1, -2, 5),
+				canEditOrder: false,
+			},
+			global: {
+				stubs: {ProjectsNavigationItem},
+			},
+		})
+
+		expect(wrapper.find('li[data-project-id="-1"]').classes()).toContain('drag-disabled')
+		expect(wrapper.find('li[data-project-id="-2"]').classes()).toContain('drag-disabled')
+		expect(wrapper.find('li[data-project-id="5"]').classes()).not.toContain('drag-disabled')
+
+		wrapper.unmount()
+	})
+
+	it('renders active indicator, title tooltip attribute for long names, and hides drag handle on pseudo projects', async () => {
+		const pinia = createPinia()
+		setActivePinia(pinia)
+		const i18n = createI18n({legacy: false, locale: 'en', messages: {en}})
+		const router = createRouter({
+			history: createMemoryHistory(),
+			routes: [{path: '/projects/:projectId', name: 'project.index', component: {template: '<div />'}}],
+		})
+		await router.push('/projects/10')
+		await router.isReady()
+		const queryClient = new QueryClient({defaultOptions: {queries: {retry: false}}})
+
+		const longTitle = 'A Very Long Project Name That Should Be Truncated With Ellipsis'
+		const activeProject = {
+			id: 10,
+			title: longTitle,
+			hex_color: '#7055e8',
+			position: 1,
+			max_permission: PERMISSIONS.READ_WRITE,
+		} as ProjectResponse
+
+		const activeWrapper = mount(ProjectsNavigationItemReal, {
+			props: {
+				project: activeProject,
+				canEditOrder: true,
+				canCollapse: true,
+			},
+			global: {
+				plugins: [pinia, i18n, router, [VueQueryPlugin, {queryClient}]],
+				directives: {tooltip: {}},
+				stubs: {
+					ProjectsNavigation: true,
+					ProjectSettingsDropdown: true,
+					ColorBubble: true,
+					Icon: true,
+					BaseButton: {
+						props: ['to'],
+						template: '<a v-bind="$attrs"><slot /></a>',
+					},
+				},
+			},
+		})
+
+		expect(activeWrapper.find('.list-menu-link').classes()).toContain('router-link-exact-active')
+		expect(activeWrapper.find('.project-menu-title').attributes('title')).toBe(longTitle)
+		expect(activeWrapper.find('.drag-handle').exists()).toBe(true)
+
+		const pseudoWrapper = mount(ProjectsNavigationItemReal, {
+			props: {
+				project: {id: -1, title: 'Favorites', hex_color: '', position: 0} as ProjectResponse,
+				canEditOrder: false,
+				canCollapse: false,
+			},
+			global: {
+				plugins: [pinia, i18n, router, [VueQueryPlugin, {queryClient}]],
+				directives: {tooltip: {}},
+				stubs: {
+					ProjectsNavigation: true,
+					ProjectSettingsDropdown: true,
+					ColorBubble: true,
+					Icon: true,
+					BaseButton: {
+						props: ['to'],
+						template: '<a v-bind="$attrs"><slot /></a>',
+					},
+				},
+			},
+		})
+
+		expect(pseudoWrapper.find('.drag-handle').exists()).toBe(false)
+
+		activeWrapper.unmount()
+		pseudoWrapper.unmount()
+		queryClient.clear()
 	})
 })

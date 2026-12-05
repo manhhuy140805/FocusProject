@@ -28,6 +28,7 @@
 
       &:hover {
         background: var(--surface-elevated);
+        border-radius: var(--radius-sm);
       }
     }
 
@@ -49,7 +50,8 @@
     }
 
     li > menu {
-      margin: 0 0 0 var(--menu-nested-list-margin);
+      margin-block: 0;
+      margin-inline: var(--menu-nested-list-margin) 0;
     }
 
     .menu-item-icon {
@@ -95,6 +97,7 @@
       }
 
       > a {
+        position: relative;
         color: var(--text-secondary);
         padding-block: 0.75rem;
         padding-inline: 0.25rem 0.5rem;
@@ -105,9 +108,21 @@
         text-overflow: ellipsis;
         overflow: hidden;
         inline-size: 100%;
+        min-inline-size: 0;
 
         &.router-link-exact-active {
           color: var(--accent-primary);
+          background-color: color-mix(in srgb, var(--accent-primary) 10%, transparent);
+
+          &::before {
+            content: '';
+            position: absolute;
+            inset-inline-start: 0;
+            inset-block: var(--space-1);
+            inline-size: 3px;
+            border-radius: var(--radius-full);
+            background-color: var(--accent-primary);
+          }
         }
 
         .icon {

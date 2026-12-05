@@ -168,6 +168,19 @@
 					class="menu"
 					:aria-label="$t('project.projects')"
 				>
+					<div class="sidebar-projects-header">
+						<span class="sidebar-projects-heading">{{ $t('project.projects') }}</span>
+						<BaseButton
+							v-tooltip="$t('project.create.header')"
+							:to="{name: 'project.create'}"
+							variant="text"
+							class="sidebar-add-project-button"
+							:aria-label="$t('project.create.header')"
+							data-cy="addProject"
+						>
+							<Icon icon="plus" />
+						</BaseButton>
+					</div>
 					<ProjectsNavigation
 						:model-value="projects"
 						:can-edit-order="true"
@@ -394,7 +407,47 @@ const savedFilterProjects = computed(() => projectList.savedFilterProjects)
 .sidebar-projects {
 	flex: 1 1 auto;
 	min-block-size: 0;
+	overflow-y: auto;
+	overflow-x: hidden;
 	padding-block-start: var(--space-2);
+}
+
+.sidebar-projects-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding-inline: var(--space-4) var(--space-2);
+	padding-block: var(--space-2) var(--space-1);
+}
+
+.sidebar-projects-heading {
+	font-size: var(--text-meta-xs);
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--text-secondary);
+}
+
+.sidebar-add-project-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 1.5rem;
+	block-size: 1.5rem;
+	padding: 0;
+	border-radius: var(--radius-sm);
+	color: var(--text-secondary);
+	transition: background-color var(--transition-fast), color var(--transition-fast);
+
+	&:hover {
+		background-color: var(--surface-elevated);
+		color: var(--accent-primary);
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--accent-primary);
+		outline-offset: 2px;
+	}
 }
 
 .sidebar-footer {
