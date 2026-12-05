@@ -1,16 +1,17 @@
 <template>
 	<div
-		:class="{'d-print-none': isEmpty}"
+		class="task-description"
+		:class="{'d-print-none': isEmpty, 'is-read-only': !canWrite}"
 	>
-		<h2 class="task-section-title">
+		<h2 class="task-section-title description-heading">
 			<span class="icon is-grey">
 				<Icon icon="align-left" />
 			</span>
-			{{ $t('task.attributes.description') }}
+			<span class="description-heading__label">{{ $t('task.attributes.description') }}</span>
 			<CustomTransition name="fade">
 				<span
 					v-if="saveState === 'saving'"
-					class="is-small is-inline-flex"
+					class="save-indicator is-small is-inline-flex is-saving"
 					aria-hidden="true"
 				>
 					<span class="loader is-inline-block mie-2" />
@@ -18,7 +19,7 @@
 				</span>
 				<span
 					v-else-if="saveState === 'saved'"
-					class="is-small has-text-success"
+					class="save-indicator is-small has-text-success is-saved"
 					aria-hidden="true"
 				>
 					<Icon icon="check" />
@@ -248,6 +249,48 @@ function uploadCallback(files: File[] | FileList): Promise<string[]> {
 </script>
 
 <style lang="scss" scoped>
+.task-description {
+	padding-block: .25rem 1rem;
+	border-block-start: 1px solid transparent;
+	transition: border-color $transition;
+
+	// The read view stays flat; editing gets a visible frame so the two modes never blur together.
+	&:has(.tiptap__wrapper-is-editing) {
+		border-block-start-color: var(--border-subtle);
+	}
+}
+
+.description-heading {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: .5rem;
+}
+
+.description-heading__label {
+	flex: 0 1 auto;
+}
+
+.save-indicator {
+	display: inline-flex;
+	align-items: center;
+	gap: .25rem;
+	padding: .05rem .5rem;
+	border: 1px solid var(--border-subtle);
+	border-radius: 100px;
+	background: var(--surface-elevated);
+	color: var(--text-secondary);
+	font-size: .75rem;
+	font-weight: 400;
+	line-height: 1.6;
+
+	&.is-saved {
+		border-color: color-mix(in srgb, var(--status-success) 40%, var(--border-subtle));
+		background: color-mix(in srgb, var(--status-success) 10%, var(--surface-elevated));
+		color: var(--status-success);
+	}
+}
+
 .tiptap__task-description {
 	// The exact amount of pixels we need to make the description icon align with the buttons and the form inside the editor.
 	// The icon is not exactly the same length on all sides so we need to hack our way around it.

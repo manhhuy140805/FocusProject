@@ -482,10 +482,14 @@ onBeforeUnmount(() => {
 $focus-ring-room: 2px;
 
 .editor-toolbar {
-	background: var(--white);
-	border: 1px solid var(--grey-200);
+	position: sticky;
+	inset-block-start: 0;
+	z-index: 3;
+	background: var(--surface-primary);
+	border: 1px solid var(--border-subtle);
+	box-shadow: 0 1px 2px color-mix(in srgb, var(--text-primary) 8%, transparent);
 	user-select: none;
-	padding: .5rem;
+	padding: .375rem .5rem;
 	border-radius: $radius;
 	display: flex;
 	flex-wrap: wrap;
@@ -514,15 +518,22 @@ $focus-ring-room: 2px;
 	block-size: 2rem;
 	border-radius: $radius;
 	border: 1px solid transparent;
-	color: var(--grey-700);
+	color: var(--text-secondary);
 	transition: all $transition;
 	background: transparent;
 	margin-inline-end: .25rem;
 	position: relative;
 
 	&:hover {
-		background: var(--grey-100);
-		border-color: var(--grey-200);
+		background: var(--surface-elevated);
+		border-color: var(--border-subtle);
+		color: var(--text-primary);
+	}
+
+	&.is-active {
+		background: color-mix(in srgb, var(--accent-primary) 14%, var(--surface-elevated));
+		border-color: color-mix(in srgb, var(--accent-primary) 35%, var(--border-subtle));
+		color: var(--accent-primary);
 	}
 
 	&.is-group-start {
@@ -533,7 +544,7 @@ $focus-ring-room: 2px;
 			position: absolute;
 			inset-block: -1px;
 			inset-inline-start: -8px;
-			border-inline-start: 1px solid var(--grey-200);
+			border-inline-start: 1px solid var(--border-subtle);
 		}
 	}
 
@@ -555,7 +566,7 @@ $focus-ring-room: 2px;
 }
 
 .editor-toolbar__menu-divider {
-	background-color: var(--grey-200);
+	background-color: var(--border-subtle);
 	border: none;
 	block-size: 1px;
 	margin: .5rem 0;
@@ -563,7 +574,7 @@ $focus-ring-room: 2px;
 
 .editor-toolbar__menu-check {
 	margin-inline-start: .5rem;
-	color: var(--primary);
+	color: var(--accent-primary);
 }
 
 .editor-toolbar__table-buttons {
@@ -574,7 +585,7 @@ $focus-ring-room: 2px;
 		margin-inline-end: .5rem;
 		margin-block-end: .5rem;
 		padding: 0 .25rem;
-		border: 1px solid var(--grey-400);
+		border: 1px solid var(--border-subtle);
 		font-size: .75rem;
 		block-size: 1.5rem;
 	}

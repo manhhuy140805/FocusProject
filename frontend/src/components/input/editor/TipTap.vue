@@ -830,7 +830,13 @@ watch(
 	// Transparent until focused so the box size never changes and the page stays flat, same pattern as .input.title
 	border: 1px solid transparent;
 	border-radius: $radius;
-	transition: border-color $transition;
+	transition: border-color $transition, background-color $transition;
+
+	// Edit mode gets its own surface so it reads as a distinct mode from the rendered description.
+	&.tiptap__wrapper-is-editing {
+		border-color: var(--border-subtle);
+		background: var(--surface-primary);
+	}
 
 	// The is-editing guard prevents a border flash when focusing checkboxes in preview mode
 	&.tiptap__wrapper-is-editing:focus-within {
@@ -840,7 +846,7 @@ watch(
 			border-end-start-radius: 0;
 			border-end-end-radius: 0;
 			border-color: transparent;
-			border-block-end-color: var(--grey-200);
+			border-block-end-color: var(--border-subtle);
 		}
 	}
 }
@@ -861,7 +867,7 @@ watch(
 
 .tiptap p::before {
 	content: attr(data-placeholder);
-	color: var(--grey-400);
+	color: var(--text-muted);
 	pointer-events: none;
 	block-size: 0;
 	float: inline-start;
@@ -895,17 +901,25 @@ watch(
 	}
 
 	code {
-		background-color: var(--grey-200);
-		color: var(--grey-700);
+		background-color: var(--surface-elevated);
+		color: var(--text-primary);
 		border-radius: $radius;
+		padding: .1rem .25rem;
+	}
+
+	a {
+		color: var(--link);
+		text-decoration: underline;
+		text-underline-offset: 2px;
 	}
 
 	pre {
-		background: var(--grey-200);
-		color: var(--grey-700);
+		background: var(--code-background);
+		color: var(--text-primary);
 		font-family: JetBrainsMono, monospace;
 		padding: 0.75rem 1rem;
 		border-radius: $radius;
+		border: 1px solid var(--border-subtle);
 
 		code {
 			color: inherit;
@@ -977,12 +991,13 @@ watch(
 
 	blockquote {
 		padding-inline-start: 1rem;
-		border-inline-start: 2px solid rgba(#0d0d0d, 0.1);
+		border-inline-start: 3px solid color-mix(in srgb, var(--accent-primary) 55%, var(--border-subtle));
+		color: var(--text-secondary);
 	}
 
 	hr {
 		border: none;
-		border-block-start: 2px solid rgba(#0d0d0d, 0.1);
+		border-block-start: 2px solid var(--border-subtle);
 		margin: 2rem 0;
 	}
 	
@@ -997,7 +1012,7 @@ watch(
 		td,
 		th {
 			min-inline-size: 1em;
-			border: 2px solid var(--grey-300) !important;
+			border: 2px solid var(--border-subtle) !important;
 			padding: 3px 5px;
 			vertical-align: top;
 			box-sizing: border-box;
@@ -1011,7 +1026,8 @@ watch(
 		th {
 			font-weight: bold;
 			text-align: start;
-			background-color: var(--grey-200);
+			background-color: var(--surface-elevated);
+			color: var(--text-primary);
 		}
 
 		.selectedCell:after {
@@ -1073,7 +1089,7 @@ ul[data-type='taskList'] {
 	margin-inline-start: 0;
 
 	li[data-checked='true'] > div > :not(ul, ol) {
-		color: var(--grey-500);
+		color: var(--text-muted);
 		text-decoration: line-through;
 	}
 
@@ -1099,16 +1115,16 @@ ul[data-type='taskList'] {
 }
 
 .editor-bubble__wrapper {
-	background: var(--white);
+	background: var(--surface-elevated);
 	border-radius: $radius;
-	border: 1px solid var(--grey-200);
+	border: 1px solid var(--border-subtle);
 	box-shadow: var(--shadow-md);
 	display: flex;
 	overflow: hidden;
 }
 
 .editor-bubble__button {
-	color: var(--grey-700);
+	color: var(--text-secondary);
 	transition: all $transition;
 	background: transparent;
 
@@ -1122,7 +1138,13 @@ ul[data-type='taskList'] {
 	}
 
 	&:hover {
-		background: var(--grey-200);
+		background: color-mix(in srgb, var(--accent-primary) 12%, var(--surface-elevated));
+		color: var(--text-primary);
+	}
+
+	&.is-active {
+		color: var(--accent-primary);
+		background: color-mix(in srgb, var(--accent-primary) 14%, var(--surface-elevated));
 	}
 
 	&--text {
@@ -1150,10 +1172,10 @@ ul.tiptap__editor-actions {
 	}
 
 	&, a {
-		color: var(--grey-500);
+		color: var(--text-muted);
 
 		&.done-edit {
-			color: var(--primary);
+			color: var(--accent-primary);
 		}
 	}
 

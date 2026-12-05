@@ -5,7 +5,7 @@ import {useSetReactionMutation} from '@/client/queries/reactions'
 import BaseButton from '@/components/base/BaseButton.vue'
 import {getDisplayName} from '@/helpers/user'
 import {useI18n} from 'vue-i18n'
-import {nextTick, ref, useId} from 'vue'
+import {computed, nextTick, ref, useId} from 'vue'
 import Popup from '@/components/misc/Popup.vue'
 import {useAuthStore} from '@/stores/auth'
 
@@ -29,9 +29,11 @@ const props = withDefaults(defineProps<ReactionSubject & {
 const authStore = useAuthStore()
 const {t} = useI18n()
 const reactionMutation = useSetReactionMutation()
+// Link shares are read-only even when the server reports a writable permission.
+const isDisabled = computed(() => props.disabled || authStore.isLinkShareAuth)
 
 async function setReaction(value: string, remove: boolean) {
-	if (props.disabled || reactionMutation.isPending.value || !authStore.info) return
+	if (isDisabled.value || reactionMutation.isPending.value || !authStore.info) return
 	const user = {
 		id: authStore.info.id,
 		name: authStore.info.name,
@@ -127,7 +129,7 @@ async function toggleReaction(value: string | number) {
 			v-tooltip="getReactionTooltip(users, value)"
 			class="reaction-button"
 			:class="{'current-user-has-reacted': hasCurrentUserReactedWithEmoji(value)}"
-			:disabled="disabled"
+			:disabled="isDisabled"
 			:aria-disabled="reactionMutation.isPending.value || undefined"
 			:aria-pressed="hasCurrentUserReactedWithEmoji(value)"
 			@click="toggleReaction(value)"
@@ -135,7 +137,7 @@ async function toggleReaction(value: string | number) {
 			{{ value }} {{ users?.length }}
 		</BaseButton>
 		<Popup
-			v-if="!disabled"
+			v-if="!isDisabled"
 			v-model:open="showEmojiPicker"
 			:anchor="emojiPickerButtonRef?.$el"
 			placement="bottom-start"
@@ -170,14 +172,27 @@ async function toggleReaction(value: string | number) {
 	margin-inline-end: .25rem;
 	margin-block-end: .25rem;
 	padding: .175rem .5rem .15rem;
-	border: 1px solid var(--grey-400);
-	background: var(--grey-100);
+	border: 1px solid var(--border-subtle);
+	background: var(--surface-elevated);
+	color: var(--text-primary);
 	border-radius: 100px;
 	font-size: .75rem;
+	transition: border-color $transition, background-color $transition, color $transition;
+
+	&:hover:not(:disabled) {
+		border-color: var(--accent-hover);
+		color: var(--text-primary);
+	}
 
 	&.current-user-has-reacted {
-		border-color: var(--primary);
-		background-color: hsla(var(--primary-h), var(--primary-s), var(--primary-light-l), 0.5);
+		border-color: var(--accent-primary);
+		background-color: color-mix(in srgb, var(--accent-primary) 16%, var(--surface-elevated));
+		color: var(--text-primary);
+	}
+
+	&:disabled {
+		opacity: .7;
+		cursor: not-allowed;
 	}
 }
 </style>

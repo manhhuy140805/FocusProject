@@ -1,0 +1,246 @@
+import {enableAutoUnmount, flushPromises, mount} from '@vue/test-utils'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {nextTick} from 'vue'
+
+const updateTask = vi.hoisted(() => ({mutateAsync: vi.fn()}))
+const uploadAttachments = vi.hoisted(() => ({mutateAsync: vi.fn()}))
+const routeLeave = vi.hoisted(() => ({callback: null as null | (() => unknown)}))
+
+vi.mock('@/client/queries/taskMutations', () => ({
+	useUpdateTaskMutation: () => updateTask,
+}))
+vi.mock('@/client/queries/attachments', () => ({
+	useUploadAttachmentsMutation: () => uploadAttachments,
+}))
+vi.mock('vue-router', () => ({
+	onBeforeRouteLeave: (callback: () => unknown) => {
+		routeLeave.callback = callback
+	},
+}))
+vi.mock('vue-i18n', async importOriginal => ({
+	...await importOriginal<typeof import('vue-i18n')>(),
+	useI18n: () => ({t: (key: string) => key}),
+}))
+// The real editor loads TipTap and its extensions; the description logic only needs the contract.
+vi.mock('@/components/input/AsyncEditor', () => ({
+	default: {
+		name: 'Editor',
+		props: [
+			'modelValue',
+			'isEditEnabled',
+			'uploadCallback',
+			'placeholder',
+			'showSave',
+			'editShortcut',
+			'enableDiscardShortcut',
+			'enableMentions',
+			'projectId',
+			'storageKey',
+		],
+		emits: ['update:modelValue', 'save'],
+		template: '<div class="editor-stub" />',
+	},
+}))
+
+import Description from './Description.vue'
+import type {Task as ITask} from '@/client/generated'
+
+enableAutoUnmount(afterEach)
+
+function descriptionTask(overrides: Partial<ITask> = {}): ITask {
+	return {
+		id: 1,
+		title: 'A task',
+		description: '<p>old</p>',
+		project_id: 4,
+		done: false,
+		...overrides,
+	} as ITask
+}
+
+function mountDescription({
+	task = descriptionTask(),
+	canWrite = true,
+}: {
+	task?: ITask,
+	canWrite?: boolean,
+} = {}) {
+	return mount(Description, {
+		attachTo: document.body,
+		props: {modelValue: task, canWrite},
+		global: {
+			mocks: {$t: (key: string) => key},
+			stubs: {
+				Icon: true,
+				CustomTransition: {template: '<div><slot /></div>'},
+			},
+		},
+	})
+}
+
+function editorOf(wrapper: ReturnType<typeof mountDescription>) {
+	return wrapper.findComponent({name: 'Editor'})
+}
+
+describe('Description', () => {
+	beforeEach(() => {
+		vi.useFakeTimers()
+		updateTask.mutateAsync.mockReset()
+		updateTask.mutateAsync.mockImplementation(async (input: ITask) => input)
+		uploadAttachments.mutateAsync.mockReset()
+		routeLeave.callback = null
+		;(window as unknown as {API_URL?: string}).API_URL = 'http://localhost:3456'
+	})
+
+	afterEach(() => {
+		vi.useRealTimers()
+	})
+
+	it('keeps the editor contract: KeyE, mentions, task storage key and the five second save plumbing', () => {
+		const wrapper = mountDescription()
+
+		const editor = editorOf(wrapper)
+		expect(editor.props('isEditEnabled')).toBe(true)
+		expect(editor.props('editShortcut')).toBe('KeyE')
+		expect(editor.props('enableMentions')).toBe(true)
+		expect(editor.props('enableDiscardShortcut')).toBe(true)
+		expect(editor.props('showSave')).toBe(true)
+		expect(editor.props('storageKey')).toBe('task-description-1')
+		expect(editor.props('projectId')).toBe(4)
+	})
+
+	it('turns the editor read-only when the user cannot write', () => {
+		const wrapper = mountDescription({canWrite: false})
+
+		expect(editorOf(wrapper).props('isEditEnabled')).toBe(false)
+		expect(wrapper.find('.task-description').classes()).toContain('is-read-only')
+	})
+
+	it('waits five seconds after the last change before saving', async () => {
+		const wrapper = mountDescription()
+
+		editorOf(wrapper).vm.$emit('update:modelValue', '<p>new</p>')
+		await nextTick()
+		await vi.advanceTimersByTimeAsync(4999)
+
+		expect(updateTask.mutateAsync).not.toHaveBeenCalled()
+
+		await vi.advanceTimersByTimeAsync(1)
+
+		expect(updateTask.mutateAsync).toHaveBeenCalledTimes(1)
+		expect(updateTask.mutateAsync.mock.calls[0][0]).toMatchObject({
+			id: 1,
+			description: '<p>new</p>',
+		})
+	})
+
+	it('resets the five second timer when the content keeps changing', async () => {
+		const wrapper = mountDescription()
+
+		editorOf(wrapper).vm.$emit('update:modelValue', '<p>one</p>')
+		await nextTick()
+		await vi.advanceTimersByTimeAsync(4000)
+
+		editorOf(wrapper).vm.$emit('update:modelValue', '<p>two</p>')
+		await nextTick()
+		await vi.advanceTimersByTimeAsync(4000)
+
+		expect(updateTask.mutateAsync).not.toHaveBeenCalled()
+
+		await vi.advanceTimersByTimeAsync(1000)
+
+		expect(updateTask.mutateAsync).toHaveBeenCalledTimes(1)
+		expect(updateTask.mutateAsync.mock.calls[0][0].description).toBe('<p>two</p>')
+	})
+
+	it('saves immediately when the editor asks to save', async () => {
+		const wrapper = mountDescription()
+
+		editorOf(wrapper).vm.$emit('update:modelValue', '<p>new</p>')
+		await nextTick()
+		editorOf(wrapper).vm.$emit('save')
+		await flushPromises()
+
+		expect(updateTask.mutateAsync).toHaveBeenCalledTimes(1)
+		expect(wrapper.emitted('update:modelValue')?.at(-1)?.[0]).toMatchObject({description: '<p>new</p>'})
+	})
+
+	it('saves before leaving the route', async () => {
+		const wrapper = mountDescription()
+
+		editorOf(wrapper).vm.$emit('update:modelValue', '<p>new</p>')
+		await nextTick()
+
+		expect(routeLeave.callback).toBeTypeOf('function')
+		await routeLeave.callback!()
+		await flushPromises()
+
+		expect(updateTask.mutateAsync).toHaveBeenCalledTimes(1)
+	})
+
+	it('shows saving and then saved without flickering away the indicator', async () => {
+		let resolveUpdate: (value: ITask) => void = () => {}
+		updateTask.mutateAsync.mockReturnValueOnce(new Promise<ITask>(resolve => {
+			resolveUpdate = resolve
+		}))
+		const wrapper = mountDescription()
+
+		editorOf(wrapper).vm.$emit('update:modelValue', '<p>new</p>')
+		await nextTick()
+		await vi.advanceTimersByTime(5000)
+		await nextTick()
+
+		expect(wrapper.text()).toContain('misc.saving')
+		expect(wrapper.find('.save-indicator').classes()).toContain('is-saving')
+
+		resolveUpdate(descriptionTask({description: '<p>new</p>'}))
+		await flushPromises()
+
+		// The floor keeps the saving state readable even when the request resolves at once.
+		expect(wrapper.text()).toContain('misc.saving')
+
+		await vi.advanceTimersByTime(500)
+		await nextTick()
+
+		expect(wrapper.text()).toContain('misc.saved')
+		expect(wrapper.find('.save-indicator').classes()).toContain('is-saved')
+	})
+
+	it('stays quiet when the task was deleted while editing', async () => {
+		updateTask.mutateAsync.mockRejectedValueOnce({status: 404})
+		const wrapper = mountDescription()
+
+		editorOf(wrapper).vm.$emit('update:modelValue', '<p>new</p>')
+		await nextTick()
+
+		editorOf(wrapper).vm.$emit('save')
+		await flushPromises()
+
+		expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+		expect(wrapper.text()).not.toContain('misc.saved')
+	})
+
+	it('uploads inline images through the attachment mutation', async () => {
+		uploadAttachments.mutateAsync.mockResolvedValueOnce({
+			success: [{id: 7}],
+			errors: [],
+		})
+		const wrapper = mountDescription()
+		const file = new File(['image'], 'image.png', {type: 'image/png'})
+
+		const uploadCallback = editorOf(wrapper).props('uploadCallback') as (files: File[]) => Promise<string[]>
+
+		await expect(uploadCallback([file])).resolves.toEqual([
+			'http://localhost:3456/api/v2/tasks/1/attachments/7',
+		])
+		expect(uploadAttachments.mutateAsync).toHaveBeenCalledWith({taskId: 1, files: [file]})
+	})
+
+	it('marks the description as print-hidden when empty', async () => {
+		const wrapper = mountDescription({task: descriptionTask({description: ''})})
+
+		await nextTick()
+
+		expect(wrapper.find('.task-description').classes()).toContain('d-print-none')
+	})
+})
