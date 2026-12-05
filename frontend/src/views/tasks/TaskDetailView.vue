@@ -64,6 +64,30 @@
 					/>
 
 					<div class="detail-content">
+						<TaskProperties
+							ref="taskProperties"
+							v-model="task"
+							v-model:color="taskColor"
+							:can-write="canWrite"
+							:task-busy="taskBusy"
+							:sections="activeSections"
+							@save="saveTask"
+							@removeRepeat="removeRepeatAfter"
+							@changeProject="changeProject"
+							@toggleSubscription="toggleSubscription"
+							@fieldRef="setFieldRef"
+						>
+							<template #time-tracking>
+								<div
+									v-if="timeTrackingEnabled && activeSections.timeTracking"
+									:ref="e => setFieldRef('timeTracking', e)"
+									class="content time-tracking"
+								>
+									<TaskTimeTracking :task-id="task.id" />
+								</div>
+							</template>
+						</TaskProperties>
+
 						<!-- Description -->
 						<div class="details content description">
 							<Description
@@ -93,15 +117,6 @@
 							/>
 						</div>
 
-						<!-- Time Tracking -->
-						<div
-							v-if="timeTrackingEnabled && activeSections.timeTracking"
-							:ref="e => setFieldRef('timeTracking', e)"
-							class="content time-tracking"
-						>
-							<TaskTimeTracking :task-id="task.id" />
-						</div>
-
 						<!-- Related Tasks -->
 						<div
 							v-if="activeSections.relatedTasks"
@@ -121,28 +136,6 @@
 								:show-no-relations-notice="true"
 								:task-id="taskId"
 							/>
-						</div>
-
-						<!-- Move Task -->
-						<div
-							v-if="activeSections.moveProject"
-							class="content details"
-						>
-							<h2 class="task-section-title">
-								<span class="icon is-grey">
-									<Icon icon="list" />
-								</span>
-								{{ $t('task.detail.move') }}
-							</h2>
-							<div class="field has-addons">
-								<div class="control is-expanded">
-									<ProjectSearch
-										:ref="e => setFieldRef('moveProject', e)"
-										:filter="project => project.id !== task.project_id"
-										@update:modelValue="changeProject"
-									/>
-								</div>
-							</div>
 						</div>
 
 						<!-- Comments -->
@@ -185,218 +178,7 @@
 						v-show="isModal || !panelCollapsed"
 						class="panel-body"
 					>
-						<dl
-							v-if="canWrite || hasAnyProperty"
-							class="property-list"
-						>
-							<TaskPropertyRow
-								name="assignees"
-								icon="users"
-								:label="$t('task.attributes.assignees')"
-								:is-set="isSet.assignees"
-								:can-write="canWrite"
-							>
-								<EditAssignees
-									v-if="canWrite"
-									:ref="e => setFieldRef('assignees', e)"
-									v-model="task.assignees"
-									:project-id="task.project_id"
-									:task-id="task.id"
-								/>
-								<AssigneeList
-									v-else
-									:assignees="task.assignees ?? []"
-								/>
-							</TaskPropertyRow>
-
-							<TaskPropertyRow
-								name="labels"
-								icon="tags"
-								:label="$t('task.attributes.labels')"
-								:is-set="isSet.labels"
-								:can-write="canWrite"
-							>
-								<EditLabels
-									:ref="e => setFieldRef('labels', e)"
-									v-model="task.labels"
-									:disabled="!canWrite"
-									:task-id="taskId"
-									:creatable="!authStore.isLinkShareAuth"
-									:creation-disabled-message="authStore.isLinkShareAuth ? $t('task.label.linkShareCannotCreate') : ''"
-								/>
-							</TaskPropertyRow>
-
-							<!-- On the row because FormSelect's fragment root leaves PrioritySelect without an $el. -->
-							<TaskPropertyRow
-								:ref="e => setFieldRef('priority', e)"
-								name="priority"
-								icon="exclamation-circle"
-								:label="$t('task.attributes.priority')"
-								:is-set="isSet.priority"
-								:can-write="canWrite"
-							>
-								<PrioritySelect
-									v-model="task.priority"
-									:disabled="!canWrite"
-									@update:modelValue="setPriority"
-								/>
-							</TaskPropertyRow>
-
-							<TaskPropertyRow
-								name="percent-done"
-								icon="percent"
-								:label="$t('task.attributes.percentDone')"
-								:is-set="isSet.percentDone"
-								:can-write="canWrite"
-							>
-								<PercentDoneSelect
-									v-model="task.percent_done"
-									:disabled="!canWrite"
-									@update:modelValue="setPercentDone"
-								/>
-							</TaskPropertyRow>
-
-							<TaskPropertyRow
-								name="due-date"
-								icon="calendar"
-								:label="$t('task.detail.properties.dueDate')"
-								:is-set="isSet.dueDate"
-								:can-write="canWrite"
-								:remove-label="$t('task.detail.removeDueDate')"
-								@remove="task.due_date = ''; saveTask()"
-							>
-								<Datepicker
-									ref="dueDatePicker"
-									v-model="dueDateInput"
-									aria-labelledby="task-property-due-date-label"
-									:choose-date-label="$t('task.detail.chooseDueDate')"
-									:empty-label="$t('misc.notSet')"
-									:title="$t('task.detail.properties.dueDate')"
-									:disabled="taskBusy || !canWrite"
-									@closeOnChange="saveTask()"
-								/>
-							</TaskPropertyRow>
-
-							<TaskPropertyRow
-								name="start-date"
-								icon="play"
-								:label="$t('task.detail.properties.startDate')"
-								:is-set="isSet.startDate"
-								:can-write="canWrite"
-								:remove-label="$t('task.detail.removeStartDate')"
-								@remove="task.start_date = ''; saveTask()"
-							>
-								<Datepicker
-									v-model="startDateInput"
-									aria-labelledby="task-property-start-date-label"
-									:choose-date-label="$t('task.detail.chooseStartDate')"
-									:empty-label="$t('misc.notSet')"
-									:title="$t('task.detail.properties.startDate')"
-									:disabled="taskBusy || !canWrite"
-									@closeOnChange="saveTask()"
-								/>
-							</TaskPropertyRow>
-
-							<TaskPropertyRow
-								name="end-date"
-								icon="stop"
-								:label="$t('task.detail.properties.endDate')"
-								:is-set="isSet.endDate"
-								:can-write="canWrite"
-								:remove-label="$t('task.detail.removeEndDate')"
-								@remove="task.end_date = ''; saveTask()"
-							>
-								<Datepicker
-									v-model="endDateInput"
-									aria-labelledby="task-property-end-date-label"
-									:choose-date-label="$t('task.detail.chooseEndDate')"
-									:empty-label="$t('misc.notSet')"
-									:title="$t('task.detail.properties.endDate')"
-									:disabled="taskBusy || !canWrite"
-									@closeOnChange="saveTask()"
-								/>
-							</TaskPropertyRow>
-
-							<TaskPropertyRow
-								name="reminders"
-								:icon="['far', 'clock']"
-								:label="$t('task.attributes.reminders')"
-								:is-set="isSet.reminders"
-								:can-write="canWrite"
-							>
-								<Reminders
-									:ref="e => setFieldRef('reminders', e)"
-									v-model="task.reminders"
-									:default-relative-to="remindersDefaultRelativeTo"
-									:disabled="!canWrite"
-									@update:modelValue="saveTask()"
-								/>
-							</TaskPropertyRow>
-
-							<TaskPropertyRow
-								name="repeat"
-								icon="history"
-								:label="$t('task.attributes.repeat')"
-								:is-set="isSet.repeatAfter"
-								:can-write="canWrite"
-								:remove-label="$t('task.detail.removeRepeat')"
-								:class="{'is-expanded': repeatEditorOpen}"
-								@remove="removeRepeatAfter"
-							>
-								<BaseButton
-									id="task-property-repeat-value"
-									aria-labelledby="task-property-repeat-label task-property-repeat-value"
-									class="property-value-button"
-									:class="{'property-empty': !isSet.repeatAfter}"
-									:disabled="!canWrite"
-									:aria-expanded="canWrite ? repeatEditorOpen : undefined"
-									@click="repeatEditorOpen = !repeatEditorOpen"
-								>
-									{{ repeatSummary }}
-									<Icon
-										v-if="canWrite"
-										icon="chevron-down"
-										class="chevron"
-									/>
-								</BaseButton>
-								<template #editor>
-									<div
-										v-if="repeatEditorOpen && canWrite"
-										class="property-editor"
-									>
-										<RepeatAfter
-											:model-value="task"
-											@update:modelValue="saveTask($event)"
-										/>
-									</div>
-								</template>
-							</TaskPropertyRow>
-
-							<TaskPropertyRow
-								name="color"
-								icon="fill-drip"
-								:label="$t('task.attributes.color')"
-								:is-set="isSet.color"
-								:can-write="canWrite"
-								:remove-label="$t('task.detail.removeColor')"
-								@remove="taskColor = ''; saveTask()"
-							>
-								<ColorPicker
-									v-if="canWrite"
-									:ref="e => setFieldRef('color', e)"
-									v-model="taskColor"
-									:resettable="false"
-									@update:modelValue="saveTask()"
-								/>
-								<ColorBubble
-									v-else
-									:color="color"
-								/>
-							</TaskPropertyRow>
-						</dl>
-
-						<!-- Created / Updated [by] -->
-						<CreatedUpdated :task="task" />
+						<!-- Activity, files and relations move into this collaboration panel in E5-T6. -->
 					</div>
 				</aside>
 			</div>
@@ -415,21 +197,18 @@
 </template>
 
 <script lang="ts" setup>
-import {parseDateOrNull} from '@/helpers/parseDateOrNull'
-import {ref, reactive, computed, watch, nextTick, onBeforeUnmount, onMounted, useTemplateRef, type ComponentPublicInstance} from 'vue'
+import {ref, reactive, computed, watch, nextTick, onBeforeUnmount, onMounted, type ComponentPublicInstance} from 'vue'
 import {useRouter, useRoute, type RouteLocation, onBeforeRouteLeave} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import {useDebounceFn, useElementSize, useIntersectionObserver, useMutationObserver} from '@vueuse/core'
 import {klona} from 'klona/lite'
 
 import {useTask} from '@/composables/useTask'
-import {getHexColor} from '@/helpers/task'
-import {createTaskDraft, mergeTask, parseRepeatAfter} from '@/helpers/task'
+import {createTaskDraft, mergeTask} from '@/helpers/task'
 
 import type {Task as ITask} from '@/client/generated'
 import type {ProjectResponse} from '@/client/queries/projects'
 
-import {PRIORITIES} from '@/constants/priorities'
 import {PERMISSIONS} from '@/constants/permissions'
 import {PRO_FEATURE} from '@/constants/proFeatures'
 import {SHORTCUTS} from '@/constants/shortcuts'
@@ -439,30 +218,18 @@ import BaseButton from '@/components/base/BaseButton.vue'
 // partials
 import Attachments from '@/components/tasks/partials/Attachments.vue'
 import TaskTimeTracking from '@/components/time-tracking/TaskTimeTracking.vue'
-import ColorPicker from '@/components/input/ColorPicker.vue'
 import Comments from '@/components/tasks/partials/Comments.vue'
-import CreatedUpdated from '@/components/tasks/partials/CreatedUpdated.vue'
-import Datepicker from '@/components/input/Datepicker.vue'
 import Description from '@/components/tasks/partials/Description.vue'
-import EditAssignees from '@/components/tasks/partials/EditAssignees.vue'
-import EditLabels from '@/components/tasks/partials/EditLabels.vue'
-import ProjectSearch from '@/components/tasks/partials/ProjectSearch.vue'
-import PercentDoneSelect from '@/components/tasks/partials/PercentDoneSelect.vue'
-import PrioritySelect from '@/components/tasks/partials/PrioritySelect.vue'
 import RelatedTasks from '@/components/tasks/partials/RelatedTasks.vue'
-import Reminders from '@/components/tasks/partials/Reminders.vue'
-import RepeatAfter from '@/components/tasks/partials/RepeatAfter.vue'
-import TaskPropertyRow from '@/components/tasks/partials/TaskPropertyRow.vue'
-import ColorBubble from '@/components/misc/ColorBubble.vue'
-import AssigneeList from '@/components/tasks/partials/AssigneeList.vue'
 import TaskHeader from '@/components/tasks/workspace/TaskHeader.vue'
+import TaskProperties, {withAutoEndDate} from '@/components/tasks/workspace/TaskProperties.vue'
+import type {TaskPropertyField} from '@/components/tasks/workspace/TaskProperties.vue'
 import Reactions from '@/components/input/Reactions.vue'
 
 import {getDefaultProjectView, getProjectViewId} from '@/helpers/projectView'
 import {scrollIntoView} from '@/helpers/scrollIntoView'
 import {getScrollParent} from '@/helpers/getScrollParent'
 import {TASK_REPEAT_MODES} from '@/types/IRepeatMode'
-import {REMINDER_PERIOD_RELATIVE_TO_TYPES} from '@/types/IReminderPeriodRelativeTo'
 import {playPopSound} from '@/helpers/playPop'
 import {isTypingTarget, matchesKey, parseKey} from '@/helpers/shortcut'
 import {taskLoadErrorAction} from './taskDetailError'
@@ -557,30 +324,7 @@ function seedTask(loaded: ITask) {
 	taskColor.value = task.value.hex_color ?? ''
 }
 
-function dateInput(field: 'due_date' | 'start_date' | 'end_date') {
-	return computed({
-		get: () => parseDateOrNull(task.value[field]),
-		set: (date: Date | string | null) => {
-			task.value[field] = parseDateOrNull(date)?.toISOString() ?? ''
-		},
-	})
-}
-const dueDateInput = dateInput('due_date')
-const startDateInput = dateInput('start_date')
-const endDateInput = dateInput('end_date')
 const hasAttachments = computed(() => (task.value.attachments?.length ?? 0) > 0)
-const remindersDefaultRelativeTo = computed(() => {
-	if (parseDateOrNull(task.value.due_date)) {
-		return REMINDER_PERIOD_RELATIVE_TO_TYPES.DUEDATE
-	}
-	if (parseDateOrNull(task.value.start_date)) {
-		return REMINDER_PERIOD_RELATIVE_TO_TYPES.STARTDATE
-	}
-	if (parseDateOrNull(task.value.end_date)) {
-		return REMINDER_PERIOD_RELATIVE_TO_TYPES.ENDDATE
-	}
-	return null
-})
 const taskLoadError = computed(() => taskQuery.error.value ? taskLoadErrorAction(taskQuery.error.value) : null)
 const trashedTask = computed(() => taskLoadError.value?.action === 'inTrash'
 	? taskLoadError.value.inTrash
@@ -663,8 +407,6 @@ const projectRoute = computed(() => ({
 const canWrite = computed(() => (
 	(taskQuery.task.value?.max_permission ?? 0) > PERMISSIONS.READ
 ))
-
-const color = computed(() => getHexColor(task.value.hex_color))
 
 const isModal = computed(() => Boolean(props.backdropView))
 
@@ -805,43 +547,8 @@ function resetSections() {
 	for (const section of Object.keys(activeSections) as SectionType[]) {
 		activeSections[section] = false
 	}
-	repeatEditorOpen.value = false
 	revealSectionsWithData()
 }
-
-const isSet = computed(() => ({
-	assignees: (task.value.assignees?.length ?? 0) > 0,
-	labels: (task.value.labels?.length ?? 0) > 0,
-	priority: task.value.priority !== PRIORITIES.UNSET,
-	percentDone: (task.value.percent_done ?? 0) > 0,
-	dueDate: Boolean(parseDateOrNull(task.value.due_date)),
-	startDate: Boolean(parseDateOrNull(task.value.start_date)),
-	endDate: Boolean(parseDateOrNull(task.value.end_date)),
-	reminders: (task.value.reminders?.length ?? 0) > 0,
-	repeatAfter: (task.value.repeat_after ?? 0) > 0
-		|| task.value.repeat_mode !== TASK_REPEAT_MODES.REPEAT_MODE_DEFAULT,
-	color: Boolean(color.value),
-}))
-const hasAnyProperty = computed(() => Object.values(isSet.value).some(Boolean))
-
-const repeatEditorOpen = ref(false)
-const repeatSummary = computed(() => {
-	if (!isSet.value.repeatAfter) {
-		return t('misc.notSet')
-	}
-	if (task.value.repeat_mode === TASK_REPEAT_MODES.REPEAT_MODE_MONTH) {
-		return t('task.repeat.monthly')
-	}
-	const fromCurrentDate = task.value.repeat_mode === TASK_REPEAT_MODES.REPEAT_MODE_FROM_CURRENT_DATE
-	const {amount, type} = parseRepeatAfter(task.value.repeat_after ?? 0)
-	if (amount === 0) {
-		return t('task.repeat.fromCurrentDate')
-	}
-	const interval = t(`task.repeat.summary.${type}`, {count: amount}, amount)
-	return fromCurrentDate
-		? t('task.repeat.summary.fromCurrentDate', {interval})
-		: interval
-})
 
 watch(taskQuery.task, async (loaded, previous) => {
 	if (!loaded) return
@@ -872,6 +579,8 @@ watch(taskLoadError, loadError => {
 	}
 })
 
+const taskProperties = ref<InstanceType<typeof TaskProperties> | null>(null)
+
 const activeFieldElements: { [id in FieldType]: HTMLElement | null } = reactive({
 	assignees: null,
 	attachments: null,
@@ -885,8 +594,6 @@ const activeFieldElements: { [id in FieldType]: HTMLElement | null } = reactive(
 	timeTracking: null,
 })
 
-const dueDatePicker = useTemplateRef<InstanceType<typeof Datepicker>>('dueDatePicker')
-
 function setFieldRef(name: FieldType, e: Element | ComponentPublicInstance | null) {
 	const element = e instanceof Element ? e : e?.$el
 	activeFieldElements[name] = element instanceof HTMLElement ? element : null
@@ -894,13 +601,31 @@ function setFieldRef(name: FieldType, e: Element | ComponentPublicInstance | nul
 
 const FOCUSABLE = 'input, select, textarea, button, [tabindex]:not([tabindex="-1"])'
 
+const propertyFields: FieldType[] = [
+	'assignees',
+	'color',
+	'dueDate',
+	'labels',
+	'moveProject',
+	'priority',
+	'reminders',
+]
+
+function isPropertyField(name: FieldType): name is TaskPropertyField {
+	return propertyFields.includes(name)
+}
+
 function setFieldActive(fieldName: FieldType) {
 	if (fieldName in activeSections) {
 		activeSections[fieldName as SectionType] = true
 	}
 	nextTick(() => {
-		const datepicker = fieldName === 'dueDate' ? dueDatePicker.value : null
-		const el: HTMLElement | null = datepicker?.$el ?? activeFieldElements[fieldName]
+		if (isPropertyField(fieldName)) {
+			taskProperties.value?.focusField(fieldName)
+			return
+		}
+
+		const el: HTMLElement | null = activeFieldElements[fieldName]
 
 		if (!el) {
 			return
@@ -910,10 +635,7 @@ function setFieldActive(fieldName: FieldType) {
 		const focusable = el.matches(`[tabindex], ${FOCUSABLE}`) ? el : el.querySelector<HTMLElement>(FOCUSABLE)
 		focusable?.focus()
 
-		// Finish scrolling before the datepicker sheet locks the page.
-		scrollIntoView(el, datepicker ? 'instant' : 'smooth')
-
-		datepicker?.open()
+		scrollIntoView(el)
 	})
 }
 
@@ -971,16 +693,7 @@ async function saveTask(
 	}
 
 	currentTask.hex_color = taskColor.value
-
-	// If no end date is being set, but a start date and due date,
-	// use the due date as the end date
-	if (
-		!parseDateOrNull(currentTask.end_date) &&
-		Boolean(parseDateOrNull(currentTask.start_date)) &&
-		Boolean(parseDateOrNull(currentTask.due_date))
-	) {
-		currentTask.end_date = currentTask.due_date
-	}
+	currentTask = withAutoEndDate(currentTask)
 
 	seedTask(mergeTask(task.value, await updateTask.mutateAsync({...currentTask, id: currentTask.id!})))
 	revealSectionsWithData()
@@ -1100,24 +813,6 @@ async function duplicateCurrentTask() {
 			params: {id: duplicatedTask.id},
 		})
 	}
-}
-
-async function setPriority(priority: number) {
-	const newTask: ITask = {
-		...task.value,
-		priority,
-	}
-
-	return saveTask(newTask)
-}
-
-async function setPercentDone(percentDone: number) {
-	const newTask: ITask = {
-		...task.value,
-		percent_done: percentDone,
-	}
-
-	return saveTask(newTask)
 }
 
 async function removeRepeatAfter() {
@@ -1297,18 +992,6 @@ h2 .button {
 	@media screen and (max-width: $tablet), print {
 		padding-block: .75rem;
 	}
-
-	@media print {
-		.property:not(.is-set),
-		.chevron,
-		:deep(.multiselect input),
-		:deep(.remove-assignee),
-		:deep(.tag .delete),
-		:deep(.reminders .remove),
-		:deep(.reminders > :not(.reminder-input)) {
-			display: none;
-		}
-	}
 }
 
 // Three-region Task Workspace for the full-page /tasks/:id view: the global
@@ -1404,259 +1087,6 @@ h2 .button {
 		border-color: color-mix(in srgb, var(--warning) 40%, transparent);
 		background: color-mix(in srgb, var(--warning) 10%, var(--scheme-main));
 	}
-}
-
-.property-list {
-	margin: 0;
-	border-block-start: 1px solid var(--grey-200);
-	font-size: .9375rem;
-}
-
-.property-empty,
-.property:not(.is-set) > :deep(dd select) {
-	color: var(--grey-600);
-	font-style: italic;
-}
-
-.property-value-button {
-	display: inline-flex;
-	align-items: center;
-	gap: .375rem;
-	flex: 1;
-	min-block-size: 2rem;
-	border-radius: $radius;
-	text-align: start;
-	color: var(--text);
-	transition: background-color $transition;
-
-	.chevron {
-		inline-size: .625rem;
-		color: var(--grey-400);
-		transition: transform 200ms ease;
-	}
-
-	&:not(:disabled):hover {
-		background: var(--scheme-main);
-	}
-
-	.is-expanded & .chevron {
-		transform: rotate(180deg);
-	}
-}
-
-.property-editor {
-	grid-column: 1 / -1;
-	padding: .25rem 0 .25rem .5rem;
-	border-inline-start: 2px solid var(--grey-200);
-	margin-block-start: .25rem;
-
-	// Bulma addons don't shrink, which pushes the unit select out of the narrow sidebar.
-	:deep(.field.has-addons) {
-		min-inline-size: 0;
-
-		.control:first-child {
-			flex: 1 1 auto;
-			min-inline-size: 0;
-		}
-	}
-}
-
-.property > dd {
-	.multiselect {
-		inline-size: 100%;
-		min-inline-size: 0;
-
-		:deep(input) {
-			flex: 1 1 5rem;
-			min-inline-size: 5rem;
-			inline-size: auto;
-			text-overflow: ellipsis;
-		}
-
-		:deep(.tag) {
-			max-inline-size: 100%;
-
-			> span {
-				min-inline-size: 0;
-				overflow: hidden;
-				text-overflow: ellipsis;
-			}
-		}
-
-		:deep(.input-wrapper:not(:focus-within)) {
-			// Beats Multiselect's !important hover border.
-			border-color: transparent !important;
-
-			&:not(:hover) {
-				background: transparent;
-			}
-		}
-	}
-
-	.user-is-tabbing & .multiselect :deep(.input-wrapper:focus-within) {
-		@include focus-ring;
-
-		.input {
-			box-shadow: none;
-		}
-	}
-
-	.datepicker {
-		flex: 1;
-		min-inline-size: 0;
-
-		:deep(.show) {
-			color: var(--text);
-			transition: background-color $transition;
-			border-radius: $radius;
-			display: block;
-			inline-size: 100%;
-			min-block-size: 2rem;
-			text-align: start;
-
-			i {
-				color: var(--grey-600);
-			}
-
-			&:hover:not(:disabled) {
-				background: var(--scheme-main);
-			}
-		}
-	}
-
-	// The selects' border, so keyboard focus looks the same without moving the text.
-	.datepicker :deep(.show),
-	.reminders :deep(.simple-button:not(.option-button)),
-	.property-value-button {
-		border: 1px solid transparent;
-		padding: calc(.25rem - 1px) calc(.5rem - 1px);
-
-		&:not(:disabled):focus-visible {
-			border-color: var(--primary);
-			background: var(--scheme-main);
-		}
-	}
-
-	.reminders {
-		inline-size: 100%;
-
-		:deep(.reminder-input:last-child) {
-			margin-block-end: 0;
-		}
-	}
-
-	.color-picker-container {
-		justify-content: flex-start;
-		min-block-size: 2rem;
-		margin-block: .1rem;
-		padding-inline-start: .5rem;
-
-		:deep(.picker:has(:focus-visible)) {
-			border-color: var(--primary);
-			@include focus-ring;
-		}
-	}
-
-	.color-bubble {
-		inline-size: 1.25rem;
-		block-size: 1.25rem;
-		margin: calc(.375rem + .1rem) .5rem;
-	}
-}
-
-.property-assignees > dd {
-	// 1px border + .25rem padding + 1.375rem avatar = the other rows' 2rem controls.
-	.edit-assignees {
-		:deep(.input-wrapper) {
-			gap: .25rem;
-			margin-block: .1rem;
-			padding: .25rem .5rem;
-		}
-
-		:deep(input) {
-			block-size: 1.375rem;
-			padding: 0;
-		}
-	}
-
-	// The placeholder alone keeps the other rows' text inset.
-	.edit-assignees.has-assignees :deep(.input-wrapper) {
-		padding-inline-start: .25rem;
-	}
-
-	// Read-only list, without the Multiselect wrapper.
-	> .assignees-list {
-		min-block-size: 2rem;
-		margin-block: .1rem;
-		// The editable field's border + padding.
-		padding-inline: calc(.25rem + 1px);
-		align-items: center;
-	}
-}
-
-.property-assignees > :deep(dd .assignees-list) {
-	flex-wrap: wrap;
-	gap: .25rem;
-	transition: margin-inline-start $transition;
-
-	// Otherwise the wrapper's gap still pushes the input away.
-	&:empty {
-		display: none;
-	}
-
-	.assignee {
-		// The task view's `*` opacity transition overrides AssigneeList's.
-		transition: margin-inline-start $transition;
-
-		&:not(:first-child) {
-			margin-inline-start: 0;
-		}
-	}
-
-	.avatar-wrapper {
-		margin-inline-end: 0;
-	}
-
-	.avatar {
-		inline-size: 1.375rem;
-		block-size: 1.375rem;
-	}
-
-	.remove-assignee {
-		inset-block-start: -.25rem;
-		inset-inline: auto -.25rem;
-		inline-size: .75rem;
-		block-size: .75rem;
-		padding: 0;
-		font-size: .5rem;
-		box-shadow: var(--shadow-sm);
-	}
-
-	.user {
-		margin: 0;
-	}
-
-	.username {
-		display: none;
-	}
-}
-
-@media (hover: hover) {
-	// The list's margin offsets the avatars', so a wrapped line doesn't start outside the field.
-	.property-assignees:not(:hover, :focus-within) > :deep(dd .assignees-list) {
-		margin-inline-start: calc(.4375rem + .25rem);
-
-		.assignee {
-			margin-inline-start: calc(-.4375rem - .25rem);
-		}
-	}
-}
-
-:deep(.created) {
-	margin-block-start: 1rem;
-	font-size: .8125rem;
-	color: var(--grey-500);
-	text-align: start;
 }
 
 .scroll-to-comments-button {

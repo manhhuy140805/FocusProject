@@ -84,7 +84,7 @@ const emit = defineEmits<{
 		}
 	}
 
-	@container task-sidebar (inline-size < 19rem) {
+	@container task-properties (inline-size < 19rem) {
 		grid-template-columns: 1fr;
 
 		dt {
