@@ -201,10 +201,18 @@ test.describe('Project View Kanban', () => {
 		const tasks = await createTaskWithBuckets(buckets, 2)
 		await page.goto('/projects/1/4')
 
+		await page.waitForLoadState('networkidle')
 		const sourceTask = page.locator('.kanban .bucket .tasks .task').filter({hasText: tasks[0].title}).first()
 		const targetBucket = page.locator('.kanban .bucket:nth-child(2) .tasks')
-		// Drop near the top of the empty target bucket: releasing over its "Add a task" footer does not register the drop.
-		await sourceTask.dragTo(targetBucket, {targetPosition: {x: 100, y: 60}})
+		// Sortable starts a native drag only after pointer moves, and a single-step dragTo never begins one.
+		const sourceBox = (await sourceTask.boundingBox())!
+		const targetBox = (await targetBucket.boundingBox())!
+		await page.mouse.move(sourceBox.x + sourceBox.width / 2, sourceBox.y + sourceBox.height / 2)
+		await page.mouse.down()
+		await page.mouse.move(sourceBox.x + 10, sourceBox.y + 10, {steps: 5})
+		await page.waitForTimeout(300)
+		await page.mouse.move(targetBox.x + targetBox.width / 2, targetBox.y + targetBox.height / 2, {steps: 20})
+		await page.mouse.up()
 
 		await expect(page.locator('.kanban .bucket:nth-child(2) .tasks')).toContainText(tasks[0].title)
 		await expect(page.locator('.kanban .bucket:nth-child(1) .tasks')).not.toContainText(tasks[0].title)

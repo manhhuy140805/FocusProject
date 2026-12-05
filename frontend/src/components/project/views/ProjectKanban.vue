@@ -611,11 +611,28 @@ function updateTasks(bucketId: number, tasks: BucketResponse['tasks']) {
 		: bucket)
 }
 
+// Sortable ignores the last dragover right after it swaps within the source list (its global
+// `_silent` flag), so a quick release can report the source list while the pointer is over another bucket.
+let lastDragPoint: {x: number, y: number} | null = null
+
+function trackDragPoint(event: DragEvent) {
+	lastDragPoint = {x: event.clientX, y: event.clientY}
+}
+
+function bucketIndexAtLastDragPoint(): number | undefined {
+	if (lastDragPoint === null) return undefined
+	const list = document.elementFromPoint(lastDragPoint.x, lastDragPoint.y)?.closest<HTMLElement>('.tasks[data-bucket-index]')
+	return list ? Number(list.dataset.bucketIndex) : undefined
+}
+
 async function updateTaskPosition(e: SortableEvent & {originalEvent?: MouseEvent}) {
 	const project = projectId.value
 	const view = props.viewId
 	drag.value = false
 	dragExpandedBuckets.value.clear()
+	document.removeEventListener('dragover', trackDragPoint, true)
+	const pointedBucketIndex = bucketIndexAtLastDragPoint()
+	lastDragPoint = null
 	try {
 		const {moved} = await handleTaskDropToProject(e, task => {
 			// A moved task stays in a pseudo-project board (favorites, saved filters) until the board is re-read.
@@ -624,12 +641,26 @@ async function updateTaskPosition(e: SortableEvent & {originalEvent?: MouseEvent
 			}
 		})
 		if (moved) return
-		const bucket = buckets.value[Number(e.to.dataset.bucketIndex)]
-		const index = bucket?.tasks.findIndex(task => task.id === Number(e.item.dataset.taskId)) ?? -1
-		if (!bucket || index < 0) return
-		const task = bucket.tasks[index]
+		const taskId = Number(e.item.dataset.taskId)
+		const sourceIndex = Number(e.from.dataset.bucketIndex)
+		const reportedIndex = Number(e.to.dataset.bucketIndex)
+		const droppedAcross = reportedIndex === sourceIndex
+			&& pointedBucketIndex !== undefined
+			&& pointedBucketIndex !== sourceIndex
+			&& buckets.value[pointedBucketIndex] !== undefined
+		const bucket = buckets.value[droppedAcross ? pointedBucketIndex : reportedIndex]
+		const sourceTask = buckets.value[sourceIndex]?.tasks.find(task => task.id === taskId)
+		if (!bucket) return
+		let index = bucket.tasks.findIndex(task => task.id === taskId)
+		if (droppedAcross) {
+			// Not in the target list yet: append after its last task.
+			if (!sourceTask) return
+			index = bucket.tasks.length
+		}
+		if (index < 0) return
+		const task = droppedAcross ? sourceTask! : bucket.tasks[index]
 		const before = bucket.tasks[index - 1]
-		const after = bucket.tasks[index + 1]
+		const after = droppedAcross ? undefined : bucket.tasks[index + 1]
 		if (bucket.id !== sourceBucket.value) {
 			const result = await moveMutation.mutateAsync({project, view, bucket: bucket.id, task})
 			if (result.bucket_id !== undefined && result.bucket_id !== bucket.id) return
@@ -849,6 +880,8 @@ function dragstart(bucket: BucketResponse) {
 }
 
 function handleTaskDragStart(e: SortableEvent) {
+	lastDragPoint = null
+	document.addEventListener('dragover', trackDragPoint, true)
 	const taskId = Number(e.item.dataset.taskId)
 	const bucketIndex = Number(e.from.dataset.bucketIndex)
 	const bucket = buckets.value[bucketIndex]
