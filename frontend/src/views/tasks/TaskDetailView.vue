@@ -105,6 +105,22 @@
 							:disabled="!canWrite"
 						/>
 
+						<!-- Subtasks -->
+						<div class="content details mbe-0 subtasks">
+							<h2 class="task-section-title">
+								<span class="icon is-grey">
+									<Icon icon="list" />
+								</span>
+								{{ $t('task.relation.kinds.subtask', task.related_tasks?.subtask?.length ?? 0) }}
+							</h2>
+							<TaskSubtasks
+								:task-id="taskId"
+								:initial-related-tasks="task.related_tasks"
+								:project-id="task.project_id"
+								:edit-enabled="canWrite"
+							/>
+						</div>
+
 						<!-- Attachments -->
 						<div
 							v-show="activeSections.attachments || hasAttachments"
@@ -117,9 +133,9 @@
 							/>
 						</div>
 
-						<!-- Related Tasks -->
+						<!-- Parent & Related Tasks -->
 						<div
-							v-if="activeSections.relatedTasks"
+							v-if="activeSections.relatedTasks || hasOtherRelations"
 							class="content details mbe-0"
 						>
 							<h2 class="task-section-title">
@@ -135,6 +151,7 @@
 								:project-id="task.project_id"
 								:show-no-relations-notice="true"
 								:task-id="taskId"
+								mode="relations"
 							/>
 						</div>
 
@@ -221,6 +238,7 @@ import TaskTimeTracking from '@/components/time-tracking/TaskTimeTracking.vue'
 import Comments from '@/components/tasks/partials/Comments.vue'
 import Description from '@/components/tasks/partials/Description.vue'
 import RelatedTasks from '@/components/tasks/partials/RelatedTasks.vue'
+import TaskSubtasks from '@/components/tasks/workspace/TaskSubtasks.vue'
 import TaskHeader from '@/components/tasks/workspace/TaskHeader.vue'
 import TaskProperties, {withAutoEndDate} from '@/components/tasks/workspace/TaskProperties.vue'
 import type {TaskPropertyField} from '@/components/tasks/workspace/TaskProperties.vue'
@@ -325,6 +343,8 @@ function seedTask(loaded: ITask) {
 }
 
 const hasAttachments = computed(() => (task.value.attachments?.length ?? 0) > 0)
+const hasOtherRelations = computed(() => Object.entries(task.value.related_tasks ?? {})
+	.some(([kind, tasks]) => kind !== 'subtask' && (tasks?.length ?? 0) > 0))
 const taskLoadError = computed(() => taskQuery.error.value ? taskLoadErrorAction(taskQuery.error.value) : null)
 const trashedTask = computed(() => taskLoadError.value?.action === 'inTrash'
 	? taskLoadError.value.inTrash
@@ -540,7 +560,7 @@ const activeSections: Record<SectionType, boolean> = reactive({
 function revealSectionsWithData() {
 	activeSections.attachments ||= hasAttachments.value
 	activeSections.timeTracking ||= (task.value.time_entries_count ?? 0) > 0
-	activeSections.relatedTasks ||= Object.keys(task.value.related_tasks ?? {}).length > 0
+	activeSections.relatedTasks ||= hasOtherRelations.value
 }
 
 function resetSections() {
@@ -821,8 +841,11 @@ async function removeRepeatAfter() {
 	await saveTask()
 }
 
-function setRelatedTasksActive() {
+async function setRelatedTasksActive() {
 	setFieldActive('relatedTasks')
+
+	// The section is unmounted until activeSections flips, so wait for the ref to exist.
+	await nextTick()
 
 	// If the related tasks are already available, show the form again
 	const el = activeFieldElements['relatedTasks']

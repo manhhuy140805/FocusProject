@@ -1,7 +1,35 @@
 <template>
-	<div class="task-relations">
+	<div
+		class="task-relations"
+		:class="{
+			'task-relations--subtasks': isSubtasksMode,
+			'task-relations--relations': isRelationsMode,
+		}"
+	>
+		<div
+			v-if="isSubtasksMode"
+			class="task-relations-toolbar"
+		>
+			<span class="subtask-progress">
+				{{ completedSubtaskCount }} / {{ subtasks.length }}
+			</span>
+			<XButton
+				v-if="editEnabled"
+				id="showSubtaskFormButton"
+				v-tooltip="$t('task.relation.kinds.subtask', 1)"
+				:aria-label="$t('task.relation.kinds.subtask', 1)"
+				class="add-task-relation-button"
+				:class="{'is-active': showNewRelationForm}"
+				variant="secondary"
+				icon="plus"
+				:shadow="false"
+				@click="toggleNewRelationForm"
+			>
+				{{ $t('task.relation.kinds.subtask', 1) }}
+			</XButton>
+		</div>
 		<XButton
-			v-if="editEnabled && Object.keys(relatedTasks).length > 0"
+			v-else-if="editEnabled"
 			id="showRelatedTasksFormButton"
 			v-tooltip="$t('task.relation.add')"
 			:aria-label="$t('task.relation.add')"
@@ -10,7 +38,7 @@
 			variant="secondary"
 			icon="plus"
 			:shadow="false"
-			@click="showNewRelationForm = !showNewRelationForm"
+			@click="toggleNewRelationForm"
 		/>
 		<transition-group name="fade">
 			<template v-if="editEnabled && showCreate">
@@ -18,7 +46,7 @@
 					key="label"
 					class="label"
 				>
-					{{ $t('task.relation.new') }}
+					{{ isSubtasksMode ? $t('task.relation.kinds.subtask', 1) : $t('task.relation.new') }}
 					<CustomTransition name="fade">
 						<span
 							v-if="isSaving"
@@ -77,6 +105,7 @@
 					<QuickAddMagic />
 				</div>
 				<div
+					v-if="!isSubtasksMode"
 					key="field-kind"
 					class="field has-addons mbe-4"
 				>
@@ -86,11 +115,8 @@
 								v-model="newTaskRelation.kind"
 								:aria-label="$t('task.relation.select')"
 							>
-								<option value="unset">
-									{{ $t('task.relation.select') }}
-								</option>
 								<option
-									v-for="rk in RELATION_KINDS"
+									v-for="rk in SELECTABLE_RELATION_KINDS"
 									:key="`option_${rk}`"
 									:value="rk"
 								>
@@ -105,6 +131,15 @@
 						</XButton>
 					</div>
 				</div>
+				<div
+					v-else
+					key="field-submit"
+					class="field mbe-4"
+				>
+					<XButton @click="addTaskRelation()">
+						{{ $t('misc.create') }}
+					</XButton>
+				</div>
 			</template>
 		</transition-group>
 
@@ -113,16 +148,20 @@
 			:key="rts.kind"
 			class="related-tasks"
 		>
-			<span class="title">{{ rts.title }}</span>
+			<span
+				v-if="!isSubtasksMode"
+				class="title"
+			>{{ rts.title }}</span>
 			<div class="tasks">
 				<div
 					v-for="task in rts.tasks"
 					:key="task.id"
 					class="task"
 				>
-					<div class="is-flex is-align-items-center">
+					<div class="task-main is-flex is-align-items-center">
 						<FancyCheckbox
 							:model-value="task.done ?? false"
+							:disabled="!editEnabled"
 							class="task-done-checkbox"
 							@update:modelValue="toggleTaskDone({...task, done: $event})"
 						/>
@@ -145,6 +184,28 @@
 							{{ task.title }}
 						</RouterLink>
 					</div>
+					<div class="task-indicators">
+						<PriorityLabel
+							:priority="task.priority ?? 0"
+							:done="task.done"
+						/>
+						<AssigneeList
+							v-if="(task.assignees?.length ?? 0) > 0"
+							:assignees="task.assignees ?? []"
+							:avatar-size="20"
+							inline
+						/>
+						<span
+							v-if="hasValidDueDate(task)"
+							v-tooltip="formatDateLong(task.due_date)"
+							class="subtask-due"
+						>
+							<Icon icon="calendar-day" />
+							<time :datetime="formatISO(task.due_date)">
+								{{ formatDisplayDate(task.due_date) }}
+							</time>
+						</span>
+					</div>
 					<BaseButton
 						v-if="editEnabled"
 						class="remove"
@@ -160,28 +221,20 @@
 			</div>
 		</div>
 		<p
-			v-if="showNoRelationsNotice && Object.keys(relatedTasks).length === 0"
+			v-if="showEmptyNotice"
 			class="none"
 		>
 			{{ $t('task.relation.noneYet') }}
 		</p>
 
-		<Modal
+		<ConfirmationDialog
 			:enabled="relationToDelete !== undefined"
-			@close="relationToDelete = undefined"
-			@submit="removeTaskRelation()"
-		>
-			<template #header>
-				<span>{{ $t('task.relation.delete') }}</span>
-			</template>
-
-			<template #text>
-				<p>
-					{{ $t('task.relation.deleteText1') }}<br>
-					<strong class="has-text-white">{{ $t('misc.cannotBeUndone') }}</strong>
-				</p>
-			</template>
-		</Modal>
+			:title="$t('task.relation.delete')"
+			:message="$t('task.relation.deleteText1')"
+			:loading="deleteRelation.isPending.value"
+			@confirm="removeTaskRelation()"
+			@cancel="relationToDelete = undefined"
+		/>
 	</div>
 </template>
 
@@ -196,14 +249,17 @@ import {useCreateTaskRelationMutation, useDeleteTaskRelationMutation, useUpdateT
 import {createTaskDraft, getTaskIdentifier} from '@/helpers/task'
 import type {Task as ITask} from '@/client/generated'
 import type {TaskRelation as ITaskRelation} from '@/client/generated'
-import {RELATION_KINDS, type IRelationKind} from '@/types/IRelationKind'
-
+import {RELATION_KINDS} from '@/types/IRelationKind'
+import {formatDateLong, formatDisplayDate, formatISO} from '@/helpers/time/formatDate'
 
 import CustomTransition from '@/components/misc/CustomTransition.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import Multiselect from '@/components/input/Multiselect.vue'
 import FancyCheckbox from '@/components/input/FancyCheckbox.vue'
 import QuickAddMagic from '@/components/tasks/partials/QuickAddMagic.vue'
+import PriorityLabel from '@/components/tasks/partials/PriorityLabel.vue'
+import AssigneeList from '@/components/tasks/partials/AssigneeList.vue'
+import ConfirmationDialog from '@/components/misc/ConfirmationDialog.vue'
 
 import {error, success} from '@/message'
 import {useQuickAddTask} from '@/composables/useQuickAddTask'
@@ -211,16 +267,38 @@ import {useProjects} from '@/composables/useProjects'
 import {useAuthStore} from '@/stores/auth'
 import {playPopSound} from '@/helpers/playPop'
 
+// RELATION_KINDS predates the API's duplicateof kind, so add it to the selector without
+// introducing a parallel relation model: every value still maps to a native relation kind.
+type RelationKind =
+	| 'subtask'
+	| 'parenttask'
+	| 'related'
+	| 'duplicates'
+	| 'blocking'
+	| 'blocked'
+	| 'precedes'
+	| 'follows'
+	| 'copiedfrom'
+	| 'copiedto'
+	| 'duplicateof'
+
 const props = withDefaults(defineProps<{
 	taskId: number,
 	initialRelatedTasks?: ITask['related_tasks'],
 	showNoRelationsNotice?: boolean,
 	projectId: number,
 	editEnabled: boolean,
+	mode?: 'all' | 'subtasks' | 'relations',
 }>(), {
 	initialRelatedTasks: () => ({}),
 	showNoRelationsNotice: false,
+	mode: 'all',
 })
+
+const SELECTABLE_RELATION_KINDS: readonly RelationKind[] = [
+	...RELATION_KINDS,
+	'duplicateof',
+]
 
 const {createNewTask} = useQuickAddTask()
 const updateTask = useUpdateTaskMutation()
@@ -229,22 +307,32 @@ const authStore = useAuthStore()
 const route = useRoute()
 const {t} = useI18n({useScope: 'global'})
 
-type TaskRelation = {kind: IRelationKind, task: ITask}
+type TaskRelation = {kind: RelationKind, task: ITask}
 
 const createRelation = useCreateTaskRelationMutation()
 const deleteRelation = useDeleteTaskRelationMutation()
 const isSaving = useDelayedLoading(() => createRelation.isPending.value || deleteRelation.isPending.value)
 
+const isSubtasksMode = computed(() => props.mode === 'subtasks')
+const isRelationsMode = computed(() => props.mode === 'relations')
+
 const relatedTasks = computed(() => props.initialRelatedTasks ?? {})
+const subtasks = computed(() => relatedTasks.value.subtask ?? [])
+const completedSubtaskCount = computed(() => subtasks.value.filter(task => task.done === true).length)
+
+function defaultRelationKind(): RelationKind {
+	if (isSubtasksMode.value) {
+		return 'subtask'
+	}
+	return authStore.settings.frontend_settings.default_task_relation_type as RelationKind
+}
 
 const newTaskRelation: TaskRelation = reactive({
-	kind: authStore.settings.frontend_settings.default_task_relation_type as IRelationKind,
+	kind: defaultRelationKind(),
 	task: createTaskDraft(),
 })
 
-
 const showNewRelationForm = ref(false)
-const showCreate = computed(() => Object.keys(relatedTasks.value).length === 0 || showNewRelationForm.value)
 
 const query = ref('')
 const taskQuery = useTasks(() => ({params: {q: query.value, sort_by: ['done']}}), {enabled: () => query.value !== ''})
@@ -286,33 +374,84 @@ function sortTasksForRelationSearch(tasks: ITask[]) {
 	})
 }
 
-const mapRelationKindsTitleGetter = computed(() => ({
-	'subtask': (count: number) => t('task.relation.kinds.subtask', count),
-	'parenttask': (count: number) => t('task.relation.kinds.parenttask', count),
-	'related': (count: number) => t('task.relation.kinds.related', count),
-	'duplicateof': (count: number) => t('task.relation.kinds.duplicateof', count),
-	'duplicates': (count: number) => t('task.relation.kinds.duplicates', count),
-	'blocking': (count: number) => t('task.relation.kinds.blocking', count),
-	'blocked': (count: number) => t('task.relation.kinds.blocked', count),
-	'precedes': (count: number) => t('task.relation.kinds.precedes', count),
-	'follows': (count: number) => t('task.relation.kinds.follows', count),
-	'copiedfrom': (count: number) => t('task.relation.kinds.copiedfrom', count),
-	'copiedto': (count: number) => t('task.relation.kinds.copiedto', count),
-}))
+const RELATION_ORDER: RelationKind[] = [
+	'parenttask',
+	'blocking',
+	'blocked',
+	'related',
+	'precedes',
+	'follows',
+	'duplicateof',
+	'duplicates',
+	'copiedfrom',
+	'copiedto',
+]
 
-const mappedRelatedTasks = computed(() => Object.entries(relatedTasks.value).map(
-	([kind, tasks]) => ({
-		title: mapRelationKindsTitleGetter.value[kind as IRelationKind]((tasks ?? []).length),
-		tasks: tasks ?? [],
-		kind: kind as IRelationKind,
-	}),
-))
+function relationTitle(kind: RelationKind, count: number): string {
+	return t(`task.relation.kinds.${kind}`, count)
+}
+
+const mappedRelatedTasks = computed<{kind: RelationKind, title: string, tasks: ITask[]}[]>(() => {
+	if (isSubtasksMode.value) {
+		return [{
+			kind: 'subtask',
+			title: relationTitle('subtask', subtasks.value.length),
+			tasks: subtasks.value,
+		}]
+	}
+
+	const entries = Object.entries(relatedTasks.value)
+		.filter(([kind, tasks]) => (props.mode === 'all' || kind !== 'subtask') && (tasks ?? []).length > 0)
+		.map(([kind, tasks]) => ({
+			kind: kind as RelationKind,
+			title: relationTitle(kind as RelationKind, (tasks ?? []).length),
+			tasks: tasks ?? [],
+		}))
+
+	if (!isRelationsMode.value) {
+		return entries
+	}
+
+	const rank = (kind: RelationKind) => {
+		const index = RELATION_ORDER.indexOf(kind)
+		return index === -1 ? RELATION_ORDER.length : index
+	}
+	return [...entries].sort((a, b) => rank(a.kind) - rank(b.kind))
+})
+
+const showCreate = computed(() => isSubtasksMode.value
+	? showNewRelationForm.value
+	: mappedRelatedTasks.value.length === 0 || showNewRelationForm.value)
+const showEmptyNotice = computed(() => {
+	if (isSubtasksMode.value) {
+		return subtasks.value.length === 0
+	}
+	return props.showNoRelationsNotice && mappedRelatedTasks.value.length === 0
+})
+
 const mappedFoundTasks = computed(() => query.value === ''
 	? suggestedTasks.value
 	: sortTasksForRelationSearch(foundTasks.value.filter(t => t.id !== props.taskId)))
 
-
 const saved = ref(false)
+
+function toggleNewRelationForm() {
+	showNewRelationForm.value = !showNewRelationForm.value
+	if (showNewRelationForm.value) {
+		newTaskRelation.kind = defaultRelationKind()
+	}
+}
+
+function hasValidDueDate(task: ITask) {
+	return Boolean(task.due_date) && +new Date(task.due_date ?? 0) > 0
+}
+
+function flashSaved() {
+	saved.value = true
+	setTimeout(() => {
+		saved.value = false
+	}, 2000)
+}
 
 async function addTaskRelation() {
 	if (newTaskRelation.task.id === 0 && query.value !== '') {
@@ -324,18 +463,25 @@ async function addTaskRelation() {
 		return
 	}
 
-	await createRelation.mutateAsync({
-		taskId: props.taskId,
-		other_task_id: newTaskRelation.task.id,
-		relation_kind: newTaskRelation.kind,
-	})
-	newTaskRelation.task = createTaskDraft()
-	newTaskRelation.kind = authStore.settings.frontend_settings.default_task_relation_type as IRelationKind
-	saved.value = true
-	showNewRelationForm.value = false
-	setTimeout(() => {
-		saved.value = false
-	}, 2000)
+	const selectedTaskId = newTaskRelation.task.id
+	const relationKind = newTaskRelation.kind
+	try {
+		await createRelation.mutateAsync({
+			taskId: props.taskId,
+			other_task_id: selectedTaskId,
+			relation_kind: relationKind,
+		})
+	} catch {
+		// The mutation's onError already surfaces cycle/duplicate/self errors as a toast.
+		return
+	}
+
+	if (newTaskRelation.task.id === selectedTaskId && newTaskRelation.kind === relationKind) {
+		newTaskRelation.task = createTaskDraft()
+		newTaskRelation.kind = defaultRelationKind()
+		showNewRelationForm.value = false
+	}
+	flashSaved()
 }
 
 const relationToDelete = ref<Partial<ITaskRelation>>()
@@ -352,38 +498,63 @@ async function removeTaskRelation() {
 	}
 	try {
 		const relationKind = relation.relation_kind
-		await deleteRelation.mutateAsync({relationKind, task: props.taskId!, otherTask: relation.other_task_id})
-
-		saved.value = true
-		setTimeout(() => {
-			saved.value = false
-		}, 2000)
+		await deleteRelation.mutateAsync({relationKind, task: props.taskId, otherTask: relation.other_task_id})
+		flashSaved()
+	} catch {
+		// The mutation's onError already surfaced the failure.
 	} finally {
-		relationToDelete.value = undefined
+		if (relationToDelete.value === relation) {
+			relationToDelete.value = undefined
+		}
 	}
 }
 
 async function createAndRelateTask(title: string) {
-	const newTask = await createNewTask({title, project_id: props.projectId})
+	let newTask: ITask
+	try {
+		newTask = await createNewTask({title, project_id: props.projectId})
+	} catch {
+		return
+	}
 	newTaskRelation.task = newTask
 	await addTaskRelation()
 }
 
 async function toggleTaskDone(task: ITask) {
-	await updateTask.mutateAsync({...task, id: task.id!})
-	
+	if (!props.editEnabled) {
+		return
+	}
+
+	try {
+		await updateTask.mutateAsync({...task, id: task.id!})
+	} catch {
+		return
+	}
+
 	if (task.done) {
 		playPopSound()
 	}
-	
+
 	success({message: t('task.detail.updateSuccess')})
 }
 </script>
 
 <style lang="scss" scoped>
-.add-task-relation-button {
-	margin-block-start: -3rem;
+.task-relations-toolbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: .5rem;
+	padding-block-end: .5rem;
+}
 
+.subtask-progress {
+	color: var(--grey-500);
+	font-size: .875rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.add-task-relation-button {
 	svg {
 		transition: transform $transition;
 	}
@@ -391,6 +562,10 @@ async function toggleTaskDone(task: ITask) {
 	&.is-active svg {
 		transform: rotate(45deg);
 	}
+}
+
+.task-relations > .add-task-relation-button {
+	margin-block-start: -3rem;
 }
 
 .different-project {
@@ -415,7 +590,9 @@ async function toggleTaskDone(task: ITask) {
 .task {
 	display: flex;
 	flex-wrap: wrap;
+	align-items: center;
 	justify-content: space-between;
+	gap: .25rem .5rem;
 	padding: .75rem;
 	transition: background-color $transition;
 	border-radius: $radius;
@@ -432,7 +609,31 @@ async function toggleTaskDone(task: ITask) {
 			color: var(--grey-900);
 		}
 	}
+}
 
+.task-main {
+	min-inline-size: 0;
+	flex: 1 1 12rem;
+}
+
+.task-indicators {
+	display: inline-flex;
+	align-items: center;
+	gap: .5rem;
+	color: var(--grey-500);
+	font-size: .8125rem;
+
+	:deep(.priority-label) {
+		inline-size: auto;
+		white-space: nowrap;
+	}
+}
+
+.subtask-due {
+	display: inline-flex;
+	align-items: center;
+	gap: .25rem;
+	white-space: nowrap;
 }
 
 .remove {
@@ -442,7 +643,8 @@ async function toggleTaskDone(task: ITask) {
 	transition: opacity $transition;
 }
 
-.task:hover .remove {
+.task:hover .remove,
+.task:focus-within .remove {
 	opacity: 1;
 }
 
@@ -466,8 +668,8 @@ async function toggleTaskDone(task: ITask) {
 	}
 }
 
-// FIXME: The height of the actual checkbox in the <FancyCheckbox/> component is too much resulting in a 
-//  weired positioning of the checkbox. Setting the height here is a workaround until we fix the styling 
+// FIXME: The height of the actual checkbox in the <FancyCheckbox/> component is too much resulting in a
+//  weired positioning of the checkbox. Setting the height here is a workaround until we fix the styling
 //  of the component.
 .task-done-checkbox {
 	padding: 0;
