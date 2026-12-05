@@ -7,7 +7,10 @@ import {createMemoryHistory, createRouter} from 'vue-router'
 
 const sdk = vi.hoisted(() => ({
 	tasksList: vi.fn(async (_request: {query: Record<string, unknown>}) => ({
-		data: {items: [], total_pages: 1},
+		data: {items: [], total: 0, total_pages: 1},
+	})),
+	projectTasksList: vi.fn(async (_request: {path: {project: number}, query: Record<string, unknown>}) => ({
+		data: {items: [], total: 0, total_pages: 1},
 	})),
 }))
 
@@ -15,11 +18,11 @@ vi.mock('@/client/generated', () => sdk)
 
 const auth = reactive({
 	authenticated: true,
-	settings: {frontend_settings: {filter_id_used_on_overview: undefined, sidebar_width: 250}},
+	settings: {frontend_settings: {filter_id_used_on_overview: undefined as number | undefined, sidebar_width: 250}},
 })
 
 vi.mock('@/stores/auth', () => ({useAuthStore: () => auth}))
-vi.mock('@/composables/useProjects', () => ({useProjects: () => ({projects: {}})}))
+vi.mock('@/composables/useProjects', () => ({useProjects: () => ({projects: {42: {id: 42}}})}))
 vi.mock('@/composables/useLabels', () => ({useLabels: () => ({getLabelById: vi.fn()})}))
 vi.mock('@/helpers/setTitle', () => ({setTitle: vi.fn()}))
 vi.mock('vue-i18n', async importOriginal => ({
@@ -31,17 +34,14 @@ import ShowTasks from './ShowTasks.vue'
 
 enableAutoUnmount(afterEach)
 
-async function mountUpcoming() {
+async function mountShowTasks(props: Record<string, unknown> = {}) {
 	const router = createRouter({
 		history: createMemoryHistory(),
 		routes: [{path: '/', component: {render: () => null}}],
 	})
 	await router.push('/')
 	return shallowMount(ShowTasks, {
-		props: {
-			dateFrom: 'now/d',
-			dateTo: 'now/d+1d',
-		},
+		props,
 		global: {
 			plugins: [
 				createPinia(),
@@ -50,13 +50,27 @@ async function mountUpcoming() {
 			],
 			mocks: {$t: (key: string) => key},
 			stubs: {
-				Card: true,
+				Card: {template: '<div class="card"><slot /></div>'},
 				XButton: true,
 				'i18n-t': true,
 				DatepickerWithRange: {render: () => null},
+				EmptyState: {props: ['title'], template: '<div class="empty-state-stub">{{ title }}</div>'},
+				ErrorState: {
+					props: ['error', 'retrying'],
+					emits: ['retry'],
+					template: '<div class="error-state-stub" role="alert"><button @click="$emit(\'retry\')">retry</button></div>',
+				},
+				Skeleton: {template: '<span class="skeleton-stub" />'},
 			},
 			directives: {tooltip: () => {}, cy: () => {}},
 		},
+	})
+}
+
+async function mountUpcoming() {
+	return mountShowTasks({
+		dateFrom: 'now/d',
+		dateTo: 'now/d+1d',
 	})
 }
 
@@ -65,7 +79,11 @@ function lastQuery(): Record<string, unknown> {
 }
 
 describe('Upcoming filters', () => {
-	beforeEach(() => sdk.tasksList.mockClear())
+	beforeEach(() => {
+		sdk.tasksList.mockClear()
+		sdk.projectTasksList.mockClear()
+		auth.settings.frontend_settings.filter_id_used_on_overview = undefined
+	})
 
 	it('reloads tasks when overdue tasks are enabled and disabled', async () => {
 		const wrapper = await mountUpcoming()
@@ -113,5 +131,55 @@ describe('Upcoming filters', () => {
 		auth.settings = {frontend_settings: {filter_id_used_on_overview: undefined, sidebar_width: 300}}
 		await flushPromises()
 		expect(sdk.tasksList).toHaveBeenCalledTimes(1)
+	})
+})
+
+describe('Overview states and saved filter preservation', () => {
+	beforeEach(() => {
+		sdk.tasksList.mockReset()
+		sdk.tasksList.mockResolvedValue({data: {items: [], total: 0, total_pages: 1}})
+		sdk.projectTasksList.mockReset()
+		sdk.projectTasksList.mockResolvedValue({data: {items: [], total: 0, total_pages: 1}})
+		auth.settings.frontend_settings.filter_id_used_on_overview = undefined
+	})
+
+	it('uses filter_id_used_on_overview on overview when no labelIds are set and bypasses it for label filtering', async () => {
+		auth.settings.frontend_settings.filter_id_used_on_overview = 42
+		const wrapper = await mountShowTasks()
+		await flushPromises()
+
+		expect(sdk.projectTasksList).toHaveBeenCalledWith(
+			expect.objectContaining({path: {project: 42}}),
+		)
+
+		await wrapper.setProps({labelIds: ['7']})
+		await flushPromises()
+
+		expect(sdk.tasksList).toHaveBeenCalledTimes(1)
+		expect(lastQuery().filter).toBe('done = false && labels in 7')
+	})
+
+	it('renders Skeleton while loading, EmptyState when empty, and ErrorState on failure', async () => {
+		let rejectFetch!: (err: Error) => void
+		sdk.tasksList.mockImplementationOnce(() => new Promise((_resolve, reject) => {
+			rejectFetch = reject
+		}))
+
+		const wrapper = await mountShowTasks()
+		expect(wrapper.find('.show-tasks-skeleton-card').exists()).toBe(true)
+
+		rejectFetch(new Error('Failed to load'))
+		await flushPromises()
+
+		const errorEl = wrapper.find('.error-state-stub')
+		expect(errorEl.exists()).toBe(true)
+
+		sdk.tasksList.mockResolvedValue({data: {items: [], total: 0, total_pages: 1}})
+		await errorEl.find('button').trigger('click')
+		await flushPromises()
+
+		expect(wrapper.find('.error-state-stub').exists()).toBe(false)
+		expect(wrapper.find('.empty-state-stub').exists()).toBe(true)
+		expect(wrapper.find('.empty-state-stub').text()).toBe('task.show.noTasks')
 	})
 })

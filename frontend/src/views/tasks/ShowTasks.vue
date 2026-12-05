@@ -3,9 +3,17 @@
 		v-cy="'showTasks'"
 		class="is-max-width-desktop has-text-start"
 	>
-		<h2 class="mbe-2 title">
-			{{ pageTitle }}
-		</h2>
+		<div class="show-tasks-header">
+			<h2 class="title show-tasks-title">
+				{{ pageTitle }}
+			</h2>
+			<span
+				v-if="hasTasks"
+				class="show-tasks-count"
+			>
+				{{ taskTotal }}
+			</span>
+		</div>
 		<Message
 			v-if="filteredLabels.length > 0"
 			class="label-filter-info mbe-2"
@@ -71,15 +79,44 @@
 				{{ $t('task.show.overdue') }}
 			</FancyCheckbox>
 		</p>
-		<template v-if="!loading && (!tasks || tasks.length === 0) && showNothingToDo">
-			<h3 class="has-text-centered mbs-6">
-				{{ $t('task.show.noTasks') }}
-			</h3>
-			<LlamaCool class="llama-cool" />
-		</template>
-
+		<ErrorState
+			v-if="taskQuery.isError.value"
+			:error="taskQuery.error.value"
+			:retrying="loading"
+			class="mbs-2"
+			@retry="updateTasks"
+		/>
 		<Card
-			v-if="hasTasks"
+			v-else-if="loading && !hasTasks"
+			:padding="false"
+			:has-content="false"
+			class="show-tasks-skeleton-card"
+		>
+			<ul class="p-2 tasks">
+				<li
+					v-for="index in 5"
+					:key="index"
+					class="show-tasks-skeleton-row"
+				>
+					<Skeleton
+						width="60%"
+						height="1rem"
+					/>
+					<Skeleton
+						width="20%"
+						height="0.875rem"
+					/>
+				</li>
+			</ul>
+		</Card>
+		<EmptyState
+			v-else-if="!loading && !hasTasks"
+			icon="check-double"
+			:title="$t('task.show.noTasks')"
+			class="show-tasks-empty"
+		/>
+		<Card
+			v-else-if="hasTasks"
 			:padding="false"
 			class="has-overflow"
 			:has-content="false"
@@ -99,11 +136,6 @@
 				</li>
 			</ul>
 		</Card>
-		<div
-			v-else
-			:class="{ 'is-loading': showLoading}"
-			class="spinner"
-		/>
 	</div>
 </template>
 
@@ -111,26 +143,26 @@
 import {computed, ref, watch, watchEffect} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
+import {useQuery} from '@tanstack/vue-query'
 
 import {formatDate} from '@/helpers/time/formatDate'
 import {setTitle} from '@/helpers/setTitle'
 
 import BaseButton from '@/components/base/BaseButton.vue'
+import EmptyState from '@/components/misc/EmptyState.vue'
+import ErrorState from '@/components/misc/ErrorState.vue'
 import Icon from '@/components/misc/Icon'
 import Message from '@/components/misc/Message.vue'
+import Skeleton from '@/components/misc/Skeleton.vue'
 import FancyCheckbox from '@/components/input/FancyCheckbox.vue'
 import SingleTaskInProject from '@/components/tasks/partials/SingleTaskInProject.vue'
 import DatepickerWithRange from '@/components/date/DatepickerWithRange.vue'
 import XLabel from '@/components/tasks/partials/Label.vue'
 import {DATE_RANGES} from '@/components/date/dateRanges'
-import LlamaCool from '@/assets/llama-cool.svg?component'
 import {useAuthStore} from '@/stores/auth'
 import {useProjects} from '@/composables/useProjects'
 import {useLabels} from '@/composables/useLabels'
-import type {TaskFilterParams} from '@/client/queries/tasks'
-import {useTasks} from '@/composables/useTasks'
-import {useDelayedLoading} from '@/composables/useDelayedLoading'
-import type {TaskScope} from '@/client/queries/tasks'
+import {tasksQuery, type TaskFilterParams, type TaskScope} from '@/client/queries/tasks'
 import {PERMISSIONS} from '@/constants/permissions'
 
 const props = withDefaults(defineProps<{
@@ -161,15 +193,13 @@ const router = useRouter()
 const {t} = useI18n({useScope: 'global'})
 
 const taskScope = ref<TaskScope | null>(null)
-const taskQuery = useTasks(
-	() => taskScope.value ?? {},
-	{enabled: () => authStore.authenticated && taskScope.value !== null},
-)
-const tasks = taskQuery.tasks
-const showNothingToDo = ref<boolean>(false)
-
-
-setTimeout(() => showNothingToDo.value = true, 100)
+const taskQuery = useQuery(computed(() => ({
+	...tasksQuery(taskScope.value ?? {}, 1),
+	enabled: Boolean(authStore.authenticated && taskScope.value !== null),
+	meta: {handlesError: true},
+})))
+const tasks = computed(() => taskQuery.data.value?.items ?? [])
+const taskTotal = computed(() => taskQuery.data.value?.total ?? tasks.value.length)
 
 const showAll = computed(() => typeof props.dateFrom === 'undefined' || typeof props.dateTo === 'undefined')
 
@@ -207,7 +237,6 @@ const pageTitle = computed(() => {
 const hasTasks = computed(() => tasks.value && tasks.value.length > 0)
 const userAuthenticated = computed(() => authStore.authenticated)
 const loading = taskQuery.isFetching
-const showLoading = useDelayedLoading(loading)
 const filterIdUsedOnOverview = computed(() => authStore.settings?.frontend_settings?.filter_id_used_on_overview)
 
 interface dateStrings {
@@ -319,6 +348,36 @@ watchEffect(() => setTitle(pageTitle.value))
 </script>
 
 <style lang="scss" scoped>
+.show-tasks-header {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+	margin-block-end: var(--space-4);
+}
+
+.show-tasks-title {
+	margin-block: 0;
+	font-family: var(--font-display);
+	font-size: var(--text-section-title, 1.25rem);
+	font-weight: 700;
+	color: var(--text-primary);
+}
+
+.show-tasks-count {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-inline-size: 1.5rem;
+	padding-block: 0.125rem;
+	padding-inline: var(--space-2);
+	border-radius: var(--radius-full, 9999px);
+	background-color: var(--surface-elevated);
+	color: var(--text-secondary);
+	font-size: var(--text-caption, 0.75rem);
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
 .tasks {
 	list-style: none;
 	margin: 0;
@@ -326,21 +385,42 @@ watchEffect(() => setTitle(pageTitle.value))
 
 .show-tasks-options {
 	display: flex;
-	flex-direction: column;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-3);
+	margin-block-end: var(--space-4);
 }
 
-.llama-cool {
-	margin: 3rem auto 0;
-	display: block;
+.show-tasks-skeleton-card {
+	border: 1px solid var(--border-subtle);
+	border-radius: var(--radius-lg);
+}
+
+.show-tasks-skeleton-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-4);
+	padding-block: var(--space-3);
+	padding-inline: var(--space-4);
+	border-block-end: 1px solid var(--border-subtle);
+
+	&:last-child {
+		border-block-end: none;
+	}
+}
+
+.show-tasks-empty {
+	margin-block-start: var(--space-4);
 }
 
 .label-filter-info {
-	margin-block-end: 1rem;
-	
+	margin-block-end: var(--space-4);
+
 	.clear-filter-button {
 		margin-inline-start: auto;
-		padding: 0.25rem 0.5rem;
-		
+		padding: var(--space-1) var(--space-2);
+
 		&:hover {
 			color: var(--danger);
 		}
@@ -351,7 +431,7 @@ watchEffect(() => setTitle(pageTitle.value))
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		gap: 0.5rem;
+		gap: var(--space-2);
 	}
 }
 </style>

@@ -16,9 +16,18 @@ import {currentUserQuery} from '@/client/queries/account'
 import {i18n as appI18n} from '@/i18n'
 import en from '@/i18n/lang/en.json'
 
+const sdk = vi.hoisted(() => ({
+	tasksList: vi.fn(async (_request: {query?: Record<string, unknown>}) => ({
+		data: {items: [], total: 0, page: 1, per_page: 1, total_pages: 0},
+	})),
+}))
+
+vi.mock('@/client/generated', () => sdk)
+
 const mocks = vi.hoisted(() => ({
 	projectsArray: [] as Array<{id: number, max_permission?: number}>,
 	hasProjects: false,
+	isLoading: false,
 }))
 
 vi.mock('@/composables/useProjects', () => ({
@@ -26,6 +35,7 @@ vi.mock('@/composables/useProjects', () => ({
 		projectsArray: mocks.projectsArray,
 		projects: {},
 		hasProjects: mocks.hasProjects,
+		isLoading: mocks.isLoading,
 	}),
 }))
 
@@ -58,6 +68,11 @@ async function mountHome(path = '/') {
 			{
 				path: '/user/settings/deletion',
 				name: 'user.settings.deletion',
+				component: StubView,
+			},
+			{
+				path: '/tasks/by/upcoming',
+				name: 'tasks.range',
 				component: StubView,
 			},
 		],
@@ -96,6 +111,15 @@ async function mountHome(path = '/') {
 				Message: {
 					props: ['variant'],
 					template: '<div class="message-stub" :data-variant="variant"><slot /></div>',
+				},
+				Icon: {
+					props: ['icon'],
+					template: '<span class="icon-stub" />',
+				},
+				XButton: {
+					props: ['variant', 'size', 'loading'],
+					emits: ['click'],
+					template: '<button type="button" @click="$emit(\'click\')"><slot /></button>',
 				},
 			},
 		},
@@ -136,6 +160,11 @@ describe('Home.vue', () => {
 			},
 		]
 		mocks.hasProjects = true
+		mocks.isLoading = false
+		sdk.tasksList.mockReset()
+		sdk.tasksList.mockResolvedValue({
+			data: {items: [], total: 0, page: 1, per_page: 1, total_pages: 0},
+		})
 	})
 
 	afterEach(() => {
@@ -215,5 +244,78 @@ describe('Home.vue', () => {
 		await mountHome('/')
 		expect(wrapper!.find('.dashboard-quick-create').exists()).toBe(true)
 		expect(wrapper!.find('.add-task-stub').exists()).toBe(true)
+	})
+
+	it('renders metric cards with API totals and links to upcoming tasks', async () => {
+		seedUserAccount()
+		const counts: Record<string, number> = {
+			'done = false': 9,
+			'done = true': 21,
+			"done = false && due_date < now && due_date != '0001-01-01T00:00:00Z'": 2,
+			'done = false && due_date >= now && due_date <= now+7d': 4,
+		}
+		sdk.tasksList.mockImplementation(async req => ({
+			data: {
+				items: [],
+				total: counts[String(req?.query?.filter ?? '')] ?? 0,
+				page: 1,
+				per_page: 1,
+				total_pages: 1,
+			},
+		}))
+
+		await mountHome('/')
+
+		expect(wrapper!.find('[data-metric="active"] .metric-card__value').text()).toBe('9')
+		expect(wrapper!.find('[data-metric="completed"] .metric-card__value').text()).toBe('21')
+		expect(wrapper!.find('[data-metric="overdue"] .metric-card__value').text()).toBe('2')
+		expect(wrapper!.find('[data-metric="upcoming"] .metric-card__value').text()).toBe('4')
+
+		const overdueLink = wrapper!.find('[data-metric="overdue"]')
+		expect(overdueLink.attributes('href')).toContain('/tasks/by/upcoming')
+		expect(overdueLink.attributes('href')).toContain('showOverdue=true')
+
+		const upcomingLink = wrapper!.find('[data-metric="upcoming"]')
+		expect(upcomingLink.attributes('href')).toContain('/tasks/by/upcoming')
+		expect(upcomingLink.attributes('href')).toContain('showOverdue=false')
+	})
+
+	it('renders Skeleton while metrics are loading and inline ErrorState on failure with retry', async () => {
+		seedUserAccount()
+		let rejectFirst!: (err: Error) => void
+		sdk.tasksList.mockImplementationOnce(() => new Promise((_resolve, reject) => {
+			rejectFirst = reject
+		}))
+
+		await mountHome('/')
+		expect(wrapper!.findAll('.metric-card--skeleton').length).toBe(4)
+
+		rejectFirst(new Error('Metrics failed'))
+		await flushPromises()
+
+		const errorEl = wrapper!.find('.dashboard-metrics-error')
+		expect(errorEl.exists()).toBe(true)
+		expect(errorEl.attributes('role')).toBe('alert')
+
+		sdk.tasksList.mockResolvedValue({
+			data: {items: [], total: 3, page: 1, per_page: 1, total_pages: 1},
+		})
+		await errorEl.find('button').trigger('click')
+		await flushPromises()
+
+		expect(wrapper!.find('.dashboard-metrics-error').exists()).toBe(false)
+		expect(wrapper!.find('[data-metric="active"] .metric-card__value').text()).toBe('3')
+	})
+
+	it('renders EmptyState when user has no projects', async () => {
+		seedUserAccount()
+		mocks.projectsArray = []
+		mocks.hasProjects = false
+		mocks.isLoading = false
+
+		await mountHome('/')
+
+		expect(wrapper!.find('.dashboard-metrics-section').exists()).toBe(false)
+		expect(wrapper!.find('.dashboard-empty').exists()).toBe(true)
 	})
 })
