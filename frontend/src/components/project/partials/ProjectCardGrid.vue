@@ -1,7 +1,7 @@
 <template>
 	<ul
 		class="project-grid"
-		:class="{ 'show-even-number-of-projects': showEvenNumberOfProjects }"
+		:class="{'show-even-number-of-projects': showEvenNumberOfProjects}"
 	>
 		<li
 			v-for="(item, index) in filteredProjects"
@@ -39,29 +39,17 @@ const filteredProjects = computed(() => {
 
 <style lang="scss" scoped>
 .project-grid {
-	--project-grid-item-height: 150px;
-	--project-grid-gap: 1rem;
-	margin: 0; // reset li
+	--project-grid-gap: var(--space-4, 1rem);
+	margin: 0;
+	padding: 0;
 	list-style-type: none;
 	display: grid;
-	grid-template-columns: repeat(var(--project-grid-columns), 1fr);
-	grid-auto-rows: var(--project-grid-item-height);
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	grid-auto-rows: minmax(150px, auto);
 	gap: var(--project-grid-gap);
 
-	@media screen and (min-width: $mobile) {
-		--project-grid-columns: 1;
-	}
-
-	@media screen and (min-width: $mobile) and (max-width: $tablet) {
-		--project-grid-columns: 2;
-	}
-
-	@media screen and (min-width: $tablet) and (max-width: $widescreen) {
-		--project-grid-columns: 3;
-	}
-
-	@media screen and (min-width: $widescreen) {
-		--project-grid-columns: 5;
+	@media screen and (max-width: $mobile) {
+		grid-template-columns: 1fr;
 	}
 
 	&.show-even-number-of-projects {
@@ -75,6 +63,6 @@ const filteredProjects = computed(() => {
 
 .project-grid-item {
 	display: grid;
-	margin-block-start: 0; // remove padding coming form .content li + li
+	margin-block-start: 0;
 }
 </style>

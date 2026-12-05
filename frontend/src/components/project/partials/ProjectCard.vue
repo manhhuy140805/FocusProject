@@ -2,66 +2,155 @@
 	<div
 		class="project-card"
 		:class="{
-			'has-background': Boolean(blurHashUrl || background),
+			'has-background': hasBackground,
 			'is-light-background': backgroundIsLight,
+			'is-archived-card': project.is_archived,
 		}"
 		:style="{
 			'border-inline-start': project.hex_color ? `0.25rem solid ${project.hex_color}` : undefined,
-			'background-image': blurHashUrl ? `url(${blurHashUrl})` : undefined,
 		}"
 	>
 		<div
-			class="project-background background-fade-in"
-			:class="{'is-visible': background}"
-			:style="{'background-image': background ? `url(${background})` : undefined}"
-		/>
-		<span
-			v-if="project.is_archived"
-			class="is-archived"
-		>{{ $t('project.archived') }}</span>
-
-		<div
-			class="project-title"
-			aria-hidden="true"
+			class="project-card__cover"
+			:class="{'is-active': hasBackground}"
+			:style="{'background-image': blurHashUrl ? `url(${blurHashUrl})` : undefined}"
 		>
-			<span class="project-title-text">
-				<span
-					v-if="project.id < -1"
-					class="saved-filter-icon icon"
-				>
-					<Icon icon="filter" />
-				</span>
-				{{ titleParts.head }}<span :class="{'title-tail': project.is_shared}">{{ titleParts.tail }}<span
-					v-if="project.is_shared"
-					v-tooltip="$t('project.sharedWithOthers')"
-					class="shared-icon"
-				><Icon icon="users" /></span></span>
-			</span>
+			<div
+				class="project-background background-fade-in"
+				:class="{'is-visible': background}"
+				:style="{'background-image': background ? `url(${background})` : undefined}"
+			/>
 		</div>
+
 		<BaseButton
 			class="project-button"
 			:aria-label="buttonLabel"
-			:title="textOnlyDescription"
+			:title="textOnlyDescription || undefined"
 			:to="{
 				name: 'project.index',
-				params: { projectId: project.id}
+				params: {projectId: project.id},
 			}"
 		/>
-		<div class="project-actions">
-			<BaseButton
-				v-if="!project.is_archived && project.id > -1"
-				class="favorite"
-				:aria-label="project.is_favorite ? $t('project.unfavorite') : $t('project.favorite')"
-				:class="{'is-favorite': project.is_favorite}"
-				@click.prevent.stop="toggleProjectFavorite"
+
+		<div class="project-card__body">
+			<div class="project-card__header">
+				<div class="project-card__identity">
+					<span
+						class="project-icon"
+						:class="{
+							'is-saved-filter': isSavedFilter,
+							'is-favorites-pseudo': isFavoritesPseudo,
+						}"
+						:style="projectIconStyle"
+						aria-hidden="true"
+					>
+						<Icon :icon="projectIcon" />
+					</span>
+
+					<div
+						class="project-title"
+						aria-hidden="true"
+					>
+						<span class="project-title-text">
+							{{ titleParts.head }}<span :class="{'title-tail': project.is_shared}">{{ titleParts.tail }}<span
+								v-if="project.is_shared"
+								v-tooltip="$t('project.sharedWithOthers')"
+								class="shared-icon"
+							><Icon icon="users" /></span></span>
+						</span>
+					</div>
+
+					<span
+						v-if="project.identifier"
+						class="project-identifier"
+					>
+						{{ project.identifier }}
+					</span>
+				</div>
+
+				<div class="project-actions">
+					<Badge
+						v-if="project.is_archived"
+						variant="warning"
+						size="sm"
+						class="is-archived"
+					>
+						{{ $t('project.archived') }}
+					</Badge>
+					<BaseButton
+						v-if="!project.is_archived && project.id > -1"
+						class="favorite"
+						:aria-label="project.is_favorite ? $t('project.unfavorite') : $t('project.favorite')"
+						:class="{'is-favorite': project.is_favorite}"
+						@click.prevent.stop="toggleProjectFavorite"
+					>
+						<Icon :icon="project.is_favorite ? 'star' : ['far', 'star']" />
+					</BaseButton>
+					<ProjectSettingsDropdown
+						v-if="canManageProject"
+						class="settings-dropdown"
+						:project="project"
+					/>
+				</div>
+			</div>
+
+			<p
+				v-if="textOnlyDescription"
+				class="project-description"
 			>
-				<Icon :icon="project.is_favorite ? 'star' : ['far', 'star']" />
-			</BaseButton>
-			<ProjectSettingsDropdown
-				v-if="typeof project.max_permission === 'number' && project.max_permission > PERMISSIONS.READ"
-				class="settings-dropdown"
-				:project="project"
-			/>
+				{{ textOnlyDescription }}
+			</p>
+
+			<div
+				v-if="hasFooterMeta"
+				class="project-card__footer"
+			>
+				<div class="project-card__meta">
+					<span
+						v-if="project.owner?.username"
+						class="project-owner"
+						:title="ownerLabel"
+					>
+						<UserAvatar
+							:user="project.owner"
+							:size="22"
+							:alt="ownerLabel"
+							class="project-owner-avatar"
+						/>
+					</span>
+					<time
+						v-if="updatedRelative"
+						class="project-updated"
+						:datetime="project.updated"
+						:title="updatedFull"
+					>
+						{{ updatedRelative }}
+					</time>
+				</div>
+
+				<div
+					v-if="project.views.length > 0"
+					class="project-views"
+				>
+					<span
+						v-for="view in displayedViews"
+						:key="view.id ?? view.view_kind"
+						class="project-view-pill"
+						:title="view.title || view.view_kind"
+					>
+						<Icon
+							:icon="viewKindIcon(view.view_kind)"
+							aria-hidden="true"
+						/>
+					</span>
+					<span
+						v-if="project.views.length > displayedViews.length"
+						class="project-view-more"
+					>
+						+{{ project.views.length - displayedViews.length }}
+					</span>
+				</div>
+			</div>
 		</div>
 	</div>
 </template>
@@ -69,23 +158,64 @@
 <script lang="ts" setup>
 import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
-import {usePatchProjectFavoriteMutation, type ProjectResponse} from '@/client/queries/projects'
+import type {IconProp} from '@fortawesome/fontawesome-svg-core'
+import {
+	isFavoritesPseudoProject,
+	isSavedFilterProject,
+	usePatchProjectFavoriteMutation,
+	type ProjectResponse,
+} from '@/client/queries/projects'
 
 import BaseButton from '@/components/base/BaseButton.vue'
+import Badge from '@/components/misc/Badge.vue'
+import UserAvatar from '@/components/misc/UserAvatar.vue'
 import ProjectSettingsDropdown from '@/components/project/ProjectSettingsDropdown.vue'
 import {PERMISSIONS} from '@/constants/permissions'
 
 import {useProjectBackground} from '@/composables/useProjectBackground'
+import {blurHashIsLight} from '@/helpers/color/blurHashIsLight'
 import {getProjectTitle} from '@/helpers/getProjectTitle'
 import {htmlToPreviewText} from '@/helpers/htmlToPreviewText'
-import {blurHashIsLight} from '@/helpers/color/blurHashIsLight'
+import {dateIsValid, formatDateSince, formatDisplayDate} from '@/helpers/time/formatDate'
 
 const props = defineProps<{
 	project: ProjectResponse,
 }>()
 
+const VIEW_KIND_ICONS: Record<string, IconProp> = {
+	list: 'list',
+	gantt: 'align-left',
+	table: 'table',
+	kanban: 'th',
+}
+
 const {background, blurHashUrl} = useProjectBackground(() => props.project)
+const hasBackground = computed(() => Boolean(blurHashUrl.value || background.value))
 const backgroundIsLight = computed(() => blurHashIsLight(props.project.background_blur_hash ?? ''))
+
+const isFavoritesPseudo = computed(() => isFavoritesPseudoProject(props.project))
+const isSavedFilter = computed(() => isSavedFilterProject(props.project))
+const canManageProject = computed(() => (
+	typeof props.project.max_permission === 'number' &&
+	props.project.max_permission > PERMISSIONS.READ
+))
+
+const projectIcon = computed(() => {
+	if (isFavoritesPseudo.value) {
+		return 'star'
+	}
+	if (isSavedFilter.value) {
+		return 'filter'
+	}
+	return 'layer-group'
+})
+
+const projectIconStyle = computed(() => {
+	if (!props.project.hex_color || isFavoritesPseudo.value || isSavedFilter.value) {
+		return undefined
+	}
+	return {color: props.project.hex_color}
+})
 
 const favoriteMutation = usePatchProjectFavoriteMutation()
 
@@ -93,7 +223,10 @@ async function toggleProjectFavorite() {
 	if (props.project.id <= 0 || props.project.is_archived) {
 		return
 	}
-	await favoriteMutation.mutateAsync({id: props.project.id, isFavorite: !props.project.is_favorite})
+	await favoriteMutation.mutateAsync({
+		id: props.project.id,
+		isFavorite: !props.project.is_favorite,
+	})
 }
 
 const {t} = useI18n()
@@ -106,171 +239,174 @@ const buttonLabel = computed(() => props.project.is_shared
 const titleParts = computed(() => {
 	const title = getProjectTitle(props.project)
 	const split = title.lastIndexOf(' ') + 1
-	return {head: title.slice(0, split), tail: title.slice(split)}
+	return {
+		head: title.slice(0, split),
+		tail: title.slice(split),
+	}
 })
 
-const textOnlyDescription = computed(() => htmlToPreviewText(props.project.description ?? ''))
+const textOnlyDescription = computed(() => htmlToPreviewText(props.project.description ?? '').trim())
+
+const ownerLabel = computed(() => (
+	props.project.owner?.name || props.project.owner?.username || ''
+))
+
+const updatedRelative = computed(() => {
+	if (!props.project.updated || !dateIsValid(props.project.updated)) {
+		return ''
+	}
+	return formatDateSince(props.project.updated)
+})
+
+const updatedFull = computed(() => {
+	if (!props.project.updated || !dateIsValid(props.project.updated)) {
+		return ''
+	}
+	return formatDisplayDate(props.project.updated)
+})
+
+const displayedViews = computed(() => props.project.views.slice(0, 4))
+
+const hasFooterMeta = computed(() => Boolean(
+	props.project.owner?.username ||
+	updatedRelative.value ||
+	props.project.views.length > 0,
+))
+
+function viewKindIcon(viewKind?: string): IconProp {
+	return (viewKind && VIEW_KIND_ICONS[viewKind]) || 'eye'
+}
 </script>
 
 <style lang="scss" scoped>
 .project-card {
-	--project-card-padding: 1rem;
-	background: var(--white);
-	padding: var(--project-card-padding);
-	border-radius: $radius;
-	box-shadow: var(--shadow-sm);
-	transition: box-shadow $transition;
 	position: relative;
-
 	display: flex;
-	justify-content: space-between;
-	flex-wrap: wrap;
+	flex-direction: column;
+	background-color: var(--surface-primary, var(--white));
+	border: 1px solid var(--border-subtle, var(--border));
+	border-radius: var(--radius-lg, 12px);
+	box-shadow: var(--shadow-sm);
+	transition:
+		box-shadow var(--transition-base, 150ms ease),
+		border-color var(--transition-base, 150ms ease),
+		transform var(--transition-fast, 120ms ease);
 
 	&:hover {
+		border-color: var(--accent-primary, var(--primary));
 		box-shadow: var(--shadow-md);
 	}
 
-	&:active,
-	&:focus {
-		box-shadow: var(--shadow-xs) !important;
-	}
-
-	> * {
-		// so the elements are on top of the background
-		position: relative;
+	&:focus-within {
+		border-color: var(--accent-primary, var(--primary));
+		box-shadow: var(--shadow-md);
 	}
 }
 
-.has-background,
+.project-card__cover {
+	position: relative;
+	block-size: 0;
+	overflow: hidden;
+	border-start-start-radius: calc(var(--radius-lg, 12px) - 1px);
+	border-start-end-radius: calc(var(--radius-lg, 12px) - 1px);
+	background-size: cover;
+	background-repeat: no-repeat;
+	background-position: center;
+
+	&.is-active {
+		block-size: 5.25rem;
+		border-block-end: 1px solid var(--border-subtle, var(--border));
+	}
+}
+
 .project-background {
+	position: absolute;
+	inset: 0;
 	background-size: cover;
 	background-repeat: no-repeat;
 	background-position: center;
 }
 
-// Clip here instead of on the card so the settings dropdown can overflow it.
-.project-background {
+.background-fade-in {
+	opacity: 0;
+	transition: opacity var(--transition-base, 150ms ease);
+
+	&.is-visible {
+		opacity: 1;
+	}
+}
+
+.project-button {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
 	border-radius: inherit;
 }
 
-.project-background,
-.project-button {
-	position: absolute;
-	inset-block-start: 0;
-	inset-inline-end: 0;
-	inset-block-end: 0;
-	inset-inline-start: 0;
+.project-card__body {
+	position: relative;
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: var(--space-3, 0.75rem);
+	padding: var(--space-4, 1rem);
+	pointer-events: none;
 }
 
-.is-archived {
-	font-size: .75rem;
-	float: inline-start;
+.project-card__header {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: var(--space-2, 0.5rem);
+}
+
+.project-card__identity {
+	display: flex;
+	flex: 1;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-2, 0.5rem);
+	min-inline-size: 0;
+}
+
+.project-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	inline-size: 1.75rem;
+	block-size: 1.75rem;
+	border-radius: var(--radius-md, 8px);
+	background-color: var(--surface-elevated, var(--grey-100));
+	color: var(--accent-primary, var(--primary));
+	font-size: 0.875rem;
+
+	&.is-saved-filter {
+		color: var(--text-secondary, var(--grey-500));
+	}
+
+	&.is-favorites-pseudo {
+		color: var(--warning);
+	}
 }
 
 .project-title {
-	align-self: flex-end;
-	font-family: $vikunja-font;
-	font-weight: 400;
-	font-size: 1.5rem;
-	line-height: var(--title-line-height);
-	color: var(--text);
-	inline-size: 100%;
-	margin-block-end: 0;
-	max-block-size: calc(100% - (var(--project-card-padding) + 1rem)); // padding & height of the "is archived" badge
-	// The shadow filter stacks the title under .project-button; lift it so the shared icon gets hover.
-	z-index: 1;
-	pointer-events: none;
+	flex: 1;
+	min-inline-size: 0;
+	font-family: var(--font-display, $vikunja-font);
+	font-weight: 700;
+	font-size: var(--text-card-title, 1rem);
+	line-height: var(--leading-tight, 1.25);
+	color: var(--text-primary, var(--text-strong));
 }
 
 .project-title-text {
 	overflow: hidden;
 	text-overflow: ellipsis;
 	word-break: break-word;
-	// Room for descenders; more would reveal the clamped 4th line.
-	padding-block-end: .25rem;
-	margin-block-end: -.25rem;
-
 	display: -webkit-box;
-	-webkit-line-clamp: 3;
+	-webkit-line-clamp: 2;
 	-webkit-box-orient: vertical;
-}
-
-// Fixed colours, not theme variables: the image looks the same in both themes.
-.has-background {
-	--on-image-text: hsl(0 0% 100%);
-	// Chained drop-shadows compound, hence the light values.
-	--on-image-shadow:
-		drop-shadow(0 0 2px hsl(216.9 19.1% 26.7%))
-		drop-shadow(0 0 6px rgb(0 0 0 / .6));
-
-	&.is-light-background {
-		--on-image-text: hsl(220.9 39.3% 11%);
-		--on-image-shadow:
-			drop-shadow(0 0 2px hsl(0 0% 100%))
-			drop-shadow(0 0 6px rgb(255 255 255 / .7));
-	}
-}
-
-// Not text-shadow: the clamp's overflow would clip it.
-.has-background .project-title,
-.has-background .is-archived,
-.has-background .favorite,
-.has-background :deep(.dropdown-trigger) {
-	filter: var(--on-image-shadow);
-	color: var(--on-image-text);
-}
-
-.has-background .shared-icon {
-	opacity: .8;
-}
-
-.project-actions {
-	position: absolute;
-	inset-block-start: var(--project-card-padding);
-	inset-inline-end: var(--project-card-padding);
-	display: flex;
-	align-items: center;
-	gap: .5rem;
-}
-
-.favorite,
-.settings-dropdown {
-	transition: opacity $transition, color $transition;
-	opacity: 1;
-
-	&:hover {
-		color: var(--warning);
-	}
-
-	&.is-favorite {
-		display: inline-block;
-		opacity: 1;
-		color: var(--warning);
-	}
-}
-
-@media(hover: hover) and (pointer: fine) {
-	.project-card .favorite,
-	.project-card .settings-dropdown {
-		opacity: 0;
-	}
-
-	.project-card:hover .favorite,
-	.project-card:hover .settings-dropdown,
-	.project-card:focus-within .settings-dropdown,
-	.settings-dropdown:has([aria-expanded="true"]) {
-		opacity: 1;
-	}
-}
-
-.background-fade-in {
-  opacity: 0;
-  transition: opacity $transition;
-  transition-delay: $transition-duration * 2; // To fake an appearing background
-
-  &.is-visible {
-    opacity: 1;
-  }
 }
 
 .title-tail {
@@ -278,14 +414,141 @@ const textOnlyDescription = computed(() => htmlToPreviewText(props.project.descr
 }
 
 .shared-icon {
+	position: relative;
+	z-index: 2;
 	pointer-events: auto;
-	margin-inline-start: .375rem;
-	font-size: .875rem;
-	opacity: .5;
+	margin-inline-start: 0.375rem;
+	font-size: 0.8125rem;
+	color: var(--text-secondary, var(--text-muted));
 }
 
-.saved-filter-icon {
-	color: var(--grey-300);
-	font-size: .75em;
+.project-identifier {
+	display: inline-flex;
+	align-items: center;
+	flex-shrink: 0;
+	padding-block: 0.125rem;
+	padding-inline: 0.375rem;
+	border-radius: var(--radius-sm, 6px);
+	border: 1px solid var(--border-subtle, var(--border));
+	background-color: var(--surface-elevated, var(--grey-100));
+	color: var(--text-secondary, var(--text-muted));
+	font-family: var(--font-mono);
+	font-size: var(--text-meta-xs, 0.75rem);
+	font-weight: 600;
+	line-height: 1.2;
+}
+
+.project-actions {
+	position: relative;
+	z-index: 2;
+	display: flex;
+	align-items: center;
+	gap: var(--space-1, 0.25rem);
+	flex-shrink: 0;
+	pointer-events: auto;
+}
+
+.favorite,
+.settings-dropdown {
+	transition: opacity var(--transition-fast, 120ms ease), color var(--transition-fast, 120ms ease);
+	opacity: 1;
+	color: var(--text-secondary, var(--text-muted));
+
+	&:hover {
+		color: var(--warning);
+	}
+
+	&.is-favorite {
+		opacity: 1;
+		color: var(--warning);
+	}
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.project-card .favorite:not(.is-favorite),
+	.project-card .settings-dropdown {
+		opacity: 0;
+	}
+
+	.project-card:hover .favorite,
+	.project-card:hover .settings-dropdown,
+	.project-card:focus-within .favorite,
+	.project-card:focus-within .settings-dropdown,
+	.settings-dropdown:has([aria-expanded="true"]) {
+		opacity: 1;
+	}
+}
+
+.project-description {
+	margin: 0;
+	font-size: var(--text-meta, 0.8125rem);
+	line-height: var(--leading-normal, 1.5);
+	color: var(--text-secondary, var(--text-muted));
+	overflow: hidden;
+	text-overflow: ellipsis;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+}
+
+.project-card__footer {
+	margin-block-start: auto;
+	padding-block-start: var(--space-2, 0.5rem);
+	border-block-start: 1px solid var(--border-subtle, var(--border));
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-2, 0.5rem);
+}
+
+.project-card__meta {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2, 0.5rem);
+	min-inline-size: 0;
+}
+
+.project-owner {
+	display: inline-flex;
+	align-items: center;
+	flex-shrink: 0;
+}
+
+.project-owner-avatar {
+	border-radius: var(--radius-full, 9999px);
+	object-fit: cover;
+}
+
+.project-updated {
+	font-size: var(--text-meta-xs, 0.75rem);
+	color: var(--text-secondary, var(--text-muted));
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.project-views {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1, 0.25rem);
+	flex-shrink: 0;
+}
+
+.project-view-pill {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 1.375rem;
+	block-size: 1.375rem;
+	border-radius: var(--radius-sm, 6px);
+	background-color: var(--surface-elevated, var(--grey-100));
+	color: var(--text-secondary, var(--text-muted));
+	font-size: 0.6875rem;
+}
+
+.project-view-more {
+	font-size: var(--text-meta-xs, 0.75rem);
+	font-weight: 600;
+	color: var(--text-secondary, var(--text-muted));
 }
 </style>
