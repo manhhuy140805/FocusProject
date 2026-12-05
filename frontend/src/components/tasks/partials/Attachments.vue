@@ -1093,4 +1093,26 @@ defineExpose({openFilePicker})
 	border-radius: 4px;
 	font-size: .75rem;
 }
+
+// The collaboration panel is narrower than the viewport, so its viewport
+// media queries never fire even though the attachment grid has less room.
+@container task-sidebar (max-width: 420px) {
+	.files.is-detailed .attachment {
+		grid-template-columns: 6rem auto 1fr;
+
+		.preview-open {
+			inline-size: 5rem;
+			block-size: 3.5rem;
+		}
+	}
+
+	.files.is-list {
+		grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+
+		.attachment-size,
+		.attachment-created {
+			display: none;
+		}
+	}
+}
 </style>

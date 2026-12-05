@@ -1,0 +1,181 @@
+import {beforeEach, describe, expect, it, vi} from 'vitest'
+import {createPinia, setActivePinia, type Pinia} from 'pinia'
+import {createI18n} from 'vue-i18n'
+import {mount} from '@vue/test-utils'
+
+import en from '@/i18n/lang/en.json'
+import type {Task as ITask} from '@/client/generated'
+import {useConfigStore} from '@/stores/config'
+import ActivityPanel from './ActivityPanel.vue'
+
+const attachmentsOpenFilePicker = vi.fn()
+const relatedFormClicks = vi.fn()
+
+const CommentsStub = {
+	name: 'Comments',
+	props: ['taskId', 'projectId', 'canWrite'],
+	template: '<div class="comments-stub">comments</div>',
+}
+
+const AttachmentsStub = {
+	name: 'Attachments',
+	props: ['task', 'editEnabled'],
+	template: '<div class="attachments-stub">attachments</div>',
+	methods: {openFilePicker: attachmentsOpenFilePicker},
+}
+
+const RelatedTasksStub = {
+	name: 'RelatedTasks',
+	props: ['taskId', 'initialRelatedTasks', 'projectId', 'editEnabled', 'mode', 'showNoRelationsNotice'],
+	data: () => ({formOpen: false}),
+	template: '<div class="related-tasks-stub"><button id="showRelatedTasksFormButton" type="button" @click="clickForm(); formOpen = true">add</button><div v-if="formOpen" class="task-relation-search-field"><input></div></div>',
+	methods: {clickForm: relatedFormClicks},
+}
+
+const RouterLinkStub = {
+	props: ['to'],
+	template: '<a class="router-link-stub" :data-to="JSON.stringify(to)"><slot /></a>',
+}
+
+const i18n = createI18n({
+	legacy: false,
+	locale: 'en',
+	messages: {en},
+})
+
+function makeTask(overrides: Record<string, unknown> = {}) {
+	return {
+		id: 7,
+		title: 'Ship the activity panel',
+		project_id: 3,
+		created: '2024-01-01T10:00:00Z',
+		updated: '2024-01-02T11:00:00Z',
+		done: true,
+		done_at: '2024-01-03T12:00:00Z',
+		created_by: {
+			id: 1,
+			username: 'alice',
+			name: 'Alice',
+		},
+		attachments: [{id: 1}, {id: 2}],
+		related_tasks: {
+			subtask: [{id: 10}],
+			blocking: [{id: 11}],
+			related: [{id: 12}],
+		},
+		max_permission: 2,
+		...overrides,
+	} as unknown as ITask
+}
+
+let pinia: Pinia
+
+beforeEach(() => {
+	pinia = createPinia()
+	setActivePinia(pinia)
+	attachmentsOpenFilePicker.mockClear()
+	relatedFormClicks.mockClear()
+})
+
+function mountPanel(
+	task: ITask = makeTask(),
+	{comments = true, attachments = true}: {comments?: boolean, attachments?: boolean} = {},
+	{attachTo}: {attachTo?: HTMLElement} = {},
+) {
+	const configStore = useConfigStore()
+	configStore.task_comments_enabled = comments
+	configStore.task_attachments_enabled = attachments
+
+	return mount(ActivityPanel, {
+		props: {
+			task,
+			canWrite: true,
+		},
+		attachTo,
+		global: {
+			plugins: [pinia, i18n],
+			stubs: {
+				Icon: true,
+				Comments: CommentsStub,
+				Attachments: AttachmentsStub,
+				RelatedTasks: RelatedTasksStub,
+				RouterLink: RouterLinkStub,
+			},
+		},
+	})
+}
+
+describe('ActivityPanel', () => {
+	it('renders real lifecycle milestones and comments on the Activity tab by default', () => {
+		const wrapper = mountPanel()
+
+		expect(wrapper.find('#activity-tab-activity').attributes('aria-selected')).toBe('true')
+		expect(wrapper.find('.comments-stub').exists()).toBe(true)
+		expect(wrapper.text()).toContain('Created')
+		expect(wrapper.text()).toContain('Alice')
+		expect(wrapper.text()).toContain('Updated')
+		expect(wrapper.text()).toContain('Done')
+		expect(wrapper.find('time[datetime="2024-01-01T10:00:00.000Z"]').exists()).toBe(true)
+		expect(wrapper.find('time[datetime="2024-01-02T11:00:00.000Z"]').exists()).toBe(true)
+		expect(wrapper.find('time[datetime="2024-01-03T12:00:00.000Z"]').exists()).toBe(true)
+		expect(wrapper.text()).toContain('Detailed field-change history is not provided by this Vikunja server.')
+	})
+
+	it('switches between Files, Relations and AI Agent tabs', async () => {
+		const task = makeTask()
+		const wrapper = mountPanel(task)
+
+		expect((wrapper.find('#activity-panel-files').element as HTMLElement).style.display).toBe('none')
+
+		await wrapper.find('#activity-tab-files').trigger('click')
+		expect((wrapper.find('#activity-panel-files').element as HTMLElement).style.display).not.toBe('none')
+		expect(wrapper.find('#activity-tab-files').text()).toContain('2')
+
+		await wrapper.find('#activity-tab-relations').trigger('click')
+		expect((wrapper.find('#activity-panel-relations').element as HTMLElement).style.display).not.toBe('none')
+		expect(wrapper.find('#activity-tab-relations').text()).toContain('2')
+		const relatedTasks = wrapper.findComponent({name: 'RelatedTasks'})
+		expect(relatedTasks.props('mode')).toBe('relations')
+		expect(relatedTasks.props('initialRelatedTasks')).toEqual(task.related_tasks)
+
+		await wrapper.find('#activity-tab-ai-agent').trigger('click')
+		expect(wrapper.find('.ui-empty-state__title').text()).toContain('AI Agent integration is not available')
+		expect(wrapper.text()).toContain('does not provide a native AI Agent execution API')
+		expect(wrapper.find('.router-link-stub').attributes('data-to')).toContain('user.settings.mcp')
+		expect(wrapper.find('[data-agent-run]').exists()).toBe(false)
+	})
+
+	it('honors the comments and attachments feature gates', () => {
+		const wrapper = mountPanel(makeTask(), {comments: false, attachments: false})
+
+		expect(wrapper.find('.comments-stub').exists()).toBe(false)
+		expect(wrapper.find('.attachments-stub').exists()).toBe(false)
+		expect(wrapper.find('#activity-tab-files').exists()).toBe(false)
+		expect(wrapper.find('#activity-tab-activity').exists()).toBe(true)
+		expect(wrapper.text()).toContain('Created')
+	})
+
+	it('opens the Files picker and Relations form through its exposed methods', async () => {
+		const wrapper = mountPanel()
+
+		await (wrapper.vm as unknown as {openFiles: () => Promise<void>}).openFiles()
+		expect(attachmentsOpenFilePicker).toHaveBeenCalledOnce()
+		expect(wrapper.find('#activity-tab-files').attributes('aria-selected')).toBe('true')
+
+		await (wrapper.vm as unknown as {openRelations: () => Promise<void>}).openRelations()
+		expect(relatedFormClicks).toHaveBeenCalledOnce()
+		expect(wrapper.find('#activity-tab-relations').attributes('aria-selected')).toBe('true')
+	})
+
+	it('moves focus into the relation search when the form opens from another tab', async () => {
+		const host = document.createElement('div')
+		document.body.append(host)
+		const wrapper = mountPanel(makeTask(), {}, {attachTo: host})
+
+		await (wrapper.vm as unknown as {openRelations: () => Promise<void>}).openRelations()
+
+		expect(document.activeElement).toBe(wrapper.find('.task-relation-search-field input').element)
+		wrapper.unmount()
+		host.remove()
+	})
+})

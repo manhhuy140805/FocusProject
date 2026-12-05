@@ -97,6 +97,8 @@ test.describe('Related tasks suggestions', () => {
 		await expect(page.locator('.task-relations .related-tasks .task a').filter({hasText: 'Suggestion 12'}))
 			.toBeVisible({timeout: 10000})
 		await page.reload()
+		// The panel opens on the activity tab after a reload; the relations list lives behind its tab.
+		await page.locator('#activity-tab-relations').click()
 		await expect(page.locator('.task-relations .related-tasks .task a').filter({hasText: 'Suggestion 12'}))
 			.toBeVisible({timeout: 10000})
 	})
