@@ -27,7 +27,8 @@ const AttachmentsStub = {
 const RelatedTasksStub = {
 	name: 'RelatedTasks',
 	props: ['taskId', 'initialRelatedTasks', 'projectId', 'editEnabled', 'mode', 'showNoRelationsNotice'],
-	template: '<div class="related-tasks-stub"><button id="showRelatedTasksFormButton" type="button" @click="clickForm">add</button></div>',
+	data: () => ({formOpen: false}),
+	template: '<div class="related-tasks-stub"><button id="showRelatedTasksFormButton" type="button" @click="clickForm(); formOpen = true">add</button><div v-if="formOpen" class="task-relation-search-field"><input></div></div>',
 	methods: {clickForm: relatedFormClicks},
 }
 
@@ -79,6 +80,7 @@ beforeEach(() => {
 function mountPanel(
 	task: ITask = makeTask(),
 	{comments = true, attachments = true}: {comments?: boolean, attachments?: boolean} = {},
+	{attachTo}: {attachTo?: HTMLElement} = {},
 ) {
 	const configStore = useConfigStore()
 	configStore.task_comments_enabled = comments
@@ -89,6 +91,7 @@ function mountPanel(
 			task,
 			canWrite: true,
 		},
+		attachTo,
 		global: {
 			plugins: [pinia, i18n],
 			stubs: {
@@ -162,5 +165,17 @@ describe('ActivityPanel', () => {
 		await (wrapper.vm as unknown as {openRelations: () => Promise<void>}).openRelations()
 		expect(relatedFormClicks).toHaveBeenCalledOnce()
 		expect(wrapper.find('#activity-tab-relations').attributes('aria-selected')).toBe('true')
+	})
+
+	it('moves focus into the relation search when the form opens from another tab', async () => {
+		const host = document.createElement('div')
+		document.body.append(host)
+		const wrapper = mountPanel(makeTask(), {}, {attachTo: host})
+
+		await (wrapper.vm as unknown as {openRelations: () => Promise<void>}).openRelations()
+
+		expect(document.activeElement).toBe(wrapper.find('.task-relation-search-field input').element)
+		wrapper.unmount()
+		host.remove()
 	})
 })

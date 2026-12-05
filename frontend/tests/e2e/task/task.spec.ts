@@ -1298,6 +1298,8 @@ test.describe('Task', () => {
 			await altInput.fill('Pasted screenshot')
 			await altInput.press('Enter')
 
+			// The uploaded image is listed on the panel's Files tab.
+			await page.locator('#activity-tab-files').click()
 			await expect(page.locator('.attachments .attachments .files .attachment')).toBeVisible()
 			const img = page.locator('.task-view .details.content.description .tiptap__editor .tiptap.ProseMirror img')
 			await expect(img).toBeVisible()
@@ -1781,7 +1783,8 @@ test.describe('Task', () => {
 			// currentUser is already authenticated in the page via the fixture.
 			await page.goto(`/tasks/${sharedTask.id}`)
 
-			// The attachment must be visible to the reader.
+			// The attachment must be visible to the reader, on the panel's Files tab.
+			await page.locator('#activity-tab-files').click()
 			await expect(page.locator('.attachments .attachments .files .attachment')).toBeVisible()
 
 			// The delete control renders only when editEnabled is true

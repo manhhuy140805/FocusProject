@@ -310,6 +310,9 @@ async function openRelations() {
 	activeTab.value = 'relations'
 	await nextTick()
 	panelRef.value?.querySelector<HTMLElement>('#showRelatedTasksFormButton')?.click()
+	// The search field's v-focus runs on mount and does not take focus here: it stays on the action menu item that opened the panel.
+	await nextTick()
+	panelRef.value?.querySelector<HTMLInputElement>('.task-relation-search-field input')?.focus()
 }
 
 defineExpose({
