@@ -15,6 +15,7 @@ import ProjectGantt from '@/components/project/views/ProjectGantt.vue'
 import ProjectTable from '@/components/project/views/ProjectTable.vue'
 import ProjectKanban from '@/components/project/views/ProjectKanban.vue'
 import ProjectInTrashNotice from '@/components/project/ProjectInTrashNotice.vue'
+import Skeleton from '@/components/misc/Skeleton.vue'
 
 import {saveProjectToHistory} from '@/modules/projectHistory'
 import {useFocusAfterRemoval} from '@/composables/useFocusAfterRemoval'
@@ -23,6 +24,12 @@ const props = defineProps<{
 	projectId: number,
 	viewId: number,
 }>()
+
+defineOptions({
+	// Matches <keep-alive :include="['project.view']"> in ContentAuth.vue
+	// eslint-disable-next-line vue/multi-word-component-names, vue/component-definition-name-casing
+	name: 'project.view',
+})
 
 const router = useRouter()
 const route = useRoute()
@@ -103,6 +110,30 @@ watchEffect(() => baseStore.setCurrentProjectViewId(props.viewId))
 	>
 		<ProjectInTrashNotice :in-trash="projectInTrash" />
 	</div>
+	<div
+		v-else-if="isLoadingProject && !currentView"
+		class="project-view-skeleton"
+	>
+		<div class="project-view-skeleton__header">
+			<Skeleton
+				width="14rem"
+				height="2rem"
+				radius="md"
+				:label="$t('misc.loading')"
+			/>
+			<Skeleton
+				width="18rem"
+				height="2.25rem"
+				radius="md"
+			/>
+		</div>
+		<Skeleton
+			width="100%"
+			height="3.25rem"
+			radius="lg"
+			:lines="4"
+		/>
+	</div>
 	<ProjectList
 		v-else-if="currentView?.view_kind === 'list'"
 		:project-id="projectId"
@@ -111,7 +142,7 @@ watchEffect(() => baseStore.setCurrentProjectViewId(props.viewId))
 		:view="currentView"
 	/>
 	<ProjectGantt
-		v-if="currentView?.view_kind === 'gantt'"
+		v-else-if="currentView?.view_kind === 'gantt'"
 		:project-id="projectId"
 		:route
 		:is-loading-project="isLoadingProject"
@@ -119,17 +150,32 @@ watchEffect(() => baseStore.setCurrentProjectViewId(props.viewId))
 		:view="currentView"
 	/>
 	<ProjectTable
-		v-if="currentView?.view_kind === 'table'"
+		v-else-if="currentView?.view_kind === 'table'"
 		:project-id="projectId"
 		:is-loading-project="isLoadingProject"
 		:view-id
 		:view="currentView"
 	/>
 	<ProjectKanban
-		v-if="currentView?.view_kind === 'kanban'"
+		v-else-if="currentView?.view_kind === 'kanban'"
 		:project-id="projectId"
 		:is-loading-project="isLoadingProject"
 		:view-id
 		:view="currentView"
 	/>
 </template>
+
+<style lang="scss" scoped>
+.project-view-skeleton {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-5, 1.25rem);
+	padding-block: var(--space-2, 0.5rem);
+}
+
+.project-view-skeleton__header {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3, 0.75rem);
+}
+</style>
