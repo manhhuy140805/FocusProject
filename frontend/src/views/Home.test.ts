@@ -20,12 +20,20 @@ const sdk = vi.hoisted(() => ({
 	tasksList: vi.fn(async (_request: {query?: Record<string, unknown>}) => ({
 		data: {items: [], total: 0, page: 1, per_page: 1, total_pages: 0},
 	})),
+	notificationsList: vi.fn(async (_request?: {query?: Record<string, unknown>}) => ({
+		data: {items: [] as Array<Record<string, unknown>>, total: 0, page: 1, per_page: 20, total_pages: 0},
+	})),
+	notificationsMarkRead: vi.fn(async () => ({
+		data: {id: 1, read_at: '2026-12-05T10:00:00Z'},
+	})),
 }))
 
 vi.mock('@/client/generated', () => sdk)
 
 const mocks = vi.hoisted(() => ({
-	projectsArray: [] as Array<{id: number, max_permission?: number}>,
+	projectsArray: [] as Array<{id: number, title?: string, max_permission?: number}>,
+	projects: {} as Record<number, {id: number, title?: string, max_permission?: number}>,
+	history: [] as Array<{id: number}>,
 	hasProjects: false,
 	isLoading: false,
 }))
@@ -33,14 +41,14 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/composables/useProjects', () => ({
 	useProjects: () => reactive({
 		projectsArray: mocks.projectsArray,
-		projects: {},
+		projects: mocks.projects,
 		hasProjects: mocks.hasProjects,
 		isLoading: mocks.isLoading,
 	}),
 }))
 
 vi.mock('@/modules/projectHistory', () => ({
-	getHistory: () => [],
+	getHistory: () => mocks.history,
 }))
 
 const i18n = createI18n({
@@ -73,6 +81,21 @@ async function mountHome(path = '/') {
 			{
 				path: '/tasks/by/upcoming',
 				name: 'tasks.range',
+				component: StubView,
+			},
+			{
+				path: '/projects',
+				name: 'projects.index',
+				component: StubView,
+			},
+			{
+				path: '/tasks/:id',
+				name: 'task.detail',
+				component: StubView,
+			},
+			{
+				path: '/projects/:projectId',
+				name: 'task.index',
 				component: StubView,
 			},
 		],
@@ -156,14 +179,31 @@ describe('Home.vue', () => {
 		mocks.projectsArray = [
 			{
 				id: 1,
+				title: 'Project One',
 				max_permission: PERMISSIONS.ADMIN,
 			},
 		]
+		mocks.projects = {
+			1: {
+				id: 1,
+				title: 'Project One',
+				max_permission: PERMISSIONS.ADMIN,
+			},
+		}
+		mocks.history = []
 		mocks.hasProjects = true
 		mocks.isLoading = false
 		sdk.tasksList.mockReset()
 		sdk.tasksList.mockResolvedValue({
 			data: {items: [], total: 0, page: 1, per_page: 1, total_pages: 0},
+		})
+		sdk.notificationsList.mockReset()
+		sdk.notificationsList.mockResolvedValue({
+			data: {items: [], total: 0, page: 1, per_page: 20, total_pages: 0},
+		})
+		sdk.notificationsMarkRead.mockReset()
+		sdk.notificationsMarkRead.mockResolvedValue({
+			data: {id: 1, read_at: '2026-12-05T10:00:00Z'},
 		})
 	})
 
@@ -310,6 +350,7 @@ describe('Home.vue', () => {
 	it('renders EmptyState when user has no projects', async () => {
 		seedUserAccount()
 		mocks.projectsArray = []
+		mocks.projects = {}
 		mocks.hasProjects = false
 		mocks.isLoading = false
 
@@ -317,5 +358,130 @@ describe('Home.vue', () => {
 
 		expect(wrapper!.find('.dashboard-metrics-section').exists()).toBe(false)
 		expect(wrapper!.find('.dashboard-empty').exists()).toBe(true)
+	})
+
+	it('renders Recent Activity from notificationsQuery and shows EmptyState when empty', async () => {
+		seedUserAccount()
+		await mountHome('/')
+
+		const activityCard = wrapper!.find('.recent-activity-card')
+		expect(activityCard.exists()).toBe(true)
+		expect(activityCard.find('.recent-activity-card__empty').exists()).toBe(true)
+
+		wrapper!.unmount()
+		sdk.notificationsList.mockResolvedValue({
+			data: {
+				items: [
+					{
+						id: 101,
+						name: 'task.comment',
+						created: '2026-12-05T09:00:00Z',
+						read_at: null,
+						notification: {
+							doer: {id: 2, username: 'bob', name: 'Bob'},
+							task: {id: 42, title: 'Ship dashboard', identifier: 'PRJ-42'},
+						},
+					},
+				],
+				total: 1,
+				page: 1,
+				per_page: 20,
+				total_pages: 1,
+			},
+		})
+
+		await mountHome('/')
+
+		const items = wrapper!.findAll('.activity-item')
+		expect(items.length).toBe(1)
+		expect(items[0].classes()).toContain('activity-item--unread')
+		expect(items[0].text()).toContain('Bob')
+		expect(items[0].text()).toContain('commented on')
+		expect(items[0].find('a').attributes('href')).toBe('/tasks/42')
+	})
+
+	it('renders Recent Activity loading skeleton and ErrorState on failure with retry', async () => {
+		seedUserAccount()
+		let rejectFirst!: (err: Error) => void
+		sdk.notificationsList.mockImplementationOnce(() => new Promise((_resolve, reject) => {
+			rejectFirst = reject
+		}))
+
+		await mountHome('/')
+		expect(wrapper!.findAll('.activity-item--skeleton').length).toBe(4)
+
+		rejectFirst(new Error('Activity failed'))
+		await flushPromises()
+
+		const errorEl = wrapper!.find('.recent-activity-card__error')
+		expect(errorEl.exists()).toBe(true)
+		expect(errorEl.attributes('role')).toBe('alert')
+
+		sdk.notificationsList.mockResolvedValue({
+			data: {
+				items: [
+					{
+						id: 102,
+						name: 'task.created',
+						created: '2026-12-05T09:05:00Z',
+						read_at: null,
+						notification: {
+							doer: {id: 2, username: 'bob', name: 'Bob'},
+							task: {id: 43, title: 'Verify retry', identifier: 'PRJ-43'},
+						},
+					},
+				],
+				total: 1,
+				page: 1,
+				per_page: 20,
+				total_pages: 1,
+			},
+		})
+		await errorEl.find('button').trigger('click')
+		await flushPromises()
+
+		expect(wrapper!.find('.recent-activity-card__error').exists()).toBe(false)
+		expect(wrapper!.findAll('.activity-item').length).toBe(1)
+	})
+
+	it('hides Recent Activity and skips notifications fetch in link-share sessions', async () => {
+		const authStore = useAuthStore(pinia)
+		authStore.setAuthenticated(true)
+		authStore.setSession({
+			id: 1,
+			type: AUTH_TYPES.LINK_SHARE,
+			exp: 0,
+		})
+
+		await mountHome('/')
+
+		expect(wrapper!.find('.recent-activity-card').exists()).toBe(false)
+		expect(sdk.notificationsList).not.toHaveBeenCalled()
+	})
+
+	it('renders projectCardGrid for projectHistory and hides it when show_last_viewed is false', async () => {
+		seedUserAccount()
+		mocks.history = [{id: 1}]
+
+		await mountHome('/')
+
+		const overviewPanel = wrapper!.find('.dashboard-overview-panel')
+		expect(overviewPanel.exists()).toBe(true)
+		expect(overviewPanel.find('project-card-grid-stub').exists()).toBe(true)
+		expect(overviewPanel.find('.dashboard-section-link').attributes('href')).toBe('/projects')
+
+		wrapper!.unmount()
+		seedUserAccount({
+			settings: {
+				frontend_settings: {
+					show_last_viewed: false,
+				},
+			},
+		})
+
+		await mountHome('/')
+
+		expect(wrapper!.find('.dashboard-overview-panel').exists()).toBe(false)
+		expect(wrapper!.find('project-card-grid-stub').exists()).toBe(false)
 	})
 })
