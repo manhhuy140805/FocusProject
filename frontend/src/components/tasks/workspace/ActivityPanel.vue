@@ -223,7 +223,7 @@ const tabs = computed<TabDefinition[]>(() => {
 
 	items.push({
 		id: 'relations',
-		label: tFallback('task.detail.relations', 'Relations'),
+		label: t('task.attributes.relatedTasks'),
 		icon: 'sitemap',
 		count: relationCount.value,
 	})
