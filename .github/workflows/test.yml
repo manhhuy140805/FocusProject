@@ -10,7 +10,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Git describe
         id: ghd
-        uses: proudust/gh-describe@9b42731dd866e3cd8165a65f94cc58613def3114 # v2.2.2
+        run: |
+          SHORT_SHA="${GITHUB_SHA:0:7}"
+          DESC=$(git describe --tags 2>/dev/null || echo "v0.0.0-0-g${SHORT_SHA}")
+          echo "describe=$DESC" >> "$GITHUB_OUTPUT"
       - uses: ./.github/actions/setup-go
       - name: Build
         env:
@@ -346,7 +349,10 @@ jobs:
       - uses: ./.github/actions/setup-frontend
       - name: Git describe
         id: ghd
-        uses: proudust/gh-describe@9b42731dd866e3cd8165a65f94cc58613def3114 # v2.2.2
+        run: |
+          SHORT_SHA="${GITHUB_SHA:0:7}"
+          DESC=$(git describe --tags 2>/dev/null || echo "v0.0.0-0-g${SHORT_SHA}")
+          echo "describe=$DESC" >> "$GITHUB_OUTPUT"
       - name: Inject frontend version
         working-directory: frontend
         run: |

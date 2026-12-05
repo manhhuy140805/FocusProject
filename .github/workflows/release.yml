@@ -77,7 +77,11 @@ jobs:
     steps:
       - name: Git describe
         id: ghd
-        uses: proudust/gh-describe@9b42731dd866e3cd8165a65f94cc58613def3114 # v2.2.2
+        shell: bash
+        run: |
+          SHORT_SHA="${GITHUB_SHA:0:7}"
+          DESC=$(git describe --tags 2>/dev/null || echo "v0.0.0-0-g${SHORT_SHA}")
+          echo "describe=$DESC" >> "$GITHUB_OUTPUT"
       - name: Login to Docker Hub
         uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4.7.0
         with:
@@ -152,7 +156,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Git describe
         id: ghd
-        uses: proudust/gh-describe@9b42731dd866e3cd8165a65f94cc58613def3114 # v2.2.2
+        shell: bash
+        run: |
+          SHORT_SHA="${GITHUB_SHA:0:7}"
+          DESC=$(git describe --tags 2>/dev/null || echo "v0.0.0-0-g${SHORT_SHA}")
+          echo "describe=$DESC" >> "$GITHUB_OUTPUT"
       - uses: ./.github/actions/release-binaries
         with:
           project: vikunja
@@ -171,7 +179,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Git describe
         id: ghd
-        uses: proudust/gh-describe@9b42731dd866e3cd8165a65f94cc58613def3114 # v2.2.2
+        shell: bash
+        run: |
+          SHORT_SHA="${GITHUB_SHA:0:7}"
+          DESC=$(git describe --tags 2>/dev/null || echo "v0.0.0-0-g${SHORT_SHA}")
+          echo "describe=$DESC" >> "$GITHUB_OUTPUT"
       - uses: ./.github/actions/release-binaries
         with:
           project: veans
@@ -206,7 +218,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Git describe
         id: ghd
-        uses: proudust/gh-describe@9b42731dd866e3cd8165a65f94cc58613def3114 # v2.2.2
+        shell: bash
+        run: |
+          SHORT_SHA="${GITHUB_SHA:0:7}"
+          DESC=$(git describe --tags 2>/dev/null || echo "v0.0.0-0-g${SHORT_SHA}")
+          echo "describe=$DESC" >> "$GITHUB_OUTPUT"
       - uses: ./.github/actions/release-os-package
         with:
           project: vikunja
@@ -245,7 +261,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Git describe
         id: ghd
-        uses: proudust/gh-describe@9b42731dd866e3cd8165a65f94cc58613def3114 # v2.2.2
+        shell: bash
+        run: |
+          SHORT_SHA="${GITHUB_SHA:0:7}"
+          DESC=$(git describe --tags 2>/dev/null || echo "v0.0.0-0-g${SHORT_SHA}")
+          echo "describe=$DESC" >> "$GITHUB_OUTPUT"
       - uses: ./.github/actions/release-os-package
         with:
           project: veans
@@ -458,7 +478,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Git describe
         id: ghd
-        uses: proudust/gh-describe@9b42731dd866e3cd8165a65f94cc58613def3114 # v2.2.2
+        shell: bash
+        run: |
+          SHORT_SHA="${GITHUB_SHA:0:7}"
+          DESC=$(git describe --tags 2>/dev/null || echo "v0.0.0-0-g${SHORT_SHA}")
+          echo "describe=$DESC" >> "$GITHUB_OUTPUT"
       - name: Download Mage Binary
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -491,7 +515,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Git describe
         id: ghd
-        uses: proudust/gh-describe@9b42731dd866e3cd8165a65f94cc58613def3114 # v2.2.2
+        shell: bash
+        run: |
+          SHORT_SHA="${GITHUB_SHA:0:7}"
+          DESC=$(git describe --tags 2>/dev/null || echo "v0.0.0-0-g${SHORT_SHA}")
+          echo "describe=$DESC" >> "$GITHUB_OUTPUT"
       - name: Install pnpm
         uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
         with:
