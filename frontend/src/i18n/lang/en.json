@@ -1226,6 +1226,8 @@
       "markAsDone": "Mark '{task}' as done",
       "scrollToBottom": "Scroll to bottom",
       "moreActions": "More actions",
+      "collapsePanel": "Collapse task panel",
+      "expandPanel": "Expand task panel",
       "properties": {
         "dueDate": "Due date",
         "startDate": "Start date",

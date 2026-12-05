@@ -36,155 +36,161 @@
 		>
 			<div
 				class="task-columns"
-				:class="{'mbs-2': !isModal}"
+				:class="{
+					'mbs-2': !isModal,
+					'task-workspace': !isModal,
+					'panel-collapsed': !isModal && panelCollapsed,
+				}"
 			>
-				<BaseButton
-					v-if="!isModal"
-					class="back-button"
-					@click="goBack()"
-				>
-					<Icon icon="arrow-left" />
-					{{ $t('task.detail.back') }}
-				</BaseButton>
-				<header class="task-header">
-					<Heading
-						ref="heading"
-						:task="task"
-						:can-write="canWrite"
-						:has-close="isModal"
-						@close="$emit('close')"
-					/>
-					<nav
-						v-if="project?.id"
-						aria-label="Breadcrumb"
-						class="subtitle"
+				<div class="workspace-center">
+					<BaseButton
+						v-if="!isModal"
+						class="back-button"
+						@click="goBack()"
 					>
-						<template
-							v-for="p in projectList.getAncestors(project)"
-							:key="p.id"
+						<Icon icon="arrow-left" />
+						{{ $t('task.detail.back') }}
+					</BaseButton>
+					<header class="task-header">
+						<Heading
+							ref="heading"
+							:task="task"
+							:can-write="canWrite"
+							:has-close="isModal"
+							@close="$emit('close')"
+						/>
+						<nav
+							v-if="project?.id"
+							aria-label="Breadcrumb"
+							class="subtitle"
 						>
-							<a
-								v-if="typeof router.options.history.state.back === 'string' && router.options.history.state.back.includes('/projects/'+p.id+'/')"
-								v-shortcut="p.id === project?.id ? SHORTCUTS.taskDetail.openProject : ''"
-								@click="router.back()"
+							<template
+								v-for="p in projectList.getAncestors(project)"
+								:key="p.id"
 							>
-								{{ getProjectTitle(p) }}
-							</a>
-							<RouterLink
-								v-else
-								v-shortcut="p.id === project?.id ? SHORTCUTS.taskDetail.openProject : ''"
-								:to="{ name: 'project.index', params: { projectId: p.id } }"
-							>
-								{{ getProjectTitle(p) }}
-							</RouterLink>
-							<span
-								v-if="p.id !== project?.id"
-								class="has-text-grey-light"
-							> &gt; </span>
-						</template>
-						<BucketSelect
-							:task="task"
-							:can-write="canWrite"
+								<a
+									v-if="typeof router.options.history.state.back === 'string' && router.options.history.state.back.includes('/projects/'+p.id+'/')"
+									v-shortcut="p.id === project?.id ? SHORTCUTS.taskDetail.openProject : ''"
+									@click="router.back()"
+								>
+									{{ getProjectTitle(p) }}
+								</a>
+								<RouterLink
+									v-else
+									v-shortcut="p.id === project?.id ? SHORTCUTS.taskDetail.openProject : ''"
+									:to="{ name: 'project.index', params: { projectId: p.id } }"
+								>
+									{{ getProjectTitle(p) }}
+								</RouterLink>
+								<span
+									v-if="p.id !== project?.id"
+									class="has-text-grey-light"
+								> &gt; </span>
+							</template>
+							<BucketSelect
+								:task="task"
+								:can-write="canWrite"
+							/>
+						</nav>
+
+						<ChecklistSummary :task="task" />
+					</header>
+
+					<div class="detail-content">
+						<!-- Description -->
+						<div class="details content description">
+							<Description
+								:model-value="task"
+								:can-write="canWrite"
+							/>
+						</div>
+
+						<!-- Reactions -->
+						<Reactions
+							:model-value="task.reactions"
+							entity-kind="tasks"
+							:entity-id="task.id"
+							class="details d-print-none"
+							:disabled="!canWrite"
 						/>
-					</nav>
 
-					<ChecklistSummary :task="task" />
-				</header>
+						<!-- Attachments -->
+						<div
+							v-show="activeSections.attachments || hasAttachments"
+							class="content attachments"
+						>
+							<Attachments
+								:ref="e => { setFieldRef('attachments', e); attachmentsRef = e as any }"
+								:edit-enabled="canWrite"
+								:task="task"
+							/>
+						</div>
 
-				<div class="detail-content">
-					<!-- Description -->
-					<div class="details content description">
-						<Description
-							:model-value="task"
-							:can-write="canWrite"
-						/>
-					</div>
+						<!-- Time Tracking -->
+						<div
+							v-if="timeTrackingEnabled && activeSections.timeTracking"
+							:ref="e => setFieldRef('timeTracking', e)"
+							class="content time-tracking"
+						>
+							<TaskTimeTracking :task-id="task.id" />
+						</div>
 
-					<!-- Reactions -->
-					<Reactions
-						:model-value="task.reactions"
-						entity-kind="tasks"
-						:entity-id="task.id"
-						class="details d-print-none"
-						:disabled="!canWrite"
-					/>
+						<!-- Related Tasks -->
+						<div
+							v-if="activeSections.relatedTasks"
+							class="content details mbe-0"
+						>
+							<h2 class="task-section-title">
+								<span class="icon is-grey">
+									<Icon icon="sitemap" />
+								</span>
+								{{ $t('task.attributes.relatedTasks') }}
+							</h2>
+							<RelatedTasks
+								:ref="e => setFieldRef('relatedTasks', e)"
+								:edit-enabled="canWrite"
+								:initial-related-tasks="task.related_tasks"
+								:project-id="task.project_id"
+								:show-no-relations-notice="true"
+								:task-id="taskId"
+							/>
+						</div>
 
-					<!-- Attachments -->
-					<div
-						v-show="activeSections.attachments || hasAttachments"
-						class="content attachments"
-					>
-						<Attachments
-							:ref="e => { setFieldRef('attachments', e); attachmentsRef = e as any }"
-							:edit-enabled="canWrite"
-							:task="task"
-						/>
-					</div>
-
-					<!-- Time Tracking -->
-					<div
-						v-if="timeTrackingEnabled && activeSections.timeTracking"
-						:ref="e => setFieldRef('timeTracking', e)"
-						class="content time-tracking"
-					>
-						<TaskTimeTracking :task-id="task.id" />
-					</div>
-
-					<!-- Related Tasks -->
-					<div
-						v-if="activeSections.relatedTasks"
-						class="content details mbe-0"
-					>
-						<h2 class="task-section-title">
-							<span class="icon is-grey">
-								<Icon icon="sitemap" />
-							</span>
-							{{ $t('task.attributes.relatedTasks') }}
-						</h2>
-						<RelatedTasks
-							:ref="e => setFieldRef('relatedTasks', e)"
-							:edit-enabled="canWrite"
-							:initial-related-tasks="task.related_tasks"
-							:project-id="task.project_id"
-							:show-no-relations-notice="true"
-							:task-id="taskId"
-						/>
-					</div>
-
-					<!-- Move Task -->
-					<div
-						v-if="activeSections.moveProject"
-						class="content details"
-					>
-						<h2 class="task-section-title">
-							<span class="icon is-grey">
-								<Icon icon="list" />
-							</span>
-							{{ $t('task.detail.move') }}
-						</h2>
-						<div class="field has-addons">
-							<div class="control is-expanded">
-								<ProjectSearch
-									:ref="e => setFieldRef('moveProject', e)"
-									:filter="project => project.id !== task.project_id"
-									@update:modelValue="changeProject"
-								/>
+						<!-- Move Task -->
+						<div
+							v-if="activeSections.moveProject"
+							class="content details"
+						>
+							<h2 class="task-section-title">
+								<span class="icon is-grey">
+									<Icon icon="list" />
+								</span>
+								{{ $t('task.detail.move') }}
+							</h2>
+							<div class="field has-addons">
+								<div class="control is-expanded">
+									<ProjectSearch
+										:ref="e => setFieldRef('moveProject', e)"
+										:filter="project => project.id !== task.project_id"
+										@update:modelValue="changeProject"
+									/>
+								</div>
 							</div>
 						</div>
+
+						<!-- Comments -->
+						<Comments
+							:can-write="canWrite"
+							:task-id="taskId"
+							:project-id="task.project_id"
+						/>
+
+						<!-- Marker element for scroll-to-bottom button visibility -->
+						<div
+							ref="contentBottomMarker"
+							class="content-bottom-marker"
+						/>
 					</div>
-
-					<!-- Comments -->
-					<Comments
-						:can-write="canWrite"
-						:task-id="taskId"
-						:project-id="task.project_id"
-					/>
-
-					<!-- Marker element for scroll-to-bottom button visibility -->
-					<div
-						ref="contentBottomMarker"
-						class="content-bottom-marker"
-					/>
 				</div>
 
 				<aside
@@ -193,313 +199,333 @@
 					:style="{'--sidebar-height': `${sidebarHeight}px`}"
 				>
 					<div
-						v-if="canWrite"
-						class="sidebar-toolbar d-print-none"
+						v-if="!isModal"
+						class="panel-head d-print-none"
 					>
-						<XButton
-							v-shortcut="SHORTCUTS.taskDetail.done"
-							:class="{'is-pending': !task.done}"
-							class="button--mark-done"
-							icon="check-double"
-							variant="secondary"
-							@click="toggleTaskDone()"
-						>
-							{{ task.done ? $t('task.detail.undone') : $t('task.detail.done') }}
-						</XButton>
 						<BaseButton
-							v-shortcut="SHORTCUTS.taskDetail.favorite"
-							v-tooltip="favoriteLabel"
-							class="toolbar-icon-button"
-							:class="{'is-favorite': task.is_favorite}"
-							:aria-label="favoriteLabel"
-							:aria-pressed="Boolean(task.is_favorite)"
-							@click="toggleFavorite"
+							v-tooltip="panelCollapsed ? $t('task.detail.expandPanel') : $t('task.detail.collapsePanel')"
+							v-cy="'taskDetail.togglePanel'"
+							class="toolbar-icon-button panel-toggle"
+							:aria-label="panelCollapsed ? $t('task.detail.expandPanel') : $t('task.detail.collapsePanel')"
+							:aria-expanded="!panelCollapsed"
+							@click="togglePanelCollapsed()"
 						>
-							<Icon :icon="task.is_favorite ? 'star' : ['far', 'star']" />
+							<Icon :icon="panelCollapsed ? 'chevron-right' : 'chevron-left'" />
 						</BaseButton>
-						<Dropdown
-							class="task-actions-menu"
-							:trigger-label="$t('task.detail.moreActions')"
-						>
-							<template #trigger="{toggleOpen, open}">
-								<BaseButton
-									v-tooltip="$t('task.detail.moreActions')"
-									v-cy="'taskDetail.moreActions'"
-									class="toolbar-icon-button"
-									:aria-label="$t('task.detail.moreActions')"
-									:aria-expanded="open"
-									@click="toggleOpen"
-								>
-									<Icon icon="ellipsis-h" />
-								</BaseButton>
-							</template>
-							<template #default="{close}">
-								<div @click="close">
-									<TaskSubscription
-										entity="task"
-										type="dropdown"
-										:entity-id="task.id"
-										:model-value="task.subscription ?? null"
-										@toggle="toggleSubscription"
-									/>
-									<DropdownItem
-										icon="paperclip"
-										@click="openAttachments()"
-									>
-										{{ $t('task.detail.actions.attachments') }}
-									</DropdownItem>
-									<DropdownItem
-										icon="sitemap"
-										@click="setRelatedTasksActive()"
-									>
-										{{ $t('task.detail.actions.relatedTasks') }}
-									</DropdownItem>
-									<DropdownItem
-										v-if="timeTrackingEnabled"
-										v-cy="'taskTrackTimeAction'"
-										:icon="['far', 'clock']"
-										@click="setFieldActive('timeTracking')"
-									>
-										{{ $t('task.detail.actions.timeTracking') }}
-									</DropdownItem>
-									<DropdownItem
-										icon="list"
-										@click="setFieldActive('moveProject')"
-									>
-										{{ $t('task.detail.actions.moveProject') }}
-									</DropdownItem>
-									<DropdownItem
-										icon="copy"
-										@click="duplicateCurrentTask"
-									>
-										{{ $t('task.detail.actions.duplicate') }}
-									</DropdownItem>
-									<hr class="dropdown-divider">
-									<DropdownItem
-										icon="trash-alt"
-										icon-class="has-text-danger"
-										class="has-text-danger"
-										@click="deleteTask()"
-									>
-										{{ $t('task.detail.actions.delete') }}
-									</DropdownItem>
-								</div>
-							</template>
-						</Dropdown>
 					</div>
-
-					<dl
-						v-if="canWrite || hasAnyProperty"
-						class="property-list"
+					<div
+						v-show="isModal || !panelCollapsed"
+						class="panel-body"
 					>
-						<TaskPropertyRow
-							name="assignees"
-							icon="users"
-							:label="$t('task.attributes.assignees')"
-							:is-set="isSet.assignees"
-							:can-write="canWrite"
+						<div
+							v-if="canWrite"
+							class="sidebar-toolbar d-print-none"
 						>
-							<EditAssignees
-								v-if="canWrite"
-								:ref="e => setFieldRef('assignees', e)"
-								v-model="task.assignees"
-								:project-id="task.project_id"
-								:task-id="task.id"
-							/>
-							<AssigneeList
-								v-else
-								:assignees="task.assignees ?? []"
-							/>
-						</TaskPropertyRow>
-
-						<TaskPropertyRow
-							name="labels"
-							icon="tags"
-							:label="$t('task.attributes.labels')"
-							:is-set="isSet.labels"
-							:can-write="canWrite"
-						>
-							<EditLabels
-								:ref="e => setFieldRef('labels', e)"
-								v-model="task.labels"
-								:disabled="!canWrite"
-								:task-id="taskId"
-								:creatable="!authStore.isLinkShareAuth"
-								:creation-disabled-message="authStore.isLinkShareAuth ? $t('task.label.linkShareCannotCreate') : ''"
-							/>
-						</TaskPropertyRow>
-
-						<!-- On the row because FormSelect's fragment root leaves PrioritySelect without an $el. -->
-						<TaskPropertyRow
-							:ref="e => setFieldRef('priority', e)"
-							name="priority"
-							icon="exclamation-circle"
-							:label="$t('task.attributes.priority')"
-							:is-set="isSet.priority"
-							:can-write="canWrite"
-						>
-							<PrioritySelect
-								v-model="task.priority"
-								:disabled="!canWrite"
-								@update:modelValue="setPriority"
-							/>
-						</TaskPropertyRow>
-
-						<TaskPropertyRow
-							name="percent-done"
-							icon="percent"
-							:label="$t('task.attributes.percentDone')"
-							:is-set="isSet.percentDone"
-							:can-write="canWrite"
-						>
-							<PercentDoneSelect
-								v-model="task.percent_done"
-								:disabled="!canWrite"
-								@update:modelValue="setPercentDone"
-							/>
-						</TaskPropertyRow>
-
-						<TaskPropertyRow
-							name="due-date"
-							icon="calendar"
-							:label="$t('task.detail.properties.dueDate')"
-							:is-set="isSet.dueDate"
-							:can-write="canWrite"
-							:remove-label="$t('task.detail.removeDueDate')"
-							@remove="task.due_date = ''; saveTask()"
-						>
-							<Datepicker
-								ref="dueDatePicker"
-								v-model="dueDateInput"
-								aria-labelledby="task-property-due-date-label"
-								:choose-date-label="$t('task.detail.chooseDueDate')"
-								:empty-label="$t('misc.notSet')"
-								:title="$t('task.detail.properties.dueDate')"
-								:disabled="taskBusy || !canWrite"
-								@closeOnChange="saveTask()"
-							/>
-						</TaskPropertyRow>
-
-						<TaskPropertyRow
-							name="start-date"
-							icon="play"
-							:label="$t('task.detail.properties.startDate')"
-							:is-set="isSet.startDate"
-							:can-write="canWrite"
-							:remove-label="$t('task.detail.removeStartDate')"
-							@remove="task.start_date = ''; saveTask()"
-						>
-							<Datepicker
-								v-model="startDateInput"
-								aria-labelledby="task-property-start-date-label"
-								:choose-date-label="$t('task.detail.chooseStartDate')"
-								:empty-label="$t('misc.notSet')"
-								:title="$t('task.detail.properties.startDate')"
-								:disabled="taskBusy || !canWrite"
-								@closeOnChange="saveTask()"
-							/>
-						</TaskPropertyRow>
-
-						<TaskPropertyRow
-							name="end-date"
-							icon="stop"
-							:label="$t('task.detail.properties.endDate')"
-							:is-set="isSet.endDate"
-							:can-write="canWrite"
-							:remove-label="$t('task.detail.removeEndDate')"
-							@remove="task.end_date = ''; saveTask()"
-						>
-							<Datepicker
-								v-model="endDateInput"
-								aria-labelledby="task-property-end-date-label"
-								:choose-date-label="$t('task.detail.chooseEndDate')"
-								:empty-label="$t('misc.notSet')"
-								:title="$t('task.detail.properties.endDate')"
-								:disabled="taskBusy || !canWrite"
-								@closeOnChange="saveTask()"
-							/>
-						</TaskPropertyRow>
-
-						<TaskPropertyRow
-							name="reminders"
-							:icon="['far', 'clock']"
-							:label="$t('task.attributes.reminders')"
-							:is-set="isSet.reminders"
-							:can-write="canWrite"
-						>
-							<Reminders
-								:ref="e => setFieldRef('reminders', e)"
-								v-model="task.reminders"
-								:default-relative-to="remindersDefaultRelativeTo"
-								:disabled="!canWrite"
-								@update:modelValue="saveTask()"
-							/>
-						</TaskPropertyRow>
-
-						<TaskPropertyRow
-							name="repeat"
-							icon="history"
-							:label="$t('task.attributes.repeat')"
-							:is-set="isSet.repeatAfter"
-							:can-write="canWrite"
-							:remove-label="$t('task.detail.removeRepeat')"
-							:class="{'is-expanded': repeatEditorOpen}"
-							@remove="removeRepeatAfter"
-						>
-							<BaseButton
-								id="task-property-repeat-value"
-								aria-labelledby="task-property-repeat-label task-property-repeat-value"
-								class="property-value-button"
-								:class="{'property-empty': !isSet.repeatAfter}"
-								:disabled="!canWrite"
-								:aria-expanded="canWrite ? repeatEditorOpen : undefined"
-								@click="repeatEditorOpen = !repeatEditorOpen"
+							<XButton
+								v-shortcut="SHORTCUTS.taskDetail.done"
+								:class="{'is-pending': !task.done}"
+								class="button--mark-done"
+								icon="check-double"
+								variant="secondary"
+								@click="toggleTaskDone()"
 							>
-								{{ repeatSummary }}
-								<Icon
-									v-if="canWrite"
-									icon="chevron-down"
-									class="chevron"
-								/>
+								{{ task.done ? $t('task.detail.undone') : $t('task.detail.done') }}
+							</XButton>
+							<BaseButton
+								v-shortcut="SHORTCUTS.taskDetail.favorite"
+								v-tooltip="favoriteLabel"
+								class="toolbar-icon-button"
+								:class="{'is-favorite': task.is_favorite}"
+								:aria-label="favoriteLabel"
+								:aria-pressed="Boolean(task.is_favorite)"
+								@click="toggleFavorite"
+							>
+								<Icon :icon="task.is_favorite ? 'star' : ['far', 'star']" />
 							</BaseButton>
-							<template #editor>
-								<div
-									v-if="repeatEditorOpen && canWrite"
-									class="property-editor"
-								>
-									<RepeatAfter
-										:model-value="task"
-										@update:modelValue="saveTask($event)"
-									/>
-								</div>
-							</template>
-						</TaskPropertyRow>
+							<Dropdown
+								class="task-actions-menu"
+								:trigger-label="$t('task.detail.moreActions')"
+							>
+								<template #trigger="{toggleOpen, open}">
+									<BaseButton
+										v-tooltip="$t('task.detail.moreActions')"
+										v-cy="'taskDetail.moreActions'"
+										class="toolbar-icon-button"
+										:aria-label="$t('task.detail.moreActions')"
+										:aria-expanded="open"
+										@click="toggleOpen"
+									>
+										<Icon icon="ellipsis-h" />
+									</BaseButton>
+								</template>
+								<template #default="{close}">
+									<div @click="close">
+										<TaskSubscription
+											entity="task"
+											type="dropdown"
+											:entity-id="task.id"
+											:model-value="task.subscription ?? null"
+											@toggle="toggleSubscription"
+										/>
+										<DropdownItem
+											icon="paperclip"
+											@click="openAttachments()"
+										>
+											{{ $t('task.detail.actions.attachments') }}
+										</DropdownItem>
+										<DropdownItem
+											icon="sitemap"
+											@click="setRelatedTasksActive()"
+										>
+											{{ $t('task.detail.actions.relatedTasks') }}
+										</DropdownItem>
+										<DropdownItem
+											v-if="timeTrackingEnabled"
+											v-cy="'taskTrackTimeAction'"
+											:icon="['far', 'clock']"
+											@click="setFieldActive('timeTracking')"
+										>
+											{{ $t('task.detail.actions.timeTracking') }}
+										</DropdownItem>
+										<DropdownItem
+											icon="list"
+											@click="setFieldActive('moveProject')"
+										>
+											{{ $t('task.detail.actions.moveProject') }}
+										</DropdownItem>
+										<DropdownItem
+											icon="copy"
+											@click="duplicateCurrentTask"
+										>
+											{{ $t('task.detail.actions.duplicate') }}
+										</DropdownItem>
+										<hr class="dropdown-divider">
+										<DropdownItem
+											icon="trash-alt"
+											icon-class="has-text-danger"
+											class="has-text-danger"
+											@click="deleteTask()"
+										>
+											{{ $t('task.detail.actions.delete') }}
+										</DropdownItem>
+									</div>
+								</template>
+							</Dropdown>
+						</div>
 
-						<TaskPropertyRow
-							name="color"
-							icon="fill-drip"
-							:label="$t('task.attributes.color')"
-							:is-set="isSet.color"
-							:can-write="canWrite"
-							:remove-label="$t('task.detail.removeColor')"
-							@remove="taskColor = ''; saveTask()"
+						<dl
+							v-if="canWrite || hasAnyProperty"
+							class="property-list"
 						>
-							<ColorPicker
-								v-if="canWrite"
-								:ref="e => setFieldRef('color', e)"
-								v-model="taskColor"
-								:resettable="false"
-								@update:modelValue="saveTask()"
-							/>
-							<ColorBubble
-								v-else
-								:color="color"
-							/>
-						</TaskPropertyRow>
-					</dl>
+							<TaskPropertyRow
+								name="assignees"
+								icon="users"
+								:label="$t('task.attributes.assignees')"
+								:is-set="isSet.assignees"
+								:can-write="canWrite"
+							>
+								<EditAssignees
+									v-if="canWrite"
+									:ref="e => setFieldRef('assignees', e)"
+									v-model="task.assignees"
+									:project-id="task.project_id"
+									:task-id="task.id"
+								/>
+								<AssigneeList
+									v-else
+									:assignees="task.assignees ?? []"
+								/>
+							</TaskPropertyRow>
 
-					<!-- Created / Updated [by] -->
-					<CreatedUpdated :task="task" />
+							<TaskPropertyRow
+								name="labels"
+								icon="tags"
+								:label="$t('task.attributes.labels')"
+								:is-set="isSet.labels"
+								:can-write="canWrite"
+							>
+								<EditLabels
+									:ref="e => setFieldRef('labels', e)"
+									v-model="task.labels"
+									:disabled="!canWrite"
+									:task-id="taskId"
+									:creatable="!authStore.isLinkShareAuth"
+									:creation-disabled-message="authStore.isLinkShareAuth ? $t('task.label.linkShareCannotCreate') : ''"
+								/>
+							</TaskPropertyRow>
+
+							<!-- On the row because FormSelect's fragment root leaves PrioritySelect without an $el. -->
+							<TaskPropertyRow
+								:ref="e => setFieldRef('priority', e)"
+								name="priority"
+								icon="exclamation-circle"
+								:label="$t('task.attributes.priority')"
+								:is-set="isSet.priority"
+								:can-write="canWrite"
+							>
+								<PrioritySelect
+									v-model="task.priority"
+									:disabled="!canWrite"
+									@update:modelValue="setPriority"
+								/>
+							</TaskPropertyRow>
+
+							<TaskPropertyRow
+								name="percent-done"
+								icon="percent"
+								:label="$t('task.attributes.percentDone')"
+								:is-set="isSet.percentDone"
+								:can-write="canWrite"
+							>
+								<PercentDoneSelect
+									v-model="task.percent_done"
+									:disabled="!canWrite"
+									@update:modelValue="setPercentDone"
+								/>
+							</TaskPropertyRow>
+
+							<TaskPropertyRow
+								name="due-date"
+								icon="calendar"
+								:label="$t('task.detail.properties.dueDate')"
+								:is-set="isSet.dueDate"
+								:can-write="canWrite"
+								:remove-label="$t('task.detail.removeDueDate')"
+								@remove="task.due_date = ''; saveTask()"
+							>
+								<Datepicker
+									ref="dueDatePicker"
+									v-model="dueDateInput"
+									aria-labelledby="task-property-due-date-label"
+									:choose-date-label="$t('task.detail.chooseDueDate')"
+									:empty-label="$t('misc.notSet')"
+									:title="$t('task.detail.properties.dueDate')"
+									:disabled="taskBusy || !canWrite"
+									@closeOnChange="saveTask()"
+								/>
+							</TaskPropertyRow>
+
+							<TaskPropertyRow
+								name="start-date"
+								icon="play"
+								:label="$t('task.detail.properties.startDate')"
+								:is-set="isSet.startDate"
+								:can-write="canWrite"
+								:remove-label="$t('task.detail.removeStartDate')"
+								@remove="task.start_date = ''; saveTask()"
+							>
+								<Datepicker
+									v-model="startDateInput"
+									aria-labelledby="task-property-start-date-label"
+									:choose-date-label="$t('task.detail.chooseStartDate')"
+									:empty-label="$t('misc.notSet')"
+									:title="$t('task.detail.properties.startDate')"
+									:disabled="taskBusy || !canWrite"
+									@closeOnChange="saveTask()"
+								/>
+							</TaskPropertyRow>
+
+							<TaskPropertyRow
+								name="end-date"
+								icon="stop"
+								:label="$t('task.detail.properties.endDate')"
+								:is-set="isSet.endDate"
+								:can-write="canWrite"
+								:remove-label="$t('task.detail.removeEndDate')"
+								@remove="task.end_date = ''; saveTask()"
+							>
+								<Datepicker
+									v-model="endDateInput"
+									aria-labelledby="task-property-end-date-label"
+									:choose-date-label="$t('task.detail.chooseEndDate')"
+									:empty-label="$t('misc.notSet')"
+									:title="$t('task.detail.properties.endDate')"
+									:disabled="taskBusy || !canWrite"
+									@closeOnChange="saveTask()"
+								/>
+							</TaskPropertyRow>
+
+							<TaskPropertyRow
+								name="reminders"
+								:icon="['far', 'clock']"
+								:label="$t('task.attributes.reminders')"
+								:is-set="isSet.reminders"
+								:can-write="canWrite"
+							>
+								<Reminders
+									:ref="e => setFieldRef('reminders', e)"
+									v-model="task.reminders"
+									:default-relative-to="remindersDefaultRelativeTo"
+									:disabled="!canWrite"
+									@update:modelValue="saveTask()"
+								/>
+							</TaskPropertyRow>
+
+							<TaskPropertyRow
+								name="repeat"
+								icon="history"
+								:label="$t('task.attributes.repeat')"
+								:is-set="isSet.repeatAfter"
+								:can-write="canWrite"
+								:remove-label="$t('task.detail.removeRepeat')"
+								:class="{'is-expanded': repeatEditorOpen}"
+								@remove="removeRepeatAfter"
+							>
+								<BaseButton
+									id="task-property-repeat-value"
+									aria-labelledby="task-property-repeat-label task-property-repeat-value"
+									class="property-value-button"
+									:class="{'property-empty': !isSet.repeatAfter}"
+									:disabled="!canWrite"
+									:aria-expanded="canWrite ? repeatEditorOpen : undefined"
+									@click="repeatEditorOpen = !repeatEditorOpen"
+								>
+									{{ repeatSummary }}
+									<Icon
+										v-if="canWrite"
+										icon="chevron-down"
+										class="chevron"
+									/>
+								</BaseButton>
+								<template #editor>
+									<div
+										v-if="repeatEditorOpen && canWrite"
+										class="property-editor"
+									>
+										<RepeatAfter
+											:model-value="task"
+											@update:modelValue="saveTask($event)"
+										/>
+									</div>
+								</template>
+							</TaskPropertyRow>
+
+							<TaskPropertyRow
+								name="color"
+								icon="fill-drip"
+								:label="$t('task.attributes.color')"
+								:is-set="isSet.color"
+								:can-write="canWrite"
+								:remove-label="$t('task.detail.removeColor')"
+								@remove="taskColor = ''; saveTask()"
+							>
+								<ColorPicker
+									v-if="canWrite"
+									:ref="e => setFieldRef('color', e)"
+									v-model="taskColor"
+									:resettable="false"
+									@update:modelValue="saveTask()"
+								/>
+								<ColorBubble
+									v-else
+									:color="color"
+								/>
+							</TaskPropertyRow>
+						</dl>
+
+						<!-- Created / Updated [by] -->
+						<CreatedUpdated :task="task" />
+					</div>
 				</aside>
 			</div>
 		</div>
@@ -775,6 +801,27 @@ const canWrite = computed(() => (
 const color = computed(() => getHexColor(task.value.hex_color))
 
 const isModal = computed(() => Boolean(props.backdropView))
+
+const PANEL_COLLAPSED_STORAGE_KEY = 'vikunja-task-panel-collapsed'
+
+function readPanelCollapsed() {
+	try {
+		return window.localStorage.getItem(PANEL_COLLAPSED_STORAGE_KEY) === 'true'
+	} catch {
+		return false
+	}
+}
+
+const panelCollapsed = ref(readPanelCollapsed())
+
+function togglePanelCollapsed() {
+	panelCollapsed.value = !panelCollapsed.value
+	try {
+		window.localStorage.setItem(PANEL_COLLAPSED_STORAGE_KEY, String(panelCollapsed.value))
+	} catch {
+		// Persistence is a nice-to-have; private browsing disables localStorage
+	}
+}
 
 const heading = ref<HTMLElement | null>(null)
 
@@ -1362,12 +1409,21 @@ h2 .button {
 	display: grid;
 	grid-template-areas: "back" "header" "sidebar" "content";
 
-	@media screen and (min-width: $tablet) {
-		// Same widths as Bulma's is-two-thirds / is-one-third columns.
-		grid-template-columns: calc(200% / 3 - .5rem) minmax(0, 1fr);
-		grid-template-rows: auto auto 1fr;
-		grid-template-areas: "back ." "header sidebar" "content sidebar";
-		column-gap: 1.5rem;
+	// The wrappers stay transparent, so the grid areas place their children
+	// directly and the modal layout is unchanged.
+	.workspace-center,
+	.panel-body {
+		display: contents;
+	}
+
+	&:not(.task-workspace) {
+		@media screen and (min-width: $tablet) {
+			// Same widths as Bulma's is-two-thirds / is-one-third columns.
+			grid-template-columns: calc(200% / 3 - .5rem) minmax(0, 1fr);
+			grid-template-rows: auto auto 1fr;
+			grid-template-areas: "back ." "header sidebar" "content sidebar";
+			column-gap: 1.5rem;
+		}
 	}
 }
 
@@ -1395,10 +1451,13 @@ h2 .button {
 	--sidebar-top: #{$navbar-height + 1.5rem};
 
 	// A sidebar taller than the viewport gets a negative offset, so it sticks once its bottom is in view.
-	@media screen and (min-width: $tablet) {
-		position: sticky;
-		inset-block-start: min(var(--sidebar-top), calc(100dvh - var(--sidebar-height, 0px) - 1rem));
-		align-self: flex-start;
+	// Full-page mode stacks the panel below the tablet breakpoint, where sticky would cover the content.
+	.task-columns:not(.task-workspace) & {
+		@media screen and (min-width: $tablet) {
+			position: sticky;
+			inset-block-start: min(var(--sidebar-top), calc(100dvh - var(--sidebar-height, 0px) - 1rem));
+			align-self: flex-start;
+		}
 	}
 
 	@media screen and (max-width: $tablet), print {
@@ -1414,6 +1473,76 @@ h2 .button {
 		:deep(.reminders .remove),
 		:deep(.reminders > :not(.reminder-input)) {
 			display: none;
+		}
+	}
+}
+
+// Three-region Task Workspace for the full-page /tasks/:id view: the global
+// Navigation (region 1) is rendered by ContentAuth, region 2 is the flexible
+// center, region 3 the collapsible, independently scrollable right panel.
+// Below $bp-laptop the base single-column grid stacks the panel into the
+// document flow, so only the desktop 3-region layout needs defining here.
+.task-columns.task-workspace {
+	.panel-head {
+		display: flex;
+		justify-content: flex-end;
+	}
+
+	@media screen and (min-width: $bp-laptop) {
+		display: flex;
+		align-items: flex-start;
+		gap: 1.5rem;
+
+		.workspace-center {
+			display: flex;
+			flex-direction: column;
+			flex: 1 1 0;
+			min-inline-size: 0;
+			// A finite value so the 48rem collapsed state can transition smoothly.
+			max-inline-size: 100%;
+			transition: max-inline-size var(--transition-panel);
+		}
+
+		.workspace-center .back-button {
+			align-self: flex-start;
+		}
+
+		.task-sidebar {
+			position: sticky;
+			inset-block-start: calc(var(--shell-topbar-height, #{$navbar-height}) + var(--space-4));
+			flex-grow: 0;
+			flex-shrink: 0;
+			flex-basis: clamp(var(--activity-panel-min-width), 32vw, var(--activity-panel-max-width));
+			max-block-size: calc(100dvh - var(--shell-topbar-height, #{$navbar-height}) - 2 * var(--space-4));
+			display: flex;
+			flex-direction: column;
+			padding: var(--space-4);
+			border: 1px solid var(--grey-200);
+			border-radius: $radius;
+			background-color: var(--scheme-main);
+			box-shadow: var(--shadow-sm);
+			transition: flex-basis var(--transition-panel);
+		}
+
+		// The panel body scrolls independently of the central workspace.
+		.task-sidebar > .panel-body {
+			display: block;
+			flex-grow: 1;
+			min-block-size: 0;
+			overflow-y: auto;
+			overscroll-behavior: contain;
+		}
+
+		&.panel-collapsed .task-sidebar {
+			// A thin rail that keeps the toggle reachable.
+			flex-basis: 3.5rem;
+			padding: var(--space-4) var(--space-2);
+		}
+
+		&.panel-collapsed .workspace-center {
+			// A readable line length, centered in the space the panel freed.
+			max-inline-size: 48rem;
+			margin-inline: auto;
 		}
 	}
 }

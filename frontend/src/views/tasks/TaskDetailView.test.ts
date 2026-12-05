@@ -339,3 +339,72 @@ describe('TaskDetailView property sidebar', () => {
 		expect(wrapper.find('.property-repeat .property-value-button').text()).toBe(summary)
 	})
 })
+
+describe('TaskDetailView task workspace panel', () => {
+	const renderButtons = {BaseButton: {template: '<button><slot/></button>'}}
+
+	function clearPanelStorage() {
+		localStorage.removeItem('vikunja-task-panel-collapsed')
+	}
+
+	beforeEach(() => {
+		clearPanelStorage()
+		sdk.tasksRead.mockReset()
+		sdk.tasksRead.mockImplementation(async ({path}: {path: {task: number}}) => ({data: serverTask(path.task)}))
+		sdk.patchTasksRead.mockReset()
+		sdk.patchTasksRead.mockImplementation(async () => ({data: serverTask(1)}))
+	})
+
+	afterEach(clearPanelStorage)
+
+	function panelBodyDisplay(wrapper: VueWrapper) {
+		return (wrapper.find('.panel-body').element as HTMLElement).style.display
+	}
+
+	it('only renders the collapsible right panel in full-page mode', async () => {
+		const page = await mountDetail()
+		expect(page.find('.task-columns').classes()).toContain('task-workspace')
+		expect(page.find('.panel-toggle').exists()).toBe(true)
+		expect(page.find('.workspace-center').exists()).toBe(true)
+		expect(page.find('.panel-body').exists()).toBe(true)
+
+		const modal = await mountDetail(1, {backdropView: '/projects/2'})
+		expect(modal.find('.task-columns').classes()).not.toContain('task-workspace')
+		expect(modal.find('.panel-toggle').exists()).toBe(false)
+	})
+
+	it('collapses the panel and persists the state', async () => {
+		const wrapper = await mountDetail(1, {stubs: renderButtons})
+		const toggle = () => wrapper.find('.panel-toggle')
+
+		expect(toggle().attributes('aria-expanded')).toBe('true')
+		await toggle().trigger('click')
+
+		expect(wrapper.find('.task-columns').classes()).toContain('panel-collapsed')
+		expect(toggle().attributes('aria-expanded')).toBe('false')
+		expect(panelBodyDisplay(wrapper)).toBe('none')
+		expect(localStorage.getItem('vikunja-task-panel-collapsed')).toBe('true')
+
+		await toggle().trigger('click')
+
+		expect(wrapper.find('.task-columns').classes()).not.toContain('panel-collapsed')
+		expect(panelBodyDisplay(wrapper)).not.toBe('none')
+		expect(localStorage.getItem('vikunja-task-panel-collapsed')).toBe('false')
+	})
+
+	it('restores a persisted collapsed panel on mount', async () => {
+		localStorage.setItem('vikunja-task-panel-collapsed', 'true')
+		const wrapper = await mountDetail(1, {stubs: renderButtons})
+
+		expect(wrapper.find('.task-columns').classes()).toContain('panel-collapsed')
+		expect(wrapper.find('.panel-toggle').attributes('aria-expanded')).toBe('false')
+	})
+
+	it('keeps the panel expanded in modal mode regardless of persistence', async () => {
+		localStorage.setItem('vikunja-task-panel-collapsed', 'true')
+		const wrapper = await mountDetail(1, {backdropView: '/projects/2', stubs: renderButtons})
+
+		expect(wrapper.find('.task-columns').classes()).not.toContain('panel-collapsed')
+		expect(panelBodyDisplay(wrapper)).not.toBe('none')
+	})
+})
