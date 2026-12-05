@@ -10,6 +10,8 @@ const sdk = vi.hoisted(() => ({
 	projectViewTasksList: vi.fn(),
 	bucketsUpdate: vi.fn(),
 	tasksCreate: vi.fn(),
+	taskBucketUpdate: vi.fn(),
+	tasksPositionUpdate: vi.fn(),
 }))
 const {projectViewBucketsTasksList: loadBoard, projectViewTasksList: loadBucketPage, bucketsUpdate: updateBucket} = sdk
 
@@ -157,6 +159,10 @@ describe('ProjectKanban', () => {
 		loadBucketPage.mockClear()
 		loadBucketPage.mockResolvedValue({data: {items: []}})
 		sdk.tasksCreate.mockReset()
+		sdk.taskBucketUpdate.mockReset()
+		sdk.taskBucketUpdate.mockResolvedValue({data: {task_id: 11, bucket_id: 2}})
+		sdk.tasksPositionUpdate.mockReset()
+		sdk.tasksPositionUpdate.mockResolvedValue({data: {task_id: 11, position: 1}})
 		drop.result = {moved: false, targetProjectId: null}
 	})
 
@@ -296,5 +302,36 @@ describe('ProjectKanban', () => {
 		wrapper.findComponent(draggable).vm.$emit('end', dragEndEvent('42'))
 
 		expect(updateBucket).not.toHaveBeenCalled()
+	})
+
+	it('moves a task released over the lower part of an empty bucket', async () => {
+		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TaskDraggable: DRAGGABLE_STUB})
+		const taskList = taskDraggable(wrapper)
+		const sourceItem = document.createElement('li')
+		sourceItem.dataset.taskId = '11'
+		const sourceList = document.createElement('ul')
+		sourceList.dataset.bucketIndex = '0'
+		taskList.vm.$emit('start', {item: sourceItem, from: sourceList})
+		// Sortable ignores the last dragover after a same-list swap and reports the source list as the drop target.
+		const targetList = document.createElement('ul')
+		targetList.className = 'tasks'
+		targetList.dataset.bucketIndex = '1'
+		const lowerPart = document.createElement('div')
+		targetList.append(lowerPart)
+		document.body.append(targetList)
+		const elementFromPoint = vi.fn(() => lowerPart)
+		document.elementFromPoint = elementFromPoint
+		document.dispatchEvent(new MouseEvent('dragover', {clientX: 120, clientY: 340}))
+
+		taskList.vm.$emit('end', {item: sourceItem, from: sourceList, to: sourceList, originalEvent: new MouseEvent('drop'), newIndex: 0})
+		await flushPromises()
+
+		expect(elementFromPoint).toHaveBeenCalledWith(120, 340)
+		expect(sdk.taskBucketUpdate).toHaveBeenCalledWith(expect.objectContaining({
+			path: {project: 1, view: 10, bucket: 2},
+			body: {task_id: 11},
+		}))
+		targetList.remove()
+		delete (document as {elementFromPoint?: unknown}).elementFromPoint
 	})
 })
