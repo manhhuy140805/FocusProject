@@ -428,8 +428,11 @@ function nextIndex(key: string, index: number, length: number, forward: string, 
 }
 
 function onToolbarKeydown(event: KeyboardEvent) {
-	const inMenu = (event.target as HTMLElement).closest('.dropdown-menu') !== null
-	const buttons = inMenu ? menuItems() : toolbarButtons()
+	// The overflow menu's own Dropdown handles its keys; handling them here too moves focus twice.
+	if ((event.target as HTMLElement).closest('.dropdown-menu') !== null) {
+		return
+	}
+	const buttons = toolbarButtons()
 	if (buttons.length === 0) {
 		return
 	}
@@ -439,8 +442,8 @@ function onToolbarKeydown(event: KeyboardEvent) {
 		event.key,
 		currentIndex === -1 ? 0 : currentIndex,
 		buttons.length,
-		inMenu ? 'ArrowDown' : 'ArrowRight',
-		inMenu ? 'ArrowUp' : 'ArrowLeft',
+		'ArrowRight',
+		'ArrowLeft',
 	)
 	if (next === null) {
 		return
@@ -448,11 +451,18 @@ function onToolbarKeydown(event: KeyboardEvent) {
 
 	event.preventDefault()
 
-	const nextButton = buttons[next]
-	if (!inMenu) {
-		setRovingTabindex(nextButton)
+	// Skip buttons that cannot take focus (display:none table tools outside tables); focus() on them fails silently.
+	const step = event.key === 'ArrowLeft' || event.key === 'End' ? -1 : 1
+	let index = next
+	for (let attempt = 0; attempt < buttons.length; attempt++) {
+		const candidate = buttons[index]
+		candidate.focus()
+		if (document.activeElement === candidate) {
+			setRovingTabindex(candidate)
+			return
+		}
+		index = (index + step + buttons.length) % buttons.length
 	}
-	nextButton.focus()
 }
 
 // Buttons appear/disappear (table mode) and disable as the selection moves; re-assert the

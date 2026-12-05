@@ -1,13 +1,14 @@
 import {test, expect} from '../../support/fixtures'
 import {SavedFilterFactory} from '../../factories/saved_filter'
 import {ProjectFactory} from '../../factories/project'
+import {createDefaultViews} from './prepareProjects'
 import type {Page} from '@playwright/test'
 
 // Saved filter id 1 shows up as pseudo-project -2.
 async function openFilterSettings(page: Page, item: RegExp) {
 	await page.goto('/projects/-2')
-	await expect(page.locator('.project-title')).toContainText('My Test Filter')
-	await page.locator('.project-title-dropdown .project-title-button').click()
+	await expect(page.locator('.project-header__title')).toContainText('My Test Filter')
+	await page.locator('.project-header__settings .dropdown-trigger').click()
 	await page.getByRole('link', {name: item}).click()
 }
 
@@ -19,6 +20,8 @@ test.describe('Saved Filter Settings', () => {
 			title: 'My Test Filter',
 			filters: '{"filter":"done = false","filter_include_nulls":false,"s":""}',
 		})
+		// The server creates the default views for a saved filter's pseudo project when it is saved; the factory doesn't.
+		await createDefaultViews(-2)
 	})
 
 	test('Can edit the title of a saved filter', async ({authenticatedPage: page}) => {
@@ -34,7 +37,7 @@ test.describe('Saved Filter Settings', () => {
 		await page.locator('footer.card-footer .button').filter({hasText: /^Save$/}).click()
 		await updatePromise
 
-		await expect(page.locator('.project-title')).toContainText('Renamed Filter')
+		await expect(page.locator('.project-header__title')).toContainText('Renamed Filter')
 		const sidebar = page.locator('.list-menu .navigation-item')
 		await expect(sidebar.filter({hasText: 'Renamed Filter'})).toBeVisible()
 		await expect(sidebar.filter({hasText: 'My Test Filter'})).toHaveCount(0)

@@ -246,7 +246,7 @@ test.describe('Team permission tiers on shared projects', () => {
 		await login(page, apiContext, member)
 		await page.goto('/projects/1/1')
 
-		await expect(page.locator('.project-title')).toContainText('First Project')
+		await expect(page.locator('.project-header__title')).toContainText('First Project')
 		await expect(page.locator('input.input[placeholder="Add a task…"]')).not.toBeVisible()
 	})
 
@@ -260,7 +260,7 @@ test.describe('Team permission tiers on shared projects', () => {
 		await login(page, apiContext, member)
 		await page.goto('/projects/1/1')
 
-		await expect(page.locator('.project-title')).toContainText('First Project')
+		await expect(page.locator('.project-header__title')).toContainText('First Project')
 		await expect(page.locator('.task-add textarea')).toBeVisible()
 	})
 
@@ -275,7 +275,7 @@ test.describe('Team permission tiers on shared projects', () => {
 		// Sanity check: member can see the project before revocation.
 		await login(page, apiContext, member)
 		await page.goto('/projects/1/1')
-		await expect(page.locator('.project-title')).toContainText('First Project')
+		await expect(page.locator('.project-header__title')).toContainText('First Project')
 
 		// Owner opens the share settings and removes the team.
 		await login(page, apiContext, owner)
@@ -303,6 +303,6 @@ test.describe('Team permission tiers on shared projects', () => {
 		await page.goto('/projects/1/1')
 		const resp = await projectResponse
 		expect(resp.status()).toBeGreaterThanOrEqual(400)
-		await expect(page.locator('.project-title').filter({hasText: 'First Project'})).toHaveCount(0)
+		await expect(page.locator('.project-header__title').filter({hasText: 'First Project'})).toHaveCount(0)
 	})
 })

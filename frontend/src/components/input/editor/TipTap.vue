@@ -1115,6 +1115,9 @@ ul[data-type='taskList'] {
 }
 
 .editor-bubble__wrapper {
+	// Above the sticky editor toolbar (z-index 3), which would otherwise cover the bubble when the selection sits under it.
+	position: relative;
+	z-index: 4;
 	background: var(--surface-elevated);
 	border-radius: $radius;
 	border: 1px solid var(--border-subtle);

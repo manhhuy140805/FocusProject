@@ -39,11 +39,23 @@ jobs:
           allow-unsafe-pr-checkout: true
       - name: Git describe
         id: ghd
-        uses: proudust/gh-describe@9b42731dd866e3cd8165a65f94cc58613def3114 # v2.2.2
-        with:
-          # On pull_request_target, github.sha is the base branch head, so the
-          # default ref would describe main instead of the PR commit.
-          commit-ish: ${{ github.event.pull_request.head.sha }}
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          SHA="${PR_HEAD_SHA:-$GITHUB_SHA}"
+          SHORT_SHA="${SHA:0:7}"
+          TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "v0.0.0")
+          if [ "$TAG" = "v0.0.0" ]; then
+            DIST=0
+          else
+            DIST=$(git rev-list "${TAG}..HEAD" --count 2>/dev/null || echo 0)
+          fi
+          {
+            echo "tag=$TAG"
+            echo "distance=$DIST"
+            echo "short-sha=$SHORT_SHA"
+            echo "describe=${TAG}-${DIST}-g${SHORT_SHA}"
+          } >> "$GITHUB_OUTPUT"
       - name: Login to GHCR
         uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4.7.0
         with:

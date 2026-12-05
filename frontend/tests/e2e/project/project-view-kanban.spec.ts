@@ -203,7 +203,8 @@ test.describe('Project View Kanban', () => {
 
 		const sourceTask = page.locator('.kanban .bucket .tasks .task').filter({hasText: tasks[0].title}).first()
 		const targetBucket = page.locator('.kanban .bucket:nth-child(2) .tasks')
-		await sourceTask.dragTo(targetBucket)
+		// Drop near the top of the empty target bucket: releasing over its "Add a task" footer does not register the drop.
+		await sourceTask.dragTo(targetBucket, {targetPosition: {x: 100, y: 60}})
 
 		await expect(page.locator('.kanban .bucket:nth-child(2) .tasks')).toContainText(tasks[0].title)
 		await expect(page.locator('.kanban .bucket:nth-child(1) .tasks')).not.toContainText(tasks[0].title)

@@ -26,7 +26,7 @@ test.describe('Projects', () => {
 
 		await expect(page.locator('.global-notification', {timeout: 1000})).toContainText('Success')
 		await expect(page).toHaveURL(/\/projects\//)
-		await expect(page.locator('.project-title')).toContainText('New Project')
+		await expect(page.locator('.project-header__title')).toContainText('New Project')
 	})
 
 	test('Should redirect to a specific project view after visited', async ({authenticatedPage: page}) => {
@@ -58,10 +58,10 @@ test.describe('Projects', () => {
 		// Navigate to project and wait for redirect to view
 		await page.goto(`/projects/${projectId}/${listViewId}`)
 		await page.waitForLoadState('networkidle')
-		await expect(page.locator('.project-title')).toContainText('First Project')
+		await expect(page.locator('.project-header__title')).toContainText('First Project')
 
 		// Click the project title dropdown and select Edit
-		await page.locator('.project-title-dropdown .project-title-button').click()
+		await page.locator('.project-header__settings .dropdown-trigger').click()
 		await page.getByRole('link', {name: /^edit$/i}).click()
 		await page.waitForLoadState('networkidle')
 
@@ -70,8 +70,8 @@ test.describe('Projects', () => {
 		await page.locator('footer.card-footer .button').filter({hasText: /^Save$/}).click()
 
 		await expect(page.locator('.global-notification')).toContainText('Success')
-		await expect(page.locator('.project-title')).toContainText(newProjectName)
-		await expect(page.locator('.project-title')).not.toContainText(projects[0].title)
+		await expect(page.locator('.project-header__title')).toContainText(newProjectName)
+		await expect(page.locator('.project-header__title')).not.toContainText(projects[0].title)
 		await expect(page.locator('.menu-container .menu-list').getByRole('listitem').filter({hasText: newProjectName})).toBeVisible()
 		await page.goto('/')
 		await expect(page.locator('.project-grid')).toContainText(newProjectName)
@@ -84,7 +84,7 @@ test.describe('Projects', () => {
 		await page.goto(`/projects/${projectId}/${listViewId}`)
 		await page.waitForLoadState('networkidle')
 
-		await page.locator('.project-title-dropdown .project-title-button').click()
+		await page.locator('.project-header__settings .dropdown-trigger').click()
 		await page.getByRole('link', {name: /^delete$/i}).click()
 		await page.waitForLoadState('networkidle')
 
@@ -118,7 +118,7 @@ test.describe('Projects', () => {
 
 		await expect(page).toHaveURL(new RegExp(`/projects/${projectId}/\\d+$`))
 		await expect(dialog).toHaveCount(0)
-		await expect(page.locator('.project-title')).toContainText('Renamed directly')
+		await expect(page.locator('.project-header__title')).toContainText('Renamed directly')
 	})
 
 	test('Should keep the project when cancelling a directly opened delete dialog', async ({authenticatedPage: page, apiContext, userToken}) => {
@@ -142,7 +142,7 @@ test.describe('Projects', () => {
 		await page.goto(`/projects/${projectId}/${listViewId}`)
 		await page.waitForLoadState('networkidle')
 
-		await page.locator('.project-title-dropdown .project-title-button').click()
+		await page.locator('.project-header__settings .dropdown-trigger').click()
 		await page.getByRole('link', {name: /^archive$/i}).click()
 		await expect(page.locator('dialog[open] .modal-content')).toContainText('Archive this project')
 		await page.getByRole('button', {name: /do it/i}).click()
@@ -157,13 +157,13 @@ test.describe('Projects', () => {
 		const card = page.locator('.project-card').filter({has: page.getByRole('link', {name: project.title, exact: true})})
 
 		async function openBackgroundSettings() {
-			await page.locator('.project-title-dropdown .project-title-button').click()
+			await page.locator('.project-header__settings .dropdown-trigger').click()
 			await page.locator(`a[href="/projects/${project.id}/settings/background"]`).click()
 			await expect(page.locator('.project-background-setting')).toBeVisible()
 		}
 
 		await page.goto(`/projects/${project.id}/${project.views[0].id}`)
-		await expect(page.locator('.project-title')).toContainText(project.title)
+		await expect(page.locator('.project-header__title')).toContainText(project.title)
 		await openBackgroundSettings()
 		const upload = page.waitForResponse(response =>
 			new URL(response.url()).pathname.endsWith(`/projects/${project.id}/backgrounds/upload`) &&
@@ -197,7 +197,7 @@ test.describe('Projects', () => {
 		await expect(background).toHaveCSS('background-image', 'none')
 
 		await page.reload()
-		await expect(page.locator('.project-title')).toContainText(project.title)
+		await expect(page.locator('.project-header__title')).toContainText(project.title)
 		await expect(background).toHaveCSS('background-image', 'none')
 		await page.goto('/projects')
 		await expect(card).not.toHaveClass(/has-background/)

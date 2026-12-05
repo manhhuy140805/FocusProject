@@ -14,8 +14,8 @@ test.describe('Project View List', () => {
 		await createProjects(1)
 		await page.goto('/projects/1')
 		await expect(page).toHaveURL(/\/projects\/1\/1/)
-		await expect(page.locator('.project-title')).toContainText('First Project')
-		await expect(page.locator('.project-title-dropdown')).toBeVisible()
+		await expect(page.locator('.project-header__title')).toContainText('First Project')
+		await expect(page.locator('.project-header__settings')).toBeVisible()
 		await expect(page.locator('.has-text-centered.has-text-grey.is-italic').filter({hasText: 'This project is currently empty.'})).toBeVisible()
 	})
 

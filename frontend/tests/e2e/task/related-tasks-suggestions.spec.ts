@@ -92,7 +92,7 @@ test.describe('Related tasks suggestions', () => {
 		await openRelatedTasksForm(page)
 		await relationTaskSearchResults(page).filter({hasText: 'Suggestion 12'}).click()
 		await page.locator('.task-relations select').selectOption('related')
-		await page.locator('.task-relations').getByRole('button', {name: 'Add a New Task Relation'}).click()
+		await page.locator('.task-relations .field.has-addons').getByRole('button', {name: 'Add a New Task Relation'}).click()
 
 		await expect(page.locator('.task-relations .related-tasks .task a').filter({hasText: 'Suggestion 12'}))
 			.toBeVisible({timeout: 10000})
