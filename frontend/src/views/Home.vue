@@ -313,8 +313,6 @@ function handleClearLabelFilter() {
 <style scoped lang="scss">
 .home-dashboard {
 	inline-size: 100%;
-	max-inline-size: $desktop;
-	margin-inline: auto;
 	text-align: start;
 }
 

@@ -154,8 +154,6 @@ const filteredProjects = computed(() => {
 <style lang="scss" scoped>
 .projects-directory {
 	inline-size: 100%;
-	max-inline-size: 1200px;
-	margin-inline: auto;
 	display: flex;
 	flex-direction: column;
 	gap: var(--space-5, 1.25rem);

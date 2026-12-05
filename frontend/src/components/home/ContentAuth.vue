@@ -218,7 +218,7 @@ onBeforeUnmount(() => {
 	z-index: 10;
 	position: relative;
 	padding-block: var(--space-6) 0;
-	padding-inline: var(--space-2);
+	padding-inline: var(--space-4);
 	margin-inline-start: var(--shell-sidebar-offset);
 	overflow-x: clip;
 	transition: margin-inline-start var(--transition-panel);

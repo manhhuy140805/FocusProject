@@ -1,5 +1,5 @@
 <template>
-	<div class="content is-max-width-desktop">
+	<div class="content">
 		<h1>{{ $t('trash.title') }}</h1>
 		<div class="trash-header">
 			<SwitchView

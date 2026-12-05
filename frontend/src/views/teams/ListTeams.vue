@@ -1,6 +1,6 @@
 <template>
 	<div
-		class="content loader-container is-max-width-desktop"
+		class="content loader-container"
 		:class="{ 'is-loading': loading}"
 	>
 		<XButton
