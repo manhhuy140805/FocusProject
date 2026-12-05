@@ -43,58 +43,25 @@
 				}"
 			>
 				<div class="workspace-center">
-					<BaseButton
-						v-if="!isModal"
-						class="back-button"
-						@click="goBack()"
-					>
-						<Icon icon="arrow-left" />
-						{{ $t('task.detail.back') }}
-					</BaseButton>
-					<header class="task-header">
-						<Heading
-							ref="heading"
-							:task="task"
-							:can-write="canWrite"
-							:has-close="isModal"
-							@close="$emit('close')"
-						/>
-						<nav
-							v-if="project?.id"
-							aria-label="Breadcrumb"
-							class="subtitle"
-						>
-							<template
-								v-for="p in projectList.getAncestors(project)"
-								:key="p.id"
-							>
-								<a
-									v-if="typeof router.options.history.state.back === 'string' && router.options.history.state.back.includes('/projects/'+p.id+'/')"
-									v-shortcut="p.id === project?.id ? SHORTCUTS.taskDetail.openProject : ''"
-									@click="router.back()"
-								>
-									{{ getProjectTitle(p) }}
-								</a>
-								<RouterLink
-									v-else
-									v-shortcut="p.id === project?.id ? SHORTCUTS.taskDetail.openProject : ''"
-									:to="{ name: 'project.index', params: { projectId: p.id } }"
-								>
-									{{ getProjectTitle(p) }}
-								</RouterLink>
-								<span
-									v-if="p.id !== project?.id"
-									class="has-text-grey-light"
-								> &gt; </span>
-							</template>
-							<BucketSelect
-								:task="task"
-								:can-write="canWrite"
-							/>
-						</nav>
-
-						<ChecklistSummary :task="task" />
-					</header>
+					<TaskHeader
+						:task="task"
+						:can-write="canWrite"
+						:is-modal="isModal"
+						:panel-collapsed="panelCollapsed"
+						:time-tracking-enabled="timeTrackingEnabled"
+						@back="goBack()"
+						@close="$emit('close')"
+						@toggleDone="toggleTaskDone()"
+						@toggleFavorite="toggleFavorite()"
+						@togglePanel="togglePanelCollapsed()"
+						@toggleSubscription="toggleSubscription"
+						@openAttachments="openAttachments()"
+						@openRelatedTasks="setRelatedTasksActive()"
+						@openTimeTracking="setFieldActive('timeTracking')"
+						@openMoveProject="setFieldActive('moveProject')"
+						@duplicate="duplicateCurrentTask"
+						@delete="deleteTask()"
+					/>
 
 					<div class="detail-content">
 						<!-- Description -->
@@ -203,6 +170,7 @@
 						class="panel-head d-print-none"
 					>
 						<BaseButton
+							v-show="panelCollapsed"
 							v-tooltip="panelCollapsed ? $t('task.detail.expandPanel') : $t('task.detail.collapsePanel')"
 							v-cy="'taskDetail.togglePanel'"
 							class="toolbar-icon-button panel-toggle"
@@ -217,102 +185,6 @@
 						v-show="isModal || !panelCollapsed"
 						class="panel-body"
 					>
-						<div
-							v-if="canWrite"
-							class="sidebar-toolbar d-print-none"
-						>
-							<XButton
-								v-shortcut="SHORTCUTS.taskDetail.done"
-								:class="{'is-pending': !task.done}"
-								class="button--mark-done"
-								icon="check-double"
-								variant="secondary"
-								@click="toggleTaskDone()"
-							>
-								{{ task.done ? $t('task.detail.undone') : $t('task.detail.done') }}
-							</XButton>
-							<BaseButton
-								v-shortcut="SHORTCUTS.taskDetail.favorite"
-								v-tooltip="favoriteLabel"
-								class="toolbar-icon-button"
-								:class="{'is-favorite': task.is_favorite}"
-								:aria-label="favoriteLabel"
-								:aria-pressed="Boolean(task.is_favorite)"
-								@click="toggleFavorite"
-							>
-								<Icon :icon="task.is_favorite ? 'star' : ['far', 'star']" />
-							</BaseButton>
-							<Dropdown
-								class="task-actions-menu"
-								:trigger-label="$t('task.detail.moreActions')"
-							>
-								<template #trigger="{toggleOpen, open}">
-									<BaseButton
-										v-tooltip="$t('task.detail.moreActions')"
-										v-cy="'taskDetail.moreActions'"
-										class="toolbar-icon-button"
-										:aria-label="$t('task.detail.moreActions')"
-										:aria-expanded="open"
-										@click="toggleOpen"
-									>
-										<Icon icon="ellipsis-h" />
-									</BaseButton>
-								</template>
-								<template #default="{close}">
-									<div @click="close">
-										<TaskSubscription
-											entity="task"
-											type="dropdown"
-											:entity-id="task.id"
-											:model-value="task.subscription ?? null"
-											@toggle="toggleSubscription"
-										/>
-										<DropdownItem
-											icon="paperclip"
-											@click="openAttachments()"
-										>
-											{{ $t('task.detail.actions.attachments') }}
-										</DropdownItem>
-										<DropdownItem
-											icon="sitemap"
-											@click="setRelatedTasksActive()"
-										>
-											{{ $t('task.detail.actions.relatedTasks') }}
-										</DropdownItem>
-										<DropdownItem
-											v-if="timeTrackingEnabled"
-											v-cy="'taskTrackTimeAction'"
-											:icon="['far', 'clock']"
-											@click="setFieldActive('timeTracking')"
-										>
-											{{ $t('task.detail.actions.timeTracking') }}
-										</DropdownItem>
-										<DropdownItem
-											icon="list"
-											@click="setFieldActive('moveProject')"
-										>
-											{{ $t('task.detail.actions.moveProject') }}
-										</DropdownItem>
-										<DropdownItem
-											icon="copy"
-											@click="duplicateCurrentTask"
-										>
-											{{ $t('task.detail.actions.duplicate') }}
-										</DropdownItem>
-										<hr class="dropdown-divider">
-										<DropdownItem
-											icon="trash-alt"
-											icon-class="has-text-danger"
-											class="has-text-danger"
-											@click="deleteTask()"
-										>
-											{{ $t('task.detail.actions.delete') }}
-										</DropdownItem>
-									</div>
-								</template>
-							</Dropdown>
-						</div>
-
 						<dl
 							v-if="canWrite || hasAnyProperty"
 							class="property-list"
@@ -547,7 +419,7 @@ import {parseDateOrNull} from '@/helpers/parseDateOrNull'
 import {ref, reactive, computed, watch, nextTick, onBeforeUnmount, onMounted, useTemplateRef, type ComponentPublicInstance} from 'vue'
 import {useRouter, useRoute, type RouteLocation, onBeforeRouteLeave} from 'vue-router'
 import {useI18n} from 'vue-i18n'
-import {unrefElement, useDebounceFn, useElementSize, useIntersectionObserver, useMutationObserver} from '@vueuse/core'
+import {useDebounceFn, useElementSize, useIntersectionObserver, useMutationObserver} from '@vueuse/core'
 import {klona} from 'klona/lite'
 
 import {useTask} from '@/composables/useTask'
@@ -567,7 +439,6 @@ import BaseButton from '@/components/base/BaseButton.vue'
 // partials
 import Attachments from '@/components/tasks/partials/Attachments.vue'
 import TaskTimeTracking from '@/components/time-tracking/TaskTimeTracking.vue'
-import ChecklistSummary from '@/components/tasks/partials/ChecklistSummary.vue'
 import ColorPicker from '@/components/input/ColorPicker.vue'
 import Comments from '@/components/tasks/partials/Comments.vue'
 import CreatedUpdated from '@/components/tasks/partials/CreatedUpdated.vue'
@@ -575,7 +446,6 @@ import Datepicker from '@/components/input/Datepicker.vue'
 import Description from '@/components/tasks/partials/Description.vue'
 import EditAssignees from '@/components/tasks/partials/EditAssignees.vue'
 import EditLabels from '@/components/tasks/partials/EditLabels.vue'
-import Heading from '@/components/tasks/partials/Heading.vue'
 import ProjectSearch from '@/components/tasks/partials/ProjectSearch.vue'
 import PercentDoneSelect from '@/components/tasks/partials/PercentDoneSelect.vue'
 import PrioritySelect from '@/components/tasks/partials/PrioritySelect.vue'
@@ -583,15 +453,11 @@ import RelatedTasks from '@/components/tasks/partials/RelatedTasks.vue'
 import Reminders from '@/components/tasks/partials/Reminders.vue'
 import RepeatAfter from '@/components/tasks/partials/RepeatAfter.vue'
 import TaskPropertyRow from '@/components/tasks/partials/TaskPropertyRow.vue'
-import TaskSubscription from '@/components/misc/Subscription.vue'
-import Dropdown from '@/components/misc/Dropdown.vue'
-import DropdownItem from '@/components/misc/DropdownItem.vue'
 import ColorBubble from '@/components/misc/ColorBubble.vue'
 import AssigneeList from '@/components/tasks/partials/AssigneeList.vue'
-import BucketSelect from '@/components/tasks/partials/BucketSelect.vue'
+import TaskHeader from '@/components/tasks/workspace/TaskHeader.vue'
 import Reactions from '@/components/input/Reactions.vue'
 
-import {getProjectTitle} from '@/helpers/getProjectTitle'
 import {getDefaultProjectView, getProjectViewId} from '@/helpers/projectView'
 import {scrollIntoView} from '@/helpers/scrollIntoView'
 import {getScrollParent} from '@/helpers/getScrollParent'
@@ -823,10 +689,8 @@ function togglePanelCollapsed() {
 	}
 }
 
-const heading = ref<HTMLElement | null>(null)
-
 async function scrollToHeading() {
-	scrollIntoView(unrefElement(heading))
+	scrollIntoView(taskViewContainer.value?.querySelector<HTMLElement>('.task-header'))
 }
 
 const attachmentsRef = ref<InstanceType<typeof Attachments> | null>(null)
@@ -959,10 +823,6 @@ const isSet = computed(() => ({
 	color: Boolean(color.value),
 }))
 const hasAnyProperty = computed(() => Object.values(isSet.value).some(Boolean))
-
-const favoriteLabel = computed(() => task.value.is_favorite
-	? t('task.detail.actions.unfavorite')
-	: t('task.detail.actions.favorite'))
 
 const repeatEditorOpen = ref(false)
 const repeatSummary = computed(() => {
@@ -1228,8 +1088,7 @@ function toggleSubscription(subscribed: boolean) {
 	subscriptionMutation.mutate({taskId: task.value.id!, subscribed})
 }
 
-async function toggleFavorite() {
-	await favoriteTask.mutateAsync({...task.value, id: task.value.id!})
+async function toggleFavorite() {	await favoriteTask.mutateAsync({...task.value, id: task.value.id!})
 }
 
 async function duplicateCurrentTask() {
@@ -1324,15 +1183,6 @@ function setRelatedTasksActive() {
 	opacity: 0;
 }
 
-.subtitle {
-	color: var(--grey-500);
-	margin-block-end: 1rem;
-
-	a {
-		color: var(--grey-800);
-	}
-}
-
 h2 .button {
 	vertical-align: middle;
 }
@@ -1394,20 +1244,9 @@ h2 .button {
 	--sidebar-top: 1rem;
 }
 
-// keep the toolbar clear of the modal's fixed close button
-.is-modal .sidebar-toolbar {
-	@media screen and (min-width: $tablet) and (max-width: $desktop) {
-		padding-inline-end: 3.5rem;
-	}
-}
-
-.checklist-summary {
-	padding-inline-start: .25rem;
-}
-
 .task-columns {
 	display: grid;
-	grid-template-areas: "back" "header" "sidebar" "content";
+	grid-template-areas: "header" "sidebar" "content";
 
 	// The wrappers stay transparent, so the grid areas place their children
 	// directly and the modal layout is unchanged.
@@ -1420,16 +1259,11 @@ h2 .button {
 		@media screen and (min-width: $tablet) {
 			// Same widths as Bulma's is-two-thirds / is-one-third columns.
 			grid-template-columns: calc(200% / 3 - .5rem) minmax(0, 1fr);
-			grid-template-rows: auto auto 1fr;
-			grid-template-areas: "back ." "header sidebar" "content sidebar";
+			grid-template-rows: auto 1fr;
+			grid-template-areas: "header sidebar" "content sidebar";
 			column-gap: 1.5rem;
 		}
 	}
-}
-
-.back-button {
-	grid-area: back;
-	justify-self: start;
 }
 
 .task-header {
@@ -1503,10 +1337,6 @@ h2 .button {
 			transition: max-inline-size var(--transition-panel);
 		}
 
-		.workspace-center .back-button {
-			align-self: flex-start;
-		}
-
 		.task-sidebar {
 			position: sticky;
 			inset-block-start: calc(var(--shell-topbar-height, #{$navbar-height}) + var(--space-4));
@@ -1543,42 +1373,6 @@ h2 .button {
 			// A readable line length, centered in the space the panel freed.
 			max-inline-size: 48rem;
 			margin-inline: auto;
-		}
-	}
-}
-
-.sidebar-toolbar {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: stretch;
-	gap: .375rem;
-	margin-block-end: .75rem;
-
-	// centers the buttons on the title's first line
-	@media screen and (min-width: $tablet) {
-		min-block-size: $task-title-height;
-		align-content: center;
-	}
-
-	.button--mark-done {
-		flex: 1 1 10rem;
-		line-height: 1.25;
-		padding-block: .25rem;
-		text-transform: none;
-		justify-content: flex-start;
-		text-align: start;
-		background-color: transparent;
-		box-shadow: none;
-
-		// bright brand green with fixed dark text passes contrast in both themes
-		&.is-pending {
-			background-color: var(--success);
-			color: hsl(215, 27.9%, 16.9%);
-
-			&:hover,
-			&:focus {
-				filter: brightness(1.05);
-			}
 		}
 	}
 }
