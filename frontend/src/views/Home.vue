@@ -1,13 +1,21 @@
 <template>
-	<div class="content has-text-centered">
-		<h1 v-if="salutation">
-			{{ salutation }}
-		</h1>
+	<div class="content home-dashboard">
+		<header class="dashboard-header">
+			<h1
+				v-if="salutation"
+				class="dashboard-greeting text-page-title"
+			>
+				{{ salutation }}
+			</h1>
+			<p class="dashboard-date">
+				{{ formattedCurrentDate }}
+			</p>
+		</header>
 
 		<Message
 			v-if="deletionScheduledAt !== null"
 			variant="danger"
-			class="mbe-4"
+			class="dashboard-banner"
 		>
 			{{
 				$t('user.deletion.scheduled', {
@@ -19,11 +27,16 @@
 				{{ $t('user.deletion.scheduledCancel') }}
 			</RouterLink>
 		</Message>
-		<AddTask
-			class="is-max-width-desktop"
-			@tasksAdded="updateTaskKey"
-		/>
-		<ImportHint v-if="tasksLoaded" />
+
+		<section
+			v-if="hasWritableProject"
+			class="dashboard-quick-create"
+		>
+			<AddTask @tasksAdded="updateTaskKey" />
+			<ImportHint v-if="tasksLoaded" />
+		</section>
+		<ImportHint v-else-if="tasksLoaded" />
+
 		<div
 			v-if="authStore.settings.frontend_settings.show_last_viewed !== false && projectHistory.length > 0"
 			class="is-max-width-desktop has-text-start mbs-4"
@@ -47,6 +60,7 @@
 </template>
 
 <script lang="ts" setup>
+import dayjs from 'dayjs'
 import {ref, computed, watch} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 
@@ -56,23 +70,43 @@ import ProjectCardGrid from '@/components/project/partials/ProjectCardGrid.vue'
 import AddTask from '@/components/tasks/AddTask.vue'
 import ImportHint from '@/components/home/ImportHint.vue'
 
+import {PERMISSIONS} from '@/constants/permissions'
 import {getHistory} from '@/modules/projectHistory'
 import {parseDateOrNull} from '@/helpers/parseDateOrNull'
 import {parseQuickAddPrefill, QUICK_ADD_PREFILL_PARAMS} from '@/helpers/quickAddPrefill'
 import {formatDateSince, formatDisplayDate} from '@/helpers/time/formatDate'
+import {useDayjsLanguageSync} from '@/i18n/useDayjsLanguageSync'
 import {useDaytimeSalutation} from '@/composables/useDaytimeSalutation'
+import {useGlobalNow} from '@/composables/useGlobalNow'
 
 import {useProjects} from '@/composables/useProjects'
 import {useAuthStore} from '@/stores/auth'
 import {useBaseStore} from '@/stores/base'
 
 const salutation = useDaytimeSalutation()
+const dayjsLanguageLoading = useDayjsLanguageSync(dayjs)
+const {now} = useGlobalNow()
+
+const formattedCurrentDate = computed(() => {
+	// Read dayjsLanguageLoading so the formatted date re-computes once the locale loads.
+	void dayjsLanguageLoading.value
+	return dayjs(now.value).format('dddd, LL')
+})
 
 const authStore = useAuthStore()
 const projectList = useProjects()
 const route = useRoute()
 const router = useRouter()
 const baseStore = useBaseStore()
+
+const hasWritableProject = computed(() =>
+	projectList.projectsArray.some(
+		project =>
+			project.id > 0
+			&& typeof project.max_permission === 'number'
+			&& project.max_permission > PERMISSIONS.READ,
+	),
+)
 
 watch(() => route.query, query => {
 	const prefill = parseQuickAddPrefill(query)
@@ -129,7 +163,48 @@ function handleClearLabelFilter() {
 </script>
 
 <style scoped lang="scss">
+.home-dashboard {
+	inline-size: 100%;
+	max-inline-size: $desktop;
+	margin-inline: auto;
+	text-align: start;
+}
+
+.dashboard-header {
+	margin-block-end: var(--space-6);
+}
+
+.dashboard-greeting {
+	margin-block: 0 var(--space-1);
+	color: var(--text-primary);
+	font-family: var(--font-display);
+	font-size: var(--text-page-title);
+	font-weight: 700;
+	line-height: var(--leading-tight);
+}
+
+.dashboard-date {
+	margin-block: 0;
+	color: var(--text-secondary);
+	font-size: var(--text-body);
+	line-height: var(--leading-normal);
+}
+
+.dashboard-banner {
+	margin-block-end: var(--space-5);
+}
+
+.dashboard-quick-create {
+	background-color: var(--surface-primary);
+	border: 1px solid var(--border-subtle);
+	border-radius: var(--radius-lg);
+	padding-block: var(--space-4);
+	padding-inline: var(--space-5);
+	margin-block-end: var(--space-6);
+	box-shadow: var(--shadow-sm);
+}
+
 .show-tasks {
-	margin-block-start: 2rem;
+	margin-block-start: var(--space-8);
 }
 </style>
