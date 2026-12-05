@@ -10,6 +10,7 @@ export interface UserAttributes {
 	status: number;
 	issuer: string;
 	language: string;
+	timezone: string;
 	created: string;
 	updated: string;
 }
@@ -27,6 +28,8 @@ export class UserFactory extends Factory {
 			status: 0,
 			issuer: 'local',
 			language: 'en',
+			// Users created by the app always get the service time zone; an empty one only appears in tests.
+			timezone: 'GMT',
 			created: now.toISOString(),
 			updated: now.toISOString(),
 		}
