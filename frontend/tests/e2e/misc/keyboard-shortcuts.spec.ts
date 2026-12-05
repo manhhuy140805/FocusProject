@@ -63,7 +63,7 @@ test.describe('Keyboard layouts', () => {
 		await page.goto('/projects/1/1')
 		const row = page.locator('.tasks .single-task').first()
 		await expect(row).toBeVisible()
-		await page.locator('.project-title').click()
+		await page.locator('.project-header__title').click()
 		await pressLayoutKey(page, {
 			key: 'j',
 			code: 'KeyC',

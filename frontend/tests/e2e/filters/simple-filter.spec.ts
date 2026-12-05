@@ -161,6 +161,8 @@ test('clears an Advanced plain-text search from the popup', async ({authenticate
 
 test('keeps Advanced input while typing on the new saved filter page', async ({authenticatedPage: page}) => {
 	await page.goto('/filters/new')
+	// Leaving the empty title shows its "required" error, which shifts the tabs under the pointer.
+	await page.locator('#Title').fill('New saved filter')
 	await page.getByRole('tab', {
 		name: 'Advanced',
 		exact: true,

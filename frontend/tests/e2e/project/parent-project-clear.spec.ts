@@ -22,10 +22,10 @@ test.describe('Parent Project Clear', () => {
 		// Navigate to the child project first
 		await page.goto(`/projects/${childProjects[0].id}/${childViews[0].id}`)
 		await page.waitForLoadState('networkidle')
-		await expect(page.locator('.project-title')).toContainText('Child Project')
+		await expect(page.locator('.project-header__title')).toContainText('Child Project')
 
 		// Open project settings dropdown and click Edit
-		await page.locator('.project-title-dropdown .project-title-button').click()
+		await page.locator('.project-header__settings .dropdown-trigger').click()
 		await page.getByRole('link', {name: /^edit$/i}).click()
 		await page.waitForLoadState('networkidle')
 
@@ -53,7 +53,7 @@ test.describe('Parent Project Clear', () => {
 		await expect(parentProjectItem.getByRole('link', {name: 'Child Project'})).not.toBeVisible()
 
 		// Open edit again to verify parent is still cleared
-		await page.locator('.project-title-dropdown .project-title-button').click()
+		await page.locator('.project-header__settings .dropdown-trigger').click()
 		await page.getByRole('link', {name: /^edit$/i}).click()
 		await page.waitForLoadState('networkidle')
 
@@ -80,10 +80,10 @@ test.describe('Parent Project Clear', () => {
 		// Navigate to the child project first
 		await page.goto(`/projects/${childProjects[0].id}/${childViews[0].id}`)
 		await page.waitForLoadState('networkidle')
-		await expect(page.locator('.project-title')).toContainText('Test Child')
+		await expect(page.locator('.project-header__title')).toContainText('Test Child')
 
 		// Open project settings dropdown and click Edit
-		await page.locator('.project-title-dropdown .project-title-button').click()
+		await page.locator('.project-header__settings .dropdown-trigger').click()
 		await page.getByRole('link', {name: /^edit$/i}).click()
 		await page.waitForLoadState('networkidle')
 

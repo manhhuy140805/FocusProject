@@ -170,7 +170,7 @@ test.describe('Project trash', () => {
 
 		await notice.locator('[data-cy="restoreTrashed"]').click()
 		await expect(notice).toHaveCount(0)
-		await expect(page.locator('.project-title')).toContainText('First Project')
+		await expect(page.locator('.project-header__title')).toContainText('First Project')
 		await expect(page.locator('#main-content')).toBeFocused()
 	})
 
@@ -188,7 +188,7 @@ test.describe('Project trash', () => {
 		await notice.getByRole('button', {name: 'Restore parent project'}).click()
 
 		await expect(notice).toHaveCount(0)
-		await expect(page.locator('.project-title')).toContainText('Child project')
+		await expect(page.locator('.project-header__title')).toContainText('Child project')
 		const parent = await apiContext.get('projects/1', {headers: {Authorization: `Bearer ${userToken}`}})
 		expect(parent.ok()).toBe(true)
 	})

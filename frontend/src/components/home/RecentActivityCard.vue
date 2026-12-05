@@ -141,6 +141,7 @@ import {parseDateOrNull} from '@/helpers/parseDateOrNull'
 import {formatDateLong, formatDateSince, formatISO} from '@/helpers/time/formatDate'
 import {getDisplayName} from '@/helpers/user'
 import {useAuthStore} from '@/stores/auth'
+import {useWebSocket} from '@/composables/useWebSocket'
 
 const MAX_ACTIVITY_ITEMS = 6
 
@@ -164,9 +165,11 @@ function tFallback(key: string, fallback: string) {
 
 const title = computed(() => tFallback('home.recentActivity.title', 'Recent Activity'))
 
+const {isAwaitingFirstConnection} = useWebSocket()
 const inbox = useInfiniteQuery(computed(() => ({
 	...notificationsQuery(),
-	enabled: authStore.authenticated && !authStore.authLinkShare,
+	// A fetch before the socket subscribes would be refetched by the subscribe sweep.
+	enabled: authStore.authenticated && !authStore.authLinkShare && !isAwaitingFirstConnection(),
 })))
 
 const readMutation = useMarkNotificationReadMutation()
