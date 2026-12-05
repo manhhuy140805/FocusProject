@@ -150,6 +150,13 @@ const isFullWidth = computed(() => {
 </script>
 
 <style lang="scss" scoped>
+.link-share-container {
+	min-block-size: 100dvh;
+	padding-block: var(--space-4);
+	padding-inline: var(--space-4);
+	background-color: var(--bg-app);
+}
+
 .link-share-container.has-background .view {
 	background-color: transparent;
 	border: none;
@@ -158,12 +165,13 @@ const isFullWidth = computed(() => {
 .logo {
 	max-inline-size: 300px;
 	inline-size: 90%;
-	margin: 1rem auto 2rem;
+	margin-block: var(--space-4) var(--space-8);
+	margin-inline: auto;
 	block-size: 100px;
 }
 
 .title {
-	text-shadow: 0 0 1rem var(--white);
+	text-shadow: 0 0 1rem var(--surface-primary);
 }
 
 .project-title-button {
@@ -179,7 +187,7 @@ const isFullWidth = computed(() => {
 }
 
 .clickable-title {
-	text-shadow: 0 0 1rem var(--white);
+	text-shadow: 0 0 1rem var(--surface-primary);
 	margin: 0;
 	
 	&:hover {
@@ -190,7 +198,8 @@ const isFullWidth = computed(() => {
 .link-share-view {
 	inline-size: 100%;
 	max-inline-size: $desktop;
-	margin: 0 auto;
+	margin-block: 0;
+	margin-inline: auto;
 }
 
 .link-share-container.link-share-is-fullwidth {

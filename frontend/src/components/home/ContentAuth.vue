@@ -27,7 +27,11 @@
 				tabindex="-1"
 				class="app-content"
 				:class="[
-					{ 'is-menu-enabled': menuActive },
+					{
+						'is-menu-enabled': menuActive,
+						'is-sidebar-collapsed': !menuActive,
+						'is-full-bleed': isFullBleedRoute,
+					},
 					$route.name,
 				]"
 				:style="{'--sidebar-width': sidebarWidthStyle}"
@@ -102,6 +106,9 @@ const backgroundBrightness = computed(() =>
 const {sidebarWidthStyle} = useSidebarResize()
 
 const {routeWithModal, currentModal, closeModal} = useRouteWithModal()
+const isFullBleedRoute = computed(() =>
+	!currentModal.value && routeWithModal.value.name === 'task.detail',
+)
 
 const baseStore = useBaseStore()
 const background = computed(() => baseStore.background)
@@ -161,8 +168,8 @@ onBeforeUnmount(() => {
 <style lang="scss" scoped>
 .menu-hide-button {
 	position: fixed;
-	inset-block-start: 0.5rem;
-	inset-inline-end: 0.5rem;
+	inset-block-start: var(--space-2);
+	inset-inline-end: var(--space-2);
 	z-index: 31;
 	inline-size: 3rem;
 	block-size: 3rem;
@@ -170,9 +177,9 @@ onBeforeUnmount(() => {
 	justify-content: center;
 	align-items: center;
 	font-size: 2rem;
-	color: var(--grey-400);
+	color: var(--text-secondary);
 	line-height: 1;
-	transition: all $transition;
+	transition: color var(--transition-base);
 
 	@media screen and (min-width: $tablet) {
 		display: none;
@@ -180,52 +187,75 @@ onBeforeUnmount(() => {
 
 	&:hover,
 	&:focus {
-		color: var(--grey-600);
+		color: var(--text-primary);
 	}
 }
 
 .app-container {
-	min-block-size: calc(100vh - 65px);
+	--shell-topbar-height: max(var(--topbar-height), #{$navbar-height});
+
+	position: relative;
+	flex: 1 1 auto;
+	display: flex;
+	flex-direction: column;
+	min-inline-size: 0;
+	min-block-size: calc(100dvh - var(--shell-topbar-height));
+	background-color: var(--bg-app);
 
 	@media screen and (max-width: $tablet) {
-		padding-block-start: $navbar-height;
+		padding-block-start: var(--shell-topbar-height);
 	}
 }
 
 .app-content {
-	--sidebar-width: #{$navbar-width};
+	--sidebar-width: var(--sidebar-expanded-width);
+	--shell-sidebar-offset: 0px;
 
-	display: flow-root;
+	display: flex;
+	flex-direction: column;
+	flex: 1 1 auto;
+	min-inline-size: 0;
 	z-index: 10;
 	position: relative;
-	padding: 1.5rem 0.5rem 0;
-	// TODO refactor: DRY `transition-timing-function` with `./Navigation.vue`.
-	transition: margin-inline-start $transition-duration;
+	padding-block: var(--space-6) 0;
+	padding-inline: var(--space-2);
+	margin-inline-start: var(--shell-sidebar-offset);
+	overflow-x: clip;
+	transition: margin-inline-start var(--transition-panel);
 
 	@media screen and (max-width: $tablet) {
 		margin-inline-start: 0;
 		margin-inline-end: 0;
-		min-block-size: calc(100vh - 4rem);
+		min-block-size: calc(100dvh - var(--shell-topbar-height));
 	}
 
 	@media screen and (min-width: $tablet) {
-		padding: $navbar-height + 1.5rem 1.5rem 0 1.5rem;
+		padding-block: calc(var(--shell-topbar-height) + var(--space-6)) 0;
+		padding-inline: var(--space-6);
 	}
 
 	&.is-menu-enabled {
 		@media screen and (min-width: $tablet) {
-			margin-inline-start: var(--sidebar-width);
+			--shell-sidebar-offset: var(--sidebar-width);
+		}
+	}
+
+	&.is-full-bleed {
+		padding-inline: 0;
+		padding-block-end: 0;
+
+		@media screen and (max-width: $tablet) {
+			padding-block-start: 0;
+		}
+
+		@media screen and (min-width: $tablet) {
+			padding-block-start: var(--shell-topbar-height);
 		}
 	}
 
 	// Used to make sure the spinner is always in the middle while loading
 	> .loader-container {
-		min-block-size: calc(100vh - #{$navbar-height + 1.5rem + 1rem});
-	}
-
-	// FIXME: This should be somehow defined inside Card.vue
-	.card {
-		background: var(--white);
+		min-block-size: calc(100dvh - var(--shell-topbar-height) - var(--space-10));
 	}
 }
 
@@ -236,12 +266,13 @@ onBeforeUnmount(() => {
 	inset-block-end: 0;
 	inset-inline-start: 0;
 	inset-inline-end: 0;
-	block-size: 100vh;
-	inline-size: 100vw;
+	block-size: 100dvh;
+	inline-size: 100%;
 	background: hsla(var(--grey-100-hsl), 0.8);
+	background: color-mix(in srgb, var(--bg-app) 80%, transparent);
 	z-index: 5;
 	opacity: 0;
-	transition: all $transition;
+	transition: opacity var(--transition-panel);
 
 	@media screen and (max-width: $tablet) {
 		display: block;
@@ -251,11 +282,11 @@ onBeforeUnmount(() => {
 
 .keyboard-shortcuts-button {
 	position: fixed;
-	inset-block-end: calc(var(--bottom-banners-end-height, 0px) + 1rem - 4px);
-	inset-inline-end: 1rem;
+	inset-block-end: calc(var(--bottom-banners-end-height, 0px) + var(--space-4) - 4px);
+	inset-inline-end: var(--space-4);
 	z-index: 4500; // The modal has a z-index of 4000
-	color: var(--grey-500);
-	transition: color $transition;
+	color: var(--text-secondary);
+	transition: color var(--transition-base);
 
 	@media screen and (max-width: $tablet) {
 		display: none;
@@ -265,5 +296,9 @@ onBeforeUnmount(() => {
 .content-auth {
 	position: relative;
 	z-index: 1;
+	flex: 1 1 auto;
+	display: flex;
+	flex-direction: column;
+	min-inline-size: 0;
 }
 </style>

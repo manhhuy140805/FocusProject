@@ -16,10 +16,13 @@
 			>
 				{{ $t('misc.skipToContent') }}
 			</a>
-			<template v-if="showAuthLayout">
+			<div
+				v-if="showAuthLayout"
+				class="app-shell"
+			>
 				<AppHeader />
 				<ContentAuth />
-			</template>
+			</div>
 			<ContentLinkShare v-else-if="authStore.authLinkShare" />
 			<NoAuthWrapper
 				v-else
@@ -131,3 +134,12 @@ useTimeTrackingFavicon()
 <style src="@/styles/tailwind.css" />
 
 <style lang="scss" src="@/styles/global.scss" />
+
+<style lang="scss" scoped>
+.app-shell {
+	min-block-size: 100dvh;
+	display: flex;
+	flex-direction: column;
+	background: var(--bg-app);
+}
+</style>
