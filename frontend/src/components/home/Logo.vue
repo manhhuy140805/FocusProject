@@ -7,7 +7,14 @@ import { useColorScheme } from '@/composables/useColorScheme'
 
 import LogoFull from '@/assets/logo-full.svg?component'
 import LogoFullPride from '@/assets/logo-full-pride.svg?component'
+import LogoMark from '@/assets/logo.svg?component'
 import {MILLISECONDS_A_HOUR} from '@/constants/date'
+
+const props = withDefaults(defineProps<{
+	compact?: boolean,
+}>(), {
+	compact: false,
+})
 
 const now = useNow({
 	interval: MILLISECONDS_A_HOUR,
@@ -17,11 +24,17 @@ const authStore = useAuthStore()
 const configStore = useConfigStore()
 const { isDark } = useColorScheme()
 
-const Logo = computed(() => configStore.allow_icon_changes
-	&& authStore.settings.frontend_settings.allow_icon_changes
-	&& now.value.getMonth() === 5
-	? LogoFullPride
-	: LogoFull)
+const Logo = computed(() => {
+	if (props.compact) {
+		return LogoMark
+	}
+
+	return configStore.allow_icon_changes
+		&& authStore.settings.frontend_settings.allow_icon_changes
+		&& now.value.getMonth() === 5
+		? LogoFullPride
+		: LogoFull
+})
 
 const CustomLogo = computed(() => {
 	const lightLogo = window.CUSTOM_LOGO_URL
@@ -41,12 +54,14 @@ const CustomLogo = computed(() => {
 			v-if="!CustomLogo"
 			alt="Vikunja"
 			class="logo"
+			:class="{'is-compact': compact}"
 		/>
 		<img
 			v-else
 			:src="CustomLogo"
 			alt="Vikunja"
 			class="logo"
+			:class="{'is-compact': compact}"
 		>
 	</div>
 </template>
@@ -56,5 +71,10 @@ const CustomLogo = computed(() => {
 	color: var(--logo-text-color);
 	max-inline-size: 168px;
 	max-block-size: 48px;
+
+	&.is-compact {
+		max-inline-size: 32px;
+		max-block-size: 32px;
+	}
 }
 </style>

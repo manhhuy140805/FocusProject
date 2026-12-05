@@ -22,12 +22,12 @@
     
     &.other-menu-items li,
     li > div {
-      height: 44px;
+      min-block-size: 44px;
       display: flex;
       align-items: center;
 
       &:hover {
-        background: var(--white);
+        background: var(--surface-elevated);
       }
     }
 
@@ -95,28 +95,29 @@
       }
 
       > a {
-        color: $vikunja-nav-color;
-        padding: .75rem .5rem .75rem .25rem;
-        transition: all 0.2s ease;
+        color: var(--text-secondary);
+        padding-block: 0.75rem;
+        padding-inline: 0.25rem 0.5rem;
+        transition: color var(--transition-fast), background-color var(--transition-fast);
 
-        border-radius: 0;
+        border-radius: var(--radius-sm);
         white-space: nowrap;
         text-overflow: ellipsis;
         overflow: hidden;
-        width: 100%;
+        inline-size: 100%;
 
         &.router-link-exact-active {
-          color: var(--primary);
+          color: var(--accent-primary);
         }
 
         .icon {
-          height: 1rem;
+          block-size: 1rem;
           vertical-align: middle;
           padding-inline-end: 0.5rem;
         }
 
         &.router-link-exact-active .icon:not(.handle) {
-          color: var(--primary);
+          color: var(--accent-primary);
         }
 
         .handle {

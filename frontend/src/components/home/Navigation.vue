@@ -1,149 +1,250 @@
 <template>
 	<aside
-		:class="{'is-active': baseStore.menuActive, 'is-resizing': isResizing}"
+		:class="{
+			'is-active': baseStore.menuActive,
+			'is-resizing': isResizing,
+			'is-collapsed': effectiveCollapsed,
+		}"
 		class="menu-container"
-		:style="{'--sidebar-width': sidebarWidthStyle}"
+		:style="{'--sidebar-width': effectiveCollapsed ? 'var(--sidebar-collapsed-width)' : sidebarWidthStyle}"
 	>
-		<nav
-			class="menu top-menu"
-			:aria-label="$t('navigation.main')"
-		>
+		<div class="sidebar-header">
 			<RouterLink
+				v-tooltip="tooltipFor($t('navigation.home'))"
 				:to="{name: 'home'}"
 				class="logo"
 				:aria-label="$t('navigation.home')"
 			>
-				<Logo
-					width="164"
-					height="48"
-				/>
+				<Logo :compact="effectiveCollapsed" />
 			</RouterLink>
+			<BaseButton
+				v-if="!isMobile"
+				v-tooltip="{
+					content: effectiveCollapsed ? $t('misc.showMenu') : $t('misc.hideMenu'),
+					placement: 'right',
+				}"
+				variant="text"
+				class="sidebar-collapse-toggle"
+				:aria-label="effectiveCollapsed ? $t('misc.showMenu') : $t('misc.hideMenu')"
+				:aria-expanded="!effectiveCollapsed"
+				@click="toggleCollapsed"
+			>
+				<Icon :icon="effectiveCollapsed ? 'angle-right' : 'angle-left'" />
+			</BaseButton>
+		</div>
+
+		<nav
+			class="menu top-menu"
+			:aria-label="$t('navigation.main')"
+		>
 			<menu class="menu-list other-menu-items">
 				<li>
 					<RouterLink
 						v-shortcut="SHORTCUTS.navigation.overview"
-						:to="{ name: 'home'}"
+						v-tooltip="tooltipFor($t('navigation.overview'))"
+						:to="{name: 'home'}"
+						:aria-label="$t('navigation.overview')"
 					>
 						<span class="menu-item-icon icon">
 							<Icon icon="calendar" />
 						</span>
-						{{ $t('navigation.overview') }}
+						<span class="menu-item-label">{{ $t('navigation.overview') }}</span>
 					</RouterLink>
 				</li>
 				<li>
 					<RouterLink
 						v-shortcut="SHORTCUTS.navigation.upcoming"
-						:to="{ name: 'tasks.range'}"
+						v-tooltip="tooltipFor($t('navigation.upcoming'))"
+						:to="{name: 'tasks.range'}"
+						:aria-label="$t('navigation.upcoming')"
 					>
 						<span class="menu-item-icon icon">
 							<Icon :icon="['far', 'calendar-alt']" />
 						</span>
-						{{ $t('navigation.upcoming') }}
+						<span class="menu-item-label">{{ $t('navigation.upcoming') }}</span>
 					</RouterLink>
 				</li>
 				<li>
 					<RouterLink
 						v-shortcut="SHORTCUTS.navigation.projects"
-						:to="{ name: 'projects.index'}"
+						v-tooltip="tooltipFor($t('project.projects'))"
+						:to="{name: 'projects.index'}"
+						:aria-label="$t('project.projects')"
 					>
 						<span class="menu-item-icon icon">
 							<Icon icon="layer-group" />
 						</span>
-						{{ $t('project.projects') }}
+						<span class="menu-item-label">{{ $t('project.projects') }}</span>
 					</RouterLink>
 				</li>
 				<li>
 					<RouterLink
 						v-shortcut="SHORTCUTS.navigation.labels"
-						:to="{ name: 'labels.index'}"
+						v-tooltip="tooltipFor($t('label.title'))"
+						:to="{name: 'labels.index'}"
+						:aria-label="$t('label.title')"
 					>
 						<span class="menu-item-icon icon">
 							<Icon icon="tags" />
 						</span>
-						{{ $t('label.title') }}
+						<span class="menu-item-label">{{ $t('label.title') }}</span>
 					</RouterLink>
 				</li>
 				<li>
 					<RouterLink
 						v-shortcut="SHORTCUTS.navigation.teams"
-						:to="{ name: 'teams.index'}"
+						v-tooltip="tooltipFor($t('team.title'))"
+						:to="{name: 'teams.index'}"
+						:aria-label="$t('team.title')"
 					>
 						<span class="menu-item-icon icon">
 							<Icon icon="users" />
 						</span>
-						{{ $t('team.title') }}
+						<span class="menu-item-label">{{ $t('team.title') }}</span>
 					</RouterLink>
 				</li>
 				<li v-if="timeTrackingEnabled">
-					<RouterLink :to="{ name: 'time-tracking'}">
+					<RouterLink
+						v-tooltip="tooltipFor($t('timeTracking.title'))"
+						:to="{name: 'time-tracking'}"
+						:aria-label="$t('timeTracking.title')"
+					>
 						<span class="menu-item-icon icon">
 							<Icon :icon="['far', 'clock']" />
 						</span>
-						{{ $t('timeTracking.title') }}
+						<span class="menu-item-label">{{ $t('timeTracking.title') }}</span>
 					</RouterLink>
 				</li>
 				<li>
 					<RouterLink
-						:to="{ name: 'trash'}"
+						v-tooltip="tooltipFor($t('trash.title'))"
+						:to="{name: 'trash'}"
+						:aria-label="$t('trash.title')"
 						:class="{'router-link-exact-active': $route.name === 'trash.tasks' || $route.name === 'trash.projects'}"
 					>
 						<span class="menu-item-icon icon">
 							<Icon icon="trash-alt" />
 						</span>
-						{{ $t('trash.title') }}
+						<span class="menu-item-label">{{ $t('trash.title') }}</span>
 					</RouterLink>
 				</li>
 			</menu>
 		</nav>
 
-		<Loading
-			v-if="projectList.isLoading"
-			variant="small"
-		/>
-		<template v-else>
+		<div
+			v-if="!effectiveCollapsed"
+			class="sidebar-projects"
+		>
+			<Loading
+				v-if="projectList.isLoading"
+				variant="small"
+			/>
+			<template v-else>
+				<nav
+					v-if="favoriteProjects.length"
+					class="menu"
+					:aria-label="$t('project.pseudo.favorites.title')"
+				>
+					<ProjectsNavigation
+						:model-value="favoriteProjects"
+						:can-edit-order="false"
+						:can-collapse="false"
+					/>
+				</nav>
+
+				<nav
+					v-if="savedFilterProjects.length"
+					class="menu"
+					:aria-label="$t('navigation.savedFilters')"
+				>
+					<ProjectsNavigation
+						:model-value="savedFilterProjects"
+						:can-edit-order="false"
+						:can-collapse="false"
+					/>
+				</nav>
+
+				<nav
+					class="menu"
+					:aria-label="$t('project.projects')"
+				>
+					<ProjectsNavigation
+						:model-value="projects"
+						:can-edit-order="true"
+						:can-collapse="true"
+					/>
+				</nav>
+			</template>
+		</div>
+
+		<div class="sidebar-footer">
 			<nav
-				v-if="favoriteProjects.length"
-				class="menu"
-				:aria-label="$t('project.pseudo.favorites.title')"
+				class="menu footer-menu"
+				:aria-label="$t('navigation.settings')"
 			>
-				<ProjectsNavigation
-					:model-value="favoriteProjects"
-					:can-edit-order="false"
-					:can-collapse="false"
-				/>
-			</nav>
-			
-			<nav
-				v-if="savedFilterProjects.length"
-				class="menu"
-				:aria-label="$t('navigation.savedFilters')"
-			>
-				<ProjectsNavigation
-					:model-value="savedFilterProjects"
-					:can-edit-order="false"
-					:can-collapse="false"
-				/>
+				<menu class="menu-list other-menu-items">
+					<li>
+						<RouterLink
+							v-tooltip="tooltipFor($t('user.settings.title'))"
+							:to="{name: 'user.settings'}"
+							:aria-label="$t('user.settings.title')"
+						>
+							<span class="menu-item-icon icon">
+								<Icon icon="cog" />
+							</span>
+							<span class="menu-item-label">{{ $t('user.settings.title') }}</span>
+						</RouterLink>
+					</li>
+					<li v-if="adminPanelEnabled && authStore.info?.is_admin">
+						<RouterLink
+							v-tooltip="tooltipFor($t('admin.title'))"
+							:to="{name: 'admin.overview'}"
+							:aria-label="$t('admin.title')"
+						>
+							<span class="menu-item-icon icon">
+								<Icon icon="lock" />
+							</span>
+							<span class="menu-item-label">{{ $t('admin.title') }}</span>
+						</RouterLink>
+					</li>
+					<li>
+						<BaseButton
+							v-tooltip="tooltipFor($t('keyboardShortcuts.title'))"
+							variant="text"
+							class="footer-action-button"
+							:aria-label="$t('keyboardShortcuts.title')"
+							@click="baseStore.setKeyboardShortcutsActive(true)"
+						>
+							<span class="menu-item-icon icon">
+								<Icon icon="keyboard" />
+							</span>
+							<span class="menu-item-label">{{ $t('keyboardShortcuts.title') }}</span>
+						</BaseButton>
+					</li>
+				</menu>
 			</nav>
 
-			<nav
-				class="menu"
-				:aria-label="$t('project.projects')"
+			<div
+				v-if="authStore.info"
+				v-tooltip="tooltipFor(authStore.userDisplayName)"
+				class="sidebar-user-profile"
 			>
-				<ProjectsNavigation
-					:model-value="projects"
-					:can-edit-order="true"
-					:can-collapse="true"
+				<UserAvatar
+					:user="authStore.info"
+					:size="28"
+					class="sidebar-user-avatar"
 				/>
-			</nav>
-		</template>
+				<span class="sidebar-user-name">{{ authStore.userDisplayName }}</span>
+			</div>
 
-		<PoweredByLink
-			class="mbs-auto"
-			utm-medium="navigation"
-		/>
+			<PoweredByLink
+				v-show="!effectiveCollapsed"
+				utm-medium="navigation"
+			/>
+		</div>
 
 		<div
-			v-if="!isMobile"
+			v-if="!isMobile && !effectiveCollapsed"
 			class="resize-handle"
 			@mousedown="startResize"
 			@touchstart="startResize"
@@ -153,26 +254,49 @@
 
 <script setup lang="ts">
 import {computed} from 'vue'
+import {useLocalStorage} from '@vueuse/core'
 
 import {SHORTCUTS} from '@/constants/shortcuts'
+import {PRO_FEATURE} from '@/constants/proFeatures'
+import BaseButton from '@/components/base/BaseButton.vue'
 import PoweredByLink from '@/components/home/PoweredByLink.vue'
 import Logo from '@/components/home/Logo.vue'
 import Loading from '@/components/misc/Loading.vue'
+import ProjectsNavigation from '@/components/home/ProjectsNavigation.vue'
+import UserAvatar from '@/components/misc/UserAvatar.vue'
 
 import {useBaseStore} from '@/stores/base'
-import {useProjects} from '@/composables/useProjects'
+import {useAuthStore} from '@/stores/auth'
 import {useConfigStore} from '@/stores/config'
-import {PRO_FEATURE} from '@/constants/proFeatures'
-import ProjectsNavigation from '@/components/home/ProjectsNavigation.vue'
+import {useProjects} from '@/composables/useProjects'
 import {useSidebarResize} from '@/composables/useSidebarResize'
 
 const baseStore = useBaseStore()
-const projectList = useProjects()
+const authStore = useAuthStore()
 const configStore = useConfigStore()
+const projectList = useProjects()
 
 const timeTrackingEnabled = computed(() => configStore.isProFeatureEnabled(PRO_FEATURE.TIME_TRACKING))
+const adminPanelEnabled = computed(() => configStore.isProFeatureEnabled(PRO_FEATURE.ADMIN_PANEL))
 
 const {sidebarWidthStyle, isResizing, startResize, isMobile} = useSidebarResize()
+
+const isCollapsed = useLocalStorage('vikunja-sidebar-collapsed', false)
+const effectiveCollapsed = computed(() => !isMobile.value && isCollapsed.value)
+
+function toggleCollapsed() {
+	isCollapsed.value = !isCollapsed.value
+}
+
+function tooltipFor(label?: string) {
+	if (!label) return undefined
+	return effectiveCollapsed.value
+		? {
+			content: label,
+			placement: 'right' as const,
+		}
+		: undefined
+}
 
 const projects = computed(() => projectList.notArchivedRootProjects)
 const favoriteProjects = computed(() => projectList.favoriteProjects)
@@ -180,34 +304,26 @@ const savedFilterProjects = computed(() => projectList.savedFilterProjects)
 </script>
 
 <style lang="scss" scoped>
-.logo {
-	display: block;
-
-	padding-inline-start: 1rem;
-	margin-inline-end: 1rem;
-	margin-block-end: 1rem;
-
-	@media screen and (min-width: $tablet) {
-		display: none;
-	}
-}
-
 .menu-container {
-	--sidebar-width: #{$navbar-width};
+	--sidebar-width: var(--sidebar-expanded-width);
 
 	display: flex;
 	flex-direction: column;
-	background: var(--site-background);
-	color: $vikunja-nav-color;
-	padding: 1rem 0;
-	transition: transform $transition-duration ease-in;
+	background: var(--bg-sidebar);
+	color: var(--text-primary);
+	border-inline-end: 1px solid var(--border-subtle);
+	padding-block: var(--space-3);
+	padding-inline: 0;
+	transition: transform var(--transition-panel), inline-size var(--transition-panel);
 	position: fixed;
-	inset-block-start: $navbar-height;
+	inset-block-start: var(--topbar-height, #{$navbar-height});
 	inset-block-end: 0;
 	inset-inline-start: 0;
 	transform: translateX(-100%);
 	inline-size: var(--sidebar-width);
 	overflow-y: auto;
+	overflow-x: hidden;
+	z-index: var(--z-sidebar, 40);
 
 	[dir="rtl"] & {
 		transform: translateX(100%);
@@ -221,12 +337,121 @@ const savedFilterProjects = computed(() => projectList.savedFilterProjects)
 
 	&.is-active {
 		transform: translateX(0);
-		transition: transform $transition-duration ease-out;
 	}
 
 	&.is-resizing {
 		transition: none;
 	}
+}
+
+.sidebar-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-2);
+	padding-inline: var(--space-3);
+	padding-block-end: var(--space-3);
+	margin-block-end: var(--space-2);
+	border-block-end: 1px solid var(--border-subtle);
+}
+
+.logo {
+	display: flex;
+	align-items: center;
+	min-inline-size: 0;
+	padding-inline: var(--space-1);
+	border-radius: var(--radius-sm);
+
+	&:focus-visible {
+		outline: 2px solid var(--accent-primary);
+		outline-offset: 2px;
+	}
+}
+
+.sidebar-collapse-toggle {
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 2rem;
+	block-size: 2rem;
+	padding: 0;
+	border-radius: var(--radius-sm);
+	color: var(--text-secondary);
+	transition: background-color var(--transition-fast), color var(--transition-fast);
+
+	&:hover {
+		background-color: var(--surface-elevated);
+		color: var(--text-primary);
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--accent-primary);
+		outline-offset: 2px;
+	}
+}
+
+.sidebar-projects {
+	flex: 1 1 auto;
+	min-block-size: 0;
+	padding-block-start: var(--space-2);
+}
+
+.sidebar-footer {
+	margin-block-start: auto;
+	padding-block-start: var(--space-3);
+	border-block-start: 1px solid var(--border-subtle);
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+
+.footer-action-button {
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	inline-size: 100%;
+	block-size: 100%;
+	padding-block: var(--space-2);
+	padding-inline: var(--space-4);
+	color: var(--text-secondary);
+	font-weight: 500;
+	font-family: var(--font-sans);
+	border-radius: var(--radius-sm);
+	text-align: start;
+
+	&:hover {
+		color: var(--text-primary);
+		background-color: var(--surface-elevated);
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--accent-primary);
+		outline-offset: -2px;
+	}
+}
+
+.sidebar-user-profile {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	padding-inline: var(--space-4);
+	padding-block: var(--space-1);
+	min-inline-size: 0;
+}
+
+.sidebar-user-avatar {
+	flex: 0 0 auto;
+	border-radius: var(--radius-full);
+}
+
+.sidebar-user-name {
+	font-size: var(--text-meta);
+	font-weight: 600;
+	color: var(--text-primary);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 .resize-handle {
@@ -237,29 +462,107 @@ const savedFilterProjects = computed(() => projectList.savedFilterProjects)
 	inline-size: 4px;
 	cursor: ew-resize;
 	background: transparent;
-	transition: background-color $transition-duration ease;
+	transition: background-color var(--transition-fast);
 	touch-action: none;
 
 	&:hover,
 	&:active {
-		background-color: var(--primary);
+		background-color: var(--accent-primary);
 	}
 }
 
-.top-menu .menu-list {
+.top-menu .menu-list,
+.footer-menu .menu-list {
 	li {
 		font-weight: 600;
-		font-family: $vikunja-font;
+		font-family: var(--font-display);
 	}
 
-	.list-menu-link,
-	li > a {
-		padding-inline-start: 2rem;
-		display: inline-block;
+	li > a,
+	li > .footer-action-button {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		padding-inline: var(--space-4);
+		padding-block: var(--space-2);
+		border-radius: var(--radius-sm);
+		margin-inline: var(--space-2);
+		inline-size: calc(100% - var(--space-4));
+		color: var(--text-secondary);
+		transition: background-color var(--transition-fast), color var(--transition-fast);
 
-		.icon {
-			padding-block-end: .25rem;
+		&:hover {
+			background-color: var(--surface-elevated);
+			color: var(--text-primary);
 		}
+
+		&:focus-visible {
+			outline: 2px solid var(--accent-primary);
+			outline-offset: -2px;
+		}
+
+		&.router-link-exact-active {
+			color: var(--accent-primary);
+			background-color: color-mix(in srgb, var(--accent-primary) 10%, transparent);
+
+			&::before {
+				content: '';
+				position: absolute;
+				inset-inline-start: 0;
+				inset-block: var(--space-1);
+				inline-size: 3px;
+				border-radius: var(--radius-full);
+				background-color: var(--accent-primary);
+			}
+
+			.menu-item-icon {
+				color: var(--accent-primary);
+			}
+		}
+
+		.menu-item-icon {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			inline-size: 1.25rem;
+			flex: 0 0 1.25rem;
+			padding-inline-end: 0;
+		}
+
+		.menu-item-label {
+			min-inline-size: 0;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+	}
+}
+
+.menu-container.is-collapsed {
+	.sidebar-header {
+		flex-direction: column;
+		padding-inline: var(--space-2);
+		gap: var(--space-2);
+	}
+
+	.menu-item-label,
+	.sidebar-user-name {
+		display: none;
+	}
+
+	.top-menu .menu-list li > a,
+	.footer-menu .menu-list li > a,
+	.footer-menu .menu-list li > .footer-action-button {
+		justify-content: center;
+		padding-inline: 0;
+		margin-inline: var(--space-2);
+		inline-size: calc(100% - var(--space-4));
+	}
+
+	.sidebar-user-profile {
+		justify-content: center;
+		padding-inline: 0;
 	}
 }
 
