@@ -9,11 +9,15 @@
 		</Message>
 
 		<template v-else>
-			<div class="control mbe-4">
+			<fieldset class="avatar-providers">
+				<legend class="is-sr-only">
+					{{ $t('user.settings.avatar.title') }}
+				</legend>
 				<label
 					v-for="(label, providerId) in AVATAR_PROVIDERS"
 					:key="providerId"
-					class="radio"
+					class="avatar-provider"
+					:class="{'is-selected': avatarProvider === providerId}"
 				>
 					<input
 						v-model="avatarProvider"
@@ -21,9 +25,9 @@
 						type="radio"
 						:value="providerId"
 					>
-					{{ label }}
+					<span>{{ label }}</span>
 				</label>
-			</div>
+			</fieldset>
 
 			<template v-if="avatarProvider === 'upload'">
 				<input
@@ -36,6 +40,7 @@
 
 				<XButton
 					v-if="!isCropAvatar"
+					class="is-fullwidth"
 					:loading="saving || loading"
 					@click="avatarUploadInput.click()"
 				>
@@ -51,6 +56,7 @@
 					/>
 					<XButton
 						v-cy="'uploadAvatar'"
+						class="is-fullwidth"
 						:loading="saving || loading"
 						@click="uploadAvatar"
 					>
@@ -61,7 +67,7 @@
 
 			<div
 				v-else
-				class="mbs-2"
+				class="mbs-4"
 			>
 				<XButton
 					:loading="saving || loading"
@@ -178,31 +184,50 @@ function cropAvatar() {
 </style>
 
 <style lang="scss" scoped>
-// Ported from bulma-css-variables/sass/form/checkbox-radio.sass
-// (the %checkbox-radio placeholder), scoped to this component so we can
-// drop the global Bulma import.
-label.radio {
-	cursor: pointer;
-	display: inline-block;
-	line-height: 1.25;
+.avatar-providers {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+	gap: var(--space-2);
+	margin-block: 0 var(--space-4);
+	margin-inline: 0;
+	padding: 0;
+	border: 0;
+}
+
+.avatar-provider {
 	position: relative;
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	padding: var(--space-2) var(--space-3);
+	border: 1px solid var(--border-subtle, var(--border));
+	border-radius: var(--radius-md, $radius);
+	background: var(--surface-elevated, var(--grey-50));
+	color: var(--text-secondary, var(--text));
+	cursor: pointer;
+	transition:
+		border-color var(--transition-fast, 120ms ease),
+		background-color var(--transition-fast, 120ms ease),
+		color var(--transition-fast, 120ms ease);
+
+	&:hover {
+		border-color: color-mix(in srgb, var(--accent-primary, var(--primary)) 45%, transparent);
+		color: var(--text-primary, var(--text-strong));
+	}
+
+	&.is-selected {
+		border-color: var(--accent-primary, var(--primary));
+		background: color-mix(in srgb, var(--accent-primary, var(--primary)) 10%, transparent);
+		color: var(--accent-primary, var(--primary));
+		font-weight: 600;
+	}
 
 	input {
 		cursor: pointer;
 	}
 
-	&:hover {
-		color: var(--input-hover-color);
-	}
-
-	&[disabled],
 	input[disabled] {
-		color: var(--input-disabled-color);
 		cursor: not-allowed;
-	}
-
-	& + .radio {
-		margin-inline-start: .5em;
 	}
 }
 </style>

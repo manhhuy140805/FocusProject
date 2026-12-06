@@ -13,10 +13,17 @@ useTitle(() => `${t('user.settings.webhooks.title')} - ${t('user.settings.title'
 	<Card
 		:title="$t('user.settings.webhooks.title')"
 	>
-		<p class="mb-4">
+		<p class="settings-description">
 			{{ $t('user.settings.webhooks.description') }}
 		</p>
 
 		<WebhookManager :scope="{kind: 'user'}" />
 	</Card>
 </template>
+
+<style lang="scss" scoped>
+.settings-description {
+	margin-block: 0 var(--space-4);
+	color: var(--text-secondary, var(--text));
+}
+</style>

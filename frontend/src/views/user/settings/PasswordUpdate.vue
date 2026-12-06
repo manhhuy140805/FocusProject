@@ -4,7 +4,10 @@
 		:title="$t('user.settings.newPasswordTitle')"
 		:loading="passwordUpdateMutation.isPending.value"
 	>
-		<form @submit.prevent="updatePassword">
+		<form
+			class="settings-form"
+			@submit.prevent="updatePassword"
+		>
 			<div class="field">
 				<label
 					class="label"
@@ -67,3 +70,11 @@ function updatePassword() {
 	passwordUpdateMutation.mutate(passwordUpdate)
 }
 </script>
+
+<style lang="scss" scoped>
+.settings-form {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+}
+</style>

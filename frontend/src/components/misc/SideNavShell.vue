@@ -1,56 +1,62 @@
 <template>
-	<div class="content-widescreen">
-		<div class="side-nav-shell">
-			<nav class="navigation">
-				<ul>
-					<li
-						v-for="(item, index) in navigationItems"
-						:key="`nav-${index}`"
+	<div class="side-nav-shell">
+		<nav
+			class="settings-nav"
+			:aria-label="label || undefined"
+		>
+			<ul class="settings-nav__list">
+				<li
+					v-for="(item, index) in navigationItems"
+					:key="`nav-${index}`"
+				>
+					<RouterLink
+						v-slot="{href, navigate, isActive, isExactActive}"
+						:to="{name: item.routeName}"
+						custom
 					>
-						<RouterLink
-							v-slot="{href, navigate, isActive, isExactActive}"
-							:to="{name: item.routeName}"
-							custom
+						<a
+							:href="href"
+							class="settings-nav__link"
+							:class="{'is-active': (exact ? isExactActive : isActive) || isAliasActive(item)}"
+							@click="navigate"
 						>
-							<a
-								:href="href"
-								class="navigation-link"
-								:class="{'is-active': (exact ? isExactActive : isActive) || isAliasActive(item)}"
-								@click="navigate"
-							>
-								{{ item.title }}
-							</a>
-						</RouterLink>
-					</li>
-					<li
-						v-for="({url, text}, index) in extraLinks"
-						:key="`extra-${index}`"
+							<Icon
+								v-if="item.icon"
+								:icon="item.icon"
+								class="settings-nav__icon"
+								aria-hidden="true"
+							/>
+							<span class="settings-nav__label">{{ item.title }}</span>
+						</a>
+					</RouterLink>
+				</li>
+				<li
+					v-for="({url, text}, index) in extraLinks"
+					:key="`extra-${index}`"
+				>
+					<BaseButton
+						class="settings-nav__link settings-nav__link--external"
+						:href="url"
 					>
-						<BaseButton
-							class="navigation-link is-flex is-align-items-center"
-							:href="url"
-						>
-							<span>
-								{{ text }}
-							</span>
-							<span class="ml-1 has-text-grey-light is-size-7">
-								<Icon
-									icon="arrow-up-right-from-square"
-								/>
-							</span>
-						</BaseButton>
-					</li>
-				</ul>
-			</nav>
-			<section class="view">
-				<RouterView />
-			</section>
-		</div>
+						<span class="settings-nav__label">{{ text }}</span>
+						<Icon
+							icon="arrow-up-right-from-square"
+							class="settings-nav__external"
+							aria-hidden="true"
+						/>
+					</BaseButton>
+				</li>
+			</ul>
+		</nav>
+		<section class="settings-view">
+			<RouterView />
+		</section>
 	</div>
 </template>
 
 <script setup lang="ts">
 import {useRoute} from 'vue-router'
+import type {IconProp} from '@fortawesome/fontawesome-svg-core'
 
 import BaseButton from '@/components/base/BaseButton.vue'
 
@@ -58,6 +64,7 @@ export interface SideNavItem {
 	title: string
 	routeName: string
 	activeRouteNames?: string[]
+	icon?: IconProp
 }
 
 export interface SideNavExtraLink {
@@ -69,9 +76,11 @@ withDefaults(defineProps<{
 	navigationItems: SideNavItem[]
 	extraLinks?: SideNavExtraLink[]
 	exact?: boolean
+	label?: string
 }>(), {
 	extraLinks: () => [],
 	exact: false,
+	label: '',
 })
 
 const route = useRoute()
@@ -83,44 +92,114 @@ function isAliasActive(item: SideNavItem) {
 
 <style lang="scss" scoped>
 .side-nav-shell {
-	display: flex;
-
-	@media screen and (max-width: $tablet) {
-		flex-direction: column;
-	}
-}
-
-.navigation {
-	inline-size: 25%;
-	padding-inline-end: 1rem;
-
-	@media screen and (max-width: $tablet) {
-		inline-size: 100%;
-		padding-inline-start: 0;
-	}
-}
-
-.navigation-link {
-	display: block;
-	padding: .5rem;
-	color: var(--text);
+	display: grid;
+	grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr);
+	gap: var(--space-6);
 	inline-size: 100%;
-	border-inline-start: 3px solid transparent;
+	align-items: start;
 
-	&:hover,
-	&.is-active {
-		background: var(--white);
-		border-color: var(--primary);
+	@media screen and (max-width: $tablet) {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-4);
 	}
 }
 
-.view {
-	inline-size: 75%;
+.settings-nav {
+	position: sticky;
+	inset-block-start: var(--space-4);
+	padding: var(--space-2);
+	background: var(--surface-primary, var(--white));
+	border: 1px solid var(--border-subtle, var(--border));
+	border-radius: var(--radius-lg, $radius);
+	box-shadow: var(--shadow-sm);
 
 	@media screen and (max-width: $tablet) {
-		inline-size: 100%;
-		padding-inline-start: 0;
-		padding-block-start: 1rem;
+		position: static;
+		padding: var(--space-1);
+		overflow-x: auto;
+		overscroll-behavior-inline: contain;
 	}
+}
+
+.settings-nav__list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	@media screen and (max-width: $tablet) {
+		flex-direction: row;
+		gap: var(--space-1);
+		inline-size: max-content;
+		min-inline-size: 100%;
+	}
+}
+
+.settings-nav__link {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+	inline-size: 100%;
+	padding-block: var(--space-2);
+	padding-inline: var(--space-3);
+	border-radius: var(--radius-md, $radius);
+	color: var(--text-secondary, var(--text));
+	font-size: var(--text-body, 0.9375rem);
+	font-weight: 500;
+	text-align: start;
+	white-space: nowrap;
+	transition:
+		color var(--transition-fast, 120ms ease),
+		background-color var(--transition-fast, 120ms ease);
+
+	&:hover {
+		color: var(--text-primary, var(--text-strong));
+		background: var(--surface-elevated, var(--grey-100));
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--accent-primary, var(--primary));
+		outline-offset: 2px;
+	}
+
+	&.is-active {
+		color: var(--accent-primary, var(--primary));
+		background: color-mix(in srgb, var(--accent-primary, var(--primary)) 12%, transparent);
+		font-weight: 600;
+	}
+
+	@media screen and (max-width: $tablet) {
+		inline-size: auto;
+		padding-block: var(--space-2);
+	}
+}
+
+.settings-nav__icon {
+	inline-size: 1rem;
+	font-size: 0.875rem;
+	text-align: center;
+	color: currentcolor;
+	flex-shrink: 0;
+}
+
+.settings-nav__label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.settings-nav__link--external {
+	justify-content: space-between;
+}
+
+.settings-nav__external {
+	font-size: 0.6875rem;
+	color: var(--text-muted, var(--text-secondary));
+}
+
+.settings-view {
+	min-inline-size: 0;
+	inline-size: 100%;
 }
 </style>

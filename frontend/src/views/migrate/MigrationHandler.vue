@@ -1,88 +1,95 @@
 <template>
-	<div class="content">
+	<div class="content migration-page">
 		<h1>{{ $t('migrate.titleService', {name: migrator.name}) }}</h1>
-		<p>{{ $t('migrate.descriptionDo') }}</p>
+		<p class="settings-description">
+			{{ $t('migrate.descriptionDo') }}
+		</p>
 
 		<template v-if="!migrationRunning && previousMigrationFinishedAt === null">
-			<!-- the credentials form stays mounted while migrating so its input survives an error -->
-			<template v-if="isMigrating === false || migrator.kind === 'credentials'">
-				<template v-if="migrator.kind === 'file'">
-					<p>{{ $t('migrate.importUpload', {name: migrator.name}) }}</p>
-					<Message
-						v-if="migrationError"
-						variant="danger"
-						class="mbe-4"
-					>
-						{{ migrationError }}
-					</Message>
-					<input
-						ref="uploadInput"
-						class="is-hidden"
-						type="file"
-						@change="migrate()"
-					>
-					<XButton
+			<div class="migration-panel">
+				<!-- the credentials form stays mounted while migrating so its input survives an error -->
+				<template v-if="isMigrating === false || migrator.kind === 'credentials'">
+					<template v-if="migrator.kind === 'file'">
+						<p>{{ $t('migrate.importUpload', {name: migrator.name}) }}</p>
+						<Message
+							v-if="migrationError"
+							variant="danger"
+							class="mbe-4"
+						>
+							{{ migrationError }}
+						</Message>
+						<input
+							ref="uploadInput"
+							class="is-hidden"
+							type="file"
+							@change="migrate()"
+						>
+						<XButton
+							:loading="isBusy"
+							:disabled="isBusy || undefined"
+							@click="uploadInput?.click()"
+						>
+							{{ $t('migrate.upload') }}
+						</XButton>
+					</template>
+					<MigrationCredentialsForm
+						v-else-if="migrator.kind === 'credentials'"
+						:key="migrator.id"
+						:migrator-name="migrator.name"
+						:default-url="migrator.defaultUrl"
+						:token-only="migrator.tokenOnly"
 						:loading="isBusy"
-						:disabled="isBusy || undefined"
-						@click="uploadInput?.click()"
-					>
-						{{ $t('migrate.upload') }}
-					</XButton>
+						:error="migrationError"
+						:api-key-help="apiKeyHelp"
+						:password-help="passwordHelp"
+						@submit="migrate"
+						@clearError="migrationError = ''"
+					/>
+					<template v-else>
+						<p>{{ $t('migrate.authorize', {name: migrator.name}) }}</p>
+						<Message
+							v-if="migrationError"
+							variant="danger"
+							class="mbe-4"
+						>
+							{{ migrationError }}
+						</Message>
+						<XButton
+							:loading="isBusy"
+							:disabled="isBusy || undefined"
+							:href="authUrl"
+							:open-external-in-new-tab="false"
+						>
+							{{ $t('migrate.getStarted') }}
+						</XButton>
+					</template>
 				</template>
-				<MigrationCredentialsForm
-					v-else-if="migrator.kind === 'credentials'"
-					:key="migrator.id"
-					:migrator-name="migrator.name"
-					:default-url="migrator.defaultUrl"
-					:token-only="migrator.tokenOnly"
-					:loading="isBusy"
-					:error="migrationError"
-					:api-key-help="apiKeyHelp"
-					:password-help="passwordHelp"
-					@submit="migrate"
-					@clearError="migrationError = ''"
-				/>
-				<template v-else>
-					<p>{{ $t('migrate.authorize', {name: migrator.name}) }}</p>
-					<Message
-						v-if="migrationError"
-						variant="danger"
-						class="mbe-4"
-					>
-						{{ migrationError }}
-					</Message>
-					<XButton
-						:loading="isBusy"
-						:disabled="isBusy || undefined"
-						:href="authUrl"
-						:open-external-in-new-tab="false"
-					>
-						{{ $t('migrate.getStarted') }}
-					</XButton>
-				</template>
-			</template>
-			<div
-				v-else
-				class="migration-in-progress-container"
-			>
-				<div class="migration-in-progress">
-					<img
-						:alt="migrator.name"
-						:src="migrator.icon"
-						class="logo"
-					>
-					<div class="progress-dots">
-						<span
-							v-for="i in progressDotsCount"
-							:key="i"
-						/>
+				<div
+					v-else
+					class="migration-in-progress-container"
+				>
+					<div class="migration-in-progress">
+						<img
+							:alt="migrator.name"
+							:src="migrator.icon"
+							class="logo"
+						>
+						<div class="progress-dots">
+							<span
+								v-for="i in progressDotsCount"
+								:key="i"
+							/>
+						</div>
+						<Logo class="logo" />
 					</div>
-					<Logo class="logo" />
+					<p>{{ $t('migrate.inProgress') }}</p>
 				</div>
-				<p>{{ $t('migrate.inProgress') }}</p>
 			</div>
 		</template>
-		<div v-else-if="previousMigrationFinishedAt">
+		<div
+			v-else-if="previousMigrationFinishedAt"
+			class="migration-panel"
+		>
 			<p>
 				{{
 					$t('migrate.alreadyMigrated1', {name: migrator.name, date: formatDateLong(previousMigrationFinishedAt)})
@@ -102,7 +109,10 @@
 				</XButton>
 			</div>
 		</div>
-		<div v-else>
+		<div
+			v-else
+			class="migration-panel"
+		>
 			<Message
 				ref="resultMessage"
 				:variant="migrationStore.hasFailed ? 'danger' : 'info'"
@@ -307,6 +317,20 @@ function confirmMigrateAgain() {
 </script>
 
 <style lang="scss" scoped>
+.settings-description {
+	margin-block: 0 var(--space-4);
+	color: var(--text-secondary, var(--text));
+}
+
+.migration-panel {
+	margin-block-start: var(--space-4);
+	padding: var(--space-4);
+	border: 1px solid var(--border-subtle, var(--border));
+	border-radius: var(--radius-lg, $radius);
+	background: var(--surface-primary, var(--white));
+	box-shadow: var(--shadow-sm);
+}
+
 .migration-in-progress-container {
 	max-inline-size: 400px;
 	margin: 4rem auto 0;

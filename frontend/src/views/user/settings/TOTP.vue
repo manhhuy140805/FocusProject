@@ -18,21 +18,23 @@
 			</XButton>
 		</template>
 		<template v-else-if="isEnrolling">
-			<p>
-				{{ $t('user.settings.totp.finishSetupPart1') }}
-				<strong>{{ totp.secret }}</strong><br>
-				{{ $t('user.settings.totp.finishSetupPart2') }}
-			</p>
-			<p>
-				{{ $t('user.settings.totp.scanQR') }}<br>
-				<img
-					:src="totpQR"
-					alt=""
-				>
-			</p>
-			<p>
-				{{ $t('user.settings.totp.confirmNotice') }}
-			</p>
+			<div class="totp-setup">
+				<p>
+					{{ $t('user.settings.totp.finishSetupPart1') }}
+					<strong class="totp-secret">{{ totp.secret }}</strong><br>
+					{{ $t('user.settings.totp.finishSetupPart2') }}
+				</p>
+				<div class="totp-qr">
+					<p>{{ $t('user.settings.totp.scanQR') }}</p>
+					<img
+						:src="totpQR"
+						alt=""
+					>
+				</div>
+				<p>
+					{{ $t('user.settings.totp.confirmNotice') }}
+				</p>
+			</div>
 			<ReauthFields
 				v-model:password="totpPassword"
 				v-model:passcode="totpConfirmPasscode"
@@ -174,3 +176,39 @@ async function totpDisable() {
 	closeDisableForm()
 }
 </script>
+
+<style lang="scss" scoped>
+.totp-setup {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+}
+
+.totp-secret {
+	display: inline-block;
+	margin-block-start: var(--space-1);
+	padding: var(--space-1) var(--space-2);
+	border-radius: var(--radius-sm, $radius);
+	background: var(--surface-elevated, var(--grey-100));
+	color: var(--text-primary, var(--text-strong));
+	font-family: var(--font-mono);
+	letter-spacing: 0.08em;
+	overflow-wrap: anywhere;
+}
+
+.totp-qr {
+	p {
+		margin-block-end: var(--space-2);
+	}
+
+	img {
+		display: block;
+		inline-size: min(100%, 15rem);
+		block-size: auto;
+		padding: var(--space-2);
+		border: 1px solid var(--border-subtle, var(--border));
+		border-radius: var(--radius-md, $radius);
+		background: #ffffff;
+	}
+}
+</style>

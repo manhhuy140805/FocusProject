@@ -3,7 +3,7 @@
 		v-if="configStore.caldav_enabled"
 		:title="$t('user.settings.caldav.title')"
 	>
-		<p>
+		<p class="settings-description">
 			{{ $t('user.settings.caldav.howTo') }}
 		</p>
 		<FormField
@@ -23,11 +23,11 @@
 			</template>
 		</FormField>
 
-		<h5 class="mbs-5 mbe-4 has-text-weight-bold">
+		<h3 class="settings-section-title mbs-5 mbe-4">
 			{{ $t('user.settings.caldav.tokens') }}
-		</h5>
+		</h3>
 
-		<p>
+		<p class="settings-description">
 			{{ isLocalUser ? $t('user.settings.caldav.tokensHowTo') : $t('user.settings.caldav.mustUseToken') }}
 			<br>
 			<i18n-t
@@ -182,3 +182,17 @@ const username = computed(() => authStore.info?.username)
 const caldavUrl = computed(() => `${configStore.apiBase}/dav/principals/${username.value}/`)
 const isLocalUser = computed(() => authStore.info?.is_local_user)
 </script>
+
+<style lang="scss" scoped>
+.settings-description {
+	color: var(--text-secondary, var(--text));
+}
+
+.settings-section-title {
+	margin-block-start: var(--space-5);
+	margin-block-end: var(--space-3);
+	font-family: var(--font-display, $vikunja-font);
+	font-size: var(--text-section-title);
+	color: var(--text-primary, var(--text-strong));
+}
+</style>

@@ -76,7 +76,7 @@ async function deleteToken() {
 		title="MCP"
 		:loading="loading"
 	>
-		<p>
+		<p class="settings-description">
 			{{ t('user.settings.mcp.intro') }}
 			<a
 				:href="MCP_HELP"
@@ -86,24 +86,26 @@ async function deleteToken() {
 		</p>
 		<ErrorMessage v-if="loadFailed" />
 		<template v-if="info">
-			<label
-				class="label"
-				for="mcp-endpoint"
-			>{{ t('user.settings.mcp.endpoint') }}</label>
-			<FormField
-				id="mcp-endpoint"
-				:model-value="endpoint"
-				readonly
-			>
-				<template #addon>
-					<XButton
-						:shadow="false"
-						icon="paste"
-						:aria-label="t('misc.copy')"
-						@click="copy(endpoint)"
-					/>
-				</template>
-			</FormField>
+			<div class="endpoint-field">
+				<label
+					class="label"
+					for="mcp-endpoint"
+				>{{ t('user.settings.mcp.endpoint') }}</label>
+				<FormField
+					id="mcp-endpoint"
+					:model-value="endpoint"
+					readonly
+				>
+					<template #addon>
+						<XButton
+							:shadow="false"
+							icon="paste"
+							:aria-label="t('misc.copy')"
+							@click="copy(endpoint)"
+						/>
+					</template>
+				</FormField>
+			</div>
 			<template v-if="newToken">
 				<Message
 					variant="success"
@@ -124,9 +126,9 @@ async function deleteToken() {
 				</XButton>
 			</template>
 			<template v-else>
-				<h5 class="mbs-5 mbe-4 has-text-weight-bold">
+				<h3 class="settings-section-title">
 					{{ t('user.settings.mcp.tokens') }}
-				</h5>
+				</h3>
 				<div
 					v-if="tokens.length"
 					class="has-horizontal-overflow"
@@ -171,7 +173,7 @@ async function deleteToken() {
 						</tbody>
 					</table>
 				</div>
-				<p class="mbe-4">
+				<p class="manage-tokens">
 					<RouterLink :to="{name: 'user.settings.apiTokens'}">
 						{{ t('user.settings.mcp.manageTokens') }}
 					</RouterLink>
@@ -214,6 +216,26 @@ async function deleteToken() {
 </template>
 
 <style scoped lang="scss">
+.settings-description {
+	margin-block: 0 var(--space-4);
+	color: var(--text-secondary, var(--text));
+}
+
+.endpoint-field {
+	margin-block-end: var(--space-5);
+}
+
+.settings-section-title {
+	margin-block: var(--space-5) var(--space-3);
+	color: var(--text-primary, var(--text-strong));
+	font-family: var(--font-display, $vikunja-font);
+	font-size: var(--text-section-title);
+}
+
+.manage-tokens {
+	margin-block: 0 var(--space-4);
+}
+
 .mcp-token-expired {
 	opacity: .6;
 }

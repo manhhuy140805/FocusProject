@@ -149,12 +149,13 @@ async function deleteToken(token: ApiToken) {
 </script>
 
 <template>
-	<div
-		class="content loader-container"
-		:class="{'is-loading': isPlaceholderData}"
+	<Card
+		:title="$t('user.settings.bots.title')"
+		:loading="isPlaceholderData"
 	>
-		<h2>{{ $t('user.settings.bots.title') }}</h2>
-		<p>{{ $t('user.settings.bots.description') }}</p>
+		<p class="settings-description">
+			{{ $t('user.settings.bots.description') }}
+		</p>
 
 		<div
 			v-if="!hasBots || showCreateForm"
@@ -354,22 +355,34 @@ async function deleteToken(token: ApiToken) {
 				</p>
 			</template>
 		</Modal>
-	</div>
+	</Card>
 </template>
 
 <style lang="scss" scoped>
+.settings-description {
+	margin-block: 0 var(--space-4);
+	color: var(--text-secondary, var(--text));
+}
+
 .bot-card {
-	padding: 1rem;
-	margin-block-start: 1rem;
-	border: 1px solid var(--grey-200);
-	border-radius: 4px;
+	padding: var(--space-4);
+	margin-block-start: var(--space-4);
+	border: 1px solid var(--border-subtle, var(--border));
+	border-radius: var(--radius-lg, $radius);
+	background: var(--surface-elevated, var(--grey-50));
 }
 
 .bot-header {
 	display: flex;
-	gap: .5rem;
+	flex-wrap: wrap;
+	gap: var(--space-2);
 	align-items: center;
-	margin-block-end: .5rem;
+	margin-block-end: var(--space-3);
+
+	strong {
+		font-family: var(--font-mono, monospace);
+		color: var(--text-primary, var(--text-strong));
+	}
 }
 
 .bot-name-input {
@@ -378,31 +391,48 @@ async function deleteToken(token: ApiToken) {
 
 .no-name {
 	font-style: italic;
-	color: var(--grey-500);
+	color: var(--text-muted, var(--grey-500));
 }
 
 .status {
 	margin-inline-start: auto;
-	font-size: .85rem;
-	color: var(--grey-600);
+	padding: var(--space-1) var(--space-2);
+	border-radius: 999px;
+	background: var(--surface-primary, var(--white));
+	border: 1px solid var(--border-subtle, var(--border));
+	color: var(--text-secondary, var(--grey-600));
+	font-size: 0.8125rem;
+	font-weight: 600;
 }
 
 .bot-actions {
 	display: flex;
-	gap: .5rem;
-	margin-block-end: 1rem;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+	margin-block-end: var(--space-4);
 }
 
 .tokens {
-	margin-block-start: 1rem;
-	padding-block-start: 1rem;
-	border-block-start: 1px solid var(--grey-200);
+	margin-block-start: var(--space-4);
+	padding-block-start: var(--space-4);
+	border-block-start: 1px solid var(--border-subtle, var(--border));
+
+	h4 {
+		margin-block: 0 var(--space-3);
+		color: var(--text-primary, var(--text-strong));
+		font-size: var(--text-body, 0.9375rem);
+		font-weight: 700;
+	}
 }
 
 .create-form {
 	display: flex;
 	flex-direction: column;
-	gap: .5rem;
-	margin-block-end: 1rem;
+	gap: var(--space-3);
+	margin-block-end: var(--space-4);
+	padding: var(--space-4);
+	border: 1px solid var(--border-subtle, var(--border));
+	border-radius: var(--radius-lg, $radius);
+	background: var(--surface-elevated, var(--grey-50));
 }
 </style>

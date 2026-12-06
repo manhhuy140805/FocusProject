@@ -115,7 +115,7 @@ function onTokenCreated(token: IApiToken) {
 			{{ $t('user.settings.apiTokens.tokenCreatedNotSeeAgain') }}
 		</Message>
 
-		<p>
+		<p class="settings-description">
 			{{ $t('user.settings.apiTokens.general') }}
 			<BaseButton :href="apiDocsUrl">
 				{{ $t('user.settings.apiTokens.apiDocs') }}
@@ -288,6 +288,11 @@ function onTokenCreated(token: IApiToken) {
 </template>
 
 <style lang="scss" scoped>
+.settings-description {
+	margin-block: 0 var(--space-4);
+	color: var(--text-secondary, var(--text));
+}
+
 .preset-buttons {
 	margin-block-start: 1rem;
 }

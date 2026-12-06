@@ -1,7 +1,9 @@
 <template>
-	<div class="content">
+	<div class="content migration-page">
 		<h1>{{ $t('migrate.title') }}</h1>
-		<p>{{ $t('migrate.description') }}</p>
+		<p class="settings-description">
+			{{ $t('migrate.description') }}
+		</p>
 		<div
 			ref="servicesContainer"
 			class="migration-services"
@@ -69,32 +71,53 @@ const migratorRows = computed(() => {
 </script>
 
 <style lang="scss" scoped>
+.settings-description {
+	margin-block: 0 var(--space-5);
+	color: var(--text-secondary, var(--text));
+}
+
 .migration-services {
 	display: flex;
 	flex-direction: column;
-	gap: 1rem;
+	gap: var(--space-4);
 	text-align: center;
 }
 
 .migration-services-row {
 	display: flex;
 	justify-content: center;
-	gap: 1rem;
+	gap: var(--space-4);
 }
 
 .migration-service-link {
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-end;
-    inline-size: 100px;
-    text-transform: capitalize;
+	display: inline-flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: flex-end;
+	inline-size: 100px;
+	box-sizing: border-box;
+	padding: var(--space-2);
+	border: 1px solid var(--border-subtle, var(--border));
+	border-radius: var(--radius-lg, $radius);
+	background: var(--surface-primary, var(--white));
+	color: var(--text-primary, var(--text-strong));
+	text-transform: capitalize;
+	transition:
+		border-color var(--transition-fast, 120ms ease),
+		box-shadow var(--transition-fast, 120ms ease),
+		transform var(--transition-fast, 120ms ease);
+
+	&:hover {
+		border-color: var(--accent-primary, var(--primary));
+		box-shadow: var(--shadow-sm);
+		transform: translateY(-1px);
+	}
 }
 
 .migration-service-image {
 	display: block;
 	max-block-size: 80px;
 	inline-size: auto;
-	margin-block-end: 0.5rem;
+	margin-block-end: var(--space-2);
 }
 </style>

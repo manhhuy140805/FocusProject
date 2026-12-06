@@ -1,7 +1,9 @@
 <template>
 	<div class="content csv-migration">
 		<h1>{{ $t('migrate.titleService', {name: 'CSV'}) }}</h1>
-		<p>{{ $t('migrate.csv.description') }}</p>
+		<p class="settings-description">
+			{{ $t('migrate.csv.description') }}
+		</p>
 
 		<Message
 			v-if="error"
@@ -43,7 +45,7 @@
 			</div>
 
 			<!-- Parsing Options -->
-			<div class="parsing-options card">
+			<div class="parsing-options csv-panel">
 				<h3>{{ $t('migrate.csv.parsingOptions') }}</h3>
 				<div class="options-grid">
 					<div class="option-group">
@@ -97,7 +99,7 @@
 			</div>
 
 			<!-- Column Mappings -->
-			<div class="column-mappings card">
+			<div class="column-mappings csv-panel">
 				<h3>{{ $t('migrate.csv.mapColumns') }}</h3>
 				<div class="mappings-grid">
 					<div
@@ -135,7 +137,7 @@
 			<!-- Preview -->
 			<div
 				v-if="previewResult"
-				class="preview-section card"
+				class="preview-section csv-panel"
 			>
 				<h3>{{ $t('migrate.csv.preview') }}</h3>
 				<p>{{ $t('migrate.csv.previewDescription', {count: previewResult.total_rows}) }}</p>
@@ -391,69 +393,71 @@ function resetToUpload() {
 </script>
 
 <style lang="scss" scoped>
-.csv-migration {
-	max-inline-size: 900px;
-	margin: 0 auto;
+.settings-description {
+	margin-block: 0 var(--space-4);
+	color: var(--text-secondary, var(--text));
 }
 
-.card {
-	background: var(--white);
-	border-radius: var(--border-radius);
-	padding: 1.5rem;
-	margin-block-end: 1.5rem;
+.csv-panel {
+	margin-block-end: var(--space-4);
+	padding: var(--space-4);
+	border: 1px solid var(--border-subtle, var(--border));
+	border-radius: var(--radius-lg, $radius);
+	background: var(--surface-primary, var(--white));
 	box-shadow: var(--shadow-sm);
 }
 
 .mapping-header {
-	margin-block-end: 1.5rem;
+	margin-block-end: var(--space-4);
 
 	h2 {
-		margin-block-end: 0.5rem;
+		margin-block-end: var(--space-2);
 	}
 }
 
 .parsing-options {
 	h3 {
-		margin-block-end: 1rem;
+		margin-block-end: var(--space-3);
 	}
 }
 
 .options-grid {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-	gap: 1rem;
+	gap: var(--space-3);
 }
 
 .option-group {
 	display: flex;
 	flex-direction: column;
-	gap: 0.5rem;
+	gap: var(--space-2);
 
 	label {
-		font-weight: 500;
+		font-weight: 600;
+		color: var(--text-primary, var(--text-strong));
 	}
 }
 
 .column-mappings {
 	h3 {
-		margin-block-end: 1rem;
+		margin-block-end: var(--space-3);
 	}
 }
 
 .mappings-grid {
 	display: flex;
 	flex-direction: column;
-	gap: 0.75rem;
+	gap: var(--space-3);
 }
 
 .mapping-row {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
-	gap: 1rem;
+	gap: var(--space-3);
 	align-items: center;
-	padding: 0.75rem;
-	background: var(--grey-100);
-	border-radius: var(--border-radius);
+	padding: var(--space-3);
+	background: var(--surface-elevated, var(--grey-100));
+	border-radius: var(--radius-md, $radius);
 
 	@media (width <= 600px) {
 		grid-template-columns: 1fr;
@@ -463,33 +467,33 @@ function resetToUpload() {
 .column-name {
 	display: flex;
 	flex-direction: column;
-	gap: 0.25rem;
+	gap: var(--space-1);
 
 	.preview-value {
 		font-size: 0.85rem;
-		color: var(--grey-500);
+		color: var(--text-muted, var(--grey-500));
 	}
 }
 
 .preview-section {
 	h3 {
-		margin-block-end: 0.5rem;
+		margin-block-end: var(--space-2);
 	}
 }
 
 .preview-tasks {
-	margin-block-start: 1rem;
+	margin-block-start: var(--space-4);
 }
 
 .actions {
 	display: flex;
-	gap: 1rem;
+	gap: var(--space-3);
 	justify-content: flex-end;
-	margin-block-start: 1.5rem;
+	margin-block-start: var(--space-4);
 }
 
 .success-step {
 	text-align: center;
-	padding: 2rem;
+	padding: var(--space-6);
 }
 </style>
