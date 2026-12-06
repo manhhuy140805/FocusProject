@@ -489,6 +489,13 @@ const taskDetailRoutes = computed(() => Object.fromEntries(
 	overflow-y: hidden;
 	overscroll-behavior-x: contain;
 	-webkit-overflow-scrolling: touch;
+
+	// A bounded scroll area on larger screens keeps the sticky header pinned
+	// while the table scrolls instead of the whole page.
+	@media screen and (min-width: $tablet) {
+		max-block-size: 70vh;
+		overflow-y: auto;
+	}
 }
 
 .table {
