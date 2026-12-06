@@ -9,38 +9,52 @@
 		<defs>
 			<marker
 				id="arrowhead-danger"
-				markerWidth="6"
-				markerHeight="6"
-				refX="5"
-				refY="3"
+				markerWidth="7"
+				markerHeight="7"
+				refX="5.5"
+				refY="3.5"
 				orient="auto"
 			>
 				<polygon
-					points="0,0 6,3 0,6"
-					fill="var(--danger)"
+					points="0,0 6.5,3.5 0,7"
+					fill="var(--status-danger)"
 				/>
 			</marker>
 			<marker
 				id="arrowhead-grey"
-				markerWidth="6"
-				markerHeight="6"
-				refX="5"
-				refY="3"
+				markerWidth="7"
+				markerHeight="7"
+				refX="5.5"
+				refY="3.5"
 				orient="auto"
 			>
 				<polygon
-					points="0,0 6,3 0,6"
-					fill="var(--grey-500)"
+					points="0,0 6.5,3.5 0,7"
+					fill="var(--text-muted)"
 				/>
 			</marker>
 		</defs>
+
+		<!-- Soft halo under the line keeps arrows readable across bars and grid lines -->
+		<path
+			v-for="(arrow, index) in arrows"
+			:key="`halo-${index}`"
+			:d="computePath(arrow)"
+			stroke="var(--surface-primary)"
+			stroke-width="4.5"
+			stroke-linecap="round"
+			fill="none"
+			opacity="0.7"
+			class="gantt-arrow-halo"
+		/>
 
 		<path
 			v-for="(arrow, index) in arrows"
 			:key="`arrow-${index}`"
 			:d="computePath(arrow)"
-			:stroke="arrow.color"
-			stroke-width="1.5"
+			:stroke="getArrowColor(arrow)"
+			stroke-width="1.75"
+			stroke-linecap="round"
 			fill="none"
 			:stroke-dasharray="arrow.relationKind === 'precedes' ? '6,4' : 'none'"
 			:marker-end="getMarkerEnd(arrow)"
@@ -104,6 +118,10 @@ function computePath(arrow: GanttArrow): string {
 	}
 }
 
+function getArrowColor(arrow: GanttArrow): string {
+	return arrow.relationKind === 'blocking' ? 'var(--status-danger)' : 'var(--text-muted)'
+}
+
 function getMarkerEnd(arrow: GanttArrow): string {
 	return arrow.relationKind === 'blocking'
 		? 'url(#arrowhead-danger)'
@@ -115,13 +133,12 @@ function getMarkerEnd(arrow: GanttArrow): string {
 .gantt-relation-arrows {
 	position: absolute;
 	inset-block-start: 0;
-	inset-inline-start: 0;
+	inset-inline-start: var(--gantt-label-width, 220px);
 	pointer-events: none;
-	z-index: 3;
+	z-index: 5;
 }
 
 .gantt-arrow {
-	opacity: 0.7;
+	opacity: 0.9;
 }
 </style>
-

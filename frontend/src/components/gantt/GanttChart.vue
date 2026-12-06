@@ -10,40 +10,58 @@
 		role="application"
 		:aria-label="$t('project.gantt.chartLabel')"
 	>
-		<div class="gantt-chart-wrapper">
-			<GanttTimelineHeader
-				:timeline-data="timelineData"
-				:day-width-pixels="dayWidthPixels"
-			/>
-
-			<GanttVerticalGridLines
-				:timeline-data="timelineData"
-				:total-width="totalWidth"
-				:height="ganttRows.length * 40"
-				:day-width-pixels="dayWidthPixels"
-			/>
-
-			<GanttChartBody
-				ref="ganttChartBodyRef"
-				:rows="ganttRows"
-				:cells-by-row="cellsByRow"
-				@update:focused="handleFocusChange"
-				@enterPressed="handleEnterPressed"
+		<div
+			class="gantt-chart-wrapper"
+			:style="{'--gantt-label-width': `${LABEL_COLUMN_WIDTH}px`}"
+		>
+			<div
+				class="gantt-header"
+				:style="{width: `${LABEL_COLUMN_WIDTH + totalWidth}px`}"
 			>
-				<template #default="{ focusedRow, focusedCell }">
-					<div class="gantt-rows-container">
-						<!-- Group background bands for parent-child visual grouping -->
-						<div
-							v-for="(band, bandIndex) in parentGroupBands"
-							:key="`band-${bandIndex}`"
-							class="gantt-group-band"
-							:style="{
-								top: `${band.startIndex * ROW_HEIGHT}px`,
-								height: `${(band.endIndex - band.startIndex + 1) * ROW_HEIGHT}px`,
-								left: `${band.left}px`,
-								width: `${band.width}px`,
-							}"
-						/>
+				<div
+					class="gantt-label-header"
+					aria-hidden="true"
+				>
+					<span>{{ $t('quickActions.tasks') }}</span>
+				</div>
+				<GanttTimelineHeader
+					:timeline-data="timelineData"
+					:day-width-pixels="dayWidthPixels"
+				/>
+			</div>
+
+			<div
+				class="gantt-rows-container"
+				:style="{width: `${LABEL_COLUMN_WIDTH + totalWidth}px`}"
+			>
+				<GanttVerticalGridLines
+					:timeline-data="timelineData"
+					:total-width="totalWidth"
+					:height="ganttRows.length * ROW_HEIGHT"
+					:day-width-pixels="dayWidthPixels"
+				/>
+
+				<!-- Group background bands for parent-child visual grouping -->
+				<div
+					v-for="(band, bandIndex) in parentGroupBands"
+					:key="`band-${bandIndex}`"
+					class="gantt-group-band"
+					:style="{
+						top: `${band.startIndex * ROW_HEIGHT}px`,
+						height: `${(band.endIndex - band.startIndex + 1) * ROW_HEIGHT}px`,
+						left: `${LABEL_COLUMN_WIDTH + band.left}px`,
+						width: `${band.width}px`,
+					}"
+				/>
+
+				<GanttChartBody
+					ref="ganttChartBodyRef"
+					:rows="ganttRows"
+					:cells-by-row="cellsByRow"
+					@update:focused="handleFocusChange"
+					@enterPressed="handleEnterPressed"
+				>
+					<template #default="{ focusedRow, focusedCell }">
 						<div class="gantt-rows">
 							<GanttRow
 								v-for="(rowId, index) in ganttRows"
@@ -52,38 +70,82 @@
 								:index="index"
 							>
 								<div class="gantt-row-content">
-									<GanttRowBars
-										:bars="ganttBars[index] ?? []"
-										:total-width="totalWidth"
-										:date-from-date="dateFromDate"
-										:date-to-date="dateToDate"
-										:day-width-pixels="dayWidthPixels"
-										:is-dragging="isDragging"
-										:is-resizing="isResizing"
-										:drag-state="dragState"
-										:focused-row="focusedRow ?? null"
-										:focused-cell="focusedCell"
-										:row-id="rowId"
-										:is-parent="ganttBars[index]?.[0]?.meta?.isParent ?? false"
-										:is-collapsed="collapsedTaskIds.has(Number(ganttBars[index]?.[0]?.id))"
-										@barPointerDown="handleBarPointerDown"
-										@startResize="startResize"
-										@updateTask="updateGanttTask"
-										@toggleCollapse="toggleCollapse(Number(ganttBars[index]?.[0]?.id))"
-									/>
+									<div
+										v-if="ganttBars[index]?.[0]"
+										class="gantt-row-label"
+										:class="{'is-parent': ganttBars[index][0].meta?.isParent}"
+										:title="ganttBars[index][0].meta?.label"
+										@dblclick.stop="openTask(ganttBars[index][0])"
+									>
+										<button
+											v-if="ganttBars[index][0].meta?.isParent"
+											type="button"
+											class="gantt-row-toggle"
+											:aria-label="collapsedTaskIds.has(Number(ganttBars[index][0].id))
+												? $t('project.gantt.expandGroup', {task: ganttBars[index][0].meta?.label || ''})
+												: $t('project.gantt.collapseGroup', {task: ganttBars[index][0].meta?.label || ''})"
+											@click.stop="toggleCollapse(Number(ganttBars[index][0].id))"
+										>
+											<Icon :icon="collapsedTaskIds.has(Number(ganttBars[index][0].id)) ? 'chevron-right' : 'chevron-down'" />
+										</button>
+										<span
+											v-else
+											class="gantt-row-toggle-spacer"
+										/>
+										<span
+											class="gantt-row-dot"
+											:style="{backgroundColor: ganttBars[index][0].meta?.color || 'var(--accent-primary)'}"
+										/>
+										<span
+											class="gantt-row-label-text"
+											:style="{paddingInlineStart: `${(ganttBars[index][0].meta?.indentLevel ?? 0) * 12}px`}"
+										>
+											<span
+												class="gantt-row-title"
+												:class="{'is-done': ganttBars[index][0].meta?.isDone}"
+											>{{ ganttBars[index][0].meta?.label || ganttBars[index][0].id }}</span>
+											<span
+												v-if="ganttBars[index][0].meta?.projectTitle"
+												class="gantt-row-project"
+											>{{ ganttBars[index][0].meta.projectTitle }}</span>
+										</span>
+									</div>
+
+									<div
+										class="gantt-row-timeline"
+										:style="{width: `${totalWidth}px`}"
+									>
+										<GanttRowBars
+											:bars="ganttBars[index] ?? []"
+											:total-width="totalWidth"
+											:date-from-date="dateFromDate"
+											:date-to-date="dateToDate"
+											:day-width-pixels="dayWidthPixels"
+											:is-dragging="isDragging"
+											:is-resizing="isResizing"
+											:drag-state="dragState"
+											:focused-row="focusedRow ?? null"
+											:focused-cell="focusedCell"
+											:row-id="rowId"
+											@barPointerDown="handleBarPointerDown"
+											@startResize="startResize"
+											@updateTask="updateGanttTask"
+										/>
+									</div>
 								</div>
 							</GanttRow>
 						</div>
-						<GanttRelationArrows
-							v-if="relationArrows.length > 0"
-							:arrows="relationArrows"
-							:width="totalWidth"
-							:height="totalHeight"
-							:row-height="ROW_HEIGHT"
-						/>
-					</div>
-				</template>
-			</GanttChartBody>
+					</template>
+				</GanttChartBody>
+
+				<GanttRelationArrows
+					v-if="relationArrows.length > 0"
+					:arrows="relationArrows"
+					:width="totalWidth"
+					:height="totalHeight"
+					:row-height="ROW_HEIGHT"
+				/>
+			</div>
 		</div>
 	</div>
 </template>
@@ -132,8 +194,19 @@ const emit = defineEmits<{
   (e: 'update:task', task: ITaskPartialWithId): void
 }>()
 
+// Row height and label column width are shared with GanttRelationArrows and the E2E drag tests.
+const ROW_HEIGHT = 40
+const LABEL_COLUMN_WIDTH = 220
+
 const DAY_WIDTH_PIXELS_MIN = 30
-const dayWidthPixels = ref(0)
+const ZOOM_MIN = 0.5
+const ZOOM_MAX = 4
+const ZOOM_STEP = 0.25
+
+const baseDayWidthPixels = ref(0)
+const zoomLevel = ref(1)
+const dayWidthPixels = computed(() => baseDayWidthPixels.value * zoomLevel.value)
+
 let resizeObserver: ResizeObserver | undefined
 
 const {tasks, filters} = toRefs(props)
@@ -339,11 +412,11 @@ function updateDayWidthPixels() {
 	const marginRight = parseFloat(styles.marginRight) || 0
 
 	// max width without overflow
-	const maxWidth = rect.width - marginLeft - marginRight
+	const maxWidth = rect.width - marginLeft - marginRight - LABEL_COLUMN_WIDTH
 
 	const dayCount = getTimelineDayCount()
 
-	dayWidthPixels.value = Math.max(
+	baseDayWidthPixels.value = Math.max(
 		maxWidth / dayCount,
 		DAY_WIDTH_PIXELS_MIN,
 	)
@@ -379,6 +452,32 @@ watch(
 	},
 	{flush: 'post'},
 )
+
+function zoomIn() {
+	zoomLevel.value = Math.min(ZOOM_MAX, Number((zoomLevel.value + ZOOM_STEP).toFixed(2)))
+}
+
+function zoomOut() {
+	zoomLevel.value = Math.max(ZOOM_MIN, Number((zoomLevel.value - ZOOM_STEP).toFixed(2)))
+}
+
+function resetZoom() {
+	zoomLevel.value = 1
+}
+
+function scrollToToday() {
+	const node = ganttContainer.value
+	if (!node) return
+
+	const today = new Date()
+	const todayIndex = getCalendarDayDiff(dateFromDate.value, today)
+	const target = todayIndex * dayWidthPixels.value - node.clientWidth / 2 + dayWidthPixels.value / 2
+
+	node.scrollTo({
+		left: Math.max(0, target),
+		behavior: 'smooth',
+	})
+}
 
 // Build the task tree when tasks change
 watch(
@@ -434,8 +533,6 @@ watch(
 )
 
 // Compute bar positions for arrow rendering
-const ROW_HEIGHT = 40
-
 const barPositions = computed(() => {
 	const positions = new Map<number, GanttBarPosition>()
 	const ds = dragState.value
@@ -525,7 +622,7 @@ const parentGroupBands = computed(() => {
 				bands.push({
 					startIndex: i,
 					endIndex,
-					left: minX - GROUP_BAND_PADDING,
+					left: Math.max(0, minX - GROUP_BAND_PADDING),
 					width: maxX - minX + GROUP_BAND_PADDING * 2,
 				})
 			}
@@ -815,6 +912,13 @@ function focusTaskBar(rowId: string) {
 	}, 0)
 }
 
+defineExpose({
+	scrollToToday,
+	zoomIn,
+	zoomOut,
+	resetZoom,
+})
+
 onUnmounted(() => {
 	if (dragMoveHandler) {
 		document.removeEventListener('pointermove', dragMoveHandler)
@@ -831,7 +935,11 @@ onUnmounted(() => {
 <style scoped lang="scss">
 .gantt-container {
 	overflow-x: auto;
-	min-inline-size: 100%;
+	max-inline-size: 100%;
+	min-inline-size: 0;
+	overscroll-behavior-x: contain;
+	scrollbar-color: var(--grey-300) transparent;
+	scrollbar-width: thin;
 }
 
 .gantt-chart-wrapper {
@@ -840,27 +948,144 @@ onUnmounted(() => {
 	position: relative;
 }
 
+.gantt-header {
+	display: flex;
+	position: sticky;
+	inset-block-start: 0;
+	z-index: 12;
+}
+
+.gantt-label-header {
+	position: sticky;
+	inset-inline-start: 0;
+	z-index: 14;
+	display: flex;
+	align-items: flex-end;
+	flex: 0 0 var(--gantt-label-width);
+	inline-size: var(--gantt-label-width);
+	padding-block: .5rem;
+	padding-inline: .75rem;
+	background: var(--surface-primary);
+	border-block-end: 1px solid var(--border-subtle);
+	border-inline-end: 1px solid var(--border-subtle);
+	color: var(--text-secondary);
+	font-size: var(--text-meta-xs, .75rem);
+	font-weight: 700;
+	letter-spacing: .02em;
+	text-transform: uppercase;
+}
+
 .gantt-rows-container {
 	position: relative;
 }
 
-.gantt-group-band {
-	position: absolute;
-	background: hsla(var(--primary-h), var(--primary-s), var(--primary-l), 0.06);
-	border: 1px solid hsla(var(--primary-h), var(--primary-s), var(--primary-l), 0.12);
-	border-radius: 6px;
-	pointer-events: none;
-	z-index: 1;
-}
-
 .gantt-rows {
 	position: relative;
-	z-index: 2;
 }
 
 .gantt-row-content {
-	position: relative;
+	display: flex;
 	min-block-size: 40px;
-	inline-size: 100%;
+}
+
+.gantt-row-label {
+	position: sticky;
+	inset-inline-start: 0;
+	z-index: 6;
+	display: flex;
+	align-items: center;
+	gap: .375rem;
+	flex: 0 0 var(--gantt-label-width);
+	inline-size: var(--gantt-label-width);
+	min-inline-size: 0;
+	padding-inline: .5rem .75rem;
+	background: var(--bg-sidebar);
+	border-inline-end: 1px solid var(--border-subtle);
+	color: var(--text-primary);
+	font-size: .8125rem;
+	line-height: 1.2;
+	cursor: default;
+}
+
+.gantt-row-toggle,
+.gantt-row-toggle-spacer {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 1rem;
+	inline-size: 1rem;
+	block-size: 1rem;
+}
+
+.gantt-row-toggle {
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-sm);
+	background: transparent;
+	color: var(--text-secondary);
+	font-size: .625rem;
+	cursor: pointer;
+
+	&:hover {
+		background: var(--surface-elevated);
+		color: var(--text-primary);
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--accent-primary);
+		outline-offset: 1px;
+	}
+}
+
+.gantt-row-dot {
+	flex: 0 0 .5rem;
+	inline-size: .5rem;
+	block-size: .5rem;
+	border-radius: var(--radius-full, 50%);
+	box-shadow: 0 0 0 2px color-mix(in srgb, currentcolor 10%, transparent);
+}
+
+.gantt-row-label-text {
+	display: flex;
+	align-items: center;
+	gap: .375rem;
+	min-inline-size: 0;
+	overflow: hidden;
+}
+
+.gantt-row-title {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-weight: 500;
+
+	&.is-done {
+		color: var(--text-secondary);
+		text-decoration: line-through;
+	}
+}
+
+.gantt-row-project {
+	flex: 0 0 auto;
+	max-inline-size: 45%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: var(--text-muted);
+	font-size: .6875rem;
+}
+
+.gantt-row-timeline {
+	position: relative;
+	flex: 0 0 auto;
+}
+
+.gantt-group-band {
+	position: absolute;
+	background: color-mix(in srgb, var(--accent-primary) 6%, transparent);
+	border: 1px solid color-mix(in srgb, var(--accent-primary) 14%, transparent);
+	border-radius: var(--radius-md, 6px);
+	pointer-events: none;
+	z-index: 1;
 }
 </style>

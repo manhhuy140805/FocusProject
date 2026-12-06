@@ -46,7 +46,7 @@
 			>
 				<div
 					class="timeunit-wrapper"
-					:class="{'today': dateIsToday(date)}"
+					:class="{'today': dateIsToday(date), 'is-weekend': dateIsWeekend(date)}"
 				>
 					<span>{{ date.getDate() }}</span>
 					<span class="weekday">
@@ -77,6 +77,11 @@ const dateIsToday = computed(() => {
 	return (date: Date) => date.toDateString() === todayStr
 })
 
+function dateIsWeekend(date: Date): boolean {
+	const day = date.getDay()
+	return day === 0 || day === 6
+}
+
 const monthGroups = computed(() => {
 	const groups = props.timelineData.reduce(
 		(groups, date) => {
@@ -106,25 +111,29 @@ const monthGroups = computed(() => {
 
 <style scoped lang="scss">
 .gantt-timeline {
-	background: var(--white);
-	border-block-end: 1px solid var(--grey-200);
+	background: var(--surface-primary);
+	border-block-end: 1px solid var(--border-subtle);
 	position: sticky;
 	inset-block-start: 0;
-	z-index: 10;
+	z-index: 12;
+	flex: 0 0 auto;
 }
 
 .gantt-timeline-months {
 	display: flex;
 
 	.timeunit-month {
-		background: var(--white);
+		background: var(--surface-elevated);
 		font-family: $vikunja-font;
-		font-weight: bold;
-		border-inline-end: 1px solid var(--grey-200);
-		padding: 0.5rem 0;
+		font-weight: 700;
+		border-inline-end: 1px solid var(--border-subtle);
+		padding: .375rem 0;
 		text-align: center;
-		font-size: 1rem;
-		color: var(--grey-800);
+		font-size: .8125rem;
+		letter-spacing: .01em;
+		color: var(--text-secondary);
+		white-space: nowrap;
+		overflow: hidden;
 	}
 }
 
@@ -133,23 +142,37 @@ const monthGroups = computed(() => {
 
 	.timeunit {
 		.timeunit-wrapper {
-			padding: 0.5rem 0;
-			font-size: 1rem;
+			margin: .25rem;
+			padding: .25rem 0;
+			font-size: .75rem;
 			display: flex;
 			flex-direction: column;
 			align-items: center;
-			inline-size: 100%;
+			justify-content: center;
+			inline-size: calc(100% - .5rem);
+			min-block-size: 2.25rem;
+			border-radius: var(--radius-sm, 4px);
+			color: var(--text-primary);
 			font-family: $vikunja-font;
+			line-height: 1.15;
+			transition:
+				background-color var(--transition-fast, 120ms ease),
+				color var(--transition-fast, 120ms ease);
+
+			&.is-weekend:not(.today) {
+				color: var(--text-muted);
+			}
 
 			&.today {
-				background: var(--primary);
-				color: var(--white);
-				border-radius: 5px 5px 0 0;
-				font-weight: bold;
+				background: var(--accent-primary);
+				color: #ffffff;
+				font-weight: 700;
+				box-shadow: var(--shadow-xs);
 			}
 
 			.weekday {
-				font-size: 0.8rem;
+				font-size: .625rem;
+				opacity: .85;
 			}
 		}
 	}

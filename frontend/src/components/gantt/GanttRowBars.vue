@@ -60,7 +60,7 @@
 				:y="4"
 				:width="getBarWidth(bar)"
 				:height="32"
-				:rx="4"
+				:rx="6"
 				:fill="getBarFillAttr(bar)"
 				:opacity="bar.meta?.isDone ? 0.5 : 1"
 				:stroke="getBarStroke(bar)"
@@ -88,7 +88,7 @@
 					:y="4"
 					:width="getBarWidth(bar)"
 					:height="32"
-					:rx="4"
+					:rx="6"
 					:fill="getBarFillAttr(bar)"
 					:opacity="bar.meta?.isDone ? 0.5 : 1"
 					:stroke="getBarStroke(bar)"
@@ -98,7 +98,7 @@
 				<!-- Left diamond -->
 				<polygon
 					:points="getLeftDiamondPoints(bar)"
-					:fill="getParentDiamondFill(bar)"
+					:fill="getParentDiamondFill()"
 					:stroke="getBarFillAttr(bar)"
 					stroke-width="1"
 					:opacity="bar.meta?.isDone ? 0.5 : 1"
@@ -106,7 +106,7 @@
 				<!-- Right diamond -->
 				<polygon
 					:points="getRightDiamondPoints(bar)"
-					:fill="getParentDiamondFill(bar)"
+					:fill="getParentDiamondFill()"
 					:stroke="getBarFillAttr(bar)"
 					stroke-width="1"
 					:opacity="bar.meta?.isDone ? 0.5 : 1"
@@ -117,12 +117,12 @@
 			<rect
 				v-if="bar.meta?.dateType !== 'endOnly'"
 				:x="getBarX(bar) - RESIZE_HANDLE_OFFSET"
-				:y="4"
-				:width="6"
-				:height="32"
-				:rx="3"
-				fill="var(--white)"
-				stroke="var(--primary)"
+				:y="8"
+				:width="4"
+				:height="24"
+				:rx="2"
+				fill="var(--surface-primary)"
+				stroke="var(--accent-primary)"
 				stroke-width="1"
 				class="gantt-resize-handle gantt-resize-left"
 				role="button"
@@ -134,12 +134,12 @@
 			<rect
 				v-if="bar.meta?.dateType !== 'startOnly'"
 				:x="getBarX(bar) + getBarWidth(bar) - RESIZE_HANDLE_OFFSET"
-				:y="4"
-				:width="6"
-				:height="32"
-				:rx="3"
-				fill="var(--white)"
-				stroke="var(--primary)"
+				:y="8"
+				:width="4"
+				:height="24"
+				:rx="2"
+				fill="var(--surface-primary)"
+				stroke="var(--accent-primary)"
 				stroke-width="1"
 				class="gantt-resize-handle gantt-resize-right"
 				role="button"
@@ -155,7 +155,7 @@
 						:y="4"
 						:width="getBarWidth(bar) - 4"
 						:height="32"
-						:rx="4"
+						:rx="6"
 					/>
 				</clipPath>
 			</defs>
@@ -176,38 +176,6 @@
 				>{{ bar.meta.projectTitle }}</tspan>
 			</text>
 		</GanttBarPrimitive>
-
-		<!-- Collapse/expand chevron for parent tasks — rendered after bars so it paints on top -->
-		<g
-			v-if="isParent && bars[0]"
-			class="gantt-collapse-toggle"
-			:transform="`translate(${Math.max(0, getBarX(bars[0]) - 14)}, 14)`"
-			role="button"
-			:aria-label="isCollapsed
-				? $t('project.gantt.expandGroup', { task: bars[0]?.meta?.label || '' })
-				: $t('project.gantt.collapseGroup', { task: bars[0]?.meta?.label || '' })"
-			tabindex="0"
-			@pointerdown.stop="emit('toggleCollapse')"
-			@keydown.enter.stop="emit('toggleCollapse')"
-		>
-			<rect
-				x="-2"
-				y="-2"
-				width="14"
-				height="14"
-				fill="transparent"
-			/>
-			<polygon
-				v-if="isCollapsed"
-				points="2,0 10,5 2,10"
-				fill="var(--grey-500)"
-			/>
-			<polygon
-				v-else
-				points="0,2 10,2 5,10"
-				fill="var(--grey-500)"
-			/>
-		</g>
 	</svg>
 </template>
 
@@ -241,15 +209,12 @@ const props = defineProps<{
 	focusedRow: string | null
 	focusedCell: number | null
 	rowId: string
-	isParent: boolean
-	isCollapsed: boolean
 }>()
 
 const emit = defineEmits<{
 	(e: 'barPointerDown', bar: GanttBarModel, event: PointerEvent): void
 	(e: 'startResize', bar: GanttBarModel, edge: 'start' | 'end', event: PointerEvent): void
 	(e: 'updateTask', id: string, newStart: Date, newEnd: Date): void
-	(e: 'toggleCollapse'): void
 }>()
 
 const {t} = useI18n({useScope: 'global'})
@@ -359,12 +324,8 @@ function getRightDiamondPoints(bar: GanttBarModel): string {
 	return `${x - DIAMOND_SIZE * 2},${cy} ${x - DIAMOND_SIZE},${cy - DIAMOND_SIZE} ${x},${cy} ${x - DIAMOND_SIZE},${cy + DIAMOND_SIZE}`
 }
 
-function getParentDiamondFill(bar: GanttBarModel): string {
-	// Use a darker shade for contrast on the full-height bar
-	if (bar.meta?.color) {
-		return 'var(--white)'
-	}
-	return 'var(--white)'
+function getParentDiamondFill(): string {
+	return 'var(--surface-primary)'
 }
 
 function isPartialDate(bar: GanttBarModel) {
@@ -376,22 +337,24 @@ function isDateless(bar: GanttBarModel) {
 }
 
 function getBarFill(bar: GanttBarModel) {
-	// Partial dates still have "actual" dates on one side — use the task color
-	if (isPartialDate(bar)) {
-		if (bar.meta?.color) {
-			return bar.meta.color
-		}
-		return 'var(--primary)'
+	if (bar.meta?.isParent) {
+		return 'color-mix(in srgb, var(--accent-primary) 20%, var(--surface-primary))'
 	}
 
-	if (bar.meta?.hasActualDates) {
-		if (bar.meta?.color) {
-			return bar.meta.color
-		}
-		return 'var(--primary)'
+	if (bar.meta?.isDone) {
+		return 'var(--status-success)'
 	}
 
-	return 'var(--grey-100)'
+	if (bar.meta?.color) {
+		return bar.meta.color
+	}
+
+	// Partial dates still have an actual date on one side — treat them like scheduled tasks.
+	if (bar.meta?.hasActualDates || isPartialDate(bar)) {
+		return 'var(--accent-primary)'
+	}
+
+	return 'var(--surface-elevated)'
 }
 
 function getBarFillAttr(bar: GanttBarModel): string {
@@ -403,21 +366,31 @@ function getBarFillAttr(bar: GanttBarModel): string {
 
 function getBarStroke(bar: GanttBarModel) {
 	if (isDateless(bar)) {
-		return 'var(--grey-300)' // Gray for dashed border
+		return 'var(--border-subtle)'
+	}
+	if (bar.meta?.isParent) {
+		return 'color-mix(in srgb, var(--accent-primary) 40%, transparent)'
 	}
 	return 'none'
 }
 
 function getBarStrokeWidth(bar: GanttBarModel) {
 	if (isDateless(bar)) {
-		return '2'
+		return '1.5'
+	}
+	if (bar.meta?.isParent) {
+		return '1'
 	}
 	return '0'
 }
 
 function getBarTextColor(bar: GanttBarModel) {
 	if (isDateless(bar)) {
-		return 'var(--grey-800)'
+		return 'var(--text-secondary)'
+	}
+
+	if (bar.meta?.isParent) {
+		return 'var(--text-primary)'
 	}
 
 	if (bar.meta?.color) {
@@ -466,9 +439,10 @@ function startResize(bar: GanttBarModel, edge: 'start' | 'end', event: PointerEv
 	.gantt-bar {
 		cursor: grab;
 		pointer-events: all;
+		transition: opacity var(--transition-fast, 120ms ease);
 
 		&:hover {
-			opacity: 0.8;
+			opacity: 0.88;
 		}
 
 		&:active {
@@ -482,25 +456,9 @@ function startResize(bar: GanttBarModel, edge: 'start' | 'end', event: PointerEv
 	}
 }
 
-.gantt-collapse-toggle {
-	pointer-events: all;
-	cursor: pointer;
-
-	&:hover polygon {
-		fill: var(--grey-700);
-	}
-
-	&:focus {
-		outline: none;
-
-		polygon {
-			fill: var(--primary);
-		}
-	}
-}
-
 .gantt-bar-text {
-	font-size: .85rem;
+	font-size: .8125rem;
+	font-weight: 500;
 	pointer-events: none;
 	user-select: none;
 }
@@ -524,7 +482,7 @@ function startResize(bar: GanttBarModel, edge: 'start' | 'end', event: PointerEv
 
 // Show resize handles on bar hover
 :deep(g:hover) .gantt-resize-handle {
-	opacity: 0.8;
+	opacity: 0.85;
 
 	&:hover {
 		opacity: 1;
@@ -535,10 +493,11 @@ function startResize(bar: GanttBarModel, edge: 'start' | 'end', event: PointerEv
 // Focus styles for task bars
 :deep(g[role="slider"]:focus) {
 	outline: none; // Remove default browser outline
-	
+
 	.gantt-bar {
-		stroke: var(--primary) !important;
-		stroke-width: 3 !important;
+		stroke: var(--accent-primary) !important;
+		stroke-width: 2.5 !important;
+		filter: drop-shadow(0 0 3px color-mix(in srgb, var(--accent-primary) 55%, transparent));
 	}
 }
 </style>
