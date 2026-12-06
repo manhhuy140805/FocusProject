@@ -8,49 +8,109 @@
 		<template #default>
 			<Card :has-content="false">
 				<div class="gantt-options">
-					<FormField
-						id="range"
-						:label="$t('misc.dateRange')"
-					>
-						<template #default="{ id }">
-							<DateRangeInput
-								:id="id"
-								v-model="dateRange"
-								:placeholder="$t('misc.dateRange')"
-							/>
-						</template>
-					</FormField>
+					<div class="gantt-options__group gantt-options__group--range">
+						<FormField
+							id="range"
+							:label="$t('misc.dateRange')"
+						>
+							<template #default="{ id }">
+								<DateRangeInput
+									:id="id"
+									v-model="dateRange"
+									:placeholder="$t('misc.dateRange')"
+								/>
+							</template>
+						</FormField>
+						<XButton
+							v-if="!hasDefaultFilters"
+							class="gantt-reset"
+							variant="ghost"
+							size="sm"
+							icon="undo"
+							@click="setDefaultFilters"
+						>
+							Reset
+						</XButton>
+					</div>
+
 					<div
-						v-if="!hasDefaultFilters"
-						class="field"
+						class="gantt-options__group gantt-options__presets"
+						role="group"
+						:aria-label="$t('misc.dateRange')"
 					>
-						<span
-							class="label"
-							aria-hidden="true"
-						>Reset</span>
-						<div class="control">
-							<XButton @click="setDefaultFilters">
-								Reset
-							</XButton>
+						<button
+							v-for="preset in rangePresets"
+							:key="preset.id"
+							type="button"
+							class="gantt-preset"
+							@click="setRangePreset(preset.id)"
+						>
+							{{ $t(preset.label) }}
+						</button>
+					</div>
+
+					<div class="gantt-options__group gantt-options__toggles">
+						<FancyCheckbox
+							v-model="filters.showTasksWithoutDates"
+							is-block
+						>
+							{{ $t('task.show.noDates') }}
+						</FancyCheckbox>
+						<FancyCheckbox
+							v-if="filters.projectId > 0"
+							v-model="includeSubprojects"
+							v-tooltip="includeSubprojectsFromView
+								? $t('project.views.includeSubprojectsFromView')
+								: $t('project.views.includeSubprojectsHint')"
+							:disabled="includeSubprojectsFromView"
+							is-block
+						>
+							{{ $t('project.views.includeSubprojects') }}
+						</FancyCheckbox>
+					</div>
+
+					<div class="gantt-options__group gantt-options__actions">
+						<button
+							type="button"
+							class="gantt-toolbar-button gantt-today-button"
+							@click="scrollToToday"
+						>
+							<Icon icon="calendar-day" />
+							<span>{{ $t('input.datepicker.today') }}</span>
+						</button>
+						<div
+							class="gantt-zoom"
+							role="group"
+						>
+							<button
+								v-tooltip="$t('misc.zoomOut')"
+								type="button"
+								class="gantt-toolbar-button"
+								:aria-label="$t('misc.zoomOut')"
+								@click="zoomOut"
+							>
+								<Icon icon="minus" />
+							</button>
+							<button
+								v-tooltip="$t('misc.resetZoom')"
+								type="button"
+								class="gantt-toolbar-button"
+								:aria-label="$t('misc.resetZoom')"
+								@click="resetZoom"
+							>
+								<Icon icon="undo" />
+							</button>
+							<button
+								v-tooltip="$t('misc.zoomIn')"
+								type="button"
+								class="gantt-toolbar-button"
+								:aria-label="$t('misc.zoomIn')"
+								@click="zoomIn"
+							>
+								<Icon icon="plus" />
+							</button>
 						</div>
 					</div>
-					<FancyCheckbox
-						v-model="filters.showTasksWithoutDates"
-						is-block
-					>
-						{{ $t('task.show.noDates') }}
-					</FancyCheckbox>
-					<FancyCheckbox
-						v-if="filters.projectId > 0"
-						v-model="includeSubprojects"
-						v-tooltip="includeSubprojectsFromView
-							? $t('project.views.includeSubprojectsFromView')
-							: $t('project.views.includeSubprojectsHint')"
-						:disabled="includeSubprojectsFromView"
-						is-block
-					>
-						{{ $t('project.views.includeSubprojects') }}
-					</FancyCheckbox>
 				</div>
 			</Card>
 
@@ -58,9 +118,10 @@
 				<Card
 					:has-content="false"
 					:padding="false"
-					class="has-overflow"
+					class="has-overflow gantt-chart-card"
 				>
 					<GanttChart
+						ref="ganttChartRef"
 						:filters="filters"
 						:include-subprojects="includeSubprojects"
 						:tasks="tasks"
@@ -80,7 +141,7 @@
 </template>
 
 <script setup lang="ts">
-import {computed, toRefs} from 'vue'
+import {computed, ref, toRefs} from 'vue'
 import type {RouteLocationNormalized} from 'vue-router'
 
 import {useCurrentProject} from '@/composables/useCurrentProject'
@@ -154,6 +215,52 @@ const dateRange = computed({
 		Object.assign(filters.value, {dateFrom: start.toISOString(), dateTo: end.toISOString()})
 	},
 })
+
+const ganttChartRef = ref<InstanceType<typeof GanttChart> | null>(null)
+
+function scrollToToday() {
+	ganttChartRef.value?.scrollToToday()
+}
+
+function zoomIn() {
+	ganttChartRef.value?.zoomIn()
+}
+
+function zoomOut() {
+	ganttChartRef.value?.zoomOut()
+}
+
+function resetZoom() {
+	ganttChartRef.value?.resetZoom()
+}
+
+type RangePresetId = 'next7Days' | 'thisMonth' | 'next30Days'
+
+const rangePresets: Array<{id: RangePresetId, label: string}> = [
+	{id: 'next7Days', label: 'input.datepickerRange.ranges.next7Days'},
+	{id: 'thisMonth', label: 'input.datepickerRange.ranges.thisMonth'},
+	{id: 'next30Days', label: 'input.datepickerRange.ranges.next30Days'},
+]
+
+function setRangePreset(preset: RangePresetId) {
+	const start = new Date()
+	start.setHours(0, 0, 0, 0)
+	const end = new Date(start)
+
+	if (preset === 'thisMonth') {
+		start.setDate(1)
+		end.setFullYear(start.getFullYear(), start.getMonth() + 1, 0)
+		end.setHours(23, 59, 0, 0)
+	} else if (preset === 'next7Days') {
+		end.setDate(end.getDate() + 7)
+		end.setHours(23, 59, 0, 0)
+	} else {
+		end.setDate(end.getDate() + 30)
+		end.setHours(23, 59, 0, 0)
+	}
+
+	Object.assign(filters.value, {dateFrom: start.toISOString(), dateTo: end.toISOString()})
+}
 </script>
 
 <style lang="scss" scoped>
@@ -161,17 +268,160 @@ const dateRange = computed({
 	padding-block-end: 1rem;
 	position: relative;
 	z-index: 0;
+	min-inline-size: 0;
+}
+
+.gantt-chart-card {
+	overflow: hidden;
 }
 
 .gantt-options {
 	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	margin-block-end: 1rem;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: .75rem 1rem;
 
 	@media screen and (max-width: $tablet) {
 		flex-direction: column;
+		align-items: stretch;
 	}
+}
+
+.gantt-options__group {
+	display: flex;
+	align-items: center;
+	gap: .5rem;
+	min-inline-size: 0;
+
+	&--range {
+		flex: 1 1 18rem;
+		align-items: flex-end;
+
+		:deep(.field) {
+			flex: 1 1 auto;
+			margin-block-end: 0;
+			min-inline-size: 0;
+		}
+
+		:deep(.field .label) {
+			margin-block-end: .25rem;
+			color: var(--text-secondary);
+			font-size: .75rem;
+			font-weight: 600;
+		}
+
+		:deep(.input) {
+			block-size: auto;
+			font-size: .8125rem;
+		}
+	}
+
+	&--presets {
+		flex-wrap: wrap;
+	}
+
+	&--toggles {
+		flex-wrap: wrap;
+		gap: .25rem .75rem;
+
+		:deep(.fancy-checkbox.is-block) {
+			margin: .125rem 0;
+		}
+
+		:deep(.fancy-checkbox__content) {
+			color: var(--text-secondary);
+		}
+	}
+
+	&--actions {
+		margin-inline-start: auto;
+
+		@media screen and (max-width: $tablet) {
+			margin-inline-start: 0;
+		}
+	}
+}
+
+.gantt-preset {
+	padding: .3rem .625rem;
+	border: 1px solid var(--border-subtle);
+	border-radius: var(--radius-full, 9999px);
+	background: var(--surface-elevated);
+	color: var(--text-secondary);
+	font-size: .75rem;
+	font-weight: 600;
+	line-height: 1.2;
+	cursor: pointer;
+	transition:
+		background-color var(--transition-fast, 120ms ease),
+		border-color var(--transition-fast, 120ms ease),
+		color var(--transition-fast, 120ms ease);
+
+	&:hover {
+		border-color: color-mix(in srgb, var(--accent-primary) 45%, var(--border-subtle));
+		background: color-mix(in srgb, var(--accent-primary) 10%, var(--surface-elevated));
+		color: var(--text-primary);
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--accent-primary);
+		outline-offset: 1px;
+	}
+}
+
+.gantt-zoom {
+	display: inline-flex;
+	align-items: center;
+	padding: 2px;
+	border: 1px solid var(--border-subtle);
+	border-radius: var(--radius-md, 6px);
+	background: var(--surface-elevated);
+}
+
+.gantt-toolbar-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: .375rem;
+	min-block-size: 30px;
+	padding: .25rem .5rem;
+	border: 1px solid transparent;
+	border-radius: var(--radius-sm, 4px);
+	background: transparent;
+	color: var(--text-secondary);
+	font-size: .75rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition:
+		background-color var(--transition-fast, 120ms ease),
+		color var(--transition-fast, 120ms ease);
+
+	&:hover {
+		background: var(--surface-primary);
+		color: var(--text-primary);
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--accent-primary);
+		outline-offset: 1px;
+	}
+}
+
+.gantt-today-button {
+	border-color: var(--border-subtle);
+	background: var(--surface-primary);
+	color: var(--accent-primary);
+	box-shadow: var(--shadow-xs);
+
+	&:hover {
+		background: color-mix(in srgb, var(--accent-primary) 10%, var(--surface-primary));
+		color: var(--accent-primary);
+	}
+}
+
+.gantt-reset {
+	flex: 0 0 auto;
+	white-space: nowrap;
 }
 
 :global(.link-share-view:not(.has-background)) .gantt-options {
@@ -180,37 +430,6 @@ const dateRange = computed({
 
 	.card-content {
 		padding: .5rem;
-	}
-}
-
-.field {
-	margin-block-end: 0;
-	inline-size: 33%;
-
-	&:not(:last-child) {
-		padding-inline-end: .5rem;
-	}
-
-	@media screen and (max-width: $tablet) {
-		inline-size: 100%;
-		max-inline-size: 100%;
-		margin-block-start: .5rem;
-		padding-inline-end: 0 !important;
-	}
-
-	&, .input {
-		font-size: .8rem;
-	}
-
-	.select,
-	.select select {
-		block-size: auto;
-		inline-size: 100%;
-		font-size: .8rem;
-	}
-
-	.label {
-		font-size: .9rem;
 	}
 }
 </style>

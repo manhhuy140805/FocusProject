@@ -5,8 +5,8 @@
 		@select="onSelect"
 	>
 		<div
-			class="w-full flex items-center"
-			:class="index % 2 ? 'bg-row-alt' : 'bg-row'"
+			class="gantt-row-inner"
+			:class="{'is-alt': index % 2 === 1}"
 			role="presentation"
 		>
 			<slot />
@@ -30,11 +30,16 @@ const onSelect = () => emit('select', props.id)
 </script>
 
 <style scoped>
-.bg-row {
-	background: hsla(var(--white-h), var(--white-s), var(--white-l), .15); 
+.gantt-row-inner {
+	inline-size: 100%;
+	transition: background-color var(--transition-fast, 120ms ease);
 }
 
-.bg-row-alt {
-	background: hsla(var(--grey-100-hsl), .5); 
+.gantt-row-inner.is-alt {
+	background: color-mix(in srgb, var(--surface-elevated) 45%, transparent);
+}
+
+.gantt-row-inner:hover {
+	background: color-mix(in srgb, var(--accent-primary) 4%, transparent);
 }
 </style>
