@@ -24,7 +24,7 @@
 				@close="close"
 			>
 				<Card
-					class="has-no-shadow"
+					class="has-no-shadow quick-add-magic-help"
 					:title="$t('task.quickAddMagic.title')"
 					:show-close="true"
 					@close="close"
@@ -151,7 +151,63 @@ function close() {
 	pointer-events: auto !important;
 }
 
+.quick-add-magic-trigger-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 1.75rem;
+	block-size: 1.75rem;
+	padding: 0;
+	background-color: transparent;
+	border: 1px solid transparent;
+	border-radius: var(--radius-sm, $radius);
+	color: var(--text-secondary, var(--grey-500));
+	transition:
+		background-color $transition,
+		border-color $transition,
+		color $transition;
+
+	&:hover {
+		background-color: var(--surface-elevated, var(--grey-100));
+		border-color: var(--border-subtle, var(--border));
+		color: var(--text-primary, var(--text));
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--accent-primary, var(--primary));
+		outline-offset: 1px;
+	}
+}
+
 .is-highlighted {
-	color: inherit !important;
+	color: var(--accent-primary, var(--primary)) !important;
+}
+
+.quick-add-magic-help {
+	h3 {
+		margin-block: 1.25rem .5rem;
+		font-size: .9rem;
+		font-weight: 700;
+		color: var(--text-primary, var(--text));
+	}
+
+	h3:first-of-type {
+		margin-block-start: .75rem;
+	}
+
+	p {
+		margin-block-end: .5rem;
+		color: var(--text-secondary, var(--text));
+	}
+
+	ul {
+		margin-block-end: .75rem;
+		padding-inline-start: 1.25rem;
+		color: var(--text-secondary, var(--text));
+
+		li + li {
+			margin-block-start: .25rem;
+		}
+	}
 }
 </style>
