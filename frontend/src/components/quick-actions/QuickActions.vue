@@ -18,10 +18,15 @@
 			>
 				<div
 					v-if="selectedCmd !== null"
-					class="active-cmd tag"
+					class="active-cmd"
 				>
 					{{ selectedCmd.title }}
 				</div>
+				<Icon
+					v-else-if="!isQuickAddMode"
+					icon="search"
+					class="action-input-icon"
+				/>
 				<input
 					ref="searchInput"
 					v-focus
@@ -31,7 +36,8 @@
 					:placeholder="placeholder"
 					@input="updateQuery"
 					@keyup="search"
-					@keydown.down.prevent="select(0, 0)"
+					@keydown.down.prevent="focusFirstResult"
+					@keydown.up.prevent="focusLastResult"
 					@keyup.prevent.delete="unselectCmd"
 					@keydown.prevent.enter="onEnter"
 					@keydown.prevent.esc="closeQuickActions"
@@ -46,6 +52,25 @@
 				>
 					<Icon icon="times" />
 				</BaseButton>
+			</div>
+
+			<div
+				v-if="showFilters"
+				class="filter-chips"
+				role="group"
+				:aria-label="$t('quickActions.filters.label')"
+			>
+				<button
+					v-for="chip in filterChips"
+					:key="chip.mode"
+					type="button"
+					class="filter-chip"
+					:class="{'is-active': activeFilter === chip.mode}"
+					:aria-pressed="activeFilter === chip.mode"
+					@click="selectFilter(chip.mode)"
+				>
+					{{ chip.label }}
+				</button>
 			</div>
 
 			<div
@@ -65,7 +90,7 @@
 
 			<div
 				v-if="hintText !== '' && !isNewTaskCommand"
-				class="help has-text-grey-light p-2"
+				class="help quick-actions-hint"
 			>
 				{{ hintText }}
 			</div>
@@ -83,7 +108,7 @@
 				class="results"
 			>
 				<div
-					v-for="(r, k) in results"
+					v-for="(r, k) in visibleResults"
 					:key="k"
 					class="result"
 				>
@@ -97,6 +122,7 @@
 							:ref="(el: Element | ComponentPublicInstance | null) => setResultRefs(el, k, key)"
 							class="result-item-button"
 							:class="{'is-strikethrough': isDone(i)}"
+							:aria-current="r.type === ACTION_TYPE.CMD && isActiveCommand(i as Command) ? 'true' : undefined"
 							@keydown.up.prevent="select(k, key - 1)"
 							@keydown.down.prevent="select(k, key + 1)"
 							@click.prevent.stop="doAction(r.type, i)"
@@ -116,6 +142,19 @@
 									class="is-sr-only"
 								>{{ $t('task.attributes.done') }}</span>
 							</template>
+							<template v-else-if="r.type === ACTION_TYPE.CMD">
+								<Icon
+									v-if="(i as Command).icon"
+									:icon="(i as Command).icon!"
+									class="result-item-icon"
+								/>
+								<span class="result-item-label">{{ i.title }}</span>
+								<Icon
+									v-if="isActiveCommand(i as Command)"
+									icon="check"
+									class="result-item-active-icon"
+								/>
+							</template>
 							<template v-else>
 								<span
 									v-if="isSavedFilterProject(i as Partial<ProjectResponse>)"
@@ -129,6 +168,30 @@
 						</BaseButton>
 					</div>
 				</div>
+				<div
+					v-if="visibleResults.length === 0"
+					class="no-results"
+				>
+					{{ $t('quickActions.noResults') }}
+				</div>
+			</div>
+
+			<div
+				v-if="!isQuickAddMode"
+				class="shortcut-hints"
+			>
+				<span class="shortcut-hint">
+					<kbd>↑</kbd><kbd>↓</kbd>
+					{{ $t('quickActions.shortcuts.navigate') }}
+				</span>
+				<span class="shortcut-hint">
+					<kbd>↵</kbd>
+					{{ $t('quickActions.shortcuts.select') }}
+				</span>
+				<span class="shortcut-hint">
+					<kbd>Esc</kbd>
+					{{ $t('quickActions.shortcuts.close') }}
+				</span>
 			</div>
 		</div>
 	</Modal>
@@ -156,8 +219,11 @@ import {useProjects} from '@/composables/useProjects'
 import {useCurrentProject} from '@/composables/useCurrentProject'
 import {useQuickAddTask} from '@/composables/useQuickAddTask'
 import {useAuthStore} from '@/stores/auth'
+import {useConfigStore} from '@/stores/config'
+import {useColorScheme} from '@/composables/useColorScheme'
 import {useLabels} from '@/composables/useLabels'
 import {useDelayedLoading} from '@/composables/useDelayedLoading'
+import {PRO_FEATURE} from '@/constants/proFeatures'
 import {quickAddPrefillDescription, type QuickAddPrefill} from '@/helpers/quickAddPrefill'
 
 import {getHistory} from '@/modules/projectHistory'
@@ -165,6 +231,7 @@ import {parseTaskText, PREFIXES, PrefixMode} from '@/modules/quickAddMagic'
 import {success} from '@/message'
 
 import type {Task as ITask, Label} from '@/client/generated'
+import type {IconProp} from '@fortawesome/fontawesome-svg-core'
 import type {TaskFilterParams} from '@/client/queries/tasks'
 import {
 	createProjectDraft,
@@ -183,6 +250,8 @@ const {currentProject: selectedProject} = useCurrentProject()
 const {filterLabelsByQuery, getLabelsByExactTitles} = useLabels()
 const {createNewTask} = useQuickAddTask()
 const authStore = useAuthStore()
+const configStore = useConfigStore()
+const {store: colorScheme, setColorScheme} = useColorScheme()
 
 const {isQuickAddMode} = useQuickAddMode()
 
@@ -200,6 +269,8 @@ enum COMMAND_TYPE {
 	NEW_TASK = 'newTask',
 	NEW_PROJECT = 'newProject',
 	NEW_TEAM = 'newTeam',
+	NAVIGATE = 'navigate',
+	THEME = 'theme',
 }
 
 enum SEARCH_MODE {
@@ -212,6 +283,7 @@ enum SEARCH_MODE {
 const query = ref('')
 const selectedCmd = ref<Command | null>(null)
 const prefillDescription = ref<Pick<QuickAddPrefill, 'url' | 'description'> | null>(null)
+const activeFilter = ref<SEARCH_MODE>(SEARCH_MODE.ALL)
 
 const taskSearchParams = ref<TaskFilterParams | null>(null)
 const taskQuery = useTasks(
@@ -233,40 +305,6 @@ watchEffect(() => {
 })
 
 let focusRafId: number | null = null
-
-watchEffect(() => {
-	if (active.value) {
-		if (isQuickAddMode) {
-			selectedCmd.value = commands.value.newTask
-		}
-
-		// The input may not be focusable yet due to:
-		// 1. Modal mounts the <dialog> via v-if and then calls showModal() in a
-		//    follow-up flush, so v-focus fires while the dialog is still closed
-		//    and the focus() call is dropped.
-		// 2. In quick-add mode the Electron window isn't visible until
-		//    did-finish-load.
-		// Retry with rAF until focus actually lands on the input.
-		const tryFocus = () => {
-			if (!active.value) {
-				focusRafId = null
-				return
-			}
-			if (searchInput.value) {
-				searchInput.value.focus()
-				if (document.activeElement === searchInput.value) {
-					focusRafId = null
-					return
-				}
-			}
-			focusRafId = requestAnimationFrame(tryFocus)
-		}
-		focusRafId = requestAnimationFrame(tryFocus)
-	} else if (focusRafId !== null) {
-		cancelAnimationFrame(focusRafId)
-		focusRafId = null
-	}
-})
 
 function closeQuickActions() {
 	baseStore.setQuickActionsActive(false)
@@ -360,37 +398,152 @@ const results = computed<Result[]>(() => {
 	].filter((i) => i.items.length > 0)
 })
 
+const visibleResults = computed<Result[]>(() => results.value.filter((group) => {
+	switch (activeFilter.value) {
+		case SEARCH_MODE.TASKS:
+			return group.type === ACTION_TYPE.TASK
+		case SEARCH_MODE.PROJECTS:
+			return group.type === ACTION_TYPE.PROJECT
+		case SEARCH_MODE.TEAMS:
+			return group.type === ACTION_TYPE.TEAM
+		default:
+			return true
+	}
+}))
+
 function isDone(item: QuickActionItem): boolean {
 	return 'done' in item && Boolean(item.done)
 }
 
+type CreateCommandType =
+	| COMMAND_TYPE.NEW_TASK
+	| COMMAND_TYPE.NEW_PROJECT
+	| COMMAND_TYPE.NEW_TEAM
+
 interface Command {
 	type: COMMAND_TYPE
 	title: string
-	placeholder: string
-	action: () => Promise<void>
+	placeholder?: string
+	icon?: IconProp
+	mode?: 'light' | 'dark' | 'auto'
+	action: () => Promise<void> | void
 }
 
-const commands = computed<{ [key in COMMAND_TYPE]: Command }>(() => ({
+const commands = computed<Record<CreateCommandType, Command>>(() => ({
 	newTask: {
 		type: COMMAND_TYPE.NEW_TASK,
 		title: t('quickActions.cmds.newTask'),
 		placeholder: t('quickActions.newTask'),
+		icon: 'tasks',
 		action: newTask,
 	},
 	newProject: {
 		type: COMMAND_TYPE.NEW_PROJECT,
 		title: t('quickActions.cmds.newProject'),
 		placeholder: t('quickActions.newProject'),
+		icon: 'layer-group',
 		action: newProject,
 	},
 	newTeam: {
 		type: COMMAND_TYPE.NEW_TEAM,
 		title: t('quickActions.cmds.newTeam'),
 		placeholder: t('quickActions.newTeam'),
+		icon: 'users',
 		action: newTeam,
 	},
 }))
+
+const canAccessAdmin = computed(() => (
+	authStore.info?.is_admin === true &&
+	configStore.isProFeatureEnabled(PRO_FEATURE.ADMIN_PANEL)
+))
+
+async function navigateTo(name: string) {
+	await router.push({name})
+}
+
+async function applyTheme(mode: 'light' | 'dark' | 'auto') {
+	await setColorScheme(mode)
+}
+
+const navCommands = computed<Command[]>(() => {
+	const items: Command[] = [
+		{
+			type: COMMAND_TYPE.NAVIGATE,
+			title: t('quickActions.cmds.navigateDashboard'),
+			icon: 'calendar',
+			action: () => navigateTo('home'),
+		},
+		{
+			type: COMMAND_TYPE.NAVIGATE,
+			title: t('quickActions.cmds.navigateUpcoming'),
+			icon: 'calendar-alt',
+			action: () => navigateTo('tasks.range'),
+		},
+		{
+			type: COMMAND_TYPE.NAVIGATE,
+			title: t('quickActions.cmds.navigateProjects'),
+			icon: 'layer-group',
+			action: () => navigateTo('projects.index'),
+		},
+		{
+			type: COMMAND_TYPE.NAVIGATE,
+			title: t('quickActions.cmds.navigateSettings'),
+			icon: 'cog',
+			action: () => navigateTo('user.settings'),
+		},
+	]
+
+	if (canAccessAdmin.value) {
+		items.push({
+			type: COMMAND_TYPE.NAVIGATE,
+			title: t('quickActions.cmds.navigateAdmin'),
+			icon: 'user',
+			action: () => navigateTo('admin.overview'),
+		})
+	}
+
+	return items
+})
+
+const themeCommands = computed<Command[]>(() => [
+	{
+		type: COMMAND_TYPE.THEME,
+		title: t('quickActions.cmds.themeDark'),
+		mode: 'dark',
+		action: () => applyTheme('dark'),
+	},
+	{
+		type: COMMAND_TYPE.THEME,
+		title: t('quickActions.cmds.themeLight'),
+		mode: 'light',
+		action: () => applyTheme('light'),
+	},
+	{
+		type: COMMAND_TYPE.THEME,
+		title: t('quickActions.cmds.themeAuto'),
+		mode: 'auto',
+		action: () => applyTheme('auto'),
+	},
+])
+
+function isActiveCommand(cmd: Command): boolean {
+	return cmd.type === COMMAND_TYPE.THEME && cmd.mode === colorScheme.value
+}
+
+const filterChips = computed<{mode: SEARCH_MODE, label: string}[]>(() => [
+	{mode: SEARCH_MODE.ALL, label: t('quickActions.filters.all')},
+	{mode: SEARCH_MODE.TASKS, label: t('quickActions.filters.tasks')},
+	{mode: SEARCH_MODE.PROJECTS, label: t('quickActions.filters.projects')},
+	{mode: SEARCH_MODE.TEAMS, label: t('quickActions.filters.teams')},
+])
+
+const showFilters = computed(() => !isQuickAddMode && selectedCmd.value === null)
+
+function selectFilter(mode: SEARCH_MODE) {
+	activeFilter.value = mode
+	searchInput.value?.focus()
+}
 
 const placeholder = computed(() => selectedCmd.value?.placeholder || t('quickActions.placeholder'))
 
@@ -430,10 +583,20 @@ const hintText = computed(() => {
 })
 
 const availableCmds = computed(() => {
-	return [
+	const createCommands = [
 		commands.value.newTask,
 		commands.value.newProject,
 		commands.value.newTeam,
+	]
+
+	if (isQuickAddMode) {
+		return createCommands
+	}
+
+	return [
+		...createCommands,
+		...navCommands.value,
+		...themeCommands.value,
 	]
 })
 
@@ -555,6 +718,40 @@ function search() {
 }
 
 const searchInput = ref<HTMLElement | null>(null)
+
+watchEffect(() => {
+	if (active.value) {
+		if (isQuickAddMode) {
+			selectedCmd.value = commands.value.newTask
+		}
+
+		// The input may not be focusable yet due to:
+		// 1. Modal mounts the <dialog> via v-if and then calls showModal() in a
+		//    follow-up flush, so v-focus fires while the dialog is still closed
+		//    and the focus() call is dropped.
+		// 2. In quick-add mode the Electron window isn't visible until
+		//    did-finish-load.
+		// Retry with rAF until focus actually lands on the input.
+		const tryFocus = () => {
+			if (!active.value) {
+				focusRafId = null
+				return
+			}
+			if (searchInput.value) {
+				searchInput.value.focus()
+				if (document.activeElement === searchInput.value) {
+					focusRafId = null
+					return
+				}
+			}
+			focusRafId = requestAnimationFrame(tryFocus)
+		}
+		focusRafId = requestAnimationFrame(tryFocus)
+	} else if (focusRafId !== null) {
+		cancelAnimationFrame(focusRafId)
+		focusRafId = null
+	}
+})
 const quickActionsCard = ref<HTMLElement | null>(null)
 
 const QUICK_ENTRY_WIDTH = 680
@@ -616,11 +813,22 @@ async function doAction(type: ACTION_TYPE, item: QuickActionItem) {
 				})
 			}
 			break
-		case ACTION_TYPE.CMD:
+		case ACTION_TYPE.CMD: {
+			const cmd = item as Command
+			if (
+				cmd.type !== COMMAND_TYPE.NEW_TASK &&
+				cmd.type !== COMMAND_TYPE.NEW_PROJECT &&
+				cmd.type !== COMMAND_TYPE.NEW_TEAM
+			) {
+				closeQuickActions()
+				await cmd.action()
+				break
+			}
 			query.value = ''
-			selectedCmd.value = item as Command
+			selectedCmd.value = cmd
 			searchInput.value?.focus()
 			break
+		}
 		case ACTION_TYPE.LABELS: {
 			const title = item.title ?? ''
 			if (/\s/.test(title)) {
@@ -643,8 +851,8 @@ function onEnter(event: KeyboardEvent) {
 }
 
 async function doCmd() {
-	if (selectedCmd.value === null && results.value.length === 1 && results.value[0].items.length === 1) {
-		const result = results.value[0]
+	if (selectedCmd.value === null && visibleResults.value.length === 1 && visibleResults.value[0].items.length === 1) {
+		const result = visibleResults.value[0]
 		doAction(result.type, result.items[0])
 		openTaskAfterCreate = false
 		return
@@ -725,16 +933,23 @@ function setResultRefs(el: Element | ComponentPublicInstance | null, index: numb
 }
 
 function select(parentIndex: number, index: number) {
+	if (visibleResults.value.length === 0) {
+		return
+	}
 	if (index < 0 && parentIndex === 0) {
 		searchInput.value?.focus()
 		return
 	}
 	if (index < 0) {
 		parentIndex--
-		index = results.value[parentIndex].items.length - 1
+		if (parentIndex < 0) {
+			searchInput.value?.focus()
+			return
+		}
+		index = visibleResults.value[parentIndex].items.length - 1
 	}
-	let elems: BaseButtonInstance | null | undefined = resultRefs.value[parentIndex][index]
-	if (results.value[parentIndex].items.length === index) {
+	let elems: BaseButtonInstance | null | undefined = resultRefs.value[parentIndex]?.[index]
+	if (visibleResults.value[parentIndex].items.length === index) {
 		elems = resultRefs.value[parentIndex + 1] ? resultRefs.value[parentIndex + 1][0] : undefined
 	}
 	if (
@@ -750,6 +965,24 @@ function select(parentIndex: number, index: number) {
 	elems?.focus()
 }
 
+function focusFirstResult() {
+	if (selectedCmd.value !== null) {
+		return
+	}
+	select(0, 0)
+}
+
+function focusLastResult() {
+	if (selectedCmd.value !== null) {
+		return
+	}
+	const lastGroupIndex = visibleResults.value.length - 1
+	if (lastGroupIndex < 0) {
+		return
+	}
+	select(lastGroupIndex, visibleResults.value[lastGroupIndex].items.length - 1)
+}
+
 function unselectCmd() {
 	if (query.value !== '') {
 		return
@@ -761,9 +994,10 @@ function reset() {
 	query.value = ''
 	selectedCmd.value = null
 	prefillDescription.value = null
+	activeFilter.value = SEARCH_MODE.ALL
 }
 
-const resultCount = computed(() => results.value.reduce((total, group) => total + group.items.length, 0))
+const resultCount = computed(() => visibleResults.value.reduce((total, group) => total + group.items.length, 0))
 
 // Announce the result count to assistive technology, debounced so it doesn't
 // fire on every keystroke while the user is still typing.
@@ -794,13 +1028,13 @@ onBeforeUnmount(() => {
 
 <style lang="scss" scoped>
 .quick-actions {
-	// global Bulma .card styles are gone (ported into Card.vue, scoped),
-	// so this bare .card div needs its own card visuals
-	background-color: var(--white);
-	border-radius: $radius;
-	border: 1px solid var(--card-border-color);
-	box-shadow: var(--shadow-sm);
-	color: var(--text);
+	display: flex;
+	flex-direction: column;
+	background-color: var(--surface-elevated);
+	border: 1px solid var(--border-subtle);
+	border-radius: var(--radius-xl);
+	box-shadow: var(--shadow-lg);
+	color: var(--text-primary);
 	overflow: hidden;
 	justify-content: flex-start !important;
 
@@ -808,17 +1042,42 @@ onBeforeUnmount(() => {
 		padding: 0;
 		margin: 0;
 		border: none;
+		border-radius: 0;
 		box-shadow: none;
+		background-color: var(--surface-primary);
 	}
 }
 
 .action-input {
 	display: flex;
 	align-items: center;
+	gap: var(--space-2);
+	padding-inline: var(--space-4);
+	min-block-size: 3.75rem;
+	border-block-end: 1px solid var(--border-subtle);
+
+	.action-input-icon {
+		flex: 0 0 auto;
+		color: var(--text-secondary);
+		font-size: .95rem;
+	}
 
 	.input {
+		flex: 1;
+		min-inline-size: 0;
 		border: 0;
-		font-size: 1.5rem;
+		background: transparent;
+		box-shadow: none;
+		padding-inline: 0;
+		font-size: 1.125rem;
+
+		&:focus {
+			box-shadow: none;
+		}
+
+		&::placeholder {
+			color: var(--text-secondary);
+		}
 
 		@media screen and (max-width: $tablet) {
 			padding-inline-end: .25rem;
@@ -826,12 +1085,13 @@ onBeforeUnmount(() => {
 	}
 
 	&.has-active-cmd .input {
-		padding-inline-start: .5rem;
+		padding-inline-start: 0;
 	}
 
 	.close {
+		flex: 0 0 auto;
 		padding: 0 1rem 0 .5rem;
-		font-size: 1.5rem;
+		font-size: 1.25rem;
 
 		@media screen and (min-width: $tablet + 1) {
 			display: none;
@@ -839,11 +1099,66 @@ onBeforeUnmount(() => {
 	}
 }
 
+.is-quick-add-mode .action-input {
+	border-block-end: 0;
+}
+
 .active-cmd {
-	font-size: 1.25rem;
-	margin-inline-start: .5rem;
-	background-color: var(--grey-100);
-	color: var(--grey-800);
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	max-inline-size: 45%;
+	padding: var(--space-1) var(--space-3);
+	overflow: hidden;
+	border-radius: var(--radius-full);
+	background: color-mix(in srgb, var(--accent-primary) 12%, var(--surface-primary));
+	color: var(--accent-primary);
+	font-size: var(--text-meta);
+	font-weight: 600;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.filter-chips {
+	display: flex;
+	gap: var(--space-1);
+	padding: var(--space-2) var(--space-3);
+	overflow-x: auto;
+	border-block-end: 1px solid var(--border-subtle);
+}
+
+.filter-chip {
+	flex: 0 0 auto;
+	block-size: 1.75rem;
+	padding-inline: var(--space-3);
+	border: 1px solid transparent;
+	border-radius: var(--radius-full);
+	background: transparent;
+	color: var(--text-secondary);
+	font-size: var(--text-meta);
+	font-weight: 500;
+	white-space: nowrap;
+	cursor: pointer;
+	transition:
+		color var(--transition-fast, 120ms ease),
+		background-color var(--transition-fast, 120ms ease),
+		border-color var(--transition-fast, 120ms ease);
+
+	&:hover {
+		background: color-mix(in srgb, var(--accent-primary) 7%, var(--surface-primary));
+		color: var(--text-primary);
+	}
+
+	&.is-active {
+		border-color: color-mix(in srgb, var(--accent-primary) 30%, transparent);
+		background: color-mix(in srgb, var(--accent-primary) 14%, var(--surface-primary));
+		color: var(--accent-primary);
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--accent-primary);
+		outline-offset: 1px;
+	}
 }
 
 .prefill-description {
@@ -851,8 +1166,8 @@ onBeforeUnmount(() => {
 	align-items: center;
 	gap: .5rem;
 	padding: .25rem .5rem .5rem 1rem;
-	color: var(--grey-600);
-	font-size: .9rem;
+	color: var(--text-secondary);
+	font-size: var(--text-meta);
 }
 
 .prefill-description-title {
@@ -867,42 +1182,82 @@ onBeforeUnmount(() => {
 	padding: 0 .5rem;
 }
 
+.quick-actions-hint {
+	padding: var(--space-2) var(--space-4);
+	border-block-start: 1px solid var(--border-subtle);
+	color: var(--text-secondary);
+	font-size: var(--text-meta-xs);
+}
+
 .results {
-	text-align: start;
 	inline-size: 100%;
-	color: var(--grey-800);
+	max-block-size: min(60vh, 32rem);
+	overflow-y: auto;
+	text-align: start;
+	color: var(--text-primary);
 }
 
 .result-title {
-	background: var(--grey-100);
-	padding: .5rem;
+	position: sticky;
+	inset-block-start: 0;
+	z-index: 1;
 	display: block;
-	font-size: .75rem;
+	padding: var(--space-2) var(--space-4) var(--space-1);
+	background: var(--surface-elevated);
+	color: var(--text-secondary);
+	font-size: var(--text-meta-xs);
+	font-weight: 600;
+	letter-spacing: .04em;
+	text-transform: uppercase;
 }
 
 .result-item-button {
-	font-size: .9rem;
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
 	inline-size: 100%;
-	background: transparent;
-	color: var(--grey-800);
-	text-align: start;
-	box-shadow: none;
-	border-radius: 0;
-	text-transform: none;
-	font-family: $family-sans-serif;
-	font-weight: normal;
-	padding: .5rem .75rem;
 	border: none;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+	color: var(--text-primary);
+	font-family: $family-sans-serif;
+	font-size: var(--text-meta);
+	font-weight: normal;
+	text-align: start;
+	text-transform: none;
+	padding: .5rem var(--space-4);
 	cursor: pointer;
 
 	&:focus,
 	&:hover {
-		background: var(--grey-100);
+		background: color-mix(in srgb, var(--accent-primary) 8%, var(--surface-primary));
 		box-shadow: none !important;
 	}
 
 	&:active {
-		background: var(--grey-100);
+		background: color-mix(in srgb, var(--accent-primary) 12%, var(--surface-primary));
+	}
+
+	.result-item-icon {
+		flex: 0 0 auto;
+		inline-size: 1rem;
+		color: var(--text-secondary);
+		font-size: .85rem;
+	}
+
+	.result-item-label {
+		flex: 1;
+		min-inline-size: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.result-item-active-icon {
+		flex: 0 0 auto;
+		color: var(--accent-primary);
+		font-size: .85rem;
 	}
 
 	.saved-filter-icon {
@@ -916,5 +1271,44 @@ onBeforeUnmount(() => {
 		display: inline-flex;
 		align-items: center;
 	}
+}
+
+.no-results {
+	padding: var(--space-6) var(--space-4);
+	color: var(--text-secondary);
+	font-size: var(--text-meta);
+	text-align: center;
+}
+
+.shortcut-hints {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-3);
+	padding: var(--space-2) var(--space-4);
+	border-block-start: 1px solid var(--border-subtle);
+	color: var(--text-secondary);
+	font-size: var(--text-meta-xs);
+}
+
+.shortcut-hint {
+	display: inline-flex;
+	align-items: center;
+	gap: .35rem;
+}
+
+.shortcut-hints kbd {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-inline-size: 1.25rem;
+	block-size: 1.25rem;
+	padding-inline: var(--space-1);
+	border: 1px solid var(--border-subtle);
+	border-radius: var(--radius-sm);
+	background: var(--surface-primary);
+	color: var(--text-secondary);
+	font-family: var(--font-mono);
+	font-size: var(--text-meta-xs);
+	line-height: 1;
 }
 </style>

@@ -1632,6 +1632,19 @@
     "createProject": "Create a project",
     "removePrefillDescription": "Remove the description",
     "results": "No results | {count} result | {count} results",
+    "noResults": "No results",
+    "filters": {
+      "label": "Filter results",
+      "all": "All",
+      "tasks": "Tasks",
+      "projects": "Projects",
+      "teams": "Teams"
+    },
+    "shortcuts": {
+      "navigate": "Navigate",
+      "select": "Select",
+      "close": "Close"
+    },
     "resultTypes": {
       "command": "Command",
       "task": "Task",
@@ -1642,7 +1655,15 @@
     "cmds": {
       "newTask": "New task",
       "newProject": "New project",
-      "newTeam": "New team"
+      "newTeam": "New team",
+      "navigateDashboard": "Navigate: Dashboard",
+      "navigateUpcoming": "Navigate: Upcoming",
+      "navigateProjects": "Navigate: All Projects",
+      "navigateSettings": "Navigate: Settings",
+      "navigateAdmin": "Navigate: Admin",
+      "themeDark": "Theme: Dark",
+      "themeLight": "Theme: Light",
+      "themeAuto": "Theme: Auto"
     }
   },
   "reaction": {
