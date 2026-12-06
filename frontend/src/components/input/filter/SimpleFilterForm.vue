@@ -264,6 +264,23 @@ const priority = computed({
 </template>
 
 <style lang="scss" scoped>
+.simple-filter-form {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+
+	.field {
+		margin-block-end: 0;
+	}
+
+	.label {
+		color: var(--text-secondary, var(--grey-700));
+		font-size: 0.8125rem;
+		font-weight: 600;
+		margin-block-end: 0.375rem;
+	}
+}
+
 .due-date {
 	display: flex;
 	align-items: center;
@@ -281,7 +298,7 @@ const priority = computed({
 }
 
 .clear-due-date {
-	color: var(--danger);
+	color: var(--danger-text, var(--danger));
 	padding-inline-start: .5rem;
 	line-height: 1;
 }

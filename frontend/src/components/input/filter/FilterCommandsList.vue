@@ -116,13 +116,13 @@ defineExpose({
 <style lang="scss" scoped>
 .filter-autocompletes {
 	position: relative;
-	border-radius: $radius;
-	background: var(--white);
-	color: var(--grey-900);
+	border-radius: var(--radius-md, $radius);
+	background: var(--surface-elevated, var(--white));
+	color: var(--text-primary, var(--grey-900));
 	overflow: hidden;
 	font-size: 0.875rem;
 	box-shadow: var(--shadow-md);
-	border: 1px solid var(--grey-200);
+	border: 1px solid var(--border-subtle, var(--grey-200));
 	max-block-size: 12rem;
 	overflow-y: auto;
 }
@@ -135,7 +135,7 @@ defineExpose({
 	text-align: start;
 	background: transparent;
 	color: inherit;
-	border-radius: $radius;
+	border-radius: var(--radius-sm, $radius);
 	border: 0;
 	padding: 0.375rem 0.5rem;
 	transition: background-color var(--transition);
@@ -143,13 +143,13 @@ defineExpose({
 
 	&.is-selected,
 	&:hover {
-		background: var(--grey-100);
+		background: color-mix(in srgb, var(--accent-primary, var(--primary)) 12%, var(--surface-elevated, var(--white)));
 	}
 
 	&.no-results {
-		color: var(--grey-500);
+		color: var(--text-secondary, var(--grey-500));
 		cursor: default;
-		
+
 		&:hover {
 			background: transparent;
 		}
@@ -171,7 +171,7 @@ defineExpose({
 }
 
 .filter-autocomplete__project {
-	color: var(--grey-800);
+	color: var(--text-primary, var(--grey-800));
 	font-weight: 500;
 }
 </style>

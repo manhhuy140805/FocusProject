@@ -713,6 +713,7 @@
     "clear": "Clear Filters",
     "showResults": "Show results",
     "noResults": "No results",
+    "tooLong": "This filter query is too long. Keep it under 16 KB.",
     "fromView": "The current view has a filter set as well:",
     "fromViewBoth": "It will be used in combination with what you enter here.",
     "attributes": {
