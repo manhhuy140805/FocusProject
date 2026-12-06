@@ -1,6 +1,7 @@
 <template>
 	<Card
 		class="filters has-overflow"
+		:class="{'is-active': hasActiveFilters}"
 		:title="hasTitle ? $t('filters.title') : ''"
 		role="search"
 		:show-close="showClose"
@@ -19,7 +20,7 @@
 				v-if="filterFromView"
 				#hint
 			>
-				<div class="has-text-grey tw:text-sm mbe-3">
+				<div class="filters__view-hint">
 					{{ $t('filters.fromView') }}
 					<code>{{ filterFromView }}</code><br>
 					{{ $t('filters.fromViewBoth') }}
@@ -27,7 +28,7 @@
 			</template>
 		</FilterEditor>
 
-		<div class="field is-flex is-flex-direction-column">
+		<div class="filters__options">
 			<FancyCheckbox
 				v-model="params.filter_include_nulls"
 				@update:modelValue="change('always')"
@@ -46,6 +47,14 @@
 			</FancyCheckbox>
 		</div>
 
+		<p
+			v-if="filterTooLong"
+			class="filters__validation"
+			role="alert"
+		>
+			{{ $t('filters.tooLong') }}
+		</p>
+
 		<template
 			v-if="hasFooter"
 			#footer
@@ -60,6 +69,7 @@
 			</XButton>
 			<XButton
 				variant="primary"
+				:aria-disabled="filterTooLong"
 				@click.prevent.stop="changeAndEmitButton"
 			>
 				{{ $t('filters.showResults') }}
@@ -132,6 +142,10 @@ const hasActiveFilters = computed(() => params.value.filter !== ''
 	|| params.value.filter_include_nulls
 	|| overridesView.value)
 
+// The api rejects filters above 16KB (ErrFilterTooComplex); warn before the round-trip.
+const MAX_FILTER_BYTES = 16 * 1024
+const filterTooLong = computed(() => new TextEncoder().encode(params.value.filter ?? '').length > MAX_FILTER_BYTES)
+
 const filterInputRef = ref()
 
 watch(
@@ -180,6 +194,9 @@ function editorChanged(mode: 'simple' | 'advanced') {
 }
 
 function changeAndEmitButton() {
+	if (filterTooLong.value) {
+		return
+	}
 	change('always')
 	emit('showResults')
 }
@@ -202,3 +219,32 @@ defineExpose({
 	focusFilterInput,
 })
 </script>
+
+<style lang="scss" scoped>
+.filters {
+	border-color: var(--border-subtle, var(--card-border-color));
+	transition: border-color var(--transition, 150ms ease);
+
+	&.is-active {
+		border-color: color-mix(in srgb, var(--accent-primary, var(--primary)) 45%, var(--border-subtle, var(--border)));
+	}
+
+	&__view-hint {
+		color: var(--text-secondary, var(--grey-700));
+		font-size: var(--text-meta, 0.875rem);
+		margin-block-end: 0.75rem;
+	}
+
+	&__options {
+		display: flex;
+		flex-direction: column;
+		gap: 0.125rem;
+	}
+
+	&__validation {
+		margin-block: 0.5rem 0;
+		color: var(--danger-text, var(--danger));
+		font-size: var(--text-meta, 0.8125rem);
+	}
+}
+</style>

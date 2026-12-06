@@ -296,13 +296,14 @@ defineExpose({
 
 <style lang="scss">
 .filter-input {
-	border: 1px solid var(--input-border-color);
-	border-radius: var(--input-radius);
-	background: var(--white);
-	transition: border-color 0.2s ease;
+	border: 1px solid var(--border-subtle, var(--input-border-color));
+	border-radius: var(--radius-md, var(--input-radius));
+	background: var(--surface-primary, var(--white));
+	transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
 	&:focus-within {
-		border-color: var(--primary);
+		border-color: var(--accent-primary, var(--primary));
+		box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary, var(--primary)) 16%, transparent);
 	}
 
 	.filter-datepicker {
@@ -330,7 +331,8 @@ defineExpose({
 		.value {
 			border-radius: $radius;
 			padding: .125rem .25rem;
-			background: var(--grey-100);
+			background: var(--surface-elevated, var(--grey-100));
+			color: var(--text-primary, var(--grey-900));
 		}
 		
 		.label-value {
@@ -367,7 +369,7 @@ defineExpose({
 				transform: translateY(-50%);
 				inline-size: 1.2em;
 				block-size: 1.2em;
-				background-color: #3b82f6;
+				background-color: var(--accent-primary, #3b82f6);
 				color: white;
 				border-radius: 50%;
 				font-size: 0.8em;

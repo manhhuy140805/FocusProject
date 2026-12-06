@@ -119,7 +119,7 @@ defineExpose({focus})
 	>
 		<div class="is-flex is-justify-content-space-between is-align-items-center mbe-3">
 			<div
-				class="is-flex"
+				class="is-flex filter-editor__tabs"
 				role="tablist"
 				:aria-label="label ?? t('filters.title')"
 			>
@@ -156,6 +156,7 @@ defineExpose({focus})
 		<slot name="hint" />
 		<div
 			:id="`${id}-panel`"
+			class="filter-editor__panel"
 			role="tabpanel"
 			:aria-labelledby="`${id}-${mode}`"
 		>
@@ -192,5 +193,15 @@ defineExpose({focus})
 // Button.vue disables pointer events on aria-disabled, which would block the hover tooltip.
 .filter-editor .mode-tab[aria-disabled='true'] {
 	pointer-events: auto;
+}
+
+.filter-editor {
+	&__tabs {
+		gap: 0.25rem;
+	}
+
+	&__panel {
+		color: var(--text-primary, var(--grey-900));
+	}
 }
 </style>
