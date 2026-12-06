@@ -379,6 +379,9 @@ watchEffect(() => setTitle(pageTitle.value))
 }
 
 .tasks {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1, .25rem);
 	list-style: none;
 	margin: 0;
 }

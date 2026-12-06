@@ -96,7 +96,7 @@
 					:padding="false"
 					:has-content="false"
 				>
-					<div class="has-horizontal-overflow">
+					<div class="table-scroll has-horizontal-overflow">
 						<table class="table has-actions is-hoverable is-fullwidth mbe-0">
 							<thead>
 								<tr>
@@ -472,13 +472,86 @@ const taskDetailRoutes = computed(() => Object.fromEntries(
 </script>
 
 <style lang="scss" scoped>
-.table {
-	background: transparent;
+.filter-container {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2, .5rem);
+
+	:deep(.popup) {
+		max-inline-size: 320px;
+	}
+}
+
+.table-scroll {
+	inline-size: 100%;
+	max-inline-size: 100%;
 	overflow-x: auto;
 	overflow-y: hidden;
+	overscroll-behavior-x: contain;
+	-webkit-overflow-scrolling: touch;
+}
+
+.table {
+	background: transparent;
+	min-inline-size: 100%;
+	border-collapse: separate;
+	border-spacing: 0;
 
 	th {
+		position: sticky;
+		inset-block-start: 0;
+		z-index: 1;
+		background-color: var(--surface-primary, var(--white));
+		color: var(--text-secondary);
+		font-size: var(--text-meta-xs, .75rem);
+		font-weight: 700;
+		letter-spacing: .04em;
+		text-transform: uppercase;
 		white-space: nowrap;
+		vertical-align: middle;
+		border-block-end: 1px solid var(--border-subtle, var(--grey-200));
+		padding-block: var(--space-2, .5rem);
+		padding-inline: var(--space-3, .75rem);
+
+		:deep(.sort__icon) {
+			color: var(--text-muted);
+		}
+
+		:deep(.button) {
+			color: inherit;
+
+			&:hover {
+				color: var(--text-primary);
+			}
+		}
+	}
+
+	td {
+		vertical-align: middle;
+		padding-block: var(--space-2, .5rem);
+		padding-inline: var(--space-3, .75rem);
+		border-block-end: 1px solid var(--border-subtle, var(--grey-200));
+	}
+
+	tbody tr {
+		transition: background-color $transition;
+
+		&:hover {
+			background-color: var(--surface-elevated, var(--grey-100));
+		}
+
+		&:last-child td {
+			border-block-end: none;
+		}
+	}
+
+	a {
+		color: var(--text-primary, var(--text));
+		transition: color $transition;
+
+		&:hover {
+			color: var(--accent-primary, var(--primary));
+		}
 	}
 
 	.user {
@@ -487,17 +560,22 @@ const taskDetailRoutes = computed(() => Object.fromEntries(
 }
 
 .table-view__add-task {
-	padding: 1rem;
+	padding: var(--space-4, 1rem);
+	border-block-start: 1px solid var(--border-subtle, var(--grey-200));
 }
 
 .columns-filter {
 	margin: 0;
 
+	:deep(.card-content) {
+		padding: var(--space-3, .75rem);
+	}
+
 	:deep(.card-content .content) {
 		display: flex;
 		flex-direction: column;
+		gap: var(--space-1, .25rem);
 	}
-
 }
 
 .link-share-view .card {

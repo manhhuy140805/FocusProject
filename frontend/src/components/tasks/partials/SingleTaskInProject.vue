@@ -1,6 +1,7 @@
 <template>
 	<div
 		:data-task-id="task.id"
+		class="single-task-wrapper"
 	>
 		<div
 			ref="taskRoot"
@@ -13,7 +14,7 @@
 		>
 			<span
 				v-tooltip="!canMarkAsDone ? $t('task.readOnlyCheckbox') : ''"
-				class="is-inline-flex is-align-items-center"
+				class="task-checkbox is-inline-flex is-align-items-center"
 			>
 				<FancyCheckbox
 					:model-value="task.done ?? false"
@@ -34,15 +35,26 @@
 				:class="{ 'done': task.done, 'show-project': showProject && project}"
 				class="tasktext"
 			>
-				<span>
+				<span class="task-primary">
+					<span
+						v-if="task.identifier || task.index"
+						class="task-identifier"
+						:title="getTaskIdentifier(task)"
+					>
+						{{ getTaskIdentifier(task) }}
+					</span>
+
 					<RouterLink
 						v-if="showProject && typeof project !== 'undefined'"
 						v-tooltip="$t('task.detail.belongsToProject', {project: project.title})"
 						:to="{ name: 'project.index', params: { projectId: task.project_id } }"
-						class="task-project mie-1"
-						:class="{'mie-2': task.hex_color !== ''}"
+						class="task-project task-project-badge"
 						@click.stop
 					>
+						<ColorBubble
+							v-if="projectColor !== ''"
+							:color="projectColor"
+						/>
 						{{ project.title }}
 					</RouterLink>
 
@@ -51,7 +63,7 @@
 						:color="getHexColor(task.hex_color)"
 						class="mie-1"
 					/>
-	
+
 					<PriorityLabel
 						:priority="task.priority ?? 0"
 						:done="task.done"
@@ -67,85 +79,92 @@
 							{{ task.title }}
 						</RouterLink>
 					</TaskGlanceTooltip>
+
+					<span
+						v-if="task.done"
+						class="task-done-badge"
+					>
+						{{ $t('task.attributes.done') }}
+					</span>
 				</span>
 
-				<Labels
-					v-if="(task.labels?.length ?? 0) > 0"
-					class="labels mis-2 mie-1"
-					:labels="task.labels ?? []"
-				/>
-
-				<AssigneeList
-					v-if="(task.assignees?.length ?? 0) > 0"
-					:assignees="task.assignees ?? []"
-					:avatar-size="25"
-					class="mis-1"
-					:inline="true"
-				/>
-
-				<Popup
-					v-if="task.due_date && +new Date(task.due_date) > 0"
-					placement="bottom-start"
-					:anchor="dueDateTriggerEl"
-					sheet-on-mobile
-					:sheet-title="$t('task.deferDueDate.title')"
-				>
-					<template #trigger="{toggle, isOpen}">
-						<BaseButton
-							ref="dueDateTrigger"
-							v-tooltip="formatDateLong(task.due_date)"
-							class="dueDate"
-							@click.prevent.stop="toggle()"
-						>
-							<OverdueIndicator
-								v-if="isOverdue"
-								class="mie-1"
-							/>
-							<time
-								:datetime="formatISO(task.due_date)"
-								class="is-italic"
-								:aria-expanded="isOpen ? 'true' : 'false'"
-							>
-								{{ $t('task.detail.due', {at: dueDateFormatted}) }}
-							</time>
-						</BaseButton>
-					</template>
-					<template #content="{isOpen}">
-						<DeferTask
-							v-if="isOpen"
-							:model-value="task"
-						/>
-					</template>
-				</Popup>
-
-				<span>
-					<span
-						v-if="(task.attachments?.length ?? 0) > 0"
-						class="project-task-icon"
-						role="img"
-						:aria-label="$t('task.attributes.attachment', (task.attachments?.length ?? 0))"
-					>
-						<Icon icon="paperclip" />
-					</span>
-					<span
-						v-if="!isEditorContentEmpty((task.description ?? ''))"
-						class="project-task-icon is-mirrored-rtl"
-					>
-						<Icon icon="align-left" />
-					</span>
-					<span
-						v-if="isRepeating"
-						class="project-task-icon"
-					>
-						<Icon icon="history" />
-					</span>
-					<CommentCount
-						:task="task"
-						class="project-task-icon"
+				<span class="task-meta">
+					<Labels
+						v-if="(task.labels?.length ?? 0) > 0"
+						class="labels mie-1"
+						:labels="task.labels ?? []"
 					/>
-				</span>
 
-				<ChecklistSummary :task="task" />
+					<AssigneeList
+						v-if="(task.assignees?.length ?? 0) > 0"
+						:assignees="task.assignees ?? []"
+						:avatar-size="25"
+						:inline="true"
+					/>
+
+					<Popup
+						v-if="task.due_date && +new Date(task.due_date) > 0"
+						placement="bottom-start"
+						:anchor="dueDateTriggerEl"
+						sheet-on-mobile
+						:sheet-title="$t('task.deferDueDate.title')"
+					>
+						<template #trigger="{toggle, isOpen}">
+							<BaseButton
+								ref="dueDateTrigger"
+								v-tooltip="formatDateLong(task.due_date)"
+								class="dueDate"
+								@click.prevent.stop="toggle()"
+							>
+								<OverdueIndicator
+									v-if="isOverdue"
+									class="mie-1"
+								/>
+								<time
+									:datetime="formatISO(task.due_date)"
+									:aria-expanded="isOpen ? 'true' : 'false'"
+								>
+									{{ $t('task.detail.due', {at: dueDateFormatted}) }}
+								</time>
+							</BaseButton>
+						</template>
+						<template #content="{isOpen}">
+							<DeferTask
+								v-if="isOpen"
+								:model-value="task"
+							/>
+						</template>
+					</Popup>
+
+					<span class="task-icons">
+						<span
+							v-if="(task.attachments?.length ?? 0) > 0"
+							class="project-task-icon"
+							role="img"
+							:aria-label="$t('task.attributes.attachment', (task.attachments?.length ?? 0))"
+						>
+							<Icon icon="paperclip" />
+						</span>
+						<span
+							v-if="!isEditorContentEmpty((task.description ?? ''))"
+							class="project-task-icon is-mirrored-rtl"
+						>
+							<Icon icon="align-left" />
+						</span>
+						<span
+							v-if="isRepeating"
+							class="project-task-icon"
+						>
+							<Icon icon="history" />
+						</span>
+						<CommentCount
+							:task="task"
+							class="project-task-icon"
+						/>
+					</span>
+
+					<ChecklistSummary :task="task" />
+				</span>
 			</div>
 
 			<ProgressBar
@@ -164,7 +183,7 @@
 				v-if="showProjectSeparately && project"
 				v-tooltip="$t('task.detail.belongsToProject', {project: project.title})"
 				:to="{ name: 'project.index', params: { projectId: task.project_id } }"
-				class="task-project"
+				class="task-project task-project-badge"
 				@click.stop
 			>
 				{{ project.title }}
@@ -218,7 +237,7 @@ const subtaskTreeKey: InjectionKey<{expandedTaskIds: Set<number>, depth: number}
 import {ref, watch, onMounted, onBeforeUnmount, computed, inject, provide} from 'vue'
 import {useI18n} from 'vue-i18n'
 
-import {getHexColor} from '@/helpers/task'
+import {getHexColor, getTaskIdentifier} from '@/helpers/task'
 import type {Task as ITask} from '@/client/generated'
 
 import PriorityLabel from '@/components/tasks/partials/PriorityLabel.vue'
@@ -436,59 +455,135 @@ defineExpose({
 .task {
 	display: flex;
 	flex-wrap: wrap;
-	padding: .4rem;
-	transition: background-color $transition;
 	align-items: center;
+	gap: var(--space-2, .5rem);
+	padding: var(--space-2, .5rem) var(--space-3, .75rem);
+	position: relative;
 	cursor: pointer;
-	border-radius: $radius;
-	border: 2px solid transparent;
+	background-color: var(--surface-primary, var(--white));
+	border: 1px solid var(--border-subtle, var(--grey-200));
+	border-radius: var(--radius-md, #{$radius});
+	transition:
+		background-color $transition,
+		border-color $transition,
+		box-shadow $transition;
 
 	&:hover {
-		background-color: var(--grey-100);
+		background-color: var(--surface-elevated, var(--grey-100));
+		border-color: var(--grey-300);
 	}
 
-	&:has(*:focus-visible), &:focus {
-		box-shadow: 0 0 0 2px hsla(var(--primary-hsl), 0.5);
+	&:has(*:focus-visible), &:focus, &:focus-visible {
+		outline: none;
+		border-color: var(--primary);
+		box-shadow: 0 0 0 2px hsla(var(--primary-hsl), .5);
 
 		a.task-link {
 			box-shadow: none;
 		}
 	}
 
-	@supports not selector(:focus-within) {
-		:focus {
-			box-shadow: 0 0 0 2px hsla(var(--primary-hsl), 0.5);
+	.task-checkbox {
+		flex: 0 0 auto;
+	}
 
-			a.task-link {
-				box-shadow: none;
-			}
+	.tasktext {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		flex: 1 1 55%;
+		min-inline-size: 0;
+		overflow: hidden;
+
+		&.done .task-link {
+			text-decoration: line-through;
+			color: var(--text-muted);
 		}
 	}
 
-	.tasktext,
-	&.tasktext {
-		text-overflow: ellipsis;
-		word-wrap: break-word;
-		word-break: break-word;
-		display: -webkit-box;
-		hyphens: auto;
-		-webkit-line-clamp: 4;
-		-webkit-box-orient: vertical;
-		overflow: hidden;
+	.task-primary {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: .375rem;
+		min-inline-size: 0;
+		line-height: var(--leading-normal, 1.5);
+	}
 
-		flex: 1 0 50%;
+	.task-identifier {
+		display: inline-flex;
+		align-items: center;
+		flex: 0 0 auto;
+		padding: .0625rem .375rem;
+		border-radius: var(--radius-sm, #{$radius});
+		background-color: var(--surface-elevated, var(--grey-100));
+		color: var(--text-muted);
+		font-family: var(--font-mono, monospace);
+		font-size: var(--text-meta-xs, .75rem);
+		font-weight: 600;
+		letter-spacing: .02em;
+		line-height: 1.4;
+	}
 
+	.task-meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-2, .5rem);
+		min-inline-size: 0;
+		font-size: var(--text-meta, .8125rem);
+		color: var(--text-secondary);
+
+		&:empty {
+			display: none;
+		}
+	}
+
+	.task-icons {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-1, .25rem);
+		color: var(--text-muted);
+	}
+
+	.task-done-badge {
+		display: inline-flex;
+		align-items: center;
+		flex: 0 0 auto;
+		padding: .0625rem .375rem;
+		border-radius: var(--radius-full, 9999px);
+		background-color: color-mix(in srgb, var(--status-success) 14%, transparent);
+		color: var(--success-text, var(--status-success));
+		font-size: var(--text-meta-xs, .75rem);
+		font-weight: 600;
+		line-height: 1.4;
 	}
 
 	.dueDate {
-		display: inline-block;
-		margin-inline-start: 5px;
+		display: inline-flex;
+		align-items: center;
+		gap: .125rem;
+		padding: .0625rem .25rem;
+		margin: 0;
+		border-radius: var(--radius-sm, #{$radius});
+		color: var(--text-secondary);
+		font-size: var(--text-meta, .8125rem);
+		transition: background-color $transition, color $transition;
+
+		&:hover {
+			background-color: var(--surface-elevated, var(--grey-100));
+			color: var(--text-primary);
+		}
+
+		time {
+			white-space: nowrap;
+		}
 
 		&:focus-visible {
 			box-shadow: none;
 
 			time {
-				box-shadow: 0 0 0 1px hsla(var(--primary-hsl), 0.5);
+				box-shadow: 0 0 0 1px hsla(var(--primary-hsl), .5);
 				border-radius: 3px;
 			}
 		}
@@ -500,16 +595,36 @@ defineExpose({
 
 	.task-project {
 		inline-size: auto;
-		color: var(--grey-400);
-		font-size: .9rem;
+		color: var(--text-secondary);
+		font-size: var(--text-meta, .8125rem);
 		white-space: nowrap;
+	}
+
+	.task-project-badge {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-1, .25rem);
+		flex: 0 0 auto;
+		max-inline-size: 16rem;
+		padding: .0625rem .375rem;
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-full, 9999px);
+		background-color: var(--surface-elevated, var(--grey-100));
+		color: var(--text-secondary);
+		font-size: var(--text-meta-xs, .75rem);
+		overflow: hidden;
+		text-overflow: ellipsis;
+
+		&:hover {
+			color: var(--text-primary);
+			border-color: var(--grey-300);
+		}
 	}
 
 	.tasktext :deep(.color-bubble),
 	.tasktext :deep(.avatar-wrapper),
 	.tasktext :deep(.labels .tag) {
 		vertical-align: middle;
-		transform: translateY(-2px);
 	}
 
 	.avatar {
@@ -521,12 +636,9 @@ defineExpose({
 	}
 
 	.project-task-icon {
-		margin-inline-start: 6px;
-
-		&:not(:first-of-type) {
-			margin-inline-start: 8px;
-		}
-
+		display: inline-flex;
+		align-items: center;
+		color: var(--text-muted);
 	}
 
 	a {
@@ -538,15 +650,33 @@ defineExpose({
 		}
 	}
 
+	.task-link {
+		display: -webkit-box;
+		-webkit-line-clamp: 3;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+		overflow-wrap: anywhere;
+		font-weight: 600;
+		line-height: var(--leading-normal, 1.5);
+	}
+
 	.favorite {
 		opacity: 1;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex: 0 0 auto;
 		text-align: center;
 		inline-size: 27px;
+		block-size: 27px;
+		padding: 0;
 		transition: opacity $transition, color $transition;
-		border-radius: $radius;
+		border-radius: var(--radius-sm, #{$radius});
+		color: var(--text-muted);
 
 		&:hover {
 			color: var(--warning);
+			background-color: var(--surface-elevated);
 		}
 
 		&.is-favorite {
@@ -565,7 +695,8 @@ defineExpose({
 		}
 	}
 
-	.favorite:focus {
+	.favorite:focus,
+	.favorite:focus-visible {
 		opacity: 1;
 	}
 
@@ -596,34 +727,6 @@ defineExpose({
 		}
 	}
 
-	.tasktext.done {
-		text-decoration: line-through;
-		color: var(--grey-500);
-	}
-
-	span.parent-tasks {
-		color: var(--grey-500);
-		inline-size: auto;
-	}
-
-	.show-project .parent-tasks {
-		padding-inline-start: .25rem;
-	}
-
-	.remove {
-		color: var(--danger);
-	}
-
-	input[type='checkbox'] {
-		vertical-align: middle;
-	}
-
-	.settings {
-		float: inline-end;
-		inline-size: 24px;
-		cursor: pointer;
-	}
-
 	&.loader-container.is-loading:after {
 		inset-block-start: calc(50% - 1rem);
 		inset-inline-start: calc(50% - 1rem);
@@ -635,18 +738,27 @@ defineExpose({
 }
 
 .subtask-nested {
+	position: relative;
 	margin-inline-start: 1.75rem;
+
+	&::before {
+		content: '';
+		position: absolute;
+		inset-block: .5rem;
+		inset-inline-start: -.875rem;
+		border-inline-start: 1px solid var(--border-subtle);
+	}
 }
 
 :deep(.popup) {
-	border-radius: $radius;
-	background-color: var(--white);
+	border-radius: var(--radius-lg, #{$radius});
+	background-color: var(--surface-primary, var(--white));
 	box-shadow: var(--shadow-lg);
-	color: var(--text);
+	color: var(--text-primary, var(--text));
 
 	&.is-open {
 		padding: 1rem;
-		border: 1px solid var(--grey-200);
+		border: 1px solid var(--border-subtle, var(--grey-200));
 	}
 }
 </style>

@@ -371,12 +371,17 @@ onBeforeUnmount(() => {
 }
 
 .tasks {
-	padding: .5rem;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1, .25rem);
+	padding: var(--space-2, .5rem);
+	margin: 0;
+	list-style: none;
 }
 
 .task-ghost {
-	border-radius: $radius;
-	background: var(--grey-100);
+	border-radius: var(--radius-md, #{$radius});
+	background: var(--surface-elevated, var(--grey-100));
 	border: 2px dashed var(--grey-300);
 
 	* {
@@ -385,7 +390,7 @@ onBeforeUnmount(() => {
 }
 
 .list-view__add-task {
-	padding: 1rem 1rem 0;
+	padding: var(--space-4, 1rem) var(--space-4, 1rem) 0;
 }
 
 .link-share-view .card {
@@ -396,7 +401,7 @@ onBeforeUnmount(() => {
 :deep(.single-task .handle) {
 	cursor: grab;
 	margin-inline-end: .25rem;
-	color: var(--grey-400);
+	color: var(--text-muted);
 }
 
 @media (hover: hover) and (pointer: fine) {
