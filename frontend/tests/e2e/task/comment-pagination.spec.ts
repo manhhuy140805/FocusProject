@@ -17,7 +17,13 @@ test.describe('Task comment pagination', () => {
 		const pageSize = body.max_items_per_page
 		await TaskCommentFactory.create(pageSize + 10)
 		await page.goto('/tasks/1')
-		await expect(page.locator('.task-view .comments nav.pagination')).toBeVisible()
+		const comments = page.locator('.task-view .comments .media.comment[id^="comment-"]')
+		// A full first page mounts one editor per comment (50 at the default
+		// page size), which can block the main thread past the 5s default on a
+		// loaded shard. Wait for that render before checking the pagination it
+		// renders alongside, and keep extra headroom on both assertions.
+		await expect(comments).toHaveCount(pageSize, {timeout: 15_000})
+		await expect(page.locator('.task-view .comments nav.pagination')).toBeVisible({timeout: 15_000})
 	})
 
 	test('hides pagination when comments equal or fewer than configured page size', async ({authenticatedPage: page, apiContext}) => {
