@@ -106,7 +106,7 @@ watchEffect(() => baseStore.setCurrentProjectViewId(props.viewId))
 <template>
 	<div
 		v-if="projectInTrash"
-		class="content is-max-width-desktop"
+		class="content"
 	>
 		<ProjectInTrashNotice :in-trash="projectInTrash" />
 	</div>

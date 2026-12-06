@@ -1,7 +1,7 @@
 <template>
 	<div
 		v-cy="'showTasks'"
-		class="is-max-width-desktop has-text-start"
+		class="has-text-start"
 	>
 		<div class="show-tasks-header">
 			<h2 class="title show-tasks-title">
