@@ -8,21 +8,26 @@
 			'has-light-text': !colorIsDark(color),
 			'has-custom-background-color': color ?? undefined,
 		}"
-		:style="{'background-color': color ?? undefined}"
+		:style="{'--task-color': color ?? undefined, 'background-color': color ?? undefined}"
 		:data-task-id="task.id"
 		:data-is-overdue="isOverdue || undefined"
 		@click.exact="openTaskDetail()"
 		@click.ctrl="() => toggleTaskDone(task)"
 		@click.meta="() => toggleTaskDone(task)"
 	>
+		<span
+			v-if="color"
+			class="kanban-card__accent"
+			aria-hidden="true"
+		/>
 		<img
 			v-if="coverImageBlobUrl"
 			:src="coverImageBlobUrl"
 			alt=""
-			class="tw:w-full"
+			class="kanban-card__cover"
 		>
-		<div class="p-2">
-			<div class="tw:flex tw:justify-between">
+		<div class="kanban-card__body">
+			<div class="kanban-card__header">
 				<span class="task-id">
 					<Done
 						class="kanban-card__done"
@@ -32,30 +37,14 @@
 					{{ getTaskIdentifier(task) }}
 					<span
 						v-if="showTaskPosition"
-						class="tw:text-red-600 tw:ps-2"
+						class="task-position"
 					>
 						{{ task.position }}
 					</span>
 				</span>
-				<span
-					v-if="new Date(task.due_date ?? 0).getTime() > 0"
-					v-tooltip="formatDateLong(task.due_date)"
-					class="due-date"
-				>
-					<span class="icon">
-						<OverdueIndicator v-if="isOverdue" />
-						<Icon
-							v-else
-							:icon="['far', 'calendar-alt']"
-						/>
-					</span>
-					<time :datetime="formatISO(task.due_date)">
-						{{ formatDisplayDate(task.due_date) }}
-					</time>
-				</span>
 			</div>
 			
-			<h3>
+			<h3 class="kanban-card__title">
 				<RouterLink
 					:to="{ name: 'task.detail', params: {id: task.id} }"
 					class="kanban-card__title-link"
@@ -75,62 +64,88 @@
 				{{ projectTitle }}
 			</span>
 
+			<Labels
+				v-if="task.labels.length > 0"
+				:labels="task.labels"
+				class="kanban-card__labels"
+			/>
+
 			<ProgressBar
 				v-if="task.percent_done > 0"
 				class="task-progress"
 				:value="task.percent_done * 100"
 			/>
+			<ChecklistSummary
+				v-if="hasChecklistProgress"
+				:task="task"
+				class="checklist kanban-card__checklist"
+			/>
+
 			<div class="footer">
-				<Labels :labels="task.labels" />
-				<PriorityLabel
-					:priority="task.priority"
-					:done="task.done"
-					class="is-inline-flex is-align-items-center"
-				/>
-				<span
-					v-if="task.attachments.length > 0"
-					class="icon"
-					role="img"
-					:aria-label="$t('task.attributes.attachment', task.attachments.length)"
-				>
-					<Icon icon="paperclip" />
-				</span>
-				<span
-					v-if="!isEditorContentEmpty(task.description)"
-					class="icon"
-				>
-					<Icon icon="align-left" />
-				</span>
-				<span
-					v-if="task.repeat_after > 0"
-					class="icon"
-				>
-					<Icon icon="history" />
-				</span>
-				<CommentCount
-					:task="task"
-					class="project-task-icon"
-				/>
+				<div class="footer__meta">
+					<PriorityLabel
+						:priority="task.priority"
+						:done="task.done"
+						class="priority-label"
+					/>
+					<span
+						v-if="hasDueDate"
+						v-tooltip="formatDateLong(task.due_date)"
+						class="due-date"
+					>
+						<span class="icon">
+							<OverdueIndicator v-if="isOverdue" />
+							<Icon
+								v-else
+								:icon="['far', 'calendar-alt']"
+							/>
+						</span>
+						<time :datetime="formatISO(task.due_date)">
+							{{ formatDisplayDate(task.due_date) }}
+						</time>
+					</span>
+					<span
+						v-if="task.attachments.length > 0"
+						class="icon"
+						role="img"
+						:aria-label="$t('task.attributes.attachment', task.attachments.length)"
+					>
+						<Icon icon="paperclip" />
+					</span>
+					<span
+						v-if="!isEditorContentEmpty(task.description)"
+						class="icon"
+					>
+						<Icon icon="align-left" />
+					</span>
+					<span
+						v-if="task.repeat_after > 0"
+						class="icon"
+					>
+						<Icon icon="history" />
+					</span>
+					<CommentCount
+						:task="task"
+						class="project-task-icon"
+					/>
+					<span
+						v-if="showUpdated"
+						v-tooltip="{content: updatedTooltip, popperClass: 'is-multiline'}"
+						class="updated"
+					>
+						<Icon :icon="['far', 'clock']" />
+						<span class="is-sr-only">{{ updatedLabel }}</span>
+						<time :datetime="formatISO(task.updated)">
+							{{ formatDateSince(task.updated) }}
+						</time>
+					</span>
+				</div>
 				<AssigneeList
 					v-if="task.assignees.length > 0"
 					:assignees="task.assignees"
 					:avatar-size="24"
+					class="footer__assignees"
 				/>
-				<ChecklistSummary
-					:task="task"
-					class="checklist"
-				/>
-				<span
-					v-if="showUpdated"
-					v-tooltip="{content: updatedTooltip, popperClass: 'is-multiline'}"
-					class="updated"
-				>
-					<Icon :icon="['far', 'clock']" />
-					<span class="is-sr-only">{{ updatedLabel }}</span>
-					<time :datetime="formatISO(task.updated)">
-						{{ formatDateSince(task.updated) }}
-					</time>
-				</span>
 			</div>
 		</div>
 	</div>
@@ -152,6 +167,7 @@ import ChecklistSummary from './ChecklistSummary.vue'
 import CommentCount from './CommentCount.vue'
 
 import {getHexColor, getTaskIdentifier} from '@/helpers/task'
+import {getChecklistStatistics} from '@/helpers/checklistFromText'
 import {getDisplayName} from '@/helpers/user'
 import type {Task as ITask} from '@/client/generated'
 import type {TaskResponse} from '@/client/queries/tasks'
@@ -203,11 +219,19 @@ const projectTitle = computed(() => {
 const showTaskPosition = computed(() => window.DEBUG_TASK_POSITION)
 
 const {now} = useGlobalNow()
+const hasDueDate = computed(() => new Date(props.task.due_date ?? 0).getTime() > 0)
 const isOverdue = computed(() => (
 	!props.task.done &&
 	props.task.due_date !== null &&
-	new Date(props.task.due_date ?? 0).getTime() > 0 &&
+	hasDueDate.value &&
 	new Date(props.task.due_date ?? 0).getTime() <= now.value.getTime()
+))
+
+// Only real progress may show: description checkboxes or actual related subtasks.
+const checklistStatistics = computed(() => getChecklistStatistics(props.task.description ?? ''))
+const hasChecklistProgress = computed(() => (
+	checklistStatistics.value.total > 0 ||
+	(props.task.related_tasks?.subtask?.length ?? 0) > 0
 ))
 
 const showUpdated = computed(() => authStore.settings.frontend_settings.show_kanban_card_updated)
@@ -339,19 +363,36 @@ onBeforeUnmount(() => {
 </script>
 
 <style lang="scss" scoped>
-$task-background: var(--white);
-
 .task {
+	position: relative;
+	display: block;
+	cursor: pointer;
+	border: 1px solid var(--border-subtle);
+	border-radius: var(--radius-lg);
+	background-color: var(--surface-elevated);
+	color: var(--text-primary);
+	box-shadow: var(--shadow-xs);
+	transition:
+		box-shadow var(--transition-fast, 120ms ease),
+		border-color var(--transition-fast, 120ms ease),
+		transform var(--transition-fast, 120ms ease);
 	-webkit-touch-callout: none; // iOS Safari
 	user-select: none;
-	cursor: pointer;
-	box-shadow: var(--shadow-xs);
-	display: block;
-
-	font-size: .9rem;
-	border-radius: $radius;
-	background: $task-background;
 	overflow: hidden;
+
+	&:hover {
+		border-color: color-mix(in srgb, var(--accent-primary) 35%, var(--border-subtle));
+		box-shadow: var(--shadow-sm);
+		transform: translateY(-1px);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		transition: none;
+
+		&:hover {
+			transform: none;
+		}
+	}
 
 	&.loader-container.is-loading::after {
 		inline-size: 1.5rem;
@@ -361,100 +402,6 @@ $task-background: var(--white);
 		border-width: 2px;
 	}
 
-	h3 {
-		font-family: $family-sans-serif;
-		font-size: .85rem;
-		word-break: break-word;
-	}
-
-	.kanban-card__title-link {
-		color: inherit;
-		text-decoration: none;
-	}
-
-	.due-date {
-		float: inline-end;
-		display: flex;
-		align-items: center;
-		padding: 0 .25rem;
-		font-size: .85rem;
-
-		.icon {
-			margin-inline-end: .25rem;
-		}
-
-	}
-
-	&[data-is-overdue] .due-date {
-		color: var(--danger-text);
-	}
-
-	.label-wrapper .tag {
-		margin: .5rem .5rem 0 0;
-	}
-
-	.footer {
-		background: transparent;
-		padding: 0;
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: .25rem;
-		margin-block-start: .25rem;
-
-		:deep(.checklist-summary) {
-			padding-inline-start: 0;
-		}
-
-		.assignees {
-			display: flex;
-
-			.user {
-				display: inline;
-				margin: 0;
-
-				img {
-					margin: 0;
-				}
-			}
-		}
-
-		.priority-label {
-			font-size: .75rem;
-			padding: 0 .5rem 0 .25rem;
-
-			.icon {
-				block-size: 1rem;
-				padding: 0 .25rem;
-				margin-block-start: 0;
-			}
-		}
-	}
-
-	.updated {
-		display: flex;
-		align-items: center;
-		gap: .25rem;
-		padding: 0 .25rem;
-		font-size: .75rem;
-		color: var(--grey-500);
-	}
-
-	.footer .icon,
-	.due-date,
-	.priority-label {
-		background: var(--grey-100);
-		border-radius: $radius;
-		padding: 0 .5rem;
-	}
-
-	.task-id, .project-title {
-		color: var(--grey-500);
-		font-size: .8rem;
-		margin-block-end: .25rem;
-		display: flex;
-	}
-
 	&.is-moving {
 		opacity: .5;
 	}
@@ -462,72 +409,268 @@ $task-background: var(--white);
 	span {
 		inline-size: auto;
 	}
+}
 
-	&.has-custom-background-color {
-		color: #000000; // pure black, not grey-800: guarantees 4.5:1 at the luminance flip point
+.kanban-card__accent {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline: 0;
+	z-index: 2;
+	block-size: 3px;
+	background-color: var(--task-color, var(--accent-primary));
+	border-start-start-radius: var(--radius-lg);
+	border-start-end-radius: var(--radius-lg);
+}
 
-		.footer .icon,
-		.due-date,
-		.priority-label {
-			background: hsl(220, 13%, 91%);
-		}
+.kanban-card__cover {
+	display: block;
+	inline-size: 100%;
+	block-size: auto;
+	max-block-size: 10rem;
+	object-fit: cover;
+	border-block-end: 1px solid var(--border-subtle);
+}
 
-		// beat component-level color: var(--grey-500) so secondary text tracks the guaranteed main text color
-		.task-id, .project-title, .updated {
-			color: inherit;
-		}
+.kanban-card__body {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1, .375rem);
+	padding: .625rem .75rem .5rem;
+}
 
-		.footer :deep(.checklist-summary) {
-			color: inherit;
-		}
+.kanban-card__header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-2, .5rem);
+	min-inline-size: 0;
+}
+
+.task-id {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1, .25rem);
+	min-inline-size: 0;
+	color: var(--text-secondary);
+	font-size: .8rem;
+	font-weight: 600;
+	line-height: 1.2;
+}
+
+.task-position {
+	padding-inline-start: .5rem;
+	color: var(--danger-text);
+}
+
+.kanban-card__title {
+	margin: 0;
+	color: var(--text-primary);
+	font-family: var(--font-sans, $family-sans-serif);
+	font-size: .9rem;
+	font-weight: 600;
+	line-height: var(--leading-tight, 1.3);
+	word-break: break-word;
+}
+
+.kanban-card__title-link {
+	color: inherit;
+	text-decoration: none;
+
+	&:hover {
+		color: var(--accent-primary);
+	}
+}
+
+.project-title {
+	display: flex;
+	margin-block-end: .125rem;
+	color: var(--text-secondary);
+	font-size: .75rem;
+	line-height: 1.2;
+}
+
+.kanban-card__labels {
+	margin-block-start: .125rem;
+
+	:deep(.tag) {
+		margin: 0;
+	}
+}
+
+.task-progress {
+	margin: .25rem 0 0;
+	inline-size: 100%;
+	block-size: .4rem;
+}
+
+.kanban-card__checklist {
+	display: inline-flex;
+	padding-inline-start: 0;
+	font-size: .75rem;
+}
+
+.footer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-2, .5rem);
+	margin-block-start: .25rem;
+	padding-block-start: .375rem;
+	border-block-start: 1px solid var(--border-subtle);
+
+	&__meta {
+		display: inline-flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-1, .25rem);
+		min-inline-size: 0;
 	}
 
-	&.has-light-text {
-		--white: hsla(var(--white-h), var(--white-s), var(--white-l), var(--white-a)) !important;
-		color: var(--white);
-
-		.footer .icon,
-		.due-date,
-		.priority-label {
-			background: hsl(215, 27.9%, 16.9%); // grey-800
-		}
-
-		.footer {
-			.icon svg {
-				fill: var(--white);
-			}
-		}
-
-		// beat component-level color: var(--grey-500) so secondary text tracks the guaranteed main text color
-		.task-id, .project-title, .updated {
-			color: inherit;
-		}
-
-		.footer :deep(.checklist-summary) {
-			color: inherit;
-		}
-
-		// var(--danger-text)/PriorityLabel's --danger-text fail on the dark grey-800 chip bg; brightened red keeps hue/sat, hits >= 4.5:1
-		&[data-is-overdue] .due-date,
-		.priority-label.high-priority {
-			color: hsl(var(--danger-h), var(--danger-s), 68%);
-		}
+	&__assignees {
+		flex-shrink: 0;
+		margin-inline-start: auto;
 	}
+
+	:deep(.checklist-summary) {
+		padding-inline-start: 0;
+	}
+
+	.priority-label {
+		font-size: .75rem;
+	}
+
+	:deep(.priority-label .icon) {
+		block-size: 1rem;
+		padding-inline-end: .25rem;
+		margin-block-start: 0;
+	}
+}
+
+.footer__meta > .icon,
+.due-date,
+.priority-label {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1, .25rem);
+	padding: .125rem .375rem;
+	border: 1px solid var(--border-subtle);
+	border-radius: var(--radius-sm);
+	background-color: var(--surface-primary);
+	color: var(--text-secondary);
+	font-size: .75rem;
+	line-height: 1.2;
+	white-space: nowrap;
+}
+
+.due-date {
+	.icon {
+		margin: 0;
+	}
+}
+
+.task[data-is-overdue] .due-date {
+	border-color: color-mix(in srgb, var(--danger) 40%, var(--border-subtle));
+	background-color: color-mix(in srgb, var(--danger) 12%, var(--surface-primary));
+	color: var(--danger-text);
+}
+
+.updated {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1, .25rem);
+	padding: 0 .25rem;
+	color: var(--text-secondary);
+	font-size: .75rem;
+}
+
+:deep(.comment-count) {
+	padding: .125rem .375rem;
+	border: 1px solid var(--border-subtle);
+	border-radius: var(--radius-sm);
+	background-color: var(--surface-primary);
 }
 
 .kanban-card__done {
 	margin-inline-end: .25rem;
 }
 
-.task-progress {
-	margin: 8px 0 0;
-	inline-size: 100%;
-	block-size: 0.5rem;
+.task.has-custom-background-color {
+	color: #000000; // pure black, not grey-800: guarantees 4.5:1 at the luminance flip point
+
+	.kanban-card__accent {
+		background-color: color-mix(in srgb, var(--task-color) 70%, #000000);
+	}
+
+	.footer {
+		border-block-start-color: color-mix(in srgb, #000000 15%, transparent);
+	}
+
+	.footer__meta > .icon,
+	.due-date,
+	.priority-label {
+		border-color: transparent;
+		background: hsl(220, 13%, 91%);
+		color: #000000;
+	}
+
+	// beat component-level color: var(--grey-500) so secondary text tracks the guaranteed main text color
+	.task-id,
+	.project-title,
+	.updated {
+		color: inherit;
+	}
+
+	.kanban-card__title,
+	.kanban-card__title-link:hover {
+		color: inherit;
+	}
+
+	.footer :deep(.checklist-summary) {
+		color: inherit;
+	}
 }
 
-:deep(.comment-count) {
-	background: var(--grey-100);
-	border-radius: $radius;
-	padding: 0.25rem;
+.task.has-light-text {
+	--white: hsla(var(--white-h), var(--white-s), var(--white-l), var(--white-a)) !important;
+	color: var(--white);
+
+	.kanban-card__title,
+	.kanban-card__title-link:hover {
+		color: inherit;
+	}
+
+	.footer {
+		border-block-start-color: rgba(255, 255, 255, .16);
+
+		.icon svg {
+			fill: var(--white);
+		}
+	}
+
+	.footer__meta > .icon,
+	.due-date,
+	.priority-label {
+		border-color: transparent;
+		background: hsl(215, 27.9%, 16.9%); // grey-800
+		color: var(--white);
+	}
+
+	// beat component-level color: var(--grey-500) so secondary text tracks the guaranteed main text color
+	.task-id,
+	.project-title,
+	.updated {
+		color: inherit;
+	}
+
+	.footer :deep(.checklist-summary) {
+		color: inherit;
+	}
+
+	// var(--danger-text)/PriorityLabel's --danger-text fail on the dark grey-800 chip bg; brightened red keeps hue/sat, hits >= 4.5:1
+	&[data-is-overdue] .due-date,
+	.priority-label.high-priority {
+		color: hsl(var(--danger-h), var(--danger-s), 68%);
+	}
 }
 </style>

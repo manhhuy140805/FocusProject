@@ -19,9 +19,43 @@
 		<template #default>
 			<div class="kanban-view">
 				<div
-					:class="{ 'is-loading': showInitialLoading, 'is-dragging': drag || dragBucket }"
-					class="kanban kanban-bucket-container loader-container"
+					:class="{'is-dragging': drag || dragBucket}"
+					class="kanban kanban-bucket-container"
+					:aria-busy="showInitialLoading || undefined"
 				>
+					<div
+						v-if="showInitialLoading && buckets.length === 0"
+						class="kanban-skeleton"
+						aria-hidden="true"
+					>
+						<div
+							v-for="column in 3"
+							:key="column"
+							class="kanban-skeleton__column"
+						>
+							<div class="kanban-skeleton__header">
+								<Skeleton
+									width="55%"
+									height="0.875rem"
+									radius="sm"
+								/>
+								<Skeleton
+									width="2rem"
+									height="1.125rem"
+									radius="full"
+								/>
+							</div>
+							<div class="kanban-skeleton__cards">
+								<Skeleton
+									v-for="card in 3"
+									:key="card"
+									height="4.75rem"
+									radius="lg"
+								/>
+							</div>
+						</div>
+					</div>
+
 					<BucketDraggable
 						v-bind="DRAG_OPTIONS"
 						:model-value="buckets"
@@ -37,7 +71,11 @@
 						<template #item="{element: bucket, index: bucketIndex }">
 							<li
 								class="bucket"
-								:class="{'is-collapsed': isCollapsed(bucket)}"
+								:class="{
+									'is-collapsed': isCollapsed(bucket),
+									'is-done-bucket': bucket.id !== 0 && view.done_bucket_id === bucket.id,
+									'is-default-bucket': bucket.id !== 0 && view.default_bucket_id === bucket.id,
+								}"
 								:data-bucket-id="bucket.id"
 							>
 								<div
@@ -46,12 +84,23 @@
 									@dragenter="() => expandWhileDragging(bucket)"
 								>
 									<span
-										v-if="bucket.id !== 0 && view.done_bucket_id === bucket.id"
-										v-tooltip="$t('project.kanban.doneBucketHint')"
-										class="icon is-small has-text-success mie-2"
-										@click.stop="() => collapseBucket(bucket)"
+										v-if="bucket.id !== 0 && (view.done_bucket_id === bucket.id || view.default_bucket_id === bucket.id)"
+										class="bucket-status"
 									>
-										<Icon icon="check-double" />
+										<span
+											v-if="view.done_bucket_id === bucket.id"
+											v-tooltip="$t('project.kanban.doneBucketHint')"
+											class="bucket-status__dot is-done"
+											role="img"
+											:aria-label="$t('project.kanban.doneBucket')"
+										/>
+										<span
+											v-if="view.default_bucket_id === bucket.id"
+											v-tooltip="$t('project.kanban.defaultBucketHint')"
+											class="bucket-status__dot is-default"
+											role="img"
+											:aria-label="$t('project.kanban.defaultBucket')"
+										/>
 									</span>
 									<h2
 										class="title input"
@@ -157,6 +206,15 @@
 											{{ $t('misc.delete') }}
 										</DropdownItem>
 									</Dropdown>
+									<button
+										v-if="canWrite && !isCollapsed(bucket)"
+										type="button"
+										class="bucket-collapse"
+										:aria-label="$t('project.kanban.collapse')"
+										@click.stop="() => collapseBucket(bucket)"
+									>
+										<Icon icon="angles-up" />
+									</button>
 								</div>
 
 								<TaskDraggable
@@ -175,6 +233,15 @@
 									@end="updateTaskPosition"
 								>
 									<template #footer>
+										<li
+											v-if="bucket.tasks.length === 0 && !showInitialLoading"
+											class="bucket-empty"
+											aria-hidden="true"
+										>
+											<span class="bucket-empty__icon">
+												<Icon icon="inbox" />
+											</span>
+										</li>
 										<li
 											v-if="canCreateTasks"
 											class="bucket-footer"
@@ -331,6 +398,7 @@ import FilterPopup from '@/components/project/partials/FilterPopup.vue'
 import KanbanCard from '@/components/tasks/partials/KanbanCard.vue'
 import Dropdown from '@/components/misc/Dropdown.vue'
 import DropdownItem from '@/components/misc/DropdownItem.vue'
+import Skeleton from '@/components/misc/Skeleton.vue'
 
 import {
 	type CollapsedBuckets,
@@ -966,12 +1034,10 @@ function unCollapseBucket(bucket: BucketResponse) {
 
 
 <style lang="scss">
-$ease-out: all .3s cubic-bezier(0.23, 1, 0.32, 1);
 $bucket-width: 300px;
 $bucket-header-height: 60px;
 $bucket-right-margin: 1rem;
 $crazy-height-calculation: '100vh - 4.5rem - 1.5rem - 1rem - 1.5rem - 11px';
-$crazy-height-calculation-tasks: '#{$crazy-height-calculation} - 1rem - 2.5rem - 2rem - #{$button-height} - 1rem';
 $filter-container-height: '1rem - #{$switch-view-height}';
 
 .kanban {
@@ -979,7 +1045,8 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 	overflow-y: hidden;
 	block-size: calc(#{$crazy-height-calculation});
 	margin: 0 -1.5rem;
-	padding: 0 1.5rem;
+	padding: 0 1.5rem 1rem;
+	scrollbar-color: var(--grey-300) transparent;
 
 	&:focus, .bucket .tasks:focus {
 		box-shadow: none;
@@ -989,6 +1056,7 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 		block-size: calc(#{$crazy-height-calculation} - #{$filter-container-height} + 9px);
 		scroll-snap-type: x mandatory;
 		margin: 0 -0.5rem;
+		padding-inline: .5rem;
 
 		// Snapping undoes sortable's small auto-scroll steps, so the board never scrolls while dragging.
 		&.is-dragging {
@@ -1016,36 +1084,84 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 			inset-inline-end: 0.5rem;
 			inset-block-end: 0.25rem;
 			inset-inline-start: 0.5rem;
-			border: 3px dashed var(--grey-300);
-			border-radius: $radius;
+			border: 2px dashed var(--accent-primary);
+			border-radius: var(--radius-lg);
+			opacity: .6;
+		}
+	}
+
+	.kanban-skeleton {
+		display: flex;
+		align-items: flex-start;
+		gap: $bucket-right-margin;
+		flex-shrink: 0;
+
+		&__column {
+			display: flex;
+			flex-direction: column;
+			gap: var(--space-3, .75rem);
+			inline-size: $bucket-width;
+			flex-shrink: 0;
+			padding: var(--space-3, .75rem);
+			border: 1px solid var(--border-subtle);
+			border-radius: var(--radius-lg);
+			background-color: var(--surface-primary);
+		}
+
+		&__header {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: var(--space-2, .5rem);
+		}
+
+		&__cards {
+			display: flex;
+			flex-direction: column;
+			gap: var(--space-2, .5rem);
 		}
 	}
 
 	.bucket {
-		border-radius: $radius;
 		position: relative;
-
-		margin: 0 $bucket-right-margin 0 0;
-		max-block-size: calc(100% - 1rem); // 1rem spacing to the bottom
-		min-block-size: 20px;
-		inline-size: $bucket-width;
 		display: flex;
 		flex-direction: column;
+		inline-size: $bucket-width;
+		max-block-size: calc(100% - 1rem); // 1rem spacing to the bottom
+		min-block-size: 20px;
+		margin: 0 $bucket-right-margin 0 0;
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-lg);
+		background-color: var(--bg-sidebar, var(--surface-primary));
 		overflow: hidden; // Make sure the edges are always rounded
+		transition:
+			border-color var(--transition-fast, 120ms ease),
+			box-shadow var(--transition-fast, 120ms ease);
 
 		@media screen and (max-width: $tablet) {
 			scroll-snap-align: center;
 		}
 
+		&.is-done-bucket {
+			border-color: color-mix(in srgb, var(--status-success) 45%, var(--border-subtle));
+		}
+
+		&.is-default-bucket {
+			border-color: color-mix(in srgb, var(--accent-primary) 45%, var(--border-subtle));
+		}
+
 		.tasks {
+			flex: 1 1 auto;
+			min-block-size: 2.75rem;
 			overflow: hidden auto;
-			block-size: 100%;
 			list-style: none;
+			margin: 0;
+			padding: 0;
 		}
 
 		.task-item {
-			background-color: var(--grey-100);
-			padding: .25rem .5rem;
+			padding-block: .25rem;
+			padding-inline: .5rem;
 			position: relative;
 
 			&:first-of-type {
@@ -1078,16 +1194,24 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 		}
 
 		&.new-bucket {
-			// Because of reasons, this button ignores the margin we gave it to the right.
-			// To make it still look like it has some, we modify the container to have a padding of 1rem,
-			// which is the same as the margin it should have. Then we make the container itself bigger
-			// to hide the fact we just made the button smaller.
 			min-inline-size: calc(#{$bucket-width} + 1rem);
+			border: 0;
 			background: transparent;
 
-			.button {
-				background: var(--grey-100);
+			.input {
 				inline-size: 100%;
+			}
+
+			.button {
+				inline-size: 100%;
+				border: 1px dashed var(--border-subtle);
+				background-color: var(--surface-elevated);
+				color: var(--text-secondary);
+
+				&:hover {
+					border-color: var(--accent-primary);
+					color: var(--text-primary);
+				}
 			}
 		}
 
@@ -1099,44 +1223,163 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 			margin-inline-end: calc((#{$bucket-width} - #{$bucket-header-height} - #{$bucket-right-margin}) * -1);
 			cursor: pointer;
 
-			.tasks, .bucket-footer {
+			.bucket-header {
+				block-size: $bucket-header-height;
+				border-block-end: 0;
+			}
+
+			.tasks, .bucket-footer, .bucket-empty {
 				display: none;
 			}
 		}
 	}
 
 	.bucket-header {
-		background-color: var(--grey-100);
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		padding: .5rem;
-		block-size: $bucket-header-height;
+		gap: var(--space-1, .375rem);
+		min-inline-size: 0;
+		min-block-size: $bucket-header-height;
+		padding: .5rem .625rem;
+		background-color: var(--surface-primary);
+		border-block-end: 1px solid var(--border-subtle);
 
-		.icon.has-text-success {
-			cursor: pointer;
+		.bucket-status {
+			display: inline-flex;
+			align-items: center;
+			gap: var(--space-1, .25rem);
+			flex-shrink: 0;
+		}
+
+		.bucket-status__dot {
+			display: inline-block;
+			inline-size: .5rem;
+			block-size: .5rem;
+			border-radius: var(--radius-full, 50%);
+
+			&.is-done {
+				background-color: var(--status-success);
+				box-shadow: 0 0 0 2px color-mix(in srgb, var(--status-success) 18%, transparent);
+			}
+
+			&.is-default {
+				background-color: var(--accent-primary);
+				box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-primary) 18%, transparent);
+			}
 		}
 
 		.limit {
-			padding: 0 .5rem;
-			font-weight: bold;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			flex-shrink: 0;
+			min-inline-size: 1.75rem;
+			padding: .125rem .5rem;
+			border: 1px solid var(--border-subtle);
+			border-radius: var(--radius-full, 9999px);
+			background-color: var(--surface-elevated);
+			color: var(--text-secondary);
+			font-size: var(--text-meta-xs, .75rem);
+			font-weight: 700;
+			line-height: 1.2;
 			white-space: nowrap;
 
 			&.is-max {
+				border-color: color-mix(in srgb, var(--danger) 40%, var(--border-subtle));
+				background-color: color-mix(in srgb, var(--danger) 14%, var(--surface-elevated));
 				color: var(--danger-text);
 			}
 		}
 
 		.title.input {
+			flex: 1 1 auto;
+			inline-size: auto;
+			min-inline-size: 0;
+			max-inline-size: 100%;
 			block-size: auto;
-			padding: .4rem .5rem;
-			display: inline-block;
+			margin: 0;
+			padding: .25rem .375rem;
+			border: 1px solid transparent;
+			border-radius: var(--radius-sm);
+			background-color: transparent;
+			box-shadow: none;
+			color: var(--text-primary);
+			font-size: .9375rem;
+			font-weight: 600 !important;
+			line-height: 1.3;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
 			cursor: pointer;
+
+			&:hover {
+				border-color: var(--border-subtle);
+				background-color: var(--surface-elevated);
+			}
+
+			&:focus {
+				border-color: var(--accent-primary);
+				background-color: var(--surface-primary);
+				outline: none;
+				cursor: text;
+			}
+		}
+
+		.dropdown-trigger {
+			padding: .375rem;
+			border-radius: var(--radius-sm);
+			color: var(--text-secondary);
+
+			&:hover {
+				background-color: var(--surface-elevated);
+				color: var(--text-primary);
+			}
+		}
+
+		.bucket-collapse {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			flex-shrink: 0;
+			inline-size: 1.75rem;
+			block-size: 1.75rem;
+			padding: 0;
+			border: 1px solid transparent;
+			border-radius: var(--radius-sm);
+			background-color: transparent;
+			color: var(--text-secondary);
+			cursor: pointer;
+			transition:
+				background-color var(--transition-fast, 120ms ease),
+				color var(--transition-fast, 120ms ease);
+
+			&:hover {
+				background-color: var(--surface-elevated);
+				color: var(--text-primary);
+			}
+
+			&:focus-visible {
+				outline: 2px solid var(--accent-primary);
+				outline-offset: 1px;
+			}
 		}
 	}
 
-	:deep(.dropdown-trigger) {
-		padding: .5rem;
+	.bucket-empty {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-block-size: 3rem;
+		margin: .5rem;
+		border: 1px dashed var(--border-subtle);
+		border-radius: var(--radius-md);
+		color: var(--text-muted);
+		pointer-events: none;
+
+		&__icon {
+			font-size: .9rem;
+			opacity: .7;
+		}
 	}
 
 	.bucket-footer {
@@ -1145,18 +1388,24 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 		z-index: 2;
 		block-size: min-content;
 		padding: .5rem;
-		background-color: var(--grey-100);
-		border-end-start-radius: $radius;
-		border-end-end-radius: $radius;
+		background-color: var(--bg-sidebar, var(--surface-primary));
+		border-block-start: 1px solid var(--border-subtle);
+		border-end-start-radius: var(--radius-lg);
+		border-end-end-radius: var(--radius-lg);
 		transform: none;
 		// At fractional device pixel ratios the scroll clip ends below the sticky footer, showing a sliver of tasks
-		box-shadow: 0 1px 0 var(--grey-100);
+		box-shadow: 0 1px 0 var(--bg-sidebar, var(--surface-primary));
 
 		.button {
+			inline-size: 100%;
+			justify-content: flex-start;
+			border-style: dashed;
 			background-color: transparent;
+			color: var(--text-secondary);
 
 			&:hover {
-				background-color: var(--white);
+				background-color: var(--surface-elevated);
+				color: var(--text-primary);
 			}
 		}
 	}

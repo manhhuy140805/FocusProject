@@ -8,7 +8,7 @@ import type {Directive} from 'vue'
 
 import {normalizeTask, type TaskResponse} from '@/client/queries/tasks'
 import {ApiError} from '@/client/problem'
-import {formatDateLong} from '@/helpers/time/formatDate'
+import {formatDateLong, formatISO} from '@/helpers/time/formatDate'
 import langEN from '@/i18n/lang/en.json'
 
 const sdk = vi.hoisted(() => ({
@@ -97,6 +97,19 @@ const changedTask = normalizeTask({
 })
 
 const errorHandler = vi.fn()
+
+const detailedTask = normalizeTask({
+	id: 10,
+	project_id: 1,
+	title: 'Ship the release',
+	identifier: 'PROJ-10',
+	priority: 4,
+	hex_color: '428bca',
+	due_date: '2099-06-01T12:00:00Z',
+	description: '<p>Details</p>',
+	labels: [{id: 1, title: 'Backend', hex_color: '428bca'}],
+	assignees: [{id: 2, username: 'jane', name: 'Jane Doe'}],
+})
 
 // Keeps the tooltip content readable in the DOM, since the real directive renders it only on hover.
 const tooltip: Directive<HTMLElement, string | {content: string}> = {
@@ -369,5 +382,63 @@ describe('KanbanCard', () => {
 
 		expect(observer.observing).toBe(false)
 		expect(attachments.fetchAttachmentUrl).not.toHaveBeenCalled()
+	})
+
+	it('lays out the identifier, title, priority, labels, due date and assignees', () => {
+		const wrapper = mountCard(detailedTask)
+
+		expect(wrapper.find('.kanban-card__accent').exists()).toBe(true)
+		expect(wrapper.get('.task-id').text()).toContain('PROJ-10')
+		expect(wrapper.find('.kanban-card__title').exists()).toBe(true)
+		expect(wrapper.find('.kanban-card__title-link').exists()).toBe(true)
+		expect(wrapper.find('.priority-label').exists()).toBe(true)
+		expect(wrapper.find('.kanban-card__labels').exists()).toBe(true)
+		expect(wrapper.find('.footer__assignees').exists()).toBe(true)
+
+		const dueDate = wrapper.get('.due-date')
+		expect(dueDate.get('time').attributes('datetime')).toBe(formatISO(detailedTask.due_date))
+	})
+
+	it('marks an overdue card with a data attribute for non-color signalling', () => {
+		const wrapper = mountCard(normalizeTask({
+			...detailedTask,
+			id: 11,
+			due_date: '2020-01-01T12:00:00Z',
+		}))
+
+		expect(wrapper.get('.task').attributes('data-is-overdue')).toBe('true')
+	})
+
+	it('hides the checklist when the task has no real progress', () => {
+		const wrapper = mountCard(normalizeTask({
+			id: 12,
+			project_id: 1,
+			title: 'No progress',
+			description: '',
+		}))
+
+		expect(wrapper.find('.checklist').exists()).toBe(false)
+	})
+
+	it('shows the checklist when the description contains checkboxes', () => {
+		const wrapper = mountCard(normalizeTask({
+			id: 13,
+			project_id: 1,
+			title: 'Has checkboxes',
+			description: '<p><input type="checkbox" data-checked="true"> Done</p><p><input type="checkbox" data-checked="false"> Todo</p>',
+		}))
+
+		expect(wrapper.find('.checklist').exists()).toBe(true)
+	})
+
+	it('does not announce a recurring completion for a normal task', async () => {
+		sdk.patchTasksRead.mockResolvedValue({data: {...detailedTask, done: true}})
+		const wrapper = mountCard(detailedTask)
+
+		await wrapper.get('.task').trigger('click', {ctrlKey: true})
+		await flushPromises()
+
+		expect(sdk.patchTasksRead).toHaveBeenCalled()
+		expect(wrapper.emitted('taskCompletedRecurring')).toBeUndefined()
 	})
 })
