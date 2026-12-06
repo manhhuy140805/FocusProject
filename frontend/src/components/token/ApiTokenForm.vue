@@ -414,7 +414,7 @@ async function createToken() {
 				<div
 					v-for="(groupRoutes, group) in availableRoutes"
 					:key="group"
-					class="permission-group"
+					class="permission-group mbe-2"
 				>
 					<template
 						v-if="Object.keys(groupRoutes).length >= 1"
@@ -498,10 +498,6 @@ async function createToken() {
 	border: 1px solid var(--border-subtle, var(--border));
 	border-radius: var(--radius-md, $radius);
 	background: var(--surface-primary, var(--white));
-}
-
-.permission-group + .permission-group {
-	margin-block-start: var(--space-2);
 }
 
 .token-form-actions {
