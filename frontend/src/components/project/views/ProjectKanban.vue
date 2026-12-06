@@ -60,7 +60,7 @@
 						v-bind="DRAG_OPTIONS"
 						:model-value="buckets"
 						group="buckets"
-						:disabled="!canWrite || newTaskInputFocused"
+						:disabled="!canWrite || newTaskInputFocused || dragLocked"
 						tag="ul"
 						:item-key="({id}: BucketResponse) => `bucket${id}`"
 						:component-data="bucketDraggableComponentData"
@@ -223,7 +223,7 @@
 									:delay="isTouchDevice ? 300 : 1000"
 									:model-value="bucket.tasks"
 									:group="{name: 'tasks', put: shouldAcceptDrop(bucket) && !dragBucket}"
-									:disabled="!canWrite"
+									:disabled="!canWrite || dragLocked"
 									:data-bucket-index="bucketIndex"
 									tag="ul"
 									:item-key="(task: TaskResponse) => `bucket${bucket.id}-task${task.id}`"
@@ -294,7 +294,9 @@
 									<template #item="{element: task}">
 										<li
 											class="task-item"
+											:class="{'is-pending': pendingTaskId === task.id}"
 											:data-task-id="task.id"
+											:aria-busy="pendingTaskId === task.id || undefined"
 										>
 											<span
 												v-if="canWrite && isTouchDevice"
@@ -307,6 +309,7 @@
 												class="kanban-card"
 												:task="task"
 												:project-id="projectId"
+												:pending="pendingTaskId === task.id"
 												@taskCompletedRecurring="handleRecurringTaskCompletion"
 											/>
 										</li>
@@ -453,6 +456,8 @@ const alwaysShowBucketTaskCount = computed(() => authStore.settings.frontend_set
 const {handleTaskDropToProject} = useTaskDragToProject()
 const positionMutation = useUpdateTaskPositionMutation()
 const moveMutation = useMoveTaskMutation()
+// A second drag while the first drop is still saving would race its optimistic snapshot.
+const dragLocked = computed(() => moveMutation.isPending.value || positionMutation.isPending.value)
 
 const savedFilter = useQuery(computed(() => savedFilterQuery(getSavedFilterIdFromProjectId(projectId.value)))).data
 
@@ -462,6 +467,7 @@ const bucketLimitInputRef = ref<HTMLInputElement | null>(null)
 const drag = ref(false)
 const dragBucket = ref(false)
 const sourceBucket = ref(0)
+const pendingTaskId = ref<number | null>(null)
 
 const showBucketDeleteModal = ref(false)
 const bucketToDelete = ref(0)
@@ -696,6 +702,8 @@ function bucketIndexAtLastDragPoint(): number | undefined {
 async function updateTaskPosition(e: SortableEvent & {originalEvent?: MouseEvent}) {
 	const project = projectId.value
 	const view = props.viewId
+	const taskId = Number(e.item.dataset.taskId)
+	pendingTaskId.value = Number.isFinite(taskId) ? taskId : null
 	drag.value = false
 	dragExpandedBuckets.value.clear()
 	document.removeEventListener('dragover', trackDragPoint, true)
@@ -709,7 +717,6 @@ async function updateTaskPosition(e: SortableEvent & {originalEvent?: MouseEvent
 			}
 		})
 		if (moved) return
-		const taskId = Number(e.item.dataset.taskId)
 		const sourceIndex = Number(e.from.dataset.bucketIndex)
 		const reportedIndex = Number(e.to.dataset.bucketIndex)
 		const droppedAcross = reportedIndex === sourceIndex
@@ -749,6 +756,7 @@ async function updateTaskPosition(e: SortableEvent & {originalEvent?: MouseEvent
 			})
 		}
 	} catch { return } finally {
+		pendingTaskId.value = null
 		board.endDrag()
 	}
 }
@@ -1052,6 +1060,20 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 		box-shadow: none;
 	}
 
+	&.is-dragging {
+		cursor: grabbing;
+		user-select: none;
+
+		.bucket .tasks .task,
+		.bucket .task-item {
+			cursor: grabbing;
+		}
+
+		.bucket .task {
+			transition: none;
+		}
+	}
+
 	@media screen and (max-width: $tablet) {
 		block-size: calc(#{$crazy-height-calculation} - #{$filter-container-height} + 9px);
 		scroll-snap-type: x mandatory;
@@ -1071,6 +1093,8 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 
 	.ghost {
 		position: relative;
+		border-radius: var(--radius-lg);
+		background-color: color-mix(in srgb, var(--accent-primary) 8%, transparent);
 
 		* {
 			opacity: 0;
@@ -1086,7 +1110,8 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 			inset-inline-start: 0.5rem;
 			border: 2px dashed var(--accent-primary);
 			border-radius: var(--radius-lg);
-			opacity: .6;
+			background-color: color-mix(in srgb, var(--accent-primary) 6%, transparent);
+			opacity: .8;
 		}
 	}
 
@@ -1163,6 +1188,13 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 			padding-block: .25rem;
 			padding-inline: .5rem;
 			position: relative;
+
+			&.is-pending .task {
+				opacity: .65;
+				cursor: progress;
+				box-shadow: none;
+				transform: none;
+			}
 
 			&:first-of-type {
 				padding-block-start: .5rem;

@@ -24,11 +24,19 @@ const buckets = [
 
 vi.mock('@/client/generated', () => sdk)
 vi.mock('@/message', () => ({error: vi.fn(), success: vi.fn()}))
+type TestView = {
+	id: number,
+	view_kind: 'kanban',
+	bucket_configuration_mode: 'manual',
+	done_bucket_id?: number,
+	default_bucket_id?: number,
+}
+
 const project = vi.hoisted(() => ({
 	id: 1,
 	title: 'Test',
 	max_permission: 2,
-	views: [{id: 10, view_kind: 'kanban', bucket_configuration_mode: 'manual'}],
+	views: [] as TestView[],
 }))
 vi.mock('@/composables/useCurrentProject', () => ({
 	useCurrentProject: () => ({
@@ -87,11 +95,19 @@ vi.mock('vue-i18n', async importOriginal => ({
 }))
 
 import ProjectKanban from './ProjectKanban.vue'
+import {kanbanKeys, normalizeBucket, type BoardData} from '@/client/queries/kanban'
 import {projectKeys} from '@/client/queries/projects'
+import {error} from '@/message'
 
 let queryClient: QueryClient
 
-async function mountKanban(stubs: Record<string, unknown> = {}, projectId = 1) {
+const defaultView: TestView = {id: 10, view_kind: 'kanban', bucket_configuration_mode: 'manual'}
+
+async function mountKanban(
+	stubs: Record<string, unknown> = {},
+	projectId = 1,
+	view: TestView = defaultView,
+) {
 	queryClient = new QueryClient()
 	// ProjectView only mounts a board once the project with its views is cached.
 	queryClient.setQueryData(projectKeys.detail(project.id), project)
@@ -99,8 +115,8 @@ async function mountKanban(stubs: Record<string, unknown> = {}, projectId = 1) {
 		props: {
 			isLoadingProject: false,
 			projectId,
-			viewId: 10,
-			view: {id: 10, view_kind: 'kanban', bucket_configuration_mode: 'manual'},
+			viewId: view.id,
+			view,
 		},
 		global: {
 			plugins: [createPinia(), [VueQueryPlugin, {queryClient}]],
@@ -138,6 +154,13 @@ function taskDragEndEvent(taskId: number, bucketIndex = 0) {
 	return {item, to: list, from: list, originalEvent: new MouseEvent('mouseup'), newIndex: 0}
 }
 
+function taskDropEvent(taskId: number, fromIndex: number, toIndex: number) {
+	const event = taskDragEndEvent(taskId, fromIndex)
+	const to = document.createElement('ul')
+	to.dataset.bucketIndex = String(toIndex)
+	return {...event, to}
+}
+
 // The bucket draggable comes first, each bucket renders its own task draggable after it.
 function taskDraggable(wrapper: Awaited<ReturnType<typeof mountKanban>>) {
 	return wrapper.findAllComponents(draggable)[1]
@@ -148,6 +171,36 @@ function cachedBoard() {
 		buckets: {id: number, tasks: {id: number}[], count: number}[],
 	}>({queryKey: ['kanban']})
 	return entries[0][1]
+}
+
+function boardFor(view: number) {
+	return queryClient.getQueriesData<BoardData>({queryKey: ['kanban']})
+		.find(([key]) => key[2] === view)?.[1]
+}
+
+function taskIds(board: BoardData | undefined, bucketIndex: number) {
+	return board?.buckets[bucketIndex].tasks.map(task => task.id)
+}
+
+type KanbanVm = {
+	updateTasks: (bucketId: number, tasks: unknown[]) => void,
+	dragLocked: boolean,
+}
+
+function dragTaskAcross(
+	wrapper: Awaited<ReturnType<typeof mountKanban>>,
+	taskId: number,
+	fromIndex: number,
+	toIndex: number,
+) {
+	const vm = wrapper.vm as unknown as KanbanVm
+	const board = boardFor(10)!
+	const task = board.buckets[fromIndex].tasks.find(item => item.id === taskId)!
+	const list = taskDraggable(wrapper)
+	list.vm.$emit('start', taskDragEndEvent(taskId, fromIndex))
+	vm.updateTasks(board.buckets[fromIndex].id, [])
+	vm.updateTasks(board.buckets[toIndex].id, [task])
+	list.vm.$emit('end', taskDropEvent(taskId, fromIndex, toIndex))
 }
 
 describe('ProjectKanban', () => {
@@ -164,6 +217,8 @@ describe('ProjectKanban', () => {
 		sdk.tasksPositionUpdate.mockReset()
 		sdk.tasksPositionUpdate.mockResolvedValue({data: {task_id: 11, position: 1}})
 		drop.result = {moved: false, targetProjectId: null}
+		project.views = [defaultView]
+		vi.mocked(error).mockClear()
 	})
 
 	it('saves the position of the dropped bucket', async () => {
@@ -333,5 +388,209 @@ describe('ProjectKanban', () => {
 		}))
 		targetList.remove()
 		delete (document as {elementFromPoint?: unknown}).elementFromPoint
+	})
+
+	it('rolls back a cross-bucket drop rejected by the bucket limit and notifies', async () => {
+		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TaskDraggable: DRAGGABLE_STUB})
+		const before = JSON.parse(JSON.stringify(cachedBoard()))
+		const failure = Object.assign(new Error('bucket limit'), {status: 412, code: 10004})
+		sdk.taskBucketUpdate.mockRejectedValue(failure)
+		loadBoard.mockClear()
+
+		dragTaskAcross(wrapper, 11, 0, 1)
+		await flushPromises()
+
+		expect(sdk.taskBucketUpdate).toHaveBeenCalledWith({
+			path: {project: 1, view: 10, bucket: 2},
+			body: {task_id: 11},
+		})
+		expect(error).toHaveBeenCalledWith(failure)
+		expect(cachedBoard()).toEqual(before)
+		expect(wrapper.findAll('.bucket')[0].findAll('.task-item')).toHaveLength(1)
+		expect(wrapper.findAll('.bucket')[1].findAll('.task-item')).toHaveLength(0)
+		expect(sdk.tasksPositionUpdate).not.toHaveBeenCalled()
+		expect(loadBoard).not.toHaveBeenCalled()
+	})
+
+	it('rolls back a cross-bucket drop when the network fails', async () => {
+		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TaskDraggable: DRAGGABLE_STUB})
+		const before = JSON.parse(JSON.stringify(cachedBoard()))
+		const failure = new TypeError('Failed to fetch')
+		sdk.taskBucketUpdate.mockRejectedValue(failure)
+
+		dragTaskAcross(wrapper, 11, 0, 1)
+		await flushPromises()
+
+		expect(error).toHaveBeenCalledWith(failure)
+		expect(cachedBoard()).toEqual(before)
+		expect(wrapper.findAll('.bucket')[0].findAll('.task-item')).toHaveLength(1)
+		expect(wrapper.findAll('.bucket')[1].findAll('.task-item')).toHaveLength(0)
+	})
+
+	it('rolls back an intra-bucket reorder when the position request fails', async () => {
+		loadBoard.mockResolvedValue({
+			data: {
+				items: [
+					{
+						id: 1,
+						title: 'First',
+						position: 100,
+						count: 3,
+						limit: 0,
+						tasks: [
+							{id: 11, title: 'Task 11', position: 100},
+							{id: 12, title: 'Task 12', position: 250},
+							{id: 13, title: 'Task 13', position: 300},
+						],
+					},
+					{id: 2, title: 'Second', position: 250, count: 0, limit: 0, tasks: []},
+					{id: 3, title: 'Third', position: 300, count: 0, limit: 0, tasks: []},
+				],
+			},
+		})
+		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TaskDraggable: DRAGGABLE_STUB})
+		const before = JSON.parse(JSON.stringify(cachedBoard()))
+		const failure = new TypeError('Failed to fetch')
+		sdk.tasksPositionUpdate.mockRejectedValue(failure)
+		const vm = wrapper.vm as unknown as KanbanVm
+		const [first, second, third] = boardFor(10)!.buckets[0].tasks
+		const list = taskDraggable(wrapper)
+
+		list.vm.$emit('start', taskDragEndEvent(13, 0))
+		vm.updateTasks(1, [first, third, second])
+		list.vm.$emit('end', taskDragEndEvent(13, 0))
+		await flushPromises()
+
+		expect(sdk.tasksPositionUpdate).toHaveBeenCalledWith({
+			path: {task: 13},
+			body: {project_view_id: 10, position: 175},
+		})
+		expect(sdk.taskBucketUpdate).not.toHaveBeenCalled()
+		expect(error).toHaveBeenCalledWith(failure)
+		expect(cachedBoard()).toEqual(before)
+		expect(wrapper.findAll('.bucket')[0].findAll('.task-item')
+			.map(item => item.attributes('data-task-id'))).toEqual(['11', '12', '13'])
+	})
+
+	it('moves a task into the done bucket and reconciles the other cached views without refetching', async () => {
+		const doneView: TestView = {
+			id: 10,
+			view_kind: 'kanban',
+			bucket_configuration_mode: 'manual',
+			done_bucket_id: 2,
+			default_bucket_id: 1,
+		}
+		const otherView: TestView = {
+			id: 5,
+			view_kind: 'kanban',
+			bucket_configuration_mode: 'manual',
+			done_bucket_id: 5,
+			default_bucket_id: 4,
+		}
+		project.views = [doneView, otherView]
+		const wrapper = await mountKanban(
+			{BucketDraggable: DRAGGABLE_STUB, TaskDraggable: DRAGGABLE_STUB},
+			1,
+			doneView,
+		)
+		queryClient.setQueryData(kanbanKeys.board(1, 5), {
+			buckets: [
+				normalizeBucket({id: 4, count: 1, tasks: [{id: 11, project_id: 1, done: false, position: 100}]}),
+				normalizeBucket({id: 5, count: 0, tasks: []}),
+			],
+		})
+		sdk.taskBucketUpdate.mockResolvedValue({
+			data: {bucket_id: 2, task: {id: 11, project_id: 1, done: true, bucket_id: 2}},
+		})
+		loadBoard.mockClear()
+
+		dragTaskAcross(wrapper, 11, 0, 1)
+		await flushPromises()
+
+		expect(taskIds(boardFor(10), 0)).toEqual([])
+		expect(boardFor(10)?.buckets[1].tasks).toMatchObject([{id: 11, done: true}])
+		expect(taskIds(boardFor(5), 0)).toEqual([])
+		expect(boardFor(5)?.buckets[1].tasks).toMatchObject([{id: 11, done: true}])
+		expect(loadBoard).not.toHaveBeenCalled()
+	})
+
+	it('moves a task out of the done bucket and clears done in the other cached views', async () => {
+		const doneView: TestView = {
+			id: 10,
+			view_kind: 'kanban',
+			bucket_configuration_mode: 'manual',
+			done_bucket_id: 2,
+			default_bucket_id: 1,
+		}
+		const otherView: TestView = {
+			id: 5,
+			view_kind: 'kanban',
+			bucket_configuration_mode: 'manual',
+			done_bucket_id: 5,
+			default_bucket_id: 4,
+		}
+		loadBoard.mockResolvedValue({
+			data: {
+				items: [
+					{id: 1, title: 'First', position: 100, count: 0, limit: 0, tasks: []},
+					{
+						id: 2,
+						title: 'Second',
+						position: 250,
+						count: 1,
+						limit: 0,
+						tasks: [{id: 11, title: 'Task 11', position: 100, done: true}],
+					},
+					{id: 3, title: 'Third', position: 300, count: 0, limit: 0, tasks: []},
+				],
+			},
+		})
+		project.views = [doneView, otherView]
+		const wrapper = await mountKanban(
+			{BucketDraggable: DRAGGABLE_STUB, TaskDraggable: DRAGGABLE_STUB},
+			1,
+			doneView,
+		)
+		queryClient.setQueryData(kanbanKeys.board(1, 5), {
+			buckets: [
+				normalizeBucket({id: 4, count: 0, tasks: []}),
+				normalizeBucket({id: 5, count: 1, tasks: [{id: 11, project_id: 1, done: true, position: 100}]}),
+			],
+		})
+		sdk.taskBucketUpdate.mockResolvedValue({
+			data: {bucket_id: 1, task: {id: 11, project_id: 1, done: false, bucket_id: 1}},
+		})
+		loadBoard.mockClear()
+
+		dragTaskAcross(wrapper, 11, 1, 0)
+		await flushPromises()
+
+		expect(boardFor(10)?.buckets[0].tasks).toMatchObject([{id: 11, done: false}])
+		expect(taskIds(boardFor(10), 1)).toEqual([])
+		expect(boardFor(5)?.buckets[0].tasks).toMatchObject([{id: 11, done: false}])
+		expect(taskIds(boardFor(5), 1)).toEqual([])
+		expect(loadBoard).not.toHaveBeenCalled()
+	})
+
+	it('keeps the moved card busy and locks dragging until the request settles', async () => {
+		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TaskDraggable: DRAGGABLE_STUB})
+		let resolveMove!: (value: unknown) => void
+		sdk.taskBucketUpdate.mockImplementation(() => new Promise(resolve => { resolveMove = resolve }))
+
+		dragTaskAcross(wrapper, 11, 0, 1)
+		await flushPromises()
+
+		const vm = wrapper.vm as unknown as KanbanVm
+		expect(vm.dragLocked).toBe(true)
+		const card = wrapper.findAll('.task-item')
+			.find(item => item.attributes('data-task-id') === '11')!
+		expect(card.classes()).toContain('is-pending')
+		expect(card.attributes('aria-busy')).toBeDefined()
+
+		resolveMove({data: {bucket_id: 2, task: {id: 11, project_id: 1, done: false}}})
+		await flushPromises()
+
+		expect(vm.dragLocked).toBe(false)
+		expect(wrapper.find('.task-item.is-pending').exists()).toBe(false)
 	})
 })
