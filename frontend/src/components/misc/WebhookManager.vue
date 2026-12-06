@@ -154,7 +154,7 @@ function doDelete() {
 
 		<div
 			v-if="!isLoadingInitial && (!hasWebhooks || showNewForm)"
-			class="p-4"
+			class="webhook-create"
 		>
 			<FormField
 				id="targetUrl"
@@ -267,7 +267,7 @@ function doDelete() {
 
 		<table
 			v-if="webhooks.length > 0"
-			class="table has-actions is-striped is-hoverable is-fullwidth"
+			class="table has-actions is-striped is-hoverable is-fullwidth webhook-table"
 		>
 			<thead>
 				<tr>
@@ -329,6 +329,18 @@ function doDelete() {
 </template>
 
 <style lang="scss" scoped>
+.webhook-create {
+	margin-block-end: var(--space-4);
+	padding: var(--space-4);
+	border: 1px solid var(--border-subtle, var(--border));
+	border-radius: var(--radius-lg, $radius);
+	background: var(--surface-elevated, var(--grey-50));
+}
+
+.webhook-events-group {
+	margin-block-start: var(--space-2);
+}
+
 .available-events-check {
 	margin-inline-end: .5rem;
 	inline-size: 12.5rem;

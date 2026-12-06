@@ -176,6 +176,9 @@ function submit() {
 
 <style lang="scss" scoped>
 .credentials-form {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
 	max-inline-size: 500px;
 }
 
@@ -188,6 +191,6 @@ fieldset {
 .auth-method {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 1rem;
+	gap: var(--space-4);
 }
 </style>

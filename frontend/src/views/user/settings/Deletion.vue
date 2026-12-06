@@ -42,7 +42,7 @@
 			</XButton>
 		</template>
 		<template v-else>
-			<p>
+			<p class="settings-description">
 				{{ $t('user.deletion.text1') }}
 			</p>
 			<form
@@ -146,3 +146,10 @@ async function cancelDeletion() {
 	password.value = ''
 }
 </script>
+
+<style lang="scss" scoped>
+.settings-description {
+	margin-block-end: var(--space-3);
+	color: var(--text-secondary, var(--text));
+}
+</style>

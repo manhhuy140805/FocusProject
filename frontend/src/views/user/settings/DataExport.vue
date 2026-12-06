@@ -25,11 +25,11 @@
 				</XButton>
 			</div>
 		</Message>
-		<p>
+		<p class="settings-description">
 			{{ $t('user.export.description') }}
 		</p>
 		<template v-if="isLocalUser">
-			<p>
+			<p class="settings-description">
 				{{ $t('user.export.descriptionPasswordRequired') }}
 			</p>
 			<FormField
@@ -102,25 +102,30 @@ async function requestDataExport() {
 </script>
 
 <style lang="scss" scoped>
+.settings-description {
+	margin-block: 0 var(--space-3);
+	color: var(--text-secondary, var(--text));
+}
+
 .export-message {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
 	inline-size: 100%;
-	gap: .5rem;
-	
+	gap: var(--space-2);
+
 	> p {
 		margin-block-end: 0;
 	}
-	
+
 	@media (max-width: $mobile) {
 		flex-direction: column;
 		align-items: flex-start;
-		
+
 		> p {
-			margin-block-end: 1rem;
+			margin-block-end: var(--space-3);
 		}
-		
+
 		> :deep(.button) {
 			inline-size: 100%;
 		}

@@ -91,7 +91,7 @@ async function unlink() {
 		<p
 			ref="description"
 			tabindex="-1"
-			class="mbe-4"
+			class="settings-description"
 		>
 			{{ $t('user.settings.linkedAccounts.description') }}
 		</p>
@@ -199,9 +199,15 @@ async function unlink() {
 </template>
 
 <style lang="scss" scoped>
+.settings-description {
+	margin-block: 0 var(--space-4);
+	color: var(--text-secondary, var(--text));
+}
+
 .link-buttons {
 	display: flex;
 	flex-wrap: wrap;
-	gap: .5rem;
+	gap: var(--space-2);
+	margin-block-start: var(--space-4);
 }
 </style>

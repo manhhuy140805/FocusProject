@@ -1,12 +1,13 @@
 <template>
 	<Card :title="$t('user.settings.feeds.title')">
-		<p>
+		<p class="settings-description">
 			{{ $t('user.settings.feeds.howTo') }}
 		</p>
 		<FormField
 			v-model="feedUrl"
 			type="text"
 			readonly
+			:aria-label="$t('user.settings.feeds.title')"
 		>
 			<template #addon>
 				<XButton
@@ -74,3 +75,10 @@ const configStore = useConfigStore()
 const username = computed(() => authStore.info?.username)
 const feedUrl = computed(() => `${configStore.apiBase}/feeds/notifications.atom`)
 </script>
+
+<style lang="scss" scoped>
+.settings-description {
+	margin-block: 0 var(--space-3);
+	color: var(--text-secondary, var(--text));
+}
+</style>

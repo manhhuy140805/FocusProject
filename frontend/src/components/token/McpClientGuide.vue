@@ -128,11 +128,19 @@ const steps = computed(() => instructions.value[client.value] ?? [])
 </template>
 
 <style scoped lang="scss">
+.mcp-client-guide {
+	margin-block-start: var(--space-4);
+	padding: var(--space-4);
+	border: 1px solid var(--border-subtle, var(--border));
+	border-radius: var(--radius-lg, $radius);
+	background: var(--surface-elevated, var(--grey-50));
+}
+
 .mcp-steps {
 	margin-inline-start: 1.5rem;
 
 	li {
-		margin-block-end: 1rem;
+		margin-block-end: var(--space-3);
 	}
 }
 
@@ -142,7 +150,12 @@ const steps = computed(() => instructions.value[client.value] ?? [])
 	pre {
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
-		margin-block-end: .5rem;
+		margin-block-end: var(--space-2);
+		padding: var(--space-3);
+		border: 1px solid var(--border-subtle, var(--border));
+		border-radius: var(--radius-md, $radius);
+		background: var(--surface-primary, var(--white));
+		color: var(--text-primary, var(--text-strong));
 	}
 }
 </style>

@@ -322,7 +322,10 @@ async function createToken() {
 </script>
 
 <template>
-	<form @submit.prevent="createToken">
+	<form
+		class="token-form"
+		@submit.prevent="createToken"
+	>
 		<!-- Title -->
 		<FormField
 			id="apiTokenTitle"
@@ -337,14 +340,14 @@ async function createToken() {
 		/>
 
 		<!-- Expiry -->
-		<div class="field">
+		<div class="field token-expiry">
 			<label
 				class="label"
 				for="apiTokenExpiry"
 			>
 				{{ $t('user.settings.apiTokens.attributes.expiresAt') }}
 			</label>
-			<div class="is-flex">
+			<div class="is-flex token-expiry-controls">
 				<div class="control select">
 					<select
 						id="apiTokenExpiry"
@@ -387,17 +390,14 @@ async function createToken() {
 		</div>
 
 		<!-- Permissions -->
-		<div class="field">
+		<div class="field token-permissions">
 			<label class="label">{{ $t('user.settings.apiTokens.attributes.permissions') }}</label>
 			<p>{{ $t('user.settings.apiTokens.permissionExplanation') }}</p>
 
 			<!-- Presets -->
 			<div class="preset-buttons mbe-4">
 				<label class="label">{{ $t('user.settings.apiTokens.presets.title') }}</label>
-				<div
-					class="is-flex"
-					style="gap: .5rem; flex-wrap: wrap;"
-				>
+				<div class="preset-list">
 					<XButton
 						v-for="preset in presets"
 						:key="preset.id"
@@ -410,38 +410,40 @@ async function createToken() {
 				</div>
 			</div>
 
-			<div
-				v-for="(groupRoutes, group) in availableRoutes"
-				:key="group"
-				class="mbe-2"
-			>
-				<template
-					v-if="Object.keys(groupRoutes).length >= 1"
+			<div class="permission-groups">
+				<div
+					v-for="(groupRoutes, group) in availableRoutes"
+					:key="group"
+					class="permission-group"
 				>
-					<FancyCheckbox
-						v-model="newTokenPermissionsGroup[group]"
-						:disabled="isGroupLocked(group)"
-						class="mie-2 is-capitalized has-text-weight-bold"
-						@update:modelValue="checked => selectPermissionGroup(group, checked)"
+					<template
+						v-if="Object.keys(groupRoutes).length >= 1"
 					>
-						{{ formatPermissionTitle(group) }}
-					</FancyCheckbox>
-					<br>
-				</template>
-				<template
-					v-for="(paths, permission) in groupRoutes"
-					:key="group+'-'+permission"
-				>
-					<FancyCheckbox
-						v-model="newTokenPermissions[group][permission]"
-						:disabled="isLocked(group, permission)"
-						class="mis-4 mie-2 is-capitalized"
-						@update:modelValue="checked => toggleGroupPermissionsFromChild(group, checked)"
+						<FancyCheckbox
+							v-model="newTokenPermissionsGroup[group]"
+							:disabled="isGroupLocked(group)"
+							class="mie-2 is-capitalized has-text-weight-bold"
+							@update:modelValue="checked => selectPermissionGroup(group, checked)"
+						>
+							{{ formatPermissionTitle(group) }}
+						</FancyCheckbox>
+						<br>
+					</template>
+					<template
+						v-for="(paths, permission) in groupRoutes"
+						:key="group+'-'+permission"
 					>
-						{{ formatPermissionTitle(permission) }}
-					</FancyCheckbox>
-					<br>
-				</template>
+						<FancyCheckbox
+							v-model="newTokenPermissions[group][permission]"
+							:disabled="isLocked(group, permission)"
+							class="mis-4 mie-2 is-capitalized"
+							@update:modelValue="checked => toggleGroupPermissionsFromChild(group, checked)"
+						>
+							{{ formatPermissionTitle(permission) }}
+						</FancyCheckbox>
+						<br>
+					</template>
+				</div>
 			</div>
 		</div>
 
@@ -451,18 +453,61 @@ async function createToken() {
 		>
 			{{ $t('user.settings.apiTokens.permissionRequired') }}
 		</p>
-		<XButton
-			:loading="createMutation.isPending.value"
-			type="submit"
-		>
-			{{ $t('user.settings.apiTokens.createToken') }}
-		</XButton>
-		<XButton
-			variant="tertiary"
-			type="button"
-			@click="emit('cancel')"
-		>
-			{{ $t('misc.cancel') }}
-		</XButton>
+		<div class="token-form-actions">
+			<XButton
+				:loading="createMutation.isPending.value"
+				type="submit"
+			>
+				{{ $t('user.settings.apiTokens.createToken') }}
+			</XButton>
+			<XButton
+				variant="tertiary"
+				type="button"
+				@click="emit('cancel')"
+			>
+				{{ $t('misc.cancel') }}
+			</XButton>
+		</div>
 	</form>
 </template>
+
+<style lang="scss" scoped>
+.token-form {
+	margin-block-start: var(--space-4);
+	padding: var(--space-4);
+	border: 1px solid var(--border-subtle, var(--border));
+	border-radius: var(--radius-lg, $radius);
+	background: var(--surface-elevated, var(--grey-50));
+}
+
+.token-expiry-controls {
+	gap: var(--space-2);
+	flex-wrap: wrap;
+}
+
+.preset-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+}
+
+.permission-groups {
+	max-block-size: 24rem;
+	overflow-y: auto;
+	padding: var(--space-3);
+	border: 1px solid var(--border-subtle, var(--border));
+	border-radius: var(--radius-md, $radius);
+	background: var(--surface-primary, var(--white));
+}
+
+.permission-group + .permission-group {
+	margin-block-start: var(--space-2);
+}
+
+.token-form-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+	margin-block-start: var(--space-4);
+}
+</style>

@@ -552,17 +552,24 @@ defineExpose({
 }
 
 .section-block + .section-block {
-	margin-block-start: 1.5rem;
+	margin-block-start: var(--space-4);
 }
 
 .field-group {
 	display: grid;
 	grid-template-columns: 1fr;
+	gap: var(--space-3);
 }
 
 .sticky-save {
 	position: sticky;
 	inset-block-end: 0;
-	padding: .25rem 1rem 1rem;
+	z-index: 1;
+	padding: var(--space-3);
+	margin-block-start: var(--space-4);
+	background: color-mix(in srgb, var(--bg-app, var(--grey-100)) 88%, transparent);
+	border: 1px solid var(--border-subtle, var(--border));
+	border-radius: var(--radius-lg, $radius);
+	backdrop-filter: blur(8px);
 }
 </style>

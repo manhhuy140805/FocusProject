@@ -29,7 +29,10 @@
 				</XButton>
 			</div>
 		</Message>
-		<form @submit.prevent="updateEmail">
+		<form
+			class="settings-form"
+			@submit.prevent="updateEmail"
+		>
 			<FormField
 				id="newEmail"
 				v-model="emailUpdate.new_email"
@@ -136,3 +139,11 @@ function cancelEmailUpdate() {
 	})
 }
 </script>
+
+<style lang="scss" scoped>
+.settings-form {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+}
+</style>

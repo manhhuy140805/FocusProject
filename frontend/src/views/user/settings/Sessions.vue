@@ -55,7 +55,7 @@ async function deleteSession() {
 		:title="$t('user.settings.sessions.title')"
 		:loading="sessionQuery.isPending.value"
 	>
-		<p class="mbe-4">
+		<p class="settings-description">
 			{{ $t('user.settings.sessions.description') }}
 		</p>
 
@@ -133,3 +133,10 @@ async function deleteSession() {
 		</Modal>
 	</Card>
 </template>
+
+<style lang="scss" scoped>
+.settings-description {
+	margin-block: 0 var(--space-4);
+	color: var(--text-secondary, var(--text));
+}
+</style>
