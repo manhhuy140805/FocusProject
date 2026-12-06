@@ -4,6 +4,7 @@
 		class="task loader-container draggable"
 		:class="{
 			'is-loading': showLoading,
+			'is-pending': pending,
 			'draggable': !loadingInternal,
 			'has-light-text': !colorIsDark(color),
 			'has-custom-background-color': color ?? undefined,
@@ -11,6 +12,8 @@
 		:style="{'--task-color': color ?? undefined, 'background-color': color ?? undefined}"
 		:data-task-id="task.id"
 		:data-is-overdue="isOverdue || undefined"
+		:aria-busy="pending || undefined"
+		:aria-disabled="pending || undefined"
 		@click.exact="openTaskDetail()"
 		@click.ctrl="() => toggleTaskDone(task)"
 		@click.meta="() => toggleTaskDone(task)"
@@ -189,6 +192,7 @@ import {useAuthStore} from '@/stores/auth'
 const props = defineProps<{
 	task: TaskResponse,
 	projectId: number,
+	pending?: boolean,
 }>()
 
 const emit = defineEmits<{
@@ -250,6 +254,7 @@ const updatedTooltip = computed(() => {
 })
 
 async function toggleTaskDone(task: TaskResponse) {
+	if (props.pending) return
 	const isRecurringTask = task.repeat_after > 0 || task.repeat_mode === TASK_REPEAT_MODES.REPEAT_MODE_MONTH
 	const wasBeingMarkedDone = !task.done
 	
@@ -274,6 +279,7 @@ async function toggleTaskDone(task: TaskResponse) {
 }
 
 function openTaskDetail() {
+	if (props.pending) return
 	router.push({
 		name: 'task.detail',
 		params: {id: props.task.id},
@@ -402,8 +408,21 @@ onBeforeUnmount(() => {
 		border-width: 2px;
 	}
 
-	&.is-moving {
-		opacity: .5;
+	&.is-moving,
+	&.is-pending {
+		opacity: .65;
+	}
+
+	&.is-pending {
+		cursor: progress;
+		box-shadow: none;
+		transform: none;
+
+		&:hover {
+			border-color: var(--border-subtle);
+			box-shadow: none;
+			transform: none;
+		}
 	}
 
 	span {

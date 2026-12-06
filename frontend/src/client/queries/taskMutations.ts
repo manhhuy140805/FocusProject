@@ -419,7 +419,10 @@ export function moveTaskMutationOptions() {
 				} : current,
 			)
 			const id = data.task?.id ?? task.id
-			if (id !== undefined) reconcileTaskBuckets(client, {project, view, bucket: target, task: id})
+			if (id === undefined) return
+			// The backend also moves a done task into the done bucket of the project's other manual views.
+			if (data.task) reconcileDoneBuckets(client, normalizeTask({...data.task, id}))
+			reconcileTaskBuckets(client, {project, view, bucket: target, task: id})
 		},
 		onSettled: ({task}, client) => invalidateTaskMembership(client, task.id),
 	})

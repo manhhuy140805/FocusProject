@@ -1,7 +1,8 @@
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 import {QueryClient, QueryObserver} from '@tanstack/vue-query'
-import {bucketHasMore, bucketKeys, kanbanKeys, type BoardData} from './kanban'
+import {bucketHasMore, bucketKeys, kanbanKeys, normalizeBucket, type BoardData} from './kanban'
 import {projectKeys} from './projects'
+import {error} from '@/message'
 import {
 	createBucketMutationOptions,
 	deleteBucketMutationOptions,
@@ -110,5 +111,68 @@ describe('board mutations', () => {
 			path: {project: 1, view: 2, bucket: 3},
 			body: {title: 'new', limit: 5, position: 100},
 		})
+	})
+
+	it('reorders cached buckets without refetching the board', async () => {
+		const client = new QueryClient()
+		const key = kanbanKeys.board(1, 2)
+		client.setQueryData(key, {
+			buckets: [
+				normalizeBucket({id: 3, title: 'a', position: 100, count: 0, tasks: []}),
+				normalizeBucket({id: 4, title: 'b', position: 250, count: 0, tasks: []}),
+				normalizeBucket({id: 5, title: 'c', position: 300, count: 0, tasks: []}),
+			],
+		})
+		sdk.bucketsUpdate.mockResolvedValue({data: {id: 5, title: 'c', limit: 0, position: 200}})
+		await client.getMutationCache()
+			.build(client, updateBucketMutationOptions())
+			.execute({project: 1, view: 2, bucket: {id: 5, title: 'c', limit: 0, position: 200}})
+		expect(client.getQueryData<BoardData>(key)?.buckets.map(bucket => bucket.id)).toEqual([3, 5, 4])
+		expect(client.getQueryState(key)?.isInvalidated).toBe(true)
+	})
+
+	it('rolls back a bucket reorder when the update fails', async () => {
+		const client = new QueryClient()
+		const key = kanbanKeys.board(1, 2)
+		const original: BoardData = {
+			buckets: [
+				normalizeBucket({id: 3, title: 'a', position: 100, count: 0, tasks: []}),
+				normalizeBucket({id: 4, title: 'b', position: 250, count: 0, tasks: []}),
+				normalizeBucket({id: 5, title: 'c', position: 300, count: 0, tasks: []}),
+			],
+		}
+		client.setQueryData(key, original)
+		const failure = new TypeError('Failed to fetch')
+		sdk.bucketsUpdate.mockImplementation(() => {
+			expect(client.getQueryData<BoardData>(key)?.buckets[2].position).toBe(200)
+			throw failure
+		})
+		await expect(client.getMutationCache()
+			.build(client, updateBucketMutationOptions())
+			.execute({project: 1, view: 2, bucket: {id: 5, title: 'c', limit: 0, position: 200}}))
+			.rejects.toThrow('Failed to fetch')
+		expect(client.getQueryData(key)).toEqual(original)
+		expect(error).toHaveBeenCalledWith(failure)
+	})
+
+	it('rolls back a bucket reorder rejected with 412', async () => {
+		const client = new QueryClient()
+		const key = kanbanKeys.board(1, 2)
+		const original: BoardData = {
+			buckets: [
+				normalizeBucket({id: 3, title: 'a', position: 100, count: 0, tasks: []}),
+				normalizeBucket({id: 4, title: 'b', position: 250, count: 0, tasks: []}),
+				normalizeBucket({id: 5, title: 'c', position: 300, count: 0, tasks: []}),
+			],
+		}
+		client.setQueryData(key, original)
+		const failure = Object.assign(new Error('bucket limit'), {status: 412, code: 10004})
+		sdk.bucketsUpdate.mockRejectedValue(failure)
+		await expect(client.getMutationCache()
+			.build(client, updateBucketMutationOptions())
+			.execute({project: 1, view: 2, bucket: {id: 5, title: 'c', limit: 0, position: 200}}))
+			.rejects.toThrow('bucket limit')
+		expect(client.getQueryData(key)).toEqual(original)
+		expect(error).toHaveBeenCalledWith(failure)
 	})
 })
