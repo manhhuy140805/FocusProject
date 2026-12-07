@@ -17,6 +17,13 @@ Lint before committing: `mage lint:fix` for backend changes, `cd frontend && pnp
 - Conventional Commits.
 - Raw SQL and migrations must run on the minimum DB versions in [Supported databases](.agents/docs/databases.md). Raising a minimum means updating that doc and flagging it as breaking.
 
+## Context & Token Efficiency
+
+- Read [Code map](.agents/docs/code-map.md) and your task spec before searching files; do not scan directories broadly across the repo.
+- Use `rg -n` (respects `.rgignore`) and read targeted line ranges (<150 lines) or `smart_outline`/`smart_unfold` when available; batch independent reads in one turn.
+- Combine lint/typecheck/test runs into one command redirected to `/tmp/out.log`, inspecting only `tail` or failures.
+- Keep sessions scoped to a single task/fix round; if `pnpm` dirties `frontend/pnpm-lock.yaml` without dependency changes, run `git checkout -- frontend/pnpm-lock.yaml`.
+
 ## Skills
 
 Invoke with the `Skill` tool before writing code in these areas:
@@ -30,6 +37,7 @@ Invoke with the `Skill` tool before writing code in these areas:
 
 ## Details
 
+- [Code map](.agents/docs/code-map.md)
 - [API design](.agents/docs/api.md)
 - [Testing](.agents/docs/testing.md)
 - [Code style](.agents/docs/code-style.md)
