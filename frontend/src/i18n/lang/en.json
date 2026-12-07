@@ -324,7 +324,6 @@
         "general": "API tokens allow you to use Vikunja's API without user credentials.",
         "apiDocs": "Check out the api docs",
         "createAToken": "Create a token",
-        "add": "Add access token",
         "emptyTitle": "No personal token yet",
         "emptyDescription": "Generate a secure API token to connect external systems and applications to your account.",
         "createDialogTitle": "Create an access token",

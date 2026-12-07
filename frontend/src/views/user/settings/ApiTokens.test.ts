@@ -255,7 +255,7 @@ describe('ApiTokens settings page', () => {
 
 		expect(wrapper.text()).toContain('No personal token yet')
 
-		const addButton = wrapper.findAll('button').find(button => /add access token/i.test(button.text()))
+		const addButton = wrapper.findAll('button').find(button => /create a token/i.test(button.text()))
 		expect(addButton).toBeTruthy()
 		await addButton!.trigger('click')
 		await flushPromises()

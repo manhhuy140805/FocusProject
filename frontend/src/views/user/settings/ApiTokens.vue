@@ -11,6 +11,7 @@ import {formatDateSince, formatDisplayDate} from '@/helpers/time/formatDate'
 import XButton from '@/components/input/Button.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import EmptyState from '@/components/misc/EmptyState.vue'
+import Message from '@/components/misc/Message.vue'
 import Pagination from '@/components/misc/Pagination.vue'
 import type {ApiToken as IApiToken} from '@/client/generated'
 import ApiTokenForm from '@/components/token/ApiTokenForm.vue'
@@ -116,7 +117,7 @@ function onTokenCreated(token: IApiToken) {
 				:loading="isFetching || deleteMutation.isPending.value"
 				@click="showCreateForm = true"
 			>
-				{{ $t('user.settings.apiTokens.add') }}
+				{{ $t('user.settings.apiTokens.createAToken') }}
 			</XButton>
 		</header>
 
@@ -128,7 +129,7 @@ function onTokenCreated(token: IApiToken) {
 		>
 			<template #actions>
 				<XButton @click="showCreateForm = true">
-					{{ $t('user.settings.apiTokens.add') }}
+					{{ $t('user.settings.apiTokens.createAToken') }}
 				</XButton>
 			</template>
 		</EmptyState>
@@ -236,15 +237,17 @@ function onTokenCreated(token: IApiToken) {
 				{{ $t('user.settings.apiTokens.createdTitle') }}
 			</template>
 			<template #text>
-				<i18n-t
-					keypath="user.settings.apiTokens.tokenCreatedSuccess"
-					scope="global"
-				>
-					<template #token>
-						<code class="created-token">{{ createdToken }}</code>
-					</template>
-				</i18n-t>
-				<p>{{ $t('user.settings.apiTokens.tokenCreatedNotSeeAgain') }}</p>
+				<Message>
+					<i18n-t
+						keypath="user.settings.apiTokens.tokenCreatedSuccess"
+						scope="global"
+					>
+						<template #token>
+							<code class="created-token">{{ createdToken }}</code>
+						</template>
+					</i18n-t><br>
+					{{ $t('user.settings.apiTokens.tokenCreatedNotSeeAgain') }}
+				</Message>
 			</template>
 			<template #actions>
 				<XButton
