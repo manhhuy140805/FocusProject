@@ -126,7 +126,7 @@ test.describe('User Settings', () => {
 	})
 
 	test('Updates the week start day', async ({authenticatedPage: page, apiContext, userToken}) => {
-		await page.goto('/user/settings/general')
+		await page.goto('/user/settings/appearance')
 		await page.waitForLoadState('networkidle')
 
 		// Wait for the settings page to be fully loaded and find the select by its label

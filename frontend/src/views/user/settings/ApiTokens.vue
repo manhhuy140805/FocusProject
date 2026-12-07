@@ -3,7 +3,7 @@ import {useQuery} from '@tanstack/vue-query'
 import {apiTokensQuery, useDeleteApiTokenMutation, useRotateApiTokenMutation} from '@/client/queries/apiTokens'
 import {isApiTokenExpired} from '@/helpers/apiToken'
 import {computed, onMounted, ref} from 'vue'
-import {useRoute} from 'vue-router'
+import {useRoute, useRouter} from 'vue-router'
 import {useRouteQuery} from '@vueuse/router'
 import {normalizePageNumber} from '@/client/queries/pagination'
 import {useClampedPage} from '@/composables/useClampedPage'
@@ -57,9 +57,25 @@ const showDeleteModal = ref<boolean>(false)
 const tokenToDelete = ref<IApiToken>()
 
 const route = useRoute()
+const router = useRouter()
 
 const initialTitle = ref('')
 const initialScopes = ref('')
+
+// Query params seed a one-off create flow; drop them once consumed so a reload
+// does not resurrect the dialog on top of the token list.
+function clearCreateQuery() {
+	if (!route.query.title && !route.query.scopes) return
+	const query = {...route.query}
+	delete query.title
+	delete query.scopes
+	router.replace({query})
+}
+
+function closeCreate() {
+	showCreateForm.value = false
+	clearCreateQuery()
+}
 
 onMounted(() => {
 	// Apply query parameters if present
@@ -96,6 +112,7 @@ function formatPermissionTitle(title: string): string {
 function onTokenCreated(token: IApiToken) {
 	createdToken.value = token.token ?? ''
 	showCreateForm.value = false
+	clearCreateQuery()
 }
 </script>
 
@@ -113,7 +130,9 @@ function onTokenCreated(token: IApiToken) {
 					</BaseButton>.
 				</p>
 			</div>
+			<!-- The empty state carries the action on its own, so the header stays quiet then. -->
 			<XButton
+				v-if="tokens.length > 0"
 				:loading="isFetching || deleteMutation.isPending.value"
 				@click="showCreateForm = true"
 			>
@@ -210,7 +229,7 @@ function onTokenCreated(token: IApiToken) {
 		<Modal
 			:enabled="showCreateForm"
 			wide
-			@close="showCreateForm = false"
+			@close="closeCreate"
 		>
 			<template #header>
 				{{ $t('user.settings.apiTokens.createDialogTitle') }}
@@ -221,7 +240,7 @@ function onTokenCreated(token: IApiToken) {
 					:initial-title="initialTitle"
 					:initial-scopes="initialScopes"
 					@created="onTokenCreated"
-					@cancel="showCreateForm = false"
+					@cancel="closeCreate"
 				/>
 			</template>
 			<template #actions>

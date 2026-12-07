@@ -149,7 +149,7 @@ function doDelete() {
 		:class="{'is-loading': showInitialLoader || reloading}"
 	>
 		<div
-			v-if="!isLoadingInitial && !showNewForm"
+			v-if="!isLoadingInitial && !showNewForm && hasWebhooks"
 			class="webhook-manager__actions"
 		>
 			<XButton @click="showNewForm = true">
