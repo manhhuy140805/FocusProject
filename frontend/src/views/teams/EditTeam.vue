@@ -1,8 +1,14 @@
 <template>
 	<div
-		class="loader-container is-max-width-desktop"
+		class="loader-container is-max-width-desktop team-edit"
 		:class="{ 'is-loading': showTeamLoading }"
 	>
+		<header class="team-edit__header">
+			<h1 class="team-edit__title text-page-title">
+				{{ team?.name }}
+			</h1>
+		</header>
+
 		<EditTeamForm
 			v-if="team && userIsAdmin && !team.external_id"
 			:key="team.id"
@@ -296,8 +302,23 @@ async function leave() {
 </script>
 
 <style lang="scss" scoped>
+.team-edit {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4, 1rem);
+}
+
+.team-edit__header {
+	margin-block-end: 0;
+}
+
+.team-edit__title {
+	margin: 0;
+	color: var(--text-primary, var(--text-strong));
+}
+
 .card.is-fullwidth {
-	margin-block-end: 1rem;
+	margin-block-end: 0;
 
 	.content {
 		padding: 0;

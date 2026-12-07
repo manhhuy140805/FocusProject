@@ -183,7 +183,7 @@ async function saveViewPosition(e: {newIndex: number}) {
 			/>
 			<div
 				v-if="isAdmin"
-				class="is-flex is-justify-content-end mbe-4"
+				class="views-toolbar"
 			>
 				<XButton
 					:loading="isLoading"
@@ -200,7 +200,7 @@ async function saveViewPosition(e: {newIndex: number}) {
 
 			<div
 				v-if="views?.length > 0"
-				class="has-horizontal-overflow"
+				class="has-horizontal-overflow views-table"
 			>
 				<table class="table has-actions is-striped is-hoverable is-fullwidth">
 					<thead>
@@ -282,15 +282,32 @@ async function saveViewPosition(e: {newIndex: number}) {
 	</Modal>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
+.views-toolbar {
+	display: flex;
+	justify-content: flex-end;
+	margin-block-end: var(--space-4, 1rem);
+}
+
+.views-table {
+	border: 1px solid var(--border-subtle, var(--border));
+	border-radius: var(--radius-lg, $radius);
+
+	table {
+		margin-block-end: 0;
+	}
+}
+
 .handle {
 	cursor: grab;
-	margin-inline-start: .25rem;
+	margin-inline-start: var(--space-1, 0.25rem);
+	color: var(--text-secondary, var(--text-muted));
 }
 
 .actions {
 	display: flex;
 	align-items: center;
 	justify-content: flex-end;
+	gap: var(--space-1, 0.25rem);
 }
 </style>

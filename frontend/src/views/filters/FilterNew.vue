@@ -4,10 +4,11 @@
 		@close="goBack()"
 	>
 		<Card
-			class="has-no-shadow"
+			class="filter-create"
+			:shadow="false"
 			:title="$t('filters.create.title')"
 		>
-			<p>
+			<p class="filter-create__description">
 				{{ $t('filters.create.description') }}
 			</p>
 			<FormField
@@ -106,3 +107,15 @@ async function create() {
 	}
 }
 </script>
+
+<style lang="scss" scoped>
+.filter-create {
+	border: none;
+}
+
+.filter-create__description {
+	margin-block: 0 var(--space-4, 1rem);
+	color: var(--text-secondary, var(--text));
+	line-height: var(--leading-normal, 1.5);
+}
+</style>

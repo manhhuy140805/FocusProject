@@ -1,9 +1,12 @@
 <template>
-	<div>
-		<h3 class="has-text-weight-bold share-heading">
+	<div class="sharing-list">
+		<h3 class="has-text-weight-bold share-heading sharing-list__heading">
 			{{ $t('project.share.userTeam.shared', {type: typeNames}) }}
 		</h3>
-		<div v-if="userIsAdmin">
+		<div
+			v-if="userIsAdmin"
+			class="sharing-list__search"
+		>
 			<div class="field has-addons">
 				<p
 					class="control is-expanded"
@@ -40,7 +43,7 @@
 
 		<div
 			v-if="identifiedShares.length > 0"
-			class="has-horizontal-overflow mbe-4"
+			class="has-horizontal-overflow mbe-4 sharing-list__table"
 		>
 			<table class="table has-actions is-striped is-hoverable is-fullwidth">
 				<tbody>
@@ -225,3 +228,32 @@ async function removeShare() {
 	if (shareToDelete.value === share) shareToDelete.value = null
 }
 </script>
+
+<style lang="scss" scoped>
+.sharing-list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3, 0.75rem);
+}
+
+.sharing-list__heading {
+	margin: 0;
+	color: var(--text-primary, var(--text-strong));
+	font-size: var(--text-card-title, 1rem);
+	line-height: var(--leading-tight, 1.25);
+}
+
+.sharing-list__search {
+	margin-block-end: 0;
+}
+
+.sharing-list__table {
+	margin-block-end: 0;
+	border: 1px solid var(--border-subtle, var(--border));
+	border-radius: var(--radius-lg, $radius);
+
+	table {
+		margin-block-end: 0;
+	}
+}
+</style>

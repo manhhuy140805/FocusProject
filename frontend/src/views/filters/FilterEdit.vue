@@ -12,6 +12,7 @@
 		<ErrorMessage v-if="loadError" />
 		<form
 			v-else
+			class="filter-edit__form"
 			@submit.prevent="save()"
 		>
 			<FormField
@@ -126,3 +127,15 @@ async function save() {
 	}
 }
 </script>
+
+<style lang="scss" scoped>
+.filter-edit__form {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4, 1rem);
+
+	:deep(.field) {
+		margin-block-end: 0;
+	}
+}
+</style>

@@ -5,21 +5,23 @@
 		:primary-disabled="label.title === ''"
 		@create="newLabel()"
 	>
-		<FormField
-			id="labelTitle"
-			v-model="label.title"
-			v-focus
-			:label="$t('label.attributes.title')"
-			:disabled="showLoading"
-			:loading="loading"
-			:placeholder="$t('label.attributes.titlePlaceholder')"
-			type="text"
-			:error="showError && label.title === '' ? $t('label.create.titleRequired') : null"
-			@keyup.enter="newLabel()"
-		/>
-		<FormField :label="$t('label.attributes.color')">
-			<ColorPicker v-model="label.hex_color" />
-		</FormField>
+		<div class="label-create__fields">
+			<FormField
+				id="labelTitle"
+				v-model="label.title"
+				v-focus
+				:label="$t('label.attributes.title')"
+				:disabled="showLoading"
+				:loading="loading"
+				:placeholder="$t('label.attributes.titlePlaceholder')"
+				type="text"
+				:error="showError && label.title === '' ? $t('label.create.titleRequired') : null"
+				@keyup.enter="newLabel()"
+			/>
+			<FormField :label="$t('label.attributes.color')">
+				<ColorPicker v-model="label.hex_color" />
+			</FormField>
+		</div>
 	</CreateEdit>
 </template>
 
@@ -83,3 +85,15 @@ async function newLabel() {
 	}
 }
 </script>
+
+<style lang="scss" scoped>
+.label-create__fields {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4, 1rem);
+
+	:deep(.field) {
+		margin-block-end: 0;
+	}
+}
+</style>

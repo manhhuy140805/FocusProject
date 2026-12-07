@@ -33,7 +33,7 @@
 		<p
 			v-if="showPrivateHint"
 			v-cy="'timeEntryPrivateHint'"
-			class="help mbe-3"
+			class="help time-entry-form__hint"
 		>
 			{{ $t('timeTracking.form.privateHint') }}
 		</p>
@@ -115,7 +115,7 @@
 		<p
 			v-if="backdatedStopAt !== null"
 			v-cy="'backdatedStopHint'"
-			class="help"
+			class="help time-entry-form__hint"
 		>
 			{{ $t('timeTracking.form.endsSpanningEntriesAt', {time: formatDayTime(backdatedStopAt, timeFormat)}) }}
 		</p>
@@ -406,9 +406,26 @@ function cancelEdit() {
 </script>
 
 <style lang="scss" scoped>
+.time-entry-form {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4, 1rem);
+
+	:deep(.field) {
+		margin-block-end: 0;
+	}
+}
+
+.time-entry-form__hint {
+	margin: 0;
+	color: var(--text-secondary, var(--grey-500));
+	font-size: var(--text-meta, 0.8125rem);
+	line-height: var(--leading-normal, 1.5);
+}
+
 .field-columns {
 	display: flex;
-	gap: 1rem;
+	gap: var(--space-4, 1rem);
 
 	> .field {
 		flex: 1;
@@ -426,17 +443,18 @@ function cancelEdit() {
 	justify-content: center;
 	block-size: 2.5em;
 	inline-size: 2.5em;
-	border-radius: $radius;
+	border-radius: var(--radius-md, $radius);
 	color: var(--primary);
-	transition: background-color $transition;
+	transition: background-color var(--transition-base, $transition);
 
 	&:hover {
-		background-color: var(--grey-100);
+		background-color: var(--surface-elevated, var(--grey-100));
 	}
 }
 
 .form-actions {
 	display: flex;
-	gap: .5rem;
+	flex-wrap: wrap;
+	gap: var(--space-2, 0.5rem);
 }
 </style>

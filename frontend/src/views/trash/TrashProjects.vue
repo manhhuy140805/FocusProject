@@ -85,14 +85,18 @@
 					</li>
 				</ul>
 			</Card>
-			<p
+			<div
 				v-else-if="showEmptyState"
 				ref="emptyStateElement"
 				tabindex="-1"
-				class="has-text-centered has-text-grey is-italic"
+				class="trash-empty"
 			>
-				{{ $t('trash.noProjects') }}
-			</p>
+				<EmptyState
+					compact
+					icon="trash-alt"
+					:title="$t('trash.noProjects')"
+				/>
+			</div>
 		</div>
 
 		<PaginationEmit
@@ -135,6 +139,7 @@ import {useQuery} from '@tanstack/vue-query'
 import BaseButton from '@/components/base/BaseButton.vue'
 import Card from '@/components/misc/Card.vue'
 import ColorBubble from '@/components/misc/ColorBubble.vue'
+import EmptyState from '@/components/misc/EmptyState.vue'
 import Modal from '@/components/misc/Modal.vue'
 import PaginationEmit from '@/components/misc/PaginationEmit.vue'
 import EmptyTrashModal from '@/components/trash/EmptyTrashModal.vue'
@@ -197,36 +202,43 @@ function toggle(projectId: number) {
 </script>
 
 <style lang="scss" scoped>
+.trash-empty {
+	padding-block: var(--space-4, 1rem);
+}
+
 .trashed-projects {
 	list-style: none;
 	margin: 0;
-	padding: .5rem;
+	padding: var(--space-2, 0.5rem);
 }
 
 .trashed-project {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: .5rem;
-	padding: .4rem;
-	border-radius: $radius;
+	gap: var(--space-2, 0.5rem);
+	padding: var(--space-2, 0.5rem);
+	border-radius: var(--radius-md, $radius);
+	transition: background-color var(--transition-base, $transition);
 
 	&:hover {
-		background-color: var(--grey-100);
+		background-color: var(--surface-elevated, var(--grey-100));
 	}
 }
 
 .trashed-project__title {
 	min-inline-size: 0;
 	overflow-wrap: anywhere;
+	color: var(--text-primary, var(--text-strong));
+	font-weight: 600;
 }
 
 .trashed-project__toggle {
 	display: inline-flex;
 	align-items: center;
-	gap: .25rem;
-	color: var(--grey-500);
-	font-size: .9rem;
+	gap: var(--space-1, 0.25rem);
+	color: var(--text-secondary, var(--grey-500));
+	font-size: var(--text-meta, 0.8125rem);
 
 	&:hover {
 		color: var(--primary);
@@ -234,8 +246,8 @@ function toggle(projectId: number) {
 }
 
 .trashed-project__chevron {
-	font-size: .7rem;
-	transition: transform $transition;
+	font-size: 0.7rem;
+	transition: transform var(--transition-base, $transition);
 
 	&.is-collapsed {
 		transform: rotate(-90deg);
@@ -244,21 +256,21 @@ function toggle(projectId: number) {
 
 .trashed-project__meta {
 	margin-inline-start: auto;
-	padding-inline: .25rem .5rem;
-	color: var(--grey-500);
-	font-size: .85rem;
+	padding-inline: var(--space-1, 0.25rem) var(--space-2, 0.5rem);
+	color: var(--text-secondary, var(--grey-500));
+	font-size: var(--text-meta, 0.8125rem);
 	white-space: nowrap;
 }
 
 .trashed-sub-projects {
 	list-style: none;
-	margin: 0 0 .5rem;
-	padding: 0 .4rem;
-	color: var(--grey-600);
-	font-size: .9rem;
+	margin: 0 0 var(--space-2, 0.5rem);
+	padding: 0 var(--space-2, 0.5rem);
+	color: var(--text-secondary, var(--grey-600));
+	font-size: var(--text-body, 0.875rem);
 
 	li {
-		padding-block: .15rem;
+		padding-block: 0.15rem;
 	}
 }
 </style>

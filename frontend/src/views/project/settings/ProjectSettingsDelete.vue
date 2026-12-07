@@ -11,14 +11,14 @@
 			<template v-if="count">
 				<p
 					v-cy="'projectDeleteNotice'"
-					class="tw:text-balance"
+					class="project-delete__notice tw:text-balance"
 				>
 					{{ trashNotice }}
 				</p>
 				<p
 					v-if="count.time_entries"
 					v-cy="'projectDeleteTimeEntries'"
-					class="tw:text-balance has-text-weight-bold"
+					class="project-delete__time-entries tw:text-balance has-text-weight-bold"
 				>
 					{{ timeEntriesNotice }}
 				</p>
@@ -26,7 +26,7 @@
 			<p
 				v-else-if="countFailed"
 				v-cy="'projectDeleteNotice'"
-				class="tw:text-balance"
+				class="project-delete__notice tw:text-balance"
 			>
 				{{ $t('project.delete.toTrashFallback', {days: TRASH_RETENTION_DAYS}) }}
 			</p>
@@ -106,3 +106,21 @@ async function deleteProject() {
 	}], {takeFocus: true})
 }
 </script>
+
+<style lang="scss" scoped>
+.project-delete__notice {
+	margin-block: 0 var(--space-3, 0.75rem);
+	color: var(--text-primary, var(--text));
+	line-height: var(--leading-normal, 1.5);
+
+	&:last-child {
+		margin-block-end: 0;
+	}
+}
+
+.project-delete__time-entries {
+	margin: 0;
+	color: var(--text-secondary, var(--text));
+	line-height: var(--leading-normal, 1.5);
+}
+</style>

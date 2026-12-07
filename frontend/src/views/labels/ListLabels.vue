@@ -1,34 +1,47 @@
 <template>
 	<div
 		:class="{ 'is-loading': showLoading}"
-		class="loader-container"
+		class="loader-container labels-directory"
 	>
-		<XButton
-			:to="{name:'labels.create'}"
-			class="is-pulled-end"
-			icon="plus"
-		>
-			{{ $t('label.create.header') }}
-		</XButton>
-
-		<div class="content">
-			<h1>{{ $t('label.manage') }}</h1>
-			<p v-if="labels.length > 0">
-				{{ $t('label.description') }}
-			</p>
-			<p
-				v-else
-				class="has-text-centered has-text-grey is-italic"
+		<header class="labels-header">
+			<h1 class="labels-title text-page-title">
+				{{ $t('label.manage') }}
+			</h1>
+			<XButton
+				:to="{name:'labels.create'}"
+				icon="plus"
 			>
-				{{ $t('label.newCTA') }}
-				<RouterLink :to="{name:'labels.create'}">
-					{{ $t('label.create.title') }}.
-				</RouterLink>
-			</p>
-		</div>
+				{{ $t('label.create.header') }}
+			</XButton>
+		</header>
 
-		<div class="columns">
-			<div class="labels-list column">
+		<p
+			v-if="labels.length > 0"
+			class="labels-description"
+		>
+			{{ $t('label.description') }}
+		</p>
+
+		<EmptyState
+			v-if="labels.length === 0"
+			icon="tags"
+			:title="$t('label.newCTA')"
+		>
+			<template #actions>
+				<XButton
+					:to="{name:'labels.create'}"
+					icon="plus"
+				>
+					{{ $t('label.create.title') }}
+				</XButton>
+			</template>
+		</EmptyState>
+
+		<div
+			v-else
+			class="labels-layout"
+		>
+			<div class="labels-list">
 				<RouterLink
 					v-for="label in labels"
 					:key="label.id"
@@ -52,14 +65,17 @@
 			</div>
 			<div
 				v-if="isLabelEdit"
-				class="column is-4"
+				class="labels-edit"
 			>
 				<Card
 					:title="$t('label.edit.header')"
 					:show-close="true"
 					@close="() => isLabelEdit = false"
 				>
-					<form @submit.prevent="editLabelSubmit()">
+					<form
+						class="label-edit-form"
+						@submit.prevent="editLabelSubmit()"
+					>
 						<FormField
 							v-model="labelEditLabel.title"
 							:label="$t('label.attributes.title')"
@@ -76,7 +92,7 @@
 						<FormField :label="$t('label.attributes.color')">
 							<ColorPicker v-model="labelEditLabel.hex_color" />
 						</FormField>
-						<div class="field has-addons">
+						<div class="field has-addons label-edit-form__actions">
 							<div class="control is-expanded">
 								<XButton
 									:loading="loading"
@@ -98,24 +114,24 @@
 					</form>
 				</Card>
 			</div>
-
-			<Modal
-				:enabled="showDeleteModal"
-				@close="showDeleteModal = false"
-				@submit="deleteLabel(labelToDelete)"
-			>
-				<template #header>
-					<span>{{ $t('task.label.delete.header') }}</span>
-				</template>
-
-				<template #text>
-					<p>
-						{{ $t('task.label.delete.text1') }}<br>
-						{{ $t('task.label.delete.text2') }}
-					</p>
-				</template>
-			</Modal>
 		</div>
+
+		<Modal
+			:enabled="showDeleteModal"
+			@close="showDeleteModal = false"
+			@submit="deleteLabel(labelToDelete)"
+		>
+			<template #header>
+				<span>{{ $t('task.label.delete.header') }}</span>
+			</template>
+
+			<template #text>
+				<p class="label-delete-text">
+					{{ $t('task.label.delete.text1') }}<br>
+					{{ $t('task.label.delete.text2') }}
+				</p>
+			</template>
+		</Modal>
 	</div>
 </template>
 
@@ -126,6 +142,7 @@ import {useI18n} from 'vue-i18n'
 import BaseButton from '@/components/base/BaseButton.vue'
 import Editor from '@/components/input/AsyncEditor'
 import ColorPicker from '@/components/input/ColorPicker.vue'
+import EmptyState from '@/components/misc/EmptyState.vue'
 import FormField from '@/components/input/FormField.vue'
 
 import {useAuthStore} from '@/stores/auth'
@@ -203,19 +220,83 @@ function showDeleteDialoge(label: Label) {
 </script>
 
 <style lang="scss" scoped>
+.labels-directory {
+	inline-size: 100%;
+}
+
+.labels-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-4, 1rem);
+	margin-block-end: var(--space-5, 1.25rem);
+}
+
+.labels-title {
+	margin: 0;
+	color: var(--text-primary, var(--text-strong));
+}
+
+.labels-description {
+	margin-block: 0 var(--space-4, 1rem);
+	color: var(--text-secondary, var(--text));
+	line-height: var(--leading-normal, 1.5);
+}
+
+.labels-layout {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: var(--space-4, 1rem);
+}
+
+.labels-list {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: var(--space-2, 0.5rem);
+	flex: 1 1 320px;
+}
+
+.labels-edit {
+	flex: 0 1 24rem;
+	inline-size: 100%;
+}
+
+.label-edit-form {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4, 1rem);
+
+	:deep(.field) {
+		margin-block-end: 0;
+	}
+
+	&__actions {
+		margin-block-end: 0;
+	}
+}
+
+.label-delete-text {
+	margin: 0;
+	color: var(--text-secondary, var(--text));
+	line-height: var(--leading-normal, 1.5);
+}
+
 .label-edit-button {
 	border-radius: 100%;
-	background-color: rgba(0,0,0,0.2);
+	background-color: rgba(0, 0, 0, 0.2);
 	inline-size: 1rem;
 	block-size: 1rem;
 	display: flex;
-  	align-items: center;
-  	justify-content: center;
+	align-items: center;
+	justify-content: center;
 	color: #ffffff; // always white
-	margin-inline-start: .25rem;
+	margin-inline-start: 0.25rem;
 
 	.icon {
-		block-size: .5rem;
+		block-size: 0.5rem;
 	}
 }
 </style>

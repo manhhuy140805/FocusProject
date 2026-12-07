@@ -8,16 +8,18 @@
 		@primary="duplicate"
 	>
 		<ErrorMessage v-if="loadError" />
-		<template v-else>
-			<p>{{ $t('project.duplicate.text') }}</p>
+		<div
+			v-else
+			class="project-duplicate__fields"
+		>
+			<p class="project-duplicate__text">
+				{{ $t('project.duplicate.text') }}
+			</p>
 			<ProjectSearch v-model="parentProject" />
-			<FancyCheckbox
-				v-model="duplicateShares"
-				class="mbs-2"
-			>
+			<FancyCheckbox v-model="duplicateShares">
 				{{ $t('project.duplicate.shares') }}
 			</FancyCheckbox>
-		</template>
+		</div>
 	</CreateEdit>
 </template>
 
@@ -81,3 +83,17 @@ async function duplicate() {
 	}
 }
 </script>
+
+<style lang="scss" scoped>
+.project-duplicate__fields {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4, 1rem);
+}
+
+.project-duplicate__text {
+	margin: 0;
+	color: var(--text-secondary, var(--text));
+	line-height: var(--leading-normal, 1.5);
+}
+</style>

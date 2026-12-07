@@ -54,7 +54,7 @@ const emit = defineEmits<{
 <style lang="scss" scoped>
 .trash-row-actions {
 	display: inline-flex;
-	gap: .25rem;
+	gap: var(--space-1, 0.25rem);
 }
 
 .trash-action {
@@ -63,13 +63,15 @@ const emit = defineEmits<{
 	justify-content: center;
 	inline-size: 2rem;
 	block-size: 2rem;
-	border-radius: $radius;
-	color: var(--grey-500);
-	transition: color $transition, background-color $transition;
+	border-radius: var(--radius-md, $radius);
+	color: var(--text-secondary, var(--grey-500));
+	transition:
+		color var(--transition-base, $transition),
+		background-color var(--transition-base, $transition);
 
 	&:hover {
 		color: var(--primary);
-		background-color: var(--grey-200);
+		background-color: var(--surface-elevated, var(--grey-200));
 	}
 
 	&--danger:hover {
