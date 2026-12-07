@@ -453,8 +453,11 @@
     "favoriteDescription": "This project has all tasks marked as favorites.",
     "create": {
       "header": "New project",
+      "action": "Create project",
       "titlePlaceholder": "The project's title goes here…",
       "addTitleRequired": "Please specify a title.",
+      "titleTooLong": "The project title must be 250 characters or less.",
+      "identifierTooLong": "The project identifier must be 10 characters or less.",
       "createdSuccess": "The project was successfully created.",
       "addProjectRequired": "Please specify a project or set a default project in the settings."
     },

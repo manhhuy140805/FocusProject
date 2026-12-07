@@ -8,7 +8,10 @@
 			:key="`project_${item.id}_${index}`"
 			class="project-grid-item"
 		>
-			<ProjectCard :project="item" />
+			<ProjectCard
+				:project="item"
+				:parent-project="parentProjects[item.parent_project_id] ?? null"
+			/>
 		</li>
 	</ul>
 </template>
@@ -24,10 +27,12 @@ const props = withDefaults(defineProps<{
 	showArchived?: boolean,
 	itemLimit?: boolean,
 	showEvenNumberOfProjects?: boolean,
+	parentProjects?: Record<number, ProjectResponse>,
 }>(), {
 	showArchived: false,
 	itemLimit: false,
 	showEvenNumberOfProjects: false,
+	parentProjects: () => ({}),
 })
 
 const filteredProjects = computed(() => {

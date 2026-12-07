@@ -65,7 +65,7 @@ function makeProject(overrides: Partial<ProjectResponse> = {}): ProjectResponse 
 	}
 }
 
-async function mountCard(project: ProjectResponse) {
+async function mountCard(project: ProjectResponse, parentProject: ProjectResponse | null = null) {
 	setActivePinia(createPinia())
 	const router = createRouter({
 		history: createMemoryHistory(),
@@ -84,7 +84,7 @@ async function mountCard(project: ProjectResponse) {
 	})
 
 	wrapper = mount(ProjectCard, {
-		props: {project},
+		props: {project, parentProject},
 		global: {
 			plugins: [
 				i18n,
@@ -127,7 +127,7 @@ describe('ProjectCard', () => {
 		queryClient = undefined
 	})
 
-	it('renders title, identifier, plain-text description, owner avatar, updated time, and view pills without extra API calls', async () => {
+	it('renders title, identifier, plain-text description, owner avatar, owner name, updated time, and view pills without extra API calls', async () => {
 		const card = await mountCard(makeProject())
 
 		expect(card.text()).toContain('Alpha Project')
@@ -135,12 +135,28 @@ describe('ProjectCard', () => {
 		expect(card.find('.project-description').text()).toBe('Build core features')
 		expect(card.find('.project-description').html()).not.toContain('<strong>')
 		expect(card.find('.user-avatar-stub').attributes('data-username')).toBe('alice')
+		expect(card.find('.project-owner-name').text()).toBe('Alice')
 		expect(card.find('time.project-updated').attributes('datetime')).toBe('2026-12-05T10:00:00Z')
 		expect(card.findAll('.project-view-pill')).toHaveLength(2)
-		expect(card.find('.project-card').attributes('style')).toContain('border-inline-start')
+		expect(card.find('.project-card__cover').attributes('style')).toContain('#3b82f6')
+		expect(card.find('.project-card__badge').attributes('style')).toContain('#3b82f6')
 		expect(sdk.tasksList).not.toHaveBeenCalled()
 		expect(sdk.projectTasksList).not.toHaveBeenCalled()
 		expect(sdk.projectUsersList).not.toHaveBeenCalled()
+	})
+
+	it('renders a parent breadcrumb from the resolved parent project', async () => {
+		const parent = makeProject({id: 9, title: 'Platform', identifier: 'PLAT'})
+		const card = await mountCard(makeProject({parent_project_id: 9}), parent)
+
+		expect(card.find('.project-parent').exists()).toBe(true)
+		expect(card.find('.project-parent').text()).toContain('Platform')
+	})
+
+	it('does not render a parent breadcrumb for a top-level project', async () => {
+		const card = await mountCard(makeProject({parent_project_id: 0}))
+
+		expect(card.find('.project-parent').exists()).toBe(false)
 	})
 
 	it('toggles favorite on normal non-archived projects and hides favorite on archived or pseudo-projects', async () => {

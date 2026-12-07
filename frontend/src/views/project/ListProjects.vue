@@ -71,6 +71,7 @@
 			v-if="filteredProjects.length > 0"
 			:projects="filteredProjects"
 			:show-archived="showArchived"
+			:parent-projects="projectList.projects"
 		/>
 		<EmptyState
 			v-else-if="!projectList.isLoading && hasActiveSearch"
