@@ -83,19 +83,6 @@
 			>
 				{{ $t('user.auth.login') }}
 			</XButton>
-			<p
-				v-if="registrationEnabled"
-				class="auth-footer-text mbs-4"
-			>
-				{{ $t('user.auth.noAccountYet') }}
-				<RouterLink
-					:to="{ name: 'user.register' }"
-					type="secondary"
-					class="inline-link"
-				>
-					{{ $t('user.auth.createAccount') }}
-				</RouterLink>
-			</p>
 		</form>
 
 		<div
@@ -150,7 +137,6 @@ const authStore = useAuthStore()
 const configStore = useConfigStore()
 const {redirectIfSaved} = useRedirectToLastVisited()
 
-const registrationEnabled = computed(() => configStore.auth.local.registration_enabled)
 const localAuthEnabled = computed(() => configStore.auth.local.enabled)
 const ldapAuthEnabled = computed(() => configStore.auth.ldap.enabled)
 
@@ -263,11 +249,6 @@ async function submit() {
 	}
 }
 
-// Underline links sitting inside body text so they're not distinguished by color alone
-.inline-link {
-	text-decoration: underline;
-}
-
 .label-with-link {
 	display: flex;
 	justify-content: space-between;
@@ -277,12 +258,6 @@ async function submit() {
 	.label {
 		margin-block-end: 0;
 	}
-}
-
-.auth-footer-text {
-	color: var(--text-secondary);
-	font-size: 0.9rem;
-	text-align: center;
 }
 
 .openid-providers {

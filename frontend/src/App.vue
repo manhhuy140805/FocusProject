@@ -27,6 +27,7 @@
 			<NoAuthWrapper
 				v-else
 				show-api-config
+				:layout="noAuthLayout"
 			>
 				<RouterView v-if="showNoAuthRoute" />
 			</NoAuthWrapper>
@@ -98,6 +99,8 @@ const showAuthLayout = computed(() => authStore.authUser && typeof route.name ==
 // (logout, expired session) while the old route is still current. Mounting it there
 // would run app components against a null `authStore.info`.
 const showNoAuthRoute = computed(() => typeof route.name === 'string' && AUTH_ROUTE_NAMES.has(route.name))
+
+const noAuthLayout = computed<'centered' | 'split'>(() => route.meta?.authLayout === 'split' ? 'split' : 'centered')
 
 useBodyClass('is-touch', isTouchDevice())
 const keyboardShortcutsActive = computed(() => baseStore.keyboardShortcutsActive)

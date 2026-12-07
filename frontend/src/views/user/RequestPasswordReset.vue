@@ -41,15 +41,16 @@
 				<XButton
 					type="submit"
 					:loading="passwordResetMutation.isPending.value"
+					class="is-fullwidth"
 				>
 					{{ $t('user.auth.resetPasswordAction') }}
 				</XButton>
-				<XButton
+				<RouterLink
 					:to="{ name: 'user.login' }"
-					variant="secondary"
+					class="auth-back-link"
 				>
-					{{ $t('user.auth.login') }}
-				</XButton>
+					{{ $t('user.auth.backToSignIn') }}
+				</RouterLink>
 			</div>
 		</form>
 	</div>
@@ -84,7 +85,21 @@ async function requestPasswordReset() {
 <style lang="scss" scoped>
 .auth-actions {
 	display: flex;
-	flex-wrap: wrap;
-	gap: var(--space-2, 0.5rem);
+	flex-direction: column;
+	align-items: stretch;
+	gap: var(--space-3, 0.75rem);
+}
+
+.auth-back-link {
+	align-self: center;
+	padding-block: var(--space-1, 0.25rem);
+	color: var(--text-secondary);
+	font-size: 0.9rem;
+	text-decoration: underline;
+	text-underline-offset: 0.15em;
+
+	&:hover {
+		color: var(--primary);
+	}
 }
 </style>

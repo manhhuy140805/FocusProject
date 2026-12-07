@@ -18,7 +18,7 @@
 			</RouterLink>
 		</template>
 	</template>
-	<div v-else-if="isInvite || configStore.auth.local.registration_enabled">
+	<div v-else-if="isInvite">
 		<Message
 			v-if="isInvite && inviteState.status === 'ready' && inviteState.link.teams?.length"
 			class="mbe-4"
@@ -127,6 +127,12 @@
 		variant="warning"
 	>
 		{{ $t('user.auth.registrationDisabled') }}
+		<RouterLink
+			:to="{ name: 'user.login' }"
+			class="inline-link"
+		>
+			{{ $t('user.auth.login') }}
+		</RouterLink>
 	</Message>
 </template>
 
