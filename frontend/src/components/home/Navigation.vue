@@ -33,6 +33,20 @@
 			</BaseButton>
 		</div>
 
+		<div class="sidebar-create-task">
+			<BaseButton
+				v-tooltip="tooltipFor($t('task.create.sidebarAction'))"
+				variant="secondary"
+				class="sidebar-create-task-button"
+				data-cy="sidebarCreateTask"
+				:aria-label="$t('task.create.sidebarAction')"
+				@click="baseStore.setCreateTaskActive(true)"
+			>
+				<Icon icon="plus" />
+				<span v-if="!effectiveCollapsed">{{ $t('task.create.sidebarAction') }}</span>
+			</BaseButton>
+		</div>
+
 		<nav
 			class="menu top-menu"
 			:aria-label="$t('navigation.main')"
@@ -402,6 +416,39 @@ const savedFilterProjects = computed(() => projectList.savedFilterProjects)
 		outline: 2px solid var(--accent-primary);
 		outline-offset: 2px;
 	}
+}
+
+.sidebar-create-task {
+	padding-inline: var(--space-3);
+	padding-block-end: var(--space-3);
+}
+
+.sidebar-create-task-button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-2);
+	inline-size: 100%;
+	block-size: 2.25rem;
+	border: 1px solid var(--border-subtle);
+	border-radius: var(--radius-md);
+	background: var(--surface-elevated);
+	color: var(--text-primary);
+	font-family: var(--font-sans);
+	font-size: var(--text-meta);
+	font-weight: 600;
+	box-shadow: none;
+
+	&:hover,
+	&:focus-visible {
+		border-color: var(--accent-primary);
+		background: color-mix(in srgb, var(--accent-primary) 8%, var(--surface-elevated));
+	}
+}
+
+.menu-container.is-collapsed .sidebar-create-task-button {
+	justify-content: center;
+	padding-inline: 0;
 }
 
 .sidebar-projects {

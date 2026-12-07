@@ -17,12 +17,26 @@ function prefillUrl(params: Record<string, string>) {
 	return '/?' + new URLSearchParams(params).toString()
 }
 
-async function createdTask(page: Page, apiContext: APIRequestContext, token: string) {
-	await expect(page).toHaveURL(/\/tasks\/\d+$/)
-	const id = page.url().match(/\/tasks\/(\d+)$/)![1]
-	const response = await apiContext.get(`/api/v2/tasks/${id}`, {headers: {Authorization: `Bearer ${token}`}})
+async function createdTask(apiContext: APIRequestContext, token: string) {
+	await expect.poll(async () => {
+		const response = await apiContext.get('/api/v2/tasks', {headers: {Authorization: `Bearer ${token}`}})
+		if (!response.ok()) {
+			return -1
+		}
+		return (await response.json()).items.length
+	}).toBe(1)
+
+	const response = await apiContext.get('/api/v2/tasks', {headers: {Authorization: `Bearer ${token}`}})
 	expect(response.ok()).toBe(true)
-	return response.json()
+	return (await response.json()).items[0]
+}
+
+async function submitCreateModal(page: Page) {
+	const dialog = page.locator('dialog.create-task-modal')
+	await expect(dialog).toBeVisible()
+	await expect(page.locator('[data-cy="createTask.title"]')).toBeFocused()
+	await page.locator('.create-task__submit').click()
+	await expect(dialog).not.toBeVisible()
 }
 
 test.describe('Quick add prefill', () => {
@@ -43,7 +57,16 @@ test.describe('Quick add prefill', () => {
 
 		await input.press('Enter')
 
-		const task = await createdTask(page, apiContext, token)
+		// The global create flow continues in the create work item modal with the
+		// prefilled title and description.
+		const title = page.locator('[data-cy="createTask.title"]')
+		await expect(title).toHaveValue('"Read *later tomorrow"')
+		await expect(page.locator('.create-task__description')).toContainText('https://example.com/article?a=1&b=2')
+		await expect(page.locator('.create-task__description')).toContainText('Some <b>notes</b>')
+
+		await submitCreateModal(page)
+
+		const task = await createdTask(apiContext, token)
 		expect(task.project_id).toBe(project.id)
 		// Quoted title: no label, no due date parsed from the page title.
 		expect(task.title).toBe('Read *later tomorrow')
@@ -65,7 +88,13 @@ test.describe('Quick add prefill', () => {
 		await expect(page.locator('.quick-actions .prefill-description')).toHaveCount(0)
 		await input.press('Enter')
 
-		const task = await createdTask(page, apiContext, token)
+		const title = page.locator('[data-cy="createTask.title"]')
+		await expect(title).toHaveValue('"Some page"')
+		await expect(page.locator('.create-task__description')).not.toContainText('https://example.com')
+
+		await submitCreateModal(page)
+
+		const task = await createdTask(apiContext, token)
 		expect(task.title).toBe('Some page')
 		expect(task.description ?? '').toBe('')
 	})
@@ -93,7 +122,12 @@ test.describe('Quick add prefill', () => {
 		await input.fill('Read this')
 		await input.press('Enter')
 
-		const task = await createdTask(page, apiContext, token)
+		await expect(page.locator('[data-cy="createTask.title"]')).toHaveValue('Read this')
+		await expect(page.locator('.create-task__description')).toContainText('https://example.com/only-url')
+
+		await submitCreateModal(page)
+
+		const task = await createdTask(apiContext, token)
 		expect(task.title).toBe('Read this')
 		expect(task.description).toBe('<p><a href="https://example.com/only-url">https://example.com/only-url</a></p>')
 	})
@@ -108,7 +142,11 @@ test.describe('Quick add prefill', () => {
 		await expect(input).toHaveValue('"Inbox"')
 		await input.press('Enter')
 
-		const task = await createdTask(page, apiContext, token)
+		await expect(page.locator('[data-cy="createTask.title"]')).toHaveValue('"Inbox"')
+
+		await submitCreateModal(page)
+
+		const task = await createdTask(apiContext, token)
 		expect(task.title).toBe('Inbox')
 	})
 

@@ -44,6 +44,12 @@
 				/>
 
 				<QuickActions />
+				<CreateTaskModal
+					:enabled="baseStore.createTaskActive"
+					:default-title="baseStore.createTaskPrefill?.title ?? ''"
+					:default-description="createTaskPrefillDescription"
+					@close="baseStore.setCreateTaskActive(false)"
+				/>
 
 				<RouterView
 					v-slot="{ Component }"
@@ -87,9 +93,12 @@ import {useRoute, useRouter} from 'vue-router'
 import {SHORTCUTS} from '@/constants/shortcuts'
 import Navigation from '@/components/home/Navigation.vue'
 import QuickActions from '@/components/quick-actions/QuickActions.vue'
+import CreateTaskModal from '@/components/tasks/CreateTaskModal.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 
 import {useBaseStore} from '@/stores/base'
+
+import {quickAddPrefillDescription} from '@/helpers/quickAddPrefill'
 
 import {useRouteWithModal} from '@/composables/useRouteWithModal'
 import {useRenewTokenOnFocus} from '@/composables/useRenewTokenOnFocus'
@@ -114,6 +123,12 @@ const baseStore = useBaseStore()
 const background = computed(() => baseStore.background)
 const blurHash = computed(() => baseStore.blurHash)
 const menuActive = computed(() => baseStore.menuActive)
+const createTaskPrefillDescription = computed(() => {
+	const prefill = baseStore.createTaskPrefill
+	return prefill !== null && (prefill.url !== '' || prefill.description !== '')
+		? quickAddPrefillDescription(prefill)
+		: ''
+})
 
 function showKeyboardShortcuts() {
 	baseStore.setKeyboardShortcutsActive(true)

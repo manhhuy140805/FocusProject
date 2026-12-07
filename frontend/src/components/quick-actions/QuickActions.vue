@@ -870,6 +870,19 @@ async function doCmd() {
 }
 
 async function newTask() {
+	if (!isQuickAddMode) {
+		// The global quick actions shortcut is the entry point for the full
+		// create-work-item modal; only the Electron quick-add window keeps the
+		// one-line inline create.
+		baseStore.setCreateTaskActive(true, {
+			title: query.value,
+			url: prefillDescription.value?.url ?? '',
+			description: prefillDescription.value?.description ?? '',
+		})
+		closeQuickActions()
+		return
+	}
+
 	let projectId = authStore.settings.default_project_id
 	if (currentProject.value?.id && currentProject.value.id > 0) {
 		projectId = currentProject.value.id
@@ -881,22 +894,17 @@ async function newTask() {
 	})
 	success({message: t('task.createSuccess')})
 
-	if (isQuickAddMode) {
-		const channel = new BroadcastChannel('vikunja-task-updates')
-		const type = openTaskAfterCreate ? 'task-created-open' : 'task-created'
-		channel.postMessage({type, taskId: task.id})
-		channel.close()
+	const channel = new BroadcastChannel('vikunja-task-updates')
+	const type = openTaskAfterCreate ? 'task-created-open' : 'task-created'
+	channel.postMessage({type, taskId: task.id})
+	channel.close()
 
-		if (openTaskAfterCreate) {
-			window.quickEntry?.showMainWindow()
-		}
-
-		closeQuickActions()
-		openTaskAfterCreate = false
-		return
+	if (openTaskAfterCreate) {
+		window.quickEntry?.showMainWindow()
 	}
 
-	await router.push({name: 'task.detail', params: {id: task.id}})
+	closeQuickActions()
+	openTaskAfterCreate = false
 }
 
 async function newProject() {

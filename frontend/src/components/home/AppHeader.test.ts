@@ -202,10 +202,11 @@ describe('AppHeader.vue', () => {
 		])
 	})
 
-	it('opens QuickActions from search pill and quick create button and toggles theme', async () => {
+	it('opens QuickActions from search pill and the create modal from quick create, and toggles theme', async () => {
 		await mountAppHeader('/')
 		const baseStore = useBaseStore(pinia)
 		const spy = vi.spyOn(baseStore, 'setQuickActionsActive')
+		const createSpy = vi.spyOn(baseStore, 'setCreateTaskActive')
 
 		const searchBtn = wrapper!.find('.search-pill-button')
 		const quickCreateBtn = wrapper!.find('.quick-create-button')
@@ -219,7 +220,7 @@ describe('AppHeader.vue', () => {
 		expect(spy).toHaveBeenCalledWith(true)
 
 		await quickCreateBtn.trigger('click')
-		expect(spy).toHaveBeenCalledTimes(2)
+		expect(createSpy).toHaveBeenCalledWith(true)
 
 		await themeBtn.trigger('click')
 		expect(mocks.setColorScheme).toHaveBeenCalledWith('dark')

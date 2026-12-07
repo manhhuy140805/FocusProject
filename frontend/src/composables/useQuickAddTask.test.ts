@@ -48,6 +48,7 @@ describe('useQuickAddTask', () => {
 		sdk.projectsUsersSearch.mockResolvedValue({data: {items: []}})
 		sdk.projectsList.mockResolvedValue({data: {items: [], total_pages: 1}})
 		sdk.taskAssigneesCreate.mockResolvedValue({data: {}})
+		sdk.taskLabelsCreate.mockResolvedValue({data: {}})
 	})
 
 	it('strips a matched assignee from the created title', async () => {
@@ -99,6 +100,39 @@ describe('useQuickAddTask', () => {
 		expect(sdk.projectsUsersSearch).not.toHaveBeenCalled()
 		expect(sdk.labelsCreate).not.toHaveBeenCalled()
 		expect(sdk.taskLabelsCreate).not.toHaveBeenCalled()
+	})
+
+	it('keeps explicit modal properties over the parsed magic defaults', async () => {
+		sdk.projectsUsersSearch.mockResolvedValue({data: {items: []}})
+		sdk.labelsList.mockResolvedValue({data: {items: [{id: 9, title: 'Bug'}], total_pages: 1}})
+		sdk.tasksCreate.mockResolvedValue({data: {id: 7, title: 'Plan the sprint', project_id: 1}})
+
+		await quickAdd().createNewTask({
+			title: 'Plan the sprint',
+			description: '<p>Ship it</p>',
+			project_id: 1,
+			priority: 3,
+			due_date: '2026-12-10T00:00:00Z',
+			start_date: '2026-12-01T00:00:00Z',
+			bucket_id: 12,
+			assignees: [{id: 3, username: 'jane'}],
+			labels: [{id: 9, title: 'Bug'}],
+		})
+
+		expect(sdk.tasksCreate).toHaveBeenCalledWith(expect.objectContaining({
+			body: expect.objectContaining({
+				title: 'Plan the sprint',
+				description: '<p>Ship it</p>',
+				priority: 3,
+				due_date: '2026-12-10T00:00:00Z',
+				start_date: '2026-12-01T00:00:00Z',
+				bucket_id: 12,
+			}),
+		}))
+		expect(sdk.taskAssigneesCreate).toHaveBeenCalledTimes(1)
+		expect(sdk.taskLabelsCreate).toHaveBeenCalledWith(expect.objectContaining({
+			body: expect.objectContaining({label_id: 9}),
+		}))
 	})
 
 	it('does not toast per task when the same label create keeps failing in a bulk add', async () => {

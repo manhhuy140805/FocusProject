@@ -317,7 +317,7 @@ const breadcrumbs = computed<BreadcrumbItem[]>(() => {
 })
 
 function openQuickCreate() {
-	baseStore.setQuickActionsActive(true)
+	baseStore.setCreateTaskActive(true)
 }
 
 const { isDark, setColorScheme } = useColorScheme()

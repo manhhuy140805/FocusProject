@@ -49,6 +49,8 @@ export const useBaseStore = defineStore('base', () => {
 	const keyboardShortcutsActive = ref(false)
 	const quickActionsActive = ref(false)
 	const quickAddPrefill = ref<QuickAddPrefill | null>(null)
+	const createTaskActive = ref(false)
+	const createTaskPrefill = ref<QuickAddPrefill | null>(null)
 	const logoVisible = ref(true)
 	const updateAvailable = ref(false)
 
@@ -79,6 +81,11 @@ export const useBaseStore = defineStore('base', () => {
 	function setQuickActionsActive(value: boolean, prefill: QuickAddPrefill | null = null) {
 		quickActionsActive.value = value
 		quickAddPrefill.value = value ? prefill : null
+	}
+
+	function setCreateTaskActive(value: boolean, prefill: QuickAddPrefill | null = null) {
+		createTaskActive.value = value
+		createTaskPrefill.value = value ? prefill : null
 	}
 
 	// SPA logout keeps this store alive, so reset on identity change.
@@ -161,6 +168,8 @@ export const useBaseStore = defineStore('base', () => {
 		keyboardShortcutsActive: readonly(keyboardShortcutsActive),
 		quickActionsActive: readonly(quickActionsActive),
 		quickAddPrefill: readonly(quickAddPrefill),
+		createTaskActive: readonly(createTaskActive),
+		createTaskPrefill: readonly(createTaskPrefill),
 		logoVisible: readonly(logoVisible),
 		updateAvailable: readonly(updateAvailable),
 
@@ -170,6 +179,7 @@ export const useBaseStore = defineStore('base', () => {
 		setHasTasks,
 		setKeyboardShortcutsActive,
 		setQuickActionsActive,
+		setCreateTaskActive,
 		setLogoVisible,
 		setUpdateAvailable,
 
