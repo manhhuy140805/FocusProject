@@ -10,7 +10,7 @@ import {useClampedPage} from '@/composables/useClampedPage'
 import {formatDateSince, formatDisplayDate} from '@/helpers/time/formatDate'
 import XButton from '@/components/input/Button.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
-import Message from '@/components/misc/Message.vue'
+import EmptyState from '@/components/misc/EmptyState.vue'
 import Pagination from '@/components/misc/Pagination.vue'
 import type {ApiToken as IApiToken} from '@/client/generated'
 import ApiTokenForm from '@/components/token/ApiTokenForm.vue'
@@ -99,29 +99,39 @@ function onTokenCreated(token: IApiToken) {
 </script>
 
 <template>
-	<Card :title="$t('user.settings.apiTokens.title')">
-		<Message
-			v-if="createdToken !== ''"
-			class="has-text-centered mbe-4"
-		>
-			<i18n-t
-				keypath="user.settings.apiTokens.tokenCreatedSuccess"
-				scope="global"
+	<section class="settings-page">
+		<header class="settings-page__header">
+			<div>
+				<h2 class="settings-page__title">
+					{{ $t('user.settings.apiTokens.title') }}
+				</h2>
+				<p class="settings-page__description">
+					{{ $t('user.settings.apiTokens.general') }}
+					<BaseButton :href="apiDocsUrl">
+						{{ $t('user.settings.apiTokens.apiDocs') }}
+					</BaseButton>.
+				</p>
+			</div>
+			<XButton
+				:loading="isFetching || deleteMutation.isPending.value"
+				@click="showCreateForm = true"
 			>
-				<template #token>
-					<code>{{ createdToken }}</code>
-				</template>
-			</i18n-t><br>
-			{{ $t('user.settings.apiTokens.tokenCreatedNotSeeAgain') }}
-		</Message>
+				{{ $t('user.settings.apiTokens.add') }}
+			</XButton>
+		</header>
 
-		<p class="settings-description">
-			{{ $t('user.settings.apiTokens.general') }}
-			<BaseButton :href="apiDocsUrl">
-				{{ $t('user.settings.apiTokens.apiDocs') }}
-			</BaseButton>
-			.
-		</p>
+		<EmptyState
+			v-if="!isFetching && tokens.length === 0"
+			icon="lock"
+			:title="$t('user.settings.apiTokens.emptyTitle')"
+			:description="$t('user.settings.apiTokens.emptyDescription')"
+		>
+			<template #actions>
+				<XButton @click="showCreateForm = true">
+					{{ $t('user.settings.apiTokens.add') }}
+				</XButton>
+			</template>
+		</EmptyState>
 
 		<div
 			v-if="tokens.length > 0"
@@ -196,23 +206,59 @@ function onTokenCreated(token: IApiToken) {
 			:current-page="page"
 		/>
 
-		<ApiTokenForm
-			v-if="showCreateForm"
-			:initial-title="initialTitle"
-			:initial-scopes="initialScopes"
-			@created="onTokenCreated"
-			@cancel="showCreateForm = false"
-		/>
-
-		<XButton
-			v-else
-			icon="plus"
-			class="mbe-4"
-			:loading="isFetching || deleteMutation.isPending.value"
-			@click="() => showCreateForm = true"
+		<Modal
+			:enabled="showCreateForm"
+			wide
+			@close="showCreateForm = false"
 		>
-			{{ $t('user.settings.apiTokens.createAToken') }}
-		</XButton>
+			<template #header>
+				{{ $t('user.settings.apiTokens.createDialogTitle') }}
+			</template>
+			<template #text>
+				<ApiTokenForm
+					plain
+					:initial-title="initialTitle"
+					:initial-scopes="initialScopes"
+					@created="onTokenCreated"
+					@cancel="showCreateForm = false"
+				/>
+			</template>
+			<template #actions>
+				<span />
+			</template>
+		</Modal>
+
+		<Modal
+			:enabled="createdToken !== ''"
+			@close="createdToken = ''"
+		>
+			<template #header>
+				{{ $t('user.settings.apiTokens.createdTitle') }}
+			</template>
+			<template #text>
+				<i18n-t
+					keypath="user.settings.apiTokens.tokenCreatedSuccess"
+					scope="global"
+				>
+					<template #token>
+						<code class="created-token">{{ createdToken }}</code>
+					</template>
+				</i18n-t>
+				<p>{{ $t('user.settings.apiTokens.tokenCreatedNotSeeAgain') }}</p>
+			</template>
+			<template #actions>
+				<XButton
+					variant="secondary"
+					class="mie-2"
+					@click="copy(createdToken)"
+				>
+					{{ $t('user.settings.apiTokens.copy') }}
+				</XButton>
+				<XButton @click="createdToken = ''">
+					{{ $t('user.settings.apiTokens.done') }}
+				</XButton>
+			</template>
+		</Modal>
 
 		<Modal
 			:enabled="!!rotation"
@@ -284,16 +330,40 @@ function onTokenCreated(token: IApiToken) {
 				</p>
 			</template>
 		</Modal>
-	</Card>
+	</section>
 </template>
 
 <style lang="scss" scoped>
-.settings-description {
-	margin-block: 0 var(--space-4);
-	color: var(--text-secondary, var(--text));
+.settings-page__header {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: var(--space-4);
+	margin-block-end: var(--space-4);
+
+	@media screen and (max-width: $tablet) {
+		flex-direction: column;
+	}
 }
 
-.preset-buttons {
-	margin-block-start: 1rem;
+.settings-page__title {
+	margin: 0 0 var(--space-1);
+	font-size: var(--text-xl, 1.375rem);
+	font-weight: 700;
+	color: var(--text-primary, var(--text-strong));
+}
+
+.settings-page__description {
+	margin: 0;
+	color: var(--text-secondary, var(--text-muted));
+	font-size: var(--text-body, 0.875rem);
+	max-inline-size: 70ch;
+}
+
+.created-token {
+	display: inline-block;
+	margin-block: var(--space-2);
+	padding: var(--space-2);
+	overflow-wrap: anywhere;
 }
 </style>

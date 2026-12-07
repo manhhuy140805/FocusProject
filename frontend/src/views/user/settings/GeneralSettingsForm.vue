@@ -1,5 +1,6 @@
 <template>
 	<Card
+		v-if="hasSection('personal')"
 		:title="$t('user.settings.sections.personalInformation')"
 		class="general-settings"
 		:loading="saving"
@@ -34,6 +35,7 @@
 	</Card>
 
 	<Card
+		v-if="hasSection('tasks')"
 		:title="$t('user.settings.sections.taskAndNotifications')"
 		class="general-settings section-block"
 		:loading="saving"
@@ -106,6 +108,7 @@
 	</Card>
 
 	<Card
+		v-if="hasSection('localization')"
 		:title="$t('user.settings.sections.localization')"
 		class="general-settings section-block"
 		:loading="saving"
@@ -178,6 +181,7 @@
 	</Card>
 
 	<Card
+		v-if="hasSection('appearance')"
 		:title="$t('user.settings.sections.appearance')"
 		class="general-settings section-block"
 		:loading="saving"
@@ -259,7 +263,7 @@
 	</Card>
 
 	<Card
-		v-if="ownAccount && isDesktop"
+		v-if="hasSection('desktop') && ownAccount && isDesktop"
 		:title="$t('user.settings.sections.desktop')"
 		class="general-settings section-block"
 		:loading="saving"
@@ -278,6 +282,7 @@
 	</Card>
 
 	<Card
+		v-if="hasSection('privacy')"
 		:title="$t('user.settings.sections.privacy')"
 		class="general-settings section-block"
 		:loading="saving"
@@ -349,21 +354,30 @@ import {isDesktopApp} from '@/helpers/desktopAuth'
 import ShortcutRecorder from '@/components/misc/ShortcutRecorder.vue'
 import Reminders from '@/components/tasks/partials/Reminders.vue'
 import {REMINDER_PERIOD_RELATIVE_TO_TYPES} from '@/types/IReminderPeriodRelativeTo'
+import {SETTINGS_SECTIONS, type SettingsSection} from './settingsSections'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
 	initialSettings: DeepReadonly<UserSettings>
 	isExternalUser: boolean
 	authProvider?: string
 	saving: boolean
 	// False when an admin edits someone else: hides fields tied to the editor's projects or device.
 	ownAccount: boolean
-}>()
+	// Which cards this page shows; the settings themselves are split across the General and Appearance routes.
+	sections?: SettingsSection[]
+}>(), {
+	sections: () => [...SETTINGS_SECTIONS],
+})
 
 const emit = defineEmits<{
 	save: [edits: UserSettingsEdits, submitted: UserSettings]
 }>()
 
 defineOptions({name: 'UserSettingsGeneralForm'})
+
+function hasSection(section: SettingsSection) {
+	return props.sections.includes(section)
+}
 
 const isDesktop = isDesktopApp()
 

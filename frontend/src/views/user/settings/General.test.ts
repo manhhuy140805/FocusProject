@@ -18,6 +18,7 @@ const sdk = vi.hoisted(() => ({
 	patchUserSettingsRead: vi.fn(),
 	userShow: vi.fn(),
 	userGetAvatarProvider: vi.fn(),
+	avatarGet: vi.fn(async () => ({data: new Blob([], {type: 'image/png'})})),
 }))
 vi.mock('@/client/generated', () => sdk)
 
@@ -88,7 +89,7 @@ describe('General user settings', () => {
 		expect(wrapper.text()).not.toContain('managed by')
 	})
 
-	it('renders the week-start selector without runtime directive warnings', async () => {
+	it('renders the profile summary without runtime directive warnings', async () => {
 		seedAccount()
 		const warnings: string[] = []
 		const warn = vi.spyOn(console, 'warn').mockImplementation(message => warnings.push(String(message)))
@@ -96,7 +97,13 @@ describe('General user settings', () => {
 			wrapper = await mountComponent()
 			await flushPromises()
 			expect(warnings.filter(message => message.includes('Runtime directive'))).toEqual([])
-			expect(wrapper.find('select[data-cy=weekStartSelect]').exists()).toBe(true)
+			const profile = wrapper.find('.profile-summary')
+			expect(profile.exists()).toBe(true)
+			expect(profile.text()).toContain('Old User')
+			expect(profile.text()).toContain('old@example.com')
+			// Appearance settings live on their own route now.
+			expect(wrapper.find('select[data-cy=weekStartSelect]').exists()).toBe(false)
+			expect(errors).toEqual([])
 		} finally {
 			warn.mockRestore()
 		}
@@ -169,6 +176,8 @@ function seedAccount() {
 	queryClient.setQueryData(accountKeys.user(1), {
 		id: 1,
 		username: 'user1',
+		name: 'Old User',
+		email: 'old@example.com',
 		is_local_user: true,
 		settings: {
 			name: 'Old',
@@ -179,6 +188,8 @@ function seedAccount() {
 		data: {
 			id: 1,
 			username: 'user1',
+			name: 'Old User',
+			email: 'old@example.com',
 			is_local_user: true,
 			settings: {name: 'Old'},
 		},

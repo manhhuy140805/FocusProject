@@ -8,7 +8,8 @@ import Modal from '@/components/misc/Modal.vue'
 import ApiTokenForm from '@/components/token/ApiTokenForm.vue'
 import testid from '@/directives/testid'
 import {VueQueryPlugin, QueryClient} from '@tanstack/vue-query'
-import en from '@/i18n/lang/en.json'
+import {readFileSync} from 'node:fs'
+import {resolve} from 'node:path'
 
 const tokens = [
 	{
@@ -47,6 +48,8 @@ const {getAll, del} = vi.hoisted(() => ({
 vi.mock('@/client/generated', () => ({tokensList: getAll, tokensDelete: del}))
 vi.mock('@/message', () => ({success: vi.fn(), error: vi.fn()}))
 
+// Raw JSON: the i18n Vite plugin's compiled AST is not stable under Vitest's module cache.
+const en = JSON.parse(readFileSync(resolve('src/i18n/lang/en.json'), 'utf8'))
 const i18n = createI18n({legacy: false, locale: 'en', messages: {en}})
 
 async function mountPage(path = '/user/settings/api-tokens') {
@@ -227,16 +230,40 @@ describe('ApiTokens settings page', () => {
 		expect(runtimeErrorMessages(mounted.errors)).toEqual([])
 	})
 
-	it('shows the created token in a code element', async () => {
+	it('shows the created token once in a dialog with a copy action', async () => {
 		const mounted = await mountPage('/user/settings/api-tokens?title=new-token')
 		wrapper = mounted.wrapper
 
-		wrapper.findComponent(ApiTokenForm).vm.$emit('created', {...tokens[0], token: 'tk_secret'})
+		const form = wrapper.findComponent(ApiTokenForm)
+		expect(form.exists()).toBe(true)
+		form.vm.$emit('created', {...tokens[0], token: 'tk_secret'})
 		await flushPromises()
 
-		const message = wrapper.find('.message')
-		expect(message.text()).toContain('Here is your new api token:')
-		expect(message.find('code').text()).toBe('tk_secret')
+		const dialogs = [...document.querySelectorAll<HTMLDialogElement>('dialog.modal-dialog')]
+		const secretDialog = dialogs.find(dialog => dialog.textContent?.includes('tk_secret'))
+		expect(secretDialog).toBeTruthy()
+		expect(secretDialog?.textContent).toContain('Here is your new api token:')
+		expect(secretDialog?.querySelector('code')?.textContent).toBe('tk_secret')
+		expect([...secretDialog!.querySelectorAll('button')].some(button => /copy token/i.test(button.textContent ?? ''))).toBe(true)
+		expect(runtimeErrorMessages(mounted.errors)).toEqual([])
+	})
+
+	it('shows an empty state with an add action when there are no tokens', async () => {
+		stored = []
+		const mounted = await mountPage()
+		wrapper = mounted.wrapper
+
+		expect(wrapper.text()).toContain('No personal token yet')
+
+		const addButton = wrapper.findAll('button').find(button => /add access token/i.test(button.text()))
+		expect(addButton).toBeTruthy()
+		await addButton!.trigger('click')
+		await flushPromises()
+
+		const dialog = document.querySelector<HTMLDialogElement>('dialog.modal-dialog')
+		expect(dialog).not.toBeNull()
+		expect(dialog?.textContent).toContain('Create an access token')
+		expect(wrapper.findComponent(ApiTokenForm).exists()).toBe(true)
 		expect(runtimeErrorMessages(mounted.errors)).toEqual([])
 	})
 })
