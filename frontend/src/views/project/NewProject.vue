@@ -3,30 +3,33 @@
 		v-model:loading="isSubmitting"
 		:title="$t('project.create.header')"
 		:primary-disabled="project.title === ''"
+		class="project-create"
 		@create="createProject()"
 	>
-		<FormField
-			v-model="project.title"
-			v-focus
-			:label="$t('project.title')"
-			:disabled="isSubmitting"
-			:loading="isSubmitting"
-			:placeholder="$t('project.create.titlePlaceholder')"
-			type="text"
-			name="projectTitle"
-			:error="showError && project.title === '' ? $t('project.create.addTitleRequired') : null"
-			@keyup.enter="createProject()"
-			@keyup.esc="goBack()"
-		/>
-		<FormField
-			v-if="projectList.hasProjects"
-			:label="$t('project.parent')"
-		>
-			<ProjectSearch v-model="parentProject" />
-		</FormField>
-		<FormField :label="$t('project.color')">
-			<ColorPicker v-model="project.hex_color" />
-		</FormField>
+		<div class="project-create__fields">
+			<FormField
+				v-model="project.title"
+				v-focus
+				:label="$t('project.title')"
+				:disabled="isSubmitting"
+				:loading="isSubmitting"
+				:placeholder="$t('project.create.titlePlaceholder')"
+				type="text"
+				name="projectTitle"
+				:error="showError && project.title === '' ? $t('project.create.addTitleRequired') : null"
+				@keyup.enter="createProject()"
+				@keyup.esc="goBack()"
+			/>
+			<FormField
+				v-if="projectList.hasProjects"
+				:label="$t('project.parent')"
+			>
+				<ProjectSearch v-model="parentProject" />
+			</FormField>
+			<FormField :label="$t('project.color')">
+				<ColorPicker v-model="project.hex_color" />
+			</FormField>
+		</div>
 	</CreateEdit>
 </template>
 
@@ -93,3 +96,15 @@ async function createProject() {
 	}
 }
 </script>
+
+<style lang="scss" scoped>
+.project-create__fields {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4, 1rem);
+
+	:deep(.field) {
+		margin-block-end: 0;
+	}
+}
+</style>

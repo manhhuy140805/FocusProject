@@ -9,7 +9,10 @@
 
 		<template #text>
 			<ErrorMessage v-if="!(filterId > 0)" />
-			<p v-else>
+			<p
+				v-else
+				class="filter-delete__text"
+			>
 				{{ $t('filters.delete.text') }}
 			</p>
 		</template>
@@ -58,3 +61,11 @@ async function remove() {
 	await router.push({name: 'projects.index'})
 }
 </script>
+
+<style lang="scss" scoped>
+.filter-delete__text {
+	margin: 0;
+	color: var(--text-secondary, var(--text));
+	line-height: var(--leading-normal, 1.5);
+}
+</style>

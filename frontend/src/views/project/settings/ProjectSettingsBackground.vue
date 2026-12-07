@@ -216,27 +216,28 @@ async function removeBackground() {
 
 <style lang="scss" scoped>
 .unsplash-credit {
+	margin-block: var(--space-2, 0.5rem) 0;
 	text-align: end;
-	font-size: .8rem;
+	font-size: var(--text-meta, 0.8125rem);
 }
 
 .unsplash-credit__link {
-	color: var(--grey-800);
+	color: var(--text-secondary, var(--grey-800));
 }
 
 .image-search__result-list {
 	--items-per-row: 1;
-	margin: 1rem 0 0;
+	margin: var(--space-4, 1rem) 0 0;
+	padding: 0;
+	list-style: none;
 	display: grid;
-	gap: 1rem;
+	gap: var(--space-3, 0.75rem);
 	grid-template-columns: repeat(var(--items-per-row), 1fr);
 
 	@media screen and (min-width: $mobile) {
 		--items-per-row: 2;
 	}
-	@media screen and (min-width: $tablet) {
-		--items-per-row: 4;
-	}
+
 	@media screen and (min-width: $tablet) {
 		--items-per-row: 5;
 	}
@@ -249,7 +250,7 @@ async function removeBackground() {
 }
 
 .is-load-more-button {
-	margin: 1rem auto 0 !important;
+	margin: var(--space-4, 1rem) auto 0 !important;
 	display: block;
 	inline-size: 200px;
 }

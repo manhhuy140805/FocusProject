@@ -3,22 +3,23 @@
 		:title="$t('project.share.header')"
 		:has-primary-action="false"
 	>
-		<template v-if="project">
-			<UserSharing
-				:project-id="project.id"
-				:user-is-admin="userIsAdmin"
-			/>
-			<TeamSharing
-				:project-id="project.id"
-				:user-is-admin="userIsAdmin"
-			/>
-		</template>
+		<div class="project-share__sections">
+			<template v-if="project">
+				<UserSharing
+					:project-id="project.id"
+					:user-is-admin="userIsAdmin"
+				/>
+				<TeamSharing
+					:project-id="project.id"
+					:user-is-admin="userIsAdmin"
+				/>
+			</template>
 
-		<LinkSharing
-			v-if="configStore.link_sharing_enabled && userIsAdmin"
-			:project-id="projectId"
-			class="mbs-4"
-		/>
+			<LinkSharing
+				v-if="configStore.link_sharing_enabled && userIsAdmin"
+				:project-id="projectId"
+			/>
+		</div>
 	</CreateEdit>
 </template>
 
@@ -63,3 +64,11 @@ watchEffect(() => {
 	if (project.value) baseStore.setCurrentProject(project.value)
 })
 </script>
+
+<style lang="scss" scoped>
+.project-share__sections {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-5, 1.25rem);
+}
+</style>

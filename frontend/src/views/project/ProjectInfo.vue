@@ -5,25 +5,25 @@
 	>
 		<Card
 			:title="project?.title"
-			class="is-justify-content-start"
+			class="project-info is-justify-content-start"
 			:show-close="true"
 			@close="goBack()"
 		>
 			<p
 				v-if="project?.id === -1"
-				class="has-text-start"
+				class="project-info__text"
 			>
 				{{ $t('project.favoriteDescription') }}
 			</p>
 			<div
 				v-else-if="htmlDescription !== ''"
-				class="has-text-start"
+				class="project-info__text"
 				data-user-content
 				v-html="htmlDescription"
 			/>
 			<p
 				v-else
-				class="is-italic"
+				class="project-info__empty"
 			>
 				{{ $t('project.noDescriptionAvailable') }}
 			</p>
@@ -54,3 +54,22 @@ const htmlDescription = computed(() => {
 	return sanitizeProjectDescription(description)
 })
 </script>
+
+<style lang="scss" scoped>
+.project-info__text {
+	text-align: start;
+	color: var(--text-primary, var(--text));
+	line-height: var(--leading-normal, 1.5);
+
+	:deep(p:last-child) {
+		margin-block-end: 0;
+	}
+}
+
+.project-info__empty {
+	margin: 0;
+	color: var(--text-muted, var(--grey-500));
+	font-style: italic;
+	text-align: start;
+}
+</style>

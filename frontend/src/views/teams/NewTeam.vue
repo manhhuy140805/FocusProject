@@ -5,30 +5,32 @@
 		:primary-disabled="team.name === ''"
 		@create="createTeam()"
 	>
-		<FormField
-			id="teamName"
-			v-model="team.name"
-			v-focus
-			:label="$t('team.attributes.name')"
-			:disabled="creating"
-			:loading="createTeamMutation.isPending.value"
-			:placeholder="$t('team.attributes.namePlaceholder')"
-			type="text"
-			:error="showError && team.name === '' ? $t('team.attributes.nameRequired') : null"
-			@keyup.enter="createTeam"
-		/>
-		<FormField
-			v-if="configStore.public_teams_enabled"
-			:label="$t('team.attributes.isPublic')"
-		>
-			<FancyCheckbox
-				v-model="team.is_public"
-				:class="{ 'disabled': creating }"
+		<div class="team-create__fields">
+			<FormField
+				id="teamName"
+				v-model="team.name"
+				v-focus
+				:label="$t('team.attributes.name')"
 				:disabled="creating"
+				:loading="createTeamMutation.isPending.value"
+				:placeholder="$t('team.attributes.namePlaceholder')"
+				type="text"
+				:error="showError && team.name === '' ? $t('team.attributes.nameRequired') : null"
+				@keyup.enter="createTeam"
+			/>
+			<FormField
+				v-if="configStore.public_teams_enabled"
+				:label="$t('team.attributes.isPublic')"
 			>
-				{{ $t('team.attributes.isPublicDescription') }}
-			</FancyCheckbox>
-		</FormField>
+				<FancyCheckbox
+					v-model="team.is_public"
+					:class="{ 'disabled': creating }"
+					:disabled="creating"
+				>
+					{{ $t('team.attributes.isPublicDescription') }}
+				</FancyCheckbox>
+			</FormField>
+		</div>
 	</CreateEdit>
 </template>
 
@@ -97,3 +99,15 @@ async function createTeam() {
 	})
 }
 </script>
+
+<style lang="scss" scoped>
+.team-create__fields {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4, 1rem);
+
+	:deep(.field) {
+		margin-block-end: 0;
+	}
+}
+</style>

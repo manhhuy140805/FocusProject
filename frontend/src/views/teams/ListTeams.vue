@@ -1,17 +1,20 @@
 <template>
 	<div
-		class="content loader-container"
+		class="content teams-directory loader-container"
 		:class="{ 'is-loading': loading}"
 	>
-		<XButton
-			:to="{name:'teams.create'}"
-			class="is-pulled-end"
-			icon="plus"
-		>
-			{{ $t('team.create.title') }}
-		</XButton>
+		<header class="teams-header">
+			<h1 class="teams-title text-page-title">
+				{{ $t('team.title') }}
+			</h1>
+			<XButton
+				:to="{name:'teams.create'}"
+				icon="plus"
+			>
+				{{ $t('team.create.title') }}
+			</XButton>
+		</header>
 
-		<h1>{{ $t('team.title') }}</h1>
 		<Card
 			v-if="teams.length > 0"
 			:padding="false"
@@ -30,15 +33,20 @@
 				</li>
 			</ul>
 		</Card>
-		<p
+		<EmptyState
 			v-else-if="!isFetching"
-			class="has-text-centered has-text-grey is-italic"
+			icon="users"
+			:title="$t('team.noTeams')"
 		>
-			{{ $t('team.noTeams') }}
-			<RouterLink :to="{name: 'teams.create'}">
-				{{ $t('team.create.title') }}.
-			</RouterLink>
-		</p>
+			<template #actions>
+				<XButton
+					:to="{name:'teams.create'}"
+					icon="plus"
+				>
+					{{ $t('team.create.title') }}
+				</XButton>
+			</template>
+		</EmptyState>
 		<Pagination
 			:total-pages="totalPages"
 			:current-page="page"
@@ -51,6 +59,7 @@ import { useI18n } from 'vue-i18n'
 import {useRouteQuery} from '@vueuse/router'
 
 import Card from '@/components/misc/Card.vue'
+import EmptyState from '@/components/misc/EmptyState.vue'
 import Pagination from '@/components/misc/Pagination.vue'
 import {normalizePageNumber} from '@/client/queries/pagination'
 import {useClampedPage} from '@/composables/useClampedPage'
@@ -69,32 +78,50 @@ const loading = useDelayedLoading(isFetching)
 </script>
 
 <style lang="scss" scoped>
+.teams-directory {
+	inline-size: 100%;
+}
+
+.teams-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-4, 1rem);
+	margin-block-end: var(--space-5, 1.25rem);
+}
+
+.teams-title {
+	margin: 0;
+	color: var(--text-primary, var(--text-strong));
+}
+
 ul.teams {
-  padding: 0;
-  margin-block-start: 0;
-  margin-inline-start: 0;
-  border-radius: $radius;
-  overflow: hidden;
+	padding: 0;
+	margin-block: 0;
+	margin-inline: 0;
+	border-radius: var(--radius-lg, $radius);
+	overflow: hidden;
 
-  li {
-    list-style: none;
-    margin: 0;
-    border-block-end: 1px solid var(--grey-200);
+	li {
+		list-style: none;
+		margin: 0;
+		border-block-end: 1px solid var(--border-subtle, var(--border));
 
-    a {
-      color: var(--text);
-      display: block;
-      padding: 0.5rem 1rem;
-      transition: background-color $transition;
+		a {
+			color: var(--text-primary, var(--text));
+			display: block;
+			padding: var(--space-3, 0.75rem) var(--space-4, 1rem);
+			transition: background-color var(--transition-base, $transition);
 
-      &:hover {
-        background: var(--grey-100);
-      }
-    }
-  }
+			&:hover {
+				background: var(--surface-elevated, var(--grey-100));
+			}
+		}
+	}
 
-  li:last-child {
-    border-block-end: none;
-  }
+	li:last-child {
+		border-block-end: none;
+	}
 }
 </style>

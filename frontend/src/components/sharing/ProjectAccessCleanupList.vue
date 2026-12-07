@@ -20,7 +20,10 @@ const {perspective = 'others'} = defineProps<{
 	display: inline-block;
 	text-align: start;
 	margin-inline-start: 0;
-	margin-block-start: 0;
-	padding-inline-start: 1.25rem;
+	margin-block-start: var(--space-2, 0.5rem);
+	padding-inline-start: var(--space-5, 1.25rem);
+	color: var(--text-secondary, var(--text));
+	font-size: var(--text-body, 0.875rem);
+	line-height: var(--leading-normal, 1.5);
 }
 </style>

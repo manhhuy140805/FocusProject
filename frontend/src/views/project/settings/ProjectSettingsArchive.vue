@@ -6,9 +6,11 @@
 		<template #header>
 			<span>{{ project?.is_archived ? $t('project.archive.unarchive') : $t('project.archive.archive') }}</span>
 		</template>
-		
+
 		<template #text>
-			<p>{{ project?.is_archived ? $t('project.archive.unarchiveText') : $t('project.archive.archiveText') }}</p>
+			<p class="project-archive__text">
+				{{ project?.is_archived ? $t('project.archive.unarchiveText') : $t('project.archive.archiveText') }}
+			</p>
 		</template>
 	</Modal>
 </template>
@@ -52,3 +54,11 @@ async function archiveProject() {
 	}
 }
 </script>
+
+<style lang="scss" scoped>
+.project-archive__text {
+	margin: 0;
+	color: var(--text-secondary, var(--text));
+	line-height: var(--leading-normal, 1.5);
+}
+</style>

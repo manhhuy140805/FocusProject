@@ -1,9 +1,14 @@
 <template>
 	<div class="time-tracking">
-		<div class="time-tracking__actions">
-			<span class="time-tracking__range">
-				{{ rangeLabel }}
-			</span>
+		<header class="time-tracking__header">
+			<div class="time-tracking__heading">
+				<h1 class="time-tracking__title text-page-title">
+					{{ $t('timeTracking.title') }}
+				</h1>
+				<span class="time-tracking__range">
+					{{ rangeLabel }}
+				</span>
+			</div>
 			<div class="time-tracking__buttons">
 				<XButton
 					v-cy="'addTimeEntry'"
@@ -24,7 +29,7 @@
 					{{ $t('filters.title') }}
 				</XButton>
 			</div>
-		</div>
+		</header>
 
 		<Card
 			v-if="formVisible"
@@ -354,27 +359,48 @@ watch(filterQuery, q => {
 </script>
 
 <style lang="scss" scoped>
-.time-tracking__actions {
+.time-tracking {
 	display: flex;
+	flex-direction: column;
+	gap: var(--space-5, 1.25rem);
+}
+
+.time-tracking__header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
 	justify-content: space-between;
-	align-items: center;
-	gap: 1rem;
-	margin-block-end: 1.5rem;
+	gap: var(--space-4, 1rem);
+	padding-block-end: var(--space-4, 1rem);
+	border-block-end: 1px solid var(--border-subtle, var(--border));
+}
+
+.time-tracking__heading {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1, 0.25rem);
+	min-inline-size: 0;
+}
+
+.time-tracking__title {
+	margin: 0;
+	color: var(--text-primary, var(--text-strong));
 }
 
 .time-tracking__range {
-	color: var(--grey-500);
-	font-size: .9rem;
+	color: var(--text-secondary, var(--grey-500));
+	font-size: var(--text-meta, 0.8125rem);
 }
 
 .time-tracking__buttons {
 	display: flex;
-	gap: .5rem;
+	flex-wrap: wrap;
+	gap: var(--space-2, 0.5rem);
 }
 
 .filter-columns {
 	display: flex;
-	gap: 1rem;
+	gap: var(--space-4, 1rem);
 
 	> .field {
 		flex: 1;
@@ -389,7 +415,7 @@ watch(filterQuery, q => {
 	display: none;
 }
 
-$filter-bubble-size: .75rem;
+$filter-bubble-size: 0.75rem;
 
 // Blue dot on the filter button when any filter is active (mirrors project views).
 .has-filters {

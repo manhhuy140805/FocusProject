@@ -57,14 +57,18 @@
 					</li>
 				</ul>
 			</Card>
-			<p
+			<div
 				v-else-if="showEmptyState"
 				ref="emptyStateElement"
 				tabindex="-1"
-				class="has-text-centered has-text-grey is-italic"
+				class="trash-empty"
 			>
-				{{ $t('trash.noTasks') }}
-			</p>
+				<EmptyState
+					compact
+					icon="trash-alt"
+					:title="$t('trash.noTasks')"
+				/>
+			</div>
 		</div>
 
 		<PaginationEmit
@@ -105,6 +109,7 @@ import {computed} from 'vue'
 import {useQuery} from '@tanstack/vue-query'
 
 import Card from '@/components/misc/Card.vue'
+import EmptyState from '@/components/misc/EmptyState.vue'
 import Modal from '@/components/misc/Modal.vue'
 import PaginationEmit from '@/components/misc/PaginationEmit.vue'
 import SingleTaskInlineReadonly from '@/components/tasks/partials/SingleTaskInlineReadonly.vue'
@@ -161,22 +166,26 @@ const {
 </script>
 
 <style lang="scss" scoped>
+.trash-empty {
+	padding-block: var(--space-4, 1rem);
+}
+
 .trashed-tasks {
 	list-style: none;
 	margin: 0;
-	padding: .5rem;
+	padding: var(--space-2, 0.5rem);
 }
 
 .trashed-task {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	padding: .4rem;
-	border-radius: $radius;
-	transition: background-color $transition;
+	padding: var(--space-2, 0.5rem);
+	border-radius: var(--radius-md, $radius);
+	transition: background-color var(--transition-base, $transition);
 
 	&:hover {
-		background-color: var(--grey-100);
+		background-color: var(--surface-elevated, var(--grey-100));
 	}
 
 	.task {
@@ -186,9 +195,9 @@ const {
 
 .trashed-task-meta {
 	margin-inline-start: auto;
-	padding-inline: .75rem;
-	color: var(--grey-500);
-	font-size: .85rem;
+	padding-inline: var(--space-3, 0.75rem);
+	color: var(--text-secondary, var(--grey-500));
+	font-size: var(--text-meta, 0.8125rem);
 	white-space: nowrap;
 }
 </style>

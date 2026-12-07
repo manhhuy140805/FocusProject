@@ -332,20 +332,23 @@ function handleBubbleSave(event: FocusEvent) {
 <style scoped lang="scss">
 .filter-bucket {
 	display: flex;
+	gap: var(--space-2, 0.5rem);
+	padding-block-end: var(--space-2, 0.5rem);
 
 	button {
 		background: transparent;
 		border: none;
 		color: var(--danger);
-		padding-inline-end: .75rem;
+		padding-inline-end: var(--space-3, 0.75rem);
 		cursor: pointer;
 	}
 
 	&-form {
-		margin-block-end: .5rem;
-		padding: .5rem;
-		border: 1px solid var(--grey-200);
-		border-radius: $radius;
+		margin-block-end: var(--space-3, 0.75rem);
+		padding: var(--space-3, 0.75rem);
+		border: 1px solid var(--border-subtle, var(--border));
+		border-radius: var(--radius-lg, $radius);
+		background: var(--surface-elevated, var(--grey-50));
 		inline-size: 100%;
 	}
 }

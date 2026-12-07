@@ -1,7 +1,7 @@
 <template>
 	<p
 		v-if="rows.length === 0"
-		class="has-text-centered has-text-grey is-italic"
+		class="has-text-centered is-italic time-entry-list__empty"
 	>
 		{{ emptyText }}
 	</p>
@@ -10,7 +10,7 @@
 		v-else
 		v-bind="card ? {padding: false, hasContent: false} : {}"
 	>
-		<div class="has-horizontal-overflow">
+		<div class="has-horizontal-overflow time-entry-list__table">
 			<table class="table has-actions is-hoverable is-fullwidth mbe-0">
 				<thead>
 					<tr>
@@ -41,7 +41,7 @@
 							<span
 								v-if="isPrivateEntry(row.entry)"
 								v-cy="'timeEntryNoProject'"
-								class="has-text-grey is-italic"
+								class="is-italic time-entry-list__muted"
 							>
 								{{ $t('timeTracking.noProject') }}
 							</span>
@@ -54,7 +54,7 @@
 								</RouterLink>
 								<span
 									v-if="i < row.projectChain.length - 1"
-									class="has-text-grey"
+									class="time-entry-list__muted"
 								> &gt; </span>
 							</template>
 						</td>
@@ -80,10 +80,10 @@
 								is-inline
 							/>
 						</td>
-						<td class="has-text-grey">
+						<td class="time-entry-list__muted">
 							{{ row.entry.comment }}
 						</td>
-						<td class="nowrap has-text-grey">
+						<td class="nowrap time-entry-list__muted">
 							{{ timeRange(row.entry) }}
 						</td>
 						<td class="nowrap has-text-right has-text-weight-semibold">
@@ -225,12 +225,31 @@ function timeRange(entry: ITimeEntry): string {
 	white-space: nowrap;
 }
 
+.time-entry-list__empty {
+	margin: 0;
+	padding-block: var(--space-5, 1.25rem);
+	color: var(--text-muted, var(--grey-500));
+}
+
+.time-entry-list__table {
+	border: 1px solid var(--border-subtle, var(--border));
+	border-radius: var(--radius-lg, $radius);
+
+	table {
+		margin-block-end: 0;
+	}
+}
+
+.time-entry-list__muted {
+	color: var(--text-secondary, var(--grey-500));
+}
+
 .entry-action {
-	color: var(--grey-400);
-	transition: color $transition;
+	color: var(--text-muted, var(--grey-400));
+	transition: color var(--transition-base, $transition);
 
 	& + & {
-		margin-inline-start: .5rem;
+		margin-inline-start: var(--space-2, 0.5rem);
 	}
 
 	&:hover {

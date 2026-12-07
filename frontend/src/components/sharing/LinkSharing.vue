@@ -1,6 +1,6 @@
 <template>
-	<div>
-		<h3 class="has-text-weight-bold share-heading">
+	<div class="link-sharing">
+		<h3 class="has-text-weight-bold share-heading link-sharing__heading">
 			{{ $t('project.share.links.title') }}
 			<span
 				v-tooltip="$t('project.share.links.explanation')"
@@ -22,7 +22,7 @@
 
 			<div
 				v-if="showNewForm"
-				class="p-4"
+				class="p-4 link-sharing__form"
 			>
 				<FormField :label="$t('project.share.permission.title')">
 					<template #default="{ id }">
@@ -72,7 +72,7 @@
 
 			<div
 				v-if="linkShares.length > 0"
-				class="has-horizontal-overflow"
+				class="has-horizontal-overflow link-sharing__table"
 			>
 				<table class="table has-actions is-striped is-hoverable is-fullwidth">
 					<thead>
@@ -268,8 +268,36 @@ const shareLinks = computed(() => Object.fromEntries(linkShares.value.map(share 
 </script>
 
 <style lang="scss" scoped>
+.link-sharing {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3, 0.75rem);
+}
+
+.link-sharing__heading {
+	margin: 0;
+	color: var(--text-primary, var(--text-strong));
+	font-size: var(--text-card-title, 1rem);
+	line-height: var(--leading-tight, 1.25);
+}
+
+.link-sharing__form {
+	border: 1px solid var(--border-subtle, var(--border));
+	border-radius: var(--radius-lg, $radius);
+	background: var(--surface-elevated, var(--grey-50));
+}
+
+.link-sharing__table {
+	border: 1px solid var(--border-subtle, var(--border));
+	border-radius: var(--radius-lg, $radius);
+
+	table {
+		margin-block-end: 0;
+	}
+}
+
 // FIXME: I think this is not needed
 .sharables-project:not(.card-content) {
-	overflow-y: auto
+	overflow-y: auto;
 }
 </style>

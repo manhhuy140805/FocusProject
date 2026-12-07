@@ -3,7 +3,10 @@
 		class="is-fullwidth"
 		:title="$t('team.edit.title', {team: team.name})"
 	>
-		<form @submit.prevent="save()">
+		<form
+			class="team-edit-form"
+			@submit.prevent="save()"
+		>
 			<FormField
 				id="teamtext"
 				v-model="teamDraft.name"
@@ -92,4 +95,20 @@ function save() {
 	emit('save', teamDraft.value)
 }
 </script>
+
+<style lang="scss" scoped>
+.team-edit-form {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4, 1rem);
+
+	:deep(.field) {
+		margin-block-end: 0;
+	}
+
+	:deep(.field.has-addons) {
+		margin-block-end: 0;
+	}
+}
+</style>
 

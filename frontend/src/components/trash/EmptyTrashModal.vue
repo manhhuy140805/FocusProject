@@ -15,7 +15,7 @@
 			<template v-else>
 				<p
 					v-cy="'emptyTrashText'"
-					class="tw:text-balance"
+					class="empty-trash__text tw:text-balance"
 				>
 					{{ $t(texts.text, purgedCount) }}
 				</p>
@@ -23,7 +23,7 @@
 					<Message
 						v-cy="'emptyTrashOthersWarning'"
 						variant="warning"
-						class="mbe-3"
+						class="mbe-3 empty-trash__warning"
 					>
 						{{ $t(texts.byOthers, count.by_others ?? 0) }}
 					</Message>
@@ -67,3 +67,19 @@ const purgedCount = computed(() => {
 	return includeOthers.value ? total : total - (props.count?.by_others ?? 0)
 })
 </script>
+
+<style lang="scss" scoped>
+.empty-trash__text {
+	margin-block: 0 var(--space-3, 0.75rem);
+	color: var(--text-primary, var(--text));
+	line-height: var(--leading-normal, 1.5);
+
+	&:last-child {
+		margin-block-end: 0;
+	}
+}
+
+.empty-trash__warning {
+	margin-block-end: var(--space-3, 0.75rem);
+}
+</style>

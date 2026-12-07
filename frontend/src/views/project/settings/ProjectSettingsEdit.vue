@@ -10,7 +10,10 @@
 		@tertiary="$router.push({ name: 'project.settings.delete', params: { projectId } })"
 	>
 		<ErrorMessage v-if="loadError" />
-		<template v-else>
+		<div
+			v-else
+			class="project-settings-edit__fields"
+		>
 			<FormField
 				id="title"
 				v-model="project.title"
@@ -37,28 +40,24 @@
 				/>
 			</FormField>
 
-			<div class="columns">
-				<div class="column">
-					<FormField
-						id="identifier"
-						v-model="project.identifier"
-						v-tooltip="$t('project.edit.identifierTooltip')"
-						:label="$t('project.edit.identifier')"
-						:disabled="isLoading"
-						:placeholder="$t('project.edit.identifierPlaceholder')"
-						type="text"
-						maxlength="10"
-						@keyup.enter="save"
-					/>
-				</div>
+			<div class="project-settings-edit__row">
+				<FormField
+					id="identifier"
+					v-model="project.identifier"
+					v-tooltip="$t('project.edit.identifierTooltip')"
+					:label="$t('project.edit.identifier')"
+					:disabled="isLoading"
+					:placeholder="$t('project.edit.identifierPlaceholder')"
+					type="text"
+					maxlength="10"
+					@keyup.enter="save"
+				/>
 
-				<div class="column">
-					<FormField :label="$t('project.edit.color')">
-						<ColorPicker v-model="project.hex_color" />
-					</FormField>
-				</div>
+				<FormField :label="$t('project.edit.color')">
+					<ColorPicker v-model="project.hex_color" />
+				</FormField>
 			</div>
-		</template>
+		</div>
 	</CreateEdit>
 </template>
 
@@ -155,3 +154,25 @@ async function save() {
 	}
 }
 </script>
+
+<style lang="scss" scoped>
+.project-settings-edit__fields {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4, 1rem);
+
+	:deep(.field) {
+		margin-block-end: 0;
+	}
+}
+
+.project-settings-edit__row {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--space-4, 1rem);
+
+	@media screen and (max-width: $mobile) {
+		grid-template-columns: 1fr;
+	}
+}
+</style>
