@@ -1,0 +1,17 @@
+# Keep ripgrep / agent searches off generated, oversized, and binary files.
+# Explicit file reads still work when a spec points directly to a file.
+CHANGELOG.md
+config-raw.json
+config.yml.sample
+frontend/dist/
+frontend/dist-dev/
+frontend/node_modules/
+frontend/pnpm-lock.yaml
+frontend/src/client/generated/
+pkg/swagger/
+docs/sample-ui-screenshots/
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.woff2
