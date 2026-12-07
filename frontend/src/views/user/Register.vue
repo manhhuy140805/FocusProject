@@ -94,7 +94,7 @@
 			<XButton
 				id="register-submit"
 				:loading="isLoading"
-				class="mie-2"
+				class="is-fullwidth mbs-2"
 				:disabled="!everythingValid"
 				@click="submit"
 			>
@@ -111,7 +111,7 @@
 				<strong class="is-uppercase">{{ $t('demo.everythingWillBeDeleted') }}</strong>
 			</Message>
 
-			<p class="mbs-2">
+			<p class="auth-footer-text mbs-4">
 				{{ $t('user.auth.alreadyHaveAnAccount') }}
 				<RouterLink
 					:to="{ name: 'user.login' }"
@@ -332,5 +332,11 @@ async function submit() {
 // Underline links sitting inside body text so they're not distinguished by color alone
 .inline-link {
 	text-decoration: underline;
+}
+
+.auth-footer-text {
+	color: var(--text-secondary);
+	font-size: 0.9rem;
+	text-align: center;
 }
 </style>

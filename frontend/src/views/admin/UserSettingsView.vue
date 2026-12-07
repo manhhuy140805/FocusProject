@@ -73,10 +73,21 @@ function save(edits: UserSettingsEdits, submitted: UserSettings) {
 
 <style lang="scss" scoped>
 .admin-user-settings__header {
-	margin-block-end: 1rem;
+	margin-block-end: var(--space-4, 1rem);
+
+	a {
+		color: var(--text-secondary);
+		font-size: 0.9rem;
+		display: inline-block;
+
+		&:hover {
+			color: var(--primary);
+		}
+	}
 
 	.title {
-		margin-block-start: .5rem;
+		color: var(--text-primary);
+		margin-block-start: var(--space-2, 0.5rem);
 	}
 }
 
@@ -85,6 +96,6 @@ function save(edits: UserSettingsEdits, submitted: UserSettings) {
 	position: sticky;
 	inset-block-start: $navbar-height;
 	z-index: 5;
-	margin-block-end: 1rem;
+	margin-block-end: var(--space-4, 1rem);
 }
 </style>

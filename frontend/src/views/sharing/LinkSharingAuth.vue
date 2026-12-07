@@ -3,8 +3,11 @@
 		<Message v-if="loading">
 			{{ $t('sharing.authenticating') }}
 		</Message>
-		<Card v-if="authenticateWithPassword">
-			<p class="pbe-2">
+		<Card
+			v-if="authenticateWithPassword"
+			:shadow="false"
+		>
+			<p class="link-sharing-auth__description">
 				{{ $t('sharing.passwordRequired') }}
 			</p>
 			<FormField
@@ -20,6 +23,7 @@
 
 			<XButton
 				:loading="loading"
+				class="is-fullwidth"
 				@click="authenticate()"
 			>
 				{{ $t('user.auth.login') }}
@@ -183,3 +187,10 @@ const {
 	authenticate,
 } = useAuth()
 </script>
+
+<style lang="scss" scoped>
+.link-sharing-auth__description {
+	color: var(--text-secondary);
+	margin-block-end: var(--space-4, 1rem);
+}
+</style>

@@ -1,6 +1,7 @@
 <template>
 	<SideNavShell
 		:navigation-items="navigationItems"
+		:label="t('admin.title')"
 		exact
 	/>
 </template>
@@ -10,7 +11,7 @@ import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {useTitle} from '@/composables/useTitle'
 
-import SideNavShell from '@/components/misc/SideNavShell.vue'
+import SideNavShell, {type SideNavItem} from '@/components/misc/SideNavShell.vue'
 import {useConfigStore} from '@/stores/config'
 import {PRO_FEATURE} from '@/constants/proFeatures'
 
@@ -19,23 +20,32 @@ useTitle(() => t('admin.title'))
 
 const configStore = useConfigStore()
 
-const navigationItems = computed(() => [
-	{
-		title: t('navigation.overview'),
-		routeName: 'admin.overview',
-	},
-	{
-		title: t('admin.labels.users'),
-		routeName: 'admin.users',
-		activeRouteNames: ['admin.userSettings'],
-	},
-	{
-		title: t('project.projects'),
-		routeName: 'admin.projects',
-	},
-	...(configStore.isProFeatureEnabled(PRO_FEATURE.USER_INVITES) ? [{
-		title: t('admin.inviteLinks.title'),
-		routeName: 'admin.inviteLinks',
-	}] : []),
-])
+const navigationItems = computed<SideNavItem[]>(() => {
+	const items: SideNavItem[] = [
+		{
+			title: t('navigation.overview'),
+			routeName: 'admin.overview',
+			icon: 'cog',
+		},
+		{
+			title: t('admin.labels.users'),
+			routeName: 'admin.users',
+			activeRouteNames: ['admin.userSettings'],
+			icon: 'users',
+		},
+		{
+			title: t('project.projects'),
+			routeName: 'admin.projects',
+			icon: 'layer-group',
+		},
+	]
+	if (configStore.isProFeatureEnabled(PRO_FEATURE.USER_INVITES)) {
+		items.push({
+			title: t('admin.inviteLinks.title'),
+			routeName: 'admin.inviteLinks',
+			icon: 'link',
+		})
+	}
+	return items
+})
 </script>
