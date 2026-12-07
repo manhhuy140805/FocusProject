@@ -48,7 +48,7 @@
 			<XButton
 				:loading="loading"
 				:disabled="!totpPasscode"
-				class="mbs-2"
+				class="is-fullwidth mbs-2"
 				@click="submitTotpAndRestart"
 			>
 				{{ $t('user.auth.openIdTotpSubmit') }}

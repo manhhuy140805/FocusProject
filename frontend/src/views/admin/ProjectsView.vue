@@ -1,5 +1,5 @@
 <template>
-	<Card>
+	<Card :title="$t('project.projects')">
 		<div class="admin-projects">
 			<div class="admin-projects__toolbar">
 				<div class="admin-projects__search">
@@ -281,8 +281,8 @@ async function doReassign() {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 0.5rem;
-	margin-block-end: 1rem;
+	gap: var(--space-3, 0.75rem);
+	margin-block-end: var(--space-4, 1rem);
 }
 
 .admin-projects__search {

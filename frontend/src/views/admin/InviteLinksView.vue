@@ -1,11 +1,12 @@
 <template>
 	<Card :title="$t('admin.inviteLinks.title')">
-		<XButton
-			class="mbe-4"
-			@click="openCreate"
-		>
-			{{ $t('admin.inviteLinks.create') }}
-		</XButton>
+		<div class="admin-invite-links__toolbar">
+			<XButton
+				@click="openCreate"
+			>
+				{{ $t('admin.inviteLinks.create') }}
+			</XButton>
+		</div>
 		<p v-if="loading">
 			{{ $t('misc.loading') }}
 		</p>
@@ -307,3 +308,11 @@ async function deleteLink() {
 }
 
 </script>
+
+<style lang="scss" scoped>
+.admin-invite-links__toolbar {
+	display: flex;
+	justify-content: flex-start;
+	margin-block-end: var(--space-4, 1rem);
+}
+</style>

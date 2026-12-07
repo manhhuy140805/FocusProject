@@ -152,7 +152,7 @@ const totalShares = computed<number>(() => {
 .admin-overview__grid {
 	display: grid;
 	grid-template-columns: 1fr;
-	gap: 1rem;
+	gap: var(--space-4, 1rem);
 }
 
 @media screen and (min-width: $tablet) {
@@ -168,11 +168,13 @@ const totalShares = computed<number>(() => {
 }
 
 .admin-overview__card {
-	position: relative;
-	background: var(--white);
-	border: 1px solid var(--grey-200);
-	border-radius: 6px;
-	padding: 1.25rem;
+	display: flex;
+	flex-direction: column;
+	background: var(--surface-elevated, var(--surface-primary));
+	border: 1px solid var(--border-subtle, var(--border));
+	border-radius: var(--radius-lg, 12px);
+	box-shadow: var(--shadow-sm);
+	padding: var(--space-5, 1.25rem);
 }
 
 .admin-overview__card:not(.admin-overview__card--wide) {
@@ -184,16 +186,18 @@ const totalShares = computed<number>(() => {
 }
 
 .admin-overview__card-title {
-	font-size: 0.85rem;
-	color: var(--grey-600);
+	font-size: 0.8125rem;
+	font-weight: 600;
+	color: var(--text-secondary);
 	text-transform: uppercase;
-	letter-spacing: 0.03em;
-	margin-block-end: 0.5rem;
+	letter-spacing: 0.04em;
+	margin-block-end: var(--space-2, 0.5rem);
 }
 
 .admin-overview__card-value {
 	font-size: 1.75rem;
-	font-weight: 600;
+	font-weight: 700;
+	color: var(--text-primary);
 }
 
 .admin-overview__card-value--version {
@@ -209,37 +213,37 @@ const totalShares = computed<number>(() => {
 .admin-overview__kv {
 	display: grid;
 	grid-template-columns: max-content 1fr;
-	column-gap: 1rem;
-	row-gap: 0.25rem;
-	margin-block-start: 1rem;
+	column-gap: var(--space-4, 1rem);
+	row-gap: var(--space-1, 0.25rem);
+	margin-block-start: var(--space-3, 0.75rem);
 	font-size: 0.9rem;
 
 	dt {
 		font-weight: 600;
-		color: var(--grey-700);
+		color: var(--text-secondary);
 	}
 
 	dd {
 		margin: 0;
+		color: var(--text-primary);
 	}
 }
 
 .admin-overview__hint {
-	color: var(--grey-600);
+	color: var(--text-muted, var(--text-secondary));
 	margin-inline-start: 0.25rem;
 }
 
 .admin-overview__card-action {
-	margin-block-start: 1rem;
+	margin-block-start: var(--space-4, 1rem);
 }
 
 .admin-overview__shares-breakdown {
-	position: absolute;
-	inset-block-end: 1.25rem;
-	inset-inline: 1.25rem;
-	margin: 0;
+	margin-block-start: auto;
+	padding-block-start: var(--space-2, 0.5rem);
+	margin-inline: 0;
 	font-size: 0.75rem;
-	color: var(--grey-500);
+	color: var(--text-muted, var(--text-secondary));
 	text-align: end;
 }
 

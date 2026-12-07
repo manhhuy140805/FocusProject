@@ -78,13 +78,14 @@
 
 			<XButton
 				:loading="isLoading"
+				class="is-fullwidth mbs-2"
 				@click="submit"
 			>
 				{{ $t('user.auth.login') }}
 			</XButton>
 			<p
 				v-if="registrationEnabled"
-				class="mbs-2"
+				class="auth-footer-text mbs-4"
 			>
 				{{ $t('user.auth.noAccountYet') }}
 				<RouterLink
@@ -99,13 +100,14 @@
 
 		<div
 			v-if="!isDesktop && hasOpenIdProviders"
-			class="mbs-4"
+			class="openid-providers"
+			:class="{'has-local-auth': localAuthEnabled || ldapAuthEnabled}"
 		>
 			<XButton
 				v-for="(p, k) in openidConnect.providers"
 				:key="k"
 				variant="secondary"
-				class="is-fullwidth mbs-2"
+				class="is-fullwidth"
 				@click="redirectToProvider(p)"
 			>
 				{{ $t('user.auth.loginWith', {provider: p.name}) }}
@@ -253,6 +255,12 @@ async function submit() {
 <style lang="scss" scoped>
 .reset-password-link {
 	display: inline-block;
+	font-size: 0.875rem;
+	color: var(--text-secondary);
+
+	&:hover {
+		color: var(--primary);
+	}
 }
 
 // Underline links sitting inside body text so they're not distinguished by color alone
@@ -263,10 +271,29 @@ async function submit() {
 .label-with-link {
 	display: flex;
 	justify-content: space-between;
-	margin-block-end: .5rem;
+	align-items: baseline;
+	margin-block-end: 0.5rem;
 
 	.label {
 		margin-block-end: 0;
+	}
+}
+
+.auth-footer-text {
+	color: var(--text-secondary);
+	font-size: 0.9rem;
+	text-align: center;
+}
+
+.openid-providers {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2, 0.5rem);
+	margin-block-start: var(--space-4, 1rem);
+
+	&.has-local-auth {
+		border-block-start: 1px solid var(--border-subtle, var(--border));
+		padding-block-start: var(--space-4, 1rem);
 	}
 }
 </style>

@@ -41,28 +41,30 @@
 			</div>
 		</template>
 		<template v-else>
-			<XButton
-				:loading="waitingForAuth"
-				class="is-fullwidth mbe-2"
-				@click="loginWithServer('https://app.vikunja.cloud')"
-			>
-				Vikunja Cloud
-			</XButton>
-			<XButton
-				:loading="waitingForAuth"
-				variant="secondary"
-				class="is-fullwidth mbe-2"
-				@click="loginWithServer('https://try.vikunja.io')"
-			>
-				{{ $t('user.auth.desktopTryDemo') }}
-			</XButton>
-			<XButton
-				variant="secondary"
-				class="is-fullwidth"
-				@click="showCustomServerInput = true"
-			>
-				{{ $t('user.auth.desktopCustomServer') }}
-			</XButton>
+			<div class="desktop-login__providers">
+				<XButton
+					:loading="waitingForAuth"
+					class="is-fullwidth"
+					@click="loginWithServer('https://app.vikunja.cloud')"
+				>
+					Vikunja Cloud
+				</XButton>
+				<XButton
+					:loading="waitingForAuth"
+					variant="secondary"
+					class="is-fullwidth"
+					@click="loginWithServer('https://try.vikunja.io')"
+				>
+					{{ $t('user.auth.desktopTryDemo') }}
+				</XButton>
+				<XButton
+					variant="secondary"
+					class="is-fullwidth"
+					@click="showCustomServerInput = true"
+				>
+					{{ $t('user.auth.desktopCustomServer') }}
+				</XButton>
+			</div>
 		</template>
 	</div>
 </template>
@@ -118,3 +120,11 @@ async function loginWithServer(serverUrl: string) {
 	}
 }
 </script>
+
+<style lang="scss" scoped>
+.desktop-login__providers {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2, 0.5rem);
+}
+</style>

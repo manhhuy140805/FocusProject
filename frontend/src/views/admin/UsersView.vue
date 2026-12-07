@@ -1,5 +1,5 @@
 <template>
-	<Card>
+	<Card :title="$t('admin.labels.users')">
 		<div class="admin-users">
 			<div class="admin-users__toolbar">
 				<FormInput
@@ -484,8 +484,10 @@ async function doDelete(mode: DeleteUserMode) {
 <style lang="scss" scoped>
 .admin-users__toolbar {
 	display: flex;
-	gap: 0.5rem;
-	margin-block-end: 1rem;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-3, 0.75rem);
+	margin-block-end: var(--space-4, 1rem);
 }
 
 .admin-users__add {
@@ -507,39 +509,40 @@ async function doDelete(mode: DeleteUserMode) {
 }
 
 .admin-users__detail-user {
-	margin-block-end: 1rem;
+	margin-block-end: var(--space-4, 1rem);
 }
 
 .admin-users__meta {
 	display: grid;
 	grid-template-columns: auto 1fr;
-	column-gap: 1rem;
-	row-gap: 0.25rem;
-	margin-block-end: 1rem;
+	column-gap: var(--space-4, 1rem);
+	row-gap: var(--space-1, 0.25rem);
+	margin-block-end: var(--space-4, 1rem);
 
 	dt {
 		font-weight: 600;
-		color: var(--grey-700);
+		color: var(--text-secondary);
 	}
 
 	dd {
 		margin: 0;
+		color: var(--text-primary);
 	}
 }
 
 .admin-users__settings-link {
-	margin-block-end: 1rem;
+	margin-block-end: var(--space-4, 1rem);
 }
 
 .admin-users__password-actions {
 	display: flex;
-	gap: 0.5rem;
-	margin-block-end: 1rem;
+	gap: var(--space-2, 0.5rem);
+	margin-block-end: var(--space-4, 1rem);
 }
 
 .admin-users__issuer-url {
 	margin-inline-start: 0.35rem;
-	color: var(--grey-600);
+	color: var(--text-muted, var(--text-secondary));
 	font-size: 0.85rem;
 	word-break: break-all;
 }
@@ -549,5 +552,6 @@ async function doDelete(mode: DeleteUserMode) {
 	font-family: monospace;
 	font-size: 0.85rem;
 	word-break: break-all;
+	color: var(--text-primary);
 }
 </style>

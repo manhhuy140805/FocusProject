@@ -36,16 +36,13 @@
 				/>
 			</div>
 
-			<div class="field is-grouped">
-				<div class="control">
-					<XButton
-						:loading="passwordResetMutation.isPending.value"
-						@click="resetPassword"
-					>
-						{{ $t('user.auth.resetPassword') }}
-					</XButton>
-				</div>
-			</div>
+			<XButton
+				:loading="passwordResetMutation.isPending.value"
+				class="is-fullwidth mbs-2"
+				@click="resetPassword"
+			>
+				{{ $t('user.auth.resetPassword') }}
+			</XButton>
 		</form>
 	</div>
 </template>
