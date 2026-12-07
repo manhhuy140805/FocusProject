@@ -22,7 +22,7 @@ test.describe('Project webhooks', () => {
 		await page.waitForLoadState('networkidle')
 		await page.getByRole('button', {name: /create webhook/i}).click()
 		await page.locator('#targetUrl').fill('https://example.com/hook')
-		await page.locator('dialog[open]').getByRole('button', {name: /create webhook/i}).click()
+		await page.locator('dialog[open] .modal-content .actions').getByRole('button', {name: /create webhook/i}).click()
 		await expect(page.locator('.help.is-danger')).toContainText(/at least one event/i)
 	})
 
@@ -38,7 +38,7 @@ test.describe('Project webhooks', () => {
 		const created = page.waitForResponse(r =>
 			r.url().includes('/projects/1/webhooks') && r.request().method() === 'POST',
 		)
-		await page.locator('dialog[open]').getByRole('button', {name: /create webhook/i}).click()
+		await page.locator('dialog[open] .modal-content .actions').getByRole('button', {name: /create webhook/i}).click()
 		await created
 
 		const row = page.locator('table.table tbody tr', {hasText: 'example.com/hook'})
@@ -88,7 +88,7 @@ test.describe('Project webhooks', () => {
 		await page.locator('#targetUrl').fill('https://example.com/all')
 		await page.locator('.webhook-events-select-all .base-checkbox__label').click()
 		const events = await page.locator('.available-events-check .fancy-checkbox__content').allTextContents()
-		await page.locator('dialog[open]').getByRole('button', {name: /create webhook/i}).click()
+		await page.locator('dialog[open] .modal-content .actions').getByRole('button', {name: /create webhook/i}).click()
 
 		const row = page.locator('table.table tbody tr', {hasText: 'example.com/all'})
 		await expect(row.locator('td').nth(1)).toHaveText(events.map(e => e.trim()).join(', '))
