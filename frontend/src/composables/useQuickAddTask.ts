@@ -107,15 +107,36 @@ export function useQuickAddTask() {
 		}))
 		assertClientRequestContext(context)
 		const defaults = taskRemindersFromSettings(auth.settings.frontend_settings.quick_add_default_reminders)
+		const built = buildQuickAddTask(
+			parsed,
+			{...input, project_id},
+			PREFIXES[mode],
+			matches.filter(user => user !== undefined),
+			defaults,
+		)
+
+		// The picker values in the create modal are explicit user choices, so they
+		// win over whatever quick add magic parsed out of the title. `undefined`
+		// means the picker was untouched and magic may still set the field; an
+		// empty description is the form default, not an explicit choice, so it
+		// must not clobber a description typed with quick add magic.
+		const explicit = {
+			...(input.description ? {description: input.description} : {}),
+			...(input.priority !== undefined ? {priority: input.priority} : {}),
+			...(input.due_date !== undefined ? {due_date: input.due_date} : {}),
+			...(input.start_date !== undefined ? {start_date: input.start_date} : {}),
+			...(input.end_date !== undefined ? {end_date: input.end_date} : {}),
+			...(input.bucket_id !== undefined ? {bucket_id: input.bucket_id} : {}),
+			...(input.assignees?.length ? {assignees: input.assignees} : {}),
+		}
+		const pickerLabels = (input.labels ?? []).flatMap(label => label.title ? [label.title] : [])
+
 		return {
-			task: buildQuickAddTask(
-				parsed,
-				{...input, project_id},
-				PREFIXES[mode],
-				matches.filter(user => user !== undefined),
-				defaults,
-			),
-			parsedLabels: magicOnly ? [] : parsed.labels,
+			task: {
+				...built,
+				...explicit,
+			},
+			parsedLabels: [...new Set([...(magicOnly ? [] : parsed.labels), ...pickerLabels])],
 		}
 	}
 

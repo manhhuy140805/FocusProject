@@ -152,6 +152,24 @@ describe('QuickActions', () => {
 		expect(wrapper.get('.prefill-description').text()).toContain('https://example.com')
 	})
 
+	it('hands the new task command to the create modal', async () => {
+		const {wrapper, errors} = await mountQuickActions(null)
+
+		await commandButton(wrapper, 'New task').trigger('click')
+		await flushPromises()
+
+		const input = wrapper.get('input.input')
+		await input.setValue('Plan the sprint')
+		await input.trigger('keydown', {key: 'Enter'})
+		await flushPromises()
+
+		const baseStore = useBaseStore()
+		expect(errors).toEqual([])
+		expect(baseStore.quickActionsActive).toBe(false)
+		expect(baseStore.createTaskActive).toBe(true)
+		expect(baseStore.createTaskPrefill?.title).toBe('Plan the sprint')
+	})
+
 	it('renders the command menu with filter chips, navigation and theme commands', async () => {
 		const {wrapper, errors} = await mountQuickActions(null)
 
