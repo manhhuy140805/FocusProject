@@ -116,6 +116,14 @@ test.describe('Login', () => {
 		await expect(page).toHaveURL(/\/login/)
 	})
 
+	test('Should send /register back to login and never offer sign-up', async ({page}) => {
+		await page.goto('/register')
+
+		await expect(page).toHaveURL('/login')
+		await expect(page.getByRole('link', {name: 'Create account', exact: true})).not.toBeVisible()
+		await expect(page.getByText('Don\'t have an account yet?')).not.toBeVisible()
+	})
+
 	test('Should refresh an expired token without a refresh cookie once and then drop it', async ({page}) => {
 		const refreshRequests: string[] = []
 		page.on('request', request => {

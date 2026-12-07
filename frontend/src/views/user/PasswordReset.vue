@@ -32,6 +32,7 @@
 				>{{ $t('user.auth.password') }}</label>
 				<Password
 					v-model="credentials.password"
+					autofocus
 					@submit="resetPassword"
 				/>
 			</div>

@@ -1,17 +1,46 @@
 import {describe, it, expect, vi, beforeEach} from 'vitest'
 import type {RouteLocation} from 'vue-router'
 
-const {success, error} = vi.hoisted(() => ({
+const {success, error, hasInviteLink} = vi.hoisted(() => ({
 	success: vi.fn(),
 	error: vi.fn(),
+	hasInviteLink: vi.fn(() => false),
 }))
 
 vi.mock('@/message', () => ({success, error}))
 vi.mock('@/i18n', () => ({
 	i18n: {global: {t: (key: string) => key}},
 }))
+vi.mock('@/client/inviteLink', async importOriginal => ({
+	...await importOriginal<typeof import('@/client/inviteLink')>(),
+	hasInviteLink,
+}))
 
-import router, {getAuthForRoute} from './index'
+import router, {getAuthForRoute, registerRedirect} from './index'
+
+describe('register route', () => {
+	it('redirects to login when there is no invite link', () => {
+		hasInviteLink.mockReturnValue(false)
+
+		expect(registerRedirect()).toEqual({name: 'user.login'})
+	})
+
+	it('keeps invite registration reachable anonymously', () => {
+		hasInviteLink.mockReturnValue(true)
+
+		expect(registerRedirect()).toBe(true)
+	})
+
+	it('marks the sign-in and password-reset routes as split layouts', () => {
+		for (const path of ['/login', '/get-password-reset', '/password-reset']) {
+			expect(router.resolve(path).meta.authLayout).toBe('split')
+		}
+	})
+
+	it('keeps the invite registration route out of the split layout', () => {
+		expect(router.resolve('/register').meta.authLayout).toBeUndefined()
+	})
+})
 
 describe('settings route matching', () => {
 	it('routes negative project ids to saved-filter settings', () => {

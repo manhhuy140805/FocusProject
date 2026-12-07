@@ -54,12 +54,15 @@ test('keeps the new address pending until it is cancelled', async ({browser, bas
 			window.API_URL = url
 		}, apiUrl)
 		const page = await context.newPage()
-		await page.goto('/register')
-		await page.locator('#username').fill(username)
-		await page.locator('#email').fill(email)
-		await page.locator('#password').fill(password)
-		await page.locator('#register-submit').click()
-		await expect(page.locator('div.message.success')).toContainText('check your inbox')
+		// Public self-registration is gone from the UI, so create the account through the API.
+		const registration = await request.post(`${apiUrl}/api/v2/register`, {
+			data: {
+				username,
+				email,
+				password,
+			},
+		})
+		expect(registration.ok()).toBe(true)
 		// Login is only possible once the address the account was registered with is confirmed.
 		await page.goto(await confirmationLink(request, mailpitUrl, email))
 		await page.locator('#username').fill(username)

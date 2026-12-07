@@ -18,6 +18,7 @@ import {useBaseStore} from '@/stores/base'
 import {useConfigStore} from '@/stores/config'
 import {loadUserInfo} from '@/router/loadUserInfo'
 import {canLinkAccounts} from '@/helpers/canLinkAccounts'
+import {hasInviteLink} from '@/client/inviteLink'
 
 import Login from '@/views/user/Login.vue'
 import Register from '@/views/user/Register.vue'
@@ -26,6 +27,14 @@ import OpenIdAuth from '@/views/user/OpenIdAuth.vue'
 import UpcomingTasks from '@/views/tasks/ShowTasks.vue'
 
 import NotFoundComponent from '@/views/404.vue'
+
+/**
+ * Public self-registration is gone by owner decision: only an invite link keeps
+ * the registration form reachable. Everything else lands back on the sign-in page.
+ */
+export function registerRedirect() {
+	return hasInviteLink() ? true : {name: 'user.login'}
+}
 
 const router = createRouter({
 	history: createWebHistory(import.meta.env.BASE_URL),
@@ -69,6 +78,8 @@ const router = createRouter({
 			component: Login,
 			meta: {
 				title: 'user.auth.login',
+				subtitle: 'user.auth.loginSubtitle',
+				authLayout: 'split',
 			},
 		},
 		{
@@ -77,6 +88,8 @@ const router = createRouter({
 			component: () => import('@/views/user/RequestPasswordReset.vue'),
 			meta: {
 				title: 'user.auth.resetPassword',
+				subtitle: 'user.auth.resetRequestSubtitle',
+				authLayout: 'split',
 			},
 		},
 		{
@@ -85,6 +98,8 @@ const router = createRouter({
 			component: () => import('@/views/user/PasswordReset.vue'),
 			meta: {
 				title: 'user.auth.resetPassword',
+				subtitle: 'user.auth.resetSubtitle',
+				authLayout: 'split',
 			},
 		},
 		{
@@ -93,6 +108,8 @@ const router = createRouter({
 			// FIXME: use dynamic imports
 			// component: () => import('@/views/user/Register.vue'),
 			component: Register,
+			// Registration is invite-only; a bare /register visit goes back to sign in.
+			beforeEnter: registerRedirect,
 			meta: {
 				title: 'user.auth.createAccount',
 			},
