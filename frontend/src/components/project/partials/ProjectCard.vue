@@ -6,20 +6,28 @@
 			'is-light-background': backgroundIsLight,
 			'is-archived-card': project.is_archived,
 		}"
-		:style="{
-			'border-inline-start': project.hex_color ? `0.25rem solid ${project.hex_color}` : undefined,
-		}"
 	>
 		<div
 			class="project-card__cover"
 			:class="{'is-active': hasBackground}"
-			:style="{'background-image': blurHashUrl ? `url(${blurHashUrl})` : undefined}"
+			:style="[accentStyle, coverStyle]"
 		>
 			<div
 				class="project-background background-fade-in"
 				:class="{'is-visible': background}"
-				:style="{'background-image': background ? `url(${background})` : undefined}"
+				:style="backgroundStyle"
 			/>
+			<span
+				class="project-card__badge"
+				:class="{
+					'is-saved-filter': isSavedFilter,
+					'is-favorites-pseudo': isFavoritesPseudo,
+				}"
+				:style="projectIconStyle"
+				aria-hidden="true"
+			>
+				<Icon :icon="projectIcon" />
+			</span>
 		</div>
 
 		<BaseButton
@@ -33,38 +41,28 @@
 		/>
 
 		<div class="project-card__body">
+			<p
+				v-if="parentTitle"
+				class="project-parent"
+			>
+				<span class="project-parent__name">{{ parentTitle }}</span>
+				<span
+					class="project-parent__separator"
+					aria-hidden="true"
+				>›</span>
+			</p>
+
 			<div class="project-card__header">
-				<div class="project-card__identity">
-					<span
-						class="project-icon"
-						:class="{
-							'is-saved-filter': isSavedFilter,
-							'is-favorites-pseudo': isFavoritesPseudo,
-						}"
-						:style="projectIconStyle"
-						aria-hidden="true"
-					>
-						<Icon :icon="projectIcon" />
-					</span>
-
-					<div
-						class="project-title"
-						aria-hidden="true"
-					>
-						<span class="project-title-text">
-							{{ titleParts.head }}<span :class="{'title-tail': project.is_shared}">{{ titleParts.tail }}<span
-								v-if="project.is_shared"
-								v-tooltip="$t('project.sharedWithOthers')"
-								class="shared-icon"
-							><Icon icon="users" /></span></span>
-						</span>
-					</div>
-
-					<span
-						v-if="project.identifier"
-						class="project-identifier"
-					>
-						{{ project.identifier }}
+				<div
+					class="project-title"
+					aria-hidden="true"
+				>
+					<span class="project-title-text">
+						{{ titleParts.head }}<span :class="{'title-tail': project.is_shared}">{{ titleParts.tail }}<span
+							v-if="project.is_shared"
+							v-tooltip="$t('project.sharedWithOthers')"
+							class="shared-icon"
+						><Icon icon="users" /></span></span>
 					</span>
 				</div>
 
@@ -94,6 +92,19 @@
 				</div>
 			</div>
 
+			<div
+				v-if="project.identifier"
+				class="project-card__identity"
+			>
+				<span class="project-identifier">
+					<Icon
+						icon="lock"
+						aria-hidden="true"
+					/>
+					{{ project.identifier }}
+				</span>
+			</div>
+
 			<p
 				v-if="textOnlyDescription"
 				class="project-description"
@@ -105,19 +116,21 @@
 				v-if="hasFooterMeta"
 				class="project-card__footer"
 			>
-				<div class="project-card__meta">
-					<span
-						v-if="project.owner?.username"
-						class="project-owner"
-						:title="ownerLabel"
-					>
-						<UserAvatar
-							:user="project.owner"
-							:size="22"
-							:alt="ownerLabel"
-							class="project-owner-avatar"
-						/>
-					</span>
+				<span
+					v-if="project.owner?.username"
+					class="project-owner"
+					:title="ownerLabel"
+				>
+					<UserAvatar
+						:user="project.owner"
+						:size="22"
+						:alt="ownerLabel"
+						class="project-owner-avatar"
+					/>
+					<span class="project-owner-name">{{ ownerLabel }}</span>
+				</span>
+
+				<div class="project-card__footer-end">
 					<time
 						v-if="updatedRelative"
 						class="project-updated"
@@ -126,29 +139,29 @@
 					>
 						{{ updatedRelative }}
 					</time>
-				</div>
 
-				<div
-					v-if="project.views.length > 0"
-					class="project-views"
-				>
-					<span
-						v-for="view in displayedViews"
-						:key="view.id ?? view.view_kind"
-						class="project-view-pill"
-						:title="view.title || view.view_kind"
+					<div
+						v-if="project.views.length > 0"
+						class="project-views"
 					>
-						<Icon
-							:icon="viewKindIcon(view.view_kind)"
-							aria-hidden="true"
-						/>
-					</span>
-					<span
-						v-if="project.views.length > displayedViews.length"
-						class="project-view-more"
-					>
-						+{{ project.views.length - displayedViews.length }}
-					</span>
+						<span
+							v-for="view in displayedViews"
+							:key="view.id ?? view.view_kind"
+							class="project-view-pill"
+							:title="view.title || view.view_kind"
+						>
+							<Icon
+								:icon="viewKindIcon(view.view_kind)"
+								aria-hidden="true"
+							/>
+						</span>
+						<span
+							v-if="project.views.length > displayedViews.length"
+							class="project-view-more"
+						>
+							+{{ project.views.length - displayedViews.length }}
+						</span>
+					</div>
 				</div>
 			</div>
 		</div>
@@ -178,9 +191,12 @@ import {getProjectTitle} from '@/helpers/getProjectTitle'
 import {htmlToPreviewText} from '@/helpers/htmlToPreviewText'
 import {dateIsValid, formatDateSince, formatDisplayDate} from '@/helpers/time/formatDate'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
 	project: ProjectResponse,
-}>()
+	parentProject?: ProjectResponse | null,
+}>(), {
+	parentProject: null,
+})
 
 const VIEW_KIND_ICONS: Record<string, IconProp> = {
 	list: 'list',
@@ -215,6 +231,34 @@ const projectIconStyle = computed(() => {
 		return undefined
 	}
 	return {color: props.project.hex_color}
+})
+
+// The card header uses the project color as a subtle wash, matching the
+// reference cover band without inventing a cover image the project lacks.
+const accentStyle = computed(() => {
+	if (!props.project.hex_color || isFavoritesPseudo.value || isSavedFilter.value) {
+		return undefined
+	}
+	return {'--project-accent': props.project.hex_color}
+})
+
+const coverStyle = computed(() => {
+	const styles: Record<string, string> = {}
+	if (blurHashUrl.value) {
+		styles.backgroundImage = `url(${blurHashUrl.value})`
+	}
+	return styles
+})
+
+const backgroundStyle = computed(() => (
+	background.value ? {backgroundImage: `url(${background.value})`} : undefined
+))
+
+const parentTitle = computed(() => {
+	if (!props.parentProject || props.project.parent_project_id === 0) {
+		return ''
+	}
+	return getProjectTitle(props.parentProject)
 })
 
 const favoriteMutation = usePatchProjectFavoriteMutation()
@@ -305,16 +349,20 @@ function viewKindIcon(viewKind?: string): IconProp {
 
 .project-card__cover {
 	position: relative;
-	block-size: 0;
-	overflow: hidden;
+	block-size: 5.75rem;
 	border-start-start-radius: calc(var(--radius-lg, 12px) - 1px);
 	border-start-end-radius: calc(var(--radius-lg, 12px) - 1px);
+	background-color: var(--surface-elevated, var(--grey-100));
+	background-image: linear-gradient(
+		135deg,
+		color-mix(in srgb, var(--project-accent, var(--surface-elevated)) 26%, transparent),
+		color-mix(in srgb, var(--project-accent, var(--surface-elevated)) 7%, transparent)
+	);
 	background-size: cover;
 	background-repeat: no-repeat;
 	background-position: center;
 
 	&.is-active {
-		block-size: 5.25rem;
 		border-block-end: 1px solid var(--border-subtle, var(--border));
 	}
 }
@@ -322,6 +370,8 @@ function viewKindIcon(viewKind?: string): IconProp {
 .project-background {
 	position: absolute;
 	inset: 0;
+	border-start-start-radius: inherit;
+	border-start-end-radius: inherit;
 	background-size: cover;
 	background-repeat: no-repeat;
 	background-position: center;
@@ -333,6 +383,33 @@ function viewKindIcon(viewKind?: string): IconProp {
 
 	&.is-visible {
 		opacity: 1;
+	}
+}
+
+.project-card__badge {
+	position: absolute;
+	inset-block-end: -1rem;
+	inset-inline-start: var(--space-4, 1rem);
+	z-index: 2;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 2rem;
+	block-size: 2rem;
+	border: 2px solid var(--surface-primary, var(--white));
+	border-radius: var(--radius-md, 8px);
+	background-color: var(--surface-primary, var(--white));
+	box-shadow: var(--shadow-sm);
+	color: var(--accent-primary, var(--primary));
+	font-size: 0.875rem;
+	pointer-events: none;
+
+	&.is-saved-filter {
+		color: var(--text-secondary, var(--grey-500));
+	}
+
+	&.is-favorites-pseudo {
+		color: var(--warning);
 	}
 }
 
@@ -348,9 +425,33 @@ function viewKindIcon(viewKind?: string): IconProp {
 	display: flex;
 	flex: 1;
 	flex-direction: column;
-	gap: var(--space-3, 0.75rem);
+	gap: var(--space-2, 0.5rem);
 	padding: var(--space-4, 1rem);
+	padding-block-start: var(--space-6, 1.5rem);
 	pointer-events: none;
+}
+
+.project-parent {
+	display: flex;
+	align-items: center;
+	gap: var(--space-1, 0.25rem);
+	margin: 0;
+	min-inline-size: 0;
+	font-size: var(--text-meta-xs, 0.75rem);
+	color: var(--text-secondary, var(--text-muted));
+}
+
+.project-parent__name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	max-inline-size: 12rem;
+}
+
+.project-parent__separator {
+	flex-shrink: 0;
+	font-size: 0.875rem;
+	line-height: 1;
 }
 
 .project-card__header {
@@ -358,36 +459,6 @@ function viewKindIcon(viewKind?: string): IconProp {
 	align-items: flex-start;
 	justify-content: space-between;
 	gap: var(--space-2, 0.5rem);
-}
-
-.project-card__identity {
-	display: flex;
-	flex: 1;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: var(--space-2, 0.5rem);
-	min-inline-size: 0;
-}
-
-.project-icon {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	flex-shrink: 0;
-	inline-size: 1.75rem;
-	block-size: 1.75rem;
-	border-radius: var(--radius-md, 8px);
-	background-color: var(--surface-elevated, var(--grey-100));
-	color: var(--accent-primary, var(--primary));
-	font-size: 0.875rem;
-
-	&.is-saved-filter {
-		color: var(--text-secondary, var(--grey-500));
-	}
-
-	&.is-favorites-pseudo {
-		color: var(--warning);
-	}
 }
 
 .project-title {
@@ -422,20 +493,29 @@ function viewKindIcon(viewKind?: string): IconProp {
 	color: var(--text-secondary, var(--text-muted));
 }
 
+.project-card__identity {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2, 0.5rem);
+	min-inline-size: 0;
+}
+
 .project-identifier {
 	display: inline-flex;
 	align-items: center;
+	gap: 0.3125rem;
 	flex-shrink: 0;
-	padding-block: 0.125rem;
-	padding-inline: 0.375rem;
-	border-radius: var(--radius-sm, 6px);
-	border: 1px solid var(--border-subtle, var(--border));
-	background-color: var(--surface-elevated, var(--grey-100));
 	color: var(--text-secondary, var(--text-muted));
 	font-family: var(--font-mono);
 	font-size: var(--text-meta-xs, 0.75rem);
 	font-weight: 600;
 	line-height: 1.2;
+
+	i,
+	:deep(svg) {
+		font-size: 0.6875rem;
+		opacity: 0.75;
+	}
 }
 
 .project-actions {
@@ -493,7 +573,7 @@ function viewKindIcon(viewKind?: string): IconProp {
 
 .project-card__footer {
 	margin-block-start: auto;
-	padding-block-start: var(--space-2, 0.5rem);
+	padding-block-start: var(--space-3, 0.75rem);
 	border-block-start: 1px solid var(--border-subtle, var(--border));
 	display: flex;
 	align-items: center;
@@ -501,22 +581,33 @@ function viewKindIcon(viewKind?: string): IconProp {
 	gap: var(--space-2, 0.5rem);
 }
 
-.project-card__meta {
-	display: flex;
+.project-owner {
+	display: inline-flex;
 	align-items: center;
 	gap: var(--space-2, 0.5rem);
 	min-inline-size: 0;
 }
 
-.project-owner {
-	display: inline-flex;
-	align-items: center;
-	flex-shrink: 0;
-}
-
 .project-owner-avatar {
+	flex-shrink: 0;
 	border-radius: var(--radius-full, 9999px);
 	object-fit: cover;
+}
+
+.project-owner-name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: var(--text-meta-xs, 0.75rem);
+	font-weight: 600;
+	color: var(--text-secondary, var(--text-muted));
+}
+
+.project-card__footer-end {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2, 0.5rem);
+	min-inline-size: 0;
 }
 
 .project-updated {

@@ -23,6 +23,9 @@ const sdk = vi.hoisted(() => ({
 		},
 	})),
 	usersAvatarGet: vi.fn(async () => ({data: ''})),
+	projectTasksList: vi.fn(),
+	projectUsersList: vi.fn(),
+	tasksList: vi.fn(),
 }))
 
 vi.mock('@/client/generated', () => sdk)
@@ -52,6 +55,11 @@ function makeRawProject(overrides: Partial<Project> = {}): Project {
 		updated: '2026-12-05T10:00:00Z',
 		views: [],
 		max_permission: PERMISSIONS.ADMIN,
+		owner: {
+			id: 1,
+			username: 'alice',
+			name: 'Alice',
+		},
 		...overrides,
 	}
 }
@@ -146,6 +154,33 @@ describe('ListProjects', () => {
 		expect(view.text()).toContain('Beta Project')
 		expect(view.find('.action-buttons').text()).toContain('New project')
 		expect(view.find('.action-buttons').text()).toContain('New Saved Filter')
+	})
+
+	it('renders identifier, owner, favorite state, parent breadcrumb and archived badge without per-card requests', async () => {
+		await seedProjects([
+			makeRawProject({id: 1, title: 'Alpha Project', identifier: 'ALPHA', is_favorite: true}),
+			makeRawProject({id: 2, title: 'Child Project', identifier: 'CHILD', parent_project_id: 1}),
+			makeRawProject({id: 3, title: 'Old Project', identifier: 'OLD', is_archived: true}),
+		])
+
+		const view = await mountListProjects()
+
+		expect(view.text()).toContain('ALPHA')
+		expect(view.text()).toContain('CHILD')
+		expect(view.text()).toContain('Alice')
+		expect(view.find('.favorite.is-favorite').exists()).toBe(true)
+		expect(view.find('.project-parent').text()).toContain('Alpha Project')
+		expect(view.text()).not.toContain('Old Project')
+
+		await view.find('input[type="checkbox"]').setValue(true)
+		await flushPromises()
+		expect(view.text()).toContain('Old Project')
+		expect(view.find('.is-archived').exists()).toBe(true)
+
+		expect(sdk.projectsList).toHaveBeenCalledTimes(1)
+		expect(sdk.projectTasksList).not.toHaveBeenCalled()
+		expect(sdk.projectUsersList).not.toHaveBeenCalled()
+		expect(sdk.tasksList).not.toHaveBeenCalled()
 	})
 
 	it('filters projects by title or identifier and shows EmptyState when search has no matches', async () => {
