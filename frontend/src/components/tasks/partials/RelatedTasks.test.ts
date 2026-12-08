@@ -447,6 +447,57 @@ describe('RelatedTasks', () => {
 		expect(wrapper.find('.selected-value').text()).toBe('Cycle candidate')
 	})
 
+	it('renders every relation kind present as its own group with a count', async () => {
+		const wrapper = mountRelatedTasks({
+			mode: 'relations',
+			initialRelatedTasks: {
+				subtask: [task({id: 2, title: 'A subtask'})],
+				parenttask: [task({id: 3, title: 'The parent'})],
+				blocking: [task({id: 4, title: 'A blocker'})],
+				blocked: [task({id: 5, title: 'A blocked task'})],
+				related: [task({id: 6, title: 'A related task'})],
+				precedes: [task({id: 7, title: 'A preceding task'})],
+				follows: [task({id: 8, title: 'A following task'})],
+				duplicateof: [task({id: 9, title: 'A duplicate of task'})],
+				duplicates: [task({id: 10, title: 'A duplicate task'})],
+				copiedfrom: [task({id: 11, title: 'A copied from task'})],
+				copiedto: [task({id: 12, title: 'A copied to task'})],
+			},
+		})
+
+		const groups = wrapper.findAll('.related-tasks')
+		expect(groups).toHaveLength(10)
+		expect(groups.map(group => group.find('.title').text())).toEqual([
+			'Parent Task',
+			'Blocking',
+			'Blocked By',
+			'Related Task',
+			'Precedes',
+			'Follows',
+			'Duplicate Of',
+			'Duplicates',
+			'Copied From',
+			'Copied To',
+		])
+		expect(groups.every(group => group.find('.related-tasks__count').text() === '1')).toBe(true)
+		expect(wrapper.text()).not.toContain('A subtask')
+	})
+
+	it('shows a subtask header with the total and completed count', () => {
+		const wrapper = mountRelatedTasks({
+			mode: 'subtasks',
+			initialRelatedTasks: {
+				subtask: [
+					task({id: 2, title: 'Open', done: false}),
+					task({id: 3, title: 'Done', done: true}),
+				],
+			},
+		})
+
+		expect(wrapper.find('.task-relations__heading').text()).toContain('Subtasks')
+		expect(wrapper.find('.subtask-progress').text()).toBe('1 / 2')
+	})
+
 	it('hides write controls without permission', async () => {
 		const wrapper = mountRelatedTasks({
 			mode: 'subtasks',

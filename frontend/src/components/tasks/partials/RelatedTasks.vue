@@ -10,9 +10,28 @@
 			v-if="isSubtasksMode"
 			class="task-relations-toolbar"
 		>
-			<span class="subtask-progress">
-				{{ completedSubtaskCount }} / {{ subtasks.length }}
-			</span>
+			<div class="task-relations__title-group">
+				<span class="task-relations__heading">
+					{{ $t('task.relation.kinds.subtask', subtasks.length) }}
+				</span>
+				<span class="subtask-progress">
+					{{ completedSubtaskCount }} / {{ subtasks.length }}
+				</span>
+				<span
+					v-if="subtasks.length > 0"
+					class="subtask-progress-bar"
+					role="progressbar"
+					:aria-label="$t('task.relation.kinds.subtask', subtasks.length)"
+					:aria-valuenow="completedSubtaskCount"
+					aria-valuemin="0"
+					:aria-valuemax="subtasks.length"
+				>
+					<span
+						class="subtask-progress-bar__value"
+						:style="{inlineSize: `${completedSubtaskCount / subtasks.length * 100}%`}"
+					/>
+				</span>
+			</div>
 			<XButton
 				v-if="editEnabled"
 				id="showSubtaskFormButton"
@@ -148,10 +167,13 @@
 			:key="rts.kind"
 			class="related-tasks"
 		>
-			<span
+			<div
 				v-if="!isSubtasksMode"
-				class="title"
-			>{{ rts.title }}</span>
+				class="related-tasks__header"
+			>
+				<span class="title">{{ rts.title }}</span>
+				<span class="related-tasks__count">{{ rts.tasks.length }}</span>
+			</div>
 			<div class="tasks">
 				<div
 					v-for="task in rts.tasks"
@@ -544,14 +566,50 @@ async function toggleTaskDone(task: ITask) {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: .5rem;
+	gap: .5rem .75rem;
 	padding-block-end: .5rem;
+	border-block-end: 1px solid var(--border);
+	margin-block-end: .25rem;
+}
+
+.task-relations__title-group {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .35rem .6rem;
+	min-inline-size: 0;
+}
+
+.task-relations__heading {
+	color: var(--text);
+	font-size: var(--text-card-title);
+	font-weight: 600;
+	line-height: var(--leading-tight);
 }
 
 .subtask-progress {
-	color: var(--grey-500);
-	font-size: .875rem;
+	color: var(--text-muted);
+	font-size: var(--text-meta);
 	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+}
+
+.subtask-progress-bar {
+	display: inline-flex;
+	align-items: center;
+	inline-size: 4rem;
+	block-size: .25rem;
+	overflow: hidden;
+	border-radius: var(--radius-full);
+	background-color: var(--grey-200);
+}
+
+.subtask-progress-bar__value {
+	display: block;
+	block-size: 100%;
+	border-radius: inherit;
+	background-color: var(--primary);
+	transition: inline-size var(--transition-fast);
 }
 
 .add-task-relation-button {
@@ -576,15 +634,45 @@ async function toggleTaskDone(task: ITask) {
 .task-identifier {
 	color: var(--grey-500);
 	margin-inline-end: .35rem;
+	font-size: var(--text-meta-xs);
+	font-variant-numeric: tabular-nums;
+}
+
+.related-tasks {
+	margin-block-start: .5rem;
+
+	& + & {
+		margin-block-start: 1rem;
+	}
+}
+
+.related-tasks__header {
+	display: flex;
+	align-items: center;
+	gap: .4rem;
+	padding-block-end: .4rem;
+}
+
+.related-tasks__count {
+	padding-inline: .4rem;
+	border-radius: var(--radius-full);
+	background-color: var(--grey-200);
+	color: var(--text-muted);
+	font-size: var(--text-meta-xs);
+	font-weight: 600;
+	line-height: 1.5;
 }
 
 .title {
-	font-size: 1rem;
+	color: var(--text-muted);
+	font-size: var(--text-meta);
+	font-weight: 600;
+	letter-spacing: .01em;
 	margin: 0;
 }
 
 .tasks {
-	padding: .5rem;
+	padding: 0;
 }
 
 .task {
@@ -593,16 +681,21 @@ async function toggleTaskDone(task: ITask) {
 	align-items: center;
 	justify-content: space-between;
 	gap: .25rem .5rem;
-	padding: .75rem;
+	padding: .5rem .25rem;
+	border-block-end: 1px solid var(--border);
 	transition: background-color $transition;
-	border-radius: $radius;
+
+	&:last-child {
+		border-block-end: 0;
+	}
 
 	&:hover {
-		background-color: var(--grey-200);
+		background-color: var(--grey-100);
 	}
 
 	a {
 		color: var(--text);
+		font-size: var(--text-body);
 		transition: color ease $transition-duration;
 
 		&:hover {
@@ -621,7 +714,8 @@ async function toggleTaskDone(task: ITask) {
 	align-items: center;
 	gap: .5rem;
 	color: var(--grey-500);
-	font-size: .8125rem;
+	font-size: var(--text-meta-xs);
+	white-space: nowrap;
 
 	:deep(.priority-label) {
 		inline-size: auto;
@@ -648,9 +742,17 @@ async function toggleTaskDone(task: ITask) {
 	opacity: 1;
 }
 
+@media (hover: none) {
+	.task .remove {
+		opacity: 1;
+	}
+}
+
 .none {
+	color: var(--text-muted);
+	font-size: var(--text-meta);
 	font-style: italic;
-	text-align: center;
+	text-align: start;
 }
 
 :deep(.multiselect .search-results button) {
