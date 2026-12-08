@@ -1,5 +1,5 @@
 <template>
-	<div>
+	<div class="trash-tab">
 		<Teleport
 			defer
 			to="#trash-actions"
@@ -15,6 +15,18 @@
 				{{ $t('trash.empty') }}
 			</XButton>
 		</Teleport>
+
+		<div class="trash-section-header">
+			<h2 class="trash-section-title">
+				{{ $t('trash.allTrashedTasks') }}
+			</h2>
+			<Badge
+				size="sm"
+				variant="neutral"
+			>
+				{{ total }}
+			</Badge>
+		</div>
 
 		<div
 			ref="listElement"
@@ -35,6 +47,7 @@
 						:data-trash-row="task.id"
 						class="trashed-task"
 					>
+						<span class="trashed-task__identifier">{{ identifier(task) }}</span>
 						<SingleTaskInlineReadonly
 							:task="task"
 							show-project
@@ -109,6 +122,7 @@ import {computed} from 'vue'
 import {useQuery} from '@tanstack/vue-query'
 
 import Card from '@/components/misc/Card.vue'
+import Badge from '@/components/misc/Badge.vue'
 import EmptyState from '@/components/misc/EmptyState.vue'
 import Modal from '@/components/misc/Modal.vue'
 import PaginationEmit from '@/components/misc/PaginationEmit.vue'
@@ -133,6 +147,10 @@ const deletedLabel = useDeletedLabel({
 	by: 'trash.deletedBy',
 	byYou: 'trash.deletedByYou',
 })
+
+function identifier(task: {identifier?: string, index?: number}): string {
+	return task.identifier || `#${task.index ?? 0}`
+}
 
 const {
 	currentPage,
@@ -166,6 +184,21 @@ const {
 </script>
 
 <style lang="scss" scoped>
+.trash-section-header {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2, 0.5rem);
+	padding: var(--space-2, 0.5rem) var(--space-3, 0.75rem);
+}
+
+.trash-section-title {
+	margin: 0;
+	color: var(--text-secondary, var(--grey-500));
+	font-size: var(--text-meta, 0.8125rem);
+	font-weight: 700;
+	letter-spacing: 0.01em;
+}
+
 .trash-empty {
 	padding-block: var(--space-4, 1rem);
 }
@@ -173,14 +206,16 @@ const {
 .trashed-tasks {
 	list-style: none;
 	margin: 0;
-	padding: var(--space-2, 0.5rem);
+	padding: var(--space-1, 0.25rem);
 }
 
 .trashed-task {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	padding: var(--space-2, 0.5rem);
+	gap: var(--space-2, 0.5rem);
+	min-block-size: 2.75rem;
+	padding: var(--space-2, 0.5rem) var(--space-3, 0.75rem);
 	border-radius: var(--radius-md, $radius);
 	transition: background-color var(--transition-base, $transition);
 
@@ -188,14 +223,30 @@ const {
 		background-color: var(--surface-elevated, var(--grey-100));
 	}
 
+	& + & {
+		border-block-start: 1px solid var(--border-subtle, var(--border));
+		border-start-start-radius: 0;
+		border-start-end-radius: 0;
+	}
+
 	.task {
+		flex: 1;
+		min-inline-size: 0;
 		cursor: default;
 	}
 }
 
+.trashed-task__identifier {
+	color: var(--text-secondary, var(--grey-500));
+	font-family: var(--font-mono);
+	font-size: var(--text-meta-xs, 0.75rem);
+	letter-spacing: 0.02em;
+	white-space: nowrap;
+}
+
 .trashed-task-meta {
 	margin-inline-start: auto;
-	padding-inline: var(--space-3, 0.75rem);
+	padding-inline: var(--space-1, 0.25rem) var(--space-2, 0.5rem);
 	color: var(--text-secondary, var(--grey-500));
 	font-size: var(--text-meta, 0.8125rem);
 	white-space: nowrap;

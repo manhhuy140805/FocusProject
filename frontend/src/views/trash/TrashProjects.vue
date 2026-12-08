@@ -1,5 +1,5 @@
 <template>
-	<div>
+	<div class="trash-tab">
 		<Teleport
 			defer
 			to="#trash-actions"
@@ -15,6 +15,18 @@
 				{{ $t('trash.empty') }}
 			</XButton>
 		</Teleport>
+
+		<div class="trash-section-header">
+			<h2 class="trash-section-title">
+				{{ $t('trash.allTrashedProjects') }}
+			</h2>
+			<Badge
+				size="sm"
+				variant="neutral"
+			>
+				{{ total }}
+			</Badge>
+		</div>
 
 		<div
 			ref="listElement"
@@ -38,6 +50,7 @@
 								v-if="getHexColor(project.hex_color)"
 								:color="getHexColor(project.hex_color)"
 							/>
+							<span class="trashed-project__identifier">{{ project.identifier }}</span>
 							<span class="trashed-project__title">{{ project.title }}</span>
 							<BaseButton
 								v-if="project.trashed_sub_projects?.length"
@@ -138,6 +151,7 @@ import {useQuery} from '@tanstack/vue-query'
 
 import BaseButton from '@/components/base/BaseButton.vue'
 import Card from '@/components/misc/Card.vue'
+import Badge from '@/components/misc/Badge.vue'
 import ColorBubble from '@/components/misc/ColorBubble.vue'
 import EmptyState from '@/components/misc/EmptyState.vue'
 import Modal from '@/components/misc/Modal.vue'
@@ -202,6 +216,21 @@ function toggle(projectId: number) {
 </script>
 
 <style lang="scss" scoped>
+.trash-section-header {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2, 0.5rem);
+	padding: var(--space-2, 0.5rem) var(--space-3, 0.75rem);
+}
+
+.trash-section-title {
+	margin: 0;
+	color: var(--text-secondary, var(--grey-500));
+	font-size: var(--text-meta, 0.8125rem);
+	font-weight: 700;
+	letter-spacing: 0.01em;
+}
+
 .trash-empty {
 	padding-block: var(--space-4, 1rem);
 }
@@ -209,7 +238,7 @@ function toggle(projectId: number) {
 .trashed-projects {
 	list-style: none;
 	margin: 0;
-	padding: var(--space-2, 0.5rem);
+	padding: var(--space-1, 0.25rem);
 }
 
 .trashed-project {
@@ -217,13 +246,28 @@ function toggle(projectId: number) {
 	flex-wrap: wrap;
 	align-items: center;
 	gap: var(--space-2, 0.5rem);
-	padding: var(--space-2, 0.5rem);
+	min-block-size: 2.75rem;
+	padding: var(--space-2, 0.5rem) var(--space-3, 0.75rem);
 	border-radius: var(--radius-md, $radius);
 	transition: background-color var(--transition-base, $transition);
 
 	&:hover {
 		background-color: var(--surface-elevated, var(--grey-100));
 	}
+
+	& + & {
+		border-block-start: 1px solid var(--border-subtle, var(--border));
+		border-start-start-radius: 0;
+		border-start-end-radius: 0;
+	}
+}
+
+.trashed-project__identifier {
+	color: var(--text-secondary, var(--grey-500));
+	font-family: var(--font-mono);
+	font-size: var(--text-meta-xs, 0.75rem);
+	letter-spacing: 0.02em;
+	white-space: nowrap;
 }
 
 .trashed-project__title {

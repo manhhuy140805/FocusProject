@@ -23,10 +23,14 @@ test.describe('The Menu', () => {
 		await expect(page).toHaveURL(/\/trash\/tasks$/)
 		await expect(trashLink).toHaveClass(/router-link-exact-active/)
 
-		await page.getByRole('navigation', {name: 'Trash sections'}).getByRole('link', {name: 'Projects', exact: true}).click()
+		await page.getByRole('navigation', {name: 'Trash sections'}).getByRole('link', {name: 'Trashed projects', exact: true}).click()
 		await expect(page).toHaveURL(/\/trash\/projects$/)
 		await expect(trashLink).toHaveClass(/router-link-exact-active/)
 		await page.reload()
+		await expect(trashLink).toHaveClass(/router-link-exact-active/)
+
+		await page.getByRole('navigation', {name: 'Trash sections'}).getByRole('link', {name: 'Archived projects', exact: true}).click()
+		await expect(page).toHaveURL(/\/trash\/archived$/)
 		await expect(trashLink).toHaveClass(/router-link-exact-active/)
 
 		await page.locator('.menu-container').getByRole('link', {name: 'Overview', exact: true}).click()

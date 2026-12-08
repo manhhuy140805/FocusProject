@@ -134,7 +134,7 @@
 						v-tooltip="tooltipFor($t('trash.title'))"
 						:to="{name: 'trash'}"
 						:aria-label="$t('trash.title')"
-						:class="{'router-link-exact-active': $route.name === 'trash.tasks' || $route.name === 'trash.projects'}"
+						:class="{'router-link-exact-active': $route.name === 'trash.tasks' || $route.name === 'trash.projects' || $route.name === 'trash.archived'}"
 					>
 						<span class="menu-item-icon icon">
 							<Icon icon="trash-alt" />

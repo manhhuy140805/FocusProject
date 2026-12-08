@@ -1,10 +1,14 @@
 <template>
-	<p
+	<div
 		v-if="rows.length === 0"
-		class="has-text-centered is-italic time-entry-list__empty"
+		class="time-entry-list__empty"
 	>
-		{{ emptyText }}
-	</p>
+		<EmptyState
+			compact
+			:icon="['far', 'clock']"
+			:title="emptyText"
+		/>
+	</div>
 	<component
 		:is="card ? Card : 'div'"
 		v-else
@@ -137,6 +141,7 @@ import {computed} from 'vue'
 
 import Card from '@/components/misc/Card.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
+import EmptyState from '@/components/misc/EmptyState.vue'
 import User from '@/components/misc/User.vue'
 
 import {useProjects} from '@/composables/useProjects'
@@ -226,17 +231,48 @@ function timeRange(entry: ITimeEntry): string {
 }
 
 .time-entry-list__empty {
-	margin: 0;
-	padding-block: var(--space-5, 1.25rem);
-	color: var(--text-muted, var(--grey-500));
+	padding-block: var(--space-2, 0.5rem);
 }
 
 .time-entry-list__table {
 	border: 1px solid var(--border-subtle, var(--border));
 	border-radius: var(--radius-lg, $radius);
+	overflow: hidden;
 
 	table {
 		margin-block-end: 0;
+	}
+
+	thead {
+		background-color: var(--surface-elevated, var(--grey-100));
+	}
+
+	thead th {
+		border-block-end: 1px solid var(--border-subtle, var(--border));
+		color: var(--text-secondary, var(--grey-500));
+		font-size: var(--text-meta-xs, 0.75rem);
+		font-weight: 700;
+		letter-spacing: 0.02em;
+		text-transform: uppercase;
+		white-space: nowrap;
+	}
+
+	tbody tr {
+		transition: background-color var(--transition-base, $transition);
+
+		&:hover {
+			background-color: var(--surface-elevated, var(--grey-100));
+		}
+
+		& + tr td {
+			border-block-start: 1px solid var(--border-subtle, var(--border));
+		}
+	}
+
+	tfoot td {
+		border-block-start: 1px solid var(--border-subtle, var(--border));
+		background-color: var(--surface-elevated, var(--grey-100));
+		color: var(--text-primary, var(--text-strong));
 	}
 }
 
