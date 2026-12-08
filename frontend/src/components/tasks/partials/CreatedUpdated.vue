@@ -1,5 +1,5 @@
 <template>
-	<div class="created task-meta">
+	<p class="created task-meta">
 		<span class="task-meta__row">
 			<Icon
 				icon="user"
@@ -61,7 +61,7 @@
 				</i18n-t>
 			</time>
 		</span>
-	</div>
+	</p>
 </template>
 
 <script lang="ts" setup>
