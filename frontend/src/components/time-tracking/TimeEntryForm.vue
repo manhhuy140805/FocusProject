@@ -414,6 +414,16 @@ function cancelEdit() {
 	:deep(.field) {
 		margin-block-end: 0;
 	}
+
+	:deep(.label) {
+		color: var(--text-secondary, var(--grey-500));
+		font-size: var(--text-meta, 0.8125rem);
+		font-weight: 600;
+	}
+
+	:deep(.input) {
+		border-radius: var(--radius-md, $radius);
+	}
 }
 
 .time-entry-form__hint {

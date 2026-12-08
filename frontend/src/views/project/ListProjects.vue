@@ -59,12 +59,22 @@
 				</BaseButton>
 			</div>
 
-			<FancyCheckbox
-				v-model="showArchived"
-				v-cy="'show-archived-check'"
-			>
-				{{ $t('project.showArchived') }}
-			</FancyCheckbox>
+			<div class="projects-toolbar__actions">
+				<FancyCheckbox
+					v-model="showArchived"
+					v-cy="'show-archived-check'"
+				>
+					{{ $t('project.showArchived') }}
+				</FancyCheckbox>
+				<XButton
+					v-cy="'open-archives'"
+					variant="secondary"
+					icon="archive"
+					:to="{name: 'trash.archived'}"
+				>
+					{{ $t('trash.tabs.archivedProjects') }}
+				</XButton>
+			</div>
 		</div>
 
 		<ProjectCardGrid
@@ -199,6 +209,13 @@ const filteredProjects = computed(() => {
 	align-items: center;
 	justify-content: space-between;
 	gap: var(--space-4, 1rem);
+	flex-wrap: wrap;
+}
+
+.projects-toolbar__actions {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3, 0.75rem);
 	flex-wrap: wrap;
 }
 

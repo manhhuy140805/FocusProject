@@ -1,127 +1,142 @@
 <template>
 	<div class="time-tracking">
-		<header class="time-tracking__header">
-			<div class="time-tracking__heading">
-				<h1 class="time-tracking__title text-page-title">
-					{{ $t('timeTracking.title') }}
-				</h1>
-				<span class="time-tracking__range">
-					{{ rangeLabel }}
-				</span>
-			</div>
-			<div class="time-tracking__buttons">
-				<XButton
-					v-cy="'addTimeEntry'"
-					variant="secondary"
-					icon="plus"
-					:class="{'is-active': showForm}"
-					@click="showForm = !showForm"
-				>
-					{{ $t('timeTracking.logTime') }}
-				</XButton>
-				<XButton
-					v-cy="'openTimeTrackingFilters'"
-					variant="secondary"
-					icon="filter"
-					:class="{'has-filters': hasFilters}"
-					@click="filterModalOpen = true"
-				>
-					{{ $t('filters.title') }}
-				</XButton>
-			</div>
-		</header>
+		<TimeTrackingLocked v-if="locked" />
 
-		<Card
-			v-if="formVisible"
-			:title="$t(editingEntry ? 'timeTracking.editEntry' : 'timeTracking.logTime')"
-		>
-			<TimeEntryForm
-				:entry="editingEntry"
-				:recent-entries="entries"
-				@saved="onSaved"
-				@cancel="editingEntry = null"
-			/>
-		</Card>
+		<template v-else>
+			<header class="time-tracking__header">
+				<div class="time-tracking__heading">
+					<h1 class="time-tracking__title text-page-title">
+						{{ $t('timeTracking.title') }}
+					</h1>
+					<span class="time-tracking__range">
+						<Icon
+							icon="calendar"
+							class="time-tracking__range-icon"
+							aria-hidden="true"
+						/>
+						{{ rangeLabel }}
+					</span>
+				</div>
+				<div class="time-tracking__buttons">
+					<XButton
+						v-cy="'addTimeEntry'"
+						variant="secondary"
+						icon="plus"
+						:class="{'is-active': showForm}"
+						@click="showForm = !showForm"
+					>
+						{{ $t('timeTracking.logTime') }}
+					</XButton>
+					<XButton
+						v-cy="'openTimeTrackingFilters'"
+						variant="secondary"
+						icon="filter"
+						:class="{'has-filters': hasFilters}"
+						@click="filterModalOpen = true"
+					>
+						{{ $t('filters.title') }}
+					</XButton>
+				</div>
+			</header>
 
-		<TimeEntryList
-			:entries="entries"
-			:empty-text="$t('timeTracking.list.emptyFiltered')"
-			:paged="totalPages > 1"
-			@edit="editingEntry = $event"
-			@delete="onDelete"
-		/>
-
-		<PaginationEmit
-			v-if="totalPages > 1"
-			:total-pages="totalPages"
-			:current-page="currentPage"
-			@pageChanged="currentPage = $event"
-		/>
-
-		<Modal
-			:enabled="filterModalOpen"
-			:overflow="true"
-			variant="hint-modal"
-			@close="filterModalOpen = false"
-		>
 			<Card
-				class="has-overflow"
-				:title="$t('filters.title')"
-				show-close
+				v-if="formVisible"
+				:title="$t(editingEntry ? 'timeTracking.editEntry' : 'timeTracking.logTime')"
+			>
+				<TimeEntryForm
+					:entry="editingEntry"
+					:recent-entries="entries"
+					@saved="onSaved"
+					@cancel="editingEntry = null"
+				/>
+			</Card>
+
+			<div class="time-tracking__section-header">
+				<h2 class="time-tracking__section-title">
+					{{ $t('timeTracking.allEntries') }}
+				</h2>
+			</div>
+
+			<TimeEntryList
+				:entries="entries"
+				:empty-text="$t('timeTracking.list.emptyFiltered')"
+				:paged="totalPages > 1"
+				@edit="editingEntry = $event"
+				@delete="onDelete"
+			/>
+
+			<PaginationEmit
+				v-if="totalPages > 1"
+				:total-pages="totalPages"
+				:current-page="currentPage"
+				@pageChanged="currentPage = $event"
+			/>
+
+			<Modal
+				:enabled="filterModalOpen"
+				:overflow="true"
+				variant="hint-modal"
 				@close="filterModalOpen = false"
 			>
-				<div class="field">
-					<label class="label">{{ $t('misc.dateRange') }}</label>
-					<DatepickerWithRange v-model="dateRange">
-						<template #trigger="{toggle, buttonText}">
-							<XButton
-								variant="secondary"
-								:shadow="false"
-								@click.prevent.stop="toggle()"
-							>
-								{{ buttonText || $t('timeTracking.browse.selectRange') }}
-							</XButton>
-						</template>
-					</DatepickerWithRange>
-				</div>
-				<div class="filter-columns">
+				<Card
+					class="has-overflow"
+					:title="$t('filters.title')"
+					show-close
+					@close="filterModalOpen = false"
+				>
 					<div class="field">
-						<label class="label">{{ $t('task.attributes.project') }}</label>
-						<ProjectSearch v-model="selectedProject" />
+						<label class="label">{{ $t('misc.dateRange') }}</label>
+						<DatepickerWithRange v-model="dateRange">
+							<template #trigger="{toggle, buttonText}">
+								<XButton
+									variant="secondary"
+									:shadow="false"
+									@click.prevent.stop="toggle()"
+								>
+									{{ buttonText || $t('timeTracking.browse.selectRange') }}
+								</XButton>
+							</template>
+						</DatepickerWithRange>
+					</div>
+					<div class="filter-columns">
+						<div class="field">
+							<label class="label">{{ $t('task.attributes.project') }}</label>
+							<ProjectSearch v-model="selectedProject" />
+						</div>
+						<div class="field">
+							<label class="label">{{ $t('timeTracking.form.task') }}</label>
+							<Multiselect
+								v-model="selectedTask"
+								:placeholder="$t('timeTracking.form.taskSearch')"
+								:loading="taskQuery.isFetching.value"
+								:search-results="foundTasks"
+								label="title"
+								@search="findTasks"
+							>
+								<template #searchResult="{option}">
+									{{ option.title }}
+								</template>
+							</Multiselect>
+						</div>
 					</div>
 					<div class="field">
-						<label class="label">{{ $t('timeTracking.form.task') }}</label>
+						<label class="label">{{ $t('misc.user') }}</label>
 						<Multiselect
-							v-model="selectedTask"
-							:placeholder="$t('timeTracking.form.taskSearch')"
-							:loading="taskQuery.isFetching.value"
-							:search-results="foundTasks"
-							label="title"
-							@search="findTasks"
+							v-model="selectedUser"
+							:placeholder="$t('timeTracking.browse.userSearch')"
+							:loading="usersLoading"
+							:search-results="foundUsers"
+							label="username"
+							@search="findUsers"
 						>
 							<template #searchResult="{option}">
-								{{ option.title }}
+								{{ option.username }}
 							</template>
 						</Multiselect>
 					</div>
-				</div>
-				<div class="field">
-					<label class="label">{{ $t('misc.user') }}</label>
-					<Multiselect
-						v-model="selectedUser"
-						:placeholder="$t('timeTracking.browse.userSearch')"
-						:loading="usersLoading"
-						:search-results="foundUsers"
-						label="username"
-						@search="findUsers"
-					>
-						<template #searchResult="{option}">
-							{{ option.username }}
-						</template>
-					</Multiselect>
-				</div>
-			</Card>
-		</Modal>
+				</Card>
+			</Modal>
+		</template>
 	</div>
 </template>
 
@@ -139,6 +154,7 @@ import PaginationEmit from '@/components/misc/PaginationEmit.vue'
 import ProjectSearch from '@/components/tasks/partials/ProjectSearch.vue'
 import TimeEntryForm from '@/components/time-tracking/TimeEntryForm.vue'
 import TimeEntryList from '@/components/time-tracking/TimeEntryList.vue'
+import TimeTrackingLocked from '@/components/time-tracking/TimeTrackingLocked.vue'
 
 import {useTasks} from '@/composables/useTasks'
 import {ensureTask} from '@/client/queries/tasks'
@@ -148,7 +164,9 @@ import {useTitle} from '@/composables/useTitle'
 import {useTimeEntries} from '@/composables/useTimeTracking'
 import {useDeleteTimeEntryMutation} from '@/client/queries/timeEntries'
 import {useBaseStore} from '@/stores/base'
+import {useConfigStore} from '@/stores/config'
 import {useProjects} from '@/composables/useProjects'
+import {PRO_FEATURE} from '@/constants/proFeatures'
 
 import type {ProjectResponse} from '@/client/queries/projects'
 import type {TaskResponse} from '@/client/queries/tasks'
@@ -161,6 +179,11 @@ const router = useRouter()
 const deleteMutation = useDeleteTimeEntryMutation()
 const baseStore = useBaseStore()
 const projectList = useProjects()
+const configStore = useConfigStore()
+
+// The feature is licensed per instance; the page still renders (deep links and
+// bookmarks) but shows the locked state instead of the entry list.
+const locked = computed(() => !configStore.isProFeatureEnabled(PRO_FEATURE.TIME_TRACKING))
 
 useTitle(() => t('timeTracking.title'))
 
@@ -291,7 +314,7 @@ const filterQuery = computed(() => {
 const ready = ref(false)
 const currentPage = ref(1)
 const {entries, totalPages} = useTimeEntries(() => filter.value, {
-	enabled: ready,
+	enabled: () => ready.value && !locked.value,
 	keepPrevious: true,
 	page: currentPage,
 })
@@ -388,8 +411,36 @@ watch(filterQuery, q => {
 }
 
 .time-tracking__range {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1, 0.25rem);
+	align-self: flex-start;
+	padding: 0.1875rem var(--space-2, 0.5rem);
+	border: 1px solid var(--border-subtle, var(--border));
+	border-radius: var(--radius-full, 9999px);
+	background-color: var(--surface-elevated, var(--grey-100));
 	color: var(--text-secondary, var(--grey-500));
 	font-size: var(--text-meta, 0.8125rem);
+	line-height: 1;
+}
+
+.time-tracking__range-icon {
+	font-size: 0.75rem;
+}
+
+.time-tracking__section-header {
+	display: flex;
+	align-items: center;
+	padding: var(--space-1, 0.25rem) var(--space-1, 0.25rem);
+	margin-block-start: calc(var(--space-1, 0.25rem) * -1);
+}
+
+.time-tracking__section-title {
+	margin: 0;
+	color: var(--text-secondary, var(--grey-500));
+	font-size: var(--text-meta, 0.8125rem);
+	font-weight: 700;
+	letter-spacing: 0.01em;
 }
 
 .time-tracking__buttons {

@@ -1895,6 +1895,12 @@
       "selectRange": "Select a range",
       "userSearch": "Search for a user…"
     },
+    "allEntries": "All entries",
+    "locked": {
+      "badge": "Pro feature",
+      "title": "Time tracking is not enabled",
+      "description": "This instance does not have time tracking enabled. Ask your administrator to enable it to log work on tasks here."
+    },
     "noProject": "No project"
   },
   "time": {
@@ -2009,6 +2015,7 @@
     "deleteForeverSuccess": "The task has been deleted permanently.",
     "emptySuccess": "The trash has been emptied.",
     "title": "Trash",
+    "description": "Archived projects and deleted items are kept here until you restore or remove them.",
     "restore": "Restore",
     "deleteForever": "Delete forever",
     "empty": "Empty trash",
@@ -2034,8 +2041,19 @@
     "deletedByYou": "Deleted by you {since}",
     "taskInTrashByYou": "This task is in the trash. You deleted it {since}.",
     "tabs": {
-      "label": "Trash sections"
+      "label": "Trash sections",
+      "archivedProjects": "Archived projects",
+      "trashedTasks": "Trashed tasks",
+      "trashedProjects": "Trashed projects"
     },
+    "allArchivedProjects": "All archived projects",
+    "allTrashedTasks": "All trashed tasks",
+    "allTrashedProjects": "All trashed projects",
+    "archivedProjectsHint": "Projects you archive are hidden from the projects list until you un-archive them. No data is deleted.",
+    "noArchivedProjects": "There are no archived projects.",
+    "unarchive": "Un-archive",
+    "unarchiveSuccess": "The project has been un-archived.",
+    "updatedAt": "Updated {date}",
     "restoreProjectSuccess": "The project has been restored.",
     "restoreParentProject": "Restore parent project",
     "deleteProjectForeverSuccess": "The project has been deleted permanently.",
