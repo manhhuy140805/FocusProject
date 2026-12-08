@@ -11,6 +11,7 @@ test.describe('Project webhooks', () => {
 	test('validates the target URL', async ({authenticatedPage: page}) => {
 		await page.goto('/projects/1/settings/webhooks')
 		await page.waitForLoadState('networkidle')
+		await page.getByRole('button', {name: /create webhook/i}).click()
 		await page.locator('#targetUrl').fill('not-a-url')
 		await page.locator('#targetUrl').blur()
 		await expect(page.locator('.help.is-danger')).toContainText(/valid URL/i)
@@ -19,14 +20,16 @@ test.describe('Project webhooks', () => {
 	test('requires at least one event', async ({authenticatedPage: page}) => {
 		await page.goto('/projects/1/settings/webhooks')
 		await page.waitForLoadState('networkidle')
-		await page.locator('#targetUrl').fill('https://example.com/hook')
 		await page.getByRole('button', {name: /create webhook/i}).click()
+		await page.locator('#targetUrl').fill('https://example.com/hook')
+		await page.locator('dialog[open] .modal-content .actions').getByRole('button', {name: /create webhook/i}).click()
 		await expect(page.locator('.help.is-danger')).toContainText(/at least one event/i)
 	})
 
 	test('creates and deletes a webhook', async ({authenticatedPage: page}) => {
 		await page.goto('/projects/1/settings/webhooks')
 		await page.waitForLoadState('networkidle')
+		await page.getByRole('button', {name: /create webhook/i}).click()
 
 		await page.locator('#targetUrl').fill('https://example.com/hook')
 		await page.locator('.available-events-check', {hasText: 'task.created'})
@@ -35,7 +38,7 @@ test.describe('Project webhooks', () => {
 		const created = page.waitForResponse(r =>
 			r.url().includes('/projects/1/webhooks') && r.request().method() === 'POST',
 		)
-		await page.getByRole('button', {name: /create webhook/i}).click()
+		await page.locator('dialog[open] .modal-content .actions').getByRole('button', {name: /create webhook/i}).click()
 		await created
 
 		const row = page.locator('table.table tbody tr', {hasText: 'example.com/hook'})
@@ -58,6 +61,7 @@ test.describe('Project webhooks', () => {
 	test('selects all events at once', async ({authenticatedPage: page}) => {
 		await page.goto('/projects/1/settings/webhooks')
 		await page.waitForLoadState('networkidle')
+		await page.getByRole('button', {name: /create webhook/i}).click()
 
 		const eventChecks = page.locator('.available-events-check input')
 		const selectAll = page.locator('.webhook-events-select-all input')
@@ -84,7 +88,7 @@ test.describe('Project webhooks', () => {
 		await page.locator('#targetUrl').fill('https://example.com/all')
 		await page.locator('.webhook-events-select-all .base-checkbox__label').click()
 		const events = await page.locator('.available-events-check .fancy-checkbox__content').allTextContents()
-		await page.getByRole('button', {name: /create webhook/i}).click()
+		await page.locator('dialog[open] .modal-content .actions').getByRole('button', {name: /create webhook/i}).click()
 
 		const row = page.locator('table.table tbody tr', {hasText: 'example.com/all'})
 		await expect(row.locator('td').nth(1)).toHaveText(events.map(e => e.trim()).join(', '))
@@ -93,6 +97,7 @@ test.describe('Project webhooks', () => {
 	test('selects all events of a group', async ({authenticatedPage: page}) => {
 		await page.goto('/projects/1/settings/webhooks')
 		await page.waitForLoadState('networkidle')
+		await page.getByRole('button', {name: /create webhook/i}).click()
 
 		const projectGroup = page.locator('.webhook-events-group', {hasText: 'project.deleted'})
 		await projectGroup.locator('.webhook-events-group-toggle .base-checkbox__label').click()

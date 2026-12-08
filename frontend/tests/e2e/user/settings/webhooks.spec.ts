@@ -7,9 +7,10 @@ test('creates and deletes an account webhook with persisted state', async ({
 	userToken,
 }) => {
 	await gotoUserSettings(page, 'webhooks')
+	await page.getByRole('button', {name: /create webhook/i}).click()
 	await page.locator('#targetUrl').fill('https://example.com/account-hook')
 	await page.locator('.available-events-check').first().locator('.base-checkbox__label').click()
-	await page.getByRole('button', {name: /create webhook/i}).click()
+	await page.locator('dialog[open] .modal-content .actions').getByRole('button', {name: /create webhook/i}).click()
 	const row = page.locator('tbody tr', {hasText: 'example.com/account-hook'})
 	await expect(row).toBeVisible()
 	await page.reload()

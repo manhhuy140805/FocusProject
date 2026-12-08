@@ -5,31 +5,39 @@
 			:aria-label="label || undefined"
 		>
 			<ul class="settings-nav__list">
-				<li
+				<template
 					v-for="(item, index) in navigationItems"
 					:key="`nav-${index}`"
 				>
-					<RouterLink
-						v-slot="{href, navigate, isActive, isExactActive}"
-						:to="{name: item.routeName}"
-						custom
+					<li
+						v-if="startsGroup(index)"
+						class="settings-nav__group"
 					>
-						<a
-							:href="href"
-							class="settings-nav__link"
-							:class="{'is-active': (exact ? isExactActive : isActive) || isAliasActive(item)}"
-							@click="navigate"
+						{{ item.group }}
+					</li>
+					<li>
+						<RouterLink
+							v-slot="{href, navigate, isActive, isExactActive}"
+							:to="{name: item.routeName}"
+							custom
 						>
-							<Icon
-								v-if="item.icon"
-								:icon="item.icon"
-								class="settings-nav__icon"
-								aria-hidden="true"
-							/>
-							<span class="settings-nav__label">{{ item.title }}</span>
-						</a>
-					</RouterLink>
-				</li>
+							<a
+								:href="href"
+								class="settings-nav__link"
+								:class="{'is-active': (exact ? isExactActive : isActive) || isAliasActive(item)}"
+								@click="navigate"
+							>
+								<Icon
+									v-if="item.icon"
+									:icon="item.icon"
+									class="settings-nav__icon"
+									aria-hidden="true"
+								/>
+								<span class="settings-nav__label">{{ item.title }}</span>
+							</a>
+						</RouterLink>
+					</li>
+				</template>
 				<li
 					v-for="({url, text}, index) in extraLinks"
 					:key="`extra-${index}`"
@@ -65,6 +73,8 @@ export interface SideNavItem {
 	routeName: string
 	activeRouteNames?: string[]
 	icon?: IconProp
+	// Items sharing a group render under one heading; a change of group starts a new one.
+	group?: string
 }
 
 export interface SideNavExtraLink {
@@ -72,7 +82,7 @@ export interface SideNavExtraLink {
 	text: string
 }
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
 	navigationItems: SideNavItem[]
 	extraLinks?: SideNavExtraLink[]
 	exact?: boolean
@@ -84,6 +94,12 @@ withDefaults(defineProps<{
 })
 
 const route = useRoute()
+
+function startsGroup(index: number) {
+	const group = props.navigationItems[index].group
+	if (!group) return false
+	return index === 0 || props.navigationItems[index - 1].group !== group
+}
 
 function isAliasActive(item: SideNavItem) {
 	return item.activeRouteNames?.includes(route.name as string) ?? false
@@ -134,6 +150,20 @@ function isAliasActive(item: SideNavItem) {
 		gap: var(--space-1);
 		inline-size: max-content;
 		min-inline-size: 100%;
+	}
+}
+
+.settings-nav__group {
+	padding: var(--space-2) var(--space-3) var(--space-1);
+	margin-block-start: var(--space-2);
+	font-size: var(--text-xs, 0.75rem);
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--text-muted, var(--text-secondary));
+
+	@media screen and (max-width: $tablet) {
+		display: none;
 	}
 }
 

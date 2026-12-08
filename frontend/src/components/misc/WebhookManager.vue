@@ -16,6 +16,7 @@ import FancyCheckbox from '@/components/input/FancyCheckbox.vue'
 import FormField from '@/components/input/FormField.vue'
 import FormInput from '@/components/input/FormInput.vue'
 import Expandable from '@/components/base/Expandable.vue'
+import EmptyState from '@/components/misc/EmptyState.vue'
 import User from '@/components/misc/User.vue'
 import PaginationEmit from '@/components/misc/PaginationEmit.vue'
 import {formatDateShort} from '@/helpers/time/formatDate'
@@ -100,6 +101,10 @@ function validateSelectedEvents() {
 	selectedEventsValid.value = events.length > 0
 }
 
+function closeNewForm() {
+	showNewForm.value = false
+}
+
 async function create() {
 	validateTargetUrl()
 	if (!webhookTargetUrlValid.value) {
@@ -143,127 +148,27 @@ function doDelete() {
 		class="loader-container"
 		:class="{'is-loading': showInitialLoader || reloading}"
 	>
-		<XButton
-			v-if="hasWebhooks && !showNewForm"
-			icon="plus"
-			class="mbe-4"
-			@click="showNewForm = true"
-		>
-			{{ $t('project.webhooks.create') }}
-		</XButton>
-
 		<div
-			v-if="!isLoadingInitial && (!hasWebhooks || showNewForm)"
-			class="webhook-create"
+			v-if="!isLoadingInitial && !showNewForm && hasWebhooks"
+			class="webhook-manager__actions"
 		>
-			<FormField
-				id="targetUrl"
-				v-model="newWebhook.target_url"
-				:label="$t('project.webhooks.targetUrl')"
-				required
-				:placeholder="$t('project.webhooks.targetUrl')"
-				:error="webhookTargetUrlValid ? null : $t('project.webhooks.targetUrlInvalid')"
-				@focusout="validateTargetUrl"
-			/>
-			<FormField :label="$t('project.webhooks.secret')">
-				<template #default="{id}">
-					<FormInput
-						:id="id"
-						v-model="newWebhook.secret"
-					/>
-				</template>
-			</FormField>
-			<p class="help">
-				{{ $t('project.webhooks.secretHint') }}
-				<BaseButton href="https://vikunja.io/docs/webhooks/">
-					{{ $t('project.webhooks.secretDocs') }}
-				</BaseButton>
-			</p>
-			<BaseButton
-				class="mbe-2 has-text-primary"
-				@click="showBasicAuth = !showBasicAuth"
-			>
-				{{ $t('project.webhooks.basicauthlink') }}
-			</BaseButton>
-			<Expandable
-				:open="showBasicAuth"
-				class="content"
-			>
-				<FormField :label="$t('project.webhooks.basicauthuser')">
-					<template #default="{id}">
-						<FormInput
-							:id="id"
-							v-model="newWebhook.basic_auth_user"
-						/>
-					</template>
-				</FormField>
-				<FormField :label="$t('project.webhooks.basicauthpassword')">
-					<template #default="{id}">
-						<FormInput
-							:id="id"
-							v-model="newWebhook.basic_auth_password"
-						/>
-					</template>
-				</FormField>
-			</Expandable>
-			<div class="field">
-				<label
-					class="label"
-					for="events"
-				>
-					{{ $t('project.webhooks.events') }}
-				</label>
-				<p class="help">
-					{{ $t('project.webhooks.eventsHint') }}
-				</p>
-				<div class="control">
-					<FancyCheckbox
-						:model-value="allSelected(availableEvents)"
-						class="webhook-events-select-all has-text-weight-bold"
-						@update:modelValue="checked => setEventsSelected(availableEvents, checked)"
-					>
-						{{ $t('project.webhooks.selectAllEvents') }}
-					</FancyCheckbox>
-					<div
-						v-for="(events, group) in eventGroups"
-						:key="group"
-						class="webhook-events-group"
-					>
-						<FancyCheckbox
-							:model-value="allSelected(events)"
-							class="webhook-events-group-toggle is-capitalized has-text-weight-bold"
-							@update:modelValue="checked => setEventsSelected(events, checked)"
-						>
-							{{ group }}
-						</FancyCheckbox>
-						<div class="mis-4">
-							<FancyCheckbox
-								v-for="event in events"
-								:key="event"
-								v-model="newWebhookEvents[event]"
-								class="available-events-check"
-								@update:modelValue="validateSelectedEvents"
-							>
-								{{ event }}
-							</FancyCheckbox>
-						</div>
-					</div>
-				</div>
-				<p
-					v-if="!selectedEventsValid"
-					class="help is-danger"
-				>
-					{{ $t('project.webhooks.mustSelectEvents') }}
-				</p>
-			</div>
-			<XButton
-				icon="plus"
-				:loading="loading"
-				@click="create"
-			>
+			<XButton @click="showNewForm = true">
 				{{ $t('project.webhooks.create') }}
 			</XButton>
 		</div>
+
+		<EmptyState
+			v-if="!isLoadingInitial && !hasWebhooks"
+			icon="bolt"
+			:title="$t('project.webhooks.emptyTitle')"
+			:description="$t('project.webhooks.emptyDescription')"
+		>
+			<template #actions>
+				<XButton @click="showNewForm = true">
+					{{ $t('project.webhooks.create') }}
+				</XButton>
+			</template>
+		</EmptyState>
 
 		<table
 			v-if="webhooks.length > 0"
@@ -313,6 +218,135 @@ function doDelete() {
 		/>
 
 		<Modal
+			:enabled="showNewForm"
+			wide
+			@close="closeNewForm"
+		>
+			<template #header>
+				{{ $t('project.webhooks.createDialogTitle') }}
+			</template>
+			<template #text>
+				<div class="webhook-create">
+					<FormField
+						id="targetUrl"
+						v-model="newWebhook.target_url"
+						:label="$t('project.webhooks.targetUrl')"
+						required
+						:placeholder="$t('project.webhooks.targetUrl')"
+						:error="webhookTargetUrlValid ? null : $t('project.webhooks.targetUrlInvalid')"
+						@focusout="validateTargetUrl"
+					/>
+					<FormField :label="$t('project.webhooks.secret')">
+						<template #default="{id}">
+							<FormInput
+								:id="id"
+								v-model="newWebhook.secret"
+							/>
+						</template>
+					</FormField>
+					<p class="help">
+						{{ $t('project.webhooks.secretHint') }}
+						<BaseButton href="https://vikunja.io/docs/webhooks/">
+							{{ $t('project.webhooks.secretDocs') }}
+						</BaseButton>
+					</p>
+					<BaseButton
+						class="mbe-2 has-text-primary"
+						@click="showBasicAuth = !showBasicAuth"
+					>
+						{{ $t('project.webhooks.basicauthlink') }}
+					</BaseButton>
+					<Expandable
+						:open="showBasicAuth"
+						class="content"
+					>
+						<FormField :label="$t('project.webhooks.basicauthuser')">
+							<template #default="{id}">
+								<FormInput
+									:id="id"
+									v-model="newWebhook.basic_auth_user"
+								/>
+							</template>
+						</FormField>
+						<FormField :label="$t('project.webhooks.basicauthpassword')">
+							<template #default="{id}">
+								<FormInput
+									:id="id"
+									v-model="newWebhook.basic_auth_password"
+								/>
+							</template>
+						</FormField>
+					</Expandable>
+					<div class="field">
+						<label
+							class="label"
+							for="events"
+						>
+							{{ $t('project.webhooks.events') }}
+						</label>
+						<p class="help">
+							{{ $t('project.webhooks.eventsHint') }}
+						</p>
+						<div class="control">
+							<FancyCheckbox
+								:model-value="allSelected(availableEvents)"
+								class="webhook-events-select-all has-text-weight-bold"
+								@update:modelValue="checked => setEventsSelected(availableEvents, checked)"
+							>
+								{{ $t('project.webhooks.selectAllEvents') }}
+							</FancyCheckbox>
+							<div
+								v-for="(events, group) in eventGroups"
+								:key="group"
+								class="webhook-events-group"
+							>
+								<FancyCheckbox
+									:model-value="allSelected(events)"
+									class="webhook-events-group-toggle is-capitalized has-text-weight-bold"
+									@update:modelValue="checked => setEventsSelected(events, checked)"
+								>
+									{{ group }}
+								</FancyCheckbox>
+								<div class="mis-4">
+									<FancyCheckbox
+										v-for="event in events"
+										:key="event"
+										v-model="newWebhookEvents[event]"
+										class="available-events-check"
+										@update:modelValue="validateSelectedEvents"
+									>
+										{{ event }}
+									</FancyCheckbox>
+								</div>
+							</div>
+						</div>
+						<p
+							v-if="!selectedEventsValid"
+							class="help is-danger"
+						>
+							{{ $t('project.webhooks.mustSelectEvents') }}
+						</p>
+					</div>
+				</div>
+			</template>
+			<template #actions>
+				<XButton
+					variant="tertiary"
+					class="mie-2"
+					@click="closeNewForm"
+				>
+					{{ $t('misc.cancel') }}
+				</XButton>
+				<XButton
+					:loading="loading"
+					@click="create"
+				>
+					{{ $t('project.webhooks.create') }}
+				</XButton>
+			</template>
+		</Modal>
+
+		<Modal
 			:enabled="showDeleteModal"
 			@close="showDeleteModal = false"
 			@submit="doDelete()"
@@ -329,12 +363,14 @@ function doDelete() {
 </template>
 
 <style lang="scss" scoped>
+.webhook-manager__actions {
+	display: flex;
+	justify-content: flex-end;
+	margin-block-end: var(--space-3);
+}
+
 .webhook-create {
-	margin-block-end: var(--space-4);
-	padding: var(--space-4);
-	border: 1px solid var(--border-subtle, var(--border));
-	border-radius: var(--radius-lg, $radius);
-	background: var(--surface-elevated, var(--grey-50));
+	margin-block-end: var(--space-2);
 }
 
 .webhook-events-group {

@@ -26,6 +26,8 @@ const props = withDefaults(defineProps<{
 	routes?: ApiTokenRoutes,
 	presets?: ApiTokenPreset[],
 	lockedScopes?: IApiPermission,
+	// Drops the form's own card chrome when it already sits inside a dialog.
+	plain?: boolean,
 }>(), {
 	ownerId: undefined,
 	initialTitle: '',
@@ -33,6 +35,7 @@ const props = withDefaults(defineProps<{
 	routes: undefined,
 	presets: undefined,
 	lockedScopes: () => ({}),
+	plain: false,
 })
 
 const emit = defineEmits<{
@@ -324,6 +327,7 @@ async function createToken() {
 <template>
 	<form
 		class="token-form"
+		:class="{'token-form--plain': plain}"
 		@submit.prevent="createToken"
 	>
 		<!-- Title -->
@@ -478,6 +482,13 @@ async function createToken() {
 	border: 1px solid var(--border-subtle, var(--border));
 	border-radius: var(--radius-lg, $radius);
 	background: var(--surface-elevated, var(--grey-50));
+}
+
+.token-form--plain {
+	margin-block-start: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
 }
 
 .token-expiry-controls {

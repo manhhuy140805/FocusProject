@@ -200,6 +200,22 @@
         },
         "externalUserNameChange": "Your name is managed by your login provider ({provider}). To change it, please update it there instead."
       },
+      "appearancePage": {
+        "title": "Appearance",
+        "description": "Choose the interface color scheme, language, time zone and how dates and times are displayed."
+      },
+      "nav": {
+        "profile": "Profile",
+        "security": "Security",
+        "developer": "Developer",
+        "other": "Workspace & other"
+      },
+      "profile": {
+        "updateEmail": "Update email address",
+        "deactivateTitle": "Deactivate account",
+        "deactivateText": "Deactivating an account permanently removes all data and resources in it. This cannot be undone.",
+        "deactivateAction": "Deactivate account"
+      },
       "sections": {
         "personalInformation": "Personal Information",
         "taskAndNotifications": "Projects & Tasks",
@@ -308,6 +324,12 @@
         "general": "API tokens allow you to use Vikunja's API without user credentials.",
         "apiDocs": "Check out the api docs",
         "createAToken": "Create a token",
+        "emptyTitle": "No personal token yet",
+        "emptyDescription": "Generate a secure API token to connect external systems and applications to your account.",
+        "createDialogTitle": "Create an access token",
+        "createdTitle": "Your new access token",
+        "copy": "Copy token",
+        "done": "Done",
         "createToken": "Create token",
         "30d": "30 Days",
         "60d": "60 Days",
@@ -667,6 +689,9 @@
       "deleteText": "Are you sure you want to delete this webhook? External targets will not be notified of its events anymore.",
       "deleteSuccess": "The webhook was successfully deleted.",
       "create": "Create webhook",
+      "createDialogTitle": "Add a webhook",
+      "emptyTitle": "No webhook added yet",
+      "emptyDescription": "Automate notifications to external services when events occur.",
       "secret": "Secret",
       "basicauthuser": "Basic Auth User",
       "basicauthpassword": "Basic Auth Password",
