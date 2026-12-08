@@ -28,6 +28,8 @@
 			</RouterLink>
 		</Message>
 
+		<QuickLinks />
+
 		<section
 			v-if="hasWritableProject"
 			class="dashboard-quick-create"
@@ -141,30 +143,15 @@
 		/>
 
 		<section
-			v-if="showProjectOverview || showRecentActivity"
+			v-if="showRecents || showRecentActivity"
 			class="dashboard-secondary"
-			:class="{'dashboard-secondary--single': !(showProjectOverview && showRecentActivity)}"
+			:class="{'dashboard-secondary--single': !(showRecents && showRecentActivity)}"
 		>
 			<div
-				v-if="showProjectOverview"
-				class="dashboard-overview-panel"
+				v-if="showRecents"
+				class="dashboard-recents"
 			>
-				<div class="dashboard-section-header">
-					<h2 class="dashboard-section-title">
-						{{ $t('home.lastViewed') }}
-					</h2>
-					<RouterLink
-						:to="{name: 'projects.index'}"
-						class="dashboard-section-link"
-					>
-						{{ tFallback('home.allProjects', 'All Projects') }}
-					</RouterLink>
-				</div>
-				<ProjectCardGrid
-					v-cy="'projectCardGrid'"
-					:projects="projectHistory"
-					:show-even-number-of-projects="true"
-				/>
+				<RecentsCard :projects="projectHistory" />
 			</div>
 			<RecentActivityCard
 				v-if="showRecentActivity"
@@ -194,9 +181,10 @@ import Icon from '@/components/misc/Icon'
 import Message from '@/components/misc/Message.vue'
 import Skeleton from '@/components/misc/Skeleton.vue'
 import ShowTasks from '@/views/tasks/ShowTasks.vue'
-import ProjectCardGrid from '@/components/project/partials/ProjectCardGrid.vue'
 import AddTask from '@/components/tasks/AddTask.vue'
 import ImportHint from '@/components/home/ImportHint.vue'
+import QuickLinks from '@/components/home/QuickLinks.vue'
+import RecentsCard from '@/components/home/RecentsCard.vue'
 import RecentActivityCard from '@/components/home/RecentActivityCard.vue'
 
 import {PERMISSIONS} from '@/constants/permissions'
@@ -270,7 +258,7 @@ const projectHistory = computed(() => {
 		.filter(l => Boolean(l))
 })
 
-const showProjectOverview = computed(() =>
+const showRecents = computed(() =>
 	authStore.settings.frontend_settings.show_last_viewed !== false
 	&& projectHistory.value.length > 0,
 )
@@ -318,6 +306,7 @@ function handleClearLabelFilter() {
 
 .dashboard-header {
 	margin-block-end: var(--space-6);
+	text-align: center;
 }
 
 .dashboard-greeting {
@@ -452,41 +441,12 @@ function handleClearLabelFilter() {
 	}
 }
 
-.dashboard-overview-panel {
+.dashboard-recents {
 	min-inline-size: 0;
 }
 
 .dashboard-activity-panel {
 	min-inline-size: 0;
-}
-
-.dashboard-section-header {
-	display: flex;
-	align-items: baseline;
-	justify-content: space-between;
-	gap: var(--space-3);
-	margin-block-end: var(--space-3);
-}
-
-.dashboard-section-title {
-	margin: 0;
-	font-family: var(--font-display);
-	font-size: var(--text-card-title, 1.0625rem);
-	font-weight: 700;
-	color: var(--text-primary);
-	line-height: var(--leading-tight);
-}
-
-.dashboard-section-link {
-	font-size: var(--text-body, 0.875rem);
-	font-weight: 600;
-	color: var(--accent-primary);
-	text-decoration: none;
-
-	&:hover,
-	&:focus-visible {
-		text-decoration: underline;
-	}
 }
 
 .show-tasks {
