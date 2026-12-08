@@ -33,9 +33,10 @@ test.describe('Team', () => {
 
 		await page.goto('/teams')
 
-		await expect(page.locator('ul.teams')).not.toBeEmpty()
+		const rows = page.locator('.teams-table tbody tr')
+		await expect(rows).toHaveCount(teams.length)
 		for (const t of teams) {
-			await expect(page.locator('ul.teams')).toContainText(t.name)
+			await expect(rows.filter({hasText: t.name})).toBeVisible()
 		}
 	})
 
@@ -48,7 +49,7 @@ test.describe('Team', () => {
 			id: '{increment}',
 			name: (i: number) => `paged team ${i}`,
 		})
-		const rows = page.locator('ul.teams li')
+		const rows = page.locator('.teams-table tbody tr')
 
 		await page.goto('/teams')
 		await expect(rows).toHaveCount(pageSize)
@@ -102,7 +103,7 @@ test.describe('Team', () => {
 		await page.goto(`/teams/${firstTeam.id}/edit`)
 		await expect(page.locator('input#teamtext')).toHaveValue(firstTeam.name)
 		await page.locator('.menu-container').getByRole('link', {name: 'Teams'}).click()
-		await page.locator('ul.teams').getByRole('link', {name: secondTeam.name, exact: true}).click()
+		await page.locator('.teams-table tbody').getByRole('link', {name: secondTeam.name, exact: true}).click()
 		await expect(page.locator('input#teamtext')).toHaveValue(secondTeam.name)
 		await page.locator('input#teamtext').fill('Unsaved team name')
 

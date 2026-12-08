@@ -2,13 +2,15 @@
 	<section class="member-section">
 		<header class="member-section__header">
 			<div class="member-section__heading">
-				<h2 class="member-section__title">
-					{{ heading || $t('project.share.userTeam.shared', {type: typeNames}) }}
+				<div class="member-section__title-row">
+					<h2 class="member-section__title">
+						{{ heading || $t('project.share.userTeam.shared', {type: typeNames}) }}
+					</h2>
 					<span
 						v-if="identifiedShares.length > 0"
 						class="member-section__count"
 					>{{ identifiedShares.length }}</span>
-				</h2>
+				</div>
 				<p
 					v-if="description"
 					class="member-section__description"
@@ -298,10 +300,13 @@ async function removeShare() {
 	min-inline-size: 0;
 }
 
-.member-section__title {
+.member-section__title-row {
 	display: flex;
 	align-items: center;
 	gap: var(--space-2, 0.5rem);
+}
+
+.member-section__title {
 	margin: 0;
 	font-size: var(--text-card-title, 1rem);
 	font-weight: 600;

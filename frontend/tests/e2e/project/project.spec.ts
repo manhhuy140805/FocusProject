@@ -96,28 +96,25 @@ test.describe('Projects', () => {
 		await expect(page.getByRole('link', {name: projects[0].title})).not.toBeVisible()
 	})
 
-	// Opened directly, the dialog is the first history entry, so there is nothing to go back to.
-	test('Should close a directly opened edit dialog on cancel', async ({authenticatedPage: page}) => {
+	test('Should leave a directly opened settings page with the back link', async ({authenticatedPage: page}) => {
 		const projectId = projects[0].id
 		await page.goto(`/projects/${projectId}/settings/edit`)
 
-		const dialog = page.getByRole('dialog', {name: 'Edit This Project'})
-		await dialog.getByRole('button', {name: 'Cancel', exact: true}).click()
+		await expect(page.locator('.settings-view__title')).toContainText('General')
+		await page.locator('.project-settings-shell__back').click()
 
 		await expect(page).toHaveURL(new RegExp(`/projects/${projectId}/\\d+$`))
-		await expect(dialog).toHaveCount(0)
+		await expect(page.locator('.settings-view__title')).toHaveCount(0)
 	})
 
-	test('Should close a directly opened edit dialog after saving', async ({authenticatedPage: page}) => {
+	test('Should save a directly opened settings page', async ({authenticatedPage: page}) => {
 		const projectId = projects[0].id
 		await page.goto(`/projects/${projectId}/settings/edit`)
 
-		const dialog = page.getByRole('dialog', {name: 'Edit This Project'})
-		await dialog.locator('input#title').fill('Renamed directly')
-		await dialog.getByRole('button', {name: 'Save', exact: true}).click()
+		await page.locator('input#title').fill('Renamed directly')
+		await page.locator('footer.card-footer .button').filter({hasText: /^Save$/}).click()
 
 		await expect(page).toHaveURL(new RegExp(`/projects/${projectId}/\\d+$`))
-		await expect(dialog).toHaveCount(0)
 		await expect(page.locator('.project-header__title')).toContainText('Renamed directly')
 	})
 

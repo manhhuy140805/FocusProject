@@ -102,6 +102,12 @@
 			>
 				{{ $t('project.background.remove') }}
 			</XButton>
+			<XButton
+				variant="secondary"
+				@click.prevent.stop="goBack()"
+			>
+				{{ $t('misc.close') }}
+			</XButton>
 		</template>
 	</CreateEdit>
 </template>
