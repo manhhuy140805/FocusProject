@@ -171,12 +171,16 @@ const props = withDefaults(defineProps<{
 	showNulls?: boolean,
 	showOverdue?: boolean,
 	labelIds?: string[],
+	filter?: string,
+	title?: string,
 }>(), {
 	showNulls: false,
 	showOverdue: false,
 	dateFrom: undefined,
 	dateTo: undefined,
 	labelIds: undefined,
+	filter: '',
+	title: '',
 })
 
 const emit = defineEmits<{
@@ -219,6 +223,10 @@ const savedFilterIgnored = computed(() => {
 })
 
 const pageTitle = computed(() => {
+	if (props.title.trim() !== '') {
+		return props.title.trim()
+	}
+
 	// We need to define "key" because it is the first parameter in the array and we need the second
 	const predefinedRange = Object.entries(DATE_RANGES)
 		.find(([, value]) => props.dateFrom === value[0] && props.dateTo === value[1])
@@ -294,7 +302,7 @@ async function loadPendingTasks(from: Date|string|undefined, to: Date|string|und
 	const params: TaskFilterParams = {
 		sort_by: ['due_date', 'priority', 'id'],
 		order_by: ['asc', 'desc', 'desc'],
-		filter: 'done = false',
+		filter: props.filter.trim() !== '' ? props.filter.trim() : 'done = false',
 		filter_include_nulls: props.showNulls,
 		q: '',
 		expand: ['comment_count', 'is_unread'],
@@ -320,6 +328,7 @@ async function loadPendingTasks(from: Date|string|undefined, to: Date|string|und
 
 	let projectId = null
 	if (showAll.value && filterId && typeof projectList.projects[filterId] !== 'undefined'
+		&& props.filter.trim() === ''
 		&& (!props.labelIds || props.labelIds.length === 0)) {
 		projectId = filterId
 	}
@@ -340,6 +349,7 @@ watch(
 		() => props.showOverdue,
 		() => props.showNulls,
 		() => props.labelIds,
+		() => props.filter,
 	],
 	([from, to, filterId]) => loadPendingTasks(from, to, filterId),
 	{immediate: true},

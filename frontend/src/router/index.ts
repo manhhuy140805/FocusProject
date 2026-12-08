@@ -62,6 +62,11 @@ const router = createRouter({
 			component: () => import('@/views/Home.vue'),
 		},
 		{
+			path: '/me',
+			name: 'yourWork',
+			component: () => import('@/views/user/YourWork.vue'),
+		},
+		{
 			path: '/:pathMatch(.*)*',
 			name: 'not-found',
 			component: NotFoundComponent,
@@ -268,6 +273,17 @@ const router = createRouter({
 				dateTo: parseDateOrString(route.query.to as string, getNextWeekDate()),
 				showNulls: route.query.showNulls === 'true',
 				showOverdue: route.query.showOverdue === 'true',
+			}),
+		},
+		{
+			// Read-only task list for a filter string the caller already owns (the
+			// counters on Your work link here so a number always has a matching list).
+			path: '/tasks/by/filter',
+			name: 'tasks.filtered',
+			component: UpcomingTasks,
+			props: route => ({
+				filter: typeof route.query.filter === 'string' ? route.query.filter : '',
+				title: typeof route.query.title === 'string' ? route.query.title : '',
 			}),
 		},
 		{

@@ -31,13 +31,56 @@
     "welcomeEveningWrap": "Time to wrap up, {username}?",
     "welcomeEveningOneMore": "One more thing, {username}?",
     "welcomeEveningStill": "Still at it, {username}?",
-    "lastViewed": "Last viewed",
+    "recentsTitle": "Recents",
+    "allProjects": "All Projects",
+    "quickLinks": {
+      "title": "Quicklinks",
+      "newTask": "New task",
+      "projects": "Projects",
+      "yourWork": "Your work",
+      "upcoming": "Upcoming"
+    },
     "addToHomeScreen": "Add this app to your home screen for faster access and improved experience.",
     "goToOverview": "Go to overview",
     "project": {
       "importText": "Import your projects and tasks from other services into Vikunja:",
       "import": "Import your data into Vikunja"
     }
+  },
+  "yourWork": {
+    "title": "Your work",
+    "subtitle": "Everything assigned to you, at a glance.",
+    "tabs": {
+      "summary": "Summary",
+      "assigned": "Assigned",
+      "created": "Created"
+    },
+    "counters": {
+      "title": "Overview",
+      "assigned": "Assigned to me",
+      "created": "Created by me",
+      "overdue": "Overdue",
+      "done": "Completed"
+    },
+    "charts": {
+      "priorityTitle": "Work items by priority",
+      "statusTitle": "Done vs. open",
+      "done": "Done",
+      "open": "Open"
+    },
+    "recent": {
+      "title": "Recently updated"
+    },
+    "truncation": "Showing the {shown} most recently updated of {total} tasks assigned to you. The charts only use these {shown}.",
+    "empty": {
+      "title": "No tasks assigned to you yet",
+      "description": "Tasks assigned to you will show up here with their priority and status."
+    },
+    "signIn": {
+      "title": "Sign in to see your work",
+      "description": "Your counters and charts are built from the tasks assigned to your account."
+    },
+    "loadError": "Could not load your work."
   },
   "demo": {
     "title": "This instance is in demo mode. Do not use this for real data!",

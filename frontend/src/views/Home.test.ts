@@ -98,6 +98,26 @@ async function mountHome(path = '/') {
 				name: 'task.index',
 				component: StubView,
 			},
+			{
+				path: '/projects/:projectId',
+				name: 'project.index',
+				component: StubView,
+			},
+			{
+				path: '/projects/:projectId/:viewId',
+				name: 'project.view',
+				component: StubView,
+			},
+			{
+				path: '/me',
+				name: 'yourWork',
+				component: StubView,
+			},
+			{
+				path: '/tasks/by/filter',
+				name: 'tasks.filtered',
+				component: StubView,
+			},
 		],
 	})
 	await router.push(path)
@@ -127,7 +147,6 @@ async function mountHome(path = '/') {
 				ImportHint: {
 					template: '<div class="import-hint-stub" />',
 				},
-				ProjectCardGrid: true,
 				ShowTasks: {
 					template: '<div class="show-tasks-stub" />',
 				},
@@ -459,16 +478,20 @@ describe('Home.vue', () => {
 		expect(sdk.notificationsList).not.toHaveBeenCalled()
 	})
 
-	it('renders projectCardGrid for projectHistory and hides it when show_last_viewed is false', async () => {
+	it('renders Recents rows from project history and hides them when show_last_viewed is false', async () => {
 		seedUserAccount()
 		mocks.history = [{id: 1}]
 
 		await mountHome('/')
 
-		const overviewPanel = wrapper!.find('.dashboard-overview-panel')
-		expect(overviewPanel.exists()).toBe(true)
-		expect(overviewPanel.find('project-card-grid-stub').exists()).toBe(true)
-		expect(overviewPanel.find('.dashboard-section-link').attributes('href')).toBe('/projects')
+		const recents = wrapper!.find('.dashboard-recents')
+		expect(recents.exists()).toBe(true)
+		expect(recents.find('.recents__link').attributes('href')).toBe('/projects')
+
+		const rows = recents.findAll('.recents__row')
+		expect(rows.length).toBe(1)
+		expect(rows[0].text()).toContain('Project One')
+		expect(rows[0].attributes('href')).toBe('/projects/1')
 
 		wrapper!.unmount()
 		seedUserAccount({
@@ -481,7 +504,23 @@ describe('Home.vue', () => {
 
 		await mountHome('/')
 
-		expect(wrapper!.find('.dashboard-overview-panel').exists()).toBe(false)
-		expect(wrapper!.find('project-card-grid-stub').exists()).toBe(false)
+		expect(wrapper!.find('.dashboard-recents').exists()).toBe(false)
+	})
+
+	it('renders quick links to real destinations and opens quick add for a new task', async () => {
+		seedUserAccount()
+
+		await mountHome('/')
+
+		expect(wrapper!.find('.quicklink[data-quicklink="projects"]').attributes('href')).toBe('/projects')
+		expect(wrapper!.find('.quicklink[data-quicklink="your-work"]').attributes('href')).toBe('/me')
+		expect(wrapper!.find('.quicklink[data-quicklink="upcoming"]').attributes('href')).toBe('/tasks/by/upcoming')
+
+		const baseStore = useBaseStore(pinia)
+		expect(baseStore.quickActionsActive).toBe(false)
+
+		await wrapper!.find('.quicklink[data-quicklink="new-task"]').trigger('click')
+
+		expect(baseStore.quickActionsActive).toBe(true)
 	})
 })
