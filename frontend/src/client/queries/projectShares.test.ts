@@ -60,6 +60,46 @@ describe('project shares', () => {
 		expect(client.getQueryData(projectShareKeys.users(2))).toEqual([{id: 7, username: 'sam', permission: 0}])
 	})
 
+	it('applies a user permission change optimistically and rolls it back on failure', async () => {
+		client.setQueryData(projectShareKeys.users(1), [{id: 7, username: 'sam', permission: 0}])
+		let rejectUpdate: (error: Error) => void = () => {}
+		sdk.projectUsersUpdate.mockReturnValue(new Promise((_resolve, reject) => {
+			rejectUpdate = reject
+		}))
+
+		const execution = client.getMutationCache()
+			.build(client, updateProjectUserShareMutationOptions())
+			.execute({projectId: 1, username: 'sam', permission: 2})
+
+		await vi.waitFor(() => {
+			expect(client.getQueryData(projectShareKeys.users(1))).toEqual([{id: 7, username: 'sam', permission: 2}])
+		})
+
+		rejectUpdate(new Error('nope'))
+		await expect(execution).rejects.toThrow('nope')
+		expect(client.getQueryData(projectShareKeys.users(1))).toEqual([{id: 7, username: 'sam', permission: 0}])
+	})
+
+	it('applies a team permission change optimistically and rolls it back on failure', async () => {
+		client.setQueryData(projectShareKeys.teams(1), [{id: 7, name: 'ops', permission: 0}])
+		let rejectUpdate: (error: Error) => void = () => {}
+		sdk.projectTeamsUpdate.mockReturnValue(new Promise((_resolve, reject) => {
+			rejectUpdate = reject
+		}))
+
+		const execution = client.getMutationCache()
+			.build(client, updateProjectTeamShareMutationOptions())
+			.execute({projectId: 1, teamId: 7, permission: 1})
+
+		await vi.waitFor(() => {
+			expect(client.getQueryData(projectShareKeys.teams(1))).toEqual([{id: 7, name: 'ops', permission: 1}])
+		})
+
+		rejectUpdate(new Error('nope'))
+		await expect(execution).rejects.toThrow('nope')
+		expect(client.getQueryData(projectShareKeys.teams(1))).toEqual([{id: 7, name: 'ops', permission: 0}])
+	})
+
 	it('updates team permissions without substituting a relation id', async () => {
 		client.setQueryData(projectShareKeys.teams(1), [{id: 7, name: 'ops', permission: 0}])
 		sdk.projectTeamsUpdate.mockResolvedValue({data: {id: 99, team_id: 7, permission: 1}})

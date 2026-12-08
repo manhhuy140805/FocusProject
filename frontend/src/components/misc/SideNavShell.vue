@@ -4,6 +4,7 @@
 			class="settings-nav"
 			:aria-label="label || undefined"
 		>
+			<slot name="nav-header" />
 			<ul class="settings-nav__list">
 				<template
 					v-for="(item, index) in navigationItems"
@@ -18,7 +19,7 @@
 					<li>
 						<RouterLink
 							v-slot="{href, navigate, isActive, isExactActive}"
-							:to="{name: item.routeName}"
+							:to="{name: item.routeName, params: item.params}"
 							custom
 						>
 							<a
@@ -57,12 +58,27 @@
 			</ul>
 		</nav>
 		<section class="settings-view">
+			<header
+				v-if="sectionTitle"
+				class="settings-view__header"
+			>
+				<Icon
+					v-if="sectionIcon"
+					:icon="sectionIconProp"
+					class="settings-view__icon"
+					aria-hidden="true"
+				/>
+				<h1 class="settings-view__title">
+					{{ sectionTitle }}
+				</h1>
+			</header>
 			<RouterView />
 		</section>
 	</div>
 </template>
 
 <script setup lang="ts">
+import {computed} from 'vue'
 import {useRoute} from 'vue-router'
 import type {IconProp} from '@fortawesome/fontawesome-svg-core'
 
@@ -71,6 +87,7 @@ import BaseButton from '@/components/base/BaseButton.vue'
 export interface SideNavItem {
 	title: string
 	routeName: string
+	params?: Record<string, string | number>
 	activeRouteNames?: string[]
 	icon?: IconProp
 	// Items sharing a group render under one heading; a change of group starts a new one.
@@ -87,11 +104,16 @@ const props = withDefaults(defineProps<{
 	extraLinks?: SideNavExtraLink[]
 	exact?: boolean
 	label?: string
+	sectionTitle?: string
+	sectionIcon?: string
 }>(), {
 	extraLinks: () => [],
 	exact: false,
 	label: '',
+	sectionTitle: '',
 })
+
+const sectionIconProp = computed<IconProp>(() => (props.sectionIcon as IconProp) || 'cog')
 
 const route = useRoute()
 
@@ -231,5 +253,25 @@ function isAliasActive(item: SideNavItem) {
 .settings-view {
 	min-inline-size: 0;
 	inline-size: 100%;
+}
+
+.settings-view__header {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2, 0.5rem);
+	margin-block-end: var(--space-5, 1.25rem);
+}
+
+.settings-view__icon {
+	color: var(--text-secondary, var(--text));
+	font-size: 1.125rem;
+}
+
+.settings-view__title {
+	margin: 0;
+	font-size: var(--text-page-title, 1.5rem);
+	font-weight: 700;
+	line-height: var(--leading-tight, 1.25);
+	color: var(--text-primary, var(--text-strong));
 }
 </style>

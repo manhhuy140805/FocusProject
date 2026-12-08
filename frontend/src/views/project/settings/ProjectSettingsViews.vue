@@ -170,6 +170,7 @@ async function saveViewPosition(e: {newIndex: number}) {
 
 <template>
 	<CreateEdit
+		inline
 		:title="$t('project.views.header')"
 		:primary-label="$t('misc.save')"
 		:has-primary-action="false"

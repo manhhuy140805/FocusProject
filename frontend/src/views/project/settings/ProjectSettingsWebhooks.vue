@@ -23,6 +23,7 @@ watchEffect(() => {
 
 <template>
 	<CreateEdit
+		inline
 		:title="$t('project.webhooks.title')"
 		:has-primary-action="false"
 		:wide="true"

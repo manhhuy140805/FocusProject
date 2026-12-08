@@ -322,45 +322,44 @@ const router = createRouter({
 			},
 		},
 		{
-			path: '/projects/:projectId(\\d+)/settings/edit',
-			name: 'project.settings.edit',
-			component: () => import('@/views/project/settings/ProjectSettingsEdit.vue'),
+			path: '/projects/:projectId(\\d+)/settings',
+			component: () => import('@/views/project/settings/ProjectSettingsShell.vue'),
 			props: route => ({ projectId: Number(route.params.projectId as string) }),
-			meta: {
-				showAsModal: true,
-			},
-		},
-		{
-			path: '/projects/:projectId/settings/background',
-			name: 'project.settings.background',
-			component: () => import('@/views/project/settings/ProjectSettingsBackground.vue'),
-			meta: {
-				showAsModal: true,
-			},
-		},
-		{
-			path: '/projects/:projectId/settings/duplicate',
-			name: 'project.settings.duplicate',
-			component: () => import('@/views/project/settings/ProjectSettingsDuplicate.vue'),
-			meta: {
-				showAsModal: true,
-			},
-		},
-		{
-			path: '/projects/:projectId/settings/share',
-			name: 'project.settings.share',
-			component: () => import('@/views/project/settings/ProjectSettingsShare.vue'),
-			meta: {
-				showAsModal: true,
-			},
-		},
-		{
-			path: '/projects/:projectId/settings/webhooks',
-			name: 'project.settings.webhooks',
-			component: () => import('@/views/project/settings/ProjectSettingsWebhooks.vue'),
-			meta: {
-				showAsModal: true,
-			},
+			redirect: route => ({ name: 'project.settings.edit', params: { projectId: route.params.projectId } }),
+			children: [
+				{
+					path: 'edit',
+					name: 'project.settings.edit',
+					component: () => import('@/views/project/settings/ProjectSettingsEdit.vue'),
+					props: route => ({ projectId: Number(route.params.projectId as string) }),
+				},
+				{
+					path: 'background',
+					name: 'project.settings.background',
+					component: () => import('@/views/project/settings/ProjectSettingsBackground.vue'),
+				},
+				{
+					path: 'duplicate',
+					name: 'project.settings.duplicate',
+					component: () => import('@/views/project/settings/ProjectSettingsDuplicate.vue'),
+				},
+				{
+					path: 'share',
+					name: 'project.settings.share',
+					component: () => import('@/views/project/settings/ProjectSettingsShare.vue'),
+				},
+				{
+					path: 'webhooks',
+					name: 'project.settings.webhooks',
+					component: () => import('@/views/project/settings/ProjectSettingsWebhooks.vue'),
+				},
+				{
+					path: 'views',
+					name: 'project.settings.views',
+					component: () =>  import('@/views/project/settings/ProjectSettingsViews.vue'),
+					props: route => ({ projectId: Number(route.params.projectId as string) }),
+				},
+			],
 		},
 		{
 			path: '/projects/:projectId(\\d+)/settings/delete',
@@ -377,15 +376,6 @@ const router = createRouter({
 			meta: {
 				showAsModal: true,
 			},
-		},
-		{
-			path: '/projects/:projectId/settings/views',
-			name: 'project.settings.views',
-			component: () =>  import('@/views/project/settings/ProjectSettingsViews.vue'),
-			meta: {
-				showAsModal: true,
-			},
-			props: route => ({ projectId: Number(route.params.projectId as string) }),
 		},
 		{
 			// Saved-filter pseudo-projects use IDs <= -2; -1 is the Favorites pseudo-project.

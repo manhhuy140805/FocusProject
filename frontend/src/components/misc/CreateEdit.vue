@@ -1,5 +1,41 @@
 <template>
+	<Card
+		v-if="inline"
+		:shadow="false"
+		:padding="false"
+		class="has-text-start"
+		:loading="currentLoading"
+	>
+		<div class="p-4">
+			<slot />
+		</div>
+
+		<template #footer>
+			<slot name="footer">
+				<XButton
+					v-if="tertiary !== ''"
+					:shadow="false"
+					variant="tertiary"
+					@click.prevent.stop="$emit('tertiary', $event)"
+				>
+					{{ tertiary }}
+				</XButton>
+				<XButton
+					v-if="hasPrimaryAction"
+					variant="primary"
+					:icon="primaryIcon || undefined"
+					:disabled="isBusy"
+					class="mis-2"
+					:loading="currentLoading"
+					@click.prevent.stop="primary"
+				>
+					{{ primaryLabel || $t('misc.create') }}
+				</XButton>
+			</slot>
+		</template>
+	</Card>
 	<Modal
+		v-else
 		:overflow="true"
 		:wide="wide"
 		:aria-label="title"
@@ -67,6 +103,7 @@ const props = defineProps({
 	tertiary: {type: String, default: ''},
 	wide: {type: Boolean, default: false},
 	loading: {type: Boolean, default: undefined},
+	inline: {type: Boolean, default: false},
 })
 
 const emit = defineEmits<{

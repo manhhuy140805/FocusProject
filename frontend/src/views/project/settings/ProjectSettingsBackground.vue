@@ -5,6 +5,7 @@
 		:loading="backgroundMutationLoading || project.isPending.value"
 		class="project-background-setting"
 		:wide="true"
+		inline
 	>
 		<ErrorMessage v-if="project.isError.value" />
 
@@ -115,6 +116,7 @@
 <script setup lang="ts">
 import {computed, ref} from 'vue'
 import {useInfiniteQuery, useQuery} from '@tanstack/vue-query'
+import {useGoBack} from '@/composables/useGoBack'
 import {useI18n} from 'vue-i18n'
 import {useRoute} from 'vue-router'
 import {useDebounceFn} from '@vueuse/core'
@@ -136,7 +138,6 @@ import {useConfigStore} from '@/stores/config'
 
 import {useTitle} from '@/composables/useTitle'
 import {useDelayedLoading} from '@/composables/useDelayedLoading'
-import {useGoBack} from '@/composables/useGoBack'
 
 import CreateEdit from '@/components/misc/CreateEdit.vue'
 import ErrorMessage from '@/components/misc/Error.vue'
@@ -147,7 +148,6 @@ const SEARCH_DEBOUNCE = 300
 
 const {t} = useI18n({useScope: 'global'})
 const route = useRoute()
-const goBack = useGoBack()
 const configStore = useConfigStore()
 
 useTitle(() => t('project.background.title'))
@@ -172,6 +172,7 @@ const debounceNewBackgroundSearch = useDebounceFn(() => {
 	backgroundSearchTerm.value = backgroundSearchInput.value
 }, SEARCH_DEBOUNCE)
 
+const goBack = useGoBack()
 const isCurrentProject = (id: number) => projectId.value === id
 const setBackgroundMutation = useSetUnsplashProjectBackgroundMutation(isCurrentProject)
 const uploadBackgroundMutation = useUploadProjectBackgroundMutation(isCurrentProject)
