@@ -63,31 +63,14 @@
 						@delete="deleteTask()"
 					/>
 
-					<div class="detail-content">
-						<TaskProperties
-							ref="taskProperties"
-							v-model="task"
-							v-model:color="taskColor"
-							:can-write="canWrite"
-							:task-busy="taskBusy"
-							:sections="activeSections"
-							@save="saveTask"
-							@removeRepeat="removeRepeatAfter"
-							@changeProject="changeProject"
-							@toggleSubscription="toggleSubscription"
-							@fieldRef="setFieldRef"
-						>
-							<template #time-tracking>
-								<div
-									v-if="timeTrackingEnabled && activeSections.timeTracking"
-									:ref="e => setFieldRef('timeTracking', e)"
-									class="content time-tracking"
-								>
-									<TaskTimeTracking :task-id="task.id" />
-								</div>
-							</template>
-						</TaskProperties>
+					<TaskPropertyChips
+						class="detail-chips"
+						:task="task"
+						:can-write="canWrite"
+						@activate="setFieldActive"
+					/>
 
+					<div class="detail-content">
 						<!-- Description -->
 						<div class="details content description">
 							<Description
@@ -147,13 +130,44 @@
 							:aria-expanded="!panelCollapsed"
 							@click="togglePanelCollapsed()"
 						>
-							<Icon :icon="panelCollapsed ? 'chevron-right' : 'chevron-left'" />
+							<Icon :icon="panelCollapsed ? 'angle-right' : 'angle-left'" />
 						</BaseButton>
 					</div>
 					<div
 						v-show="isModal || !panelCollapsed"
 						class="panel-body"
 					>
+						<section class="properties-section">
+							<h2 class="task-section-title">
+								<span class="icon is-grey">
+									<Icon icon="list" />
+								</span>
+								{{ $t('task.detail.properties.title') }}
+							</h2>
+							<TaskProperties
+								ref="taskProperties"
+								v-model="task"
+								v-model:color="taskColor"
+								:can-write="canWrite"
+								:task-busy="taskBusy"
+								:sections="activeSections"
+								@save="saveTask"
+								@removeRepeat="removeRepeatAfter"
+								@changeProject="changeProject"
+								@toggleSubscription="toggleSubscription"
+								@fieldRef="setFieldRef"
+							>
+								<template #time-tracking>
+									<div
+										v-if="timeTrackingEnabled && activeSections.timeTracking"
+										:ref="e => setFieldRef('timeTracking', e)"
+										class="content time-tracking"
+									>
+										<TaskTimeTracking :task-id="task.id" />
+									</div>
+								</template>
+							</TaskProperties>
+						</section>
 						<ActivityPanel
 							ref="activityPanel"
 							:can-write="canWrite"
@@ -203,6 +217,7 @@ import TaskSubtasks from '@/components/tasks/workspace/TaskSubtasks.vue'
 import TaskHeader from '@/components/tasks/workspace/TaskHeader.vue'
 import TaskProperties, {withAutoEndDate} from '@/components/tasks/workspace/TaskProperties.vue'
 import type {TaskPropertyField} from '@/components/tasks/workspace/TaskProperties.vue'
+import TaskPropertyChips from '@/components/tasks/workspace/TaskPropertyChips.vue'
 import Reactions from '@/components/input/Reactions.vue'
 
 import {getDefaultProjectView, getProjectViewId} from '@/helpers/projectView'
@@ -501,6 +516,7 @@ type FieldType =
 	| 'moveProject'
 	| 'priority'
 	| 'reminders'
+	| 'startDate'
 	| 'timeTracking'
 
 type SectionType = 'moveProject' | 'timeTracking'
@@ -561,6 +577,7 @@ const activeFieldElements: { [id in FieldType]: HTMLElement | null } = reactive(
 	moveProject: null,
 	priority: null,
 	reminders: null,
+	startDate: null,
 	timeTracking: null,
 })
 
@@ -579,6 +596,7 @@ const propertyFields: FieldType[] = [
 	'moveProject',
 	'priority',
 	'reminders',
+	'startDate',
 ]
 
 function isPropertyField(name: FieldType): name is TaskPropertyField {
@@ -586,6 +604,10 @@ function isPropertyField(name: FieldType): name is TaskPropertyField {
 }
 
 function setFieldActive(fieldName: FieldType) {
+	if (!isModal.value && panelCollapsed.value) {
+		togglePanelCollapsed()
+	}
+
 	if (fieldName in activeSections) {
 		activeSections[fieldName as SectionType] = true
 	}
@@ -898,12 +920,15 @@ h2 .button {
 
 .task-columns {
 	display: grid;
-	grid-template-areas: "header" "sidebar" "content";
+	grid-template-areas: "center" "sidebar";
 
 	// The wrapper stays transparent, so the grid areas place its children
 	// directly and the modal layout is unchanged.
 	.workspace-center {
-		display: contents;
+		grid-area: center;
+		display: flex;
+		flex-direction: column;
+		min-inline-size: 0;
 	}
 
 	.panel-body {
@@ -914,23 +939,34 @@ h2 .button {
 		@media screen and (min-width: $tablet) {
 			// Same widths as Bulma's is-two-thirds / is-one-third columns.
 			grid-template-columns: calc(200% / 3 - .5rem) minmax(0, 1fr);
-			grid-template-rows: auto 1fr;
-			grid-template-areas: "header sidebar" "content sidebar";
+			grid-template-areas: "center sidebar";
 			column-gap: 1.5rem;
 		}
 	}
 }
 
 .task-header {
-	grid-area: header;
 	min-inline-size: 0;
 }
 
 .detail-content {
-	grid-area: content;
 	min-inline-size: 0;
 
 	padding-block-start: .75rem;
+}
+
+.detail-chips {
+	padding-block-start: var(--space-3, .75rem);
+}
+
+.properties-section {
+	padding-block-end: var(--space-4, 1rem);
+	margin-block-end: var(--space-4, 1rem);
+	border-block-end: 1px solid var(--border-subtle);
+
+	.task-section-title {
+		margin-block-end: var(--space-2, .5rem);
+	}
 }
 
 .task-sidebar {

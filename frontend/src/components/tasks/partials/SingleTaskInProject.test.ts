@@ -96,7 +96,28 @@ describe('SingleTaskInProject', () => {
 		expect(wrapper.get('.task-state-badge').text()).toBe('task.attributes.done')
 	})
 
-	it('shows the row as loading while favouring it is in flight', async () => {		const favorite = deferred()
+	it('opens the task in the side peek from the row without leaving the project view', async () => {
+		const router = createTestRouter()
+		await router.push('/projects/1')
+		const wrapper = mount(SingleTaskInProject, {
+			props: {theTask},
+			global: {
+				plugins: [createPinia(), router, [VueQueryPlugin, {queryClient: new QueryClient({defaultOptions: {queries: {retry: false}}})}]] as never[],
+				directives: {tooltip: {}},
+				mocks: {$t: (key: string) => key},
+				stubs: {TaskGlanceTooltip: {template: '<span><slot /></span>'}, CommentCount: true, ChecklistSummary: true, FancyCheckbox: true},
+			},
+		})
+
+		await wrapper.get('.task').trigger('click')
+		await flushPromises()
+
+		expect(router.currentRoute.value.path).toBe('/tasks/7')
+		expect(router.options.history.state.backdropView).toBe('/projects/1')
+	})
+
+	it('shows the row as loading while favouring it is in flight', async () => {
+		const favorite = deferred()
 		sdk.patchTasksRead.mockReturnValue(favorite.promise)
 		const wrapper = mountRow()
 

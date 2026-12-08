@@ -60,7 +60,20 @@
 					</keep-alive>
 				</RouterView>
 
+				<TaskSidePeek
+					v-if="isTaskPeek"
+					:label="$t('task.detail.title')"
+					:task-id="peekTaskId"
+					@close="closeModal()"
+				>
+					<component
+						:is="currentModal"
+						@close="closeModal()"
+					/>
+				</TaskSidePeek>
+
 				<Modal
+					v-else
 					:enabled="typeof currentModal !== 'undefined'"
 					variant="scrolling"
 					class="task-detail-view-modal"
@@ -94,6 +107,7 @@ import {SHORTCUTS} from '@/constants/shortcuts'
 import Navigation from '@/components/home/Navigation.vue'
 import QuickActions from '@/components/quick-actions/QuickActions.vue'
 import CreateTaskModal from '@/components/tasks/CreateTaskModal.vue'
+import TaskSidePeek from '@/components/tasks/TaskSidePeek.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 
 import {useBaseStore} from '@/stores/base'
@@ -136,6 +150,13 @@ function showKeyboardShortcuts() {
 
 const route = useRoute()
 const router = useRouter()
+
+// Task detail opened from a list or table row renders as a side peek instead of the dialog modal.
+const isTaskPeek = computed(() => Boolean(currentModal.value) && route.name === 'task.detail')
+const peekTaskId = computed(() => {
+	const id = Number(route.params.id)
+	return Number.isFinite(id) && id > 0 ? id : undefined
+})
 
 // FIXME: this is really error prone
 // Reset the current project highlight in menu if the current route is not project related.

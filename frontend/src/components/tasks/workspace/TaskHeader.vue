@@ -63,7 +63,7 @@
 					:aria-expanded="!panelCollapsed"
 					@click="$emit('togglePanel')"
 				>
-					<Icon :icon="panelCollapsed ? 'chevron-right' : 'chevron-left'" />
+					<Icon :icon="panelCollapsed ? 'angle-right' : 'angle-left'" />
 				</BaseButton>
 			</div>
 		</div>

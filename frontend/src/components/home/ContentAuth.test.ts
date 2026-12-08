@@ -69,6 +69,8 @@ async function mountContentAuth(path = '/') {
 				path: '/tasks/:id',
 				name: 'task.detail',
 				component: StubView,
+				// useRouteWithModal only renders a modal for routes that pass props.
+				props: route => ({taskId: Number(route.params.id as string)}),
 			},
 		],
 	})
@@ -172,5 +174,20 @@ describe('ContentAuth shell layout', () => {
 
 		const main = wrapper!.find('main#main-content')
 		expect(main.classes()).toContain('is-full-bleed')
+	})
+
+	it('renders a task opened from a project view in the side peek instead of the dialog modal', async () => {
+		const {router} = await mountContentAuth('/')
+		// useRouteWithModal reads the browser history state, which the memory router does not write.
+		window.history.replaceState({back: '/', backdropView: '/'}, '')
+
+		await router.push({name: 'task.detail', params: {id: 42}})
+		await flushPromises()
+
+		expect(wrapper!.find('.task-side-peek__panel').exists()).toBe(true)
+		expect(wrapper!.find('.task-detail-view-modal').exists()).toBe(false)
+		expect(wrapper!.find('.task-side-peek__panel').find('.stub-view').exists()).toBe(true)
+
+		window.history.replaceState(null, '')
 	})
 })

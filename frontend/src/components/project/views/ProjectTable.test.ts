@@ -211,4 +211,23 @@ describe('ProjectTable', () => {
 
 		expect(wrapper.find('.table-inline-date').exists()).toBe(true)
 	})
+
+	it('opens a task in the side peek from its row without leaving the table', async () => {
+		const {wrapper, router} = await mountTable()
+
+		await wrapper.get('tbody tr').trigger('click')
+		await flushPromises()
+
+		expect(router.currentRoute.value.path).toBe('/tasks/1')
+		expect(router.options.history.state.backdropView).toBe('/')
+	})
+
+	it('leaves clicks on row controls alone', async () => {
+		const {wrapper, router} = await mountTable()
+
+		await wrapper.get('.table-state-toggle').trigger('click')
+		await flushPromises()
+
+		expect(router.currentRoute.value.path).not.toBe('/tasks/1')
+	})
 })

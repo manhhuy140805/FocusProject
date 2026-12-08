@@ -247,6 +247,8 @@
 								<tr
 									v-for="t in tasks"
 									:key="t.id"
+									:data-task-id="t.id"
+									@click="openTask(t, $event)"
 								>
 									<td v-if="activeColumns.index">
 										<RouterLink :to="taskDetailRoutes[t.id]">
@@ -409,6 +411,7 @@
 
 <script setup lang="ts">
 import {computed, ref, type ComponentPublicInstance, type Ref, watch} from 'vue'
+import {useRouter} from 'vue-router'
 
 import {useStorage} from '@vueuse/core'
 
@@ -551,18 +554,34 @@ function setActiveColumnsSortParam() {
 		}, {})
 }
 
-// TODO: re-enable opening task detail in modal
-// const router = useRouter()
+const router = useRouter()
+const opensSidePeek = computed(() => {
+	const name = router.currentRoute.value.name
+	return typeof name === 'string' && (name.startsWith('project.') || name.startsWith('tasks.'))
+})
+
 const taskDetailRoutes = computed(() => Object.fromEntries(
 	tasks.value.map(({id}) => ([
 		id,
 		{
 			name: 'task.detail',
 			params: {id},
-			// state: { backdropView: router.currentRoute.value.fullPath },
+			// A row click opens the side peek, keeping the table mounted underneath.
+			...(opensSidePeek.value ? {state: {backdropView: router.currentRoute.value.fullPath}} : {}),
 		},
 	])),
 ))
+
+function openTask(task: TaskResponse, event: MouseEvent) {
+	if (event.target instanceof HTMLElement && event.target.closest('a, button, input, select, label, [role="button"]')) {
+		return
+	}
+
+	const route = taskDetailRoutes.value[task.id]
+	if (route) {
+		void router.push(route)
+	}
+}
 </script>
 
 <style lang="scss" scoped>
