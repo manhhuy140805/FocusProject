@@ -35,7 +35,7 @@ test.describe('Project History', () => {
 		const loadProjectArrayPromise = page.waitForResponse('**/api/v2/projects*')
 		await page.goto('/')
 		await loadProjectArrayPromise
-		await expect(page.locator('body')).not.toContainText('Last viewed')
+		await expect(page.locator('body')).not.toContainText('Recents')
 
 		for (let i = 0; i < projects.length; i++) {
 			const loadProjectPromise = page.waitForResponse(response =>
@@ -55,14 +55,14 @@ test.describe('Project History', () => {
 
 		await page.locator('nav.menu.top-menu a').filter({hasText: 'Overview'}).click()
 
-		await expect(page.locator('body')).toContainText('Last viewed')
-		await expect(page.locator('.project-grid')).not.toContainText(projects[0].title)
-		await expect(page.locator('.project-grid')).toContainText(projects[1].title)
-		await expect(page.locator('.project-grid')).toContainText(projects[2].title)
-		await expect(page.locator('.project-grid')).toContainText(projects[3].title)
-		await expect(page.locator('.project-grid')).toContainText(projects[4].title)
-		await expect(page.locator('.project-grid')).toContainText(projects[5].title)
-		await expect(page.locator('.project-grid')).toContainText(projects[6].title)
+		await expect(page.locator('body')).toContainText('Recents')
+		await expect(page.locator('.recents')).not.toContainText(projects[0].title)
+		await expect(page.locator('.recents')).toContainText(projects[1].title)
+		await expect(page.locator('.recents')).toContainText(projects[2].title)
+		await expect(page.locator('.recents')).toContainText(projects[3].title)
+		await expect(page.locator('.recents')).toContainText(projects[4].title)
+		await expect(page.locator('.recents')).toContainText(projects[5].title)
+		await expect(page.locator('.recents')).toContainText(projects[6].title)
 	})
 
 	test('should hide the last viewed section when showLastViewed setting is disabled', async ({authenticatedPage: page, apiContext}) => {
@@ -81,7 +81,7 @@ test.describe('Project History', () => {
 
 		// Go to overview and verify section is visible
 		await page.goto('/')
-		await expect(page.locator('body')).toContainText('Last viewed')
+		await expect(page.locator('body')).toContainText('Recents')
 
 		// Disable the setting via API
 		const token = await page.evaluate(() => localStorage.getItem('token'))
@@ -94,7 +94,7 @@ test.describe('Project History', () => {
 		// Reload and verify section is hidden
 		await page.reload()
 		await page.waitForLoadState('networkidle')
-		await expect(page.locator('body')).not.toContainText('Last viewed')
+		await expect(page.locator('body')).not.toContainText('Recents')
 	})
 
 	test('should show the last viewed section again when re-enabling showLastViewed', async ({authenticatedPage: page, apiContext}) => {
@@ -126,7 +126,7 @@ test.describe('Project History', () => {
 		// Verify section is hidden
 		await page.goto('/')
 		await page.waitForLoadState('networkidle')
-		await expect(page.locator('body')).not.toContainText('Last viewed')
+		await expect(page.locator('body')).not.toContainText('Recents')
 
 		// Re-enable the setting
 		await updateUserSettings(apiContext, token!, {
@@ -138,6 +138,6 @@ test.describe('Project History', () => {
 		// Reload and verify section is visible again
 		await page.reload()
 		await page.waitForLoadState('networkidle')
-		await expect(page.locator('body')).toContainText('Last viewed')
+		await expect(page.locator('body')).toContainText('Recents')
 	})
 })
