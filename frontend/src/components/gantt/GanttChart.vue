@@ -186,8 +186,10 @@ const props = withDefaults(defineProps<{
 	tasks: Map<number, TaskResponse>,
 	defaultTaskStartDate: DateISO
 	defaultTaskEndDate: DateISO
+	zoomPreset?: 'week' | 'month' | 'quarter',
 }>(), {
 	includeSubprojects: false,
+	zoomPreset: 'month',
 })
 
 const emit = defineEmits<{
@@ -199,13 +201,14 @@ const ROW_HEIGHT = 40
 const LABEL_COLUMN_WIDTH = 220
 
 const DAY_WIDTH_PIXELS_MIN = 30
-const ZOOM_MIN = 0.5
-const ZOOM_MAX = 4
-const ZOOM_STEP = 0.25
+const ZOOM_PRESET_SCALE = {
+	week: 2.5,
+	month: 1,
+	quarter: 0.5,
+} as const
 
 const baseDayWidthPixels = ref(0)
-const zoomLevel = ref(1)
-const dayWidthPixels = computed(() => baseDayWidthPixels.value * zoomLevel.value)
+const dayWidthPixels = computed(() => baseDayWidthPixels.value * ZOOM_PRESET_SCALE[props.zoomPreset])
 
 let resizeObserver: ResizeObserver | undefined
 
@@ -452,18 +455,6 @@ watch(
 	},
 	{flush: 'post'},
 )
-
-function zoomIn() {
-	zoomLevel.value = Math.min(ZOOM_MAX, Number((zoomLevel.value + ZOOM_STEP).toFixed(2)))
-}
-
-function zoomOut() {
-	zoomLevel.value = Math.max(ZOOM_MIN, Number((zoomLevel.value - ZOOM_STEP).toFixed(2)))
-}
-
-function resetZoom() {
-	zoomLevel.value = 1
-}
 
 function scrollToToday() {
 	const node = ganttContainer.value
@@ -914,9 +905,6 @@ function focusTaskBar(rowId: string) {
 
 defineExpose({
 	scrollToToday,
-	zoomIn,
-	zoomOut,
-	resetZoom,
 })
 
 onUnmounted(() => {

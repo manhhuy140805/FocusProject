@@ -70,6 +70,7 @@
 			<Labels
 				v-if="task.labels.length > 0"
 				:labels="task.labels"
+				:max="3"
 				class="kanban-card__labels"
 			/>
 
@@ -86,6 +87,16 @@
 
 			<div class="footer">
 				<div class="footer__meta">
+					<span
+						class="card-state"
+						:class="{'is-done': task.done}"
+					>
+						<Icon
+							:icon="task.done ? 'check-circle' : 'circle'"
+							aria-hidden="true"
+						/>
+						{{ task.done ? $t('task.attributes.done') : $t('misc.open') }}
+					</span>
 					<PriorityLabel
 						:priority="task.priority"
 						:done="task.done"
@@ -568,7 +579,8 @@ onBeforeUnmount(() => {
 
 .footer__meta > .icon,
 .due-date,
-.priority-label {
+.priority-label,
+.card-state {
 	display: inline-flex;
 	align-items: center;
 	gap: var(--space-1, .25rem);
@@ -580,6 +592,19 @@ onBeforeUnmount(() => {
 	font-size: .75rem;
 	line-height: 1.2;
 	white-space: nowrap;
+}
+
+.card-state {
+	svg {
+		inline-size: .75rem;
+		block-size: .75rem;
+	}
+
+	&.is-done {
+		border-color: color-mix(in srgb, var(--status-success) 35%, var(--border-subtle));
+		background-color: color-mix(in srgb, var(--status-success) 14%, var(--surface-primary));
+		color: var(--success-text, var(--status-success));
+	}
 }
 
 .due-date {
@@ -626,6 +651,7 @@ onBeforeUnmount(() => {
 	}
 
 	.footer__meta > .icon,
+	.card-state,
 	.due-date,
 	.priority-label {
 		border-color: transparent;
@@ -668,6 +694,7 @@ onBeforeUnmount(() => {
 	}
 
 	.footer__meta > .icon,
+	.card-state,
 	.due-date,
 	.priority-label {
 		border-color: transparent;

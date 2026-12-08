@@ -717,7 +717,11 @@
       "partialDatesEnd": "End date only (open-ended)",
       "expandGroup": "Expand group: {task}",
       "collapseGroup": "Collapse group: {task}",
-      "toggleRelationArrows": "Toggle relation arrows"
+      "toggleRelationArrows": "Toggle relation arrows",
+      "zoomPresets": "Timeline zoom",
+      "weekZoom": "Week",
+      "monthZoom": "Month",
+      "quarterZoom": "Quarter"
     },
     "table": {
       "title": "Table",

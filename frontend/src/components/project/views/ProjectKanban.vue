@@ -124,7 +124,7 @@
 											icon="exclamation-circle"
 											class="mie-1"
 										/>
-										{{ bucket.limit > 0 ? `${bucket.count}/${bucket.limit}` : bucket.count }}
+										{{ bucket.count }}<template v-if="bucket.limit > 0">/{{ bucket.limit }}</template>
 										<span
 											v-if="isBucketFull(bucket)"
 											class="is-sr-only"
