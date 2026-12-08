@@ -79,20 +79,25 @@
 							{{ task.title }}
 						</RouterLink>
 					</TaskGlanceTooltip>
-
-					<span
-						v-if="task.done"
-						class="task-done-badge"
-					>
-						{{ $t('task.attributes.done') }}
-					</span>
 				</span>
 
 				<span class="task-meta">
+					<span
+						class="task-state-badge"
+						:class="{'is-done': task.done}"
+					>
+						<Icon
+							:icon="task.done ? 'check-circle' : 'circle'"
+							aria-hidden="true"
+						/>
+						<span>{{ task.done ? $t('task.attributes.done') : $t('misc.open') }}</span>
+					</span>
+
 					<Labels
 						v-if="(task.labels?.length ?? 0) > 0"
 						class="labels mie-1"
 						:labels="task.labels ?? []"
+						:max="3"
 					/>
 
 					<AssigneeList
@@ -489,9 +494,10 @@ defineExpose({
 
 	.tasktext {
 		display: flex;
-		flex-direction: column;
-		gap: 2px;
-		flex: 1 1 55%;
+		flex-direction: row;
+		align-items: center;
+		gap: var(--space-3, .75rem);
+		flex: 1 1 auto;
 		min-inline-size: 0;
 		overflow: hidden;
 
@@ -499,15 +505,27 @@ defineExpose({
 			text-decoration: line-through;
 			color: var(--text-muted);
 		}
+
+		@media screen and (max-width: $tablet) {
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 2px;
+		}
 	}
 
 	.task-primary {
 		display: flex;
-		flex-wrap: wrap;
+		flex-wrap: nowrap;
 		align-items: center;
 		gap: .375rem;
+		flex: 1 1 auto;
 		min-inline-size: 0;
 		line-height: var(--leading-normal, 1.5);
+
+		@media screen and (max-width: $tablet) {
+			flex-wrap: wrap;
+			inline-size: 100%;
+		}
 	}
 
 	.task-identifier {
@@ -527,15 +545,26 @@ defineExpose({
 
 	.task-meta {
 		display: flex;
-		flex-wrap: wrap;
+		flex-wrap: nowrap;
 		align-items: center;
+		justify-content: flex-end;
 		gap: var(--space-2, .5rem);
+		flex: 0 1 auto;
 		min-inline-size: 0;
+		max-inline-size: 60%;
+		overflow: hidden;
 		font-size: var(--text-meta, .8125rem);
 		color: var(--text-secondary);
 
 		&:empty {
 			display: none;
+		}
+
+		@media screen and (max-width: $tablet) {
+			flex-wrap: wrap;
+			justify-content: flex-start;
+			max-inline-size: 100%;
+			inline-size: 100%;
 		}
 	}
 
@@ -546,17 +575,31 @@ defineExpose({
 		color: var(--text-muted);
 	}
 
-	.task-done-badge {
+	.task-state-badge {
 		display: inline-flex;
 		align-items: center;
+		gap: .25rem;
 		flex: 0 0 auto;
 		padding: .0625rem .375rem;
+		border: 1px solid var(--border-subtle);
 		border-radius: var(--radius-full, 9999px);
-		background-color: color-mix(in srgb, var(--status-success) 14%, transparent);
-		color: var(--success-text, var(--status-success));
+		background-color: var(--surface-elevated, var(--grey-100));
+		color: var(--text-secondary);
 		font-size: var(--text-meta-xs, .75rem);
 		font-weight: 600;
 		line-height: 1.4;
+		white-space: nowrap;
+
+		svg {
+			inline-size: .75rem;
+			block-size: .75rem;
+		}
+
+		&.is-done {
+			border-color: color-mix(in srgb, var(--status-success) 35%, var(--border-subtle));
+			background-color: color-mix(in srgb, var(--status-success) 14%, transparent);
+			color: var(--success-text, var(--status-success));
+		}
 	}
 
 	.dueDate {
@@ -651,11 +694,14 @@ defineExpose({
 	}
 
 	.task-link {
-		display: -webkit-box;
-		-webkit-line-clamp: 3;
-		-webkit-box-orient: vertical;
+		display: block;
+		flex: 0 1 auto;
+		min-inline-size: 0;
+		max-inline-size: 100%;
 		overflow: hidden;
 		overflow-wrap: anywhere;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 		font-weight: 600;
 		line-height: var(--leading-normal, 1.5);
 	}

@@ -8,6 +8,7 @@ import type {Task as ITask} from '@/client/generated'
 
 const sdk = vi.hoisted(() => ({
 	projectViewTasksList: vi.fn(),
+	patchTasksRead: vi.fn(),
 }))
 
 vi.mock('@/client/generated', () => sdk)
@@ -104,6 +105,8 @@ async function mountTable() {
 				AddTask: true,
 				TaskGlanceTooltip: {template: '<span><slot /></span>'},
 				Popup: popupStub,
+				EditLabels: true,
+				EditAssignees: true,
 			},
 		},
 	})
@@ -127,6 +130,7 @@ describe('ProjectTable', () => {
 	beforeEach(() => {
 		window.localStorage.clear()
 		sdk.projectViewTasksList.mockReset()
+		sdk.patchTasksRead.mockReset()
 		sdk.projectViewTasksList.mockResolvedValue(page([makeTask(1, 'First task'), makeTask(2, 'Second task')]))
 	})
 
@@ -170,5 +174,41 @@ describe('ProjectTable', () => {
 
 		expect(router.currentRoute.value.query.page).toBe('2')
 		expect(sdk.projectViewTasksList.mock.lastCall![0].query.page).toBe(2)
+	})
+
+	it('toggles a task done inline without leaving the table', async () => {
+		sdk.patchTasksRead.mockResolvedValue({data: {...makeTask(1, 'First task'), done: true}})
+		const {wrapper} = await mountTable()
+
+		await wrapper.get('.table-state-toggle').trigger('click')
+		await flushPromises()
+
+		expect(sdk.patchTasksRead).toHaveBeenCalledWith(expect.objectContaining({
+			path: {task: 1},
+			body: expect.arrayContaining([{op: 'add', path: '/done', value: true}]),
+		}))
+	})
+
+	it('edits the priority inline', async () => {
+		sdk.patchTasksRead.mockResolvedValue({data: {...makeTask(1, 'First task'), priority: 4}})
+		const {wrapper} = await mountTable()
+
+		await columnCheckbox(wrapper, 'task.attributes.priority').setValue(true)
+		await flushPromises()
+
+		const select = wrapper.get('select.table-inline-select')
+		await select.setValue('4')
+		await flushPromises()
+
+		expect(sdk.patchTasksRead).toHaveBeenCalledWith(expect.objectContaining({
+			path: {task: 1},
+			body: expect.arrayContaining([{op: 'add', path: '/priority', value: 4}]),
+		}))
+	})
+
+	it('renders the due date as an inline picker for users who can write', async () => {
+		const {wrapper} = await mountTable()
+
+		expect(wrapper.find('.table-inline-date').exists()).toBe(true)
 	})
 })

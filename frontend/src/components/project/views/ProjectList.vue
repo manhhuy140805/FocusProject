@@ -29,13 +29,6 @@
 					:has-content="false"
 					class="has-overflow"
 				>
-					<AddTask
-						v-if="!project?.is_archived && canWrite"
-						ref="addTaskRef"
-						class="list-view__add-task d-print-none"
-						@tasksAdded="updateTaskList"
-					/>
-
 					<Nothing v-if="ctaVisible && tasks.length === 0 && !loading">
 						{{ $t('project.list.empty') }}
 						<ButtonLink
@@ -86,6 +79,13 @@
 							</SingleTaskInProject>
 						</template>
 					</draggable>
+
+					<AddTask
+						v-if="!project?.is_archived && canWrite"
+						ref="addTaskRef"
+						class="list-view__add-task d-print-none"
+						@tasksAdded="updateTaskList"
+					/>
 
 					<Pagination
 						:total-pages="totalPages"
@@ -373,10 +373,26 @@ onBeforeUnmount(() => {
 .tasks {
 	display: flex;
 	flex-direction: column;
-	gap: var(--space-1, .25rem);
-	padding: var(--space-2, .5rem);
+	gap: 0;
+	padding: 0;
 	margin: 0;
 	list-style: none;
+}
+
+:deep(.single-task) {
+	border: 0;
+	border-radius: 0;
+	border-block-end: 1px solid var(--border-subtle, var(--grey-200));
+	background-color: transparent;
+
+	&:hover {
+		background-color: var(--surface-elevated, var(--grey-100));
+	}
+}
+
+/* Keep the last row flush with the inline add row's divider. */
+:deep(.single-task-wrapper:last-child .single-task) {
+	border-block-end: 0;
 }
 
 .task-ghost {
@@ -390,7 +406,8 @@ onBeforeUnmount(() => {
 }
 
 .list-view__add-task {
-	padding: var(--space-4, 1rem) var(--space-4, 1rem) 0;
+	padding: var(--space-2, .5rem) var(--space-3, .75rem);
+	border-block-start: 1px solid var(--border-subtle, var(--grey-200));
 }
 
 .link-share-view .card {

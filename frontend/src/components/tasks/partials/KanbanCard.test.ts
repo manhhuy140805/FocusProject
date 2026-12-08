@@ -34,6 +34,7 @@ vi.mock('@/stores/auth', () => ({
 }))
 
 import KanbanCard from './KanbanCard.vue'
+import Labels from './Labels.vue'
 
 class FakeIntersectionObserver {
 	static instances: FakeIntersectionObserver[] = []
@@ -397,6 +398,19 @@ describe('KanbanCard', () => {
 
 		const dueDate = wrapper.get('.due-date')
 		expect(dueDate.get('time').attributes('datetime')).toBe(formatISO(detailedTask.due_date))
+	})
+
+	it('caps labels and keeps a very long title in a real card', () => {
+		const wrapper = mountCard(normalizeTask({
+			...detailedTask,
+			id: 14,
+			title: 'A'.repeat(250),
+			labels: Array.from({length: 10}, (_, index) => ({id: index + 1, title: `Label ${index + 1}`, hex_color: '428bca'})),
+		}))
+
+		expect(wrapper.props('task').title).toHaveLength(250)
+		expect(wrapper.findComponent(Labels).props('max')).toBe(3)
+		expect(wrapper.find('.card-state').exists()).toBe(true)
 	})
 
 	it('marks an overdue card with a data attribute for non-color signalling', () => {

@@ -1,5 +1,5 @@
 import {describe, it, expect} from 'vitest'
-import {mount} from '@vue/test-utils'
+import {mount, flushPromises} from '@vue/test-utils'
 import {createI18n} from 'vue-i18n'
 import {createRouter, createMemoryHistory} from 'vue-router'
 import {createPinia} from 'pinia'
@@ -49,5 +49,19 @@ describe('GanttChart.vue', () => {
 		await wrapper.setProps({isLoading: false})
 
 		expect(wrapper.findComponent(GanttTimelineHeader).props('dayWidthPixels')).toBeGreaterThan(0)
+	})
+
+	it('scales the timeline with the week, month and quarter presets', async () => {
+		const wrapper = mountChart(false)
+		await flushPromises()
+
+		const monthWidth = wrapper.findComponent(GanttTimelineHeader).props('dayWidthPixels')
+		expect(monthWidth).toBeGreaterThan(0)
+
+		await wrapper.setProps({zoomPreset: 'week'})
+		expect(wrapper.findComponent(GanttTimelineHeader).props('dayWidthPixels')).toBeGreaterThan(monthWidth)
+
+		await wrapper.setProps({zoomPreset: 'quarter'})
+		expect(wrapper.findComponent(GanttTimelineHeader).props('dayWidthPixels')).toBeLessThan(monthWidth)
 	})
 })

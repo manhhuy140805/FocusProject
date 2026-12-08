@@ -45,7 +45,7 @@ function globalOptions() {
 		plugins: [createPinia(), createTestRouter(), [VueQueryPlugin, {queryClient: new QueryClient({defaultOptions: {queries: {retry: false}}})}]] as never[],
 		directives: {tooltip: {}},
 		mocks: {$t: (key: string) => key},
-		stubs: {TaskGlanceTooltip: true, CommentCount: true, ChecklistSummary: true, FancyCheckbox: true},
+		stubs: {TaskGlanceTooltip: {template: '<span><slot /></span>'}, CommentCount: true, ChecklistSummary: true, FancyCheckbox: true},
 	}
 }
 
@@ -78,8 +78,25 @@ describe('SingleTaskInProject', () => {
 		expect(wrapper.get('.task').classes()).not.toContain('is-loading')
 	})
 
-	it('shows the row as loading while favouring it is in flight', async () => {
-		const favorite = deferred()
+	it('keeps a 250 character title and ten labels inside the row', () => {
+		const longTask = {
+			...theTask,
+			id: 8,
+			title: 'A'.repeat(250),
+			labels: Array.from({length: 10}, (_, index) => ({id: index + 1, title: `Label ${index + 1}`, hex_color: '428bca'})),
+		} as ITask
+		const wrapper = mount(SingleTaskInProject, {
+			props: {theTask: longTask},
+			global: globalOptions(),
+		})
+
+		expect(wrapper.get('.task-link').text()).toHaveLength(250)
+		expect(wrapper.findAll('.label-wrapper .tag')).toHaveLength(4)
+		expect(wrapper.get('.label-overflow').text()).toBe('+7')
+		expect(wrapper.get('.task-state-badge').text()).toBe('task.attributes.done')
+	})
+
+	it('shows the row as loading while favouring it is in flight', async () => {		const favorite = deferred()
 		sdk.patchTasksRead.mockReturnValue(favorite.promise)
 		const wrapper = mountRow()
 

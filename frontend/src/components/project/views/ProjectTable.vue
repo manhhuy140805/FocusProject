@@ -249,7 +249,23 @@
 										</RouterLink>
 									</td>
 									<td v-if="activeColumns.done">
+										<button
+											v-if="canWrite"
+											type="button"
+											class="table-state-toggle"
+											:class="{'is-done': t.done}"
+											:aria-label="$t('task.detail.markAsDone', {task: t.title})"
+											:aria-pressed="t.done"
+											@click="toggleDone(t)"
+										>
+											<Icon
+												:icon="t.done ? 'check-circle' : 'circle'"
+												aria-hidden="true"
+											/>
+											<span>{{ t.done ? $t('task.attributes.done') : $t('misc.open') }}</span>
+										</button>
 										<Done
+											v-else
 											:is-done="t.done"
 											variant="small"
 										/>
@@ -270,27 +286,60 @@
 										</TaskGlanceTooltip>
 									</td>
 									<td v-if="activeColumns.priority">
+										<PrioritySelect
+											v-if="canWrite"
+											:model-value="t.priority ?? 0"
+											class="table-inline-select"
+											@update:modelValue="value => patchTask(t, {priority: value})"
+										/>
 										<PriorityLabel
+											v-else
 											:priority="t.priority"
 											:show-all="true"
 										/>
 									</td>
 									<td v-if="activeColumns.labels">
-										<Labels :labels="t.labels" />
+										<EditLabels
+											v-if="canWrite"
+											:model-value="t.labels"
+											:task-id="t.id"
+											class="table-inline-labels"
+										/>
+										<Labels
+											v-else
+											:labels="t.labels"
+											:max="2"
+										/>
 									</td>
 									<td v-if="activeColumns.assignees">
+										<EditAssignees
+											v-if="canWrite"
+											:model-value="t.assignees"
+											:task-id="t.id"
+											:project-id="projectId"
+											class="table-inline-assignees"
+										/>
 										<AssigneeList
-											v-if="t.assignees.length > 0"
+											v-else-if="t.assignees.length > 0"
 											:assignees="t.assignees"
 											:avatar-size="28"
 											class="mis-1"
 											:inline="true"
 										/>
 									</td>
-									<DateTableCell
-										v-if="activeColumns.dueDate"
-										:date="t.due_date"
-									/>
+									<td v-if="activeColumns.dueDate">
+										<Datepicker
+											v-if="canWrite"
+											:model-value="t.due_date ?? null"
+											:empty-label="$t('input.datepicker.chooseDate')"
+											class="table-inline-date"
+											@update:modelValue="value => patchTask(t, {due_date: value ? value.toISOString() : ''})"
+										/>
+										<DateTableCell
+											v-else
+											:date="t.due_date"
+										/>
+									</td>
 									<td v-if="activeColumns.commentCount">
 										<CommentCount :task="t" />
 									</td>
@@ -354,11 +403,16 @@ import ProjectWrapper from '@/components/project/ProjectWrapper.vue'
 import Done from '@/components/misc/Done.vue'
 import User from '@/components/misc/User.vue'
 import PriorityLabel from '@/components/tasks/partials/PriorityLabel.vue'
+import PrioritySelect from '@/components/tasks/partials/PrioritySelect.vue'
 import Labels from '@/components/tasks/partials/Labels.vue'
+import EditLabels from '@/components/tasks/partials/EditLabels.vue'
+import EditAssignees from '@/components/tasks/partials/EditAssignees.vue'
 import TaskGlanceTooltip from '@/components/tasks/partials/TaskGlanceTooltip.vue'
 import DateTableCell from '@/components/tasks/partials/DateTableCell.vue'
 import CommentCount from '@/components/tasks/partials/CommentCount.vue'
 import FancyCheckbox from '@/components/input/FancyCheckbox.vue'
+import Datepicker from '@/components/input/Datepicker.vue'
+import Icon from '@/components/misc/Icon'
 import Sort from '@/components/tasks/partials/Sort.vue'
 import FilterPopup from '@/components/project/partials/FilterPopup.vue'
 import Pagination from '@/components/misc/Pagination.vue'
@@ -371,6 +425,7 @@ import type {TaskResponse} from '@/client/queries/tasks'
 import type {ProjectView} from '@/client/generated'
 import {useTableSort} from '@/composables/useTableSort'
 import {useDelayedLoading} from '@/composables/useDelayedLoading'
+import {useUpdateTaskMutation} from '@/client/queries/taskMutations'
 import AssigneeList from '@/components/tasks/partials/AssigneeList.vue'
 import {getTaskIdentifier} from '@/helpers/task'
 import { camelCase } from 'change-case'
@@ -439,6 +494,20 @@ const {
 } = taskList
 const loading = useDelayedLoading(taskList.loading)
 const tasks: Ref<TaskResponse[]> = taskList.tasks
+
+const updateTask = useUpdateTaskMutation()
+
+type InlineTaskPatch = Partial<Pick<TaskResponse, 'done' | 'priority' | 'due_date'>>
+
+async function patchTask(task: TaskResponse, patch: InlineTaskPatch) {
+	try {
+		await updateTask.mutateAsync({...task, ...patch})
+	} catch { /* Mutation reports the error. */ }
+}
+
+function toggleDone(task: TaskResponse) {
+	void patchTask(task, {done: !task.done})
+}
 
 watch(
 	() => activeColumns.value,
@@ -563,6 +632,75 @@ const taskDetailRoutes = computed(() => Object.fromEntries(
 
 	.user {
 		margin: 0;
+	}
+}
+
+.table-state-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: .375rem;
+	max-inline-size: 100%;
+	padding: .125rem .5rem;
+	border: 1px dashed var(--border-subtle);
+	border-radius: var(--radius-full, 9999px);
+	background: transparent;
+	color: var(--text-secondary);
+	font-size: var(--text-meta-xs, .75rem);
+	font-weight: 600;
+	line-height: 1.4;
+	cursor: pointer;
+	transition: background-color $transition, border-color $transition, color $transition;
+
+	&:hover {
+		border-color: color-mix(in srgb, var(--accent-primary) 45%, var(--border-subtle));
+		background: var(--surface-elevated);
+		color: var(--text-primary);
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--accent-primary);
+		outline-offset: 1px;
+	}
+
+	&.is-done {
+		border-style: solid;
+		border-color: color-mix(in srgb, var(--status-success) 35%, var(--border-subtle));
+		background: color-mix(in srgb, var(--status-success) 14%, transparent);
+		color: var(--success-text, var(--status-success));
+	}
+
+	svg {
+		inline-size: .875rem;
+		block-size: .875rem;
+	}
+}
+
+.table-inline-select {
+	min-inline-size: 7.5rem;
+	block-size: auto;
+	padding-block: .1rem;
+	border-color: transparent;
+	background-color: transparent;
+	font-size: var(--text-meta, .8125rem);
+
+	&:hover {
+		border-color: var(--border-subtle);
+	}
+}
+
+.table-inline-labels,
+.table-inline-assignees {
+	min-inline-size: 9rem;
+	max-inline-size: 18rem;
+	font-size: var(--text-meta, .8125rem);
+}
+
+.table-inline-date {
+	white-space: nowrap;
+
+	:deep(.show) {
+		color: var(--text-secondary);
+		font-size: var(--text-meta, .8125rem);
 	}
 }
 

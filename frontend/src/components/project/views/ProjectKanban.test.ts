@@ -221,6 +221,15 @@ describe('ProjectKanban', () => {
 		vi.mocked(error).mockClear()
 	})
 
+	it('shows the task count on every bucket header and the limit when one is set', async () => {
+		loadBoard.mockResolvedValue({data: {items: [{...buckets[0], limit: 5}, buckets[1], buckets[2]]}})
+		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TaskDraggable: DRAGGABLE_STUB})
+
+		const columns = wrapper.findAll('.bucket[data-bucket-id]')
+		expect(columns[0].get('.limit').text()).toContain('1/5')
+		expect(columns[1].get('.limit').text()).toBe('0')
+	})
+
 	it('saves the position of the dropped bucket', async () => {
 		const wrapper = await mountKanban()
 

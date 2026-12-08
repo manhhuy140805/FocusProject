@@ -19,34 +19,40 @@ withDefaults(defineProps<{
 
 <style lang="scss" scoped>
 .switch-view {
-	background: var(--white);
+	background: var(--surface-elevated, var(--grey-100));
 	display: inline-flex;
-	border-radius: $radius;
+	align-items: center;
+	gap: .125rem;
+	border: 1px solid var(--border-subtle, var(--grey-200));
+	border-radius: var(--radius-md, #{$radius});
 	font-size: .75rem;
-	box-shadow: var(--shadow-sm);
-	padding: .5rem;
+	box-shadow: none;
+	padding: .2rem;
 }
 
 ::v-slotted(.switch-view-button) {
-	padding: .25rem .5rem;
-	display: block;
+	padding: .3125rem .625rem;
+	display: inline-flex;
+	align-items: center;
 	white-space: nowrap;
-	border-radius: $radius;
-	transition: all 100ms;
+	border-radius: var(--radius-sm, #{$radius});
+	color: var(--text-secondary);
+	font-weight: 500;
+	transition: background-color 100ms, color 100ms, box-shadow 100ms;
 
 	&:not(:last-child) {
-		margin-inline-end: .5rem;
+		margin-inline-end: 0;
 	}
 
 	&:hover {
-		color: var(--switch-view-color);
-		background: var(--switch-view-active-background);
+		color: var(--text-primary);
+		background: color-mix(in srgb, var(--surface-primary) 60%, transparent);
 	}
 
 	&.is-active {
-		color: var(--switch-view-color);
-		background: var(--switch-view-active-background);
-		font-weight: bold;
+		color: var(--text-primary);
+		background: var(--surface-primary);
+		font-weight: 600;
 		box-shadow: var(--shadow-xs);
 	}
 }

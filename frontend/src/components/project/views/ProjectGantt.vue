@@ -81,33 +81,18 @@
 						<div
 							class="gantt-zoom"
 							role="group"
+							:aria-label="$t('project.gantt.zoomPresets')"
 						>
 							<button
-								v-tooltip="$t('misc.zoomOut')"
+								v-for="preset in zoomPresets"
+								:key="preset.id"
 								type="button"
-								class="gantt-toolbar-button"
-								:aria-label="$t('misc.zoomOut')"
-								@click="zoomOut"
+								class="gantt-toolbar-button gantt-zoom__button"
+								:class="{'is-active': zoomPreset === preset.id}"
+								:aria-pressed="zoomPreset === preset.id"
+								@click="zoomPreset = preset.id"
 							>
-								<Icon icon="minus" />
-							</button>
-							<button
-								v-tooltip="$t('misc.resetZoom')"
-								type="button"
-								class="gantt-toolbar-button"
-								:aria-label="$t('misc.resetZoom')"
-								@click="resetZoom"
-							>
-								<Icon icon="undo" />
-							</button>
-							<button
-								v-tooltip="$t('misc.zoomIn')"
-								type="button"
-								class="gantt-toolbar-button"
-								:aria-label="$t('misc.zoomIn')"
-								@click="zoomIn"
-							>
-								<Icon icon="plus" />
+								{{ $t(preset.label) }}
 							</button>
 						</div>
 					</div>
@@ -128,6 +113,7 @@
 						:is-loading="isLoading"
 						:default-task-start-date="defaultTaskStartDate"
 						:default-task-end-date="defaultTaskEndDate"
+						:zoom-preset="zoomPreset"
 						@update:task="updateTask"
 					/>
 					<TaskForm
@@ -222,17 +208,15 @@ function scrollToToday() {
 	ganttChartRef.value?.scrollToToday()
 }
 
-function zoomIn() {
-	ganttChartRef.value?.zoomIn()
-}
+type GanttZoomPreset = 'week' | 'month' | 'quarter'
 
-function zoomOut() {
-	ganttChartRef.value?.zoomOut()
-}
+const zoomPreset = ref<GanttZoomPreset>('month')
 
-function resetZoom() {
-	ganttChartRef.value?.resetZoom()
-}
+const zoomPresets: Array<{id: GanttZoomPreset, label: string}> = [
+	{id: 'week', label: 'project.gantt.weekZoom'},
+	{id: 'month', label: 'project.gantt.monthZoom'},
+	{id: 'quarter', label: 'project.gantt.quarterZoom'},
+]
 
 type RangePresetId = 'next7Days' | 'thisMonth' | 'next30Days'
 
@@ -405,6 +389,12 @@ function setRangePreset(preset: RangePresetId) {
 		outline: 2px solid var(--accent-primary);
 		outline-offset: 1px;
 	}
+}
+
+.gantt-zoom__button.is-active {
+	background: var(--surface-primary);
+	color: var(--text-primary);
+	box-shadow: var(--shadow-xs);
 }
 
 .gantt-today-button {
