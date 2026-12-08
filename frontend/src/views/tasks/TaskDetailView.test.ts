@@ -417,3 +417,42 @@ describe('TaskDetailView task workspace panel', () => {
 		expect(panelBodyDisplay(wrapper)).not.toBe('none')
 	})
 })
+
+describe('TaskDetailView Plane detail layout', () => {
+	beforeEach(() => {
+		sdk.tasksRead.mockReset()
+		sdk.tasksRead.mockImplementation(async ({path}: {path: {task: number}}) => ({data: serverTask(path.task)}))
+		sdk.patchTasksRead.mockReset()
+		sdk.patchTasksRead.mockImplementation(async () => ({data: serverTask(1)}))
+	})
+
+	it('keeps the editable property list in the right properties panel', async () => {
+		const wrapper = await mountDetail()
+
+		expect(wrapper.find('.task-sidebar .property-list').exists()).toBe(true)
+		expect(wrapper.find('.workspace-center .property-list').exists()).toBe(false)
+		expect(wrapper.find('.task-sidebar').text()).toContain('task.detail.properties.title')
+	})
+
+	it('shows the property summary chips under the header', async () => {
+		const wrapper = await mountDetail()
+
+		const chips = wrapper.findComponent({name: 'TaskPropertyChips'})
+		expect(chips.exists()).toBe(true)
+		expect(chips.props('task')).toMatchObject({id: 1, title: 'Task 1'})
+		expect(chips.props('canWrite')).toBe(true)
+	})
+
+	it('renders the peek with the same detail body as the full page', async () => {
+		const page = await mountDetail()
+		const peek = await mountDetail(1, {backdropView: '/projects/2'})
+
+		for (const name of ['TaskHeader', 'Description', 'TaskPropertyChips']) {
+			expect(page.findComponent({name}).exists(), name).toBe(true)
+			expect(peek.findComponent({name}).exists(), name).toBe(true)
+		}
+
+		expect(page.find('.property-list').exists()).toBe(true)
+		expect(peek.find('.property-list').exists()).toBe(true)
+	})
+})

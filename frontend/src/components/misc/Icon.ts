@@ -27,6 +27,7 @@ import {
 	faCloudUploadAlt,
 	faCocktail,
 	faCoffee,
+	faCompress,
 	faCog,
 	faCopy,
 	faDownload,
@@ -36,6 +37,7 @@ import {
 	faExclamationCircle,
 	faEye,
 	faEyeSlash,
+	faExpand,
 	faFile,
 	faFileImage,
 	faFilePdf,
@@ -151,6 +153,7 @@ library.add(faCloudDownloadAlt)
 library.add(faCloudUploadAlt)
 library.add(faCocktail)
 library.add(faCoffee)
+library.add(faCompress)
 library.add(faCog)
 library.add(faComments)
 library.add(faCopy)
@@ -160,6 +163,7 @@ library.add(faEllipsisV)
 library.add(faExclamationCircle)
 library.add(faEye)
 library.add(faEyeSlash)
+library.add(faExpand)
 library.add(faFillDrip)
 library.add(faFilter)
 library.add(faForward)

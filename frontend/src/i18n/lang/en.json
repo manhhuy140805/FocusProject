@@ -1399,6 +1399,7 @@
       "collapsePanel": "Collapse task panel",
       "expandPanel": "Expand task panel",
       "properties": {
+        "title": "Properties",
         "dueDate": "Due date",
         "startDate": "Start date",
         "endDate": "End date"
@@ -1413,6 +1414,10 @@
         "favorite": "Add to favorites",
         "unfavorite": "Remove from favorites"
       }
+    },
+    "peek": {
+      "expand": "Expand task detail",
+      "collapse": "Collapse task detail"
     },
     "attributes": {
       "assignees": "Assignees",

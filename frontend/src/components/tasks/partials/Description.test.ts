@@ -236,6 +236,23 @@ describe('Description', () => {
 		expect(uploadAttachments.mutateAsync).toHaveBeenCalledWith({taskId: 1, files: [file]})
 	})
 
+	it('saves a pending edit when the detail view closes', async () => {
+		const wrapper = mountDescription()
+
+		editorOf(wrapper).vm.$emit('update:modelValue', '<p>unsaved</p>')
+		await nextTick()
+
+		expect(updateTask.mutateAsync).not.toHaveBeenCalled()
+
+		wrapper.unmount()
+		await flushPromises()
+
+		expect(updateTask.mutateAsync).toHaveBeenCalledWith(expect.objectContaining({
+			id: 1,
+			description: '<p>unsaved</p>',
+		}))
+	})
+
 	it('marks the description as print-hidden when empty', async () => {
 		const wrapper = mountDescription({task: descriptionTask({description: ''})})
 

@@ -107,6 +107,7 @@
 				@remove="updateTask({start_date: ''}); save()"
 			>
 				<Datepicker
+					:ref="e => registerField('startDate', e)"
 					v-model="startDateInput"
 					aria-labelledby="task-property-start-date-label"
 					:choose-date-label="$t('task.detail.chooseStartDate')"
@@ -266,6 +267,7 @@ export type TaskPropertyField =
 	| 'moveProject'
 	| 'priority'
 	| 'reminders'
+	| 'startDate'
 
 // If no end date is being set, but a start date and due date, use the due date
 // as the end date. Kept beside the date properties so the rule has one owner.
@@ -449,6 +451,7 @@ const fieldElements = reactive<Record<TaskPropertyField, HTMLElement | null>>({
 	moveProject: null,
 	priority: null,
 	reminders: null,
+	startDate: null,
 })
 
 const datepicker = ref<DatepickerInstance | null>(null)

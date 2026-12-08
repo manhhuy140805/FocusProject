@@ -25,16 +25,18 @@
 			</BaseButton>
 		</div>
 		<h1
+			ref="titleElement"
 			class="title input"
-			:class="{'disabled': !canWrite}"
-			:contenteditable="canWrite ? true : undefined"
+			:class="{'disabled': !canWrite, 'is-editable': canWrite && !editing, 'is-editing': editing}"
+			:contenteditable="editing ? 'true' : undefined"
 			:tabindex="canWrite ? 0 : undefined"
 			:aria-label="canWrite ? $t('task.attributes.title') : undefined"
 			:spellcheck="false"
+			@click="startEditing"
 			@input="handleTitleInput"
-			@blur="save($event.target as HTMLElement)"
-			@keydown.enter.prevent.stop="!$event.isComposing && ($event.target as HTMLInputElement).blur()"
-			@keydown.esc.prevent.stop="!$event.isComposing && cancel($event.target as HTMLInputElement)"
+			@blur="finishEditing($event.target as HTMLElement)"
+			@keydown.enter.prevent.stop="handleEnter($event)"
+			@keydown.esc.prevent.stop="cancel($event)"
 		>
 			{{ (task.title ?? '').trim() }}
 		</h1>
@@ -61,7 +63,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref, computed, onMounted, onBeforeUnmount, watch} from 'vue'
+import {ref, computed, nextTick, onMounted, onBeforeUnmount, watch} from 'vue'
 import {useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 
@@ -113,6 +115,59 @@ const showSavedMessage = ref(false)
 // Track if title has unsaved changes
 const titleHasChanges = ref(false)
 
+// Click-to-edit: the title is only contenteditable while the user is editing it.
+const editing = ref(false)
+const titleElement = ref<HTMLElement | null>(null)
+
+async function startEditing() {
+	if (!props.canWrite || editing.value) {
+		return
+	}
+
+	editing.value = true
+	await nextTick()
+
+	const element = titleElement.value
+	if (!element) {
+		return
+	}
+
+	element.focus()
+
+	// Put the caret at the end so typing appends instead of replacing the title.
+	const range = document.createRange()
+	range.selectNodeContents(element)
+	range.collapse(false)
+	const selection = window.getSelection()
+	selection?.removeAllRanges()
+	selection?.addRange(range)
+}
+
+function handleEnter(event: KeyboardEvent) {
+	if (event.isComposing) {
+		return
+	}
+
+	if (!editing.value) {
+		void startEditing()
+		return
+	}
+
+	titleElement.value?.blur()
+}
+
+async function finishEditing(element: HTMLElement) {
+	if (!editing.value) {
+		return
+	}
+
+	try {
+		await save(element)
+	} finally {
+		editing.value = false
+	}
+}
+
 function handleBeforeUnload(e: BeforeUnloadEvent) {
 	if (titleHasChanges.value) {
 		e.preventDefault()
@@ -133,6 +188,7 @@ onBeforeUnmount(() => {
 // Reset titleHasChanges when the task changes
 watch(() => props.task.id, () => {
 	titleHasChanges.value = false
+	editing.value = false
 })
 
 function handleTitleInput(event: Event) {
@@ -175,9 +231,15 @@ async function save(element: HTMLElement) {
 	}
 }
 
-async function cancel(element: HTMLInputElement) {
+async function cancel(event: KeyboardEvent) {
+	if (event.isComposing) {
+		return
+	}
+
+	const element = event.target as HTMLElement
 	element.textContent = props.task.title ?? ''
 	titleHasChanges.value = false
+	editing.value = false
 	element.blur()
 }
 </script>
@@ -186,12 +248,12 @@ async function cancel(element: HTMLInputElement) {
 .heading {
 	position: relative;
 	display: flex;
-	justify-content: flex-start;
+	flex-direction: column;
+	align-items: stretch;
+	gap: .25rem;
 	text-transform: none;
-	align-items: center;
 
 	@media screen and (max-width: $tablet) {
-		flex-direction: column;
 		align-items: start;
 	}
 }
@@ -211,6 +273,23 @@ async function cancel(element: HTMLInputElement) {
 .title.input {
 	min-block-size: $task-title-height;
 	margin-inline-end: 0;
+
+	// Plane-style inline title: looks like text until hovered or being edited.
+	&.is-editable {
+		cursor: text;
+		border-color: transparent;
+		background: transparent;
+
+		&:hover,
+		&:focus-visible {
+			border-color: var(--grey-300);
+			background: var(--surface-primary);
+		}
+	}
+
+	&.is-editing {
+		cursor: text;
+	}
 
 	@media screen and (max-width: $tablet) {
 		margin: 0 -.3rem .5rem; // the title has 0.3rem padding - this make the text inside of it align with the rest
@@ -242,8 +321,10 @@ async function cancel(element: HTMLInputElement) {
 }
 
 .task-properties {
-	@media screen and (max-width: $tablet) {
-		flex-direction: row;
-	}
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	align-self: flex-start;
+	gap: .5rem;
 }
 </style>

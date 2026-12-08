@@ -30,7 +30,8 @@ for (const scope of ['favorites', 'saved filter']) {
 		await page.goto(route)
 		await expect(page.locator(taskSelector).filter({hasText: task.title})).toBeVisible()
 		await page.locator(taskSelector).filter({hasText: task.title}).getByText(task.title, {exact: true}).click()
-		const heading = page.locator('.task-view h1[contenteditable]')
+		const heading = page.locator('.task-view h1.title')
+		await heading.click()
 		await heading.fill('After edit')
 		await heading.press('Enter')
 		await expect.poll(async () => {

@@ -189,7 +189,7 @@ test.describe('Task', () => {
 	})
 
 	test.describe('Task Detail View', () => {
-		test('provides back navigation to the project in the list view', async ({authenticatedPage: page}) => {
+		test('opens the task from the list view in the side peek and returns to the project', async ({authenticatedPage: page}) => {
 			const tasks = await TaskFactory.create(1)
 			const loadTasksPromise = page.waitForResponse(response =>
 				response.url().includes('/projects/1/views/') && response.url().includes('/tasks'),
@@ -197,12 +197,12 @@ test.describe('Task', () => {
 			await page.goto('/projects/1/1')
 			await loadTasksPromise
 			await page.locator('.list-view .task').first().locator('a.task-link').click()
-			await expect(page.locator('.task-view .back-button')).toBeVisible()
-			await page.locator('.task-view .back-button').click()
+			await expect(page.locator('.task-side-peek__panel .task-view')).toBeVisible()
+			await page.locator('.task-side-peek__close').click()
 			await expect(page).toHaveURL(/\/projects\/1\/\d+/)
 		})
 
-		test('provides back navigation to the project in the table view', async ({authenticatedPage: page}) => {
+		test('opens the task from the table view in the side peek and returns to the project', async ({authenticatedPage: page}) => {
 			const tasks = await TaskFactory.create(1)
 			const loadTasksPromise = page.waitForResponse(response =>
 				response.url().includes('/projects/1/views/') && response.url().includes('/tasks'),
@@ -210,8 +210,8 @@ test.describe('Task', () => {
 			await page.goto('/projects/1/3')
 			await loadTasksPromise
 			await page.locator('tbody tr').first().locator('a').first().click()
-			await expect(page.locator('.task-view .back-button')).toBeVisible()
-			await page.locator('.task-view .back-button').click()
+			await expect(page.locator('.task-side-peek__panel .task-view')).toBeVisible()
+			await page.locator('.task-side-peek__close').click()
 			await expect(page).toHaveURL(/\/projects\/1\/\d+/)
 		})
 
@@ -281,7 +281,7 @@ test.describe('Task', () => {
 			await expect(page.locator('.task-view span.title.task-id')).toContainText('#1')
 			await expect(page.locator('.task-view nav.subtitle')).toContainText(projects[0].title)
 			await expect(page.locator('.task-view .details.content.description')).toContainText(tasks[0].description)
-			await expect(page.locator('.task-view .detail-content p.created')).toContainText('Created')
+			await expect(page.locator('.task-view .task-sidebar p.created')).toContainText('Created')
 		})
 
 		test('Shows a done label for done tasks', async ({authenticatedPage: page}) => {
@@ -295,9 +295,9 @@ test.describe('Task', () => {
 
 			await expect(page.locator('.task-view .heading .is-done')).toBeVisible()
 			await expect(page.locator('.task-view .heading .is-done')).toContainText('Done')
-			await page.locator('.task-view .detail-content p.created').scrollIntoViewIfNeeded()
-			await expect(page.locator('.task-view .detail-content p.created')).toBeVisible()
-			await expect(page.locator('.task-view .detail-content p.created')).toContainText('Done')
+			await page.locator('.task-view .task-sidebar p.created').scrollIntoViewIfNeeded()
+			await expect(page.locator('.task-view .task-sidebar p.created')).toBeVisible()
+			await expect(page.locator('.task-view .task-sidebar p.created')).toContainText('Done')
 		})
 
 		test('Can mark a task as done', async ({authenticatedPage: page}) => {
@@ -466,11 +466,13 @@ test.describe('Task', () => {
 			})
 
 			await page.goto(`/tasks/${task.id}`)
-			const heading = page.locator('.task-view h1[contenteditable]')
+			const heading = page.locator('.task-view h1.title')
 			await expect(heading).toContainText('Before rename')
 			const renamed = page.waitForResponse(r =>
 				new URL(r.url()).pathname.endsWith(`/tasks/${task.id}`) && r.request().method() === 'PATCH',
 			)
+			// The title becomes editable only after it is clicked.
+			await heading.click()
 			await heading.fill('After rename')
 			await heading.press('Enter')
 			expect((await renamed).ok()).toBeTruthy()
@@ -793,7 +795,8 @@ test.describe('Task', () => {
 				const picker = page.locator('.task-view .property-labels .multiselect')
 				const input = picker.getByRole('combobox')
 				await input.pressSequentially('nixos')
-				await expect(picker.getByRole('option', {name: 'nixos Click or press enter to select'})).toBeVisible()
+				// The panel narrows the picker, which hides the hint text from the option's accessible name.
+				await expect(picker.getByRole('option', {name: /^nixos/})).toBeVisible()
 
 				// Replace the query without keyup so Enter must refresh the previous search results.
 				await input.fill(query)
@@ -1725,7 +1728,7 @@ test.describe('Task', () => {
 			await page.reload()
 			// toHaveCount(0) alone would also pass on a page that has not rendered the task yet;
 			// the attachments section itself collapses once the last attachment is gone
-			await expect(page.locator('.task-view h1[contenteditable]')).toContainText(tasks[0].title)
+			await expect(page.locator('.task-view h1.title')).toContainText(tasks[0].title)
 			await expect(page.locator('.attachments .files .attachment')).toHaveCount(0)
 			const stored = await apiContext.get(`tasks/${tasks[0].id}/attachments`, {
 				headers: {Authorization: `Bearer ${userToken}`},
@@ -2038,10 +2041,11 @@ ${Array(30).fill('<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Se
 			await expect(scrollButton).not.toBeVisible({timeout: 5000})
 		})
 
-		test('Shows scroll-to-bottom button with long comments', async ({authenticatedPage: page}) => {
+		test('Shows scroll-to-bottom button with long content', async ({authenticatedPage: page}) => {
+			const longDescription = Array(40).fill('<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>').join('\n')
 			const tasks = await TaskFactory.create(1, {
 				id: 1,
-				description: 'Short description',
+				description: longDescription,
 			})
 
 			// Create a long comment to ensure scrollable content
