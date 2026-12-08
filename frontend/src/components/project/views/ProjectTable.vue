@@ -84,6 +84,11 @@
 					:view
 					@update:modelValue="taskList.loadTasks()"
 				/>
+				<DisplayPopup
+					:model-value="displayOptions"
+					@update:modelValue="setDisplayOptions"
+					@order="applyDisplayOrder"
+				/>
 			</div>
 		</template>
 
@@ -137,7 +142,7 @@
 										/>
 									</th>
 									<th
-										v-if="activeColumns.priority"
+										v-if="activeColumns.priority && isVisible('priority')"
 										:aria-sort="ariaSort('priority')"
 									>
 										{{ $t('task.attributes.priority') }}
@@ -147,14 +152,14 @@
 											@click="sort('priority', $event)"
 										/>
 									</th>
-									<th v-if="activeColumns.labels">
+									<th v-if="activeColumns.labels && isVisible('labels')">
 										{{ $t('task.attributes.labels') }}
 									</th>
-									<th v-if="activeColumns.assignees">
+									<th v-if="activeColumns.assignees && isVisible('assignees')">
 										{{ $t('task.attributes.assignees') }}
 									</th>
 									<th
-										v-if="activeColumns.dueDate"
+										v-if="activeColumns.dueDate && isVisible('dueDate')"
 										:aria-sort="ariaSort('due_date')"
 									>
 										{{ $t('task.attributes.dueDate') }}
@@ -285,7 +290,7 @@
 											</RouterLink>
 										</TaskGlanceTooltip>
 									</td>
-									<td v-if="activeColumns.priority">
+									<td v-if="activeColumns.priority && isVisible('priority')">
 										<PriorityLabel
 											v-if="!canWrite"
 											:priority="t.priority"
@@ -306,7 +311,7 @@
 											/>
 										</span>
 									</td>
-									<td v-if="activeColumns.labels">
+									<td v-if="activeColumns.labels && isVisible('labels')">
 										<EditLabels
 											v-if="canWrite"
 											:model-value="t.labels"
@@ -319,7 +324,7 @@
 											:max="2"
 										/>
 									</td>
-									<td v-if="activeColumns.assignees">
+									<td v-if="activeColumns.assignees && isVisible('assignees')">
 										<EditAssignees
 											v-if="canWrite"
 											:model-value="t.assignees"
@@ -335,7 +340,7 @@
 											:inline="true"
 										/>
 									</td>
-									<td v-if="activeColumns.dueDate">
+									<td v-if="activeColumns.dueDate && isVisible('dueDate')">
 										<Datepicker
 											v-if="canWrite"
 											:model-value="t.due_date ?? null"
@@ -423,6 +428,7 @@ import Datepicker from '@/components/input/Datepicker.vue'
 import Icon from '@/components/misc/Icon'
 import Sort from '@/components/tasks/partials/Sort.vue'
 import FilterPopup from '@/components/project/partials/FilterPopup.vue'
+import DisplayPopup from '@/components/project/partials/DisplayPopup.vue'
 import Pagination from '@/components/misc/Pagination.vue'
 import Popup from '@/components/misc/Popup.vue'
 import AddTask from '@/components/tasks/AddTask.vue'
@@ -433,6 +439,7 @@ import type {TaskResponse} from '@/client/queries/tasks'
 import type {ProjectView} from '@/client/generated'
 import {useTableSort} from '@/composables/useTableSort'
 import {useDelayedLoading} from '@/composables/useDelayedLoading'
+import {useDisplayOptions} from '@/composables/useDisplayOptions'
 import {useUpdateTaskMutation} from '@/client/queries/taskMutations'
 import AssigneeList from '@/components/tasks/partials/AssigneeList.vue'
 import {getTaskIdentifier} from '@/helpers/task'
@@ -485,6 +492,16 @@ const SORT_BY_DEFAULT: SortBy = {
 
 const activeColumns = useStorage('tableViewColumns', {...ACTIVE_COLUMNS_DEFAULT})
 const sortBy = useStorage<SortBy>('tableViewSortBy', {...SORT_BY_DEFAULT})
+
+const {options: displayOptions, isVisible, setOptions: setDisplayOptions} = useDisplayOptions()
+
+function applyDisplayOrder(orderBy: string) {
+	if (orderBy === 'manual') {
+		return
+	}
+	const [field, order] = orderBy.split(':') as [string, 'asc' | 'desc']
+	sortBy.value = {[field]: order} as SortBy
+}
 
 const taskList = useTaskList(
 	() => props.projectId, 

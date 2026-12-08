@@ -795,6 +795,8 @@
       "create": "Create view",
       "createSuccess": "The view was created successfully.",
       "titleRequired": "Please provide a title.",
+      "empty": "No views yet. Create one to get started.",
+      "reorder": "Drag to reorder",
       "delete": "Delete this view",
       "edit": "Edit this view",
       "deleteText": "Are you sure you want to remove this view? It will no longer be possible to use it to view tasks in this project. This action won't delete any tasks. This cannot be undone!",
@@ -830,6 +832,18 @@
     "tooLong": "This filter query is too long. Keep it under 16 KB.",
     "fromView": "The current view has a filter set as well:",
     "fromViewBoth": "It will be used in combination with what you enter here.",
+    "chips": {
+      "advanced": "This filter uses advanced syntax and is edited in the query box.",
+      "listLabel": "Active filters",
+      "open": "Open",
+      "dueFrom": "From {date}",
+      "dueUntil": "Until {date}",
+      "label": "Label: {name}",
+      "assignee": "Assignee: {name}",
+      "project": "Project: {name}",
+      "priority": "Priority ≥ {value}",
+      "remove": "Remove filter {label}"
+    },
     "attributes": {
       "title": "Title",
       "titlePlaceholder": "The saved filter title goes here…",
@@ -903,6 +917,23 @@
           "priorityOneOrTwoPastDue": "Matches tasks with priority level 1 or 2 and a due date in the past"
         }
       }
+    }
+  },
+  "display": {
+    "title": "Display",
+    "properties": "Display properties",
+    "orderBy": "Order by",
+    "priority": "Priority",
+    "dueDate": "Due date",
+    "labels": "Labels",
+    "assignees": "Assignees",
+    "order": {
+      "manual": "Manually",
+      "createdDesc": "Last created",
+      "updatedDesc": "Last updated",
+      "priorityDesc": "Priority",
+      "dueDateAsc": "Due date",
+      "titleAsc": "Title"
     }
   },
   "sorting": {

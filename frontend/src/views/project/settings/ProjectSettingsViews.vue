@@ -2,6 +2,7 @@
 import CreateEdit from '@/components/misc/CreateEdit.vue'
 import {computed, watch, ref} from 'vue'
 import type {ProjectView} from '@/client/generated'
+import type {IconProp} from '@fortawesome/fontawesome-svg-core'
 import {
 	createProjectViewDraft,
 	createProjectViewUpdate,
@@ -11,6 +12,7 @@ import {
 	type ProjectViewDraft,
 } from '@/client/queries/projectViews'
 import ViewEditForm from '@/components/project/views/ViewEditForm.vue'
+import Icon from '@/components/misc/Icon'
 import XButton from '@/components/input/Button.vue'
 import {PERMISSIONS} from '@/constants/permissions'
 import Message from '@/components/misc/Message.vue'
@@ -72,6 +74,27 @@ watch(() => props.projectId, () => {
 })
 
 const isAdmin = computed(() => project.value?.max_permission === PERMISSIONS.ADMIN)
+
+const VIEW_ICONS: Record<string, IconProp> = {
+	list: 'list',
+	table: 'table-list',
+	kanban: 'th',
+	gantt: 'tasks',
+}
+const VIEW_KIND_LABELS: Record<string, string> = {
+	list: 'project.list.title',
+	table: 'project.table.title',
+	kanban: 'project.kanban.title',
+	gantt: 'project.gantt.title',
+}
+
+function viewIcon(kind: string | undefined): IconProp {
+	return VIEW_ICONS[kind ?? ''] ?? 'list'
+}
+
+function viewKindLabel(kind: string | undefined): string {
+	return VIEW_KIND_LABELS[kind ?? ''] ?? 'project.views.kind'
+}
 
 async function createView() {
 	if (!showCreateForm.value) {
@@ -201,70 +224,72 @@ async function saveViewPosition(e: {newIndex: number}) {
 
 			<div
 				v-if="views?.length > 0"
-				class="has-horizontal-overflow views-table"
+				class="views-list"
 			>
-				<table class="table has-actions is-striped is-hoverable is-fullwidth">
-					<thead>
-						<tr>
-							<th>{{ $t('project.views.title') }}</th>
-							<th>{{ $t('project.views.kind') }}</th>
-							<th class="has-text-end">
-								{{ $t('project.views.actions') }}
-							</th>
-						</tr>
-					</thead>
-					<draggable
-						v-model="views"
-						tag="tbody"
-						item-key="id"
-						handle=".handle"
-						:animation="100"
-						@end="saveViewPosition"
-					>
-						<template #item="{element: v}">
-							<tr>
-								<template v-if="viewToEdit !== null && viewToEdit.id === v.id">
-									<td colspan="3">
-										<ViewEditForm
-											v-model="viewToEdit"
-											class="mbe-4"
-											:loading="isSaving"
-											:show-save-buttons="true"
-											@cancel="viewToEdit = null"
-											@update:modelValue="saveView"
-										/>
-									</td>
-								</template>
-								<template v-else>
-									<td>{{ v.title }}</td>
-									<td>{{ v.view_kind }}</td>
-									<td class="has-text-end actions">
-										<XButton
-											v-if="isAdmin"
-											class="is-danger mie-2"
-											:aria-label="$t('project.views.delete')"
-											icon="trash-alt"
-											@click="() => {
-												viewIdToDelete = v.id ?? null
-												showDeleteModal = true
-											}"
-										/>
-										<XButton
-											v-if="isAdmin"
-											icon="pen"
-											:aria-label="$t('project.views.edit')"
-											@click="viewToEdit = {...v}"
-										/>
-										<span class="icon handle">
-											<Icon icon="grip-lines" />
-										</span>
-									</td>
-								</template>
-							</tr>
-						</template>
-					</draggable>
-				</table>
+				<draggable
+					v-model="views"
+					tag="ul"
+					item-key="id"
+					handle=".handle"
+					:animation="100"
+					@end="saveViewPosition"
+				>
+					<template #item="{element: v}">
+						<li
+							class="views-list__item"
+							:class="{'is-editing': viewToEdit !== null && viewToEdit.id === v.id}"
+						>
+							<template v-if="viewToEdit !== null && viewToEdit.id === v.id">
+								<ViewEditForm
+									v-model="viewToEdit"
+									class="mbe-2"
+									:loading="isSaving"
+									:show-save-buttons="true"
+									@cancel="viewToEdit = null"
+									@update:modelValue="saveView"
+								/>
+							</template>
+							<template v-else>
+								<span
+									v-tooltip="$t('project.views.reorder')"
+									class="handle"
+								>
+									<Icon icon="grip-lines" />
+								</span>
+								<span class="views-list__icon">
+									<Icon :icon="viewIcon(v.view_kind)" />
+								</span>
+								<span class="views-list__title">{{ v.title }}</span>
+								<span class="views-list__kind">{{ $t(viewKindLabel(v.view_kind)) }}</span>
+								<span class="views-list__actions">
+									<XButton
+										v-if="isAdmin"
+										class="is-danger"
+										:aria-label="$t('project.views.delete')"
+										icon="trash-alt"
+										@click="() => {
+											viewIdToDelete = v.id ?? null
+											showDeleteModal = true
+										}"
+									/>
+									<XButton
+										v-if="isAdmin"
+										icon="pen"
+										:aria-label="$t('project.views.edit')"
+										@click="viewToEdit = {...v}"
+									/>
+								</span>
+							</template>
+						</li>
+					</template>
+				</draggable>
 			</div>
+			<p
+				v-else-if="!isLoading"
+				class="views-empty"
+			>
+				{{ $t('project.views.empty') }}
+			</p>
 		</template>
 	</CreateEdit>
 
@@ -290,25 +315,89 @@ async function saveViewPosition(e: {newIndex: number}) {
 	margin-block-end: var(--space-4, 1rem);
 }
 
-.views-table {
+.views-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
 	border: 1px solid var(--border-subtle, var(--border));
 	border-radius: var(--radius-lg, $radius);
+	overflow: hidden;
 
-	table {
-		margin-block-end: 0;
+	&__item {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2, 0.5rem);
+		padding: var(--space-2, 0.5rem) var(--space-3, 0.75rem);
+		background-color: var(--surface-primary, var(--white));
+		border-block-end: 1px solid var(--border-subtle, var(--grey-200));
+
+		&:last-child {
+			border-block-end: 0;
+		}
+
+		&:hover {
+			background-color: var(--surface-elevated, var(--grey-100));
+		}
+
+		&.is-editing {
+			display: block;
+
+			> * {
+				inline-size: 100%;
+			}
+		}
 	}
+
+	&__icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		inline-size: 1.25rem;
+		color: var(--text-secondary, var(--grey-700));
+	}
+
+	&__title {
+		flex: 1 1 auto;
+		min-inline-size: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		color: var(--text-primary, var(--grey-900));
+		font-weight: 500;
+	}
+
+	&__kind {
+		flex: 0 0 auto;
+		padding-block: 0.0625rem;
+		padding-inline: 0.5rem;
+		border: 1px solid var(--border-subtle, var(--border));
+		border-radius: var(--radius-full, 9999px);
+		background-color: var(--surface-elevated, var(--grey-100));
+		color: var(--text-secondary, var(--grey-700));
+		font-size: var(--text-meta-xs, 0.75rem);
+		font-weight: 600;
+	}
+
+	&__actions {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: var(--space-1, 0.25rem);
+		flex: 0 0 auto;
+	}
+}
+
+.views-empty {
+	margin: 0;
+	padding: var(--space-4, 1rem);
+	border: 1px dashed var(--border-subtle, var(--border));
+	border-radius: var(--radius-lg, $radius);
+	color: var(--text-secondary, var(--grey-700));
+	text-align: center;
 }
 
 .handle {
 	cursor: grab;
-	margin-inline-start: var(--space-1, 0.25rem);
 	color: var(--text-secondary, var(--text-muted));
-}
-
-.actions {
-	display: flex;
-	align-items: center;
-	justify-content: flex-end;
-	gap: var(--space-1, 0.25rem);
 }
 </style>

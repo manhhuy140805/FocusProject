@@ -108,11 +108,14 @@ test('keeps an unsupported query in Advanced until explicitly cleared', async ({
 	await editor.press('ControlOrMeta+a')
 	await editor.pressSequentially('done = false')
 	await expect(popup.locator('[data-test="clear-simple"]')).toBeHidden()
-	const supportedHeight = (await popup.boundingBox())?.height
+	const tabs = popup.locator('.filter-editor__tabs')
+	const supportedTabsHeight = (await tabs.boundingBox())?.height
 	await editor.press('ControlOrMeta+a')
 	await editor.pressSequentially('priority > 3')
 	await expect(popup.locator('[data-test="clear-simple"]')).toBeVisible()
-	expect((await popup.boundingBox())?.height).toBe(supportedHeight)
+	// The Clear button shares the tab row, so it may not wrap or grow it. The chip
+	// list below legitimately shrinks to the "advanced filter" note here.
+	expect((await tabs.boundingBox())?.height).toBe(supportedTabsHeight)
 
 	await popup.getByRole('button', {name: 'Clear and use Simple'}).click()
 	await expect(simpleTab).toHaveAttribute('aria-selected', 'true')
@@ -404,7 +407,7 @@ test('saves a view filter through the shared Simple editor', async ({authenticat
 		name: 'Edit this view',
 		exact: true,
 	}).first().click()
-	const form = page.locator('table form')
+	const form = page.locator('.views-list form')
 	await expect(form.getByRole('tab', {
 		name: 'Simple',
 		exact: true,
@@ -430,10 +433,10 @@ test('saves a view filter through the shared Simple editor', async ({authenticat
 	}) => view.id === 1)
 	expect(savedView.filter.filter).toBe('labels in 1')
 	await page.reload()
-	await page.getByRole('row').filter({hasText: savedView.title})
+	await page.locator('.views-list__item').filter({hasText: savedView.title})
 		.getByRole('button', {
 			name: 'Edit this view',
 			exact: true,
 		}).click()
-	await expect(page.locator('table form .filter-editor')).toContainText('Important')
+	await expect(page.locator('.views-list form .filter-editor')).toContainText('Important')
 })

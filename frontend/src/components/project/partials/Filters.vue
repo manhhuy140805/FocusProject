@@ -28,6 +28,13 @@
 			</template>
 		</FilterEditor>
 
+		<FilterChips
+			v-if="params.filter"
+			:model-value="params.filter"
+			class="mbe-2"
+			@update:modelValue="changeChips"
+		/>
+
 		<div class="filters__options">
 			<FancyCheckbox
 				v-model="params.filter_include_nulls"
@@ -87,6 +94,7 @@ import {useIncludeSubprojects} from '@/composables/useIncludeSubprojects'
 import type {ProjectView} from '@/client/generated'
 import {hasFilterQuery} from '@/helpers/filters'
 import FilterEditor from '@/components/input/filter/FilterEditor.vue'
+import FilterChips from '@/components/project/partials/FilterChips.vue'
 
 const props = withDefaults(defineProps<{
 	modelValue: T,
@@ -191,6 +199,12 @@ function editorChanged(mode: 'simple' | 'advanced') {
 		params.value.s = ''
 	}
 	change(mode === 'simple' ? 'always' : 'modelValue')
+}
+
+// Removing a chip rewrites the filter string through the existing simple grammar.
+function changeChips(value: string) {
+	params.value.filter = value
+	change('always')
 }
 
 function changeAndEmitButton() {

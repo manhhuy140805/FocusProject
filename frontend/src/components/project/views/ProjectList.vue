@@ -16,10 +16,22 @@
 					:view
 					@update:modelValue="loadTasks()"
 				/>
+				<DisplayPopup
+					:model-value="displayOptions"
+					@update:modelValue="setDisplayOptions"
+					@order="applyDisplayOrder"
+				/>
 			</div>
 		</template>
 
 		<template #default>
+			<FilterChips
+				v-if="filterChipsModel"
+				:model-value="filterChipsModel"
+				:readonly="isSavedFilter"
+				class="list-view__chips mbe-2"
+				@update:modelValue="filterModel = $event"
+			/>
 			<div
 				:class="{ 'is-loading': showLoading }"
 				class="loader-container list-view"
@@ -66,6 +78,10 @@
 								:ref="(el) => setTaskRef(el as InstanceType<typeof SingleTaskInProject> | null, index)"
 								:show-list-color="false"
 								:can-mark-as-done="canWrite || isPseudoProject"
+								:show-priority="isVisible('priority')"
+								:show-due-date="isVisible('dueDate')"
+								:show-labels="isVisible('labels')"
+								:show-assignees="isVisible('assignees')"
 								:the-task="t"
 								:all-tasks="allTasks"
 								@taskUpdated="updateTasks"
@@ -111,8 +127,11 @@ import FilterPopup from '@/components/project/partials/FilterPopup.vue'
 import Nothing from '@/components/misc/Nothing.vue'
 import Pagination from '@/components/misc/Pagination.vue'
 import SortPopup from '@/components/project/partials/SortPopup.vue'
+import FilterChips from '@/components/project/partials/FilterChips.vue'
+import DisplayPopup from '@/components/project/partials/DisplayPopup.vue'
 
-import {useTaskList} from '@/composables/useTaskList'
+import {useTaskList, type SortBy} from '@/composables/useTaskList'
+import {useDisplayOptions} from '@/composables/useDisplayOptions'
 import {useTaskDragToProject} from '@/composables/useTaskDragToProject'
 import {useCurrentProject} from '@/composables/useCurrentProject'
 import {shouldShowTaskInListView} from '@/composables/useTaskListFiltering'
@@ -172,6 +191,32 @@ const {
 	() => props.view,
 )
 const showLoading = useDelayedLoading(loading)
+
+const {options: displayOptions, isVisible, setOptions: setDisplayOptions} = useDisplayOptions()
+
+const filterModel = computed({
+	get: () => params.value.filter ?? '',
+	set: (value: string) => {
+		params.value.filter = value
+	},
+})
+
+const isSavedFilter = computed(() => isSavedFilterProject(project.value))
+
+// The saved filter's view filter is applied by the API, so it never reaches params.filter.
+const filterChipsModel = computed(() => isSavedFilter.value
+	? props.view?.filter?.filter ?? ''
+	: filterModel.value)
+
+// Display order mirrors the existing sort query, so viewFiltersStore still owns per-view sorting.
+function applyDisplayOrder(orderBy: string) {
+	if (orderBy === 'manual') {
+		sortByParam.value = {position: 'asc'}
+		return
+	}
+	const [field, order] = orderBy.split(':') as [string, 'asc' | 'desc']
+	sortByParam.value = {[field]: order} as SortBy
+}
 
 const positionMutation = useUpdateTaskPositionMutation()
 
@@ -444,5 +489,9 @@ onBeforeUnmount(() => {
 	:deep(.card) {
 		margin-block-end: 0;
 	}
+}
+
+.list-view__chips {
+	padding-block-start: var(--space-1, 0.25rem);
 }
 </style>
