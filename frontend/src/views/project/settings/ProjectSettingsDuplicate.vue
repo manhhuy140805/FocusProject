@@ -5,6 +5,7 @@
 		primary-icon="paste"
 		:primary-label="$t('project.duplicate.label')"
 		:primary-disabled="Boolean(loadError)"
+		inline
 		@primary="duplicate"
 	>
 		<ErrorMessage v-if="loadError" />

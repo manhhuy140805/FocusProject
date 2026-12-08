@@ -1,5 +1,5 @@
 import {defineComponent, nextTick, reactive, ref, type Ref} from 'vue'
-import {shallowMount} from '@vue/test-utils'
+import {shallowMount, mount} from '@vue/test-utils'
 import {beforeEach, describe, expect, it, vi} from 'vitest'
 
 import {normalizeProject, type ProjectResponse} from '@/client/queries/projects'
@@ -54,6 +54,14 @@ const ProjectSearchStub = defineComponent({
 	template: '<div />',
 })
 const SlotStub = defineComponent({template: '<div><slot /></div>'})
+const ButtonStub = defineComponent({
+	props: ['disabled', 'ariaDisabled'],
+	template: '<button type="button" v-bind="$attrs"><slot /></button>',
+})
+const RouterLinkStub = defineComponent({
+	props: ['to'],
+	template: '<a><slot /></a>',
+})
 
 import ProjectSettingsEdit from './ProjectSettingsEdit.vue'
 
@@ -69,6 +77,7 @@ describe('ProjectSettingsEdit', () => {
 			props: {projectId: 101},
 			global: {
 				stubs: {
+					Card: SlotStub,
 					CreateEdit: SlotStub,
 					FormField: SlotStub,
 					ProjectSearch: ProjectSearchStub,
@@ -89,6 +98,7 @@ describe('ProjectSettingsEdit', () => {
 			props: {projectId: 101},
 			global: {
 				stubs: {
+					Card: SlotStub,
 					CreateEdit: SlotStub,
 					FormField: SlotStub,
 					ProjectSearch: ProjectSearchStub,
@@ -116,6 +126,7 @@ describe('ProjectSettingsEdit', () => {
 			props: {projectId: 101},
 			global: {
 				stubs: {
+					Card: SlotStub,
 					CreateEdit: SlotStub,
 					FormField: SlotStub,
 					ProjectSearch: ProjectSearchStub,
@@ -143,12 +154,12 @@ describe('ProjectSettingsEdit', () => {
 		})
 	})
 
-	it('rehydrates a shared parent when cached project details replace each other', async () => {
-		state.projects![100] = normalizeProject({id: 100, title: 'Shared Parent'})
+	it('rehydrates a shared parent when cached project details replace each other', async () => {		state.projects![100] = normalizeProject({id: 100, title: 'Shared Parent'})
 		const wrapper = shallowMount(ProjectSettingsEdit, {
 			props: {projectId: 101},
 			global: {
 				stubs: {
+					Card: SlotStub,
 					CreateEdit: SlotStub,
 					FormField: SlotStub,
 					ProjectSearch: ProjectSearchStub,
@@ -172,5 +183,57 @@ describe('ProjectSettingsEdit', () => {
 		})
 		await (wrapper.vm as unknown as {save: () => Promise<void>}).save()
 		expect(state.savedParentProjectIds).toEqual([100])
+	})
+
+	it('shows the danger section with archive and delete actions for project admins', async () => {
+		state.project = ref({
+			...normalizeProject({id: 101, title: 'Project'}),
+			max_permission: 2,
+		})
+		const wrapper = mount(ProjectSettingsEdit, {
+			props: {projectId: 101},
+			global: {
+				stubs: {
+					Card: SlotStub,
+					FormField: SlotStub,
+					Editor: true,
+					ProjectSearch: ProjectSearchStub,
+					XButton: ButtonStub,
+					RouterLink: RouterLinkStub,
+					Icon: true,
+				},
+				mocks: {$t: (key: string) => key, $router: {push: vi.fn()}},
+				directives: {focus: () => {}, tooltip: () => {}},
+			},
+		})
+
+		expect(wrapper.text()).toContain('project.settings.archiveSection')
+		expect(wrapper.text()).toContain('project.settings.deleteSection')
+	})
+
+	it('hides the danger section from members without admin permission', async () => {
+		state.project = ref({
+			...normalizeProject({id: 101, title: 'Project'}),
+			max_permission: 0,
+		})
+		const wrapper = mount(ProjectSettingsEdit, {
+			props: {projectId: 101},
+			global: {
+				stubs: {
+					Card: SlotStub,
+					FormField: SlotStub,
+					Editor: true,
+					ProjectSearch: ProjectSearchStub,
+					XButton: ButtonStub,
+					RouterLink: RouterLinkStub,
+					Icon: true,
+				},
+				mocks: {$t: (key: string) => key, $router: {push: vi.fn()}},
+				directives: {focus: () => {}, tooltip: () => {}},
+			},
+		})
+
+		expect(wrapper.text()).not.toContain('project.settings.archiveSection')
+		expect(wrapper.text()).not.toContain('project.settings.deleteSection')
 	})
 })

@@ -24,6 +24,12 @@
 			:title="$t('team.edit.members')"
 			:padding="false"
 		>
+			<p
+				v-if="team?.external_id"
+				class="team-edit__external-notice"
+			>
+				{{ $t('team.edit.externalNotice') }}
+			</p>
 			<form
 				v-if="userIsAdmin && !team?.external_id"
 				class="p-4"
@@ -64,26 +70,45 @@
 					{{ $t('team.edit.mustSelectUser') }}
 				</p>
 			</form>
-			<div class="has-horizontal-overflow">
+			<div class="has-horizontal-overflow team-edit__members-table">
 				<table class="table has-actions is-striped is-hoverable is-fullwidth">
+					<thead>
+						<tr>
+							<th>{{ $t('team.attributes.name') }}</th>
+							<th>{{ $t('team.attributes.created') }}</th>
+							<th>{{ $t('project.share.userTeam.role') }}</th>
+							<th v-if="userIsAdmin">
+								<span class="is-sr-only">{{ $t('misc.actions') }}</span>
+							</th>
+						</tr>
+					</thead>
 					<tbody>
 						<tr
 							v-for="m in sortedMembers"
 							:key="m.id"
 						>
-							<td>
-								<User
-									:avatar-size="24"
-									:user="m"
-									class="m-0"
-								/>
+							<td :data-label="$t('team.attributes.name')">
+								<div class="team-edit__member">
+									<User
+										:avatar-size="28"
+										:user="m"
+									/>
+									<b
+										v-if="m.id === userInfo?.id"
+										class="is-success"
+									>{{ $t('project.share.userTeam.you') }}</b>
+								</div>
 							</td>
-							<td>
-								<template v-if="m.id === userInfo?.id">
-									<b class="is-success">You</b>
-								</template>
+							<td
+								class="team-edit__joined"
+								:data-label="$t('team.attributes.created')"
+							>
+								<TimeDisplay :date="m.created" />
 							</td>
-							<td class="type">
+							<td
+								class="type"
+								:data-label="$t('project.share.userTeam.role')"
+							>
 								<template v-if="m.admin">
 									<span class="icon is-small">
 										<Icon icon="lock" />
@@ -100,6 +125,7 @@
 							<td
 								v-if="userIsAdmin"
 								class="actions"
+								:data-label="$t('misc.actions')"
 							>
 								<XButton
 									v-if="m.id !== userInfo?.id"
@@ -199,6 +225,7 @@ import {computed, ref} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {useRoute, useRouter} from 'vue-router'
 import Multiselect from '@/components/input/Multiselect.vue'
+import TimeDisplay from '@/components/misc/TimeDisplay.vue'
 import User from '@/components/misc/User.vue'
 import ProjectAccessCleanupList from '@/components/sharing/ProjectAccessCleanupList.vue'
 import EditTeamForm from '@/components/teams/EditTeamForm.vue'
@@ -315,6 +342,80 @@ async function leave() {
 .team-edit__title {
 	margin: 0;
 	color: var(--text-primary, var(--text-strong));
+}
+
+.team-edit__external-notice {
+	margin: 0;
+	padding: var(--space-3, 0.75rem) var(--space-4, 1rem);
+	color: var(--text-secondary, var(--text));
+	font-size: var(--text-sm, 0.875rem);
+	background: var(--surface-elevated, var(--grey-50));
+	border-block-end: 1px solid var(--border-subtle, var(--border));
+}
+
+.team-edit__member {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2, 0.5rem);
+}
+
+.team-edit__joined {
+	white-space: nowrap;
+	color: var(--text-secondary, var(--text));
+	font-size: var(--text-sm, 0.875rem);
+}
+
+// Table rows become cards on mobile.
+@media screen and (max-width: $mobile) {
+	.team-edit__members-table {
+		overflow: visible;
+
+		table,
+		tbody,
+		tr,
+		td {
+			display: block;
+			inline-size: 100%;
+		}
+
+		thead {
+			display: none;
+		}
+
+		tbody tr {
+			border: 1px solid var(--border-subtle, var(--border));
+			border-radius: var(--radius-lg, 12px);
+			padding: var(--space-3, 0.75rem);
+			margin-block-end: var(--space-2, 0.5rem);
+		}
+
+		td {
+			padding: 0;
+			border: none;
+		}
+
+		td[data-label] {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: var(--space-2, 0.5rem);
+			margin-block-start: var(--space-2, 0.5rem);
+		}
+
+		td[data-label]::before {
+			content: attr(data-label);
+			font-size: var(--text-xs, 0.75rem);
+			font-weight: 600;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+			color: var(--text-muted, var(--text-secondary));
+		}
+
+		.actions {
+			justify-content: flex-start;
+			margin-block-start: var(--space-3, 0.75rem);
+		}
+	}
 }
 
 .card.is-fullwidth {

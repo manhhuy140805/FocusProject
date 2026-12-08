@@ -1,129 +1,126 @@
 <template>
-	<Card :title="$t('navigation.overview')">
-		<div class="admin-overview">
-			<p v-if="loading">
-				{{ $t('misc.loading') }}
-			</p>
-			<div
-				v-else-if="data"
-				class="admin-overview__grid"
-			>
-				<div class="admin-overview__card">
-					<h2 class="admin-overview__card-title">
-						{{ $t('admin.labels.users') }}
-					</h2>
-					<p class="admin-overview__card-value">
-						{{ data.users }}
-					</p>
-				</div>
-				<div class="admin-overview__card">
-					<h2 class="admin-overview__card-title">
-						{{ $t('project.projects') }}
-					</h2>
-					<p class="admin-overview__card-value">
-						{{ data.projects }}
-					</p>
-				</div>
-				<div class="admin-overview__card">
-					<h2 class="admin-overview__card-title">
-						{{ $t('admin.labels.tasks') }}
-					</h2>
-					<p class="admin-overview__card-value">
-						{{ data.tasks }}
-					</p>
-				</div>
-				<div class="admin-overview__card">
-					<h2 class="admin-overview__card-title">
-						{{ $t('team.title') }}
-					</h2>
-					<p class="admin-overview__card-value">
-						{{ data.teams }}
-					</p>
-				</div>
-				<div class="admin-overview__card">
-					<h2 class="admin-overview__card-title">
-						{{ $t('admin.overview.shares') }}
-					</h2>
-					<p class="admin-overview__card-value">
-						{{ totalShares }}
-					</p>
-					<p class="admin-overview__hint admin-overview__shares-breakdown">
-						{{ data.shares?.link_shares }} {{ $t('admin.overview.linkSharesShort') }}
-						<span aria-hidden="true">·</span>
-						{{ data.shares?.team_shares }} {{ $t('admin.overview.teamSharesShort') }}
-						<span aria-hidden="true">·</span>
-						{{ data.shares?.user_shares }} {{ $t('admin.overview.userSharesShort') }}
-					</p>
-				</div>
-				<div class="admin-overview__card admin-overview__card--version">
-					<h2 class="admin-overview__card-title">
-						{{ $t('admin.overview.version') }}
-					</h2>
-					<p class="admin-overview__card-value admin-overview__card-value--version">
-						{{ configStore.version }}
-					</p>
-				</div>
-				<div class="admin-overview__card admin-overview__card--wide">
-					<h2 class="admin-overview__card-title">
-						{{ $t('admin.overview.license') }}
-					</h2>
-					<dl class="admin-overview__kv">
-						<dt>{{ $t('admin.overview.licenseValidUntil') }}</dt>
-						<dd>
-							<TimeDisplay :date="data.license?.expires_at" />
-							<span
-								v-if="expiresInDays !== null"
-								class="admin-overview__hint"
-							>
-								({{ $t('admin.overview.licenseExpiresIn', {days: expiresInDays}) }})
-							</span>
-						</dd>
-						<dt>{{ $t('admin.overview.licenseLastVerified') }}</dt>
-						<dd>
-							<TimeDisplay
-								:date="data.license?.validated_at"
-								mode="relative"
-								:fallback="$t('admin.overview.licenseNever')"
-							/>
-							<span
-								v-if="data.license?.last_check_failed"
-								class="has-text-danger admin-overview__hint"
-							>
-								({{ $t('admin.overview.licenseLastCheckFailed') }})
-							</span>
-						</dd>
-						<template v-if="data.license?.features?.length">
-							<dt>{{ $t('admin.overview.licenseFeatures') }}</dt>
-							<dd>{{ data.license?.features?.join(', ') }}</dd>
-						</template>
-						<template v-if="data.license?.instance_id">
-							<dt>{{ $t('admin.overview.licenseInstance') }}</dt>
-							<dd><code>{{ data.license?.instance_id }}</code></dd>
-						</template>
-					</dl>
-					<p class="admin-overview__card-action">
-						<a
-							href="https://console.vikunja.io"
-							target="_blank"
-							rel="noopener noreferrer"
+	<div class="admin-overview">
+		<p v-if="loading">
+			{{ $t('misc.loading') }}
+		</p>
+		<div
+			v-else-if="data"
+			class="admin-overview__grid"
+		>
+			<div class="admin-overview__card">
+				<h2 class="admin-overview__card-title">
+					{{ $t('admin.labels.users') }}
+				</h2>
+				<p class="admin-overview__card-value">
+					{{ data.users }}
+				</p>
+			</div>
+			<div class="admin-overview__card">
+				<h2 class="admin-overview__card-title">
+					{{ $t('project.projects') }}
+				</h2>
+				<p class="admin-overview__card-value">
+					{{ data.projects }}
+				</p>
+			</div>
+			<div class="admin-overview__card">
+				<h2 class="admin-overview__card-title">
+					{{ $t('admin.labels.tasks') }}
+				</h2>
+				<p class="admin-overview__card-value">
+					{{ data.tasks }}
+				</p>
+			</div>
+			<div class="admin-overview__card">
+				<h2 class="admin-overview__card-title">
+					{{ $t('team.title') }}
+				</h2>
+				<p class="admin-overview__card-value">
+					{{ data.teams }}
+				</p>
+			</div>
+			<div class="admin-overview__card">
+				<h2 class="admin-overview__card-title">
+					{{ $t('admin.overview.shares') }}
+				</h2>
+				<p class="admin-overview__card-value">
+					{{ totalShares }}
+				</p>
+				<p class="admin-overview__hint admin-overview__shares-breakdown">
+					{{ data.shares?.link_shares }} {{ $t('admin.overview.linkSharesShort') }}
+					<span aria-hidden="true">·</span>
+					{{ data.shares?.team_shares }} {{ $t('admin.overview.teamSharesShort') }}
+					<span aria-hidden="true">·</span>
+					{{ data.shares?.user_shares }} {{ $t('admin.overview.userSharesShort') }}
+				</p>
+			</div>
+			<div class="admin-overview__card admin-overview__card--version">
+				<h2 class="admin-overview__card-title">
+					{{ $t('admin.overview.version') }}
+				</h2>
+				<p class="admin-overview__card-value admin-overview__card-value--version">
+					{{ configStore.version }}
+				</p>
+			</div>
+			<div class="admin-overview__card admin-overview__card--wide">
+				<h2 class="admin-overview__card-title">
+					{{ $t('admin.overview.license') }}
+				</h2>
+				<dl class="admin-overview__kv">
+					<dt>{{ $t('admin.overview.licenseValidUntil') }}</dt>
+					<dd>
+						<TimeDisplay :date="data.license?.expires_at" />
+						<span
+							v-if="expiresInDays !== null"
+							class="admin-overview__hint"
 						>
-							{{ $t('admin.overview.licenseManage') }}
-							<Icon
-								icon="arrow-up-right-from-square"
-								class="admin-overview__external-icon"
-							/>
-						</a>
-					</p>
-				</div>
+							({{ $t('admin.overview.licenseExpiresIn', {days: expiresInDays}) }})
+						</span>
+					</dd>
+					<dt>{{ $t('admin.overview.licenseLastVerified') }}</dt>
+					<dd>
+						<TimeDisplay
+							:date="data.license?.validated_at"
+							mode="relative"
+							:fallback="$t('admin.overview.licenseNever')"
+						/>
+						<span
+							v-if="data.license?.last_check_failed"
+							class="has-text-danger admin-overview__hint"
+						>
+							({{ $t('admin.overview.licenseLastCheckFailed') }})
+						</span>
+					</dd>
+					<template v-if="data.license?.features?.length">
+						<dt>{{ $t('admin.overview.licenseFeatures') }}</dt>
+						<dd>{{ data.license?.features?.join(', ') }}</dd>
+					</template>
+					<template v-if="data.license?.instance_id">
+						<dt>{{ $t('admin.overview.licenseInstance') }}</dt>
+						<dd><code>{{ data.license?.instance_id }}</code></dd>
+					</template>
+				</dl>
+				<p class="admin-overview__card-action">
+					<a
+						href="https://console.vikunja.io"
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						{{ $t('admin.overview.licenseManage') }}
+						<Icon
+							icon="arrow-up-right-from-square"
+							class="admin-overview__external-icon"
+						/>
+					</a>
+				</p>
 			</div>
 		</div>
-	</Card>
+	</div>
 </template>
 
 <script setup lang="ts">
 import {computed} from 'vue'
 import dayjs from 'dayjs'
-import Card from '@/components/misc/Card.vue'
 import Icon from '@/components/misc/Icon'
 import TimeDisplay from '@/components/misc/TimeDisplay.vue'
 import {useQuery} from '@tanstack/vue-query'

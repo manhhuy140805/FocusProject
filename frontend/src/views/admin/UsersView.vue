@@ -1,335 +1,358 @@
 <template>
-	<Card :title="$t('admin.labels.users')">
-		<div class="admin-users">
-			<div class="admin-users__toolbar">
+	<div class="admin-users">
+		<div class="admin-users__toolbar">
+			<div class="admin-users__search">
+				<Icon
+					icon="search"
+					class="admin-users__search-icon"
+					aria-hidden="true"
+				/>
 				<FormInput
 					v-model="searchTerm"
 					type="text"
 					:placeholder="$t('admin.searchUsersPlaceholder')"
 					@input="onSearch"
 				/>
-				<XButton
-					class="admin-users__add"
-					variant="primary"
-					@click="openCreate"
-				>
-					{{ $t('admin.users.addUser') }}
-				</XButton>
 			</div>
-
-			<p v-if="loading">
-				{{ $t('misc.loading') }}
-			</p>
-			<template v-else>
-				<div class="admin-users__table">
-					<table class="table has-actions is-striped is-hoverable is-fullwidth">
-						<thead>
-							<tr>
-								<th>{{ $t('misc.id') }}</th>
-								<th>{{ $t('admin.users.nameLabel') }}</th>
-								<th>{{ $t('user.auth.email') }}</th>
-								<th>{{ $t('admin.users.status') }}</th>
-								<th>{{ $t('task.attributes.created') }}</th>
-								<th />
-							</tr>
-						</thead>
-						<tbody>
-							<tr
-								v-for="u in users"
-								:key="u.id"
-							>
-								<td>{{ u.id }}</td>
-								<td class="is-breakable">
-									<User
-										:user="u"
-										:avatar-size="27"
-									/>
-								</td>
-								<td class="is-breakable">
-									<BreakableText :text="u.email ?? ''" />
-								</td>
-								<td>
-									{{ statusLabel(u.status) }}
-								</td>
-								<td class="is-nowrap">
-									<TimeDisplay :date="u.created" />
-								</td>
-								<td class="actions">
-									<XButton
-										variant="secondary"
-										@click="openDetails(u)"
-									>
-										{{ $t('admin.users.details') }}
-									</XButton>
-								</td>
-							</tr>
-						</tbody>
-					</table>
-				</div>
-				<PaginationEmit
-					v-if="totalPages > 1"
-					:total-pages="totalPages"
-					:current-page="currentPage"
-					@pageChanged="goToPage"
-				/>
-			</template>
-
-			<Modal
-				v-if="detailTarget && !pendingDelete"
-				variant="hint-modal"
-				@close="closeDetail"
+			<XButton
+				class="admin-users__add"
+				variant="primary"
+				icon="plus"
+				@click="openCreate"
 			>
-				<Card
-					class="has-no-shadow"
-					:title="$t('admin.users.detailsTitle', {username: detailTarget.username})"
-				>
-					<User
-						class="admin-users__detail-user"
-						:user="detailTarget"
-						:avatar-size="48"
-					/>
-					<dl class="admin-users__meta">
-						<dt>{{ $t('misc.id') }}</dt>
-						<dd>{{ detailTarget.id }}</dd>
-						<dt>{{ $t('user.auth.username') }}</dt>
-						<dd>{{ detailTarget.username }}</dd>
-						<dt>{{ $t('user.auth.email') }}</dt>
-						<dd>{{ detailTarget.email }}</dd>
-						<dt>{{ $t('admin.users.issuer') }}</dt>
-						<dd>
-							{{ detailTarget.auth_provider || $t('admin.users.issuerLocal') }}
-						</dd>
-						<template v-if="detailTarget.issuer?.startsWith('http')">
-							<dt>{{ $t('admin.users.issuerUrl') }}</dt>
-							<dd class="admin-users__issuer-url-value">
-								{{ detailTarget.issuer }}
-							</dd>
-						</template>
-						<template v-if="detailTarget.subject">
-							<dt>{{ $t('admin.users.subject') }}</dt>
-							<dd class="admin-users__subject">
-								{{ detailTarget.subject }}
-							</dd>
-						</template>
-						<dt>{{ $t('task.attributes.created') }}</dt>
-						<dd>
-							<TimeDisplay :date="detailTarget.created" />
-						</dd>
-						<dt>{{ $t('task.attributes.updated') }}</dt>
-						<dd>
-							<TimeDisplay :date="detailTarget.updated" />
-						</dd>
-					</dl>
+				{{ $t('admin.users.addUser') }}
+			</XButton>
+		</div>
 
-					<FormCheckbox
-						v-model="editable.is_admin"
-						:label="$t('admin.users.isAdminLabel')"
-					/>
-
-					<FormField :label="$t('admin.users.status')">
-						<template #default="{id}">
-							<FormSelect
-								:id="id"
-								v-model.number="editable.status"
-								:options="statusOptions"
-							/>
-						</template>
-					</FormField>
-
-					<XButton
-						class="admin-users__settings-link"
-						variant="secondary"
-						:to="{name: 'admin.userSettings', params: {id: detailTarget.id}}"
-					>
-						{{ $t('admin.users.editSettings') }}
-					</XButton>
-
-					<template v-if="!detailTarget.auth_provider">
-						<FormField :label="$t('admin.users.newPasswordLabel')">
-							<template #default="{id}">
-								<FormInput
-									:id="id"
-									v-model="newPassword"
-									type="password"
-									autocomplete="new-password"
+		<p v-if="loading">
+			{{ $t('misc.loading') }}
+		</p>
+		<template v-else>
+			<div class="admin-users__table">
+				<table class="table has-actions is-hoverable is-fullwidth">
+					<thead>
+						<tr>
+							<th>{{ $t('admin.users.nameLabel') }}</th>
+							<th>{{ $t('project.share.userTeam.username') }}</th>
+							<th>{{ $t('user.auth.email') }}</th>
+							<th>{{ $t('admin.users.status') }}</th>
+							<th>{{ $t('project.share.userTeam.joined') }}</th>
+							<th><span class="is-sr-only">{{ $t('misc.actions') }}</span></th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr
+							v-for="u in users"
+							:key="u.id"
+						>
+							<td
+								class="admin-users__person"
+								:data-label="$t('admin.users.nameLabel')"
+							>
+								<User
+									:user="u"
+									:avatar-size="28"
 								/>
-							</template>
-						</FormField>
-						<div class="admin-users__password-actions">
-							<XButton
-								variant="secondary"
-								:disabled="!newPassword || settingPassword"
-								:loading="settingPassword"
-								@click="setPassword"
+							</td>
+							<td
+								class="admin-users__username"
+								:data-label="$t('project.share.userTeam.username')"
 							>
-								{{ $t('admin.users.setPassword') }}
-							</XButton>
-							<XButton
-								variant="secondary"
-								:disabled="sendingResetEmail"
-								:loading="sendingResetEmail"
-								@click="sendResetEmail"
+								{{ u.username }}
+							</td>
+							<td
+								class="is-breakable"
+								:data-label="$t('user.auth.email')"
 							>
-								{{ $t('admin.users.sendResetEmail') }}
-							</XButton>
-						</div>
-					</template>
+								<BreakableText :text="u.email ?? ''" />
+							</td>
+							<td :data-label="$t('admin.users.status')">
+								{{ statusLabel(u.status) }}
+							</td>
+							<td
+								class="is-nowrap admin-users__joined"
+								:data-label="$t('project.share.userTeam.joined')"
+							>
+								<TimeDisplay :date="u.created" />
+							</td>
+							<td
+								class="actions"
+								:data-label="$t('misc.actions')"
+							>
+								<XButton
+									variant="secondary"
+									@click="openDetails(u)"
+								>
+									{{ $t('admin.users.details') }}
+								</XButton>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+			<PaginationEmit
+				v-if="totalPages > 1"
+				:total-pages="totalPages"
+				:current-page="currentPage"
+				@pageChanged="goToPage"
+			/>
+		</template>
 
-					<template #footer>
-						<XButton
-							variant="tertiary"
-							@click="closeDetail"
-						>
-							{{ $t('misc.cancel') }}
-						</XButton>
-						<XButton
-							v-if="detailTarget.id !== currentUserId"
-							variant="secondary"
-							:danger="true"
-							@click="pendingDelete = detailTarget"
-						>
-							{{ $t('misc.delete') }}
-						</XButton>
-						<XButton
-							variant="primary"
-							:disabled="!hasChanges || saving"
-							:loading="saving"
-							@click="saveChanges"
-						>
-							{{ $t('admin.users.saveButton') }}
-						</XButton>
-					</template>
-				</Card>
-			</Modal>
-
-			<Modal
-				v-if="createOpen"
-				variant="hint-modal"
-				@close="closeCreate"
+		<Modal
+			v-if="detailTarget && !pendingDelete"
+			variant="hint-modal"
+			@close="closeDetail"
+		>
+			<Card
+				class="has-no-shadow"
+				:title="$t('admin.users.detailsTitle', {username: detailTarget.username})"
 			>
-				<Card
-					class="has-no-shadow"
-					:title="$t('admin.users.createTitle')"
+				<User
+					class="admin-users__detail-user"
+					:user="detailTarget"
+					:avatar-size="48"
+				/>
+				<dl class="admin-users__meta">
+					<dt>{{ $t('misc.id') }}</dt>
+					<dd>{{ detailTarget.id }}</dd>
+					<dt>{{ $t('user.auth.username') }}</dt>
+					<dd>{{ detailTarget.username }}</dd>
+					<dt>{{ $t('user.auth.email') }}</dt>
+					<dd>{{ detailTarget.email }}</dd>
+					<dt>{{ $t('admin.users.issuer') }}</dt>
+					<dd>
+						{{ detailTarget.auth_provider || $t('admin.users.issuerLocal') }}
+					</dd>
+					<template v-if="detailTarget.issuer?.startsWith('http')">
+						<dt>{{ $t('admin.users.issuerUrl') }}</dt>
+						<dd class="admin-users__issuer-url-value">
+							{{ detailTarget.issuer }}
+						</dd>
+					</template>
+					<template v-if="detailTarget.subject">
+						<dt>{{ $t('admin.users.subject') }}</dt>
+						<dd class="admin-users__subject">
+							{{ detailTarget.subject }}
+						</dd>
+					</template>
+					<dt>{{ $t('task.attributes.created') }}</dt>
+					<dd>
+						<TimeDisplay :date="detailTarget.created" />
+					</dd>
+					<dt>{{ $t('task.attributes.updated') }}</dt>
+					<dd>
+						<TimeDisplay :date="detailTarget.updated" />
+					</dd>
+				</dl>
+
+				<FormCheckbox
+					v-model="editable.is_admin"
+					:label="$t('admin.users.isAdminLabel')"
+				/>
+
+				<FormField :label="$t('admin.users.status')">
+					<template #default="{id}">
+						<FormSelect
+							:id="id"
+							v-model.number="editable.status"
+							:options="statusOptions"
+						/>
+					</template>
+				</FormField>
+
+				<XButton
+					class="admin-users__settings-link"
+					variant="secondary"
+					:to="{name: 'admin.userSettings', params: {id: detailTarget.id}}"
 				>
-					<FormField :label="$t('user.auth.username')">
+					{{ $t('admin.users.editSettings') }}
+				</XButton>
+
+				<template v-if="!detailTarget.auth_provider">
+					<FormField :label="$t('admin.users.newPasswordLabel')">
 						<template #default="{id}">
 							<FormInput
 								:id="id"
-								v-model="createForm.username"
-								type="text"
-								required
-							/>
-						</template>
-					</FormField>
-					<FormField :label="$t('user.auth.email')">
-						<template #default="{id}">
-							<FormInput
-								:id="id"
-								v-model="createForm.email"
-								type="email"
-								required
-							/>
-						</template>
-					</FormField>
-					<FormField :label="$t('admin.users.nameLabel')">
-						<template #default="{id}">
-							<FormInput
-								:id="id"
-								v-model="createForm.name"
-								type="text"
-							/>
-						</template>
-					</FormField>
-					<FormField :label="$t('user.auth.password')">
-						<template #default="{id}">
-							<FormInput
-								:id="id"
-								v-model="createForm.password"
+								v-model="newPassword"
 								type="password"
 								autocomplete="new-password"
-								required
 							/>
 						</template>
 					</FormField>
-					<FormField :label="$t('user.settings.general.language')">
-						<template #default="{id}">
-							<FormInput
-								:id="id"
-								v-model="createForm.language"
-								type="text"
-							/>
-						</template>
-					</FormField>
-					<FormCheckbox
-						v-model="createForm.is_admin"
-						:label="$t('admin.users.isAdminLabel')"
-					/>
-					<FormCheckbox
-						v-model="createForm.skip_email_confirm"
-						:label="$t('admin.users.skipEmailConfirm')"
-					/>
-
-					<template #footer>
+					<div class="admin-users__password-actions">
 						<XButton
-							variant="tertiary"
-							@click="closeCreate"
+							variant="secondary"
+							:disabled="!newPassword || settingPassword"
+							:loading="settingPassword"
+							@click="setPassword"
 						>
-							{{ $t('misc.cancel') }}
-						</XButton>
-						<XButton
-							variant="primary"
-							:disabled="creating || !createForm.username || !createForm.email || !createForm.password"
-							:loading="creating"
-							@click="submitCreate"
-						>
-							{{ $t('admin.users.createSubmit') }}
-						</XButton>
-					</template>
-				</Card>
-			</Modal>
-
-			<Modal
-				v-if="pendingDelete"
-				variant="hint-modal"
-				@close="cancelDelete"
-			>
-				<Card
-					class="has-no-shadow"
-					:title="$t('admin.users.confirmDeleteTitle')"
-				>
-					<p>{{ $t('admin.users.confirmDeleteIntro', {username: pendingDelete.username}) }}</p>
-					<p>{{ $t('admin.users.deleteModeScheduledHelp') }}</p>
-					<p>{{ $t('admin.users.deleteModeNowHelp') }}</p>
-
-					<template #footer>
-						<XButton
-							variant="tertiary"
-							@click="cancelDelete"
-						>
-							{{ $t('misc.cancel') }}
+							{{ $t('admin.users.setPassword') }}
 						</XButton>
 						<XButton
 							variant="secondary"
-							:loading="deleting && deleteMode === 'scheduled'"
-							:disabled="showDeleting"
-							@click="doDelete('scheduled')"
+							:disabled="sendingResetEmail"
+							:loading="sendingResetEmail"
+							@click="sendResetEmail"
 						>
-							{{ $t('admin.users.deleteModeScheduled') }}
+							{{ $t('admin.users.sendResetEmail') }}
 						</XButton>
-						<XButton
-							variant="primary"
-							:danger="true"
-							:loading="deleting && deleteMode === 'now'"
-							:disabled="showDeleting"
-							@click="doDelete('now')"
-						>
-							{{ $t('admin.users.deleteModeNow') }}
-						</XButton>
+					</div>
+				</template>
+
+				<template #footer>
+					<XButton
+						variant="tertiary"
+						@click="closeDetail"
+					>
+						{{ $t('misc.cancel') }}
+					</XButton>
+					<XButton
+						v-if="detailTarget.id !== currentUserId"
+						variant="secondary"
+						:danger="true"
+						@click="pendingDelete = detailTarget"
+					>
+						{{ $t('misc.delete') }}
+					</XButton>
+					<XButton
+						variant="primary"
+						:disabled="!hasChanges || saving"
+						:loading="saving"
+						@click="saveChanges"
+					>
+						{{ $t('admin.users.saveButton') }}
+					</XButton>
+				</template>
+			</Card>
+		</Modal>
+
+		<Modal
+			v-if="createOpen"
+			variant="hint-modal"
+			@close="closeCreate"
+		>
+			<Card
+				class="has-no-shadow"
+				:title="$t('admin.users.createTitle')"
+			>
+				<FormField :label="$t('user.auth.username')">
+					<template #default="{id}">
+						<FormInput
+							:id="id"
+							v-model="createForm.username"
+							type="text"
+							required
+						/>
 					</template>
-				</Card>
-			</Modal>
-		</div>
-	</Card>
+				</FormField>
+				<FormField :label="$t('user.auth.email')">
+					<template #default="{id}">
+						<FormInput
+							:id="id"
+							v-model="createForm.email"
+							type="email"
+							required
+						/>
+					</template>
+				</FormField>
+				<FormField :label="$t('admin.users.nameLabel')">
+					<template #default="{id}">
+						<FormInput
+							:id="id"
+							v-model="createForm.name"
+							type="text"
+						/>
+					</template>
+				</FormField>
+				<FormField :label="$t('user.auth.password')">
+					<template #default="{id}">
+						<FormInput
+							:id="id"
+							v-model="createForm.password"
+							type="password"
+							autocomplete="new-password"
+							required
+						/>
+					</template>
+				</FormField>
+				<FormField :label="$t('user.settings.general.language')">
+					<template #default="{id}">
+						<FormInput
+							:id="id"
+							v-model="createForm.language"
+							type="text"
+						/>
+					</template>
+				</FormField>
+				<FormCheckbox
+					v-model="createForm.is_admin"
+					:label="$t('admin.users.isAdminLabel')"
+				/>
+				<FormCheckbox
+					v-model="createForm.skip_email_confirm"
+					:label="$t('admin.users.skipEmailConfirm')"
+				/>
+
+				<template #footer>
+					<XButton
+						variant="tertiary"
+						@click="closeCreate"
+					>
+						{{ $t('misc.cancel') }}
+					</XButton>
+					<XButton
+						variant="primary"
+						:disabled="creating || !createForm.username || !createForm.email || !createForm.password"
+						:loading="creating"
+						@click="submitCreate"
+					>
+						{{ $t('admin.users.createSubmit') }}
+					</XButton>
+				</template>
+			</Card>
+		</Modal>
+
+		<Modal
+			v-if="pendingDelete"
+			variant="hint-modal"
+			@close="cancelDelete"
+		>
+			<Card
+				class="has-no-shadow"
+				:title="$t('admin.users.confirmDeleteTitle')"
+			>
+				<p>{{ $t('admin.users.confirmDeleteIntro', {username: pendingDelete.username}) }}</p>
+				<p>{{ $t('admin.users.deleteModeScheduledHelp') }}</p>
+				<p>{{ $t('admin.users.deleteModeNowHelp') }}</p>
+
+				<template #footer>
+					<XButton
+						variant="tertiary"
+						@click="cancelDelete"
+					>
+						{{ $t('misc.cancel') }}
+					</XButton>
+					<XButton
+						variant="secondary"
+						:loading="deleting && deleteMode === 'scheduled'"
+						:disabled="showDeleting"
+						@click="doDelete('scheduled')"
+					>
+						{{ $t('admin.users.deleteModeScheduled') }}
+					</XButton>
+					<XButton
+						variant="primary"
+						:danger="true"
+						:loading="deleting && deleteMode === 'now'"
+						:disabled="showDeleting"
+						@click="doDelete('now')"
+					>
+						{{ $t('admin.users.deleteModeNow') }}
+					</XButton>
+				</template>
+			</Card>
+		</Modal>
+	</div>
 </template>
 
 <script setup lang="ts">
@@ -360,6 +383,7 @@ import FormCheckbox from '@/components/input/FormCheckbox.vue'
 import TimeDisplay from '@/components/misc/TimeDisplay.vue'
 import BreakableText from '@/components/misc/BreakableText.vue'
 import User from '@/components/misc/User.vue'
+import Icon from '@/components/misc/Icon'
 
 type AdminUserRow = AdminUser & {id: number}
 const {t} = useI18n({useScope: 'global'})
@@ -486,8 +510,34 @@ async function doDelete(mode: DeleteUserMode) {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
+	justify-content: space-between;
 	gap: var(--space-3, 0.75rem);
 	margin-block-end: var(--space-4, 1rem);
+}
+
+.admin-users__search {
+	position: relative;
+	display: flex;
+	align-items: center;
+	flex: 1 1 16rem;
+	max-inline-size: 24rem;
+
+	:deep(.input) {
+		padding-inline-start: 2.25rem;
+	}
+
+	@media screen and (max-width: $mobile) {
+		max-inline-size: none;
+	}
+}
+
+.admin-users__search-icon {
+	position: absolute;
+	inset-inline-start: var(--space-3, 0.75rem);
+	z-index: 1;
+	color: var(--text-muted, var(--text-secondary));
+	pointer-events: none;
+	font-size: 0.875rem;
 }
 
 .admin-users__add {
@@ -496,15 +546,96 @@ async function doDelete(mode: DeleteUserMode) {
 
 .admin-users__table {
 	overflow-x: auto;
+	border: 1px solid var(--border-subtle, var(--border));
+	border-radius: var(--radius-lg, 12px);
+	background: var(--surface-primary, var(--white));
+
+	table {
+		margin-block-end: 0;
+	}
 
 	th,
 	.is-nowrap {
 		white-space: nowrap;
 	}
 
+	th {
+		font-size: var(--text-xs, 0.75rem);
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		color: var(--text-muted, var(--text-secondary));
+	}
+
 	.is-breakable {
 		min-inline-size: 6rem;
 		overflow-wrap: break-word;
+	}
+}
+
+.admin-users__person {
+	font-weight: 500;
+	color: var(--text-primary, var(--text-strong));
+}
+
+.admin-users__username,
+.admin-users__joined {
+	color: var(--text-secondary, var(--text));
+	font-size: var(--text-sm, 0.875rem);
+}
+
+// Table rows become cards on mobile.
+@media screen and (max-width: $mobile) {
+	.admin-users__table {
+		border: none;
+		overflow: visible;
+
+		table,
+		tbody,
+		tr,
+		td {
+			display: block;
+			inline-size: 100%;
+		}
+
+		thead {
+			display: none;
+		}
+
+		tbody tr {
+			border: 1px solid var(--border-subtle, var(--border));
+			border-radius: var(--radius-lg, 12px);
+			padding: var(--space-3, 0.75rem);
+			margin-block-end: var(--space-2, 0.5rem);
+			background: var(--surface-primary, var(--white));
+		}
+
+		td {
+			padding: 0;
+			border: none;
+		}
+
+		td[data-label] {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: var(--space-2, 0.5rem);
+			margin-block-start: var(--space-2, 0.5rem);
+		}
+
+		td[data-label]::before {
+			content: attr(data-label);
+			font-size: var(--text-xs, 0.75rem);
+			font-weight: 600;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+			color: var(--text-muted, var(--text-secondary));
+		}
+
+		.actions {
+			justify-content: flex-start;
+			margin-block-start: var(--space-3, 0.75rem);
+		}
 	}
 }
 

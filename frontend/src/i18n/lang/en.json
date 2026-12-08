@@ -466,6 +466,29 @@
     "searchSelect": "Click or press enter to select this project",
     "shared": "Shared Projects",
     "noDescriptionAvailable": "No project description is available.",
+    "settings": {
+      "title": "Project settings",
+      "titleFor": "Project settings · {project}",
+      "backToProject": "Back to project",
+      "general": "General",
+      "members": "Members",
+      "membersFor": "Members of {project}",
+      "background": "Background",
+      "views": "Views",
+      "webhooks": "Webhooks",
+      "duplicate": "Duplicate",
+      "groupFeatures": "Features",
+      "groupDeveloper": "Developer",
+      "groupOther": "Other",
+      "details": "Project details",
+      "createdOn": "Created on",
+      "dangerZone": "Danger zone",
+      "archiveSection": "Archive project",
+      "archiveDescription": "Archiving a project removes it from your sidebar while you can still access it from your projects page. You can restore it at any time.",
+      "deleteSection": "Delete project",
+      "deleteDescription": "Deleting moves the project and everything in it to the trash. You can restore it before it is permanently deleted.",
+      "deleteProject": "Delete"
+    },
     "inboxTitle": "Inbox",
     "myOpenTasksFilterTitle": "My Open Tasks",
     "favorite": "Mark this project as favorite",
@@ -575,7 +598,20 @@
         "addedSuccess": "The {type} was successfully added.",
         "updatedSuccess": "The {type} was successfully added.",
         "search": "Search for a {type} to share this project with",
-        "permissionFor": "Permission for {sharable}"
+        "permissionFor": "Permission for {sharable}",
+        "addMember": "Add member",
+        "pageDescription": "Manage who can access this project and what they can do.",
+        "usersDescription": "People who can access this project.",
+        "teamsDescription": "Teams that can access this project.",
+        "name": "Name",
+        "username": "Username",
+        "email": "Email",
+        "team": "Team",
+        "teamDescription": "Description",
+        "role": "Role",
+        "joined": "Joined",
+        "actions": "Actions",
+        "readOnly": "Managed externally"
       },
       "accessCleanup": {
         "others": {
@@ -983,6 +1019,7 @@
     "created": "Created at",
     "createdBy": "Created by {0}",
     "actions": "Actions",
+    "open": "Open",
     "cannotBeUndone": "This cannot be undone!",
     "avatarOfUser": "{user}'s profile image",
     "closeBanner": "Close banner",
@@ -1509,6 +1546,7 @@
   },
   "team": {
     "title": "Teams",
+    "subtitle": "Teams group people so you can share projects with everyone at once.",
     "noTeams": "You are currently not part of any teams.",
     "create": {
       "title": "Create a team",
@@ -1517,6 +1555,7 @@
     "edit": {
       "title": "Edit Team \"{team}\"",
       "members": "Team Members",
+      "externalNotice": "This team is managed by your identity provider. Membership and roles can only be changed there.",
       "search": "Type to search a user…",
       "addUser": "Add to team",
       "makeMember": "Make Member",
@@ -1556,6 +1595,8 @@
       "descriptionPlaceholder": "Describe the team here, hit '/' for more options…",
       "admin": "Admin",
       "member": "Member",
+      "members": "Members",
+      "created": "Created",
       "isPublic": "Public Team",
       "isPublicDescription": "Make the team publicly discoverable. When enabled, anyone can share projects with this team even when not being a direct member."
     }
