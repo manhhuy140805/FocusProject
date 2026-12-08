@@ -68,7 +68,7 @@
 			</span>
 
 			<Labels
-				v-if="task.labels.length > 0"
+				v-if="showLabels && task.labels.length > 0"
 				:labels="task.labels"
 				:max="3"
 				class="kanban-card__labels"
@@ -98,12 +98,13 @@
 						{{ task.done ? $t('task.attributes.done') : $t('misc.open') }}
 					</span>
 					<PriorityLabel
+						v-if="showPriority"
 						:priority="task.priority"
 						:done="task.done"
 						class="priority-label"
 					/>
 					<span
-						v-if="hasDueDate"
+						v-if="showDueDate && hasDueDate"
 						v-tooltip="formatDateLong(task.due_date)"
 						class="due-date"
 					>
@@ -200,11 +201,18 @@ import {useDelayedLoading} from '@/composables/useDelayedLoading'
 import {TASK_REPEAT_MODES} from '@/types/IRepeatMode'
 import {useAuthStore} from '@/stores/auth'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
 	task: TaskResponse,
 	projectId: number,
 	pending?: boolean,
-}>()
+	showPriority?: boolean,
+	showDueDate?: boolean,
+	showLabels?: boolean,
+}>(), {
+	showPriority: true,
+	showDueDate: true,
+	showLabels: true,
+})
 
 const emit = defineEmits<{
 	'taskCompletedRecurring': [task: ITask]

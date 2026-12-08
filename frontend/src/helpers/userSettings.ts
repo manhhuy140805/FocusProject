@@ -36,6 +36,10 @@ export interface FrontendSettings {
 	quick_add_default_reminders: {relative_period?: number}[]
 	time_tracking_default_start?: string
 	default_due_time?: string
+	project_display?: {
+		hidden_properties?: readonly string[]
+		order_by?: string
+	}
 }
 
 export function taskRemindersFromSettings(
@@ -96,5 +100,9 @@ export function defaultFrontendSettings(): FrontendSettings {
 		default_due_time: undefined,
 		time_tracking_default_start: '09:00',
 		quick_add_default_reminders: [],
+		project_display: {
+			hidden_properties: [],
+			order_by: 'manual',
+		},
 	}
 }

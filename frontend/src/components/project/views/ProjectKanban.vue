@@ -13,6 +13,11 @@
 					:view
 					@update:modelValue="updateFilters"
 				/>
+				<DisplayPopup
+					:model-value="displayOptions"
+					:show-order="false"
+					@update:modelValue="setDisplayOptions"
+				/>
 			</div>
 		</template>
 
@@ -310,6 +315,9 @@
 												:task="task"
 												:project-id="projectId"
 												:pending="pendingTaskId === task.id"
+												:show-priority="isVisible('priority')"
+												:show-due-date="isVisible('dueDate')"
+												:show-labels="isVisible('labels')"
 												@taskCompletedRecurring="handleRecurringTaskCompletion"
 											/>
 										</li>
@@ -393,11 +401,13 @@ import {PERMISSIONS as Permissions} from '@/constants/permissions'
 
 import {useQuickAddTask} from '@/composables/useQuickAddTask'
 import {useDelayedLoading} from '@/composables/useDelayedLoading'
+import {useDisplayOptions} from '@/composables/useDisplayOptions'
 import {useTaskDragState} from '@/composables/useTaskDragState'
 import {useAuthStore} from '@/stores/auth'
 
 import ProjectWrapper from '@/components/project/ProjectWrapper.vue'
 import FilterPopup from '@/components/project/partials/FilterPopup.vue'
+import DisplayPopup from '@/components/project/partials/DisplayPopup.vue'
 import KanbanCard from '@/components/tasks/partials/KanbanCard.vue'
 import Dropdown from '@/components/misc/Dropdown.vue'
 import DropdownItem from '@/components/misc/DropdownItem.vue'
@@ -453,6 +463,7 @@ const {setDraggedTask} = useTaskDragState()
 const authStore = useAuthStore()
 
 const alwaysShowBucketTaskCount = computed(() => authStore.settings.frontend_settings.always_show_bucket_task_count)
+const {options: displayOptions, isVisible, setOptions: setDisplayOptions} = useDisplayOptions()
 const {handleTaskDropToProject} = useTaskDragToProject()
 const positionMutation = useUpdateTaskPositionMutation()
 const moveMutation = useMoveTaskMutation()

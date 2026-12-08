@@ -65,6 +65,7 @@
 					/>
 
 					<PriorityLabel
+						v-if="showPriority"
 						:priority="task.priority ?? 0"
 						:done="task.done"
 						class="pis-2 mie-1"
@@ -94,21 +95,21 @@
 					</span>
 
 					<Labels
-						v-if="(task.labels?.length ?? 0) > 0"
+						v-if="showLabels && (task.labels?.length ?? 0) > 0"
 						class="labels mie-1"
 						:labels="task.labels ?? []"
 						:max="3"
 					/>
 
 					<AssigneeList
-						v-if="(task.assignees?.length ?? 0) > 0"
+						v-if="showAssignees && (task.assignees?.length ?? 0) > 0"
 						:assignees="task.assignees ?? []"
 						:avatar-size="25"
 						:inline="true"
 					/>
 
 					<Popup
-						v-if="task.due_date && +new Date(task.due_date) > 0"
+						v-if="showDueDate && task.due_date && +new Date(task.due_date) > 0"
 						placement="bottom-start"
 						:anchor="dueDateTriggerEl"
 						sheet-on-mobile
@@ -278,12 +279,20 @@ const props = withDefaults(defineProps<{
 	theTask: ITask,
 	isArchived?: boolean,
 	showProject?: boolean,
+	showPriority?: boolean,
+	showDueDate?: boolean,
+	showLabels?: boolean,
+	showAssignees?: boolean,
 	disabled?: boolean,
 	canMarkAsDone?: boolean,
 	allTasks?: ITask[],
 }>(), {
 	isArchived: false,
 	showProject: false,
+	showPriority: true,
+	showDueDate: true,
+	showLabels: true,
+	showAssignees: true,
 	disabled: false,
 	canMarkAsDone: true,
 	allTasks: () => [],
