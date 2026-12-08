@@ -7,6 +7,8 @@ export function useRouteWithModal() {
 	const router = useRouter()
 	const route = useRoute()
 	const backdropView = computed(() => route.fullPath ? window.history.state?.backdropView : undefined)
+	// List and table rows ask for a side peek; every other opener keeps the dialog modal.
+	const sidePeek = computed(() => Boolean(route.fullPath) && Boolean(window.history.state?.sidePeek))
 	const baseStore = useBaseStore()
 	const projectList = useProjects()
 
@@ -119,5 +121,5 @@ export function useRouteWithModal() {
 		}
 	}
 
-	return {routeWithModal, currentModal, closeModal}
+	return {routeWithModal, currentModal, closeModal, sidePeek}
 }

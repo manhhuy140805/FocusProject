@@ -114,6 +114,7 @@ describe('SingleTaskInProject', () => {
 
 		expect(router.currentRoute.value.path).toBe('/tasks/7')
 		expect(router.options.history.state.backdropView).toBe('/projects/1')
+		expect(router.options.history.state.sidePeek).toBe(true)
 	})
 
 	it('shows the row as loading while favouring it is in flight', async () => {

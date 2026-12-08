@@ -361,7 +361,7 @@ const taskDetailRoute = computed(() => ({
 	name: 'task.detail',
 	params: {id: task.value.id},
 	// Rows in a project view open the side peek; a direct task URL still renders the full page.
-	...(opensSidePeek.value ? {state: {backdropView: router.currentRoute.value.fullPath}} : {}),
+	...(opensSidePeek.value ? {state: {backdropView: router.currentRoute.value.fullPath, sidePeek: true}} : {}),
 }))
 
 function updateDueDate() {

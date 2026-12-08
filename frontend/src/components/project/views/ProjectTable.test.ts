@@ -220,6 +220,7 @@ describe('ProjectTable', () => {
 
 		expect(router.currentRoute.value.path).toBe('/tasks/1')
 		expect(router.options.history.state.backdropView).toBe('/')
+		expect(router.options.history.state.sidePeek).toBe(true)
 	})
 
 	it('leaves clicks on row controls alone', async () => {

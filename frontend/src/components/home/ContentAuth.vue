@@ -128,7 +128,7 @@ const backgroundBrightness = computed(() =>
 
 const {sidebarWidthStyle} = useSidebarResize()
 
-const {routeWithModal, currentModal, closeModal} = useRouteWithModal()
+const {routeWithModal, currentModal, closeModal, sidePeek} = useRouteWithModal()
 const isFullBleedRoute = computed(() =>
 	!currentModal.value && routeWithModal.value.name === 'task.detail',
 )
@@ -152,7 +152,7 @@ const route = useRoute()
 const router = useRouter()
 
 // Task detail opened from a list or table row renders as a side peek instead of the dialog modal.
-const isTaskPeek = computed(() => Boolean(currentModal.value) && route.name === 'task.detail')
+const isTaskPeek = computed(() => Boolean(currentModal.value) && route.name === 'task.detail' && sidePeek.value)
 const peekTaskId = computed(() => {
 	const id = Number(route.params.id)
 	return Number.isFinite(id) && id > 0 ? id : undefined

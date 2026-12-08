@@ -184,10 +184,10 @@ test.describe('Trash', () => {
 		await expect(notice.getByRole('link', {name: 'Open trash'})).toBeVisible()
 
 		await notice.locator('[data-cy="restoreTrashed"]').click()
-		await expect(page.locator('.task-view h1[contenteditable]')).toContainText('Linked trashed task')
+		await expect(page.locator('.task-view h1.title')).toContainText('Linked trashed task')
 		await expect(page.locator('.task-view-container')).toBeFocused()
 		await page.reload()
-		await expect(page.locator('.task-view h1[contenteditable]')).toContainText('Linked trashed task')
+		await expect(page.locator('.task-view h1.title')).toContainText('Linked trashed task')
 	})
 
 	test('opening a task in a trashed project offers restoring the project', async ({
@@ -213,10 +213,10 @@ test.describe('Trash', () => {
 		await expect(page.locator('.global-notification')).not.toContainText('This project is in the trash')
 		await notice.getByRole('button', {name: 'Restore', exact: true}).click()
 
-		await expect(page.locator('.task-view h1[contenteditable]')).toContainText('Task in trashed project')
+		await expect(page.locator('.task-view h1.title')).toContainText('Task in trashed project')
 		await expect(page.locator('.task-view-container')).toBeFocused()
 		await page.reload()
-		await expect(page.locator('.task-view h1[contenteditable]')).toContainText('Task in trashed project')
+		await expect(page.locator('.task-view h1.title')).toContainText('Task in trashed project')
 		const stored = await apiContext.get('tasks/1', {headers})
 		expect(stored.ok()).toBe(true)
 	})
@@ -250,7 +250,7 @@ test.describe('Trash', () => {
 		await expect(modal.getByRole('button', {name: 'Close', exact: true})).toBeVisible()
 		await notice.getByRole('button', {name: 'Restore', exact: true}).click()
 
-		await expect(modal.locator('h1[contenteditable]')).toContainText('Task in trashed project')
+		await expect(modal.locator('h1.title')).toContainText('Task in trashed project')
 		await expect(modal).toBeFocused()
 		await page.getByRole('dialog', {name: 'Task detail'}).getByRole('button', {
 			name: 'Close dialog',
