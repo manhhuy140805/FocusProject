@@ -114,6 +114,7 @@
 										{{ bucket.title }}
 									</h2>
 									<span
+										v-if="bucket.limit > 0 || alwaysShowBucketTaskCount"
 										v-tooltip="isBucketFull(bucket) ? $t('project.kanban.bucketLimitReached') : ''"
 										:class="{'is-max': isBucketFull(bucket)}"
 										class="limit"
@@ -450,6 +451,8 @@ const updateDoneBucket = useUpdateProjectViewMutation(t('project.kanban.doneBuck
 const {createNewTask, isLoading: quickAddLoading} = useQuickAddTask()
 const {setDraggedTask} = useTaskDragState()
 const authStore = useAuthStore()
+
+const alwaysShowBucketTaskCount = computed(() => authStore.settings.frontend_settings.always_show_bucket_task_count)
 const {handleTaskDropToProject} = useTaskDragToProject()
 const positionMutation = useUpdateTaskPositionMutation()
 const moveMutation = useMoveTaskMutation()

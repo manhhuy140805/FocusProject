@@ -286,17 +286,25 @@
 										</TaskGlanceTooltip>
 									</td>
 									<td v-if="activeColumns.priority">
-										<PrioritySelect
-											v-if="canWrite"
-											:model-value="t.priority ?? 0"
-											class="table-inline-select"
-											@update:modelValue="value => patchTask(t, {priority: value})"
-										/>
 										<PriorityLabel
-											v-else
+											v-if="!canWrite"
 											:priority="t.priority"
 											:show-all="true"
 										/>
+										<span
+											v-else
+											class="table-priority-cell"
+										>
+											<PriorityLabel
+												:priority="t.priority"
+												:show-all="true"
+											/>
+											<PrioritySelect
+												:model-value="t.priority ?? 0"
+												class="table-inline-select"
+												@update:modelValue="value => patchTask(t, {priority: value})"
+											/>
+										</span>
 									</td>
 									<td v-if="activeColumns.labels">
 										<EditLabels
@@ -676,15 +684,32 @@ const taskDetailRoutes = computed(() => Object.fromEntries(
 }
 
 .table-inline-select {
-	min-inline-size: 7.5rem;
-	block-size: auto;
-	padding-block: .1rem;
-	border-color: transparent;
-	background-color: transparent;
-	font-size: var(--text-meta, .8125rem);
+	inline-size: 100%;
+	block-size: 100%;
+	margin: 0;
+	border: 0;
+	opacity: 0;
+	cursor: pointer;
+}
 
-	&:hover {
-		border-color: var(--border-subtle);
+.table-priority-cell {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	max-inline-size: 100%;
+	border-radius: var(--radius-sm, 4px);
+
+	&:focus-within {
+		outline: 2px solid var(--accent-primary);
+		outline-offset: 1px;
+	}
+
+	:deep(.select) {
+		position: absolute;
+		inset: 0;
+		inline-size: 100%;
+		block-size: 100%;
+		margin: 0;
 	}
 }
 
