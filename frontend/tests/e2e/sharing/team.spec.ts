@@ -53,12 +53,12 @@ test.describe('Team', () => {
 
 		await page.goto('/teams')
 		await expect(rows).toHaveCount(pageSize)
-		const firstPage = await rows.allTextContents()
+		const firstPage = await rows.locator('td:first-child a').allTextContents()
 
 		await page.getByRole('link', {name: 'Goto page 2'}).click()
 		await expect(page).toHaveURL(/[?&]page=2/)
 		await expect(rows).toHaveCount(5)
-		const secondPage = await rows.allTextContents()
+		const secondPage = await rows.locator('td:first-child a').allTextContents()
 
 		expect([...firstPage, ...secondPage].map(name => name.trim()).sort())
 			.toEqual(teams.map(team => team.name).sort())
