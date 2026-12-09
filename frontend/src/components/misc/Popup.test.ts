@@ -166,6 +166,41 @@ describe('Popup', () => {
 		wrapper.unmount()
 	})
 
+	it('closes the popover state synchronously on Escape', async () => {
+		const wrapper = mount(Popup, {...mountOptions, props: {open: true}})
+		await flushPromises()
+
+		window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}))
+
+		// The state closes before the browser's async toggle event arrives.
+		expect(wrapper.emitted('update:open')).toEqual([[false]])
+
+		// The browser then performs its own light dismiss. It must not close twice or arm the guard
+		// that would swallow the next trigger click.
+		const element = wrapper.find('.popup').element as HTMLElement
+		lightDismiss(element)
+		await flushPromises()
+		expect(wrapper.emitted('update:open')).toEqual([[false]])
+		expect(wrapper.find('.popup').attributes(POPOVER_OPEN)).toBeUndefined()
+
+		wrapper.unmount()
+	})
+
+	it('reopens on the next trigger click right after Escape', async () => {
+		const wrapper = mount(Popup, {...mountOptions, props: {open: true}})
+		await flushPromises()
+
+		window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}))
+		const element = wrapper.find('.popup').element as HTMLElement
+		lightDismiss(element)
+		await wrapper.find('.trigger').trigger('click')
+
+		expect(wrapper.emitted('update:open')).toEqual([[false], [true]])
+		expect(wrapper.find('.popup').attributes(POPOVER_OPEN)).toBe('')
+
+		wrapper.unmount()
+	})
+
 	it('renders a sheet instead of a popover on mobile', async () => {
 		isMobile.value = true
 		const wrapper = mount(Popup, {...mountOptions, props: {open: true, sheetOnMobile: true}})

@@ -125,9 +125,20 @@ function hasPopoverApi(el: HTMLElement) {
 }
 
 let popoverShown = false
+let escapeDismissal = false
 
 function onToggle(event: Event) {
 	const newState = (event as ToggleEvent).newState
+	const el = popup.value
+
+	// A reopen can happen before the browser reports the earlier dismissal (Escape closes the popup
+	// in its default action but queues the event). Do not let that stale event close the reopened
+	// popup.
+	if (el && hasPopoverApi(el) && newState === 'closed' && el.matches(':popover-open')) {
+		popoverShown = true
+		return
+	}
+
 	popoverShown = newState === 'open'
 
 	if (newState === 'open' || !openValue.value) {
@@ -161,6 +172,10 @@ watchEffect(() => {
 	}
 
 	if (popoverShown) {
+		// Escape leaves the native dismissal to the browser's default action; see dismissOnEscape.
+		if (escapeDismissal) {
+			return
+		}
 		el.hidePopover()
 		popoverShown = false
 	}
@@ -180,7 +195,41 @@ function dismissWithoutPopoverApi() {
 }
 
 onClickOutside(popup, dismissWithoutPopoverApi)
-onKeyStroke('Escape', dismissWithoutPopoverApi)
+
+// Escape must close the Vue state synchronously. The browser's native popover only reports the
+// dismissal through the async `toggle` event, which leaves openValue true for a frame; a quick
+// reopen (Escape, then Enter) then toggles the stale value and closes instead of reopening. The
+// popover itself is left for the browser to dismiss: hiding it during the keydown would let the
+// same Escape reach an enclosing dialog's cancel event and close that as well.
+function dismissOnEscape() {
+	if (!openValue.value) {
+		return
+	}
+
+	escapeDismissal = true
+	// The content is about to unmount, which would drop focus to the body. Move it back to the
+	// anchor, as the browser does when it dismisses the popover natively.
+	if (popup.value?.contains(document.activeElement)) {
+		props.anchor?.focus?.()
+	}
+	close()
+
+	// The Escape default action closes the popover right after this handler; its toggle event is
+	// queued later. Mirror the native state now so an immediate reopen shows the popover again
+	// instead of trusting the stale value.
+	popoverShown = false
+
+	// If nothing dismissed the popover natively, close it once the default action has run.
+	setTimeout(() => {
+		escapeDismissal = false
+		if (openValue.value || !popup.value || !hasPopoverApi(popup.value)) {
+			return
+		}
+		popup.value.hidePopover()
+	}, 0)
+}
+
+onKeyStroke('Escape', dismissOnEscape)
 
 const floatingStyle = ref<Record<string, string>>({})
 // 4rem app header ($navbar-height) plus a small margin.
