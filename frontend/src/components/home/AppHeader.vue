@@ -6,6 +6,7 @@
 	>
 		<div class="navbar-start">
 			<MenuButton class="menu-button" />
+			<ProjectSwitcher class="header-switcher" />
 
 			<nav
 				aria-label="Breadcrumb"
@@ -175,6 +176,7 @@ import Notifications from '@/components/notifications/Notifications.vue'
 import TimerBadge from '@/components/time-tracking/TimerBadge.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import MenuButton from '@/components/home/MenuButton.vue'
+import ProjectSwitcher from '@/components/home/ProjectSwitcher.vue'
 import OpenQuickActions from '@/components/misc/OpenQuickActions.vue'
 import UserAvatar from '@/components/misc/UserAvatar.vue'
 
@@ -385,7 +387,8 @@ const adminPanelEnabled = computed(() => configStore.isProFeatureEnabled(PRO_FEA
 	flex: 0 0 auto;
 }
 
-.menu-button {
+.menu-button,
+.header-switcher {
 	flex: 0 0 auto;
 }
 

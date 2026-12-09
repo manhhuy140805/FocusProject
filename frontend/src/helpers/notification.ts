@@ -66,6 +66,47 @@ export function notificationText(n: DatabaseNotification, user: Pick<User, 'id'>
 	return ''
 }
 
+export interface NotificationTarget {
+	kind: 'task' | 'project' | 'team'
+	identifier: string
+	title: string
+}
+
+export function notificationTarget(n: DatabaseNotification): NotificationTarget | null {
+	const payload = record(n.notification)
+	const task = record(payload.task) as Pick<Task, 'id' | 'identifier' | 'index' | 'title'>
+	const taskNames = [
+		NOTIFICATION_NAMES.TASK_COMMENT,
+		NOTIFICATION_NAMES.TASK_ASSIGNED,
+		NOTIFICATION_NAMES.TASK_REMINDER,
+		NOTIFICATION_NAMES.TASK_MENTIONED,
+		NOTIFICATION_NAMES.TASK_CREATED,
+	] as string[]
+	if (taskNames.includes(n.name ?? '') && typeof task.id === 'number' && task.id > 0) {
+		return {
+			kind: 'task',
+			identifier: getTaskIdentifier(task),
+			title: typeof task.title === 'string' ? task.title : '',
+		}
+	}
+
+	if (n.name === NOTIFICATION_NAMES.PROJECT_CREATED) {
+		const project = record(payload.project) as Pick<Project, 'id' | 'title'>
+		if (typeof project.id === 'number' && project.id > 0) {
+			return {kind: 'project', identifier: '', title: typeof project.title === 'string' ? project.title : ''}
+		}
+	}
+
+	if (n.name === NOTIFICATION_NAMES.TEAM_MEMBER_ADDED) {
+		const team = record(payload.team) as Pick<Team, 'id' | 'name'>
+		if (typeof team.id === 'number' && team.id > 0) {
+			return {kind: 'team', identifier: '', title: typeof team.name === 'string' ? team.name : ''}
+		}
+	}
+
+	return null
+}
+
 export function notificationRoute(n: DatabaseNotification): RouteLocationRaw | null {
 	const payload = record(n.notification)
 	const taskNames = [

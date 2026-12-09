@@ -87,6 +87,11 @@ async function mountAppHeader(path = '/') {
 				component: StubView,
 			},
 			{
+				path: '/projects/new',
+				name: 'project.create',
+				component: StubView,
+			},
+			{
 				path: '/user/settings',
 				name: 'user.settings',
 				component: StubView,

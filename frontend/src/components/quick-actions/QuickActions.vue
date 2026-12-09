@@ -108,11 +108,20 @@
 				class="results"
 			>
 				<div
+					v-if="searchSummary !== ''"
+					class="search-summary"
+				>
+					{{ searchSummary }}
+				</div>
+				<div
 					v-for="(r, k) in visibleResults"
 					:key="k"
 					class="result"
 				>
-					<span class="result-title">
+					<span
+						class="result-title"
+						:class="{'command-group-title': r.type === ACTION_TYPE.CMD}"
+					>
 						{{ r.title }}
 					</span>
 					<div class="result-items">
@@ -363,14 +372,38 @@ interface Result {
 	items: QuickActionItem[]
 }
 
-const results = computed<Result[]>(() => {
+const commandGroups = computed<Result[]>(() => {
+	const createTypes: COMMAND_TYPE[] = [
+		COMMAND_TYPE.NEW_TASK,
+		COMMAND_TYPE.NEW_PROJECT,
+		COMMAND_TYPE.NEW_TEAM,
+	]
+
 	return [
 		{
 			type: ACTION_TYPE.CMD,
-			title: t('quickActions.commands'),
+			title: t('quickActions.groups.create'),
 			typeLabel: t('quickActions.resultTypes.command'),
-			items: foundCommands.value,
+			items: foundCommands.value.filter(cmd => createTypes.includes(cmd.type)),
 		},
+		{
+			type: ACTION_TYPE.CMD,
+			title: t('quickActions.groups.navigate'),
+			typeLabel: t('quickActions.resultTypes.command'),
+			items: foundCommands.value.filter(cmd => cmd.type === COMMAND_TYPE.NAVIGATE),
+		},
+		{
+			type: ACTION_TYPE.CMD,
+			title: t('quickActions.groups.appearance'),
+			typeLabel: t('quickActions.resultTypes.command'),
+			items: foundCommands.value.filter(cmd => cmd.type === COMMAND_TYPE.THEME),
+		},
+	].filter((group) => group.items.length > 0)
+})
+
+const results = computed<Result[]>(() => {
+	return [
+		...commandGroups.value,
 		{
 			type: ACTION_TYPE.PROJECT,
 			title: t('quickActions.projects'),
@@ -564,6 +597,18 @@ const currentProject = computed(() => {
 	}
 
 	return selectedProject.value
+})
+
+const searchSummary = computed(() => {
+	const searchText = query.value.trim()
+	if (searchText === '' || selectedCmd.value !== null || isQuickAddMode) {
+		return ''
+	}
+
+	const project = currentProject.value?.title
+	return project
+		? t('quickActions.searchResultsInProject', {query: searchText, project})
+		: t('quickActions.searchResults', {query: searchText})
 })
 
 const hintText = computed(() => {
@@ -1203,6 +1248,13 @@ onBeforeUnmount(() => {
 	overflow-y: auto;
 	text-align: start;
 	color: var(--text-primary);
+}
+
+.search-summary {
+	padding: var(--space-3) var(--space-4) var(--space-1);
+	color: var(--text-secondary);
+	font-size: var(--text-meta);
+	border-block-end: 1px solid var(--border-subtle);
 }
 
 .result-title {
