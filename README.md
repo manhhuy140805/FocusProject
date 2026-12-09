@@ -1,65 +1,91 @@
-<img src="https://vikunja.io/images/vikunja-logo.svg" alt="" style="display: block;width: 50%;margin: 0 auto;" width="50%"/>
+<img src="frontend/public/images/logo-focus-project/focus-project-logo-tagline.png" alt="FocusProject" style="display: block;width: 50%;margin: 0 auto;" width="50%"/>
 
-[![Build Status](https://github.com/go-vikunja/vikunja/actions/workflows/ci.yml/badge.svg)](https://github.com/go-vikunja/vikunja/actions/workflows/ci.yml)
 [![License: AGPL-3.0-or-later](https://img.shields.io/badge/License-AGPL--3.0--or--later-blue.svg)](LICENSE)
-[![Install](https://img.shields.io/badge/download-v2.8.0-brightgreen.svg)](https://vikunja.io/docs/installing)
-[![Docker Pulls](https://img.shields.io/docker/pulls/vikunja/vikunja.svg)](https://hub.docker.com/r/vikunja/vikunja/)
-[![OpenAPI Docs](https://img.shields.io/badge/swagger-docs-brightgreen.svg)](https://try.vikunja.io/api/v2/docs)
+[![Based on Vikunja](https://img.shields.io/badge/based%20on-Vikunja-blue.svg)](https://vikunja.io/)
 
-# Vikunja
+# FocusProject
 
-> The task manager you actually own. 
+> Plan. Organize. Get Things Done.
 
-If Vikunja is useful to you, please consider [supporting the project](https://vikunja.io/support/). You can [buy a coffee](https://www.buymeacoffee.com/kolaente), [sponsor on GitHub](https://github.com/sponsors/kolaente) or buy [a sticker pack](https://vikunja.io/stickers).
-We're also offering [a hosted version of Vikunja](https://vikunja.cloud/) if you want a hassle-free solution for yourself or your team.
-If you or your company needs admin panel, audit logs or time tracking, check out [Vikunja Pro](https://vikunja.io/pro/).
+FocusProject is a self-hosted task and project management app: projects, kanban boards, Gantt
+charts, calendars, teams, reminders and integrations, all running on your own server. It is a
+downstream fork of [Vikunja](#upstream-attribution).
 
-> [!NOTE]
-> For the development of Vikunja, we're using LLM-Assisted coding tools in various parts of the codebase.
-> Most contributions made @tink-bot are built that way.
+FocusProject does not sell hosting, support plans or donations. Any commercial or donation
+links you may find in older documentation belong to the upstream Vikunja project, not to
+FocusProject.
 
 ## Table of contents
 
 - [Security Reports](#security-reports)
 - [Features](#features)
 - [Docs](#docs)
-	- [Roadmap](#roadmap)
 - [Contributing](#contributing)
 - [License](#license)
+- [Upstream Attribution](#upstream-attribution)
 	- [Unsplash Images](#unsplash-images)
 
 ## Security Reports
 
-If you find any security-related issues you don't want to disclose publicly, please use [the contact information on our website](https://vikunja.io/contact/#security).
+If you find a security-related issue in FocusProject, please report it privately as described in
+[SECURITY.md](SECURITY.md). Please do not open a public issue for undisclosed vulnerabilities.
 
 ## Features
 
-See [the features page](https://vikunja.io/features/) on our website for a more exhaustive list or 
-try it on [try.vikunja.io](https://try.vikunja.io)!
+- Projects with list, kanban, gantt, table and calendar views
+- Tasks with labels, assignees, priorities, due dates, attachments, comments and relations
+- Teams, sharing and granular permissions
+- Reminders, webhooks and CalDAV integration
+- Importers for Todoist, Trello, Microsoft To Do, Vikunja and more
+- Single binary, SQLite/MySQL/PostgreSQL support and a Vue 3 web client
 
 ## Docs
 
-* [Installing](https://vikunja.io/docs/installing/)
-* [Build from source](https://vikunja.io/docs/build-from-sources/)
-* [Development setup](https://vikunja.io/docs/development/)
-* [Magefile](https://vikunja.io/docs/magefile/)
-* [Testing](https://vikunja.io/docs/testing/)
+FocusProject keeps the upstream Vikunja API and configuration model, so most of the upstream
+documentation applies as-is:
 
-All docs can be found on [the Vikunja home page](https://vikunja.io/docs/).
+- [Installing](https://vikunja.io/docs/installing/)
+- [Build from source](https://vikunja.io/docs/build-from-sources/)
+- [Development setup](https://vikunja.io/docs/development/)
+- [Magefile](https://vikunja.io/docs/magefile/)
+- [Testing](https://vikunja.io/docs/testing/)
 
-### Roadmap
-
-See [the roadmap](https://my.vikunja.cloud/share/QFyzYEmEYfSyQfTOmIRSwLUpkFjboaBqQCnaPmWd/auth) (hosted on Vikunja!) for more!
+All of these docs are hosted by the upstream Vikunja project at
+[vikunja.io/docs](https://vikunja.io/docs/).
 
 ## Contributing
 
-Please check out the contribution guidelines on [the website](https://vikunja.io/docs/development/).
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 
 ## License
 
 Most of this repository is licensed under [AGPL‑3.0‑or‑later](LICENSE).
 The contents of [`desktop/`](desktop/) are licensed under
 [GPL‑3.0‑or‑later](desktop/LICENSE).
+
+Because FocusProject is distributed under the GNU AGPLv3, any modified version you run as a
+network service must also make its corresponding source available under the same license.
+
+## Upstream Attribution
+
+**FocusProject is based on [Vikunja](https://vikunja.io/), the open-source task manager created
+by the Vikunja contributors.**
+
+- Upstream project: <https://vikunja.io/>
+- Upstream source code: <https://github.com/go-vikunja/vikunja>
+- Upstream license: [GNU AGPLv3](https://github.com/go-vikunja/vikunja/blob/main/LICENSE)
+
+FocusProject would not exist without Vikunja and its community. The API, database schema,
+importers, tests and large parts of the frontend and backend originate from the upstream
+project. Upstream names such as `Vikunja`, `vikunja-file` import/export formats, `VikunjaErrorModel`
+or the `vikunja` desktop bridge are retained where they are part of the public API, file formats
+or license notices.
+
+If you want to support the original project, see the upstream
+[support page](https://vikunja.io/support/). Donations and paid offerings linked there go to
+the Vikunja maintainers, not to FocusProject. The names and logos of Vikunja remain the
+property of their respective owners; the FocusProject branding is not affiliated with or
+endorsed by the upstream project.
 
 ### Unsplash Images
 
