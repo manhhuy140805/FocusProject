@@ -435,9 +435,10 @@ function readPanelCollapsed() {
 }
 
 const panelCollapsed = ref(readPanelCollapsed())
-// The compact Properties disclosure sits above the tab panel; it opens itself
-// whenever a shortcut or action targets one of its fields.
-const propertiesOpen = ref(false)
+// Properties stay expanded by default (their fields are part of the page's
+// existing behaviour); the disclosure only lets the user fold them away, and
+// a shortcut or action targeting one of the fields opens it again.
+const propertiesOpen = ref(true)
 
 function togglePanelCollapsed() {
 	panelCollapsed.value = !panelCollapsed.value
@@ -1118,23 +1119,11 @@ h2 .button {
 			transition: flex-basis var(--transition-panel);
 		}
 
-		// The panel body scrolls independently of the central workspace; the tab
-		// bar stays at the top while ActivityPanel scrolls its own content.
+		// The whole panel body scrolls, so the properties above the tabs stay
+		// reachable without a nested scroll area.
 		.task-sidebar > .panel-body {
-			display: flex;
-			flex-direction: column;
+			display: block;
 			flex-grow: 1;
-			min-block-size: 0;
-			overflow: hidden;
-			overscroll-behavior: contain;
-		}
-
-		.task-sidebar :deep(.activity-panel) {
-			flex: 1 1 auto;
-			min-block-size: 0;
-		}
-
-		.task-sidebar :deep(.activity-panel__panels) {
 			min-block-size: 0;
 			overflow-y: auto;
 			overscroll-behavior: contain;

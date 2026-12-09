@@ -449,6 +449,7 @@ describe('TaskDetailView Plane detail layout', () => {
 		expect(wrapper.find('.task-columns').classes()).toContain('task-detail-layout')
 		expect(wrapper.find('.workspace-center').exists()).toBe(true)
 		expect(wrapper.find('.task-sidebar .panel-body').exists()).toBe(true)
+		expect(wrapper.find('.properties-section').classes()).toContain('is-open')
 		expect(wrapper.findComponent({name: 'TaskHeader'}).exists()).toBe(true)
 		expect(wrapper.findComponent({name: 'ActivityPanel'}).exists()).toBe(true)
 	})
