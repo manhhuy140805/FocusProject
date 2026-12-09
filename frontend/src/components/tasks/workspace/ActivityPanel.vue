@@ -100,7 +100,7 @@
 						</li>
 					</ol>
 					<p class="activity-panel__note">
-						{{ tFallback('task.detail.activityNote', 'Detailed field-change history is not provided by this Vikunja server.') }}
+						{{ tFallback('task.detail.activityNote', 'Detailed field-change history is not provided by this FocusProject server.') }}
 					</p>
 				</div>
 				<Comments
@@ -160,7 +160,7 @@
 					:title="tFallback('task.detail.aiAgentUnavailable', 'AI Agent integration is not available')"
 					:description="tFallback(
 						'task.detail.aiAgentUnavailableDescription',
-						'This Vikunja server does not provide a native AI Agent execution API, so there are no runs, branches, pull requests, or logs to show. Connect an MCP client to use external agents with your own tooling.',
+						'This FocusProject server does not provide a native AI Agent execution API, so there are no runs, branches, pull requests, or logs to show. Connect an MCP client to use external agents with your own tooling.',
 					)"
 				>
 					<template #actions>

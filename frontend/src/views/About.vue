@@ -21,6 +21,10 @@
 				<p v-if="proActive">
 					{{ $t('about.proActive') }}
 				</p>
+				<p class="about-attribution">
+					{{ $t('about.license') }}
+					{{ $t('about.upstream') }}
+				</p>
 			</div>
 			<template #footer>
 				<XButton
