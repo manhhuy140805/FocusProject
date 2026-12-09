@@ -82,7 +82,12 @@
 									'is-default-bucket': bucket.id !== 0 && view.default_bucket_id === bucket.id,
 								}"
 								:data-bucket-id="bucket.id"
+								:style="{'--bucket-accent': bucketAccent(bucketIndex)}"
 							>
+								<span
+									class="bucket-accent"
+									aria-hidden="true"
+								/>
 								<div
 									class="bucket-header"
 									@click="() => unCollapseBucket(bucket)"
@@ -118,6 +123,7 @@
 									>
 										{{ bucket.title }}
 									</h2>
+									<span class="bucket-count">{{ bucket.count }}</span>
 									<span
 										v-if="bucket.limit > 0 || alwaysShowBucketTaskCount"
 										v-tooltip="isBucketFull(bucket) ? $t('project.kanban.bucketLimitReached') : ''"
@@ -222,6 +228,54 @@
 									</button>
 								</div>
 
+								<div
+									v-if="canCreateTasks"
+									class="bucket-footer"
+								>
+									<div
+										v-if="showNewTaskInput === bucket.id"
+										class="field"
+									>
+										<div
+											class="control"
+											:class="{'is-loading': showTaskLoading}"
+										>
+											<input
+												v-model="newTaskText"
+												v-focus.always
+												class="input"
+												:disabled="initialLoading || taskLoading || undefined"
+												:placeholder="$t('project.kanban.addTaskPlaceholder')"
+												type="text"
+												@focusout="toggleShowNewTaskInput(bucket.id)"
+												@focusin="() => newTaskInputFocused = true"
+												@keyup.enter="addTaskToBucket(bucket.id)"
+												@keyup.esc="toggleShowNewTaskInput(bucket.id)"
+											>
+										</div>
+										<p
+											v-if="newTaskError[bucket.id] && newTaskText === ''"
+											class="help is-danger"
+										>
+											{{ $t('project.create.addTitleRequired') }}
+										</p>
+									</div>
+									<XButton
+										v-else
+										v-tooltip="isBucketFull(bucket) ? $t('project.kanban.bucketLimitReached') : ''"
+										class="is-fullwidth has-text-centered"
+										:shadow="false"
+										icon="plus"
+										variant="secondary"
+										:disabled="isBucketFull(bucket)"
+										@click="toggleShowNewTaskInput(bucket.id)"
+									>
+										{{
+											bucket.tasks.length === 0 ? $t('project.kanban.addTask') : $t('project.kanban.addAnotherTask')
+										}}
+									</XButton>
+								</div>
+
 								<TaskDraggable
 									v-bind="DRAG_OPTIONS"
 									:handle="taskDragHandle"
@@ -246,53 +300,6 @@
 											<span class="bucket-empty__icon">
 												<Icon icon="inbox" />
 											</span>
-										</li>
-										<li
-											v-if="canCreateTasks"
-											class="bucket-footer"
-										>
-											<div
-												v-if="showNewTaskInput === bucket.id"
-												class="field"
-											>
-												<div
-													class="control"
-													:class="{'is-loading': showTaskLoading}"
-												>
-													<input
-														v-model="newTaskText"
-														v-focus.always
-														class="input"
-														:disabled="initialLoading || taskLoading || undefined"
-														:placeholder="$t('project.kanban.addTaskPlaceholder')"
-														type="text"
-														@focusout="toggleShowNewTaskInput(bucket.id)"
-														@focusin="() => newTaskInputFocused = true"
-														@keyup.enter="addTaskToBucket(bucket.id)"
-														@keyup.esc="toggleShowNewTaskInput(bucket.id)"
-													>
-												</div>
-												<p
-													v-if="newTaskError[bucket.id] && newTaskText === ''"
-													class="help is-danger"
-												>
-													{{ $t('project.create.addTitleRequired') }}
-												</p>
-											</div>
-											<XButton
-												v-else
-												v-tooltip="isBucketFull(bucket) ? $t('project.kanban.bucketLimitReached') : ''"
-												class="is-fullwidth has-text-centered"
-												:shadow="false"
-												icon="plus"
-												variant="secondary"
-												:disabled="isBucketFull(bucket)"
-												@click="toggleShowNewTaskInput(bucket.id)"
-											>
-												{{
-													bucket.tasks.length === 0 ? $t('project.kanban.addTask') : $t('project.kanban.addAnotherTask')
-												}}
-											</XButton>
 										</li>
 									</template>
 
@@ -452,6 +459,16 @@ const DRAG_OPTIONS = {
 } as const
 
 const MIN_SCROLL_HEIGHT_PERCENT = 0.25
+
+// One accent per column, cycled from the semantic palette so both themes keep their contrast.
+const BUCKET_ACCENTS = [
+	'var(--accent-primary)',
+	'var(--status-info)',
+	'var(--status-success)',
+	'var(--status-warning)',
+	'var(--status-danger)',
+]
+const bucketAccent = (index: number) => BUCKET_ACCENTS[index % BUCKET_ACCENTS.length]
 
 const {t} = useI18n({useScope: 'global'})
 const isCurrentProject = ({projectId: id}: {projectId: number}) => projectId.value === id
@@ -1168,11 +1185,18 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 		margin: 0 $bucket-right-margin 0 0;
 		border: 1px solid var(--border-subtle);
 		border-radius: var(--radius-lg);
-		background-color: var(--bg-sidebar, var(--surface-primary));
+		background-color: color-mix(in srgb, var(--surface-primary) 55%, var(--bg-app));
 		overflow: hidden; // Make sure the edges are always rounded
 		transition:
 			border-color var(--transition-fast, 120ms ease),
-			box-shadow var(--transition-fast, 120ms ease);
+			box-shadow var(--transition-fast, 120ms ease),
+			background-color var(--transition-fast, 120ms ease);
+
+		&:has(.ghost) {
+			border-color: color-mix(in srgb, var(--accent-primary) 55%, var(--border-subtle));
+			background-color: color-mix(in srgb, var(--accent-primary) 5%, var(--surface-primary));
+			box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-primary) 25%, transparent);
+		}
 
 		@media screen and (max-width: $tablet) {
 			scroll-snap-align: center;
@@ -1263,7 +1287,7 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 			transform: rotate(90deg) translateY(-100%);
 			transform-origin: top left;
 			// Using negative margins instead of translateY here to make all other buckets fill the empty space
-			margin-inline-end: calc((#{$bucket-width} - #{$bucket-header-height} - #{$bucket-right-margin}) * -1);
+			margin-inline-end: calc((#{$bucket-width} - #{$bucket-header-height} - #{$bucket-right-margin} - 4px) * -1);
 			cursor: pointer;
 
 			.bucket-header {
@@ -1277,15 +1301,21 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 		}
 	}
 
+	.bucket-accent {
+		display: block;
+		flex-shrink: 0;
+		block-size: 4px;
+		background-color: var(--bucket-accent, var(--accent-primary));
+	}
+
 	.bucket-header {
 		display: flex;
 		align-items: center;
 		gap: var(--space-1, .375rem);
 		min-inline-size: 0;
-		min-block-size: $bucket-header-height;
-		padding: .5rem .625rem;
-		background-color: var(--surface-primary);
-		border-block-end: 1px solid var(--border-subtle);
+		min-block-size: 2.75rem;
+		padding: .5rem .625rem .25rem;
+		background-color: transparent;
 
 		.bucket-status {
 			display: inline-flex;
@@ -1309,6 +1339,23 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 				background-color: var(--accent-primary);
 				box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-primary) 18%, transparent);
 			}
+		}
+
+		.bucket-count {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			flex-shrink: 0;
+			min-inline-size: 1.5rem;
+			padding: .125rem .375rem;
+			border-radius: var(--radius-full, 9999px);
+			background-color: color-mix(in srgb, var(--text-primary) 7%, transparent);
+			color: var(--text-secondary);
+			font-size: var(--text-meta-xs, .75rem);
+			font-variant-numeric: tabular-nums;
+			font-weight: 600;
+			line-height: 1.4;
+			white-space: nowrap;
 		}
 
 		.limit {
@@ -1426,29 +1473,24 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 	}
 
 	.bucket-footer {
-		position: sticky;
-		inset-block-end: 0;
-		z-index: 2;
-		block-size: min-content;
-		padding: .5rem;
-		background-color: var(--bg-sidebar, var(--surface-primary));
-		border-block-start: 1px solid var(--border-subtle);
-		border-end-start-radius: var(--radius-lg);
-		border-end-end-radius: var(--radius-lg);
-		transform: none;
-		// At fractional device pixel ratios the scroll clip ends below the sticky footer, showing a sliver of tasks
-		box-shadow: 0 1px 0 var(--bg-sidebar, var(--surface-primary));
+		flex-shrink: 0;
+		padding: .25rem .5rem .5rem;
 
 		.button {
 			inline-size: 100%;
-			justify-content: flex-start;
+			justify-content: center;
 			border-style: dashed;
+			border-color: var(--border-subtle);
 			background-color: transparent;
+			box-shadow: none;
 			color: var(--text-secondary);
+			min-block-size: 2rem;
 
 			&:hover {
+				border-color: color-mix(in srgb, var(--accent-primary) 45%, var(--border-subtle));
 				background-color: var(--surface-elevated);
 				color: var(--text-primary);
+				box-shadow: none;
 			}
 		}
 	}

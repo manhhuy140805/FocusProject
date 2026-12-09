@@ -230,6 +230,25 @@ describe('ProjectKanban', () => {
 		expect(columns[1].find('.limit').exists()).toBe(false)
 	})
 
+	it('renders a colored top bar and the task count for every bucket', async () => {
+		loadBoard.mockResolvedValue({data: {items: [{...buckets[0], count: 4}, buckets[1], buckets[2]]}})
+		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TaskDraggable: DRAGGABLE_STUB})
+
+		const columns = wrapper.findAll('.bucket[data-bucket-id]')
+		expect(columns).toHaveLength(3)
+		columns.forEach(column => expect(column.find('.bucket-accent').exists()).toBe(true))
+		expect(columns[0].get('.bucket-count').text()).toBe('4')
+		expect(columns[1].get('.bucket-count').text()).toBe('0')
+	})
+
+	it('puts the add task control directly under the bucket title', async () => {
+		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TaskDraggable: DRAGGABLE_STUB})
+
+		const bucket = wrapper.findAll('.bucket[data-bucket-id]')[0]
+		const header = bucket.get('.bucket-header')
+		expect(header.element.nextElementSibling).toBe(bucket.get('.bucket-footer').element)
+	})
+
 	it('saves the position of the dropped bucket', async () => {
 		const wrapper = await mountKanban()
 

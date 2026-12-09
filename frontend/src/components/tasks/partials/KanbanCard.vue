@@ -31,7 +31,7 @@
 		>
 		<div class="kanban-card__body">
 			<div class="kanban-card__header">
-				<span class="task-id">
+				<span class="task-id kanban-card__id">
 					<Done
 						class="kanban-card__done"
 						:is-done="task.done"
@@ -85,7 +85,7 @@
 				class="checklist kanban-card__checklist"
 			/>
 
-			<div class="footer">
+			<div class="footer kanban-card__footer">
 				<div class="footer__meta">
 					<span
 						class="card-state"
@@ -393,8 +393,8 @@ onBeforeUnmount(() => {
 	display: block;
 	cursor: pointer;
 	border: 1px solid var(--border-subtle);
-	border-radius: var(--radius-lg);
-	background-color: var(--surface-elevated);
+	border-radius: var(--radius-md, 8px);
+	background-color: var(--surface-primary);
 	color: var(--text-primary);
 	box-shadow: var(--shadow-xs);
 	transition:
@@ -407,8 +407,13 @@ onBeforeUnmount(() => {
 
 	&:hover {
 		border-color: color-mix(in srgb, var(--accent-primary) 35%, var(--border-subtle));
-		box-shadow: var(--shadow-sm);
+		box-shadow: var(--shadow-md);
 		transform: translateY(-1px);
+	}
+
+	&.task-dragging {
+		border-color: color-mix(in srgb, var(--accent-primary) 55%, var(--border-subtle));
+		box-shadow: var(--shadow-lg);
 	}
 
 	@media (prefers-reduced-motion: reduce) {
@@ -456,8 +461,8 @@ onBeforeUnmount(() => {
 	z-index: 2;
 	block-size: 3px;
 	background-color: var(--task-color, var(--accent-primary));
-	border-start-start-radius: var(--radius-lg);
-	border-start-end-radius: var(--radius-lg);
+	border-start-start-radius: var(--radius-md, 8px);
+	border-start-end-radius: var(--radius-md, 8px);
 }
 
 .kanban-card__cover {
@@ -473,7 +478,7 @@ onBeforeUnmount(() => {
 	display: flex;
 	flex-direction: column;
 	gap: var(--space-1, .375rem);
-	padding: .625rem .75rem .5rem;
+	padding: .625rem .75rem;
 }
 
 .kanban-card__header {
@@ -489,9 +494,10 @@ onBeforeUnmount(() => {
 	align-items: center;
 	gap: var(--space-1, .25rem);
 	min-inline-size: 0;
-	color: var(--text-secondary);
-	font-size: .8rem;
-	font-weight: 600;
+	color: var(--text-muted, var(--text-secondary));
+	font-size: .75rem;
+	font-weight: 500;
+	letter-spacing: .01em;
 	line-height: 1.2;
 }
 
@@ -501,13 +507,17 @@ onBeforeUnmount(() => {
 }
 
 .kanban-card__title {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
 	margin: 0;
+	overflow: hidden;
 	color: var(--text-primary);
 	font-family: var(--font-sans, $family-sans-serif);
-	font-size: .9rem;
-	font-weight: 600;
-	line-height: var(--leading-tight, 1.3);
-	word-break: break-word;
+	font-size: .875rem;
+	font-weight: 400;
+	line-height: var(--leading-snug, 1.4);
+	overflow-wrap: anywhere;
 }
 
 .kanban-card__title-link {
@@ -553,7 +563,7 @@ onBeforeUnmount(() => {
 	align-items: center;
 	justify-content: space-between;
 	gap: var(--space-2, .5rem);
-	margin-block-start: .25rem;
+	margin-block-start: .125rem;
 	padding-block-start: .375rem;
 	border-block-start: 1px solid var(--border-subtle);
 
@@ -561,13 +571,18 @@ onBeforeUnmount(() => {
 		display: inline-flex;
 		flex-wrap: wrap;
 		align-items: center;
+		justify-content: flex-end;
 		gap: var(--space-1, .25rem);
 		min-inline-size: 0;
+		order: 2;
+		margin-inline-start: auto;
 	}
 
 	&__assignees {
 		flex-shrink: 0;
-		margin-inline-start: auto;
+		order: 1;
+		margin-inline-start: 0;
+		margin-inline-end: auto;
 	}
 
 	:deep(.checklist-summary) {
