@@ -437,6 +437,20 @@ async function copyLink() {
 	.task-header__toolbar {
 		justify-self: start;
 	}
+
+	// Keep the stacked title block compact: one meta row that truncates
+	// instead of pushing the rest of the page down on phones.
+	.task-meta {
+		flex-wrap: nowrap;
+		overflow: hidden;
+		white-space: nowrap;
+	}
+
+	.task-meta__created,
+	.task-meta__updated {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
 }
 
 .header-toolbar {
