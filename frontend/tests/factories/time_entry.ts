@@ -1,12 +1,13 @@
 import {Factory} from '../support/factory'
 
-// Local "YYYY-MM-DD HH:MM:SS" (the format the DB fixtures use), not ISO-with-Z.
-// start_time is filtered with datemath day windows that resolve to local time,
-// and the comparison is lexical — a UTC-stamped value falls outside "today"
-// near midnight.
+// UTC "YYYY-MM-DD HH:MM:SS" (the format the DB fixtures use), not ISO-with-Z.
+// The API reads these naive timestamps as UTC and the time-tracking list filters
+// start_time against datemath day windows compared as instants. Seeding local
+// wall-clock made an evening entry land in tomorrow's window on hosts east of
+// UTC, so the default "today" filter dropped it.
 function sqlDateTime(d: Date): string {
 	const pad = (n: number) => String(n).padStart(2, '0')
-	return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
+	return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`
 }
 
 export class TimeEntryFactory extends Factory {
