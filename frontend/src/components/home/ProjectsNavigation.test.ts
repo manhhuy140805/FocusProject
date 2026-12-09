@@ -180,4 +180,143 @@ describe('ProjectsNavigation', () => {
 		pseudoWrapper.unmount()
 		queryClient.clear()
 	})
+
+	it('renders a compact Plane-style project row with marker, title and hover actions', async () => {
+		const pinia = createPinia()
+		setActivePinia(pinia)
+		const i18n = createI18n({legacy: false, locale: 'en', messages: {en}})
+		const router = createRouter({
+			history: createMemoryHistory(),
+			routes: [{path: '/projects/:projectId', name: 'project.index', component: {template: '<div />'}}],
+		})
+		await router.push('/projects/10')
+		await router.isReady()
+		const queryClient = new QueryClient({defaultOptions: {queries: {retry: false}}})
+
+		const wrapper = mount(ProjectsNavigationItemReal, {
+			props: {
+				project: {
+					id: 10,
+					title: 'Roadmap',
+					hex_color: '#7055e8',
+					position: 1,
+					max_permission: PERMISSIONS.READ_WRITE,
+					is_favorite: false,
+				} as ProjectResponse,
+				canEditOrder: true,
+				canCollapse: true,
+			},
+			global: {
+				plugins: [pinia, i18n, router, [VueQueryPlugin, {queryClient}]],
+				directives: {tooltip: {}},
+				stubs: {
+					ProjectsNavigation: true,
+					ProjectSettingsDropdown: {
+						setup(_, {slots}) {
+							return () => h('div', slots.trigger?.({toggleOpen: () => {}, open: false}))
+						},
+					},
+					ColorBubble: true,
+					Icon: true,
+					BaseButton: {
+						props: ['to'],
+						template: '<a v-bind="$attrs"><slot /></a>',
+					},
+				},
+			},
+		})
+
+		expect(wrapper.find('.navigation-item').classes()).toContain('project-row')
+		expect(wrapper.find('.navigation-item .color-bubble-wrapper').exists()).toBe(true)
+		expect(wrapper.find('.navigation-item .list-menu-link .project-menu-title').text()).toBe('Roadmap')
+		expect(wrapper.find('.navigation-item .favorite').exists()).toBe(true)
+		expect(wrapper.find('.navigation-item .menu-list-dropdown-trigger').exists()).toBe(true)
+
+		wrapper.unmount()
+		queryClient.clear()
+	})
+
+	describe('Plane-style row states', () => {
+		async function mountProjectRow(project: Partial<ProjectResponse>, canEditOrder = true) {
+			const pinia = createPinia()
+			setActivePinia(pinia)
+			const i18n = createI18n({legacy: false, locale: 'en', messages: {en}})
+			const router = createRouter({
+				history: createMemoryHistory(),
+				routes: [{path: '/projects/:projectId', name: 'project.index', component: {template: '<div />'}}],
+			})
+			await router.push('/projects/10')
+			await router.isReady()
+			const queryClient = new QueryClient({defaultOptions: {queries: {retry: false}}})
+
+			const wrapper = mount(ProjectsNavigationItemReal, {
+				props: {
+					project: {max_permission: PERMISSIONS.READ_WRITE, position: 1, ...project} as ProjectResponse,
+					canEditOrder,
+					canCollapse: true,
+				},
+				global: {
+					plugins: [pinia, i18n, router, [VueQueryPlugin, {queryClient}]],
+					directives: {tooltip: {}},
+					stubs: {
+						ProjectsNavigation: true,
+						ProjectSettingsDropdown: true,
+						ColorBubble: true,
+						Icon: true,
+						BaseButton: {
+							props: ['to'],
+							template: '<a v-bind="$attrs"><slot /></a>',
+						},
+					},
+				},
+			})
+
+			return {wrapper, queryClient}
+		}
+
+		it('marks the row of the current project with is-active', async () => {
+			const {wrapper, queryClient} = await mountProjectRow({id: 10, title: 'Roadmap', hex_color: '#7055e8'})
+			expect(wrapper.find('.navigation-item').classes()).toContain('is-active')
+			wrapper.unmount()
+
+			const other = await mountProjectRow({id: 11, title: 'Other', hex_color: '#7055e8'})
+			expect(other.wrapper.find('.navigation-item').classes()).not.toContain('is-active')
+
+			other.wrapper.unmount()
+			queryClient.clear()
+			other.queryClient.clear()
+		})
+
+		it('groups the favorite toggle and more-menu trigger inside a row-actions container', async () => {
+			const {wrapper, queryClient} = await mountProjectRow({id: 10, title: 'Roadmap', hex_color: '#7055e8', is_favorite: true})
+
+			const actions = wrapper.find('.navigation-item .row-actions')
+			expect(actions.exists()).toBe(true)
+			expect(actions.find('.favorite.is-favorite').exists()).toBe(true)
+
+			wrapper.unmount()
+			queryClient.clear()
+		})
+
+		it('shows the project identifier badge in place of the color dot when the project has no color', async () => {
+			const {wrapper, queryClient} = await mountProjectRow({id: 12, title: 'Backlog', hex_color: '', identifier: 'BKL'})
+
+			expect(wrapper.find('.navigation-item .project-identifier').text()).toBe('BKL')
+
+			wrapper.unmount()
+			queryClient.clear()
+		})
+
+		it('keeps the drag handle laid out for editable rows (opacity, never display none)', async () => {
+			const {wrapper, queryClient} = await mountProjectRow({id: 10, title: 'Roadmap', hex_color: '#7055e8'})
+
+			const handle = wrapper.find('.navigation-item .drag-handle')
+			expect(handle.exists()).toBe(true)
+			expect(handle.attributes('style') ?? '').not.toMatch(/display:\s*none/)
+			expect(handle.attributes('hidden')).toBeUndefined()
+
+			wrapper.unmount()
+			queryClient.clear()
+		})
+	})
 })

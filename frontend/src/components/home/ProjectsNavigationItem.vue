@@ -7,7 +7,10 @@
 		}"
 		:data-project-id="project.id"
 	>
-		<div class="navigation-item">
+		<div
+			class="navigation-item project-row"
+			:class="{'is-active': currentProject?.id === project.id}"
+		>
 			<BaseButton
 				v-if="canCollapse && childProjects?.length > 0"
 				class="collapse-project-button"
@@ -47,6 +50,10 @@
 						<Icon icon="star" />
 					</span>
 					<span
+						v-else-if="project.identifier"
+						class="project-identifier"
+					>{{ project.identifier }}</span>
+					<span
 						v-else
 						class="project-color-fallback"
 						aria-hidden="true"
@@ -74,34 +81,36 @@
 					<span class="is-sr-only">{{ $t('project.sharedWithOthers') }}</span>
 				</span>
 			</BaseButton>
-			<BaseButton
-				v-if="canToggleFavorite"
-				class="favorite"
-				:class="{'is-favorite': project.is_favorite}"
-				@click="toggleProjectFavorite"
-			>
-				<span class="is-sr-only">{{ project.is_favorite ? $t('project.unfavorite') : $t('project.favorite') }}</span>
-				<Icon :icon="project.is_favorite ? 'star' : ['far', 'star']" />
-			</BaseButton>
-			<ProjectSettingsDropdown
-				v-if="typeof project.max_permission === 'number' && project.max_permission > PERMISSIONS.READ"
-				class="menu-list-dropdown"
-				:project="project"
-			>
-				<template #trigger="{toggleOpen, open}">
-					<BaseButton
-						class="menu-list-dropdown-trigger"
-						:aria-expanded="open"
-						@click="toggleOpen"
-					>
-						<span class="is-sr-only">{{ $t('project.openSettingsMenu') }}</span>
-						<Icon
-							icon="ellipsis-h"
-							class="icon"
-						/>
-					</BaseButton>
-				</template>
-			</ProjectSettingsDropdown>
+			<div class="row-actions">
+				<BaseButton
+					v-if="canToggleFavorite"
+					class="favorite"
+					:class="{'is-favorite': project.is_favorite}"
+					@click="toggleProjectFavorite"
+				>
+					<span class="is-sr-only">{{ project.is_favorite ? $t('project.unfavorite') : $t('project.favorite') }}</span>
+					<Icon :icon="project.is_favorite ? 'star' : ['far', 'star']" />
+				</BaseButton>
+				<ProjectSettingsDropdown
+					v-if="typeof project.max_permission === 'number' && project.max_permission > PERMISSIONS.READ"
+					class="menu-list-dropdown"
+					:project="project"
+				>
+					<template #trigger="{toggleOpen, open}">
+						<BaseButton
+							class="menu-list-dropdown-trigger"
+							:aria-expanded="open"
+							@click="toggleOpen"
+						>
+							<span class="is-sr-only">{{ $t('project.openSettingsMenu') }}</span>
+							<Icon
+								icon="ellipsis-h"
+								class="icon"
+							/>
+						</BaseButton>
+					</template>
+				</ProjectSettingsDropdown>
+			</div>
 		</div>
 		<ProjectsNavigation
 			v-if="childProjectsOpen && canCollapse"
@@ -273,7 +282,7 @@ async function toggleProjectFavorite() {
 	}
 }
 
-.list-menu:hover > div > .favorite {
+.list-menu:hover .row-actions > .favorite {
 	opacity: 1;
 }
 
@@ -318,6 +327,35 @@ async function toggleProjectFavorite() {
 	background-color: var(--text-secondary);
 	opacity: 0.45;
 	transition: opacity var(--transition-fast);
+}
+
+.color-bubble-wrapper:has(.project-identifier) {
+	inline-size: auto;
+	min-inline-size: 1.5rem;
+}
+
+.project-identifier {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding-inline: .25rem;
+	border-radius: var(--radius-sm);
+	background-color: color-mix(in srgb, var(--text-secondary) 12%, transparent);
+	color: var(--text-secondary);
+	font-size: .5625rem;
+	font-weight: 700;
+	letter-spacing: .04em;
+	line-height: 1.2;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+
+.row-actions {
+	display: flex;
+	align-items: center;
+	gap: var(--space-1);
+	flex: 0 0 auto;
+	padding-inline-end: var(--space-1);
 }
 
 .list-menu:hover .color-bubble-wrapper > .project-color-fallback {
@@ -368,6 +406,29 @@ async function toggleProjectFavorite() {
 .navigation-item {
 	position: relative;
 	transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
+
+	&.is-active {
+		background-color: color-mix(in srgb, var(--accent-primary) 10%, transparent);
+		border-radius: var(--radius-sm);
+
+		.list-menu-link.router-link-exact-active {
+			background-color: transparent;
+
+			&::before {
+				content: none;
+			}
+		}
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset-inline-start: 0;
+			inset-block: var(--space-1);
+			inline-size: 3px;
+			border-radius: var(--radius-full);
+			background-color: var(--accent-primary);
+		}
+	}
 }
 
 .navigation-item:has(*:focus-visible) {

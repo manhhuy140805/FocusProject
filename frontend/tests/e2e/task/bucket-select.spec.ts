@@ -203,9 +203,11 @@ test.describe('Task Bucket Select', () => {
 	})
 
 	test('Renders the bucket dropdown above the remove assignee buttons', async ({authenticatedPage: page}) => {
-		// On mobile the assignees row sits right below the breadcrumb; enough buckets make the dropdown reach over it.
+		// On mobile the assignees row sits below the task content, past the dropdown's
+		// natural height for a few buckets. Enough buckets cap the menu to the remaining
+		// viewport height so it reaches over the row.
 		await page.setViewportSize({width: 390, height: 1400})
-		const {project, view, task} = await createKanbanTaskInBucket(25)
+		const {project, view, task} = await createKanbanTaskInBucket(40)
 		// Start at 100 to keep the fixture's logged-in user (ID 1).
 		const users = await UserFactory.create(12, {
 			id: (i: number) => 100 + i,
