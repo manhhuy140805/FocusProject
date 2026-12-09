@@ -43,21 +43,6 @@
 		<template v-else>
 			<div class="desktop-login__providers">
 				<XButton
-					:loading="waitingForAuth"
-					class="is-fullwidth"
-					@click="loginWithServer('https://app.vikunja.cloud')"
-				>
-					Vikunja Cloud
-				</XButton>
-				<XButton
-					:loading="waitingForAuth"
-					variant="secondary"
-					class="is-fullwidth"
-					@click="loginWithServer('https://try.vikunja.io')"
-				>
-					{{ $t('user.auth.desktopTryDemo') }}
-				</XButton>
-				<XButton
 					variant="secondary"
 					class="is-fullwidth"
 					@click="showCustomServerInput = true"

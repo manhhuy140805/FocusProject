@@ -118,7 +118,7 @@ describe('ActivityPanel', () => {
 		expect(wrapper.find('time[datetime="2024-01-01T10:00:00.000Z"]').exists()).toBe(true)
 		expect(wrapper.find('time[datetime="2024-01-02T11:00:00.000Z"]').exists()).toBe(true)
 		expect(wrapper.find('time[datetime="2024-01-03T12:00:00.000Z"]').exists()).toBe(true)
-		expect(wrapper.text()).toContain('Detailed field-change history is not provided by this Vikunja server.')
+		expect(wrapper.text()).toContain('Detailed field-change history is not provided by this FocusProject server.')
 	})
 
 	it('switches between Files, Relations and AI Agent tabs', async () => {
@@ -141,6 +141,8 @@ describe('ActivityPanel', () => {
 		await wrapper.find('#activity-tab-ai-agent').trigger('click')
 		expect(wrapper.find('.ui-empty-state__title').text()).toContain('AI Agent integration is not available')
 		expect(wrapper.text()).toContain('does not provide a native AI Agent execution API')
+		expect(wrapper.text()).toContain('this FocusProject server')
+		expect(wrapper.text()).not.toContain('Vikunja')
 		expect(wrapper.find('.router-link-stub').attributes('data-to')).toContain('user.settings.mcp')
 		expect(wrapper.find('[data-agent-run]').exists()).toBe(false)
 	})
