@@ -1067,7 +1067,13 @@
     "home": "Vikunja home",
     "toggleChildProjects": "Toggle sub-projects",
     "main": "Main navigation",
-    "savedFilters": "Saved filters"
+    "savedFilters": "Saved filters",
+    "switcher": {
+      "label": "Switch project",
+      "current": "Current project",
+      "projectCount": "No projects | {count} project | {count} projects",
+      "empty": "No projects yet."
+    }
   },
   "misc": {
     "loading": "Loading…",
@@ -1790,6 +1796,10 @@
   },
   "notification": {
     "title": "Notifications",
+    "inbox": "Inbox",
+    "all": "All",
+    "viewAll": "View all notifications",
+    "open": "Open notification",
     "none": "You don't have any notifications. Have a nice day!",
     "explainer": "Notifications will appear here when actions, projects or tasks you subscribed to happen.",
     "read": "Read",
@@ -1804,7 +1814,6 @@
   "quickActions": {
     "title": "Search and quick actions",
     "notLoggedIn": "Please log in to the main Vikunja window first.",
-    "commands": "Commands",
     "placeholder": "Type a command or search…",
     "hint": "You can use {project} to limit the search to a project. Combine {project} or {label} (labels) with a search query to search for a task with these labels or on that project. Use {assignee} to only search for teams. Searching for a number finds the task with that number, either the one shown on the task or the one in its URL.",
     "tasks": "Tasks",
@@ -1819,6 +1828,13 @@
     "removePrefillDescription": "Remove the description",
     "results": "No results | {count} result | {count} results",
     "noResults": "No results",
+    "groups": {
+      "create": "Create",
+      "navigate": "Navigate",
+      "appearance": "Appearance"
+    },
+    "searchResults": "Search results for \"{query}\"",
+    "searchResultsInProject": "Search results for \"{query}\" in {project}",
     "filters": {
       "label": "Filter results",
       "all": "All",

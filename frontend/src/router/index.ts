@@ -259,6 +259,14 @@ const router = createRouter({
 			component: LinkSharingAuth,
 		},
 		{
+			path: '/notifications',
+			name: 'notifications.index',
+			component: () => import('@/views/notifications/NotificationsInbox.vue'),
+			meta: {
+				title: 'notification.inbox',
+			},
+		},
+		{
 			path: '/tasks/:id',
 			name: 'task.detail',
 			component: () => import('@/views/tasks/TaskDetailView.vue'),

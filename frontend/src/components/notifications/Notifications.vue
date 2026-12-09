@@ -49,52 +49,69 @@
 						</BaseButton>
 					</div>
 				</div>
-				<div
-					v-for="n in notifications"
-					:key="n.id"
-					class="single-notification"
-					:class="{'is-clickable': n.route}"
-					@click="to(n)"
-				>
+				<div class="notifications-scroll">
 					<div
-						class="read-indicator"
-						:class="{'read': n.read}"
+						v-for="n in notifications"
+						:key="n.id"
+						class="single-notification"
+						:class="{'is-clickable': n.route}"
+						@click="to(n)"
 					>
-						<span class="is-sr-only">{{ n.read ? $t('notification.read') : $t('notification.unread') }}</span>
-					</div>
-					<User
-						v-if="n.doer"
-						:user="n.doer"
-						:show-username="false"
-						:avatar-size="16"
-					/>
-					<div class="detail">
-						<div>
-							<span
-								v-if="n.doer"
-								class="has-text-weight-bold mie-1"
-							>
-								{{ n.doerName }}
-							</span>
-							{{ n.text }}
-						</div>
-						<span
-							v-tooltip="formatDateLong(n.created)"
-							class="created"
+						<div
+							class="read-indicator"
+							:class="{'read': n.read}"
 						>
-							{{ formatDisplayDate(n.created) }}
-						</span>
+							<span class="is-sr-only">{{ n.read ? $t('notification.read') : $t('notification.unread') }}</span>
+						</div>
+						<User
+							v-if="n.doer"
+							:user="n.doer"
+							:show-username="false"
+							:avatar-size="16"
+						/>
+						<div class="detail">
+							<div>
+								<span
+									v-if="n.doer"
+									class="has-text-weight-bold mie-1"
+								>
+									{{ n.doerName }}
+								</span>
+								{{ n.text }}
+							</div>
+							<span
+								v-tooltip="formatDateLong(n.created)"
+								class="created"
+							>
+								{{ formatDisplayDate(n.created) }}
+							</span>
+						</div>
 					</div>
+					<XButton
+						v-if="inbox.hasNextPage.value"
+						variant="tertiary"
+						class="mbs-2 is-fullwidth"
+						:loading="inbox.isFetchingNextPage.value"
+						@click="inbox.fetchNextPage()"
+					>
+						{{ $t('notification.loadMore') }}
+					</XButton>
+					<p
+						v-if="inbox.isPending.value"
+						class="nothing"
+					>
+						{{ $t('misc.loading') }}
+					</p>
+					<p
+						v-else-if="notifications.length === 0"
+						class="nothing"
+					>
+						{{ $t('notification.none') }}<br>
+						<span class="explainer">
+							{{ $t('notification.explainer') }}
+						</span>
+					</p>
 				</div>
-				<XButton
-					v-if="inbox.hasNextPage.value"
-					variant="tertiary"
-					class="mbs-2 is-fullwidth"
-					:loading="inbox.isFetchingNextPage.value"
-					@click="inbox.fetchNextPage()"
-				>
-					{{ $t('notification.loadMore') }}
-				</XButton>
 				<XButton
 					v-if="notifications.length > 0 && unreadNotifications > 0"
 					variant="tertiary"
@@ -103,15 +120,13 @@
 				>
 					{{ $t('notification.markAllRead') }}
 				</XButton>
-				<p
-					v-if="notifications.length === 0"
-					class="nothing"
+				<RouterLink
+					class="view-all"
+					:to="{name: 'notifications.index'}"
+					@click="showNotifications = false"
 				>
-					{{ $t('notification.none') }}<br>
-					<span class="explainer">
-						{{ $t('notification.explainer') }}
-					</span>
-				</p>
+					{{ $t('notification.viewAll') }}
+				</RouterLink>
 			</div>
 		</CustomTransition>
 	</div>
@@ -232,8 +247,10 @@ function clearAll() { clearMutation.mutate() }
 		position: absolute;
 		inset-inline-end: var(--space-4);
 		inset-block-start: calc(100% + var(--space-2));
+		display: flex;
+		flex-direction: column;
 		max-block-size: 400px;
-		overflow-y: auto;
+		overflow: hidden;
 
 		background: var(--surface-primary);
 		color: var(--text-primary);
@@ -251,7 +268,14 @@ function clearAll() { clearMutation.mutate() }
 			max-block-size: calc(100dvh - 1rem - var(--topbar-height, #{$navbar-height}));
 		}
 
+		.notifications-scroll {
+			flex: 1 1 auto;
+			min-block-size: 0;
+			overflow-y: auto;
+		}
+
 		.head {
+			flex: 0 0 auto;
 			font-family: var(--font-display);
 			font-size: 1rem;
 			font-weight: 700;
@@ -347,6 +371,24 @@ function clearAll() { clearMutation.mutate() }
 
 			a {
 				color: var(--text-primary);
+			}
+		}
+
+		.view-all {
+			flex: 0 0 auto;
+			display: block;
+			margin-block-start: var(--space-2);
+			padding-block: var(--space-2);
+			border-block-start: 1px solid var(--border-subtle);
+			color: var(--text-secondary);
+			font-size: var(--text-meta);
+			font-weight: 600;
+			text-align: center;
+			text-decoration: none;
+
+			&:hover,
+			&:focus-visible {
+				color: var(--accent-primary);
 			}
 		}
 

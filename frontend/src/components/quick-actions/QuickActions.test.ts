@@ -259,6 +259,28 @@ describe('QuickActions', () => {
 		expect(document.activeElement).toBe(wrapper.get('input.input').element)
 	})
 
+	it('groups the command palette into Create, Navigate and Appearance sections', async () => {
+		const {wrapper, errors} = await mountQuickActions(null)
+
+		expect(errors).toEqual([])
+		expect(wrapper.findAll('.command-group-title').map(title => title.text())).toEqual([
+			i18n.global.t('quickActions.groups.create'),
+			i18n.global.t('quickActions.groups.navigate'),
+			i18n.global.t('quickActions.groups.appearance'),
+		])
+	})
+
+	it('shows a search summary once a query is typed', async () => {
+		const {wrapper, errors} = await mountQuickActions(null)
+
+		expect(wrapper.find('.search-summary').exists()).toBe(false)
+		await wrapper.get('input.input').setValue('compact')
+		await flushPromises()
+
+		expect(errors).toEqual([])
+		expect(wrapper.get('.search-summary').text()).toContain('compact')
+	})
+
 	it('hides navigation, theme, chips and shortcut hints in Electron quick-add mode', async () => {
 		const {wrapper, errors} = await mountQuickActions(null, null, {quickAddMode: true})
 
