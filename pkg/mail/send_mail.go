@@ -79,7 +79,7 @@ func SendTestMail(opts *Opts) error {
 
 func getMessage(opts *Opts) *mail.Msg {
 	m := mail.NewMsg()
-	m.SetUserAgent("Vikunja " + version.Version)
+	m.SetUserAgent("FocusProject " + version.Version)
 
 	// Set an RFC 5322 compliant Message-ID using the public URL domain
 	// instead of relying on os.Hostname() which is unreliable in containers.
@@ -87,7 +87,7 @@ func getMessage(opts *Opts) *mail.Msg {
 	messageID := randPart + "@" + GetMailDomain()
 	m.SetMessageIDWithValue(messageID)
 	if opts.From == "" {
-		opts.From = "Vikunja <" + config.MailerFromEmail.GetString() + ">"
+		opts.From = "FocusProject <" + config.MailerFromEmail.GetString() + ">"
 	}
 	_ = m.From(opts.From)
 	_ = m.To(opts.To)
