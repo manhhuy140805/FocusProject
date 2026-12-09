@@ -47,6 +47,28 @@
 				{{ $t('task.relation.kinds.subtask', 1) }}
 			</XButton>
 		</div>
+		<div
+			v-else-if="isRelationsMode"
+			class="task-relations__header-row"
+		>
+			<p class="task-relations__intro">
+				{{ tFallback('task.relation.intro', 'Add relations to other work items to create a link between them.') }}
+			</p>
+			<XButton
+				v-if="editEnabled"
+				id="showRelatedTasksFormButton"
+				v-tooltip="$t('task.relation.add')"
+				:aria-label="$t('task.relation.add')"
+				class="task-relation-add add-task-relation-button d-print-none"
+				:class="{'is-active': showNewRelationForm}"
+				variant="secondary"
+				icon="plus"
+				:shadow="false"
+				@click="toggleNewRelationForm"
+			>
+				{{ $t('task.attributes.relatedTasks') }}
+			</XButton>
+		</div>
 		<XButton
 			v-else-if="editEnabled"
 			id="showRelatedTasksFormButton"
@@ -166,6 +188,7 @@
 			v-for="rts in mappedRelatedTasks"
 			:key="rts.kind"
 			class="related-tasks"
+			:class="{'relation-group-card': !isSubtasksMode}"
 		>
 			<div
 				v-if="!isSubtasksMode"
@@ -207,6 +230,12 @@
 						</RouterLink>
 					</div>
 					<div class="task-indicators">
+						<span
+							class="relation-status"
+							:class="{'is-done': task.done}"
+						>
+							{{ task.done ? $t('task.attributes.done') : $t('misc.open') }}
+						</span>
 						<PriorityLabel
 							:priority="task.priority ?? 0"
 							:done="task.done"
@@ -237,7 +266,7 @@
 							other_task_id: task.id
 						})"
 					>
-						<Icon icon="trash-alt" />
+						<Icon icon="ellipsis-h" />
 					</BaseButton>
 				</div>
 			</div>
@@ -327,7 +356,11 @@ const updateTask = useUpdateTaskMutation()
 const projectList = useProjects()
 const authStore = useAuthStore()
 const route = useRoute()
-const {t} = useI18n({useScope: 'global'})
+const {t, te} = useI18n({useScope: 'global'})
+
+function tFallback(key: string, fallback: string) {
+	return te(key) ? t(key) : fallback
+}
 
 type TaskRelation = {kind: RelationKind, task: ITask}
 
@@ -612,6 +645,26 @@ async function toggleTaskDone(task: ITask) {
 	transition: inline-size var(--transition-fast);
 }
 
+.task-relations__header-row {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: var(--space-3, .75rem);
+	margin-block-end: var(--space-3, .75rem);
+}
+
+.task-relations__intro {
+	flex: 1 1 auto;
+	margin: 0;
+	color: var(--text-muted);
+	font-size: var(--text-meta);
+	line-height: var(--leading-normal);
+}
+
+.task-relation-add {
+	flex: 0 0 auto;
+}
+
 .add-task-relation-button {
 	svg {
 		transition: transform $transition;
@@ -651,6 +704,25 @@ async function toggleTaskDone(task: ITask) {
 	align-items: center;
 	gap: .4rem;
 	padding-block-end: .4rem;
+}
+
+// Relation kinds render as cards: a tinted header row with the count badge,
+// then one compact row per related task.
+.related-tasks.relation-group-card {
+	overflow: hidden;
+	border: 1px solid var(--border-subtle);
+	border-radius: var(--radius-md);
+	background: var(--surface-primary);
+
+	.related-tasks__header {
+		padding: .55rem .75rem;
+		border-block-end: 1px solid var(--border-subtle);
+		background: var(--grey-100);
+	}
+
+	.task {
+		padding: .55rem .75rem;
+	}
 }
 
 .related-tasks__count {
@@ -696,11 +768,28 @@ async function toggleTaskDone(task: ITask) {
 	a {
 		color: var(--text);
 		font-size: var(--text-body);
+		font-weight: 600;
 		transition: color ease $transition-duration;
 
 		&:hover {
 			color: var(--grey-900);
 		}
+	}
+}
+
+.relation-status {
+	padding-inline: .4rem;
+	border-radius: var(--radius-full);
+	background: var(--grey-100);
+	color: var(--text-muted);
+	font-size: var(--text-meta-xs);
+	font-weight: 600;
+	line-height: 1.6;
+	white-space: nowrap;
+
+	&.is-done {
+		background: color-mix(in srgb, var(--status-success) 14%, transparent);
+		color: var(--status-success);
 	}
 }
 
@@ -731,10 +820,21 @@ async function toggleTaskDone(task: ITask) {
 }
 
 .remove {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: var(--space-1);
+	border-radius: var(--radius-sm);
 	text-align: center;
-	color: var(--danger);
+	color: var(--text-muted);
 	opacity: 0;
-	transition: opacity $transition;
+	transition: opacity $transition, color $transition, background-color $transition;
+
+	&:hover,
+	&:focus-visible {
+		color: var(--danger);
+		background: var(--grey-100);
+	}
 }
 
 .task:hover .remove,

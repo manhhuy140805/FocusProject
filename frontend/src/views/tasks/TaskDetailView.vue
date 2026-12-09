@@ -35,7 +35,7 @@
 			class="task-view"
 		>
 			<div
-				class="task-columns"
+				class="task-columns task-detail-layout"
 				:class="{
 					'mbs-2': !isModal,
 					'task-workspace': !isModal,
@@ -137,36 +137,57 @@
 						v-show="isModal || !panelCollapsed"
 						class="panel-body"
 					>
-						<section class="properties-section">
-							<h2 class="task-section-title">
+						<section
+							class="properties-section"
+							:class="{'is-open': propertiesOpen}"
+						>
+							<button
+								type="button"
+								class="properties-section__toggle"
+								aria-controls="task-properties-body"
+								:aria-expanded="propertiesOpen"
+								@click="propertiesOpen = !propertiesOpen"
+							>
 								<span class="icon is-grey">
 									<Icon icon="list" />
 								</span>
-								{{ $t('task.detail.properties.title') }}
-							</h2>
-							<TaskProperties
-								ref="taskProperties"
-								v-model="task"
-								v-model:color="taskColor"
-								:can-write="canWrite"
-								:task-busy="taskBusy"
-								:sections="activeSections"
-								@save="saveTask"
-								@removeRepeat="removeRepeatAfter"
-								@changeProject="changeProject"
-								@toggleSubscription="toggleSubscription"
-								@fieldRef="setFieldRef"
+								<span class="properties-section__label">
+									{{ $t('task.detail.properties.title') }}
+								</span>
+								<Icon
+									icon="chevron-down"
+									class="properties-section__chevron"
+								/>
+							</button>
+							<div
+								v-show="propertiesOpen"
+								id="task-properties-body"
+								class="properties-section__body"
 							>
-								<template #time-tracking>
-									<div
-										v-if="timeTrackingEnabled && activeSections.timeTracking"
-										:ref="e => setFieldRef('timeTracking', e)"
-										class="content time-tracking"
-									>
-										<TaskTimeTracking :task-id="task.id" />
-									</div>
-								</template>
-							</TaskProperties>
+								<TaskProperties
+									ref="taskProperties"
+									v-model="task"
+									v-model:color="taskColor"
+									:can-write="canWrite"
+									:task-busy="taskBusy"
+									:sections="activeSections"
+									@save="saveTask"
+									@removeRepeat="removeRepeatAfter"
+									@changeProject="changeProject"
+									@toggleSubscription="toggleSubscription"
+									@fieldRef="setFieldRef"
+								>
+									<template #time-tracking>
+										<div
+											v-if="timeTrackingEnabled && activeSections.timeTracking"
+											:ref="e => setFieldRef('timeTracking', e)"
+											class="content time-tracking"
+										>
+											<TaskTimeTracking :task-id="task.id" />
+										</div>
+									</template>
+								</TaskProperties>
+							</div>
 						</section>
 						<ActivityPanel
 							ref="activityPanel"
@@ -414,6 +435,10 @@ function readPanelCollapsed() {
 }
 
 const panelCollapsed = ref(readPanelCollapsed())
+// Properties stay expanded by default (their fields are part of the page's
+// existing behaviour); the disclosure only lets the user fold them away, and
+// a shortcut or action targeting one of the fields opens it again.
+const propertiesOpen = ref(true)
 
 function togglePanelCollapsed() {
 	panelCollapsed.value = !panelCollapsed.value
@@ -606,6 +631,10 @@ function isPropertyField(name: FieldType): name is TaskPropertyField {
 function setFieldActive(fieldName: FieldType) {
 	if (!isModal.value && panelCollapsed.value) {
 		togglePanelCollapsed()
+	}
+
+	if (isPropertyField(fieldName) || fieldName === 'timeTracking' || fieldName === 'moveProject') {
+		propertiesOpen.value = true
 	}
 
 	if (fieldName in activeSections) {
@@ -960,13 +989,51 @@ h2 .button {
 }
 
 .properties-section {
-	padding-block-end: var(--space-4, 1rem);
-	margin-block-end: var(--space-4, 1rem);
 	border-block-end: 1px solid var(--border-subtle);
 
 	.task-section-title {
 		margin-block-end: var(--space-2, .5rem);
 	}
+}
+
+.properties-section__toggle {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2, .5rem);
+	inline-size: 100%;
+	padding: var(--space-2, .5rem) 0;
+	border: 0;
+	background: transparent;
+	color: var(--text);
+	font: inherit;
+	font-size: var(--text-meta);
+	font-weight: 600;
+	text-align: start;
+	cursor: pointer;
+	transition: color var(--transition-fast);
+
+	&:hover,
+	&:focus-visible {
+		color: var(--primary);
+	}
+}
+
+.properties-section__label {
+	flex: 1 1 auto;
+}
+
+.properties-section__chevron {
+	color: var(--text-muted);
+	font-size: .625rem;
+	transition: transform var(--transition-fast);
+}
+
+.properties-section.is-open .properties-section__chevron {
+	transform: rotate(180deg);
+}
+
+.properties-section__body {
+	padding-block: var(--space-2, .5rem) var(--space-4, 1rem);
 }
 
 .task-sidebar {
@@ -987,6 +1054,24 @@ h2 .button {
 
 	@media screen and (max-width: $tablet), print {
 		padding-block: .75rem;
+	}
+}
+
+// OpenProject-style detail shell: a wide reading column on the left and a
+// tabbed collaboration panel on the right. Both columns can shrink, so nothing
+// forces a horizontal scrollbar at narrow widths.
+.task-detail-layout {
+	min-inline-size: 0;
+	overflow-x: clip;
+
+	.workspace-center,
+	.task-sidebar {
+		min-inline-size: 0;
+	}
+
+	.detail-content,
+	.detail-chips {
+		min-inline-size: 0;
 	}
 }
 
@@ -1022,6 +1107,7 @@ h2 .button {
 			flex-grow: 0;
 			flex-shrink: 0;
 			flex-basis: clamp(var(--activity-panel-min-width), 32vw, var(--activity-panel-max-width));
+			block-size: calc(100dvh - var(--shell-topbar-height, #{$navbar-height}) - 2 * var(--space-4));
 			max-block-size: calc(100dvh - var(--shell-topbar-height, #{$navbar-height}) - 2 * var(--space-4));
 			display: flex;
 			flex-direction: column;
@@ -1033,7 +1119,8 @@ h2 .button {
 			transition: flex-basis var(--transition-panel);
 		}
 
-		// The panel body scrolls independently of the central workspace.
+		// The whole panel body scrolls, so the properties above the tabs stay
+		// reachable without a nested scroll area.
 		.task-sidebar > .panel-body {
 			display: block;
 			flex-grow: 1;
@@ -1082,6 +1169,22 @@ h2 .button {
 		color: var(--warning);
 		border-color: color-mix(in srgb, var(--warning) 40%, transparent);
 		background: color-mix(in srgb, var(--warning) 10%, var(--scheme-main));
+	}
+}
+
+// At the narrowest supported width the right panel drops below the reading
+// column as a full-width tab section and no element may exceed the viewport.
+@media screen and (width <= 480px) {
+	.task-view {
+		padding-inline: .75rem;
+	}
+
+	.task-detail-layout .task-sidebar {
+		padding: var(--space-3, .75rem);
+	}
+
+	.detail-chips {
+		flex-wrap: wrap;
 	}
 }
 

@@ -212,6 +212,16 @@ describe('ActivityPanel', () => {
 		expect(wrapper.find('.comments-stub').exists()).toBe(false)
 	})
 
+	it('renders the compact timeline toolbar, sort control and unread indicator', () => {
+		const wrapper = mountPanel(makeTask({is_unread: true}))
+
+		expect(wrapper.find('.activity-timeline').exists()).toBe(true)
+		expect(wrapper.find('.activity-toolbar').exists()).toBe(true)
+		expect(wrapper.find('.activity-toolbar__filter').exists()).toBe(true)
+		expect(wrapper.find('.activity-toolbar__sort').exists()).toBe(true)
+		expect(wrapper.findAll('.activity-feed__unread').length).toBeGreaterThan(0)
+	})
+
 	it('moves focus into the relation search when the form opens from another tab', async () => {
 		const host = document.createElement('div')
 		document.body.append(host)
