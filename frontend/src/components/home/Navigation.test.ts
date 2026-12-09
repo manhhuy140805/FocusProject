@@ -15,8 +15,15 @@ import {queryClient as appQueryClient} from '@/client/queryClient'
 import {currentUserQuery} from '@/client/queries/account'
 import en from '@/i18n/lang/en.json'
 
+interface MockProjectLists {
+	notArchivedRootProjects: unknown[],
+	favoriteProjects: unknown[],
+	savedFilterProjects: unknown[],
+}
+
 const mocks = vi.hoisted(() => ({
 	isMobile: null as {value: boolean} | null,
+	projectLists: null as MockProjectLists | null,
 }))
 
 vi.mock('@/composables/useIsMobile', () => {
@@ -30,9 +37,9 @@ vi.mock('@/composables/useIsMobile', () => {
 vi.mock('@/composables/useProjects', () => ({
 	useProjects: () => ({
 		isLoading: false,
-		notArchivedRootProjects: [],
-		favoriteProjects: [],
-		savedFilterProjects: [],
+		notArchivedRootProjects: mocks.projectLists?.notArchivedRootProjects ?? [],
+		favoriteProjects: mocks.projectLists?.favoriteProjects ?? [],
+		savedFilterProjects: mocks.projectLists?.savedFilterProjects ?? [],
 	}),
 }))
 
@@ -113,6 +120,7 @@ describe('Navigation.vue', () => {
 	beforeEach(() => {
 		localStorage.clear()
 		tooltipValues.clear()
+		mocks.projectLists = null
 		pinia = createPinia()
 		setActivePinia(pinia)
 		if (mocks.isMobile) mocks.isMobile.value = false
@@ -212,5 +220,110 @@ describe('Navigation.vue', () => {
 		await flushPromises()
 
 		expect(wrapper!.find('a[href="/trash"]').classes()).toContain('router-link-exact-active')
+	})
+
+	it('renders the Plane-style workspace block, primary rows and compact bottom section', async () => {
+		signIn()
+		await mountNavigation('/')
+
+		expect(wrapper!.find('.sidebar-header .logo').exists()).toBe(true)
+		expect(wrapper!.find('.sidebar-header .sidebar-collapse-toggle').exists()).toBe(true)
+		expect(wrapper!.find('.sidebar-create-task .sidebar-create-task-button').exists()).toBe(true)
+
+		const overviewLink = wrapper!.find('nav.top-menu a[href="/"]')
+		expect(overviewLink.classes()).toContain('menu-item')
+		expect(overviewLink.find('.menu-item-icon').exists()).toBe(true)
+		expect(overviewLink.find('.menu-item-label').text()).toBe(i18n.global.t('navigation.overview'))
+
+		expect(wrapper!.find('.sidebar-footer .footer-menu a[href="/user/settings"]').classes()).toContain('menu-item')
+		expect(wrapper!.find('.sidebar-footer .sidebar-user-profile').exists()).toBe(true)
+		expect(wrapper!.find('.sidebar-footer .sidebar-user-profile .sidebar-user-name').exists()).toBe(true)
+	})
+
+	it('renders uppercase section headers for favorites, saved filters and projects', async () => {
+		mocks.projectLists = {
+			favoriteProjects: [{id: -1, title: 'Favorites', position: 0}],
+			savedFilterProjects: [{id: -2, title: 'My filter', position: 0}],
+			notArchivedRootProjects: [{id: 1, title: 'A project', position: 0}],
+		}
+
+		await mountNavigation('/')
+
+		const sections = wrapper!.findAll('.sidebar-projects .sidebar-section')
+		expect(sections).toHaveLength(3)
+
+		const headings = wrapper!.findAll('.sidebar-projects .sidebar-section-heading')
+		expect(headings.map(heading => heading.text())).toEqual([
+			i18n.global.t('project.pseudo.favorites.title'),
+			i18n.global.t('navigation.savedFilters'),
+			i18n.global.t('project.projects'),
+		])
+		expect(wrapper!.find('.sidebar-section .sidebar-add-project-button').exists()).toBe(true)
+	})
+
+	it('marks the sidebar as a mobile drawer and keeps it expanded', async () => {
+		mocks.isMobile!.value = true
+
+		await mountNavigation('/')
+
+		const aside = wrapper!.find('aside.menu-container')
+		expect(aside.classes()).toContain('is-mobile')
+		expect(aside.classes()).not.toContain('is-collapsed')
+		expect(aside.attributes('style')).toContain('--sidebar-width: 70vw')
+	})
+
+	function signIn(isAdmin = false) {
+		const authStore = useAuthStore(pinia)
+		authStore.setAuthenticated(true)
+		authStore.setSession({
+			id: 1,
+			type: AUTH_TYPES.USER,
+			exp: 0,
+		})
+		appQueryClient.setQueryData(currentUserQuery(1, AUTH_TYPES.USER).queryKey, {
+			id: 1,
+			username: 'alice',
+			is_admin: isAdmin,
+		} as never)
+	}
+
+	it('collapsed rail keeps the profile as an avatar with a tooltip and drops the name', async () => {
+		signIn()
+		await mountNavigation('/')
+
+		await wrapper!.find('.sidebar-collapse-toggle').trigger('click')
+		await flushPromises()
+
+		const profile = wrapper!.find('.sidebar-footer .sidebar-user-profile')
+		expect(wrapper!.find('aside.menu-container').classes()).toContain('is-collapsed')
+		expect(profile.exists()).toBe(true)
+		expect(profile.find('.sidebar-user-avatar').exists()).toBe(true)
+		expect(profile.find('.sidebar-user-name').exists()).toBe(false)
+		expect(tooltipValues.get(profile.element)).toEqual({
+			content: useAuthStore(pinia).userDisplayName,
+			placement: 'right',
+		})
+	})
+
+	it('marks the active primary row with is-active for the filled background and left accent', async () => {
+		await mountNavigation('/projects')
+
+		const active = wrapper!.find('nav.top-menu a[href="/projects"]')
+		expect(active.classes()).toContain('router-link-exact-active')
+		expect(active.classes()).toContain('is-active')
+		expect(wrapper!.find('nav.top-menu a[href="/"]').classes()).not.toContain('is-active')
+	})
+
+	it('mobile drawer drops the collapse toggle and resize handle but keeps profile and open state', async () => {
+		mocks.isMobile!.value = true
+		signIn()
+		await mountNavigation('/')
+		useBaseStore(pinia).setMenuActive(true)
+		await flushPromises()
+
+		expect(wrapper!.find('.sidebar-collapse-toggle').exists()).toBe(false)
+		expect(wrapper!.find('.resize-handle').exists()).toBe(false)
+		expect(wrapper!.find('aside.menu-container').classes()).toContain('is-active')
+		expect(wrapper!.find('.sidebar-footer .sidebar-user-profile').exists()).toBe(true)
 	})
 })
