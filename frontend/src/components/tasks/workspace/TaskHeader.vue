@@ -1,19 +1,19 @@
 <template>
 	<header class="task-header">
-		<div class="header-top">
+		<div class="task-header__bar">
 			<BaseButton
 				v-if="!isModal"
 				class="back-button"
 				@click="$emit('back')"
 			>
 				<Icon icon="arrow-left" />
-				{{ $t('task.detail.back') }}
+				<span class="back-button__label">{{ $t('task.detail.back') }}</span>
 			</BaseButton>
 
 			<nav
 				v-if="project?.id"
 				aria-label="Breadcrumb"
-				class="subtitle"
+				class="subtitle task-header__breadcrumb"
 			>
 				<template
 					v-for="p in projectList.getAncestors(project)"
@@ -35,16 +35,27 @@
 					</RouterLink>
 					<span
 						v-if="p.id !== project?.id"
-						class="has-text-grey-light"
+						class="breadcrumb-separator"
 					> &gt; </span>
 				</template>
+				<span
+					v-if="parentTask"
+					class="breadcrumb-separator"
+				> &gt; </span>
+				<RouterLink
+					v-if="parentTask"
+					:to="{ name: 'task.detail', params: { id: parentTask.id } }"
+					class="task-header__parent"
+				>
+					{{ parentTask.title }}
+				</RouterLink>
 				<BucketSelect
 					:task="task"
 					:can-write="canWrite"
 				/>
 			</nav>
 
-			<div class="header-tools">
+			<div class="header-tools task-header__actions">
 				<BaseButton
 					v-tooltip="$t('task.detail.copyLink')"
 					v-cy="'taskDetail.copyLink'"
@@ -68,17 +79,48 @@
 			</div>
 		</div>
 
-		<Heading
-			:task="task"
-			:can-write="canWrite"
-			:has-close="isModal"
-			@update:task="newTask => $emit('updateTask', newTask)"
-			@close="$emit('close')"
-		/>
+		<div class="task-title-block">
+			<Heading
+				:task="task"
+				:can-write="canWrite"
+				:has-close="isModal"
+				@update:task="newTask => $emit('updateTask', newTask)"
+				@close="$emit('close')"
+			/>
+
+			<p
+				v-if="task.id"
+				class="task-meta"
+			>
+				<span class="task-meta__id">#{{ task.id }}</span>
+				<span
+					v-if="createdMeta"
+					class="task-meta__separator"
+					aria-hidden="true"
+				>·</span>
+				<span
+					v-if="createdMeta"
+					class="task-meta__created"
+				>
+					{{ createdMeta }}
+				</span>
+				<span
+					v-if="updatedMeta"
+					class="task-meta__separator"
+					aria-hidden="true"
+				>·</span>
+				<span
+					v-if="updatedMeta"
+					class="task-meta__updated"
+				>
+					{{ updatedMeta }}
+				</span>
+			</p>
+		</div>
 
 		<div
 			v-if="canWrite"
-			class="action-buttons header-toolbar d-print-none"
+			class="action-buttons header-toolbar task-header__toolbar d-print-none"
 		>
 			<XButton
 				v-shortcut="SHORTCUTS.taskDetail.done"
@@ -187,6 +229,8 @@ import {SHORTCUTS} from '@/constants/shortcuts'
 import {useProjects} from '@/composables/useProjects'
 import {useCopyToClipboard} from '@/composables/useCopyToClipboard'
 import {getProjectTitle} from '@/helpers/getProjectTitle'
+import {getDisplayName} from '@/helpers/user'
+import {formatDateSince} from '@/helpers/time/formatDate'
 import {success} from '@/message'
 
 import BaseButton from '@/components/base/BaseButton.vue'
@@ -232,6 +276,22 @@ const favoriteLabel = computed(() => props.task.is_favorite
 	? t('task.detail.actions.unfavorite')
 	: t('task.detail.actions.favorite'))
 
+const parentTask = computed<ITask | null>(() => props.task.related_tasks?.parenttask?.[0] ?? null)
+
+function isRealDate(value?: string | null): boolean {
+	return Boolean(value) && new Date(value as string).getFullYear() > 1
+}
+
+const createdMeta = computed(() => isRealDate(props.task.created)
+	? t('task.detail.created', [
+		formatDateSince(props.task.created),
+		getDisplayName(props.task.created_by),
+	])
+	: '')
+const updatedMeta = computed(() => isRealDate(props.task.updated)
+	? t('task.detail.updated', [formatDateSince(props.task.updated)])
+	: '')
+
 async function copyLink() {
 	const resolved = router.resolve({name: 'task.detail', params: {id: props.task.id ?? 0}})
 	const absoluteURL = new URL(resolved.href, window.location.origin).href
@@ -243,39 +303,140 @@ async function copyLink() {
 
 <style lang="scss" scoped>
 .task-header {
-	display: flex;
-	flex-direction: column;
-	gap: .75rem;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-areas:
+		"bar bar"
+		"title actions";
+	align-items: start;
+	column-gap: var(--space-4, 1rem);
+	row-gap: var(--space-3, .75rem);
 	min-inline-size: 0;
 }
 
-.header-top {
+.task-header__bar {
+	grid-area: bar;
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: .5rem;
+	gap: var(--space-2, .5rem);
 	min-inline-size: 0;
+	padding-block-end: var(--space-2, .5rem);
 }
 
 .back-button {
-	align-self: flex-start;
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1, .25rem);
+	min-inline-size: 0;
+	padding-inline: var(--space-2, .5rem);
+	color: var(--text-secondary);
+
+	&:hover,
+	&:focus-visible {
+		color: var(--text-primary);
+	}
+}
+
+@media screen and (max-width: $tablet) {
+	.back-button__label {
+		display: none;
+	}
 }
 
 .subtitle {
-	flex: 1 1 20rem;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-1, .25rem);
+	flex: 1 1 18rem;
 	min-inline-size: 0;
 	margin-block-end: 0;
-	color: var(--grey-500);
+	color: var(--text-muted);
+	font-size: var(--text-meta);
+	line-height: var(--leading-normal);
 
 	a {
-		color: var(--grey-800);
+		color: var(--text-secondary);
+		font-weight: 500;
+
+		&:hover,
+		&:focus-visible {
+			color: var(--primary);
+		}
 	}
+
+	.breadcrumb-separator {
+		color: var(--text-muted);
+	}
+}
+
+.task-header__parent {
+	font-weight: 600;
 }
 
 .header-tools {
 	display: flex;
 	gap: .375rem;
 	margin-inline-start: auto;
+}
+
+.task-title-block {
+	grid-area: title;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2, .5rem);
+	min-inline-size: 0;
+}
+
+.task-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-1, .25rem) var(--space-2, .5rem);
+	margin: 0;
+	color: var(--text-muted);
+	font-size: var(--text-meta);
+	line-height: var(--leading-normal);
+}
+
+.task-meta__id {
+	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+	color: var(--text-secondary);
+}
+
+.task-meta__separator {
+	color: var(--border);
+}
+
+.task-meta__created,
+.task-meta__updated {
+	min-inline-size: 0;
+}
+
+.task-header__toolbar {
+	grid-area: actions;
+	align-items: center;
+	justify-self: end;
+}
+
+.task-header :deep(.checklist-summary) {
+	grid-column: 1 / -1;
+}
+
+@media screen and (max-width: $tablet) {
+	.task-header {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-areas:
+			"bar"
+			"title"
+			"actions";
+	}
+
+	.task-header__toolbar {
+		justify-self: start;
+	}
 }
 
 .header-toolbar {

@@ -443,6 +443,16 @@ describe('TaskDetailView Plane detail layout', () => {
 		expect(chips.props('canWrite')).toBe(true)
 	})
 
+	it('renders the OpenProject shell with a main column and right tab panel', async () => {
+		const wrapper = await mountDetail()
+
+		expect(wrapper.find('.task-columns').classes()).toContain('task-detail-layout')
+		expect(wrapper.find('.workspace-center').exists()).toBe(true)
+		expect(wrapper.find('.task-sidebar .panel-body').exists()).toBe(true)
+		expect(wrapper.findComponent({name: 'TaskHeader'}).exists()).toBe(true)
+		expect(wrapper.findComponent({name: 'ActivityPanel'}).exists()).toBe(true)
+	})
+
 	it('renders the peek with the same detail body as the full page', async () => {
 		const page = await mountDetail()
 		const peek = await mountDetail(1, {backdropView: '/projects/2'})

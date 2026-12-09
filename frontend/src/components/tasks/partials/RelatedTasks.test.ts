@@ -498,6 +498,18 @@ describe('RelatedTasks', () => {
 		expect(wrapper.find('.subtask-progress').text()).toBe('1 / 2')
 	})
 
+	it('renders relations as grouped cards with help text and an add dropdown', () => {
+		const wrapper = mountRelatedTasks({
+			mode: 'relations',
+			initialRelatedTasks: {blocking: [task({id: 4, title: 'A blocker'})]},
+		})
+
+		expect(wrapper.find('.task-relations__intro').exists()).toBe(true)
+		expect(wrapper.find('#showRelatedTasksFormButton').classes()).toContain('task-relation-add')
+		expect(wrapper.find('.related-tasks').classes()).toContain('relation-group-card')
+		expect(wrapper.find('.related-tasks__count').text()).toBe('1')
+	})
+
 	it('hides write controls without permission', async () => {
 		const wrapper = mountRelatedTasks({
 			mode: 'subtasks',

@@ -46,70 +46,108 @@
 				aria-labelledby="activity-tab-activity"
 				class="activity-panel__section"
 			>
-				<div
-					v-if="commentsEnabled"
-					class="activity-subtabs"
-					role="group"
-					:aria-label="tFallback('task.detail.activityView', 'Activity view')"
-				>
-					<button
-						v-for="view in activityViews"
-						:key="view.id"
-						type="button"
-						class="activity-subtab"
-						:class="{'is-active': activityView === view.id}"
-						:data-activity-view="view.id"
-						:aria-pressed="activityView === view.id"
-						@click="activityView = view.id"
+				<div class="activity-timeline">
+					<div
+						v-if="commentsEnabled"
+						class="activity-toolbar"
 					>
-						{{ view.label }}
-					</button>
-				</div>
-
-				<div
-					v-if="activityView !== 'comments'"
-					class="activity-feed-wrap"
-				>
-					<ol
-						v-if="milestones.length > 0"
-						class="activity-feed"
-					>
-						<li
-							v-for="milestone in milestones"
-							:key="milestone.key"
-							class="activity-feed__item"
-						>
-							<span
-								class="activity-feed__icon"
-								aria-hidden="true"
-							>
-								<Icon :icon="milestone.icon" />
+						<div class="activity-toolbar__filter">
+							<span class="activity-toolbar__filter-label">
+								{{ tFallback('task.detail.activityShowEverything', 'Show everything') }}
 							</span>
-							<div class="activity-feed__body">
-								<time
-									:datetime="milestone.datetime"
-									:title="milestone.tooltip"
-									class="activity-feed__text"
+							<div
+								class="activity-subtabs"
+								role="group"
+								:aria-label="tFallback('task.detail.activityView', 'Activity view')"
+							>
+								<button
+									v-for="view in activityViews"
+									:key="view.id"
+									type="button"
+									class="activity-subtab"
+									:class="{'is-active': activityView === view.id}"
+									:data-activity-view="view.id"
+									:aria-pressed="activityView === view.id"
+									@click="activityView = view.id"
 								>
-									{{ milestone.label }}
-								</time>
-								<span class="activity-feed__time">
-									{{ milestone.relative }}
-								</span>
+									{{ view.label }}
+								</button>
 							</div>
-						</li>
-					</ol>
-					<p class="activity-panel__note">
-						{{ tFallback('task.detail.activityNote', 'Detailed field-change history is not provided by this FocusProject server.') }}
-					</p>
+						</div>
+						<button
+							type="button"
+							class="activity-toolbar__sort"
+							:aria-label="sortLabel"
+							:aria-pressed="activitySortDesc"
+							@click="activitySortDesc = !activitySortDesc"
+						>
+							{{ sortLabel }}
+							<Icon
+								icon="chevron-down"
+								class="activity-toolbar__sort-icon"
+								:class="{'is-ascending': !activitySortDesc}"
+								aria-hidden="true"
+							/>
+						</button>
+					</div>
+
+					<div
+						v-if="activityView !== 'comments'"
+						class="activity-feed-wrap"
+					>
+						<ol
+							v-if="sortedMilestones.length > 0"
+							class="activity-feed"
+						>
+							<li
+								v-for="milestone in sortedMilestones"
+								:key="milestone.key"
+								class="activity-feed__item"
+							>
+								<span
+									v-if="milestone.initials"
+									class="activity-feed__avatar"
+									aria-hidden="true"
+								>{{ milestone.initials }}</span>
+								<span
+									v-else
+									class="activity-feed__icon"
+									aria-hidden="true"
+								>
+									<Icon :icon="milestone.icon" />
+								</span>
+								<div class="activity-feed__body">
+									<time
+										:datetime="milestone.datetime"
+										:title="milestone.tooltip"
+										class="activity-feed__text"
+									>
+										{{ milestone.label }}
+									</time>
+									<span class="activity-feed__time">
+										{{ milestone.relative }}
+									</span>
+								</div>
+								<span
+									v-if="task.is_unread"
+									class="activity-feed__unread"
+									:title="tFallback('task.detail.activityUnread', 'Unread')"
+									aria-hidden="true"
+								/>
+							</li>
+						</ol>
+						<p class="activity-panel__note">
+							{{ tFallback('task.detail.activityNote', 'Detailed field-change history is not provided by this FocusProject server.') }}
+						</p>
+					</div>
+					<Comments
+						v-if="commentsEnabled && activityView !== 'activity'"
+						:can-write="canWrite"
+						:task-id="task.id ?? 0"
+						:project-id="task.project_id ?? 0"
+						class="activity-panel__comments"
+					/>
 				</div>
-				<Comments
-					v-if="commentsEnabled && activityView !== 'activity'"
-					:can-write="canWrite"
-					:task-id="task.id ?? 0"
-					:project-id="task.project_id ?? 0"
-					class="activity-panel__comments"
-				/>
 			</section>
 
 			<section
@@ -211,6 +249,7 @@ interface Milestone {
 	datetime: string,
 	tooltip: string,
 	icon: IconProp,
+	initials?: string,
 }
 
 const props = defineProps<{
@@ -225,6 +264,8 @@ const panelRef = ref<HTMLElement | null>(null)
 const attachmentsRef = ref<InstanceType<typeof Attachments> | null>(null)
 const activeTab = ref<ActivityTab>('activity')
 const activityView = ref<ActivityView>('all')
+// false keeps the reference's oldest-first order ("Newest at the bottom").
+const activitySortDesc = ref(false)
 
 const commentsEnabled = computed(() => configStore.task_comments_enabled)
 const attachmentsEnabled = computed(() => configStore.task_attachments_enabled)
@@ -282,13 +323,22 @@ const milestones = computed<Milestone[]>(() => {
 	const isRealDate = (value?: string | null) => Boolean(value) && new Date(value as string).getFullYear() > 1
 
 	if (isRealDate(created)) {
+		const author = getDisplayName(created_by)
+		const initials = author
+			.split(/\s+/)
+			.filter(Boolean)
+			.slice(0, 2)
+			.map(part => part[0]?.toUpperCase() ?? '')
+			.join('')
+
 		items.push({
 			key: 'created',
-			label: t('task.detail.activityCreated', [getDisplayName(created_by)]),
+			label: t('task.detail.activityCreated', [author]),
 			relative: formatDateSince(created as string),
 			datetime: formatISO(created as string),
 			tooltip: formatDateLong(created as string),
 			icon: 'plus',
+			initials: initials || undefined,
 		})
 	}
 
@@ -324,9 +374,18 @@ watch(attachmentsEnabled, enabled => {
 	}
 })
 
+const sortedMilestones = computed(() => activitySortDesc.value
+	? [...milestones.value].reverse()
+	: milestones.value)
+
+const sortLabel = computed(() => activitySortDesc.value
+	? tFallback('task.detail.activitySortNewestTop', 'Newest at the top')
+	: tFallback('task.detail.activitySortNewestBottom', 'Newest at the bottom'))
+
 watch(() => props.task.id, () => {
 	activeTab.value = 'activity'
 	activityView.value = 'all'
+	activitySortDesc.value = false
 })
 
 function moveTab(direction: number) {
@@ -376,21 +435,29 @@ defineExpose({
 
 .activity-panel__tabs {
 	display: flex;
-	flex-wrap: wrap;
-	gap: var(--space-1);
-	padding-block-end: var(--space-3);
+	flex-wrap: nowrap;
+	gap: var(--space-4);
+	padding-block-end: 0;
 	border-block-end: 1px solid var(--grey-200);
 	margin-block-end: var(--space-3);
 	min-inline-size: 0;
+	overflow-x: auto;
+	scrollbar-width: none;
+
+	&::-webkit-scrollbar {
+		display: none;
+	}
 }
 
 .activity-panel__tab {
 	display: inline-flex;
 	align-items: center;
 	gap: var(--space-1);
-	padding: var(--space-1) var(--space-2);
-	border: 1px solid transparent;
-	border-radius: var(--radius-full);
+	padding: .55rem .1rem;
+	border: 0;
+	border-block-end: 2px solid transparent;
+	border-radius: 0;
+	margin-block-end: -1px;
 	background: transparent;
 	color: var(--text-muted);
 	font-size: var(--text-meta);
@@ -398,18 +465,16 @@ defineExpose({
 	line-height: 1.25;
 	cursor: pointer;
 	white-space: nowrap;
-	transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast);
+	transition: color var(--transition-fast), border-color var(--transition-fast);
 
 	&:hover,
 	&:focus-visible {
 		color: var(--text);
-		background-color: var(--grey-100);
 	}
 
 	&.is-active {
 		color: var(--text);
-		background-color: var(--grey-100);
-		border-color: var(--grey-300);
+		border-block-end-color: var(--primary);
 	}
 }
 
@@ -420,19 +485,97 @@ defineExpose({
 .activity-panel__count {
 	padding-inline: .35rem;
 	border-radius: var(--radius-full);
-	background-color: var(--primary);
-	color: var(--white);
+	background-color: var(--grey-200);
+	color: var(--text-muted);
 	font-size: var(--text-meta-xs);
 	font-weight: 700;
 	line-height: 1.4;
 }
 
+.activity-panel__tab.is-active .activity-panel__count {
+	background-color: var(--primary);
+	color: var(--white);
+}
+
 .activity-panel__panels {
+	flex: 1 1 auto;
 	min-inline-size: 0;
+	min-block-size: 0;
 }
 
 .activity-panel__section {
 	min-inline-size: 0;
+}
+
+.activity-timeline {
+	display: flex;
+	flex-direction: column;
+	min-inline-size: 0;
+}
+
+.activity-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-2);
+	padding-block-end: var(--space-3);
+	margin-block-end: var(--space-2);
+	border-block-end: 1px solid var(--border-subtle);
+}
+
+.activity-toolbar__filter {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-2);
+	min-inline-size: 0;
+}
+
+.activity-toolbar__filter-label {
+	display: inline-flex;
+	align-items: center;
+	padding: var(--space-1) var(--space-2);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-md);
+	background: var(--surface-primary);
+	color: var(--text-secondary);
+	font-size: var(--text-meta);
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.activity-toolbar__sort {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1);
+	margin-inline-start: auto;
+	padding: var(--space-1) var(--space-2);
+	border: 1px solid transparent;
+	border-radius: var(--radius-md);
+	background: transparent;
+	color: var(--text-muted);
+	font: inherit;
+	font-size: var(--text-meta-xs);
+	white-space: nowrap;
+	cursor: pointer;
+	transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast);
+
+	&:hover,
+	&:focus-visible {
+		color: var(--text);
+		background-color: var(--grey-100);
+		border-color: var(--border-subtle);
+	}
+}
+
+.activity-toolbar__sort-icon {
+	font-size: .625rem;
+	transition: transform var(--transition-fast);
+
+	&.is-ascending {
+		transform: rotate(180deg);
+	}
 }
 
 .activity-subtabs {
@@ -443,7 +586,6 @@ defineExpose({
 	border: 1px solid var(--border);
 	border-radius: var(--radius-full);
 	background-color: var(--grey-100);
-	margin-block-end: var(--space-3);
 }
 
 .activity-subtab {
@@ -500,6 +642,32 @@ defineExpose({
 	}
 }
 
+.activity-feed__avatar {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 1.6rem;
+	block-size: 1.6rem;
+	flex: 0 0 auto;
+	border-radius: var(--radius-full);
+	background-color: var(--primary);
+	color: var(--white);
+	font-size: .625rem;
+	font-weight: 700;
+	letter-spacing: .02em;
+	line-height: 1;
+	z-index: 1;
+}
+
+.activity-feed__unread {
+	inline-size: .5rem;
+	block-size: .5rem;
+	flex: 0 0 auto;
+	margin-block-start: .45rem;
+	border-radius: var(--radius-full);
+	background-color: var(--primary);
+}
+
 .activity-feed__icon {
 	display: inline-flex;
 	align-items: center;
@@ -517,6 +685,7 @@ defineExpose({
 
 .activity-feed__body {
 	display: flex;
+	flex: 1 1 auto;
 	flex-wrap: wrap;
 	align-items: baseline;
 	gap: var(--space-1) var(--space-2);
@@ -552,6 +721,15 @@ defineExpose({
 	padding-block-start: var(--space-2);
 }
 
+// The section heading inside the shared comments component acts as a small
+// group label in the single activity timeline.
+.activity-panel :deep(.comments-heading) {
+	margin-block: var(--space-3) var(--space-2);
+	color: var(--text-muted);
+	font-size: var(--text-meta);
+	font-weight: 600;
+}
+
 .activity-panel__link {
 	display: inline-flex;
 	align-items: center;
@@ -572,9 +750,19 @@ defineExpose({
 }
 
 @media screen and (max-width: $bp-tablet) {
+	.activity-panel__tabs {
+		gap: var(--space-3);
+	}
+
 	.activity-panel__tab {
-		flex: 1 1 auto;
-		justify-content: center;
+		padding-block: .5rem;
+	}
+}
+
+@media screen and (width <= 480px) {
+	.activity-panel__tabs {
+		flex-wrap: wrap;
+		overflow-x: visible;
 	}
 }
 </style>

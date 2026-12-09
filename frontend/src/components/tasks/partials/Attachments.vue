@@ -73,7 +73,7 @@
 			<div id="attachments-body">
 				<div
 					v-if="attachments.length > 0"
-					class="files"
+					class="files attachments-card"
 					:class="`is-${viewMode}`"
 				>
 					<div
@@ -763,6 +763,13 @@ defineExpose({openFilePicker})
 
 .files {
 	margin-block-end: 1rem;
+}
+
+.files.attachments-card {
+	padding: .25rem .5rem;
+	border: 1px solid var(--border-subtle);
+	border-radius: var(--radius-md);
+	background: var(--surface-primary);
 }
 
 .attachment {

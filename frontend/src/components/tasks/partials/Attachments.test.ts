@@ -410,6 +410,13 @@ describe('Attachments layout', () => {
 		click.mockRestore()
 	})
 
+	it('renders the attachment list as a card surface', async () => {
+		const wrapper = mountAttachments()
+		await flushPromises()
+
+		expect(wrapper.find('.files').classes()).toContain('attachments-card')
+	})
+
 	it('hides the add control and destructive actions without edit permission', async () => {
 		const wrapper = mountAttachments(false)
 		await flushPromises()
