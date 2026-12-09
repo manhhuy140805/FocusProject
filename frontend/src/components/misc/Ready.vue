@@ -56,7 +56,11 @@
 			v-if="baseStore.loading"
 			class="vikunja-loading"
 		>
-			<Logo class="logo" />
+			<img
+				src="/images/logo-focus-project/focus-project-icon.png"
+				alt="FocusProject"
+				class="logo"
+			>
 			<p>
 				<span class="loader-container is-loading-small is-loading" />
 				{{ $t('ready.loading') }}
@@ -66,7 +70,6 @@
 </template>
 
 <script lang="ts" setup>
-import Logo from '@/assets/logo.svg?component'
 import ApiConfig from '@/components/misc/ApiConfig.vue'
 import Message from '@/components/misc/Message.vue'
 import CustomTransition from '@/components/misc/CustomTransition.vue'
@@ -116,8 +119,13 @@ const baseStore = useBaseStore()
 }
 
 .offline {
-	background: url('@/assets/llama-nightscape.jpg') no-repeat center;
-	background-size: cover;
+	background-color: #171331;
+	background-image:
+		url('/images/logo-focus-project/focus-project-icon.png'),
+		linear-gradient(155deg, #221c4d 0%, #171331 55%, #0d0b1d 100%);
+	background-repeat: no-repeat;
+	background-position: center;
+	background-size: min(28vmin, 200px), cover;
 	block-size: 100vh;
 }
 

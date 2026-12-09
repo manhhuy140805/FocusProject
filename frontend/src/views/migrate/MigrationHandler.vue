@@ -80,7 +80,11 @@
 								:key="i"
 							/>
 						</div>
-						<Logo class="logo" />
+						<img
+							src="/images/logo-focus-project/focus-project-icon.png"
+							alt="FocusProject"
+							class="logo"
+						>
 					</div>
 					<p>{{ $t('migrate.inProgress') }}</p>
 				</div>
@@ -163,7 +167,6 @@ import {computed, nextTick, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {useRoute, useRouter} from 'vue-router'
 
-import Logo from '@/assets/logo.svg?component'
 import Message from '@/components/misc/Message.vue'
 import MigrationCredentialsForm, {type MigrationCredentials} from './MigrationCredentialsForm.vue'
 
