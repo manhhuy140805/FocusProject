@@ -400,6 +400,24 @@ describe('KanbanCard', () => {
 		expect(dueDate.get('time').attributes('datetime')).toBe(formatISO(detailedTask.due_date))
 	})
 
+	it('lays out the compact reference card with an identifier line, clamped title and footer', () => {
+		const wrapper = mountCard(detailedTask)
+
+		expect(wrapper.find('.kanban-card__accent').exists()).toBe(true)
+		expect(wrapper.get('.kanban-card__body .kanban-card__id').text()).toContain('PROJ-10')
+		expect(wrapper.get('.kanban-card__id').classes()).toContain('task-id')
+		expect(wrapper.find('.kanban-card__title').exists()).toBe(true)
+		expect(wrapper.find('.kanban-card__footer .footer__meta').exists()).toBe(true)
+		expect(wrapper.find('.kanban-card__footer .footer__assignees').exists()).toBe(true)
+	})
+
+	it('shows no type chip or project line for a task on its own board', () => {
+		const wrapper = mountCard(detailedTask)
+
+		expect(wrapper.find('.kanban-card__type').exists()).toBe(false)
+		expect(wrapper.find('.project-title').exists()).toBe(false)
+	})
+
 	it('caps labels and keeps a very long title in a real card', () => {
 		const wrapper = mountCard(normalizeTask({
 			...detailedTask,
