@@ -27,44 +27,61 @@
 		<div class="comments">
 			<span
 				v-if="listPending"
-				class="is-flex is-align-items-center mbs-4 mbe-4 mis-2"
+				class="comments-loading is-flex is-align-items-center mbs-4 mbe-4 mis-2"
 			>
 				<span class="loader is-inline-block mie-2" />
 				{{ $t('task.comment.loading') }}
 			</span>
+			<div
+				v-else-if="commentQuery.isError.value"
+				class="comments-error"
+				role="alert"
+			>
+				<p>{{ $t('task.comment.loadError') }}</p>
+				<BaseButton
+					class="comments-retry"
+					@click="refetchComments()"
+				>
+					{{ $t('task.comment.retry') }}
+				</BaseButton>
+			</div>
+			<p
+				v-else-if="comments.length === 0"
+				class="comments-empty"
+			>
+				{{ canWrite ? $t('task.comment.empty') : $t('task.comment.none') }}
+			</p>
 			<div
 				v-for="c in comments"
 				:id="`comment-${c.id}`"
 				:key="c.id"
 				class="media comment"
 			>
-				<figure class="media-left is-hidden-mobile">
+				<figure class="media-left">
 					<UserAvatar
 						:user="c.author"
-						:size="48"
+						:size="32"
 						class="image is-avatar"
 					/>
 					<figcaption class="is-sr-only">
 						{{ $t('misc.avatarOfUser', {user: getDisplayName(c.author)}) }}
 					</figcaption>
 				</figure>
-				<div class="media-content">
+				<div class="media-content comment-card">
 					<div class="comment-info">
-						<UserAvatar
-							:user="c.author"
-							:size="20"
-							class="image is-avatar d-print-none"
-						/>
 						<strong>{{ getDisplayName(c.author) }}</strong>
-						<span
+						<span class="comment-verb">{{ $t('task.comment.commented') }}</span>
+						<time
 							v-tooltip="formatDateLong(c.created)"
-							class="has-text-grey"
+							:datetime="formatISO(c.created)"
+							class="comment-time"
 						>
-							{{ formatDisplayDate(c.created) }}
-						</span>
+							{{ formatDateSince(c.created) }}
+						</time>
 						<span
 							v-if="c.created && c.updated && +new Date(c.created) !== +new Date(c.updated)"
 							v-tooltip="formatDateLong(c.updated)"
+							class="comment-edited"
 						>
 							· {{ $t('task.comment.edited', {date: formatDisplayDate(c.updated)}) }}
 						</span>
@@ -137,7 +154,7 @@
 
 			<div
 				v-if="canWrite"
-				class="media comment d-print-none"
+				class="media comment comment-composer d-print-none"
 				:class="{'new-comment-top': commentSortOrder === 'desc'}"
 			>
 				<figure class="media-left is-hidden-mobile">
@@ -238,7 +255,7 @@ import type {Task as ITask} from '@/client/generated'
 
 import {generateAttachmentUrl} from '@/helpers/attachments'
 import {useUploadAttachmentsMutation} from '@/client/queries/attachments'
-import {formatDateLong, formatDisplayDate} from '@/helpers/time/formatDate'
+import {formatDateLong, formatDateSince, formatDisplayDate, formatISO} from '@/helpers/time/formatDate'
 import {clearEditorDraft} from '@/helpers/editorDraftStorage'
 import {getDisplayName} from '@/helpers/user'
 import {useConfigStore} from '@/stores/config'
@@ -386,6 +403,10 @@ function attachmentUpload(files: File[] | FileList): Promise<string[]> {
 async function changePage(page: number) {
 	commentsRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' })
 	currentPage.value = page
+}
+
+async function refetchComments() {
+	await commentQuery.refetch()
 }
 
 async function toggleSortOrder() {
@@ -553,41 +574,58 @@ function getCommentUrl(commentId: string) {
 
 .comment-info {
 	display: flex;
-	align-items: center;
-	gap: .5rem;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: .25rem .5rem;
+	color: var(--text-muted);
 
-	img {
-		@media screen and (max-width: $tablet) {
-			display: block;
-			inline-size: 20px;
-			block-size: 20px;
-			padding-inline-end: 0;
-			margin-inline-end: .5rem;
-		}
-
-		@media screen and (min-width: $tablet) {
-			display: none;
-		}
+	strong {
+		color: var(--text);
+		font-size: var(--text-meta);
+		font-weight: 600;
 	}
-
 
 	span,
+	time,
 	.comment-permalink {
-		font-size: .75rem;
-		line-height: 1;
+		font-size: var(--text-meta-xs);
+		line-height: 1.4;
+	}
+
+	.comment-verb,
+	.comment-time,
+	.comment-edited {
+		color: var(--text-muted);
 	}
 
 	.comment-permalink {
-		font-size: 1rem;
+		display: inline-flex;
+		align-items: center;
+		padding: .2rem;
 		border: 1px solid transparent;
-		padding: 0.25rem;
-		border-radius: 1rem;
-		color: var(--grey, hsl(0, 0%, 48%));
+		border-radius: var(--radius-full);
+		color: var(--grey-500);
+		opacity: 0;
+		transition: opacity var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+
+		&:hover,
+		&:focus-visible {
+			color: var(--text);
+			border-color: var(--border);
+		}
 	}
-	.comment-permalink:hover {
-		color: var(--grey-dark, hsl(0, 0%, 29%));
-		border-color: var(--grey-dark, hsl(0, 0%, 29%));
-	}
+}
+
+.comment:hover .comment-permalink,
+.comment:focus-within .comment-permalink {
+	opacity: 1;
+}
+
+.comment-card {
+	padding: var(--space-3) var(--space-4);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-lg);
+	background-color: var(--surface-primary);
 }
 
 .image.is-avatar {
@@ -600,6 +638,38 @@ function getCommentUrl(commentId: string) {
 	flex-shrink: 1;
 	text-align: inherit;
 	inline-size: calc(100% - 48px - 2rem);
+	min-inline-size: 0;
+}
+
+.comments-empty {
+	padding: var(--space-4);
+	border: 1px dashed var(--border);
+	border-radius: var(--radius-lg);
+	color: var(--text-muted);
+	font-size: var(--text-meta);
+	text-align: center;
+}
+
+.comments-error {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-2);
+	padding: var(--space-3) var(--space-4);
+	border: 1px solid var(--danger);
+	border-radius: var(--radius-md);
+	color: var(--danger-text);
+	font-size: var(--text-meta);
+
+	p {
+		margin: 0;
+	}
+}
+
+.comments-loading {
+	color: var(--text-muted);
+	font-size: var(--text-meta);
 }
 
 .comments-heading {
@@ -632,6 +702,24 @@ function getCommentUrl(commentId: string) {
 
 .comments-container {
 	scroll-margin-block-start: 4rem;
+}
+
+.comment-composer .media-content {
+	padding: var(--space-3) var(--space-4);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-lg);
+	background-color: var(--surface-primary);
+}
+
+@media screen and (max-width: $tablet) {
+	.comment-card,
+	.comment-composer .media-content {
+		padding: var(--space-2) var(--space-3);
+	}
+
+	.media-left {
+		margin-inline: 0 .35rem !important;
+	}
 }
 
 .media.comment {

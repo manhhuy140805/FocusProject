@@ -167,6 +167,49 @@ describe('ActivityPanel', () => {
 		expect(wrapper.find('#activity-tab-relations').attributes('aria-selected')).toBe('true')
 	})
 
+	it('filters between all, activity only and comments only', async () => {
+		const wrapper = mountPanel()
+
+		expect(wrapper.find('.activity-feed').exists()).toBe(true)
+		expect(wrapper.find('.comments-stub').exists()).toBe(true)
+
+		await wrapper.find('[data-activity-view="activity"]').trigger('click')
+		expect(wrapper.find('.activity-feed').exists()).toBe(true)
+		expect(wrapper.find('.comments-stub').exists()).toBe(false)
+
+		await wrapper.find('[data-activity-view="comments"]').trigger('click')
+		expect(wrapper.find('.activity-feed').exists()).toBe(false)
+		expect(wrapper.find('.comments-stub').exists()).toBe(true)
+
+		await wrapper.find('[data-activity-view="all"]').trigger('click')
+		expect(wrapper.find('.activity-feed').exists()).toBe(true)
+		expect(wrapper.find('.comments-stub').exists()).toBe(true)
+	})
+
+	it('never fabricates property history rows', () => {
+		const wrapper = mountPanel()
+		const text = wrapper.text()
+
+		expect(text).not.toContain('state changed')
+		expect(text).not.toContain('assignee changed')
+		expect(text).not.toContain('added to the cycle')
+	})
+
+	it('does not show a Done event for an unfinished task with a zero-value done_at', () => {
+		const wrapper = mountPanel(makeTask({done: false, done_at: '0001-01-01T00:00:00Z'}))
+		const labels = wrapper.findAll('.activity-feed__text').map(node => node.text())
+
+		expect(labels.some(label => label === 'Done')).toBe(false)
+		expect(labels).toContain('Updated')
+	})
+
+	it('hides the activity view filters when comments are disabled', () => {
+		const wrapper = mountPanel(makeTask(), {comments: false})
+
+		expect(wrapper.find('.activity-subtabs').exists()).toBe(false)
+		expect(wrapper.find('.comments-stub').exists()).toBe(false)
+	})
+
 	it('moves focus into the relation search when the form opens from another tab', async () => {
 		const host = document.createElement('div')
 		document.body.append(host)

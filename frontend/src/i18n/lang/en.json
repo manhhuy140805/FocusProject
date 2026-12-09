@@ -1413,7 +1413,12 @@
         "delete": "Delete",
         "favorite": "Add to favorites",
         "unfavorite": "Remove from favorites"
-      }
+      },
+      "all": "All",
+      "activityView": "Activity view",
+      "activityCreated": "Created by {0}",
+      "activityUpdated": "Updated",
+      "activityDone": "Done"
     },
     "peek": {
       "expand": "Expand task detail",
@@ -1496,7 +1501,12 @@
       "sortOldestFirst": "Oldest first",
       "reply": "Reply",
       "jumpToOriginal": "Jump to original comment",
-      "deletedComment": "deleted comment"
+      "deletedComment": "deleted comment",
+      "commented": "commented",
+      "empty": "No comments yet. Start the conversation below.",
+      "loadError": "Comments could not be loaded.",
+      "retry": "Try again",
+      "none": "No comments yet."
     },
     "mention": {
       "noUsersFound": "No users found"

@@ -45,21 +45,21 @@ const mounted: VueWrapper[] = []
 const renderErrors: unknown[] = []
 
 // Mirrors TaskDetailView: the task detail query owns the attachment list, the component only renders it.
-const TaskHost = defineComponent({
-	setup() {
-		const query = useQuery(taskQuery(1))
-		return () => query.data.value === undefined
-			? null
-			: h(Attachments, {task: query.data.value as ITask})
-	},
-})
-
-function mountAttachments() {
+function mountAttachments(editEnabled = true) {
 	const queryClient = new QueryClient({defaultOptions: {queries: {
 		retry: false,
 		staleTime: Infinity,
 	}}})
 	queryClient.setQueryData(taskKeys.detail(1), normalizeTask(task))
+
+	const TaskHost = defineComponent({
+		setup() {
+			const query = useQuery(taskQuery(1))
+			return () => query.data.value === undefined
+				? null
+				: h(Attachments, {task: query.data.value as ITask, editEnabled})
+		},
+	})
 
 	const wrapper = mount(TaskHost, {
 		attachTo: document.body,
@@ -385,5 +385,37 @@ describe('Attachments layout', () => {
 		await wrapper.find('[aria-label="task.attachment.viewGallery"]').trigger('click')
 		expect(wrapper.find('.files').classes()).toContain('is-gallery')
 		expect(localStorage.getItem('taskAttachmentsViewMode')).toBe('gallery')
+	})
+
+	it('renders a compact row with file name and size like the reference', async () => {
+		const wrapper = mountAttachments()
+		await flushPromises()
+
+		const row = wrapper.find('.attachment')
+		expect(row.find('.filename').text()).toBe('invoice.pdf')
+		expect(row.find('.attachment-size').text()).toBe('1.21 KB')
+		expect(row.find('.attachment-actions').exists()).toBe(true)
+	})
+
+	it('opens the file picker from the header add control', async () => {
+		const wrapper = mountAttachments()
+		await flushPromises()
+
+		const input = wrapper.find('input[type="file"]').element as HTMLInputElement
+		const click = vi.spyOn(input, 'click').mockImplementation(() => {})
+
+		await wrapper.find('.attachments-add').trigger('click')
+
+		expect(click).toHaveBeenCalledOnce()
+		click.mockRestore()
+	})
+
+	it('hides the add control and destructive actions without edit permission', async () => {
+		const wrapper = mountAttachments(false)
+		await flushPromises()
+
+		expect(wrapper.find('.attachments-add').exists()).toBe(false)
+		expect(wrapper.find('[aria-label="task.attachment.deleteTooltip"]').exists()).toBe(false)
+		expect(wrapper.find('[aria-label="task.attachment.setAsCover"]').exists()).toBe(false)
 	})
 })

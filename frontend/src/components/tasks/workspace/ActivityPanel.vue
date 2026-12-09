@@ -46,35 +46,65 @@
 				aria-labelledby="activity-tab-activity"
 				class="activity-panel__section"
 			>
-				<ol
-					v-if="milestones.length > 0"
-					class="activity-panel__timeline"
-				>
-					<li
-						v-for="milestone in milestones"
-						:key="milestone.key"
-						class="activity-panel__milestone"
-					>
-						<span
-							class="activity-panel__milestone-icon"
-							aria-hidden="true"
-						>
-							<Icon :icon="milestone.icon" />
-						</span>
-						<time
-							:datetime="milestone.datetime"
-							:title="milestone.tooltip"
-							class="activity-panel__milestone-text"
-						>
-							{{ milestone.label }}
-						</time>
-					</li>
-				</ol>
-				<p class="activity-panel__note">
-					{{ tFallback('task.detail.activityNote', 'Detailed field-change history is not provided by this Vikunja server.') }}
-				</p>
-				<Comments
+				<div
 					v-if="commentsEnabled"
+					class="activity-subtabs"
+					role="group"
+					:aria-label="tFallback('task.detail.activityView', 'Activity view')"
+				>
+					<button
+						v-for="view in activityViews"
+						:key="view.id"
+						type="button"
+						class="activity-subtab"
+						:class="{'is-active': activityView === view.id}"
+						:data-activity-view="view.id"
+						:aria-pressed="activityView === view.id"
+						@click="activityView = view.id"
+					>
+						{{ view.label }}
+					</button>
+				</div>
+
+				<div
+					v-if="activityView !== 'comments'"
+					class="activity-feed-wrap"
+				>
+					<ol
+						v-if="milestones.length > 0"
+						class="activity-feed"
+					>
+						<li
+							v-for="milestone in milestones"
+							:key="milestone.key"
+							class="activity-feed__item"
+						>
+							<span
+								class="activity-feed__icon"
+								aria-hidden="true"
+							>
+								<Icon :icon="milestone.icon" />
+							</span>
+							<div class="activity-feed__body">
+								<time
+									:datetime="milestone.datetime"
+									:title="milestone.tooltip"
+									class="activity-feed__text"
+								>
+									{{ milestone.label }}
+								</time>
+								<span class="activity-feed__time">
+									{{ milestone.relative }}
+								</span>
+							</div>
+						</li>
+					</ol>
+					<p class="activity-panel__note">
+						{{ tFallback('task.detail.activityNote', 'Detailed field-change history is not provided by this Vikunja server.') }}
+					</p>
+				</div>
+				<Comments
+					v-if="commentsEnabled && activityView !== 'activity'"
 					:can-write="canWrite"
 					:task-id="task.id ?? 0"
 					:project-id="task.project_id ?? 0"
@@ -160,11 +190,12 @@ import RelatedTasks from '@/components/tasks/partials/RelatedTasks.vue'
 import EmptyState from '@/components/misc/EmptyState.vue'
 import Icon from '@/components/misc/Icon'
 
-import {formatDateLong, formatDisplayDate, formatISO} from '@/helpers/time/formatDate'
+import {formatDateLong, formatDateSince, formatISO} from '@/helpers/time/formatDate'
 import {getDisplayName} from '@/helpers/user'
 import {useConfigStore} from '@/stores/config'
 
 type ActivityTab = 'activity' | 'files' | 'relations' | 'ai-agent'
+type ActivityView = 'all' | 'activity' | 'comments'
 
 interface TabDefinition {
 	id: ActivityTab,
@@ -176,6 +207,7 @@ interface TabDefinition {
 interface Milestone {
 	key: string,
 	label: string,
+	relative: string,
 	datetime: string,
 	tooltip: string,
 	icon: IconProp,
@@ -192,6 +224,7 @@ const configStore = useConfigStore()
 const panelRef = ref<HTMLElement | null>(null)
 const attachmentsRef = ref<InstanceType<typeof Attachments> | null>(null)
 const activeTab = ref<ActivityTab>('activity')
+const activityView = ref<ActivityView>('all')
 
 const commentsEnabled = computed(() => configStore.task_comments_enabled)
 const attachmentsEnabled = computed(() => configStore.task_attachments_enabled)
@@ -204,6 +237,12 @@ const relationCount = computed(() => Object.entries(props.task.related_tasks ?? 
 function tFallback(key: string, fallback: string) {
 	return te(key) ? t(key) : fallback
 }
+
+const activityViews = computed<{id: ActivityView, label: string}[]>(() => [
+	{id: 'all', label: tFallback('task.detail.all', 'All')},
+	{id: 'activity', label: tFallback('task.detail.activity', 'Activity')},
+	{id: 'comments', label: t('task.comment.title')},
+])
 
 const tabs = computed<TabDefinition[]>(() => {
 	const items: TabDefinition[] = [{
@@ -240,33 +279,38 @@ const tabs = computed<TabDefinition[]>(() => {
 const milestones = computed<Milestone[]>(() => {
 	const items: Milestone[] = []
 	const {created, created_by, updated, done_at} = props.task
+	const isRealDate = (value?: string | null) => Boolean(value) && new Date(value as string).getFullYear() > 1
 
-	if (created) {
+	if (isRealDate(created)) {
 		items.push({
 			key: 'created',
-			label: t('task.detail.created', [formatDisplayDate(created), getDisplayName(created_by)]),
-			datetime: formatISO(created),
-			tooltip: formatDateLong(created),
+			label: t('task.detail.activityCreated', [getDisplayName(created_by)]),
+			relative: formatDateSince(created as string),
+			datetime: formatISO(created as string),
+			tooltip: formatDateLong(created as string),
 			icon: 'plus',
 		})
 	}
 
-	if (updated) {
+	if (isRealDate(updated)) {
 		items.push({
 			key: 'updated',
-			label: t('task.detail.updated', [formatDisplayDate(updated)]),
-			datetime: formatISO(updated),
-			tooltip: formatDateLong(updated),
+			label: t('task.detail.activityUpdated'),
+			relative: formatDateSince(updated as string),
+			datetime: formatISO(updated as string),
+			tooltip: formatDateLong(updated as string),
 			icon: 'pen',
 		})
 	}
 
-	if (done_at) {
+	// A task that is not done can still carry the API's zero-value done_at, which is not an event.
+	if (props.task.done && isRealDate(done_at)) {
 		items.push({
 			key: 'done',
-			label: t('task.detail.doneAt', [formatDisplayDate(done_at)]),
-			datetime: formatISO(done_at),
-			tooltip: formatDateLong(done_at),
+			label: t('task.detail.activityDone'),
+			relative: formatDateSince(done_at as string),
+			datetime: formatISO(done_at as string),
+			tooltip: formatDateLong(done_at as string),
 			icon: 'check',
 		})
 	}
@@ -282,6 +326,7 @@ watch(attachmentsEnabled, enabled => {
 
 watch(() => props.task.id, () => {
 	activeTab.value = 'activity'
+	activityView.value = 'all'
 })
 
 function moveTab(direction: number) {
@@ -390,39 +435,105 @@ defineExpose({
 	min-inline-size: 0;
 }
 
-.activity-panel__timeline {
+.activity-subtabs {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1);
+	padding: .125rem;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-full);
+	background-color: var(--grey-100);
+	margin-block-end: var(--space-3);
+}
+
+.activity-subtab {
+	padding: var(--space-1) var(--space-3);
+	border: 0;
+	border-radius: var(--radius-full);
+	background: transparent;
+	color: var(--text-muted);
+	font: inherit;
+	font-size: var(--text-meta-xs);
+	font-weight: 600;
+	line-height: 1.4;
+	cursor: pointer;
+	transition: color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
+
+	&:hover,
+	&:focus-visible {
+		color: var(--text);
+	}
+
+	&.is-active {
+		background-color: var(--surface-primary);
+		color: var(--text);
+		box-shadow: var(--shadow-xs);
+	}
+}
+
+.activity-feed-wrap {
+	min-inline-size: 0;
+}
+
+.activity-feed {
 	list-style: none;
 	margin: 0;
 	padding: 0;
-	display: flex;
-	flex-direction: column;
-	gap: var(--space-2);
 }
 
-.activity-panel__milestone {
+.activity-feed__item {
+	position: relative;
 	display: flex;
 	align-items: flex-start;
-	gap: var(--space-2);
+	gap: var(--space-3);
+	padding-block-end: var(--space-3);
+
+	// Timeline rail, drawn between the icon centres.
+	&:not(:last-child)::before {
+		position: absolute;
+		inset-block-start: 1.6rem;
+		inset-block-end: 0;
+		inset-inline-start: .8rem;
+		inline-size: 1px;
+		background-color: var(--border);
+		content: '';
+	}
+}
+
+.activity-feed__icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 1.6rem;
+	block-size: 1.6rem;
+	flex: 0 0 auto;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-full);
+	background-color: var(--surface-primary);
 	color: var(--text-muted);
+	font-size: .6875rem;
+	z-index: 1;
+}
+
+.activity-feed__body {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: var(--space-1) var(--space-2);
+	min-inline-size: 0;
+	padding-block-start: .15rem;
+}
+
+.activity-feed__text {
+	color: var(--text);
 	font-size: var(--text-meta);
 	line-height: var(--leading-normal);
 }
 
-.activity-panel__milestone-icon {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	inline-size: 1.5rem;
-	block-size: 1.5rem;
-	flex: 0 0 auto;
-	border-radius: var(--radius-full);
-	background-color: var(--grey-100);
-	color: var(--grey-500);
-	font-size: .6875rem;
-}
-
-.activity-panel__milestone-text {
-	min-inline-size: 0;
+.activity-feed__time {
+	color: var(--text-muted);
+	font-size: var(--text-meta-xs);
+	white-space: nowrap;
 }
 
 .activity-panel__note {

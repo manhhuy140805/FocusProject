@@ -157,12 +157,12 @@ func Init() {
 
 	log.Infof("Instance ID: %s", instanceID)
 
-	// No license key configured — free mode. Clear any state persisted by a
-	// previous run (e.g. via Redis) so a removed key can't leave stale
-	// Licensed=true entitlements behind.
+	// No license key configured — unlock every known feature instead of
+	// degrading to free mode. Overwrites any state persisted by a previous run
+	// (e.g. via Redis), so a removed key cannot leave stale entitlements behind.
 	if key == "" {
 		log.Debugf("No license key configured.")
-		degradeToFree("No license key configured.")
+		enableAllFeatures()
 		return
 	}
 
@@ -208,6 +208,24 @@ func Init() {
 	// Start background goroutine
 	stopCh = make(chan struct{})
 	go backgroundLoop(key)
+}
+
+// enableAllFeatures grants every known licensed feature without contacting the
+// license server. Used when no license key is configured so the instance runs
+// with all pro features unlocked.
+func enableAllFeatures() {
+	features := make([]Feature, 0, len(featureToString))
+	for f := range featureToString {
+		features = append(features, f)
+	}
+
+	applyResponse(&Response{
+		Valid:     true,
+		Features:  features,
+		ExpiresAt: time.Now().AddDate(100, 0, 0),
+	})
+
+	log.Infof("No license key configured; all pro features are enabled.")
 }
 
 // SetForTests enables the given features. Pair with ResetForTests to avoid bleeding state between tests.

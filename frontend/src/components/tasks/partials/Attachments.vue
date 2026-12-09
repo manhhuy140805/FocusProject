@@ -42,6 +42,15 @@
 					<Icon :icon="mode.icon" />
 				</BaseButton>
 			</span>
+			<BaseButton
+				v-if="editEnabled"
+				v-tooltip="$t('task.attachment.upload')"
+				:aria-label="$t('task.attachment.upload')"
+				class="attachments-add"
+				@click="openFilePicker()"
+			>
+				<Icon icon="plus" />
+			</BaseButton>
 		</h2>
 
 		<input
@@ -676,7 +685,7 @@ defineExpose({openFilePicker})
 	}
 
 	@media screen and (max-width: $tablet) {
-		.button {
+		#attachments-body > .button {
 			inline-size: 100%;
 		}
 	}
@@ -684,6 +693,7 @@ defineExpose({openFilePicker})
 
 .attachments-heading {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
 	gap: .5rem;
@@ -717,6 +727,19 @@ defineExpose({openFilePicker})
 
 	&.is-collapsed {
 		transform: rotate(-90deg);
+	}
+}
+
+.attachments-add {
+	padding: .25rem;
+	border-radius: var(--radius-sm);
+	color: var(--text-muted);
+	transition: color var(--transition-fast), background-color var(--transition-fast);
+
+	&:hover,
+	&:focus-visible {
+		color: var(--text);
+		background-color: var(--grey-100);
 	}
 }
 
@@ -829,23 +852,32 @@ defineExpose({openFilePicker})
 
 .files.is-detailed .attachment {
 	display: grid;
-	grid-template-columns: 9rem auto 1fr;
-	grid-template-rows: auto auto auto 1fr;
+	grid-template-columns: 2.5rem minmax(0, 1fr) auto auto;
 	grid-template-areas:
-		"preview name name"
-		"preview created size"
-		"preview audio audio"
-		"preview actions actions";
+		"preview name size actions"
+		"preview audio audio actions";
 	align-items: center;
-	padding: .5rem;
+	gap: .125rem .75rem;
+	padding: .45rem .25rem;
+	border-block-end: 1px solid var(--border);
+	border-radius: 0;
+
+	&:last-child {
+		border-block-end: 0;
+	}
 
 	.preview-open {
 		grid-area: preview;
-		display: block;
-		overflow: visible;
-		inline-size: 8rem;
-		block-size: 5.2rem;
-		background: transparent;
+		display: flex;
+		overflow: hidden;
+		inline-size: 2.5rem;
+		block-size: 2.5rem;
+		border-radius: var(--radius-md);
+		background: var(--grey-100);
+
+		:deep(.icon-wrapper svg) {
+			font-size: 1.15rem;
+		}
 	}
 
 	// lets the name and audio player take their own grid areas
@@ -855,31 +887,23 @@ defineExpose({openFilePicker})
 
 	.attachment-open {
 		grid-area: name;
-		min-block-size: 2rem;
+		min-block-size: 0;
 	}
 
 	.filename {
 		white-space: normal;
-		word-break: break-all;
-	}
-
-	.attachment-created,
-	.attachment-size,
-	.attachment-actions {
-		font-size: .9rem;
+		word-break: break-word;
 	}
 
 	.attachment-created {
-		grid-area: created;
-		padding-inline-end: .25rem;
-	}
-
-	.attachment-date {
 		display: none;
 	}
 
 	.attachment-size {
 		grid-area: size;
+		color: var(--text-muted);
+		font-size: var(--text-meta-xs);
+		text-align: end;
 	}
 
 	.audio-player,
@@ -890,8 +914,9 @@ defineExpose({openFilePicker})
 
 	.attachment-actions {
 		grid-area: actions;
-		align-self: start;
-		margin-block-start: .25rem;
+		align-self: center;
+		margin: 0;
+		font-size: var(--text-meta-xs);
 	}
 }
 
@@ -1098,11 +1123,14 @@ defineExpose({openFilePicker})
 // media queries never fire even though the attachment grid has less room.
 @container task-sidebar (max-width: 420px) {
 	.files.is-detailed .attachment {
-		grid-template-columns: 6rem auto 1fr;
+		grid-template-columns: 2.5rem minmax(0, 1fr) auto auto;
+		grid-template-areas:
+			"preview name size actions"
+			"preview audio audio actions";
 
 		.preview-open {
-			inline-size: 5rem;
-			block-size: 3.5rem;
+			inline-size: 2.5rem;
+			block-size: 2.5rem;
 		}
 	}
 
