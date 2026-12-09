@@ -171,8 +171,8 @@ function getBuildConfig(env: Record<string, string>) {
 				injectRegister: false,
 				useCredentials: true,
 				manifest: {
-					name: 'Vikunja',
-					short_name: 'Vikunja',
+					name: 'FocusProject',
+					short_name: 'FocusProject',
 					theme_color: '#1973ff',
 					icons: [
 						{
