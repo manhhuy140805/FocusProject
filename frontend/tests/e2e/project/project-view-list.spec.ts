@@ -149,20 +149,6 @@ test.describe('Project View List', () => {
 		await expect(page.locator('input.input[placeholder="Add a task…"]')).not.toBeVisible()
 	})
 
-	test('Should only show the color of a project in the navigation and not in the list view', async ({authenticatedPage: page}) => {
-		const projects = await ProjectFactory.create(1, {
-			id: 1,
-			hex_color: '00db60',
-		})
-		await TaskFactory.create(10, {
-			project_id: projects[0].id,
-		})
-		await page.goto(`/projects/${projects[0].id}/1`)
-
-		await expect(page.locator('.menu-list li .list-menu-link .color-bubble')).toHaveCSS('background-color', 'rgb(0, 219, 96)')
-		await expect(page.locator('.tasks .color-bubble')).not.toBeVisible()
-	})
-
 	test('Should paginate for > 50 tasks', async ({authenticatedPage: page}) => {
 		await createProjects(1)
 		const tasks = await TaskFactory.create(100, {

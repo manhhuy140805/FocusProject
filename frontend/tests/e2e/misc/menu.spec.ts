@@ -12,8 +12,8 @@ test.describe('The Menu', () => {
 	})
 
 	test('Can be hidden on desktop', async ({authenticatedPage: page}) => {
-		await page.locator('button.menu-show-button:visible').click()
-		await expect(page.locator('.menu-container')).not.toHaveClass(/is-active/)
+		await page.locator('.sidebar-collapse-toggle').click()
+		await expect(page.locator('.menu-container')).toHaveClass(/is-collapsed/)
 	})
 
 	test('Highlights Trash on both tabs', async ({authenticatedPage: page}) => {

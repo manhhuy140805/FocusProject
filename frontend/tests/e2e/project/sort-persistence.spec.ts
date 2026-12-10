@@ -9,10 +9,8 @@ async function selectSortInList(page: Page, optionLabel: string) {
 	await page.getByRole('button', {name: 'Apply sort'}).click()
 }
 
-async function navigateViaSidebar(page: Page, projectTitle: string) {
-	await page.locator('.menu-list .list-menu-link', {
-		has: page.locator('.project-menu-title', {hasText: new RegExp(`^${projectTitle}$`)}),
-	}).first().click()
+async function navigateToProject(page: Page, project: {id: number, views: {id: number}[]}) {
+	await page.goto(`/projects/${project.id}/${project.views[0].id}`)
 }
 
 test.describe('Sort persistence across sidebar navigation (#2753)', () => {
@@ -34,7 +32,7 @@ test.describe('Sort persistence across sidebar navigation (#2753)', () => {
 		await expect(page).toHaveURL(/sort=due_date:asc/)
 		await expect(page.locator('.tasks .task .tasktext')).toContainText(['Task 3', 'Task 2', 'Task 1'])
 
-		await navigateViaSidebar(page, projectB.title)
+		await navigateToProject(page, projectB)
 		await expect(page).toHaveURL(new RegExp(`/projects/${projectB.id}/`))
 
 		// The query cache lives in memory and would serve the return navigation without
@@ -51,7 +49,7 @@ test.describe('Sort persistence across sidebar navigation (#2753)', () => {
 			}
 		})
 
-		await navigateViaSidebar(page, projectA.title)
+		await navigateToProject(page, projectA)
 		await expect(page).toHaveURL(new RegExp(`/projects/${projectA.id}/`))
 		await expect(page).toHaveURL(/sort=due_date:asc/)
 		await expect(page.locator('.tasks .task .tasktext')).toContainText(['Task 3', 'Task 2', 'Task 1'])

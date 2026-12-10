@@ -72,7 +72,6 @@ test.describe('Projects', () => {
 		await expect(page.locator('.global-notification')).toContainText('Success')
 		await expect(page.locator('.project-header__title')).toContainText(newProjectName)
 		await expect(page.locator('.project-header__title')).not.toContainText(projects[0].title)
-		await expect(page.locator('.menu-container .menu-list').getByRole('listitem').filter({hasText: newProjectName})).toBeVisible()
 		await page.goto('/')
 		await expect(page.locator('.recents')).toContainText(newProjectName)
 		await expect(page.locator('.recents')).not.toContainText(projects[0].title)

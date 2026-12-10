@@ -26,6 +26,7 @@ test.describe('Quick actions with an IME keyboard', () => {
 		})
 
 		await page.goto('/')
+		await page.waitForLoadState('networkidle')
 		await page.getByRole('button', {name: 'Open the search/quick action bar'}).click()
 		const input = page.locator('.quick-actions .action-input input')
 		await expect(input).toBeFocused()
