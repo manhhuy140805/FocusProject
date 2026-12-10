@@ -32,16 +32,6 @@
 			v-else
 			class="api-url-info"
 		>
-			<i18n-t
-				keypath="apiConfig.use"
-				scope="global"
-			>
-				<span
-					v-tooltip="apiUrl"
-					class="url"
-				> {{ apiDomain }} </span>
-			</i18n-t>
-			<br>
 			<ButtonLink
 				class="api-config__change-button"
 				@click="() => (configureApi = true)"
