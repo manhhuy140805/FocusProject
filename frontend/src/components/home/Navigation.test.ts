@@ -154,7 +154,7 @@ describe('Navigation.vue', () => {
 		await mountNavigation('/')
 
 		expect(wrapper!.find('aside.menu-container').exists()).toBe(true)
-		expect(wrapper!.find('nav.top-menu a[href="/"]').exists()).toBe(true)
+		expect(wrapper!.find('nav.top-menu a[href="/tasks/range"]').exists()).toBe(true)
 		expect(wrapper!.find('a[href="/tasks/range"]').exists()).toBe(true)
 		expect(wrapper!.find('a[href="/projects"]').exists()).toBe(true)
 		expect(wrapper!.find('a[href="/labels"]').exists()).toBe(true)
@@ -187,14 +187,14 @@ describe('Navigation.vue', () => {
 		await flushPromises()
 
 		const aside = wrapper!.find('aside.menu-container')
-		const overviewLink = wrapper!.find('nav.top-menu a[href="/"]')
-		const overviewLabel = i18n.global.t('navigation.overview')
+		const upcomingLink = wrapper!.find('nav.top-menu a[href="/tasks/range"]')
+		const upcomingLabel = i18n.global.t('navigation.upcoming')
 
 		expect(aside.classes()).toContain('is-active')
 		expect(aside.classes()).not.toContain('is-collapsed')
 		expect(aside.attributes('style')).toContain('--sidebar-width: 280px')
 		expect(wrapper!.find('.resize-handle').exists()).toBe(true)
-		expect(tooltipValues.get(overviewLink.element)).toBeUndefined()
+		expect(tooltipValues.get(upcomingLink.element)).toBeUndefined()
 
 		await wrapper!.find('.sidebar-collapse-toggle').trigger('click')
 		await flushPromises()
@@ -203,9 +203,9 @@ describe('Navigation.vue', () => {
 		expect(aside.attributes('style')).toContain('--sidebar-width: var(--sidebar-collapsed-width)')
 		expect(localStorage.getItem('vikunja-sidebar-collapsed')).toBe('true')
 		expect(wrapper!.find('.resize-handle').exists()).toBe(false)
-		expect(overviewLink.attributes('aria-label')).toBe(overviewLabel)
-		expect(tooltipValues.get(overviewLink.element)).toEqual({
-			content: overviewLabel,
+		expect(upcomingLink.attributes('aria-label')).toBe(upcomingLabel)
+		expect(tooltipValues.get(upcomingLink.element)).toEqual({
+			content: upcomingLabel,
 			placement: 'right',
 		})
 	})
@@ -214,7 +214,7 @@ describe('Navigation.vue', () => {
 		const {router} = await mountNavigation('/projects')
 
 		expect(wrapper!.find('a[href="/projects"]').classes()).toContain('router-link-exact-active')
-		expect(wrapper!.find('a[href="/"]').classes()).not.toContain('router-link-exact-active')
+		expect(wrapper!.find('a[href="/tasks/range"]').classes()).not.toContain('router-link-exact-active')
 
 		await router.push('/trash/tasks')
 		await flushPromises()
@@ -222,18 +222,17 @@ describe('Navigation.vue', () => {
 		expect(wrapper!.find('a[href="/trash"]').classes()).toContain('router-link-exact-active')
 	})
 
-	it('renders the Plane-style workspace block, primary rows and compact bottom section', async () => {
+	it('renders the primary rows and compact bottom section', async () => {
 		signIn()
 		await mountNavigation('/')
 
-		expect(wrapper!.find('.sidebar-header .logo').exists()).toBe(true)
+		// The logo moved to the app header, so the sidebar must not render it anymore.
+		expect(wrapper!.find('.sidebar-header .logo').exists()).toBe(false)
 		expect(wrapper!.find('.sidebar-bottom-row .sidebar-collapse-toggle').exists()).toBe(true)
 		expect(wrapper!.find('.sidebar-create-task .sidebar-create-task-button').exists()).toBe(true)
 
-		const overviewLink = wrapper!.find('nav.top-menu a[href="/"]')
-		expect(overviewLink.classes()).toContain('menu-item')
-		expect(overviewLink.find('.menu-item-icon').exists()).toBe(true)
-		expect(overviewLink.find('.menu-item-label').text()).toBe(i18n.global.t('navigation.overview'))
+		// The Overview entry was removed from the sidebar; home is reachable via the header logo.
+		expect(wrapper!.find('nav.top-menu a[href="/"]').exists()).toBe(false)
 
 		expect(wrapper!.find('.sidebar-footer .footer-menu a[href="/user/settings"]').classes()).toContain('menu-item')
 		expect(wrapper!.find('.sidebar-footer .sidebar-user-profile').exists()).toBe(true)
@@ -306,7 +305,7 @@ describe('Navigation.vue', () => {
 		const active = wrapper!.find('nav.top-menu a[href="/projects"]')
 		expect(active.classes()).toContain('router-link-exact-active')
 		expect(active.classes()).toContain('is-active')
-		expect(wrapper!.find('nav.top-menu a[href="/"]').classes()).not.toContain('is-active')
+		expect(wrapper!.find('nav.top-menu a[href="/tasks/range"]').classes()).not.toContain('is-active')
 	})
 
 	it('mobile drawer drops the collapse toggle and resize handle but keeps profile and open state', async () => {
