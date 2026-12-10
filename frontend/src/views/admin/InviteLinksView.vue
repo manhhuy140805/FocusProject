@@ -1,80 +1,119 @@
 <template>
-	<Card :title="$t('admin.inviteLinks.title')">
-		<div class="admin-invite-links__toolbar">
-			<XButton
-				@click="openCreate"
-			>
-				{{ $t('admin.inviteLinks.create') }}
-			</XButton>
-		</div>
-		<p v-if="loading">
+	<div class="admin-invite-links">
+		<AdminPageHeader
+			:title="$t('admin.inviteLinks.title')"
+			:description="$t('admin.inviteLinks.description')"
+			:count="data?.total"
+		>
+			<template #actions>
+				<XButton
+					class="admin-invite-links__create"
+					variant="primary"
+					icon="plus"
+					@click="openCreate"
+				>
+					{{ $t('admin.inviteLinks.create') }}
+				</XButton>
+			</template>
+		</AdminPageHeader>
+		<p
+			v-if="loading"
+			class="admin-state admin-state--loading"
+		>
 			{{ $t('misc.loading') }}
 		</p>
-		<p v-else-if="links.length === 0">
-			{{ $t('admin.inviteLinks.empty') }}
-		</p>
 		<div
-			v-else
-			class="tw:overflow-x-auto"
+			v-else-if="isError"
+			class="admin-state admin-state--error"
 		>
-			<table class="table has-actions is-striped is-hoverable is-fullwidth">
-				<thead>
-					<tr>
-						<th>{{ $t('admin.inviteLinks.name') }}</th>
-						<th>{{ $t('admin.inviteLinks.teams') }}</th>
-						<th>{{ $t('admin.inviteLinks.uses') }}</th>
-						<th>{{ $t('admin.inviteLinks.expiresAt') }}</th>
-						<th>{{ $t('admin.inviteLinks.createdBy') }}</th>
-						<th>{{ $t('task.attributes.created') }}</th>
-						<th />
-					</tr>
-				</thead>
-				<tbody>
-					<tr
-						v-for="link in links"
-						:key="link.id"
-					>
-						<td>{{ link.name }}</td>
-						<td>{{ (link.teams ?? []).map(team => team.name).join(', ') }}</td>
-						<td>{{ link.uses }} / {{ link.max_uses ?? '∞' }}</td>
-						<td>
-							<TimeDisplay
-								v-if="link.expires_at"
-								:date="link.expires_at"
-							/>
-							<template v-else>
-								{{ $t('admin.inviteLinks.neverExpires') }}
-							</template>
-						</td>
-						<td>
-							<User
-								v-if="link.created_by"
-								:user="link.created_by"
-								:avatar-size="24"
-							/>
-							<template v-else>
-								{{ $t('admin.inviteLinks.creatorDeleted') }}
-							</template>
-						</td>
-						<td>
-							<TimeDisplay
-								v-if="link.created"
-								:date="link.created"
-							/>
-						</td>
-						<td class="actions">
-							<XButton
-								variant="secondary"
-								danger
-								@click="pendingDelete = link"
-							>
-								{{ $t('misc.delete') }}
-							</XButton>
-						</td>
-					</tr>
-				</tbody>
-			</table>
+			<ErrorMessage />
 		</div>
+		<AdminEmptyState
+			v-else-if="links.length === 0"
+			:title="$t('admin.inviteLinks.empty')"
+			icon="link"
+		/>
+		<AdminTable
+			v-else
+			class="admin-invite-links__table"
+		>
+			<thead>
+				<tr>
+					<th>{{ $t('admin.inviteLinks.name') }}</th>
+					<th>{{ $t('admin.inviteLinks.teams') }}</th>
+					<th>{{ $t('admin.inviteLinks.uses') }}</th>
+					<th>{{ $t('admin.inviteLinks.expiresAt') }}</th>
+					<th>{{ $t('admin.inviteLinks.createdBy') }}</th>
+					<th>{{ $t('task.attributes.created') }}</th>
+					<th />
+				</tr>
+			</thead>
+			<tbody>
+				<tr
+					v-for="link in links"
+					:key="link.id"
+				>
+					<td :data-label="$t('admin.inviteLinks.name')">
+						{{ link.name }}
+					</td>
+					<td :data-label="$t('admin.inviteLinks.teams')">
+						{{ (link.teams ?? []).map(team => team.name).join(', ') }}
+					</td>
+					<td
+						class="is-nowrap"
+						:data-label="$t('admin.inviteLinks.uses')"
+					>
+						{{ link.uses }} / {{ link.max_uses ?? '∞' }}
+					</td>
+					<td
+						class="is-nowrap"
+						:data-label="$t('admin.inviteLinks.expiresAt')"
+					>
+						<TimeDisplay
+							v-if="link.expires_at"
+							:date="link.expires_at"
+						/>
+						<template v-else>
+							{{ $t('admin.inviteLinks.neverExpires') }}
+						</template>
+					</td>
+					<td
+						class="is-nowrap"
+						:data-label="$t('admin.inviteLinks.createdBy')"
+					>
+						<User
+							v-if="link.created_by"
+							:user="link.created_by"
+							:avatar-size="24"
+						/>
+						<template v-else>
+							{{ $t('admin.inviteLinks.creatorDeleted') }}
+						</template>
+					</td>
+					<td
+						class="is-nowrap"
+						:data-label="$t('task.attributes.created')"
+					>
+						<TimeDisplay
+							v-if="link.created"
+							:date="link.created"
+						/>
+					</td>
+					<td
+						class="actions"
+						:data-label="$t('misc.actions')"
+					>
+						<XButton
+							variant="secondary"
+							danger
+							@click="pendingDelete = link"
+						>
+							{{ $t('misc.delete') }}
+						</XButton>
+					</td>
+				</tr>
+			</tbody>
+		</AdminTable>
 		<PaginationEmit
 			v-if="totalPages > 1"
 			:total-pages="totalPages"
@@ -89,7 +128,7 @@
 			@close="closeCreate"
 		>
 			<Card
-				class="has-no-shadow"
+				class="has-no-shadow admin-modal"
 				:title="$t('admin.inviteLinks.create')"
 			>
 				<template v-if="createdUrl">
@@ -196,7 +235,7 @@
 				{{ $t('admin.inviteLinks.deleteConfirm', {name: pendingDelete.name}) }}
 			</template>
 		</Modal>
-	</Card>
+	</div>
 </template>
 
 <script setup lang="ts">
@@ -205,8 +244,12 @@ import {useClipboard} from '@vueuse/core'
 import {formatDate} from '@/helpers/time/formatDate'
 import {useI18n} from 'vue-i18n'
 import Card from '@/components/misc/Card.vue'
+import ErrorMessage from '@/components/misc/Error.vue'
 import Modal from '@/components/misc/Modal.vue'
 import Message from '@/components/misc/Message.vue'
+import AdminEmptyState from './components/AdminEmptyState.vue'
+import AdminPageHeader from './components/AdminPageHeader.vue'
+import AdminTable from './components/AdminTable.vue'
 import FormField from '@/components/input/FormField.vue'
 import FormCheckbox from '@/components/input/FormCheckbox.vue'
 import Multiselect from '@/components/input/Multiselect.vue'
@@ -231,7 +274,7 @@ useTitle(() => t('admin.inviteLinks.title'))
 const configStore = useConfigStore()
 const {copy, copied} = useClipboard({legacy: true})
 const page = ref(1)
-const {data, isPending: loading} = useQuery(computed(() => adminInvitesQuery(page.value)))
+const {data, isPending: loading, isError} = useQuery(computed(() => adminInvitesQuery(page.value)))
 const links = computed(() => data.value?.items ?? [])
 const totalPages = computed(() => data.value?.total_pages ?? 0)
 const createOpen = ref(false)
@@ -310,9 +353,36 @@ async function deleteLink() {
 </script>
 
 <style lang="scss" scoped>
-.admin-invite-links__toolbar {
-	display: flex;
-	justify-content: flex-start;
-	margin-block-end: var(--space-4, 1rem);
+.admin-invite-links__create {
+	flex-shrink: 0;
+}
+
+.admin-modal {
+	margin-block-end: 0;
+	border: 1px solid var(--border-subtle);
+	border-radius: var(--radius-xl);
+	box-shadow: var(--shadow-lg);
+	overflow: hidden;
+
+	:deep(.card-header) {
+		border-block-end: 1px solid var(--border-subtle);
+	}
+
+	:deep(.card-header-title) {
+		padding-block: var(--space-4);
+		padding-inline: var(--space-5);
+		font-size: var(--text-card-title);
+		font-weight: 600;
+	}
+
+	:deep(.card-content) {
+		padding: var(--space-5);
+	}
+
+	:deep(.card-footer) {
+		padding-block: var(--space-4);
+		padding-inline: var(--space-5);
+		background: var(--surface-primary);
+	}
 }
 </style>

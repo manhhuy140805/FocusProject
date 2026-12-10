@@ -1,95 +1,133 @@
 <template>
 	<div class="admin-users">
-		<div class="admin-users__toolbar">
-			<div class="admin-users__search">
-				<Icon
-					icon="search"
-					class="admin-users__search-icon"
-					aria-hidden="true"
-				/>
-				<FormInput
-					v-model="searchTerm"
-					type="text"
-					:placeholder="$t('admin.searchUsersPlaceholder')"
-					@input="onSearch"
-				/>
-			</div>
-			<XButton
-				class="admin-users__add"
-				variant="primary"
-				icon="plus"
-				@click="openCreate"
-			>
-				{{ $t('admin.users.addUser') }}
-			</XButton>
-		</div>
+		<AdminPageHeader
+			:title="$t('admin.labels.users')"
+			:description="$t('admin.users.description')"
+			:count="data?.total"
+		>
+			<template #actions>
+				<div class="admin-users__toolbar">
+					<div class="admin-users__search">
+						<Icon
+							icon="search"
+							class="admin-users__search-icon"
+							aria-hidden="true"
+						/>
+						<FormInput
+							v-model="searchTerm"
+							type="text"
+							:placeholder="$t('admin.searchUsersPlaceholder')"
+							@input="onSearch"
+						/>
+					</div>
+					<XButton
+						class="admin-users__add"
+						variant="primary"
+						icon="plus"
+						@click="openCreate"
+					>
+						{{ $t('admin.users.addUser') }}
+					</XButton>
+				</div>
+			</template>
+		</AdminPageHeader>
 
-		<p v-if="loading">
+		<p
+			v-if="loading"
+			class="admin-state admin-state--loading"
+		>
 			{{ $t('misc.loading') }}
 		</p>
+		<div
+			v-else-if="isError"
+			class="admin-state admin-state--error"
+		>
+			<ErrorMessage />
+		</div>
 		<template v-else>
-			<div class="admin-users__table">
-				<table class="table has-actions is-hoverable is-fullwidth">
-					<thead>
-						<tr>
-							<th>{{ $t('admin.users.nameLabel') }}</th>
-							<th>{{ $t('project.share.userTeam.username') }}</th>
-							<th>{{ $t('user.auth.email') }}</th>
-							<th>{{ $t('admin.users.status') }}</th>
-							<th>{{ $t('project.share.userTeam.joined') }}</th>
-							<th><span class="is-sr-only">{{ $t('misc.actions') }}</span></th>
-						</tr>
-					</thead>
-					<tbody>
-						<tr
-							v-for="u in users"
-							:key="u.id"
+			<AdminEmptyState
+				v-if="users.length === 0"
+				:title="search ? $t('admin.users.emptySearch') : $t('admin.users.empty')"
+				icon="users"
+			/>
+			<AdminTable
+				v-else
+				class="admin-users__table"
+			>
+				<thead>
+					<tr>
+						<th>{{ $t('admin.users.nameLabel') }}</th>
+						<th>{{ $t('project.share.userTeam.username') }}</th>
+						<th>{{ $t('user.auth.email') }}</th>
+						<th>{{ $t('admin.users.status') }}</th>
+						<th>{{ $t('project.share.userTeam.joined') }}</th>
+						<th><span class="is-sr-only">{{ $t('misc.actions') }}</span></th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr
+						v-for="u in users"
+						:key="u.id"
+					>
+						<td
+							class="admin-users__person"
+							:data-label="$t('admin.users.nameLabel')"
 						>
-							<td
-								class="admin-users__person"
-								:data-label="$t('admin.users.nameLabel')"
-							>
+							<div class="admin-users__identity">
 								<User
 									:user="u"
-									:avatar-size="28"
+									:avatar-size="32"
 								/>
-							</td>
-							<td
-								class="admin-users__username"
-								:data-label="$t('project.share.userTeam.username')"
-							>
-								{{ u.username }}
-							</td>
-							<td
-								class="is-breakable"
-								:data-label="$t('user.auth.email')"
-							>
-								<BreakableText :text="u.email ?? ''" />
-							</td>
-							<td :data-label="$t('admin.users.status')">
-								{{ statusLabel(u.status) }}
-							</td>
-							<td
-								class="is-nowrap admin-users__joined"
-								:data-label="$t('project.share.userTeam.joined')"
-							>
-								<TimeDisplay :date="u.created" />
-							</td>
-							<td
-								class="actions"
-								:data-label="$t('misc.actions')"
-							>
-								<XButton
-									variant="secondary"
-									@click="openDetails(u)"
+								<span
+									v-if="u.is_admin"
+									class="admin-users__admin-badge"
 								>
-									{{ $t('admin.users.details') }}
-								</XButton>
-							</td>
-						</tr>
-					</tbody>
-				</table>
-			</div>
+									{{ $t('admin.users.isAdminLabel') }}
+								</span>
+							</div>
+						</td>
+						<td
+							class="admin-users__username"
+							:data-label="$t('project.share.userTeam.username')"
+						>
+							{{ u.username }}
+						</td>
+						<td
+							class="is-breakable"
+							:data-label="$t('user.auth.email')"
+						>
+							<BreakableText :text="u.email ?? ''" />
+						</td>
+						<td :data-label="$t('admin.users.status')">
+							<span
+								class="admin-users__status"
+								:class="statusClass(u.status)"
+							>
+								{{ statusLabel(u.status) }}
+							</span>
+						</td>
+						<td
+							class="is-nowrap admin-users__joined"
+							:data-label="$t('project.share.userTeam.joined')"
+						>
+							<TimeDisplay :date="u.created" />
+						</td>
+						<td
+							class="actions"
+							:data-label="$t('misc.actions')"
+						>
+							<XButton
+								class="admin-users__row-action"
+								variant="secondary"
+								size="sm"
+								@click="openDetails(u)"
+							>
+								{{ $t('admin.users.details') }}
+							</XButton>
+						</td>
+					</tr>
+				</tbody>
+			</AdminTable>
 			<PaginationEmit
 				v-if="totalPages > 1"
 				:total-pages="totalPages"
@@ -104,7 +142,7 @@
 			@close="closeDetail"
 		>
 			<Card
-				class="has-no-shadow"
+				class="has-no-shadow admin-modal"
 				:title="$t('admin.users.detailsTitle', {username: detailTarget.username})"
 			>
 				<User
@@ -232,7 +270,7 @@
 			@close="closeCreate"
 		>
 			<Card
-				class="has-no-shadow"
+				class="has-no-shadow admin-modal"
 				:title="$t('admin.users.createTitle')"
 			>
 				<FormField :label="$t('user.auth.username')">
@@ -318,7 +356,7 @@
 			@close="cancelDelete"
 		>
 			<Card
-				class="has-no-shadow"
+				class="has-no-shadow admin-modal"
 				:title="$t('admin.users.confirmDeleteTitle')"
 			>
 				<p>{{ $t('admin.users.confirmDeleteIntro', {username: pendingDelete.username}) }}</p>
@@ -373,8 +411,12 @@ import {useI18n} from 'vue-i18n'
 import {useAuthStore} from '@/stores/auth'
 import {useDelayedLoading} from '@/composables/useDelayedLoading'
 import Card from '@/components/misc/Card.vue'
+import ErrorMessage from '@/components/misc/Error.vue'
 import Modal from '@/components/misc/Modal.vue'
 import PaginationEmit from '@/components/misc/PaginationEmit.vue'
+import AdminEmptyState from './components/AdminEmptyState.vue'
+import AdminPageHeader from './components/AdminPageHeader.vue'
+import AdminTable from './components/AdminTable.vue'
 import XButton from '@/components/input/Button.vue'
 import FormField from '@/components/input/FormField.vue'
 import FormInput from '@/components/input/FormInput.vue'
@@ -392,7 +434,7 @@ const currentUserId = computed(() => authStore.info?.id)
 const searchTerm = ref('')
 const search = ref('')
 const currentPage = ref(1)
-const {data, isPending: loading} = useQuery(computed(() => adminUsersQuery(search.value, currentPage.value)))
+const {data, isPending: loading, isError} = useQuery(computed(() => adminUsersQuery(search.value, currentPage.value)))
 const users = computed(() => (data.value?.items ?? []).filter((u): u is AdminUserRow => u.id !== undefined))
 const totalPages = computed(() => data.value?.total_pages ?? 1)
 const createMutation = useCreateAdminUserMutation()
@@ -439,6 +481,15 @@ function statusLabel(status: number | undefined): string {
 		case 2: return t('admin.users.statusDisabled')
 		case 3: return t('admin.users.statusLocked')
 		default: return status === undefined ? '' : String(status)
+	}
+}
+function statusClass(status: number | undefined): string {
+	switch (status) {
+		case 0: return 'is-active'
+		case 1: return 'is-pending'
+		case 2: return 'is-disabled'
+		case 3: return 'is-locked'
+		default: return ''
 	}
 }
 const statusOptions = computed(() => [0, 1, 2, 3].map(value => ({value, label: statusLabel(value)})))
@@ -506,21 +557,25 @@ async function doDelete(mode: DeleteUserMode) {
 </script>
 
 <style lang="scss" scoped>
+.admin-state {
+	padding-block: var(--space-6);
+	color: var(--text-secondary);
+}
+
 .admin-users__toolbar {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	justify-content: space-between;
-	gap: var(--space-3, 0.75rem);
-	margin-block-end: var(--space-4, 1rem);
+	justify-content: flex-end;
+	gap: var(--space-2);
 }
 
 .admin-users__search {
 	position: relative;
 	display: flex;
 	align-items: center;
-	flex: 1 1 16rem;
-	max-inline-size: 24rem;
+	flex: 0 1 18rem;
+	min-inline-size: 12rem;
 
 	:deep(.input) {
 		padding-inline-start: 2.25rem;
@@ -545,97 +600,111 @@ async function doDelete(mode: DeleteUserMode) {
 }
 
 .admin-users__table {
-	overflow-x: auto;
-	border: 1px solid var(--border-subtle, var(--border));
-	border-radius: var(--radius-lg, 12px);
-	background: var(--surface-primary, var(--white));
-
-	table {
-		margin-block-end: 0;
-	}
-
-	th,
 	.is-nowrap {
 		white-space: nowrap;
 	}
 
-	th {
-		font-size: var(--text-xs, 0.75rem);
-		font-weight: 600;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-		color: var(--text-muted, var(--text-secondary));
-	}
-
 	.is-breakable {
-		min-inline-size: 6rem;
+		min-inline-size: 9rem;
 		overflow-wrap: break-word;
 	}
 }
 
 .admin-users__person {
 	font-weight: 500;
-	color: var(--text-primary, var(--text-strong));
+	color: var(--text-primary);
+}
+
+.admin-users__identity {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-2);
+}
+
+.admin-users__admin-badge {
+	display: inline-flex;
+	align-items: center;
+	padding-block: 0.1rem;
+	padding-inline: 0.4rem;
+	border: 1px solid var(--border-subtle);
+	border-radius: var(--radius-full);
+	background: var(--surface-elevated);
+	color: var(--text-secondary);
+	font-size: var(--text-meta-xs);
+	font-weight: 600;
+	line-height: var(--leading-normal);
+	white-space: nowrap;
+}
+
+.admin-users__status {
+	display: inline-flex;
+	align-items: center;
+	padding-block: 0.15rem;
+	padding-inline: 0.5rem;
+	border-radius: var(--radius-full);
+	font-size: var(--text-meta-xs);
+	font-weight: 600;
+	line-height: var(--leading-normal);
+	white-space: nowrap;
+
+	&.is-active {
+		background: color-mix(in srgb, var(--success) 14%, transparent);
+		color: var(--success-text);
+	}
+
+	&.is-pending {
+		background: color-mix(in srgb, var(--warning) 18%, transparent);
+		color: var(--text-primary);
+	}
+
+	&.is-disabled {
+		background: var(--surface-elevated);
+		color: var(--text-secondary);
+	}
+
+	&.is-locked {
+		background: color-mix(in srgb, var(--danger) 12%, transparent);
+		color: var(--danger-text, var(--danger));
+	}
 }
 
 .admin-users__username,
 .admin-users__joined {
-	color: var(--text-secondary, var(--text));
-	font-size: var(--text-sm, 0.875rem);
+	color: var(--text-secondary);
+	font-size: var(--text-body);
 }
 
-// Table rows become cards on mobile.
-@media screen and (max-width: $mobile) {
-	.admin-users__table {
-		border: none;
-		overflow: visible;
+.admin-users__row-action {
+	flex-shrink: 0;
+}
 
-		table,
-		tbody,
-		tr,
-		td {
-			display: block;
-			inline-size: 100%;
-		}
+.admin-modal {
+	margin-block-end: 0;
+	border: 1px solid var(--border-subtle);
+	border-radius: var(--radius-xl);
+	box-shadow: var(--shadow-lg);
+	overflow: hidden;
 
-		thead {
-			display: none;
-		}
+	:deep(.card-header) {
+		border-block-end: 1px solid var(--border-subtle);
+	}
 
-		tbody tr {
-			border: 1px solid var(--border-subtle, var(--border));
-			border-radius: var(--radius-lg, 12px);
-			padding: var(--space-3, 0.75rem);
-			margin-block-end: var(--space-2, 0.5rem);
-			background: var(--surface-primary, var(--white));
-		}
+	:deep(.card-header-title) {
+		padding-block: var(--space-4);
+		padding-inline: var(--space-5);
+		font-size: var(--text-card-title);
+		font-weight: 600;
+	}
 
-		td {
-			padding: 0;
-			border: none;
-		}
+	:deep(.card-content) {
+		padding: var(--space-5);
+	}
 
-		td[data-label] {
-			display: flex;
-			align-items: center;
-			justify-content: space-between;
-			gap: var(--space-2, 0.5rem);
-			margin-block-start: var(--space-2, 0.5rem);
-		}
-
-		td[data-label]::before {
-			content: attr(data-label);
-			font-size: var(--text-xs, 0.75rem);
-			font-weight: 600;
-			text-transform: uppercase;
-			letter-spacing: 0.04em;
-			color: var(--text-muted, var(--text-secondary));
-		}
-
-		.actions {
-			justify-content: flex-start;
-			margin-block-start: var(--space-3, 0.75rem);
-		}
+	:deep(.card-footer) {
+		padding-block: var(--space-4);
+		padding-inline: var(--space-5);
+		background: var(--surface-primary);
 	}
 }
 

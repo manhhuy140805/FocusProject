@@ -2072,6 +2072,7 @@
       "tasks": "Tasks"
     },
     "overview": {
+      "description": "A summary of the users, projects and license state on this instance.",
       "shares": "Shares",
       "linkSharesShort": "link",
       "teamSharesShort": "team",
@@ -2089,6 +2090,9 @@
     },
     "searchUsersPlaceholder": "Search by username or email…",
     "users": {
+      "description": "Manage the people who can sign in to this instance.",
+      "empty": "No users found.",
+      "emptySearch": "No user matches this search.",
       "status": "Status",
       "details": "Details",
       "detailsTitle": "User: {username}",
@@ -2114,6 +2118,7 @@
       "sendResetEmailSuccess": "A password-reset email was sent to {username}.",
       "editSettings": "Edit settings",
       "settingsTitle": "Settings of {username}",
+      "settingsDescription": "Change the account settings for this user.",
       "settingsEditingOther": "You are editing the settings of {username}, not your own. Changes apply to their account.",
       "backToUsers": "Back to users",
       "createdSuccess": "User {username} created.",
@@ -2128,6 +2133,9 @@
       "deleteModeNowHelp": "Delete now removes the user and all their data immediately. This cannot be undone."
     },
     "projects": {
+      "description": "Manage every project on this instance.",
+      "empty": "No projects found.",
+      "emptyFiltered": "No project matches the current search or filters.",
       "ownerLabel": "Owner",
       "reassignOwner": "Reassign owner",
       "reassignTitle": "Reassign {title}",
@@ -2139,6 +2147,7 @@
     },
     "inviteLinks": {
       "title": "Invite links",
+      "description": "Create invite links to let people join this instance.",
       "create": "Create invite link",
       "name": "Link name",
       "teams": "Teams to join",
