@@ -78,7 +78,7 @@
 
 			<XButton
 				:loading="isLoading"
-				class="is-fullwidth mbs-2"
+				class="is-fullwidth mbs-3"
 				@click="submit"
 			>
 				{{ $t('user.auth.login') }}
@@ -247,6 +247,12 @@ async function submit() {
 	&:hover {
 		color: var(--primary);
 	}
+
+	&:focus-visible {
+		outline: 2px solid var(--primary);
+		outline-offset: 2px;
+		border-radius: var(--radius, $radius);
+	}
 }
 
 .label-with-link {
@@ -263,7 +269,7 @@ async function submit() {
 .openid-providers {
 	display: flex;
 	flex-direction: column;
-	gap: var(--space-2, 0.5rem);
+	gap: var(--space-3, 0.75rem);
 	margin-block-start: var(--space-4, 1rem);
 
 	&.has-local-auth {
