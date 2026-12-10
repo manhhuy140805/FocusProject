@@ -133,7 +133,7 @@ async function setApiUrl() {
 	border-block-end: 1px dashed var(--primary);
 }
 
-.api-config .button.api-config__change-button {
+body > .base-button.api-config__change-button {
 	position: fixed;
 	inset-block-start: var(--space-4, 1rem);
 	inset-inline-end: calc(var(--space-4, 1rem) + 3rem);
