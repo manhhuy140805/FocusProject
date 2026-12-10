@@ -30,7 +30,7 @@
   --code-background: var(--background, whitesmoke);
   --pre: var(--text, #4a4a4a);
   --pre-background: var(--background, whitesmoke);
-  --link-visited: #b86bff;
+  --link-visited: #363636;
   //--link-hover: #363636;
   --link-hover-border: #b5b5b5;
   --link-focus: #363636;
@@ -156,7 +156,7 @@
   --input-hover-border-color: var(--border-hover, #b5b5b5);
   --input-focus-color: var(--text-strong, #363636);
   --input-focus-border-color: var(--link, #485fc7);
-  --input-focus-box-shadow-color: var(--input-focus-box-shadow-color-hsla, rgba(72, 95, 199, 0.25));
+  --input-focus-box-shadow-color: var(--input-focus-box-shadow-color-hsla, hsla(var(--primary-h), var(--primary-s), var(--primary-l), 0.25));
   --input-disabled-color: var(--text-light, #7a7a7a);
   //--input-disabled-background-color: var(--background, whitesmoke);
   //--input-disabled-border-color: var(--background, whitesmoke);
@@ -191,8 +191,9 @@
   --text-primary: #202335;
   --text-secondary: #697187;
   --text-muted-token: #697187;
-  --accent-primary: #6d57d6;
-  --accent-hover: #5e42dc;
+  // Monochrome accent (black in light mode, white in dark mode)
+  --accent-primary: #0a0a0a;
+  --accent-hover: #363636;
   --status-success: #1ca66b;
   --status-warning: #d9931a;
   --status-danger: #dc4556;
@@ -276,10 +277,10 @@
   --danger-text-l: 40%;
   --danger-text: hsla(var(--danger-h), var(--danger-s), var(--danger-text-l), var(--danger-a));
 
-  // Primary accent (#7055e8 in light mode) with HSL components for @mixin focus-ring
-  --primary-h: 251deg;
-  --primary-s: 76.2%;
-  --primary-l: 62.2%;
+  // Primary accent (black & white scheme: #0a0a0a in light mode) with HSL components for @mixin focus-ring
+  --primary-h: 0deg;
+  --primary-s: 0%;
+  --primary-l: 4%;
   --primary-a: 1;
   --primary-hsl: var(--primary-h), var(--primary-s), var(--primary-l);
   --primary: hsla(var(--primary-h), var(--primary-s), var(--primary-l), var(--primary-a));
@@ -320,8 +321,9 @@
       --text-primary: #f4f5fa;
       --text-secondary: #9ca3b8;
       --text-muted-token: #737b92;
-      --accent-primary: #7655f6;
-      --accent-hover: #8a70ff;
+      // Monochrome accent (white in dark mode, black in light mode)
+      --accent-primary: #ffffff;
+      --accent-hover: #e5e5e5;
       --status-success: #22c983;
       --status-warning: #f5b84b;
       --status-danger: #f06b78;
@@ -377,10 +379,12 @@
       --card-border-color: var(--border-subtle);
       --logo-text-color: var(--text-primary);
 
-      // Primary accent (#7655f6) with HSL components for @mixin focus-ring
-      --primary-h: 252.3deg;
-      --primary-s: 89.9%;
-      --primary-l: 64.9%;
+      // Primary accent (white in dark mode) with HSL components for @mixin focus-ring
+      --primary-h: 0deg;
+      --primary-s: 0%;
+      --primary-l: 100%;
+      // Hover for white primary surfaces (matches --accent-hover)
+      --primary-dark-l: 90%;
       --link: var(--accent-hover);
 
       // Muted text (#737b92) & primary text
