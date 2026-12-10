@@ -254,14 +254,11 @@ async function submit() {
 </script>
 
 <style lang="scss" scoped>
-.login-view {
-	position: relative;
-}
-
 .theme-toggle-button {
-	position: absolute;
-	inset-block-start: 0;
-	inset-inline-end: 0;
+	position: fixed;
+	inset-block-start: var(--space-4, 1rem);
+	inset-inline-end: var(--space-4, 1rem);
+	z-index: 100;
 	inline-size: 2.25rem;
 	block-size: 2.25rem;
 	padding: 0;

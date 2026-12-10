@@ -117,7 +117,6 @@ async function setApiUrl() {
 
 <style lang="scss" scoped>
 .api-config {
-	position: relative;
 	margin-block-end: .75rem;
 }
 
@@ -131,9 +130,10 @@ async function setApiUrl() {
 }
 
 .api-config__change-button {
-	position: absolute;
-	inset-block-start: 0;
-	inset-inline-end: 0;
+	position: fixed;
+	inset-block-start: var(--space-4, 1rem);
+	inset-inline-end: calc(var(--space-4, 1rem) + 3rem);
+	z-index: 100;
 	color: var(--link);
 }
 </style>
