@@ -106,6 +106,7 @@ import {
 	faSave,
 	faSquareCheck,
 	faStar,
+	faMoon,
 	faSun,
 	faTimesCircle,
 	faCircleQuestion, faFaceLaugh,
@@ -197,6 +198,7 @@ library.add(faSortUp)
 library.add(faStar)
 library.add(faStarSolid)
 library.add(faStop)
+library.add(faMoon)
 library.add(faSun)
 library.add(faTachometerAlt)
 library.add(faTags)
