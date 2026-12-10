@@ -1,13 +1,18 @@
 <template>
 	<div class="login-view">
-		<BaseButton
-			v-tooltip="isDark ? $t('user.settings.appearance.colorScheme.light') : $t('user.settings.appearance.colorScheme.dark')"
-			class="theme-toggle-button"
-			:aria-label="isDark ? $t('user.settings.appearance.colorScheme.light') : $t('user.settings.appearance.colorScheme.dark')"
-			@click="toggleColorScheme"
-		>
-			<Icon :icon="isDark ? ['far', 'sun'] : ['far', 'moon']" />
-		</BaseButton>
+		<!-- Teleported to body so position: fixed pins to the real viewport corner:
+		     ancestors with overflow-x: clip (see .app-content) or route-transition
+		     transforms would otherwise clip/hijack the fixed containing block. -->
+		<Teleport to="body">
+			<BaseButton
+				v-tooltip="isDark ? $t('user.settings.appearance.colorScheme.light') : $t('user.settings.appearance.colorScheme.dark')"
+				class="theme-toggle-button"
+				:aria-label="isDark ? $t('user.settings.appearance.colorScheme.light') : $t('user.settings.appearance.colorScheme.dark')"
+				@click="toggleColorScheme"
+			>
+				<Icon :icon="isDark ? ['far', 'sun'] : ['far', 'moon']" />
+			</BaseButton>
+		</Teleport>
 		<Message
 			v-if="confirmedEmailSuccess"
 			variant="success"

@@ -32,12 +32,16 @@
 			v-else
 			class="api-url-info"
 		>
-			<ButtonLink
-				class="api-config__change-button"
-				@click="() => (configureApi = true)"
-			>
-				{{ $t('apiConfig.change') }}
-			</ButtonLink>
+			<!-- Teleported to body: fixed inside .app-content (overflow-x: clip) or a
+			     transformed route-transition wrapper would not pin to the viewport corner. -->
+			<Teleport to="body">
+				<ButtonLink
+					class="api-config__change-button"
+					@click="() => (configureApi = true)"
+				>
+					{{ $t('apiConfig.change') }}
+				</ButtonLink>
+			</Teleport>
 		</div>
 
 		<Message
