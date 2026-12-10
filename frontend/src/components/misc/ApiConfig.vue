@@ -129,11 +129,19 @@ async function setApiUrl() {
 	border-block-end: 1px dashed var(--primary);
 }
 
-.api-config__change-button {
+.api-config .button.api-config__change-button {
 	position: fixed;
 	inset-block-start: var(--space-4, 1rem);
 	inset-inline-end: calc(var(--space-4, 1rem) + 3rem);
 	z-index: 100;
+	block-size: 2.25rem;
+	padding-inline: 0.75rem;
+	border: 1px solid var(--border-subtle, var(--border));
 	color: var(--link);
+
+	&:hover {
+		background-color: var(--surface-elevated, var(--grey-100));
+		border-color: var(--border, var(--grey-500));
+	}
 }
 </style>
