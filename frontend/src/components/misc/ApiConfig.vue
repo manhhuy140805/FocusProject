@@ -6,6 +6,7 @@
 		<div
 			ref="popoverRoot"
 			class="api-config__floating"
+			v-bind="$attrs"
 		>
 			<ButtonLink
 				class="api-config__change-button"
@@ -77,9 +78,14 @@ const props = withDefaults(defineProps<{
 }>(), {
 	configureOpen: false,
 })
+
 const emit = defineEmits<{
 	'foundApi': [url: string],
 }>()
+
+// The component root is a <Teleport>, so Vue cannot auto-inherit fallthrough
+// attributes (e.g. class="mbe-4" from NoAuthWrapper). Bind them manually.
+defineOptions({inheritAttrs: false})
 
 const apiUrl = ref(window.API_URL)
 const popoverOpen = ref(window.API_URL === '')
