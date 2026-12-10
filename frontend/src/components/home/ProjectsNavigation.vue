@@ -109,7 +109,10 @@ async function saveProjectPosition(e: SortableEvent) {
 
 	const parentNode = e.to.parentNode as HTMLElement | null
 	const parentProjectIdFromDom = parentNode?.dataset?.projectId ? parseInt(parentNode.dataset.projectId) : 0
-	const parentProjectId = projectList.getEffectiveParentProjectId(project, parentProjectIdFromDom)
+	// A flat list (no collapsible children) must not change the parent when reordering, otherwise the project gets reparented to the root.
+	const parentProjectId = props.canCollapse === false
+		? project.parent_project_id
+		: projectList.getEffectiveParentProjectId(project, parentProjectIdFromDom)
 	const projectBefore = projectsActive[newIndex - 1] ?? null
 	const projectAfter = projectsActive[newIndex + 1] ?? null
 	projectUpdating.value[project.id] = true

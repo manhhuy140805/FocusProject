@@ -254,9 +254,9 @@ describe('Navigation.vue', () => {
 
 		const headings = wrapper!.findAll('.sidebar-projects .sidebar-section-heading')
 		expect(headings.map(heading => heading.text())).toEqual([
+			i18n.global.t('project.projects'),
 			i18n.global.t('project.pseudo.favorites.title'),
 			i18n.global.t('navigation.savedFilters'),
-			i18n.global.t('project.projects'),
 		])
 		expect(wrapper!.find('.sidebar-section .sidebar-add-project-button').exists()).toBe(true)
 	})

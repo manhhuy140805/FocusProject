@@ -111,17 +111,11 @@
         min-inline-size: 0;
 
         &.router-link-exact-active {
-          color: var(--accent-primary);
-          background-color: color-mix(in srgb, var(--accent-primary) 10%, transparent);
+          color: var(--text-primary);
+          background-color: color-mix(in srgb, var(--text-primary) 8%, transparent);
 
           &::before {
-            content: '';
-            position: absolute;
-            inset-inline-start: 0;
-            inset-block: var(--space-1);
-            inline-size: 3px;
-            border-radius: var(--radius-full);
-            background-color: var(--accent-primary);
+            content: none;
           }
         }
 
@@ -132,7 +126,7 @@
         }
 
         &.router-link-exact-active .icon:not(.handle) {
-          color: var(--accent-primary);
+          color: var(--text-primary);
         }
 
         .handle {

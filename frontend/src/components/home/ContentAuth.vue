@@ -34,7 +34,7 @@
 					},
 					$route.name,
 				]"
-				:style="{'--sidebar-width': sidebarWidthStyle}"
+				:style="{'--sidebar-width': shellSidebarWidth}"
 			>
 				<BaseButton
 					v-show="menuActive"
@@ -101,6 +101,7 @@
 
 <script lang="ts" setup>
 import {watch, computed, onBeforeUnmount} from 'vue'
+import {useLocalStorage} from '@vueuse/core'
 import {useRoute, useRouter} from 'vue-router'
 
 import {SHORTCUTS} from '@/constants/shortcuts'
@@ -126,7 +127,12 @@ const backgroundBrightness = computed(() =>
 	authStore.settings?.frontend_settings?.background_brightness,
 )
 
-const {sidebarWidthStyle} = useSidebarResize()
+const {sidebarWidthStyle, isMobile} = useSidebarResize()
+// Same key as Navigation.vue: when the sidebar is collapsed to the rail, the content must offset by the rail width.
+const sidebarCollapsed = useLocalStorage('vikunja-sidebar-collapsed', false)
+const shellSidebarWidth = computed(() =>
+	!isMobile.value && sidebarCollapsed.value ? 'var(--sidebar-collapsed-width)' : sidebarWidthStyle.value,
+)
 
 const {routeWithModal, currentModal, closeModal, sidePeek} = useRouteWithModal()
 const isFullBleedRoute = computed(() =>
