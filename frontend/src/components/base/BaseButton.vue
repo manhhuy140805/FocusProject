@@ -9,6 +9,7 @@
 		ref="button"
 		class="base-button"
 		:aria-disabled="disabled || undefined"
+		v-bind="$attrs"
 	>
 		<slot />
 	</div>
@@ -18,6 +19,7 @@
 		:to="to"
 		class="base-button"
 		:aria-disabled="ariaDisabled || undefined"
+		v-bind="$attrs"
 		@click.capture="swallowWhenAriaDisabled"
 		@keydown.enter="swallowWhenAriaDisabled"
 	>
@@ -31,6 +33,7 @@
 		rel="noreferrer noopener nofollow"
 		:target="openExternalInNewTab ? '_blank' : undefined"
 		:aria-disabled="ariaDisabled || undefined"
+		v-bind="$attrs"
 		@click="swallowWhenAriaDisabled"
 	>
 		<slot />
@@ -42,6 +45,7 @@
 		class="base-button base-button--type-button"
 		:disabled="disabled || undefined"
 		:aria-disabled="ariaDisabled || undefined"
+		v-bind="$attrs"
 		@click="onClick"
 	>
 		<slot />
@@ -58,6 +62,17 @@ export type BaseButtonTypes = typeof BASE_BUTTON_TYPES_MAP[keyof typeof BASE_BUT
 </script>
 
 <script lang="ts" setup>
+const props = withDefaults(defineProps<BaseButtonProps>(), {
+	type: BASE_BUTTON_TYPES_MAP.BUTTON,
+	disabled: false,
+	ariaDisabled: false,
+	to: undefined,
+	href: undefined,
+	openExternalInNewTab: true,
+})
+
+const emit = defineEmits<BaseButtonEmits>()
+
 // this component removes styling differences between links / vue-router links and button elements
 // by doing so we make it easy abstract the functionality from style and enable easier and semantic
 // correct button and link usage. Also see: https://css-tricks.com/a-complete-guide-to-links-and-buttons/#accessibility-considerations
@@ -65,6 +80,11 @@ export type BaseButtonTypes = typeof BASE_BUTTON_TYPES_MAP[keyof typeof BASE_BUT
 // the component tries to heuristically determine what it should be checking the props 
 
 // NOTE: Do NOT use buttons with @click to push routes. => Use router-links instead!
+
+// The template root is a v-if/v-else chain of different elements (a fragment root),
+// so Vue cannot auto-inherit non-prop attributes like class onto it. We disable
+// attribute inheritance and bind $attrs explicitly on every root node instead.
+defineOptions({inheritAttrs: false})
 
 import {unrefElement} from '@vueuse/core'
 import {ref, type HTMLAttributes} from 'vue'
@@ -83,17 +103,6 @@ export interface BaseButtonProps extends /* @vue-ignore */ HTMLAttributes {
 export type BaseButtonEmits = {
 	click: [payload: MouseEvent]
 }
-
-const props = withDefaults(defineProps<BaseButtonProps>(), {
-	type: BASE_BUTTON_TYPES_MAP.BUTTON,
-	disabled: false,
-	ariaDisabled: false,
-	to: undefined,
-	href: undefined,
-	openExternalInNewTab: true,
-})
-
-const emit = defineEmits<BaseButtonEmits>()
 
 function swallowWhenAriaDisabled(event: Event): boolean {
 	if (!props.ariaDisabled) {
