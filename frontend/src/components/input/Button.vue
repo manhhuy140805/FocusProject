@@ -113,7 +113,8 @@ const showLoading = useDelayedLoading(() => props.loading)
 
 	// Default/Primary variant colors
 	background-color: var(--accent-primary, var(--primary));
-	color: var(--button-text-color);
+	// Contrast token: white on black (light) / black on white (dark); danger overrides back to white.
+	color: var(--accent-primary-contrast, var(--button-text-color));
 	border-radius: var(--radius-md, $radius);
 
 	[dir="rtl"] & {
@@ -153,7 +154,7 @@ const showLoading = useDelayedLoading(() => props.loading)
 	// Primary variant (default, explicit)
 	&.is-primary {
 		background-color: var(--accent-primary, var(--primary));
-		color: var(--button-text-color);
+		color: var(--accent-primary-contrast, var(--button-text-color));
 
 		&:hover {
 			background-color: var(--accent-hover, var(--primary-dark));

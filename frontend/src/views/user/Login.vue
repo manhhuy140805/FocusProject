@@ -1,5 +1,13 @@
 <template>
-	<div>
+	<div class="login-view">
+		<BaseButton
+			v-tooltip="isDark ? $t('user.settings.appearance.colorScheme.light') : $t('user.settings.appearance.colorScheme.dark')"
+			class="theme-toggle-button"
+			:aria-label="isDark ? $t('user.settings.appearance.colorScheme.light') : $t('user.settings.appearance.colorScheme.dark')"
+			@click="toggleColorScheme"
+		>
+			<Icon :icon="isDark ? ['far', 'sun'] : ['far', 'moon']" />
+		</BaseButton>
 		<Message
 			v-if="confirmedEmailSuccess"
 			variant="success"
@@ -115,6 +123,7 @@ import Password from '@/components/input/Password.vue'
 import FormField from '@/components/input/FormField.vue'
 import FormCheckbox from '@/components/input/FormCheckbox.vue'
 import DesktopLogin from '@/views/user/DesktopLogin.vue'
+import BaseButton from '@/components/base/BaseButton.vue'
 
 import {getErrorText} from '@/message'
 import {getAutoRedirectProvider, redirectToProvider} from '@/helpers/redirectToProvider'
@@ -127,12 +136,18 @@ import {useAuthStore, JUST_LOGGED_OUT_KEY} from '@/stores/auth'
 import {useConfigStore} from '@/stores/config'
 
 import {useTitle} from '@/composables/useTitle'
+import {useColorScheme} from '@/composables/useColorScheme'
 
 const {t} = useI18n({useScope: 'global'})
 useTitle(() => t('user.auth.login'))
 
 const route = useRoute()
 const router = useRouter()
+
+const {isDark, setColorScheme} = useColorScheme()
+function toggleColorScheme() {
+	setColorScheme(isDark.value ? 'light' : 'dark')
+}
 const authStore = useAuthStore()
 const configStore = useConfigStore()
 const {redirectIfSaved} = useRedirectToLastVisited()
@@ -239,6 +254,34 @@ async function submit() {
 </script>
 
 <style lang="scss" scoped>
+.login-view {
+	position: relative;
+}
+
+.theme-toggle-button {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-end: 0;
+	inline-size: 2.25rem;
+	block-size: 2.25rem;
+	padding: 0;
+	background: transparent;
+	border-color: transparent;
+	color: var(--text, var(--grey-800));
+	box-shadow: none;
+
+	&:hover {
+		background-color: var(--surface-elevated, var(--grey-100));
+		color: var(--text, var(--grey-900));
+		box-shadow: none;
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--primary);
+		outline-offset: 2px;
+	}
+}
+
 .reset-password-link {
 	display: inline-block;
 	font-size: 0.875rem;
