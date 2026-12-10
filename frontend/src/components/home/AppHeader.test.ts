@@ -18,7 +18,6 @@ import en from '@/i18n/lang/en.json'
 
 const mocks = vi.hoisted(() => ({
 	currentProject: null as {value: ProjectResponse | null} | null,
-	ancestors: [] as ProjectResponse[],
 	isDark: null as {value: boolean} | null,
 	setColorScheme: vi.fn(),
 }))
@@ -32,12 +31,6 @@ vi.mock('@/composables/useCurrentProject', () => {
 		}),
 	}
 })
-
-vi.mock('@/composables/useProjects', () => ({
-	useProjects: () => ({
-		getAncestors: () => mocks.ancestors,
-	}),
-}))
 
 vi.mock('@/composables/useColorScheme', () => {
 	const isDark = ref(false)
@@ -164,7 +157,6 @@ describe('AppHeader.vue', () => {
 		pinia = createPinia()
 		setActivePinia(pinia)
 		if (mocks.currentProject) mocks.currentProject.value = null
-		mocks.ancestors = []
 		if (mocks.isDark) mocks.isDark.value = false
 	})
 
@@ -176,35 +168,13 @@ describe('AppHeader.vue', () => {
 		appQueryClient.clear()
 	})
 
-	it('renders dynamic breadcrumbs for home, project ancestor chain, and settings routes', async () => {
-		const {router} = await mountAppHeader('/')
+	it('renders only the logo and menu button in the header start', async () => {
+		await mountAppHeader('/')
 
-		expect(wrapper!.findAll('.breadcrumb-item').map(item => item.text())).toEqual([
-			i18n.global.t('navigation.overview'),
-		])
-
-		const parent = {id: 1, title: 'Engineering'} as ProjectResponse
-		const child = {id: 2, title: 'Frontend'} as ProjectResponse
-		mocks.ancestors = [parent, child]
-		mocks.currentProject!.value = child
-		await router.push('/projects/2')
-		await flushPromises()
-
-		expect(wrapper!.findAll('.breadcrumb-link, .breadcrumb-current').map(item => item.text())).toEqual([
-			i18n.global.t('project.projects'),
-			'Engineering',
-			'Frontend',
-		])
-
-		mocks.currentProject!.value = null
-		mocks.ancestors = []
-		await router.push('/user/settings/general')
-		await flushPromises()
-
-		expect(wrapper!.findAll('.breadcrumb-link, .breadcrumb-current').map(item => item.text())).toEqual([
-			i18n.global.t('user.settings.title'),
-			i18n.global.t('user.settings.general.title'),
-		])
+		// The project switcher and breadcrumbs were removed; the logo is the only brand element.
+		expect(wrapper!.find('.navbar-logo').exists()).toBe(true)
+		expect(wrapper!.find('.project-switcher').exists()).toBe(false)
+		expect(wrapper!.find('.breadcrumbs').exists()).toBe(false)
 	})
 
 	it('opens QuickActions from search pill and the create modal from quick create, and toggles theme', async () => {

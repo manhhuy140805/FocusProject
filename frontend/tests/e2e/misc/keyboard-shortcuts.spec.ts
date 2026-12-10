@@ -51,10 +51,10 @@ test.describe('Keyboard layouts', () => {
 			code: 'KeyU',
 		})
 		await pressLayoutKey(page, {
-			key: 'o',
-			code: 'KeyS',
+			key: 'p',
+			code: 'KeyR',
 		})
-		await expect(page).toHaveURL(/\/$/)
+		await expect(page).toHaveURL(/\/projects$/)
 	})
 
 	test('uses Dvorak list navigation and persists marking a task done', async ({authenticatedPage: page, apiContext, userToken}) => {

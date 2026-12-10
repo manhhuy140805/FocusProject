@@ -53,7 +53,8 @@ test.describe('Project History', () => {
 			)
 		}
 
-		await page.locator('nav.menu.top-menu a').filter({hasText: 'Overview'}).click()
+		// The Overview entry was removed from the sidebar; the header logo navigates home.
+		await page.locator('.navbar-logo').click()
 
 		await expect(page.locator('body')).toContainText('Recents')
 		await expect(page.locator('.recents')).not.toContainText(projects[0].title)

@@ -131,12 +131,12 @@ describe('ProjectSwitcher', () => {
 		expect(wrapper!.find('.project-switcher__empty').exists()).toBe(false)
 	})
 
-	it('falls back to the overview context when no project is open', async () => {
+	it('falls back to the dashboard context when no project is open', async () => {
 		mocks.rootProjects = [project(1, 'Work')]
 
 		await mountSwitcher()
 
-		expect(wrapper!.get('.project-switcher__title').text()).toBe(i18n.global.t('navigation.overview'))
+		expect(wrapper!.get('.project-switcher__title').text()).toBe(i18n.global.t('navigation.dashboard'))
 		expect(wrapper!.findAll('.project-switcher__project')).toHaveLength(1)
 	})
 

@@ -9,17 +9,6 @@
 		class="menu-container"
 		:style="{'--sidebar-width': effectiveCollapsed ? 'var(--sidebar-collapsed-width)' : sidebarWidthStyle}"
 	>
-		<div class="sidebar-header">
-			<RouterLink
-				v-tooltip="tooltipFor($t('navigation.home'))"
-				:to="{name: 'home'}"
-				class="logo"
-				:aria-label="$t('navigation.home')"
-			>
-				<Logo :compact="effectiveCollapsed" />
-			</RouterLink>
-		</div>
-
 		<div class="sidebar-create-task">
 			<BaseButton
 				v-tooltip="tooltipFor($t('task.create.sidebarAction'))"
@@ -39,21 +28,6 @@
 			:aria-label="$t('navigation.main')"
 		>
 			<menu class="menu-list other-menu-items">
-				<li>
-					<RouterLink
-						v-shortcut="SHORTCUTS.navigation.overview"
-						v-tooltip="tooltipFor($t('navigation.overview'))"
-						:to="{name: 'home'}"
-						class="menu-item"
-						:class="{'is-active': $route.name === 'home'}"
-						:aria-label="$t('navigation.overview')"
-					>
-						<span class="menu-item-icon icon">
-							<Icon icon="calendar" />
-						</span>
-						<span class="menu-item-label">{{ $t('navigation.overview') }}</span>
-					</RouterLink>
-				</li>
 				<li>
 					<RouterLink
 						v-shortcut="SHORTCUTS.navigation.upcoming"
@@ -297,7 +271,6 @@ import {PRO_FEATURE} from '@/constants/proFeatures'
 import BaseButton from '@/components/base/BaseButton.vue'
 import PoweredByLink from '@/components/home/PoweredByLink.vue'
 import ProjectsNavigation from '@/components/home/ProjectsNavigation.vue'
-import Logo from '@/components/home/Logo.vue'
 import Loading from '@/components/misc/Loading.vue'
 import UserAvatar from '@/components/misc/UserAvatar.vue'
 
@@ -381,30 +354,6 @@ const savedFilterProjects = computed(() => projectList.savedFilterProjects)
 	}
 }
 
-.sidebar-header {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: var(--space-2);
-	padding-inline: var(--space-3);
-	padding-block-end: var(--space-3);
-	margin-block-end: var(--space-2);
-	border-block-end: 1px solid var(--border-subtle);
-}
-
-.logo {
-	display: flex;
-	align-items: center;
-	min-inline-size: 0;
-	padding-inline: var(--space-1);
-	border-radius: var(--radius-sm);
-
-	&:focus-visible {
-		outline: 2px solid var(--accent-primary);
-		outline-offset: 2px;
-	}
-}
-
 .sidebar-bottom-row {
 	position: relative;
 	display: flex;
@@ -454,6 +403,7 @@ const savedFilterProjects = computed(() => projectList.savedFilterProjects)
 }
 
 .sidebar-create-task {
+	padding-block-start: var(--space-3);
 	padding-inline: var(--space-3);
 	padding-block-end: var(--space-3);
 }
@@ -677,12 +627,6 @@ const savedFilterProjects = computed(() => projectList.savedFilterProjects)
 	.sidebar-collapse-toggle {
 		position: static;
 		transform: none;
-	}
-
-	.sidebar-header {
-		flex-direction: column;
-		padding-inline: var(--space-2);
-		gap: var(--space-2);
 	}
 
 	.menu-item-label,

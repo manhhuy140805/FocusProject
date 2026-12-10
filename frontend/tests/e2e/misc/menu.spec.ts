@@ -33,7 +33,7 @@ test.describe('The Menu', () => {
 		await expect(page).toHaveURL(/\/trash\/archived$/)
 		await expect(trashLink).toHaveClass(/router-link-exact-active/)
 
-		await page.locator('.menu-container').getByRole('link', {name: 'Overview', exact: true}).click()
+		await page.locator('.menu-container').getByRole('link', {name: 'Upcoming', exact: true}).click()
 		await expect(trashLink).not.toHaveClass(/router-link-exact-active/)
 	})
 

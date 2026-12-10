@@ -12,7 +12,7 @@ describe('index.html metadata', () => {
 	})
 
 	it('uses the FocusProject brand theme color', () => {
-		expect(html).toContain('<meta name="theme-color" content="#5B3DF5"/>')
+		expect(html).toContain('<meta name="theme-color" content="#ffffff"/>')
 	})
 
 	it('names FocusProject in the no-JavaScript notice', () => {

@@ -5,46 +5,15 @@
 		class="navbar d-print-none"
 	>
 		<div class="navbar-start">
-			<MenuButton class="menu-button" />
-			<ProjectSwitcher class="header-switcher" />
-
-			<nav
-				aria-label="Breadcrumb"
-				class="breadcrumbs"
+			<RouterLink
+				v-tooltip="$t('navigation.home')"
+				:to="{ name: 'home' }"
+				class="navbar-logo"
+				:aria-label="$t('navigation.home')"
 			>
-				<ol class="breadcrumb-list">
-					<li
-						v-for="(crumb, index) in breadcrumbs"
-						:key="`${crumb.label}-${index}`"
-						class="breadcrumb-item"
-						:class="{'is-secondary-crumb': !crumb.isCurrent}"
-					>
-						<span
-							v-if="index > 0"
-							class="breadcrumb-separator is-secondary-crumb"
-							aria-hidden="true"
-						>
-							/
-						</span>
-						<RouterLink
-							v-if="crumb.to && !crumb.isCurrent"
-							:to="crumb.to"
-							class="breadcrumb-link"
-							:title="crumb.label"
-						>
-							{{ crumb.label }}
-						</RouterLink>
-						<span
-							v-else
-							class="breadcrumb-current"
-							:aria-current="crumb.isCurrent ? 'page' : undefined"
-							:title="crumb.label"
-						>
-							{{ crumb.label }}
-						</span>
-					</li>
-				</ol>
-			</nav>
+				<Logo :compact="isMobile" />
+			</RouterLink>
+			<MenuButton class="menu-button" />
 		</div>
 
 		<div class="navbar-center">
@@ -162,8 +131,6 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useRoute, type RouteLocationRaw } from 'vue-router'
-import { useI18n } from 'vue-i18n'
 
 import { PERMISSIONS as Permissions } from '@/constants/permissions'
 import { PRO_FEATURE } from '@/constants/proFeatures'
@@ -174,30 +141,22 @@ import DropdownItem from '@/components/misc/DropdownItem.vue'
 import Notifications from '@/components/notifications/Notifications.vue'
 import TimerBadge from '@/components/time-tracking/TimerBadge.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
+import Logo from '@/components/home/Logo.vue'
 import MenuButton from '@/components/home/MenuButton.vue'
-import ProjectSwitcher from '@/components/home/ProjectSwitcher.vue'
 import OpenQuickActions from '@/components/misc/OpenQuickActions.vue'
 import UserAvatar from '@/components/misc/UserAvatar.vue'
 
-import { getProjectTitle } from '@/helpers/getProjectTitle'
 import { isEditorContentEmpty } from '@/helpers/editorContentEmpty'
 
 import { useBaseStore } from '@/stores/base'
 import { useConfigStore } from '@/stores/config'
 import { useAuthStore } from '@/stores/auth'
 import { useCurrentProject } from '@/composables/useCurrentProject'
-import { useProjects } from '@/composables/useProjects'
 import { useLegalLinks } from '@/composables/useLegalLinks'
 import { useColorScheme } from '@/composables/useColorScheme'
-
-interface BreadcrumbItem {
-	label: string,
-	to?: RouteLocationRaw,
-	isCurrent?: boolean,
-}
+import { useIsMobile } from '@/composables/useIsMobile'
 
 const baseStore = useBaseStore()
-const projectList = useProjects()
 const { currentProject } = useCurrentProject()
 const background = computed(() => baseStore.background)
 const canWriteCurrentProject = computed(() =>
@@ -206,116 +165,6 @@ const canWriteCurrentProject = computed(() =>
 	currentProject.value.max_permission > Permissions.READ,
 )
 const menuActive = computed(() => baseStore.menuActive)
-
-const route = useRoute()
-const { t } = useI18n()
-const pageTitle = computed(() => {
-	const title = route.meta.title as string | undefined
-	return title ? t(title) : ''
-})
-
-const breadcrumbs = computed<BreadcrumbItem[]>(() => {
-	const project = currentProject.value
-	if (project?.id) {
-		if (project.id < 0) {
-			return [
-				{
-					label: getProjectTitle(project),
-					to: { name: 'project.index', params: { projectId: project.id } },
-					isCurrent: true,
-				},
-			]
-		}
-
-		const chain = projectList.getAncestors(project)
-		const nodes = chain.length > 0 ? chain : [project]
-		return [
-			{
-				label: t('project.projects'),
-				to: { name: 'projects.index' },
-			},
-			...nodes.map((node, index) => ({
-				label: node.title === '' ? t('misc.loading') : getProjectTitle(node),
-				to: { name: 'project.index', params: { projectId: node.id } },
-				isCurrent: index === nodes.length - 1,
-			})),
-		]
-	}
-
-	const routeName = route.name?.toString() ?? ''
-	if (routeName === 'task.detail') {
-		return [
-			{
-				label: t('navigation.overview'),
-				to: { name: 'home' },
-			},
-			{
-				label: `#${route.params.id}`,
-				isCurrent: true,
-			},
-		]
-	}
-
-	if (routeName.startsWith('user.settings')) {
-		const settingsLabel = t('user.settings.title')
-		if (pageTitle.value && pageTitle.value !== settingsLabel) {
-			return [
-				{
-					label: settingsLabel,
-					to: { name: 'user.settings' },
-				},
-				{
-					label: pageTitle.value,
-					isCurrent: true,
-				},
-			]
-		}
-		return [
-			{
-				label: settingsLabel,
-				isCurrent: true,
-			},
-		]
-	}
-
-	if (routeName.startsWith('admin')) {
-		const adminLabel = t('admin.title')
-		if (pageTitle.value && pageTitle.value !== adminLabel) {
-			return [
-				{
-					label: adminLabel,
-					to: { name: 'admin.overview' },
-				},
-				{
-					label: pageTitle.value,
-					isCurrent: true,
-				},
-			]
-		}
-		return [
-			{
-				label: adminLabel,
-				isCurrent: true,
-			},
-		]
-	}
-
-	if (pageTitle.value) {
-		return [
-			{
-				label: pageTitle.value,
-				isCurrent: true,
-			},
-		]
-	}
-
-	return [
-		{
-			label: t('navigation.overview'),
-			isCurrent: true,
-		},
-	]
-})
 
 function openQuickCreate() {
 	baseStore.setCreateTaskActive(true)
@@ -329,6 +178,7 @@ function toggleColorScheme() {
 const authStore = useAuthStore()
 const configStore = useConfigStore()
 const legalLinks = useLegalLinks()
+const isMobile = useIsMobile()
 const adminPanelEnabled = computed(() => configStore.isProFeatureEnabled(PRO_FEATURE.ADMIN_PANEL))
 </script>
 
@@ -378,6 +228,19 @@ const adminPanelEnabled = computed(() => configStore.isProFeatureEnabled(PRO_FEA
 	flex: 0 1 auto;
 }
 
+.navbar-logo {
+	display: inline-flex;
+	align-items: center;
+	flex: 0 0 auto;
+	padding-inline: var(--space-1);
+	border-radius: var(--radius-sm);
+
+	&:focus-visible {
+		outline: 2px solid var(--accent-primary);
+		outline-offset: 2px;
+	}
+}
+
 .navbar-center {
 	display: flex;
 	align-items: center;
@@ -387,98 +250,14 @@ const adminPanelEnabled = computed(() => configStore.isProFeatureEnabled(PRO_FEA
 	min-inline-size: 0;
 }
 
-.menu-button,
-.header-switcher {
-	flex: 0 0 auto;
-}
-
 // Desktop uses the sidebar collapse toggle; the header button stays only for mobile, where that toggle is hidden.
 .menu-button {
+	flex: 0 0 auto;
 	flex-shrink: 0;
 
 	@media screen and (min-width: $tablet) {
 		display: none;
 	}
-}
-
-.breadcrumbs {
-	min-inline-size: 0;
-	flex: 1 1 auto;
-
-	@media screen and (max-width: $tablet) {
-		display: none;
-	}
-}
-
-.breadcrumb-list {
-	display: flex;
-	align-items: center;
-	gap: var(--space-1);
-	list-style: none;
-	margin: 0;
-	padding: 0;
-	min-inline-size: 0;
-}
-
-.breadcrumb-item {
-	display: inline-flex;
-	align-items: center;
-	gap: var(--space-1);
-	min-inline-size: 0;
-
-	&.is-secondary-crumb {
-		@media screen and (max-width: $tablet) {
-			display: none;
-		}
-	}
-}
-
-.breadcrumb-separator {
-	color: var(--text-secondary);
-	font-size: var(--text-meta);
-	user-select: none;
-
-	&.is-secondary-crumb {
-		@media screen and (max-width: $tablet) {
-			display: none;
-		}
-	}
-}
-
-.breadcrumb-link,
-.breadcrumb-current {
-	display: inline-block;
-	max-inline-size: 16rem;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-	font-size: var(--text-body);
-
-	@media screen and (max-width: $tablet) {
-		max-inline-size: 9rem;
-	}
-}
-
-.breadcrumb-link {
-	color: var(--text-secondary);
-	text-decoration: none;
-	border-radius: var(--radius-sm);
-	padding-inline: var(--space-1);
-	transition: color var(--transition-fast);
-
-	&:hover {
-		color: var(--text-primary);
-	}
-
-	&:focus-visible {
-		outline: 2px solid var(--accent-primary);
-		outline-offset: 2px;
-	}
-}
-
-.breadcrumb-current {
-	color: var(--text-primary);
-	font-weight: 500;
 }
 
 .project-actions {

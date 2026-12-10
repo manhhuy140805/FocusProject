@@ -173,7 +173,7 @@ function getBuildConfig(env: Record<string, string>) {
 				manifest: {
 					name: 'FocusProject',
 					short_name: 'FocusProject',
-					theme_color: '#1973ff',
+					theme_color: '#ffffff',
 					icons: [
 						{
 							src: './images/icons/android-chrome-192x192.png',

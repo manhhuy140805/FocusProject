@@ -35,10 +35,6 @@ export const KEYBOARD_SHORTCUTS: ShortcutGroup[] = [
 		title: 'keyboardShortcuts.navigation.title',
 		shortcuts: [
 			{
-				title: 'keyboardShortcuts.navigation.overview',
-				...shortcutBindingToDisplay(SHORTCUTS.navigation.overview),
-			},
-			{
 				title: 'keyboardShortcuts.navigation.upcoming',
 				...shortcutBindingToDisplay(SHORTCUTS.navigation.upcoming),
 			},

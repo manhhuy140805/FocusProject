@@ -170,7 +170,7 @@ const projectCountText = computed(() =>
 )
 
 const contextTitle = computed(() =>
-	currentProject.value !== null ? getProjectTitle(currentProject.value) : t('navigation.overview'),
+	currentProject.value !== null ? getProjectTitle(currentProject.value) : t('navigation.dashboard'),
 )
 const contextSubtitle = computed(() =>
 	currentProject.value !== null ? t('navigation.switcher.current') : projectCountText.value,
