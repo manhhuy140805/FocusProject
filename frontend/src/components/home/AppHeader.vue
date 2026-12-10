@@ -375,8 +375,7 @@ const adminPanelEnabled = computed(() => configStore.isProFeatureEnabled(PRO_FEA
 	display: flex;
 	align-items: center;
 	gap: var(--space-2);
-	flex: 1 1 0;
-	min-inline-size: 0;
+	flex: 0 1 auto;
 }
 
 .navbar-center {
@@ -384,7 +383,6 @@ const adminPanelEnabled = computed(() => configStore.isProFeatureEnabled(PRO_FEA
 	align-items: center;
 	justify-content: center;
 	flex: 0 1 24rem;
-	inline-size: 24rem;
 	max-inline-size: 100%;
 	min-inline-size: 0;
 }
@@ -396,6 +394,8 @@ const adminPanelEnabled = computed(() => configStore.isProFeatureEnabled(PRO_FEA
 
 // Desktop uses the sidebar collapse toggle; the header button stays only for mobile, where that toggle is hidden.
 .menu-button {
+	flex-shrink: 0;
+
 	@media screen and (min-width: $tablet) {
 		display: none;
 	}
@@ -404,6 +404,10 @@ const adminPanelEnabled = computed(() => configStore.isProFeatureEnabled(PRO_FEA
 .breadcrumbs {
 	min-inline-size: 0;
 	flex: 1 1 auto;
+
+	@media screen and (max-width: $tablet) {
+		display: none;
+	}
 }
 
 .breadcrumb-list {
@@ -483,6 +487,11 @@ const adminPanelEnabled = computed(() => configStore.isProFeatureEnabled(PRO_FEA
 	gap: var(--space-2);
 	flex: 0 0 auto;
 
+	// The project page header has the same actions, so the header copy is desktop only.
+	@media screen and (max-width: $tablet) {
+		display: none;
+	}
+
 	.project-title-button {
 		min-inline-size: 2rem;
 		min-block-size: 2rem;
@@ -530,7 +539,7 @@ const adminPanelEnabled = computed(() => configStore.isProFeatureEnabled(PRO_FEA
 }
 
 .navbar-end {
-	flex: 1 1 0;
+	flex: 0 0 auto;
 	display: flex;
 	align-items: center;
 	justify-content: flex-end;
@@ -538,6 +547,11 @@ const adminPanelEnabled = computed(() => configStore.isProFeatureEnabled(PRO_FEA
 
 	> * {
 		min-inline-size: var(--navbar-button-min-width);
+
+		// On desktop the header has room, so keep the actions from squeezing the timer badge.
+		@media screen and (min-width: $tablet) {
+			flex-shrink: 0;
+		}
 	}
 }
 
