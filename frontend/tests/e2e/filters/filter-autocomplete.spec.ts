@@ -68,7 +68,7 @@ test.describe('Filter Autocomplete', () => {
 			await page.goto('/filters/new')
 
 			// Wait for projects to be loaded
-			await expect(page.getByRole('link', {name: 'Inbox', exact: true})).toBeVisible({timeout: 10000})
+			await page.waitForLoadState('networkidle')
 
 			// Fill in filter name
 			await page.locator('input#Title').fill('Inbox Filter')
@@ -97,7 +97,7 @@ test.describe('Filter Autocomplete', () => {
 			await page.goto('/filters/new')
 
 			// Wait for projects to be loaded
-			await expect(page.locator('.menu-list a').filter({hasText: 'Work To Do'})).toBeVisible({timeout: 10000})
+			await page.waitForLoadState('networkidle')
 
 			// Fill in filter name
 			await page.locator('input#Title').fill('Work Filter')
@@ -129,7 +129,7 @@ test.describe('Filter Autocomplete', () => {
 			await page.goto('/filters/new')
 
 			// Wait for projects to be loaded
-			await expect(page.getByRole('link', {name: 'Inbox', exact: true})).toBeVisible({timeout: 10000})
+			await page.waitForLoadState('networkidle')
 
 			await page.locator('input#Title').fill('Complex Filter')
 
@@ -164,7 +164,7 @@ test.describe('Filter Autocomplete', () => {
 			await page.goto('/filters/new')
 
 			// Wait for projects to be loaded
-			await expect(page.locator('.menu-list a').filter({hasText: 'Work To Do'})).toBeVisible({timeout: 10000})
+			await page.waitForLoadState('networkidle')
 
 			// Step 1: Create a filter with multi-value project using 'in' operator
 			await page.locator('input#Title').fill('Work Filter')

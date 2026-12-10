@@ -10,9 +10,9 @@ import {UserProjectFactory} from '../../factories/users_project'
 import {clickTaskAction} from '../../support/taskDetail'
 
 // Pick a project in the form's project picker. Waits for the project store to
-// hydrate (the sidebar shows it) before searching so the result is there.
+// hydrate before searching so the result is there.
 async function selectProject(page: Page, form: Locator, title: string) {
-	await expect(page.locator('.menu-container').getByText(title)).toBeVisible()
+	await page.waitForLoadState('networkidle')
 	const input = form.locator('.multiselect').first().locator('input')
 	await input.click()
 	// pressSequentially (not fill) so the multiselect's @keyup search fires.

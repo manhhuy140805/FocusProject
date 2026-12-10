@@ -142,8 +142,7 @@ test.describe('Task', () => {
 		await favoriteButton.click()
 		await favoritePromise
 
-		// The Favorites menu item should appear after a task is favorited
-		await expect(page.locator('.menu-container')).toContainText('Favorites', {timeout: 10000})
+		await expect(favoriteButton).toHaveClass(/is-favorite/, {timeout: 10000})
 	})
 
 	test('Should show a task description icon if the task has a description', async ({authenticatedPage: page}) => {
@@ -553,7 +552,7 @@ test.describe('Task', () => {
 			})
 			expect(deleted.ok()).toBeTruthy()
 
-			await page.locator(`li[data-project-id="${projects[0].id}"] .list-menu-link`).first().click()
+			await page.goto(`/projects/${projects[0].id}`)
 
 			await expect(page).toHaveURL(/\/projects\/1\/\d+/)
 			await expect(page.locator('.switch-view-container')).toBeVisible()

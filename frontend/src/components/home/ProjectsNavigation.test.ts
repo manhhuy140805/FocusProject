@@ -298,15 +298,6 @@ describe('ProjectsNavigation', () => {
 			queryClient.clear()
 		})
 
-		it('shows the project identifier badge in place of the color dot when the project has no color', async () => {
-			const {wrapper, queryClient} = await mountProjectRow({id: 12, title: 'Backlog', hex_color: '', identifier: 'BKL'})
-
-			expect(wrapper.find('.navigation-item .project-identifier').text()).toBe('BKL')
-
-			wrapper.unmount()
-			queryClient.clear()
-		})
-
 		it('keeps the drag handle laid out for editable rows (opacity, never display none)', async () => {
 			const {wrapper, queryClient} = await mountProjectRow({id: 10, title: 'Roadmap', hex_color: '#7055e8'})
 

@@ -18,20 +18,6 @@
 			>
 				<Logo :compact="effectiveCollapsed" />
 			</RouterLink>
-			<BaseButton
-				v-if="!isMobile"
-				v-tooltip="{
-					content: effectiveCollapsed ? $t('misc.showMenu') : $t('misc.hideMenu'),
-					placement: 'right',
-				}"
-				variant="text"
-				class="sidebar-collapse-toggle"
-				:aria-label="effectiveCollapsed ? $t('misc.showMenu') : $t('misc.hideMenu')"
-				:aria-expanded="!effectiveCollapsed"
-				@click="toggleCollapsed"
-			>
-				<Icon :icon="effectiveCollapsed ? 'angle-right' : 'angle-left'" />
-			</BaseButton>
 		</div>
 
 		<div class="sidebar-create-task">
@@ -172,21 +158,6 @@
 			/>
 			<template v-else>
 				<nav
-					v-if="favoriteProjects.length"
-					class="menu sidebar-section"
-					:aria-label="$t('project.pseudo.favorites.title')"
-				>
-					<div class="sidebar-section-header">
-						<span class="sidebar-section-heading">{{ $t('project.pseudo.favorites.title') }}</span>
-					</div>
-					<ProjectsNavigation
-						:model-value="favoriteProjects"
-						:can-edit-order="false"
-						:can-collapse="false"
-					/>
-				</nav>
-
-				<nav
 					v-if="savedFilterProjects.length"
 					class="menu sidebar-section"
 					:aria-label="$t('navigation.savedFilters')"
@@ -198,30 +169,6 @@
 						:model-value="savedFilterProjects"
 						:can-edit-order="false"
 						:can-collapse="false"
-					/>
-				</nav>
-
-				<nav
-					class="menu sidebar-section"
-					:aria-label="$t('project.projects')"
-				>
-					<div class="sidebar-section-header">
-						<span class="sidebar-section-heading">{{ $t('project.projects') }}</span>
-						<BaseButton
-							v-tooltip="$t('project.create.header')"
-							:to="{name: 'project.create'}"
-							variant="text"
-							class="sidebar-add-project-button"
-							:aria-label="$t('project.create.header')"
-							data-cy="addProject"
-						>
-							<Icon icon="plus" />
-						</BaseButton>
-					</div>
-					<ProjectsNavigation
-						:model-value="projects"
-						:can-edit-order="true"
-						:can-collapse="true"
 					/>
 				</nav>
 			</template>
@@ -292,10 +239,44 @@
 				>{{ authStore.userDisplayName }}</span>
 			</div>
 
-			<PoweredByLink
-				v-show="!effectiveCollapsed"
-				utm-medium="navigation"
-			/>
+			<div class="sidebar-bottom-row">
+				<PoweredByLink
+					v-show="!effectiveCollapsed"
+					utm-medium="navigation"
+				/>
+				<BaseButton
+					v-if="!isMobile"
+					v-tooltip="{
+						content: effectiveCollapsed ? $t('misc.showMenu') : $t('misc.hideMenu'),
+						placement: 'right',
+					}"
+					variant="text"
+					class="sidebar-collapse-toggle"
+					:aria-label="effectiveCollapsed ? $t('misc.showMenu') : $t('misc.hideMenu')"
+					:aria-expanded="!effectiveCollapsed"
+					@click="toggleCollapsed"
+				>
+					<svg
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						aria-hidden="true"
+					>
+						<rect
+							x="3"
+							y="3"
+							width="18"
+							height="18"
+							rx="2"
+						/>
+						<path d="M9 3v18" />
+						<path :d="effectiveCollapsed ? 'm14 9 3 3-3 3' : 'm16 15-3-3 3-3'" />
+					</svg>
+				</BaseButton>
+			</div>
 		</div>
 
 		<div
@@ -315,9 +296,9 @@ import {SHORTCUTS} from '@/constants/shortcuts'
 import {PRO_FEATURE} from '@/constants/proFeatures'
 import BaseButton from '@/components/base/BaseButton.vue'
 import PoweredByLink from '@/components/home/PoweredByLink.vue'
+import ProjectsNavigation from '@/components/home/ProjectsNavigation.vue'
 import Logo from '@/components/home/Logo.vue'
 import Loading from '@/components/misc/Loading.vue'
-import ProjectsNavigation from '@/components/home/ProjectsNavigation.vue'
 import UserAvatar from '@/components/misc/UserAvatar.vue'
 
 import {useBaseStore} from '@/stores/base'
@@ -353,8 +334,6 @@ function tooltipFor(label?: string) {
 		: undefined
 }
 
-const projects = computed(() => projectList.notArchivedRootProjects)
-const favoriteProjects = computed(() => projectList.favoriteProjects)
 const savedFilterProjects = computed(() => projectList.savedFilterProjects)
 </script>
 
@@ -426,7 +405,25 @@ const savedFilterProjects = computed(() => projectList.savedFilterProjects)
 	}
 }
 
+.sidebar-bottom-row {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-block-size: 2rem;
+	padding-inline: var(--space-3);
+}
+
+.sidebar-bottom-row .menu-bottom-link {
+	flex: 0 1 auto;
+	min-inline-size: 0;
+}
+
 .sidebar-collapse-toggle {
+	position: absolute;
+	inset-block-start: 50%;
+	inset-inline-end: var(--space-3);
+	transform: translateY(-50%);
 	flex: 0 0 auto;
 	display: inline-flex;
 	align-items: center;
@@ -436,7 +433,13 @@ const savedFilterProjects = computed(() => projectList.savedFilterProjects)
 	padding: 0;
 	border-radius: var(--radius-sm);
 	color: var(--text-secondary);
+	font-size: 1.25rem;
 	transition: background-color var(--transition-fast), color var(--transition-fast);
+
+	svg {
+		inline-size: 1em;
+		block-size: 1em;
+	}
 
 	&:hover {
 		background-color: var(--surface-elevated);
@@ -444,8 +447,9 @@ const savedFilterProjects = computed(() => projectList.savedFilterProjects)
 	}
 
 	&:focus-visible {
-		outline: 2px solid var(--accent-primary);
-		outline-offset: 2px;
+		box-shadow: none;
+		outline: 1px solid var(--text-secondary);
+		outline-offset: 1px;
 	}
 }
 
@@ -611,7 +615,8 @@ const savedFilterProjects = computed(() => projectList.savedFilterProjects)
 .top-menu .menu-list,
 .footer-menu .menu-list {
 	li {
-		font-weight: 600;
+		font-size: 0.875rem;
+		font-weight: 500;
 		font-family: var(--font-display);
 	}
 
@@ -622,7 +627,7 @@ const savedFilterProjects = computed(() => projectList.savedFilterProjects)
 		align-items: center;
 		gap: var(--space-3);
 		padding-inline: var(--space-4);
-		padding-block: var(--space-2);
+		padding-block: var(--space-3);
 		border-radius: var(--radius-sm);
 		margin-inline: var(--space-2);
 		inline-size: calc(100% - var(--space-4));
@@ -635,27 +640,18 @@ const savedFilterProjects = computed(() => projectList.savedFilterProjects)
 		}
 
 		&:focus-visible {
-			outline: 2px solid var(--accent-primary);
-			outline-offset: -2px;
+			outline: 1px solid var(--text-secondary);
+			outline-offset: -1px;
 		}
 
 		&.router-link-exact-active,
 		&.is-active {
-			color: var(--accent-primary);
-			background-color: color-mix(in srgb, var(--accent-primary) 10%, transparent);
-
-			&::before {
-				content: '';
-				position: absolute;
-				inset-inline-start: 0;
-				inset-block: var(--space-1);
-				inline-size: 3px;
-				border-radius: var(--radius-full);
-				background-color: var(--accent-primary);
-			}
+			color: var(--text-primary);
+			font-weight: 600;
+			background-color: color-mix(in srgb, var(--text-primary) 8%, transparent);
 
 			.menu-item-icon {
-				color: var(--accent-primary);
+				color: var(--text-primary);
 			}
 		}
 
@@ -678,6 +674,11 @@ const savedFilterProjects = computed(() => projectList.savedFilterProjects)
 }
 
 .menu-container.is-collapsed {
+	.sidebar-collapse-toggle {
+		position: static;
+		transform: none;
+	}
+
 	.sidebar-header {
 		flex-direction: column;
 		padding-inline: var(--space-2);

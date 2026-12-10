@@ -6,10 +6,8 @@
 			'is-loading': showLoading,
 			'is-pending': pending,
 			'draggable': !loadingInternal,
-			'has-light-text': !colorIsDark(color),
-			'has-custom-background-color': color ?? undefined,
 		}"
-		:style="{'--task-color': color ?? undefined, 'background-color': color ?? undefined}"
+		:style="{'--task-color': color ?? undefined}"
 		:data-task-id="task.id"
 		:data-is-overdue="isOverdue || undefined"
 		:aria-busy="pending || undefined"
@@ -191,7 +189,6 @@ import {fetchAttachmentUrl, releaseAttachmentUrl} from '@/helpers/attachments'
 import {ApiError} from '@/client/problem'
 
 import {formatDateLong, formatDateSince, formatDisplayDate, formatISO} from '@/helpers/time/formatDate'
-import {colorIsDark} from '@/helpers/color/colorIsDark'
 import {useUpdateTaskMutation} from '@/client/queries/taskMutations'
 import AssigneeList from '@/components/tasks/partials/AssigneeList.vue'
 import {playPopSound} from '@/helpers/playPop'

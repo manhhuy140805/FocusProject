@@ -385,6 +385,13 @@ $modal-width: 1024px;
 }
 
 // anchored below the top edge instead of centered, used for QuickActions
+// On desktop the .modal-content scrolls by itself; the container must not add a second scrollbar.
+@media screen and (min-width: $tablet) {
+	.top .modal-container {
+		overflow: hidden;
+	}
+}
+
 .top .modal-content {
 	inset-block-start: 3rem;
 	transform: translate(-50%, 0);

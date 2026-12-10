@@ -145,7 +145,7 @@ describe('ContentAuth shell layout', () => {
 		await flushPromises()
 		expect(main.classes()).toContain('is-menu-enabled')
 		expect(main.classes()).not.toContain('is-sidebar-collapsed')
-		expect(main.attributes('style')).toContain('--sidebar-width: 250px')
+		expect(main.attributes('style')).toContain('--sidebar-width: 280px')
 
 		await wrapper!.find('.mobile-overlay').trigger('click')
 		await flushPromises()

@@ -45,7 +45,13 @@
 					</li>
 				</ol>
 			</nav>
+		</div>
 
+		<div class="navbar-center">
+			<OpenQuickActions />
+		</div>
+
+		<div class="navbar-end">
 			<div
 				v-if="currentProject?.id"
 				class="project-actions"
@@ -79,13 +85,6 @@
 					</template>
 				</ProjectSettingsDropdown>
 			</div>
-		</div>
-
-		<div class="navbar-center">
-			<OpenQuickActions />
-		</div>
-
-		<div class="navbar-end">
 			<BaseButton
 				v-tooltip="$t('project.kanban.addTask')"
 				class="topbar-icon-button quick-create-button"
@@ -376,15 +375,16 @@ const adminPanelEnabled = computed(() => configStore.isProFeatureEnabled(PRO_FEA
 	display: flex;
 	align-items: center;
 	gap: var(--space-2);
-	flex: 1 1 auto;
-	min-inline-size: 0;
+	flex: 0 1 auto;
 }
 
 .navbar-center {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	flex: 0 0 auto;
+	flex: 0 1 24rem;
+	max-inline-size: 100%;
+	min-inline-size: 0;
 }
 
 .menu-button,
@@ -392,9 +392,22 @@ const adminPanelEnabled = computed(() => configStore.isProFeatureEnabled(PRO_FEA
 	flex: 0 0 auto;
 }
 
+// Desktop uses the sidebar collapse toggle; the header button stays only for mobile, where that toggle is hidden.
+.menu-button {
+	flex-shrink: 0;
+
+	@media screen and (min-width: $tablet) {
+		display: none;
+	}
+}
+
 .breadcrumbs {
 	min-inline-size: 0;
 	flex: 1 1 auto;
+
+	@media screen and (max-width: $tablet) {
+		display: none;
+	}
 }
 
 .breadcrumb-list {
@@ -465,13 +478,36 @@ const adminPanelEnabled = computed(() => configStore.isProFeatureEnabled(PRO_FEA
 
 .breadcrumb-current {
 	color: var(--text-primary);
-	font-weight: 600;
+	font-weight: 500;
 }
 
 .project-actions {
 	display: flex;
 	align-items: center;
+	gap: var(--space-2);
 	flex: 0 0 auto;
+
+	// The project page header has the same actions, so the header copy is desktop only.
+	@media screen and (max-width: $tablet) {
+		display: none;
+	}
+
+	.project-title-button {
+		min-inline-size: 2rem;
+		min-block-size: 2rem;
+		padding-inline: var(--space-2);
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-md);
+		background-color: var(--surface-primary);
+		color: var(--text-secondary);
+		font-size: 0.875rem;
+
+		&:hover {
+			border-color: var(--text-secondary);
+			color: var(--text-primary);
+			background-color: var(--surface-primary);
+		}
+	}
 }
 
 .project-title-dropdown {
@@ -506,10 +542,16 @@ const adminPanelEnabled = computed(() => configStore.isProFeatureEnabled(PRO_FEA
 	flex: 0 0 auto;
 	display: flex;
 	align-items: center;
+	justify-content: flex-end;
 	gap: var(--space-1);
 
 	> * {
 		min-inline-size: var(--navbar-button-min-width);
+
+		// On desktop the header has room, so keep the actions from squeezing the timer badge.
+		@media screen and (min-width: $tablet) {
+			flex-shrink: 0;
+		}
 	}
 }
 
@@ -518,7 +560,7 @@ const adminPanelEnabled = computed(() => configStore.isProFeatureEnabled(PRO_FEA
 	display: inline-flex;
 	align-items: center;
 	font-size: var(--text-meta);
-	font-weight: 600;
+	font-weight: 500;
 	gap: var(--space-2);
 
 	:deep(.avatar) {

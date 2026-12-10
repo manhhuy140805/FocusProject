@@ -32,13 +32,8 @@
 					class="collapse-project-button-placeholder"
 				/>
 				<div class="color-bubble-wrapper">
-					<ColorBubble
-						v-if="project.hex_color !== ''"
-						:color="project.hex_color"
-						:aria-label="$t('project.color')"
-					/>
 					<span
-						v-else-if="project.id < -1"
+						v-if="project.id < -1"
 						class="saved-filter-icon icon menu-item-icon"
 					>
 						<Icon icon="filter" />
@@ -49,15 +44,6 @@
 					>
 						<Icon icon="star" />
 					</span>
-					<span
-						v-else-if="project.identifier"
-						class="project-identifier"
-					>{{ project.identifier }}</span>
-					<span
-						v-else
-						class="project-color-fallback"
-						aria-hidden="true"
-					/>
 					<span
 						v-if="canEditOrder && project.id > 0 && typeof project.max_permission === 'number' && project.max_permission > PERMISSIONS.READ"
 						class="icon menu-item-icon handle drag-handle"
@@ -134,7 +120,6 @@ import type {ProjectResponse} from '@/client/queries/projects'
 import BaseButton from '@/components/base/BaseButton.vue'
 import ProjectSettingsDropdown from '@/components/project/ProjectSettingsDropdown.vue'
 import {getProjectTitle} from '@/helpers/getProjectTitle'
-import ColorBubble from '@/components/misc/ColorBubble.vue'
 import ProjectsNavigation from '@/components/home/ProjectsNavigation.vue'
 import {PERMISSIONS} from '@/constants/permissions'
 import {
@@ -278,7 +263,7 @@ async function toggleProjectFavorite() {
 	&:hover,
 	&.is-favorite {
 		opacity: 1;
-		color: var(--warning);
+		color: var(--text-secondary);
 	}
 }
 
@@ -379,6 +364,8 @@ async function toggleProjectFavorite() {
 
 .project-menu-title {
 	flex: 1 1 auto;
+	font-size: 0.875rem;
+	font-weight: 500;
 	min-inline-size: 0;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -386,10 +373,7 @@ async function toggleProjectFavorite() {
 }
 
 .shared-icon {
-	flex-shrink: 0;
-	margin-inline-start: .375rem;
-	color: var(--text-secondary);
-	font-size: .75rem;
+	display: none;
 }
 
 @media (pointer: coarse) {
@@ -408,7 +392,7 @@ async function toggleProjectFavorite() {
 	transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
 
 	&.is-active {
-		background-color: color-mix(in srgb, var(--accent-primary) 10%, transparent);
+		background-color: color-mix(in srgb, var(--text-primary) 8%, transparent);
 		border-radius: var(--radius-sm);
 
 		.list-menu-link.router-link-exact-active {
@@ -426,13 +410,13 @@ async function toggleProjectFavorite() {
 			inset-block: var(--space-1);
 			inline-size: 3px;
 			border-radius: var(--radius-full);
-			background-color: var(--accent-primary);
+			display: none;
 		}
 	}
 }
 
 .navigation-item:has(*:focus-visible) {
-	box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-primary) 50%, transparent);
+	box-shadow: 0 0 0 1px var(--text-secondary);
 	background-color: var(--surface-elevated);
 
 	.favorite, .menu-list-dropdown {
@@ -446,12 +430,12 @@ async function toggleProjectFavorite() {
 }
 
 .is-drop-target {
-	background-color: color-mix(in srgb, var(--accent-primary) 15%, transparent);
+	background-color: color-mix(in srgb, var(--text-primary) 8%, transparent);
 	border-radius: var(--radius-md);
 
 	.navigation-item {
-		background-color: color-mix(in srgb, var(--accent-primary) 10%, transparent);
-		box-shadow: inset 0 0 0 2px var(--accent-primary);
+		background-color: color-mix(in srgb, var(--text-primary) 8%, transparent);
+		box-shadow: inset 0 0 0 1px var(--text-secondary);
 		border-radius: var(--radius-md);
 	}
 }

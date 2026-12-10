@@ -35,7 +35,6 @@ test.describe('Saved Filter Favorites', () => {
 		await favoritePromise
 
 		await expect(filterItem.locator('.favorite.is-favorite').nth(0)).toBeVisible()
-		await expect(filterItem.locator('.favorite.is-favorite').nth(1)).toBeVisible()
 	})
 
 	test('Can remove a saved filter from favorites', async ({authenticatedPage: page}) => {
@@ -107,6 +106,5 @@ test.describe('Saved Filter Favorites', () => {
 
 		// The filter should still be favorited after reload (filled star)
 		await expect(filterItem.locator('.favorite.is-favorite').nth(0)).toBeVisible()
-		await expect(filterItem.locator('.favorite.is-favorite').nth(1)).toBeVisible()
 	})
 })

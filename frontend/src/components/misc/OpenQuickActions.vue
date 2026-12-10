@@ -4,7 +4,6 @@ import {useBaseStore} from '@/stores/base'
 import {onBeforeUnmount, onMounted} from 'vue'
 import {eventToShortcutString} from '@/helpers/shortcut'
 import {isAppleDevice} from '@/helpers/isAppleDevice'
-import {PRIMARY_MODIFIER_KEY} from '@/constants/shortcuts'
 
 const baseStore = useBaseStore()
 
@@ -47,7 +46,6 @@ function openQuickActions() {
 			class="search-pill-icon"
 		/>
 		<span class="search-pill-label">{{ $t('filters.simple.search') }}</span>
-		<kbd class="search-shortcut-hint">{{ PRIMARY_MODIFIER_KEY }} + K</kbd>
 	</BaseButton>
 </template>
 
@@ -56,22 +54,28 @@ function openQuickActions() {
 	display: inline-flex;
 	align-items: center;
 	gap: var(--space-2);
-	block-size: 2.125rem;
+	block-size: 2rem;
+	inline-size: 100%;
+	justify-content: flex-start;
 	padding-inline: var(--space-3);
 	border-radius: var(--radius-md);
 	border: 1px solid var(--border-subtle);
-	background-color: var(--surface-elevated);
+	background-color: var(--surface-primary);
 	color: var(--text-secondary);
-	font-size: var(--text-meta);
-	transition: border-color var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast);
+	font-family: var(--font-sans);
+	font-size: 0.875rem;
+	font-weight: 400;
+	line-height: var(--leading-tight);
+	letter-spacing: normal;
+	transition: border-color var(--transition-fast), color var(--transition-fast);
 
 	&:hover {
-		border-color: var(--accent-primary);
+		border-color: var(--text-secondary);
 		color: var(--text-primary);
 	}
 
 	&:focus-visible {
-		outline: 2px solid var(--accent-primary);
+		outline: 1px solid var(--text-secondary);
 		outline-offset: 2px;
 	}
 }
@@ -89,22 +93,4 @@ function openQuickActions() {
 	}
 }
 
-.search-shortcut-hint {
-	display: inline-flex;
-	align-items: center;
-	padding-inline: var(--space-1);
-	padding-block: 1px;
-	border-radius: var(--radius-sm);
-	border: 1px solid var(--border-subtle);
-	background-color: var(--surface-primary);
-	color: var(--text-secondary);
-	font-family: var(--font-mono);
-	font-size: var(--text-meta-xs);
-	line-height: 1.25;
-	white-space: nowrap;
-
-	@media screen and (max-width: $tablet) {
-		display: none;
-	}
-}
 </style>

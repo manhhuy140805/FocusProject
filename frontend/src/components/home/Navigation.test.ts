@@ -192,7 +192,7 @@ describe('Navigation.vue', () => {
 
 		expect(aside.classes()).toContain('is-active')
 		expect(aside.classes()).not.toContain('is-collapsed')
-		expect(aside.attributes('style')).toContain('--sidebar-width: 250px')
+		expect(aside.attributes('style')).toContain('--sidebar-width: 280px')
 		expect(wrapper!.find('.resize-handle').exists()).toBe(true)
 		expect(tooltipValues.get(overviewLink.element)).toBeUndefined()
 
@@ -227,7 +227,7 @@ describe('Navigation.vue', () => {
 		await mountNavigation('/')
 
 		expect(wrapper!.find('.sidebar-header .logo').exists()).toBe(true)
-		expect(wrapper!.find('.sidebar-header .sidebar-collapse-toggle').exists()).toBe(true)
+		expect(wrapper!.find('.sidebar-bottom-row .sidebar-collapse-toggle').exists()).toBe(true)
 		expect(wrapper!.find('.sidebar-create-task .sidebar-create-task-button').exists()).toBe(true)
 
 		const overviewLink = wrapper!.find('nav.top-menu a[href="/"]')
@@ -240,7 +240,7 @@ describe('Navigation.vue', () => {
 		expect(wrapper!.find('.sidebar-footer .sidebar-user-profile .sidebar-user-name').exists()).toBe(true)
 	})
 
-	it('renders uppercase section headers for favorites, saved filters and projects', async () => {
+	it('renders only the saved filters section; favorites and projects are not listed in the sidebar', async () => {
 		mocks.projectLists = {
 			favoriteProjects: [{id: -1, title: 'Favorites', position: 0}],
 			savedFilterProjects: [{id: -2, title: 'My filter', position: 0}],
@@ -249,16 +249,11 @@ describe('Navigation.vue', () => {
 
 		await mountNavigation('/')
 
-		const sections = wrapper!.findAll('.sidebar-projects .sidebar-section')
-		expect(sections).toHaveLength(3)
-
 		const headings = wrapper!.findAll('.sidebar-projects .sidebar-section-heading')
 		expect(headings.map(heading => heading.text())).toEqual([
-			i18n.global.t('project.pseudo.favorites.title'),
 			i18n.global.t('navigation.savedFilters'),
-			i18n.global.t('project.projects'),
 		])
-		expect(wrapper!.find('.sidebar-section .sidebar-add-project-button').exists()).toBe(true)
+		expect(wrapper!.find('.sidebar-add-project-button').exists()).toBe(false)
 	})
 
 	it('marks the sidebar as a mobile drawer and keeps it expanded', async () => {

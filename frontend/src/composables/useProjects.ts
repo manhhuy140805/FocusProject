@@ -96,6 +96,7 @@ export function useProjects() {
 		projects,
 		projectsArray,
 		notArchivedRootProjects: rootProjects,
+		notArchivedProjects: computed(() => sortByPosition(realProjects.value.filter(project => !project.is_archived))),
 		favoriteProject,
 		savedFilterProjects,
 		favoriteProjects,
