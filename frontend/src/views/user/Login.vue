@@ -51,19 +51,10 @@
 				@focusout="validateUsernameField()"
 			/>
 			<div class="field">
-				<div class="label-with-link">
-					<label
-						class="label"
-						for="password"
-					>{{ $t('user.auth.password') }}</label>
-					<RouterLink
-						v-if="localAuthEnabled"
-						:to="{ name: 'user.password-reset.request' }"
-						class="reset-password-link"
-					>
-						{{ $t('user.auth.forgotPassword') }}
-					</RouterLink>
-				</div>
+				<label
+					class="label"
+					for="password"
+				>{{ $t('user.auth.password') }}</label>
 				<Password
 					v-model="password"
 					:validate-initially="validatePasswordInitially"
@@ -284,30 +275,11 @@ body > .base-button.theme-toggle-button {
 	}
 }
 
-.reset-password-link {
-	display: inline-block;
-	font-size: 0.875rem;
-	color: var(--text-secondary);
+.theme-toggle-button {
+	color: var(--grey-800, var(--text));
 
 	&:hover {
-		color: var(--primary);
-	}
-
-	&:focus-visible {
-		outline: 2px solid var(--primary);
-		outline-offset: 2px;
-		border-radius: var(--radius, $radius);
-	}
-}
-
-.label-with-link {
-	display: flex;
-	justify-content: space-between;
-	align-items: baseline;
-	margin-block-end: 0.5rem;
-
-	.label {
-		margin-block-end: 0;
+		color: var(--grey-900, var(--text-strong));
 	}
 }
 

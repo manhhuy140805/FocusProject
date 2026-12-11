@@ -130,10 +130,11 @@ describe('Login', () => {
 		expect(wrapper.html()).not.toContain('user.register')
 	})
 
-	it('keeps the forgot-password link', () => {
+	it('does not render the forgot-password link', () => {
 		const wrapper = mountLogin()
 
-		expect(wrapper.text()).toContain('Forgot your password?')
+		// The link was intentionally removed from the redesigned login form.
+		expect(wrapper.text()).not.toContain('Forgot your password?')
 	})
 
 	it('keeps the local login form and submits the credentials', async () => {
