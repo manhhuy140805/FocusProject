@@ -12,6 +12,8 @@ const {authState, configStore, router, redirectIfSaved, route} = vi.hoisted(() =
 		isLoading: false,
 		needsTotpPasscode: false,
 		authenticated: false,
+		authUser: null,
+		settings: {frontend_settings: {color_schema: 'light'}},
 		verifyEmail: vi.fn(),
 		login: vi.fn(),
 		setNeedsTotpPasscode: vi.fn(),
@@ -89,7 +91,11 @@ function mountLogin() {
 				XButton: XButtonStub,
 				RouterLink: {props: ['to'], template: '<a class="router-link"><slot /></a>'},
 			},
-			directives: {focus: {}},
+			components: {
+				// Registered globally in main.ts; provide a minimal stub for the theme toggle.
+				Icon: {template: '<i />'},
+			},
+			directives: {focus: {}, tooltip: {}},
 		},
 	})
 }
