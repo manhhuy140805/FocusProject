@@ -4,8 +4,58 @@ on:
   workflow_call:
 
 jobs:
+  # Decides which parts of the suite a pull request needs. Pushes to main,
+  # tags and the merge queue always run everything; so does any PR that
+  # touches .github/ or whose file list cannot be read.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      backend: ${{ steps.filter.outputs.backend }}
+      frontend: ${{ steps.filter.outputs.frontend }}
+      veans: ${{ steps.filter.outputs.veans }}
+    steps:
+      - name: Classify changed files
+        id: filter
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          run_all() {
+            printf 'backend=true\nfrontend=true\nveans=true\n' >> "$GITHUB_OUTPUT"
+            exit 0
+          }
+          [ -n "$PR_NUMBER" ] || run_all
+          if ! files=$(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files" --jq '.[].filename'); then
+            echo "::warning::Could not list changed files, running the full suite"
+            run_all
+          fi
+          backend=false frontend=false veans=false
+          while IFS= read -r f; do
+            [ -n "$f" ] || continue
+            case "$f" in
+              .github/*) run_all ;;
+              frontend/*) frontend=true ;;
+              veans/*) veans=true ;;
+              docs/*|screenshots/*|.agents/*|.claude/*|.vscode/*|.zed/*|.devcontainer/*) ;;
+              */*) backend=true ;;
+              *.md|LICENSE|.gitignore|.editorconfig) ;;
+              *) backend=true ;;
+            esac
+          done <<< "$files"
+          echo "backend=$backend frontend=$frontend veans=$veans"
+          printf 'backend=%s\nfrontend=%s\nveans=%s\n' "$backend" "$frontend" "$veans" >> "$GITHUB_OUTPUT"
+
   api-build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs:
+      - changes
+    if: ${{ needs.changes.outputs.backend == 'true' || needs.changes.outputs.frontend == 'true' || needs.changes.outputs.veans == 'true' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Git describe
@@ -30,6 +80,10 @@ jobs:
 
   api-lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs:
+      - changes
+    if: ${{ needs.changes.outputs.backend == 'true' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: prepare frontend files
@@ -40,6 +94,10 @@ jobs:
 
   veans-lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs:
+      - changes
+    if: ${{ needs.changes.outputs.veans == 'true' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/golangci-lint
@@ -48,6 +106,10 @@ jobs:
 
   veans-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs:
+      - changes
+    if: ${{ needs.changes.outputs.veans == 'true' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
@@ -67,6 +129,10 @@ jobs:
 
   check-translations:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs:
+      - changes
+    if: ${{ needs.changes.outputs.backend == 'true' || needs.changes.outputs.frontend == 'true' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-go
@@ -76,6 +142,10 @@ jobs:
 
   check-frontend-client:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs:
+      - changes
+    if: ${{ needs.changes.outputs.backend == 'true' || needs.changes.outputs.frontend == 'true' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-frontend
@@ -86,8 +156,11 @@ jobs:
 
   test-migration-smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     needs:
+      - changes
       - api-build
+    if: ${{ needs.changes.outputs.backend == 'true' }}
     strategy:
       matrix:
         db:
@@ -118,10 +191,6 @@ jobs:
         ports:
           - 5432:5432
     steps:
-      - name: Download Unstable
-        run: |
-          wget https://dl.vikunja.io/vikunja/unstable/vikunja-unstable-linux-amd64-full.zip -q -O vikunja-latest.zip
-          unzip vikunja-latest.zip vikunja-unstable-linux-amd64
       - name: Download Vikunja Binary
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -158,13 +227,16 @@ jobs:
             echo "PostgreSQL is ready!"
           fi
 
-          ./vikunja-unstable-linux-amd64 migrate
-          # Run the migrations from the binary built in the step before
+          # Run every migration on an empty database with the binary built by api-build
           chmod +x vikunja
           ./vikunja migrate
 
   test-api:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs:
+      - changes
+    if: ${{ needs.changes.outputs.backend == 'true' }}
     strategy:
       matrix:
         db:
@@ -252,30 +324,32 @@ jobs:
           touch frontend/dist/index.html
           go tool mage test:${{ matrix.test }}
 
-  test-caldav:
+  # caldav and e2e-api share the same setup, so one job runs both.
+  test-caldav-e2e-api:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs:
+      - changes
+    if: ${{ needs.changes.outputs.backend == 'true' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-go
-      - name: test
+      - name: prepare frontend files
         run: |
           mkdir -p frontend/dist
           touch frontend/dist/index.html
-          go tool mage test:caldav
-
-  test-e2e-api:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/setup-go
-      - name: test
-        run: |
-          mkdir -p frontend/dist
-          touch frontend/dist/index.html
-          go tool mage test:e2e-api
+      - name: test caldav
+        run: go tool mage test:caldav
+      - name: test e2e-api
+        if: ${{ !cancelled() }}
+        run: go tool mage test:e2e-api
 
   test-s3-integration:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs:
+      - changes
+    if: ${{ needs.changes.outputs.backend == 'true' }}
     services:
       test-minio:
         image: bitnamilegacy/minio:latest@sha256:451fe6858cb770cc9d0e77ba811ce287420f781c7c1b806a386f6896471a349c
@@ -306,44 +380,37 @@ jobs:
           # Run only the S3 file storage integration tests
           go tool mage test:filter "TestFileStorageIntegration"
 
-  frontend-lint:
+  # Every step runs even when an earlier one fails, so one run reports all problems.
+  frontend-checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs:
+      - changes
+    if: ${{ needs.changes.outputs.frontend == 'true' }}
+    defaults:
+      run:
+        working-directory: frontend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-frontend
       - name: Lint
-        working-directory: frontend
         run: pnpm lint
-
-  frontend-stylelint:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/setup-frontend
       - name: Lint styles
-        working-directory: frontend
+        if: ${{ !cancelled() }}
         run: pnpm lint:styles
-
-  frontend-typecheck:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/setup-frontend
       - name: Typecheck
-        working-directory: frontend
+        if: ${{ !cancelled() }}
         run: pnpm typecheck
-
-  test-frontend-unit:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/setup-frontend
       - name: Run unit tests
-        working-directory: frontend
+        if: ${{ !cancelled() }}
         run: pnpm test:unit
 
   frontend-build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs:
+      - changes
+    if: ${{ needs.changes.outputs.backend == 'true' || needs.changes.outputs.frontend == 'true' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-frontend
@@ -368,8 +435,11 @@ jobs:
 
   test-veans-e2e:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     needs:
+      - changes
       - api-build
+    if: ${{ needs.changes.outputs.backend == 'true' || needs.changes.outputs.veans == 'true' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Download Vikunja Binary
@@ -437,9 +507,12 @@ jobs:
 
   test-frontend-e2e-playwright:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     needs:
+      - changes
       - api-build
       - frontend-build
+    if: ${{ needs.changes.outputs.backend == 'true' || needs.changes.outputs.frontend == 'true' }}
     strategy:
       fail-fast: false
       matrix:
