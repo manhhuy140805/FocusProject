@@ -91,8 +91,6 @@ export type BaseButtonEmits = {
 	click: [payload: MouseEvent]
 }
 
-defineOptions({inheritAttrs: false})
-
 const props = withDefaults(defineProps<BaseButtonProps>(), {
 	type: BASE_BUTTON_TYPES_MAP.BUTTON,
 	disabled: false,
@@ -103,6 +101,8 @@ const props = withDefaults(defineProps<BaseButtonProps>(), {
 })
 
 const emit = defineEmits<BaseButtonEmits>()
+
+defineOptions({inheritAttrs: false})
 
 function swallowWhenAriaDisabled(event: Event): boolean {
 	if (!props.ariaDisabled) {
