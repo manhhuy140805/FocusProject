@@ -170,6 +170,9 @@ async function setApiUrl() {
 	// Both children are position: fixed themselves; the wrapper only groups them
 	// for outside-click detection.
 	position: static;
+	// The root is teleported to <body>; stray margin/utility classes on it would
+	// add phantom space below the 100vh auth pages and cause a scrollbar.
+	margin: 0;
 }
 
 .api-config__change-button {
@@ -180,7 +183,7 @@ async function setApiUrl() {
 	block-size: 2.25rem;
 	padding-inline: 0.75rem;
 	gap: 0.375rem;
-	background: var(--scheme-main, var(--white, #fff));
+	background: var(--scheme-main, var(--white, #ffffff));
 	border: 1px solid var(--border-subtle, var(--border));
 	border-radius: var(--radius-md, $radius);
 	box-shadow: var(--shadow-xs, 0 1px 2px rgb(0 0 0 / 6%));
@@ -210,7 +213,7 @@ async function setApiUrl() {
 	display: flex;
 	flex-direction: column;
 	gap: 0.75rem;
-	background: var(--scheme-main, var(--white, #fff));
+	background: var(--scheme-main, var(--white, #ffffff));
 	border: 1px solid var(--border-subtle, var(--border));
 	border-radius: var(--radius-lg, var(--radius-md, 0.5rem));
 	box-shadow: var(--shadow-lg, 0 10px 15px -3px rgb(0 0 0 / 10%), 0 4px 6px -4px rgb(0 0 0 / 10%));
