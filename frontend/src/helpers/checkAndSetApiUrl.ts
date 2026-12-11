@@ -85,7 +85,13 @@ export const checkAndSetApiUrl = (pUrl: string | undefined | null): Promise<stri
 					authStore.setAuthenticated(false)
 					authStore.setSession(null)
 				}
-				localStorage.setItem('API_URL', window.API_URL)
+				// Remember the URL only when it was explicitly provided. The
+				// auto-resolved boot URL ('') must stay unpinned so the app keeps
+				// following its default (same origin in production) instead of
+				// freezing on the first resolved address.
+				if (pUrl !== '') {
+					localStorage.setItem('API_URL', window.API_URL)
+				}
 				return window.API_URL
 			}
 
