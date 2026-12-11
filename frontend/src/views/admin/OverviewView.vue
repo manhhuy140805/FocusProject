@@ -1,8 +1,21 @@
 <template>
 	<div class="admin-overview">
-		<p v-if="loading">
+		<AdminPageHeader
+			:title="$t('navigation.overview')"
+			:description="$t('admin.overview.description')"
+		/>
+		<p
+			v-if="loading"
+			class="admin-state admin-state--loading"
+		>
 			{{ $t('misc.loading') }}
 		</p>
+		<div
+			v-else-if="isError"
+			class="admin-state admin-state--error"
+		>
+			<ErrorMessage />
+		</div>
 		<div
 			v-else-if="data"
 			class="admin-overview__grid"
@@ -123,13 +136,15 @@ import {computed} from 'vue'
 import dayjs from 'dayjs'
 import Icon from '@/components/misc/Icon'
 import TimeDisplay from '@/components/misc/TimeDisplay.vue'
+import ErrorMessage from '@/components/misc/Error.vue'
+import AdminPageHeader from './components/AdminPageHeader.vue'
 import {useQuery} from '@tanstack/vue-query'
 import {adminOverviewQuery} from '@/client/queries/admin'
 import {useConfigStore} from '@/stores/config'
 
 const configStore = useConfigStore()
 
-const {data, isPending: loading} = useQuery(adminOverviewQuery())
+const {data, isPending: loading, isError} = useQuery(adminOverviewQuery())
 
 const expiresInDays = computed<number | null>(() => {
 	const expires_at = data.value?.license?.expires_at
@@ -146,6 +161,11 @@ const totalShares = computed<number>(() => {
 </script>
 
 <style lang="scss" scoped>
+.admin-state {
+	padding-block: var(--space-6);
+	color: var(--text-secondary);
+}
+
 .admin-overview__grid {
 	display: grid;
 	grid-template-columns: 1fr;
