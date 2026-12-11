@@ -28,6 +28,7 @@ import {
 } from '@/helpers/auth'
 import {MILLISECONDS_A_SECOND} from '@/constants/date'
 import {serverNowSeconds} from '@/helpers/serverClock'
+import {readThemePreference, writeThemePreference} from '@/helpers/themePreference'
 import {useWebSocket} from '@/composables/useWebSocket'
 import {redirectToLastVisited} from '@/composables/useRedirectToLastVisited'
 import {setModuleLoading} from '@/stores/helper'
@@ -603,9 +604,18 @@ export const useAuthStore = defineStore('auth', () => {
 		removeToken()
 		const loggedInVia = getLoggedInVia()
 		lastUserInfoRefresh.value = null
+		// Remember the scheme the user was actually seeing before the wipe below
+		// clears the account data, so the login page keeps the same theme instead
+		// of falling back to the system preference. Same precedence as
+		// useColorScheme's store computed: server settings win for user sessions,
+		// the local preference for link shares.
+		const themePreference = authUser.value
+			? settings.value.frontend_settings.color_schema
+			: (readThemePreference() ?? settings.value.frontend_settings.color_schema)
 		setAuthenticated(false)
 		setSession(null)
 		window.localStorage.clear() // Clear all settings and history we might have saved in local storage.
+		writeThemePreference(themePreference)
 
 		sessionStorage.setItem(JUST_LOGGED_OUT_KEY, 'true')
 
