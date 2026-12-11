@@ -1,5 +1,18 @@
 <template>
-	<div>
+	<div class="login-view">
+		<!-- Teleported to body so position: fixed pins to the real viewport corner:
+		     ancestors with overflow-x: clip (see .app-content) or route-transition
+		     transforms would otherwise clip/hijack the fixed containing block. -->
+		<Teleport to="body">
+			<BaseButton
+				v-tooltip="isDark ? $t('user.settings.appearance.colorScheme.light') : $t('user.settings.appearance.colorScheme.dark')"
+				class="theme-toggle-button"
+				:aria-label="isDark ? $t('user.settings.appearance.colorScheme.light') : $t('user.settings.appearance.colorScheme.dark')"
+				@click="toggleColorScheme"
+			>
+				<Icon :icon="isDark ? ['far', 'sun'] : ['far', 'moon']" />
+			</BaseButton>
+		</Teleport>
 		<Message
 			v-if="confirmedEmailSuccess"
 			variant="success"
@@ -38,19 +51,10 @@
 				@focusout="validateUsernameField()"
 			/>
 			<div class="field">
-				<div class="label-with-link">
-					<label
-						class="label"
-						for="password"
-					>{{ $t('user.auth.password') }}</label>
-					<RouterLink
-						v-if="localAuthEnabled"
-						:to="{ name: 'user.password-reset.request' }"
-						class="reset-password-link"
-					>
-						{{ $t('user.auth.forgotPassword') }}
-					</RouterLink>
-				</div>
+				<label
+					class="label"
+					for="password"
+				>{{ $t('user.auth.password') }}</label>
 				<Password
 					v-model="password"
 					:validate-initially="validatePasswordInitially"
@@ -78,7 +82,7 @@
 
 			<XButton
 				:loading="isLoading"
-				class="is-fullwidth mbs-2"
+				class="is-fullwidth mbs-3"
 				@click="submit"
 			>
 				{{ $t('user.auth.login') }}
@@ -115,6 +119,7 @@ import Password from '@/components/input/Password.vue'
 import FormField from '@/components/input/FormField.vue'
 import FormCheckbox from '@/components/input/FormCheckbox.vue'
 import DesktopLogin from '@/views/user/DesktopLogin.vue'
+import BaseButton from '@/components/base/BaseButton.vue'
 
 import {getErrorText} from '@/message'
 import {getAutoRedirectProvider, redirectToProvider} from '@/helpers/redirectToProvider'
@@ -127,12 +132,18 @@ import {useAuthStore, JUST_LOGGED_OUT_KEY} from '@/stores/auth'
 import {useConfigStore} from '@/stores/config'
 
 import {useTitle} from '@/composables/useTitle'
+import {useColorScheme} from '@/composables/useColorScheme'
 
 const {t} = useI18n({useScope: 'global'})
 useTitle(() => t('user.auth.login'))
 
 const route = useRoute()
 const router = useRouter()
+
+const {isDark, setColorScheme} = useColorScheme()
+function toggleColorScheme() {
+	setColorScheme(isDark.value ? 'light' : 'dark')
+}
 const authStore = useAuthStore()
 const configStore = useConfigStore()
 const {redirectIfSaved} = useRedirectToLastVisited()
@@ -239,31 +250,43 @@ async function submit() {
 </script>
 
 <style lang="scss" scoped>
-.reset-password-link {
-	display: inline-block;
-	font-size: 0.875rem;
-	color: var(--text-secondary);
+body > .base-button.theme-toggle-button {
+	position: fixed;
+	inset-block-start: var(--space-4, 1rem);
+	inset-inline-end: var(--space-4, 1rem);
+	z-index: 100;
+	inline-size: 2.25rem;
+	block-size: 2.25rem;
+	padding: 0;
+	background: transparent;
+	border-color: transparent;
+	color: var(--text, var(--grey-800));
+	box-shadow: none;
 
 	&:hover {
-		color: var(--primary);
+		background-color: var(--surface-elevated, var(--grey-100));
+		color: var(--text, var(--grey-900));
+		box-shadow: none;
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--primary);
+		outline-offset: 2px;
 	}
 }
 
-.label-with-link {
-	display: flex;
-	justify-content: space-between;
-	align-items: baseline;
-	margin-block-end: 0.5rem;
+.theme-toggle-button {
+	color: var(--grey-800, var(--text));
 
-	.label {
-		margin-block-end: 0;
+	&:hover {
+		color: var(--grey-900, var(--text-strong));
 	}
 }
 
 .openid-providers {
 	display: flex;
 	flex-direction: column;
-	gap: var(--space-2, 0.5rem);
+	gap: var(--space-3, 0.75rem);
 	margin-block-start: var(--space-4, 1rem);
 
 	&.has-local-auth {

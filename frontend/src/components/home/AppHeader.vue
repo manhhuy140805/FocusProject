@@ -69,7 +69,7 @@
 				:aria-label="isDark ? $t('user.settings.appearance.colorScheme.light') : $t('user.settings.appearance.colorScheme.dark')"
 				@click="toggleColorScheme"
 			>
-				<Icon :icon="['far', 'sun']" />
+				<Icon :icon="isDark ? ['far', 'sun'] : ['far', 'moon']" />
 			</BaseButton>
 			<Notifications />
 			<Dropdown>

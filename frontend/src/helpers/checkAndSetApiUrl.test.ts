@@ -60,13 +60,15 @@ describe('checkAndSetApiUrl query lifecycle', () => {
 		expect(localStorage.getItem('API_URL')).toBe(stored)
 	})
 
-	it('resolves the same-origin default to the frontend origin', async () => {
+	it('resolves the same-origin default to the frontend origin without storing it', async () => {
 		window.API_URL = ''
 		mocks.update.mockResolvedValue(true)
 
 		await expect(checkAndSetApiUrl('')).resolves.toBe('http://localhost:3000')
 
-		expect(localStorage.getItem('API_URL')).toBe('http://localhost:3000')
+		// The auto-resolved default is deliberately not persisted: the change-server
+		// control only appears for explicitly configured servers.
+		expect(localStorage.getItem('API_URL')).toBeNull()
 	})
 
 	it('keeps pending queries when a legacy URL resolves to the same server', async () => {

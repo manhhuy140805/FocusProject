@@ -9,6 +9,7 @@
 		ref="button"
 		class="base-button"
 		:aria-disabled="disabled || undefined"
+		v-bind="$attrs"
 	>
 		<slot />
 	</div>
@@ -18,6 +19,7 @@
 		:to="to"
 		class="base-button"
 		:aria-disabled="ariaDisabled || undefined"
+		v-bind="$attrs"
 		@click.capture="swallowWhenAriaDisabled"
 		@keydown.enter="swallowWhenAriaDisabled"
 	>
@@ -31,6 +33,7 @@
 		rel="noreferrer noopener nofollow"
 		:target="openExternalInNewTab ? '_blank' : undefined"
 		:aria-disabled="ariaDisabled || undefined"
+		v-bind="$attrs"
 		@click="swallowWhenAriaDisabled"
 	>
 		<slot />
@@ -42,6 +45,7 @@
 		class="base-button base-button--type-button"
 		:disabled="disabled || undefined"
 		:aria-disabled="ariaDisabled || undefined"
+		v-bind="$attrs"
 		@click="onClick"
 	>
 		<slot />
@@ -66,6 +70,9 @@ export type BaseButtonTypes = typeof BASE_BUTTON_TYPES_MAP[keyof typeof BASE_BUT
 
 // NOTE: Do NOT use buttons with @click to push routes. => Use router-links instead!
 
+// The template root is a v-if/v-else chain of different elements (a fragment root),
+// so Vue cannot auto-inherit non-prop attributes like class onto it. We disable
+// attribute inheritance and bind $attrs explicitly on every root node instead.
 import {unrefElement} from '@vueuse/core'
 import {ref, type HTMLAttributes} from 'vue'
 import type {RouteLocationRaw} from 'vue-router'
@@ -94,6 +101,8 @@ const props = withDefaults(defineProps<BaseButtonProps>(), {
 })
 
 const emit = defineEmits<BaseButtonEmits>()
+
+defineOptions({inheritAttrs: false})
 
 function swallowWhenAriaDisabled(event: Event): boolean {
 	if (!props.ariaDisabled) {

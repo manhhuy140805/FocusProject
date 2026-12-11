@@ -111,7 +111,6 @@
       "emailPlaceholder": "e.g. frederic{'@'}vikunja.io",
       "password": "Password",
       "passwordPlaceholder": "Your password",
-      "forgotPassword": "Forgot your password?",
       "backToSignIn": "Back to sign in",
       "loginSubtitle": "Sign in to continue to your projects.",
       "resetRequestSubtitle": "Enter your email address and we'll send you a link to reset your password.",
@@ -1784,7 +1783,6 @@
     "url": "FocusProject URL",
     "urlPlaceholder": "eg. https://localhost:3456",
     "change": "change",
-    "use": "Using FocusProject installation at {0}",
     "error": "Could not find or use FocusProject installation at \"{domain}\". Please check if the url has the correct format and you can reach it when accessing it directly and try again.",
     "success": "Using FocusProject installation at \"{domain}\".",
     "urlRequired": "A url is required."

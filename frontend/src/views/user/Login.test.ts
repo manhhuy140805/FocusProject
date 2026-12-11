@@ -12,6 +12,8 @@ const {authState, configStore, router, redirectIfSaved, route} = vi.hoisted(() =
 		isLoading: false,
 		needsTotpPasscode: false,
 		authenticated: false,
+		authUser: null,
+		settings: {frontend_settings: {color_schema: 'light'}},
 		verifyEmail: vi.fn(),
 		login: vi.fn(),
 		setNeedsTotpPasscode: vi.fn(),
@@ -89,7 +91,11 @@ function mountLogin() {
 				XButton: XButtonStub,
 				RouterLink: {props: ['to'], template: '<a class="router-link"><slot /></a>'},
 			},
-			directives: {focus: {}},
+			components: {
+				// Registered globally in main.ts; provide a minimal stub for the theme toggle.
+				Icon: {template: '<i />'},
+			},
+			directives: {focus: {}, tooltip: {}},
 		},
 	})
 }
@@ -124,10 +130,11 @@ describe('Login', () => {
 		expect(wrapper.html()).not.toContain('user.register')
 	})
 
-	it('keeps the forgot-password link', () => {
+	it('does not render the forgot-password link', () => {
 		const wrapper = mountLogin()
 
-		expect(wrapper.text()).toContain('Forgot your password?')
+		// The link was intentionally removed from the redesigned login form.
+		expect(wrapper.text()).not.toContain('Forgot your password?')
 	})
 
 	it('keeps the local login form and submits the credentials', async () => {

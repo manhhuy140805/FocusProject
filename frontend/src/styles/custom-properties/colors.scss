@@ -193,6 +193,8 @@
   --text-muted-token: #697187;
   // Monochrome accent (black in light mode, white in dark mode)
   --accent-primary: #0a0a0a;
+  // Text/icon color on top of the primary accent (white on black in light mode)
+  --accent-primary-contrast: #ffffff;
   --accent-hover: #363636;
   --status-success: #1ca66b;
   --status-warning: #d9931a;
@@ -323,6 +325,8 @@
       --text-muted-token: #737b92;
       // Monochrome accent (white in dark mode, black in light mode)
       --accent-primary: #ffffff;
+      // Text/icon color on top of the primary accent (black on white in dark mode)
+      --accent-primary-contrast: #0a0a0a;
       --accent-hover: #e5e5e5;
       --status-success: #22c983;
       --status-warning: #f5b84b;
