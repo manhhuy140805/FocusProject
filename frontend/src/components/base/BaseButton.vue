@@ -84,8 +84,6 @@ const emit = defineEmits<BaseButtonEmits>()
 // The template root is a v-if/v-else chain of different elements (a fragment root),
 // so Vue cannot auto-inherit non-prop attributes like class onto it. We disable
 // attribute inheritance and bind $attrs explicitly on every root node instead.
-defineOptions({inheritAttrs: false})
-
 import {unrefElement} from '@vueuse/core'
 import {ref, type HTMLAttributes} from 'vue'
 import type {RouteLocationRaw} from 'vue-router'
@@ -103,6 +101,8 @@ export interface BaseButtonProps extends /* @vue-ignore */ HTMLAttributes {
 export type BaseButtonEmits = {
 	click: [payload: MouseEvent]
 }
+
+defineOptions({inheritAttrs: false})
 
 function swallowWhenAriaDisabled(event: Event): boolean {
 	if (!props.ariaDisabled) {
