@@ -82,7 +82,7 @@ const showLoading = useDelayedLoading(() => props.loading)
 <style lang="scss" scoped>
 .button {
 	// Button text must stay white on solid primary/danger fills regardless of theme.
-	--button-text-color: #ffffff;
+	--button-text-color: var(--white, #ffffff);
 
 	// Base structure (replaces Bulma's .button)
 	display: inline-flex;
