@@ -62,17 +62,6 @@ export type BaseButtonTypes = typeof BASE_BUTTON_TYPES_MAP[keyof typeof BASE_BUT
 </script>
 
 <script lang="ts" setup>
-const props = withDefaults(defineProps<BaseButtonProps>(), {
-	type: BASE_BUTTON_TYPES_MAP.BUTTON,
-	disabled: false,
-	ariaDisabled: false,
-	to: undefined,
-	href: undefined,
-	openExternalInNewTab: true,
-})
-
-const emit = defineEmits<BaseButtonEmits>()
-
 // this component removes styling differences between links / vue-router links and button elements
 // by doing so we make it easy abstract the functionality from style and enable easier and semantic
 // correct button and link usage. Also see: https://css-tricks.com/a-complete-guide-to-links-and-buttons/#accessibility-considerations
@@ -103,6 +92,17 @@ export type BaseButtonEmits = {
 }
 
 defineOptions({inheritAttrs: false})
+
+const props = withDefaults(defineProps<BaseButtonProps>(), {
+	type: BASE_BUTTON_TYPES_MAP.BUTTON,
+	disabled: false,
+	ariaDisabled: false,
+	to: undefined,
+	href: undefined,
+	openExternalInNewTab: true,
+})
+
+const emit = defineEmits<BaseButtonEmits>()
 
 function swallowWhenAriaDisabled(event: Event): boolean {
 	if (!props.ariaDisabled) {
