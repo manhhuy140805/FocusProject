@@ -84,10 +84,6 @@
 								:data-bucket-id="bucket.id"
 								:style="{'--bucket-accent': bucketAccent(bucketIndex)}"
 							>
-								<span
-									class="bucket-accent"
-									aria-hidden="true"
-								/>
 								<div
 									class="bucket-header"
 									@click="() => unCollapseBucket(bucket)"
@@ -228,6 +224,10 @@
 									</button>
 								</div>
 
+								<span
+									class="bucket-accent"
+									aria-hidden="true"
+								/>
 								<div
 									v-if="canCreateTasks"
 									class="bucket-footer"
