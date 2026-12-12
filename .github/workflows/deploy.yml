@@ -143,4 +143,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api "repos/$GITHUB_REPOSITORY/deployments/${{ steps.deployment.outputs.id }}/statuses" \
-            -f state="${{ job.status }}" -f environment=android-vps -f auto_inactive=true
+            -f state="${{ job.status }}" -f environment=android-vps -f auto_inactive=true \
+            -f environment_url="https://focusproject.manhhuy.io.vn/" \
+            -f log_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
