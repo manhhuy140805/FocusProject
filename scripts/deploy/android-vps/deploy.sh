@@ -2,14 +2,16 @@
 # ==============================================================================
 # Script: deploy.sh — server-side deploy cho FocusProject (Vikunja) trên Android VPS
 # Chạy BÊN TRONG Ubuntu PRoot (do GitHub Actions gọi qua SSH, hoặc chạy tay).
-# Usage: ./deploy.sh <path-to-artifact.tar.gz>
-# Artifact: tar.gz chứa  ./vikunja  (binary arm64)  +  ./config.yml
+# Usage: ./deploy.sh <path-to-artifact.tar.gz>   — deploy từ file artifact có sẵn
+#        ./deploy.sh --pull <release-tag>        — tự tải artifact từ GitHub Release
+# Artifact: tar.gz chứa ./vikunja (binary arm64). Repo phải public (tải không cần token).
 # ==============================================================================
 set -euo pipefail
 
 export PATH="/usr/local/bin:/usr/bin:/bin:$PATH"
 export HOME="/home/deploy"
 
+GITHUB_REPO="manhhuy140805/FocusProject"
 APP_DIR="$HOME/projects/focus-project"
 BACKUP_DIR="$HOME/backups"
 LOG_DIR="$HOME/logs"
@@ -17,9 +19,19 @@ BIN="$APP_DIR/vikunja"
 APP_PORT="3456"
 KEEP_BACKUPS="5"
 
-ARTIFACT="${1:-}"
-if [ -z "$ARTIFACT" ] || [ ! -f "$ARTIFACT" ]; then
-    echo "Usage: $0 <path-to-artifact.tar.gz>"
+MODE="${1:-}"
+if [ "$MODE" = "--pull" ]; then
+    TAG="${2:-deploy-latest}"
+    mkdir -p "$HOME/incoming"
+    ARTIFACT="$HOME/incoming/vikunja-arm64.tar.gz"
+    URL="https://github.com/$GITHUB_REPO/releases/download/$TAG/vikunja-arm64.tar.gz"
+    echo "Pulling artifact from $URL ..."
+    curl -fSL --retry 3 --retry-delay 2 -o "$ARTIFACT.tmp" "$URL"
+    mv "$ARTIFACT.tmp" "$ARTIFACT"
+elif [ -n "$MODE" ] && [ -f "$MODE" ]; then
+    ARTIFACT="$MODE"
+else
+    echo "Usage: $0 <path-to-artifact.tar.gz> | $0 --pull <release-tag>"
     exit 1
 fi
 
