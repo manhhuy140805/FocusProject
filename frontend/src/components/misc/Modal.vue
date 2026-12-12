@@ -49,33 +49,35 @@
 						}"
 					>
 						<slot>
-							<div
-								:id="headerId"
-								class="modal-header"
-							>
-								<slot name="header" />
-							</div>
-							<div class="content">
-								<slot name="text" />
-							</div>
-							<div class="actions">
-								<slot name="actions">
-									<XButton
-										variant="tertiary"
-										class="has-text-danger"
-										@click="$emit('close')"
-									>
-										{{ $t('misc.cancel') }}
-									</XButton>
-									<XButton
-										v-cy="'modalPrimary'"
-										variant="primary"
-										:shadow="false"
-										@click="$emit('submit')"
-									>
-										{{ $t('misc.doit') }}
-									</XButton>
-								</slot>
+							<div class="modal-panel">
+								<div
+									:id="headerId"
+									class="modal-header"
+								>
+									<slot name="header" />
+								</div>
+								<div class="content">
+									<slot name="text" />
+								</div>
+								<div class="actions">
+									<slot name="actions">
+										<XButton
+											variant="tertiary"
+											class="has-text-danger"
+											@click="$emit('close')"
+										>
+											{{ $t('misc.cancel') }}
+										</XButton>
+										<XButton
+											v-cy="'modalPrimary'"
+											variant="primary"
+											:shadow="false"
+											@click="$emit('submit')"
+										>
+											{{ $t('misc.doit') }}
+										</XButton>
+									</slot>
+								</div>
 							</div>
 						</slot>
 					</div>
@@ -381,6 +383,18 @@ $modal-width: 1024px;
 	.button {
 		margin-block: 0;
 		margin-inline: 0.5rem;
+	}
+
+	// Opaque surface for the fallback panel (consumers using the header/text/
+	// actions slots): without it the content floats on the translucent scrim and
+	// the page behind shows through. Consumers rendering their own card in the
+	// default slot keep owning their surface.
+	.modal-panel {
+		padding: var(--space-5);
+		background: var(--scheme-main, var(--surface-primary, var(--white)));
+		color: var(--text-primary, var(--text-strong));
+		border-radius: var(--radius-xl, 16px);
+		box-shadow: var(--shadow-lg);
 	}
 }
 
