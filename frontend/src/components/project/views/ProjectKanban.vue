@@ -1287,7 +1287,7 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 			transform: rotate(90deg) translateY(-100%);
 			transform-origin: top left;
 			// Using negative margins instead of translateY here to make all other buckets fill the empty space
-			margin-inline-end: calc((#{$bucket-width} - #{$bucket-header-height} - #{$bucket-right-margin} - 4px) * -1);
+			margin-inline-end: calc((#{$bucket-width} - #{$bucket-header-height} - #{$bucket-right-margin} - 2px) * -1);
 			cursor: pointer;
 
 			.bucket-header {
@@ -1304,8 +1304,11 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 	.bucket-accent {
 		display: block;
 		flex-shrink: 0;
-		block-size: 4px;
+		block-size: 2px;
+		inline-size: calc(50% - .625rem);
+		margin-inline-start: .625rem;
 		background-color: var(--bucket-accent, var(--accent-primary));
+		border-radius: 1px;
 	}
 
 	.bucket-header {
