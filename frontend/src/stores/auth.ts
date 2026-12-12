@@ -485,8 +485,15 @@ export const useAuthStore = defineStore('auth', () => {
 			if (isAuthenticated && jwtUserType !== AUTH_TYPES.LINK_SHARE) {
 				const user = await refreshUserInfo()
 				if (!user) {
-					// refreshUserInfo() bailed (logout, cancelled query or vanished token) — don't override the auth state it left behind.
-					return
+					// refreshUserInfo() bails on a real logout (or a vanished token) — don't override
+					// the auth state it left behind. But a merely cancelled or reset query (the boot
+					// identity change clears the query cache under a concurrent caller) leaves a still
+					// valid session unauthenticated: the guard would bounce the reload to /login and
+					// Login.vue then redirects to home, losing the deep link. So only bail on a real
+					// logout; with the token still present, fall through and setAuthenticated.
+					if (!getToken()) {
+						return
+					}
 				}
 			}
 		}

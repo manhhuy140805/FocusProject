@@ -229,6 +229,7 @@ function onTokenCreated(token: IApiToken) {
 		<Modal
 			:enabled="showCreateForm"
 			wide
+			fit
 			@close="closeCreate"
 		>
 			<template #header>

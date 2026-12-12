@@ -134,7 +134,15 @@ function isAliasActive(item: SideNavItem) {
 	grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr);
 	gap: var(--space-6);
 	inline-size: 100%;
-	align-items: start;
+
+	@media screen and (min-width: $tablet) {
+		// The outer frame (topbar + sidebar) stays put: the shell is bounded to the
+		// viewport (minus .app-content's top padding) and only .settings-view scrolls.
+		// The single minmax(0, 1fr) row keeps the grid from growing past the bound.
+		align-items: stretch;
+		grid-template-rows: minmax(0, 1fr);
+		block-size: calc(100dvh - var(--shell-topbar-height) - 2 * var(--space-6));
+	}
 
 	@media screen and (max-width: $tablet) {
 		grid-template-columns: minmax(0, 1fr);
@@ -143,13 +151,18 @@ function isAliasActive(item: SideNavItem) {
 }
 
 .settings-nav {
-	position: sticky;
-	inset-block-start: var(--space-4);
 	padding: var(--space-2);
 	background: var(--surface-primary, var(--white));
 	border: 1px solid var(--border-subtle, var(--border));
 	border-radius: var(--radius-lg, $radius);
 	box-shadow: var(--shadow-sm);
+
+	// The shell no longer scrolls on desktop, so the nav itself scrolls when its
+	// list is longer than the viewport instead of relying on position: sticky.
+	@media screen and (min-width: $tablet) {
+		min-block-size: 0;
+		overflow-y: auto;
+	}
 
 	@media screen and (max-width: $tablet) {
 		position: static;
@@ -253,6 +266,13 @@ function isAliasActive(item: SideNavItem) {
 .settings-view {
 	min-inline-size: 0;
 	inline-size: 100%;
+
+	// Only the right content pane scrolls; the outer frame stays fixed.
+	@media screen and (min-width: $tablet) {
+		min-block-size: 0;
+		overflow-y: auto;
+		padding-inline-end: var(--space-2);
+	}
 }
 
 .settings-view__header {

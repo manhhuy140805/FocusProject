@@ -45,37 +45,40 @@
 						class="modal-content"
 						:class="{
 							'has-overflow': overflow,
-							'is-wide': wide
+							'is-wide': wide,
+							'is-fit': fit,
 						}"
 					>
 						<slot>
-							<div
-								:id="headerId"
-								class="modal-header"
-							>
-								<slot name="header" />
-							</div>
-							<div class="content">
-								<slot name="text" />
-							</div>
-							<div class="actions">
-								<slot name="actions">
-									<XButton
-										variant="tertiary"
-										class="has-text-danger"
-										@click="$emit('close')"
-									>
-										{{ $t('misc.cancel') }}
-									</XButton>
-									<XButton
-										v-cy="'modalPrimary'"
-										variant="primary"
-										:shadow="false"
-										@click="$emit('submit')"
-									>
-										{{ $t('misc.doit') }}
-									</XButton>
-								</slot>
+							<div class="modal-panel">
+								<div
+									:id="headerId"
+									class="modal-header"
+								>
+									<slot name="header" />
+								</div>
+								<div class="content">
+									<slot name="text" />
+								</div>
+								<div class="actions">
+									<slot name="actions">
+										<XButton
+											variant="tertiary"
+											class="has-text-danger"
+											@click="$emit('close')"
+										>
+											{{ $t('misc.cancel') }}
+										</XButton>
+										<XButton
+											v-cy="'modalPrimary'"
+											variant="primary"
+											:shadow="false"
+											@click="$emit('submit')"
+										>
+											{{ $t('misc.doit') }}
+										</XButton>
+									</slot>
+								</div>
 							</div>
 						</slot>
 					</div>
@@ -98,12 +101,16 @@ const props = withDefaults(defineProps<{
 	enabled?: boolean,
 	overflow?: boolean,
 	wide?: boolean,
+	// Content manages its own scrolling (inner regions scroll, the panel sizes
+	// to fit): drop the centered variant's viewport cap and outer scrollbar.
+	fit?: boolean,
 	variant?: 'default' | 'hint-modal' | 'scrolling' | 'top' | 'fullscreen' | 'sheet',
 	title?: string,
 }>(), {
 	enabled: true,
 	overflow: false,
 	wide: false,
+	fit: false,
 	variant: 'default',
 	title: '',
 })
@@ -136,6 +143,10 @@ function lockBodyScroll() {
 	if (holdsScrollLock) return
 	holdsScrollLock = true
 	openModalCount++
+	// The scrolling container may be the documentElement (the app-content grows
+	// with its page), not just body — lock both or the page behind keeps
+	// scrolling under the dialog.
+	document.documentElement.style.overflow = 'hidden'
 	document.body.style.overflow = 'hidden'
 }
 
@@ -144,6 +155,7 @@ function releaseBodyScroll() {
 	holdsScrollLock = false
 	openModalCount--
 	if (openModalCount === 0) {
+		document.documentElement.style.overflow = ''
 		document.body.style.overflow = ''
 	}
 }
@@ -291,6 +303,8 @@ $modal-width: 1024px;
 	background: rgba(16, 18, 27, 0.72);
 	backdrop-filter: blur(4px);
 	color: #ffffff;
+	// Wheel events over the dialog must not chain-scroll the page behind it.
+	overscroll-behavior: contain;
 	// Fill viewport
 	position: fixed;
 	inset: 0;
@@ -382,6 +396,18 @@ $modal-width: 1024px;
 		margin-block: 0;
 		margin-inline: 0.5rem;
 	}
+
+	// Opaque surface for the fallback panel (consumers using the header/text/
+	// actions slots): without it the content floats on the translucent scrim and
+	// the page behind shows through. Consumers rendering their own card in the
+	// default slot keep owning their surface.
+	.modal-panel {
+		padding: var(--space-5);
+		background: var(--scheme-main, var(--surface-primary, var(--white)));
+		color: var(--text-primary, var(--text-strong));
+		border-radius: var(--radius-xl, 16px);
+		box-shadow: var(--shadow-lg);
+	}
 }
 
 // anchored below the top edge instead of centered, used for QuickActions
@@ -452,6 +478,33 @@ $modal-width: 1024px;
 .is-wide {
 	max-inline-size: $desktop;
 	inline-size: calc(100% - 2rem);
+}
+
+// Consumers whose content scrolls internally (fit): the panel sizes to its
+// content — no viewport cap and no second scrollbar outside the inner region.
+// Mobile already flows in .modal-container, so this only relaxes desktop.
+// The panel is pinned to the viewport center with flex + auto margins: it
+// stays centered when smaller than the viewport and remains fully reachable
+// through the container's scroll when taller — absolute centering inside an
+// overflow container drifts off-screen as soon as the container scrolls.
+@media screen and (min-width: $tablet) {
+	.modal-container:has(> .modal-content.is-fit) {
+		display: flex;
+		// The container must not scroll: browsers count nested scrollable content
+		// (the permission list) in its scrollHeight, which makes it scrollable by
+		// wheel and drifts the whole dialog. The panel fits by construction — the
+		// permission list's own cap shrinks with the viewport — so clip here.
+		overflow: hidden;
+	}
+
+	.modal-content.is-fit {
+		position: static;
+		inset: auto;
+		transform: none;
+		margin: auto;
+		max-block-size: none;
+		overflow: visible;
+	}
 }
 
 // no centering transform: it would trap fixed descendants in a small containing block
