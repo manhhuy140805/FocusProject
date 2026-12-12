@@ -265,6 +265,15 @@ function formatPermissionTitle(title: string): string {
 	return title.replace(/_/g, ' ')
 }
 
+// Per-group counters shown on the permission card headers.
+function groupTotal(group: string): number {
+	return Object.keys(availableRoutes.value[group] ?? {}).length
+}
+
+function groupSelected(group: string): number {
+	return Object.entries(newTokenPermissions.value[group] ?? {}).filter(([, selected]) => selected).length
+}
+
 async function createToken() {
 	newTokenTitleValid.value = newToken.value.title.trim() !== ''
 	if (!newTokenTitleValid.value) {
@@ -418,34 +427,34 @@ async function createToken() {
 				<div
 					v-for="(groupRoutes, group) in availableRoutes"
 					:key="group"
-					class="permission-group mbe-2"
+					class="permission-group"
 				>
 					<template
 						v-if="Object.keys(groupRoutes).length >= 1"
 					>
-						<FancyCheckbox
-							v-model="newTokenPermissionsGroup[group]"
-							:disabled="isGroupLocked(group)"
-							class="mie-2 is-capitalized has-text-weight-bold"
-							@update:modelValue="checked => selectPermissionGroup(group, checked)"
-						>
-							{{ formatPermissionTitle(group) }}
-						</FancyCheckbox>
-						<br>
-					</template>
-					<template
-						v-for="(paths, permission) in groupRoutes"
-						:key="group+'-'+permission"
-					>
-						<FancyCheckbox
-							v-model="newTokenPermissions[group][permission]"
-							:disabled="isLocked(group, permission)"
-							class="mis-4 mie-2 is-capitalized"
-							@update:modelValue="checked => toggleGroupPermissionsFromChild(group, checked)"
-						>
-							{{ formatPermissionTitle(permission) }}
-						</FancyCheckbox>
-						<br>
+						<div class="permission-group-header">
+							<FancyCheckbox
+								v-model="newTokenPermissionsGroup[group]"
+								:disabled="isGroupLocked(group)"
+								class="is-capitalized has-text-weight-bold"
+								@update:modelValue="checked => selectPermissionGroup(group, checked)"
+							>
+								{{ formatPermissionTitle(group) }}
+							</FancyCheckbox>
+							<span class="permission-group-count">{{ groupSelected(group) }}/{{ groupTotal(group) }}</span>
+						</div>
+						<div class="permission-group-list">
+							<FancyCheckbox
+								v-for="(paths, permission) in groupRoutes"
+								:key="group+'-'+permission"
+								v-model="newTokenPermissions[group][permission]"
+								:disabled="isLocked(group, permission)"
+								class="is-capitalized"
+								@update:modelValue="checked => toggleGroupPermissionsFromChild(group, checked)"
+							>
+								{{ formatPermissionTitle(permission) }}
+							</FancyCheckbox>
+						</div>
 					</template>
 				</div>
 			</div>
@@ -503,12 +512,49 @@ async function createToken() {
 }
 
 .permission-groups {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+	gap: var(--space-2);
+	align-items: start;
 	max-block-size: 24rem;
 	overflow-y: auto;
 	padding: var(--space-3);
 	border: 1px solid var(--border-subtle, var(--border));
 	border-radius: var(--radius-md, $radius);
 	background: var(--surface-primary, var(--white));
+}
+
+.permission-group {
+	padding: var(--space-2) var(--space-3);
+	border: 1px solid var(--border-subtle, var(--border));
+	border-radius: var(--radius-md, $radius);
+	background: var(--surface-primary, var(--white));
+}
+
+.permission-group-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-2);
+	padding-block-end: var(--space-1);
+	border-block-end: 1px solid var(--border-subtle, var(--border));
+	margin-block-end: var(--space-2);
+}
+
+.permission-group-count {
+	flex-shrink: 0;
+	padding: var(--space-1) var(--space-2);
+	font-size: var(--text-xs, 0.75rem);
+	font-variant-numeric: tabular-nums;
+	color: var(--text-muted, var(--text-secondary));
+	background: var(--surface-elevated, var(--grey-100));
+	border-radius: var(--radius-sm, 4px);
+}
+
+.permission-group-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+	gap: var(--space-1) var(--space-3);
 }
 
 .token-form-actions {
