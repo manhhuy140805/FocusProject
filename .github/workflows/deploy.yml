@@ -7,7 +7,7 @@
 # Kiến trúc: 1 binary Go (arm64) nhúng sẵn frontend dist (go:embed all:dist),
 # serve cả API + UI trên cổng 3456, SQLite file database, Cloudflare Tunnel ra Internet.
 # ==============================================================================
-name: Build and publish deploy artifact
+name: Deploy to Android VPS
 
 on:
   push:
@@ -37,58 +37,6 @@ jobs:
         uses: pnpm/action-setup@v4
         with:
           package_json_file: frontend/package.json # reads "packageManager": pnpm@12.x
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-          cache-dependency-path: frontend/pnpm-lock.yaml
-
-      - name: Install arm64 cross-compiler (CGO required by mattn/go-sqlite3)
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y gcc-aarch64-linux-gnu libc6-dev-arm64-cross
-
-      - name: Build frontend (embed dist into binary)
-        working-directory: frontend
-        run: |
-          pnpm install --frozen-lockfile
-          pnpm build
-
-      - name: Cross-compile arm64
-        env:
-          CGO_ENABLED: 1
-          GOOS: linux
-          GOARCH: arm64
-          CC: aarch64-linux-gnu-gcc
-        run: |
-          go build -trimpath -ldflags "-s -w" -o vikunja .
-          file vikunja # must show: ELF 64-bit LSB executable, ARM aarch64
-
-      - name: Package artifact
-        run: tar -czf vikunja-arm64.tar.gz vikunja
-
-      - name: Publish to GitHub Release (phone pulls from here — DERP too slow for scp)
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release delete deploy-latest --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag 2>/dev/null || true
-          gh release create deploy-latest vikunja-arm64.tar.gz \
-            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Deploy $GITHUB_SHA" --notes "Rolling deploy artifact (auto-replaced)"
-
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: vikunja-arm64
-          path: vikunja-arm64.tar.gz
-          retention-days: 3
-
-  # Không auto-deploy từ cloud: runner -> phone qua tailscale relay không đáng tin
-  # (dial tcp i/o timeout khi phone đi mobile data). Deploy từ máy dev:
-  #   scripts/deploy/android-vps/deploy-from-dev.sh
-  # CI ở trên chỉ build và publish release deploy-latest để phone pull.
 
       - name: Setup Node
         uses: actions/setup-node@v4
