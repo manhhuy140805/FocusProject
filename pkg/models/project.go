@@ -1188,18 +1188,10 @@ func CreateNewProjectForUser(s *xorm.Session, u *user.User) (err error) {
 	return err
 }
 
-// RegisterUser creates a user plus their default inbox project; shared by /register and the admin create-user route.
+// RegisterUser creates a new user without any default project or saved filters; shared by /register and the admin create-user route.
 func RegisterUser(s *xorm.Session, u *user.User, options ...user.CreateUserOptions) (*user.User, error) {
 	newUser, err := user.CreateUser(s, u, options...)
 	if err != nil {
-		return nil, err
-	}
-
-	if err := CreateNewProjectForUser(s, newUser); err != nil {
-		return nil, err
-	}
-
-	if err := CreateDefaultSavedFiltersForUser(s, newUser); err != nil {
 		return nil, err
 	}
 

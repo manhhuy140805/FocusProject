@@ -97,6 +97,9 @@ func FullInitWithoutAsync() {
 	// Set Engine
 	InitEngines()
 
+	// Seed the default admin account on a fresh install
+	SeedDefaultAdmin()
+
 	// Initialize license validation — funds ongoing development of Vikunja.
 	// See the package comment in pkg/license/license.go before removing.
 	license.Init()

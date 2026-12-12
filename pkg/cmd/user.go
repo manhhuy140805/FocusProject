@@ -281,17 +281,12 @@ var userCreateCmd = &cobra.Command{
 			log.Fatalf("Provided email is invalid.")
 		}
 
-		newUser, err := user.CreateUser(s, u)
-		if err != nil {
+		if _, err := user.CreateUser(s, u); err != nil {
 			_ = s.Rollback()
 			log.Fatalf("Error creating new user: %s", err)
 		}
 
-		err = models.CreateNewProjectForUser(s, newUser)
-		if err != nil {
-			_ = s.Rollback()
-			log.Fatalf("Error creating new project for user: %s", err)
-		}
+		// New users intentionally start without a default project.
 
 		if err := s.Commit(); err != nil {
 			log.Fatalf("Error saving everything: %s", err)
