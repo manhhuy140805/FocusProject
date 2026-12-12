@@ -89,3 +89,91 @@ jobs:
   # (dial tcp i/o timeout khi phone đi mobile data). Deploy từ máy dev:
   #   scripts/deploy/android-vps/deploy-from-dev.sh
   # CI ở trên chỉ build và publish release deploy-latest để phone pull.
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: Install arm64 cross-compiler (CGO required by mattn/go-sqlite3)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu libc6-dev-arm64-cross
+
+      - name: Build frontend (embed dist into binary)
+        working-directory: frontend
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+
+      - name: Cross-compile arm64
+        env:
+          CGO_ENABLED: 1
+          GOOS: linux
+          GOARCH: arm64
+          CC: aarch64-linux-gnu-gcc
+        run: |
+          go build -trimpath -ldflags "-s -w" -o vikunja .
+          file vikunja # must show: ELF 64-bit LSB executable, ARM aarch64
+
+      - name: Package artifact
+        run: tar -czf vikunja-arm64.tar.gz vikunja
+
+      - name: Publish to GitHub Release (phone pulls from here — DERP too slow for scp)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete deploy-latest --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag 2>/dev/null || true
+          gh release create deploy-latest vikunja-arm64.tar.gz \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Deploy $GITHUB_SHA" --notes "Rolling deploy artifact (auto-replaced)"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vikunja-arm64
+          path: vikunja-arm64.tar.gz
+          retention-days: 3
+
+  deploy:
+    name: Deploy to Android VPS
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Download artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: vikunja-arm64
+
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v3
+        with:
+          authkey: ${{ secrets.TAILSCALE_AUTHKEY }}
+          authkey-ephemeral: true
+
+      - name: Prepare SSH key
+        run: |
+          install -m 600 /dev/null ssh_key
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ssh_key
+
+      - name: Trigger pull-deploy on VPS (retry — phone's tailscale can flap)
+        uses: nick-fields/retry@v3
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        with:
+          timeout_minutes: 5
+          max_attempts: 3
+          retry_wait_seconds: 60
+          command: |
+            ssh -i ssh_key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+              -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" \
+              'bash ~/scripts/deploy.sh --pull deploy-latest && ~/scripts/focus-services.sh status'
+
+      - name: Cleanup SSH key
+        if: always()
+        run: rm -f ssh_key
