@@ -102,14 +102,26 @@ jobs:
           authkey: ${{ secrets.TAILSCALE_AUTHKEY }}
           authkey-ephemeral: true
 
-      - name: Trigger pull-deploy on VPS
-        uses: appleboy/ssh-action@v1.0.3
+      - name: Prepare SSH key
+        run: |
+          install -m 600 /dev/null ssh_key
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ssh_key
+
+      - name: Trigger pull-deploy on VPS (retry — phone's tailscale can flap)
+        uses: nick-fields/retry@v3
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
         with:
-          host: ${{ secrets.SSH_HOST }}
-          port: ${{ secrets.SSH_PORT }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          timeout: 120s
-          script: |
-            ~/scripts/deploy.sh --pull deploy-latest
-            ~/scripts/focus-services.sh status
+          timeout_minutes: 5
+          max_attempts: 3
+          retry_wait_seconds: 60
+          command: |
+            ssh -i ssh_key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+              -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" \
+              'bash ~/scripts/deploy.sh --pull deploy-latest && ~/scripts/focus-services.sh status'
+
+      - name: Cleanup SSH key
+        if: always()
+        run: rm -f ssh_key
