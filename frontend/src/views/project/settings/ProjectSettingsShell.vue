@@ -117,6 +117,20 @@ const navigationItems = computed<SideNavItem[]>(() => {
 	flex-direction: column;
 	gap: var(--space-4, 1rem);
 	inline-size: 100%;
+
+	// Bound the whole settings frame to the viewport so only the right content
+	// pane scrolls (the SideNavShell child fills the rest and scrolls internally).
+	@media screen and (min-width: $tablet) {
+		block-size: calc(100dvh - var(--shell-topbar-height) - 2 * var(--space-6));
+
+		:deep(.side-nav-shell) {
+			flex: 1 1 auto;
+			// Fill the space left by this wrapper's heading row instead of using its
+			// own viewport calc, which would overflow by that row's height.
+			block-size: auto;
+			min-block-size: 0;
+		}
+	}
 }
 
 .project-settings-shell__top {
