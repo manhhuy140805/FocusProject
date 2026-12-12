@@ -1,53 +1,52 @@
 <template>
 	<div class="edit-labels">
-		<template v-if="combobox">
-			<span
-				v-if="currentLabel"
-				:style="getLabelStyles(currentLabel)"
-				class="tag"
-			>
-				<span>{{ currentLabel.title }}</span>
-				<BaseButton
-					v-if="!disabled"
-					v-cy="'taskDetail.removeLabel'"
-					:aria-label="$t('task.label.removeLabel', {label: currentLabel.title})"
-					class="delete is-small"
-					@click="removeLabel(currentLabel)"
-				/>
-			</span>
-			<AutocompleteDropdown
-				v-model="comboboxSelection"
-				class="edit-labels-combobox"
-				:options="comboboxOptions"
-			>
-				<template #input="{onUpdateField, onFocusField, onKeydown}">
-					<input
-						class="input"
-						:placeholder="placeholder ?? $t('task.label.placeholder')"
-						:disabled="disabled"
-						:value="comboboxQuery"
-						@input="onComboboxInput($event, onUpdateField)"
-						@focus="onFocusField"
-						@keydown="onComboboxKeydown($event, onKeydown)"
-					>
-				</template>
-				<template #result="{item}">
-					<span
-						v-if="comboboxItem(item).label"
-						:style="getLabelStyles(comboboxItem(item).label!)"
-						class="tag search-result"
-					>
-						<span>{{ comboboxItem(item).label?.title }}</span>
-					</span>
-					<span
-						v-else
-						class="tag search-result"
-					>
-						<span>{{ $t('task.label.createPlaceholder') }} "{{ comboboxItem(item).createTitle }}"</span>
-					</span>
-				</template>
-			</AutocompleteDropdown>
-		</template>
+		<span
+			v-if="combobox && currentLabel"
+			:style="getLabelStyles(currentLabel)"
+			class="tag current-label-tag"
+		>
+			<span>{{ currentLabel.title }}</span>
+			<BaseButton
+				v-if="!disabled"
+				v-cy="'taskDetail.removeLabel'"
+				:aria-label="$t('task.label.removeLabel', {label: currentLabel.title})"
+				class="delete is-small"
+				@click="removeLabel(currentLabel)"
+			/>
+		</span>
+		<Multiselect
+			v-if="combobox"
+			:key="currentLabel?.id ?? 'none'"
+			:model-value="null"
+			:show-empty="true"
+			:loading="loading"
+			:placeholder="placeholder ?? $t('task.label.placeholder')"
+			:search-results="foundLabels"
+			label="title"
+			:creatable="creatable"
+			:confirm-create-on-enter="true"
+			:creation-disabled-message="creationDisabledMessage"
+			:create-placeholder="$t('task.label.createPlaceholder')"
+			:search-delay="10"
+			:disabled="disabled"
+			@search="findLabel"
+			@select="addLabel"
+			@create="createAndAddLabel"
+		>
+			<template #searchResult="{option}">
+				<span
+					:style="getLabelStyles(option)"
+					class="tag search-result"
+				>
+					<span>{{ option.title }}</span>
+				</span>
+			</template>
+			<template #createOption="{query: newLabelTitle}">
+				<span class="tag search-result">
+					<span>{{ newLabelTitle }}</span>
+				</span>
+			</template>
+		</Multiselect>
 		<Multiselect
 			v-else
 			v-model="labels"
@@ -107,7 +106,6 @@ import {success} from '@/message'
 
 import BaseButton from '@/components/base/BaseButton.vue'
 import Multiselect from '@/components/input/Multiselect.vue'
-import AutocompleteDropdown from '@/components/input/AutocompleteDropdown.vue'
 import type {Label} from '@/client/generated'
 import {useCreateLabelMutation} from '@/client/queries/labels'
 import {useAddTaskLabelMutation, useRemoveTaskLabelMutation} from '@/client/queries/taskMutations'
@@ -139,13 +137,8 @@ const emit = defineEmits<{
 
 const {t} = useI18n({useScope: 'global'})
 
-const LABEL_PREFIX = 'label:'
-const CREATE_PREFIX = 'create:'
-
 const labels = ref<Label[]>([])
 const query = ref('')
-const comboboxQuery = ref('')
-const comboboxSelection = ref('')
 
 watch(
 	() => props.modelValue,
@@ -164,74 +157,30 @@ const {
 	labels: allLabels,
 	filterLabelsByQuery,
 	isPending,
-	getLabelById,
 } = useLabels()
 const createLabelMutation = useCreateLabelMutation()
 const {getLabelStyles} = useLabelStyles()
 
-const foundLabels = computed(() => filterLabelsByQuery(labels.value, query.value))
+// In combobox mode the field always starts empty: list every label except the
+// one currently on the task (when no query is typed, show them all).
+const foundLabels = computed(() => {
+	const candidates = allLabels.value.filter(label => label.id !== currentLabel.value?.id)
+	if (!props.combobox) {
+		return filterLabelsByQuery(labels.value, query.value)
+	}
+	const q = query.value.trim().toLowerCase()
+	if (q === '') {
+		return candidates
+	}
+	return candidates.filter(label =>
+		(label.title ?? '').toLowerCase().includes(q) ||
+		(label.description ?? '').toLowerCase().includes(q))
+})
+
 const loading = computed(() => isPending.value
 	|| createLabelMutation.isPending.value
 	|| addLabelMutation.isPending.value
 	|| removeLabelMutation.isPending.value)
-
-const comboboxOptions = computed(() => {
-	if (props.disabled) return []
-	const q = comboboxQuery.value.trim().toLowerCase()
-	const candidates = allLabels.value.filter(label => label.id !== currentLabel.value?.id)
-	const matches = q === ''
-		? candidates
-		: candidates.filter(label =>
-			(label.title ?? '').toLowerCase().includes(q) ||
-			(label.description ?? '').toLowerCase().includes(q))
-	const opts = matches.map(label => `${LABEL_PREFIX}${label.id}`)
-	if (props.creatable && q !== '' && !matches.some(label => (label.title ?? '').toLowerCase() === q)) {
-		opts.push(`${CREATE_PREFIX}${comboboxQuery.value.trim()}`)
-	}
-	return opts
-})
-
-function comboboxItem(item: string): {label: Label | null, createTitle: string | null} {
-	if (item.startsWith(LABEL_PREFIX)) {
-		return {label: getLabelById(Number(item.slice(LABEL_PREFIX.length))) ?? null, createTitle: null}
-	}
-	return {label: null, createTitle: item.slice(CREATE_PREFIX.length)}
-}
-
-watch(comboboxSelection, (value) => {
-	if (value.startsWith(LABEL_PREFIX)) {
-		const label = getLabelById(Number(value.slice(LABEL_PREFIX.length)))
-		if (label) addLabel(label)
-		comboboxSelection.value = ''
-		comboboxQuery.value = ''
-		return
-	}
-	if (value.startsWith(CREATE_PREFIX)) {
-		createAndAddLabel(value.slice(CREATE_PREFIX.length))
-		comboboxSelection.value = ''
-		comboboxQuery.value = ''
-		return
-	}
-	comboboxQuery.value = value
-})
-
-function onComboboxInput(e: Event, onUpdateField: (e: Event) => void) {
-	onUpdateField(e)
-	comboboxQuery.value = (e.target as HTMLInputElement).value
-}
-
-function onComboboxKeydown(e: KeyboardEvent, componentKeydown: (e: KeyboardEvent) => void) {
-	if (e.key === 'Enter') {
-		const first = comboboxOptions.value[0]
-		if (first !== undefined) {
-			e.preventDefault()
-			comboboxSelection.value = first
-			;(e.target as HTMLInputElement).blur()
-		}
-		return
-	}
-	componentKeydown(e)
-}
 
 function findLabel(newQuery: string) {
 	query.value = newQuery
@@ -293,11 +242,6 @@ async function createAndAddLabel(title: string) {
 	:deep(.multiselect) {
 		flex: 1 1 auto;
 		min-inline-size: 0;
-	}
-
-	:deep(.autocomplete) {
-		flex: 1 1 auto;
-		min-inline-size: 8rem;
 	}
 }
 
