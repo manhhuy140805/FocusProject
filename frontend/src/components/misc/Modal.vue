@@ -143,6 +143,10 @@ function lockBodyScroll() {
 	if (holdsScrollLock) return
 	holdsScrollLock = true
 	openModalCount++
+	// The scrolling container may be the documentElement (the app-content grows
+	// with its page), not just body — lock both or the page behind keeps
+	// scrolling under the dialog.
+	document.documentElement.style.overflow = 'hidden'
 	document.body.style.overflow = 'hidden'
 }
 
@@ -151,6 +155,7 @@ function releaseBodyScroll() {
 	holdsScrollLock = false
 	openModalCount--
 	if (openModalCount === 0) {
+		document.documentElement.style.overflow = ''
 		document.body.style.overflow = ''
 	}
 }
@@ -298,6 +303,8 @@ $modal-width: 1024px;
 	background: rgba(16, 18, 27, 0.72);
 	backdrop-filter: blur(4px);
 	color: #ffffff;
+	// Wheel events over the dialog must not chain-scroll the page behind it.
+	overscroll-behavior: contain;
 	// Fill viewport
 	position: fixed;
 	inset: 0;
