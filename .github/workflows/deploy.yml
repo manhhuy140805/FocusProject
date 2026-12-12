@@ -15,7 +15,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write  # needed to publish the rolling deploy-latest release
+  contents: write    # needed to publish the rolling deploy-latest release
+  deployments: write # create deployments + statuses (shows on the Deployments page)
 
 jobs:
   build:
