@@ -49,14 +49,21 @@ else
     echo "[2/5] No previous binary — first deploy."
 fi
 
-# --- 2. Dừng app (chỉ process vikunja của FocusProject — KHÔNG đụng SSH/tunnel/app khác) ---
-if port_busy "$APP_PORT"; then
+# --- 2. Dừng app qua PM2 (chỉ focus-project — KHÔNG đụng SSH/tunnel/app khác) ---
+if command -v pm2 >/dev/null 2>&1 && pm2 describe focus-project >/dev/null 2>&1; then
+    pm2 stop focus-project >/dev/null
+    for _ in $(seq 1 10); do
+        port_busy "$APP_PORT" || break
+        sleep 1
+    done
+    echo "[3/5] focus-project stopped via PM2."
+elif port_busy "$APP_PORT"; then
     pkill -f "$APP_DIR/vikunja" 2>/dev/null || true
     for _ in $(seq 1 10); do
         port_busy "$APP_PORT" || break
         sleep 1
     done
-    echo "[3/5] Vikunja stopped."
+    echo "[3/5] Vikunja stopped (nohup fallback)."
 else
     echo "[3/5] Vikunja was not running."
 fi
@@ -67,13 +74,23 @@ chmod +x "$BIN"
 echo "[4/5] Unpacked: $(ls -lh "$BIN" | awk '{print $5}')"
 
 # --- 4. Khởi động + health check ---
-START_SCRIPT="$HOME/scripts/focus-services.sh"
-if [ -x "$START_SCRIPT" ]; then
-    "$START_SCRIPT" start
+if command -v pm2 >/dev/null 2>&1; then
+    if pm2 describe focus-project >/dev/null 2>&1; then
+        pm2 restart focus-project --update-env >/dev/null
+        echo "[4/5] focus-project restarted via PM2."
+    else
+        pm2 start "$BIN" --name focus-project --cwd "$APP_DIR" --time >/dev/null
+        echo "[4/5] focus-project started via PM2 (new)."
+    fi
 else
-    cd "$APP_DIR"
-    nohup "$BIN" > "$LOG_DIR/vikunja.log" 2>&1 < /dev/null &
-    echo $! > "$LOG_DIR/vikunja.pid"
+    START_SCRIPT="$HOME/scripts/focus-services.sh"
+    if [ -x "$START_SCRIPT" ]; then
+        "$START_SCRIPT" start
+    else
+        cd "$APP_DIR"
+        nohup "$BIN" > "$LOG_DIR/focus-project.log" 2>&1 < /dev/null &
+        echo $! > "$LOG_DIR/focus-project.pid"
+    fi
 fi
 
 for _ in $(seq 1 15); do
