@@ -6,6 +6,35 @@
 	<title>FocusProject</title>
 	<meta name="description" content="FocusProject - Plan. Organize. Get Things Done.">
 	<meta name="theme-color" content="#ffffff"/>
+	<script>
+		// Apply the color scheme before first paint so the loading screen, login
+		// and app shell all start in the same theme. Mirrors the logic of
+		// src/composables/useColorScheme.ts: stored preference wins, 'auto' and a
+		// missing preference fall back to the system scheme (light by default).
+		(function () {
+			var STORAGE_KEY = 'vikunja-theme-preference'
+			var preference = null
+			try {
+				preference = window.localStorage.getItem(STORAGE_KEY)
+			} catch (e) {
+				// Ignore storage errors in restricted environments.
+			}
+			if (preference !== 'light' && preference !== 'dark') {
+				// 'auto' or no preference: follow the system color scheme.
+				preference = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+					? 'dark'
+					: 'light'
+			}
+			var el = document.documentElement
+			el.classList.toggle('dark', preference === 'dark')
+			el.classList.toggle('light', preference !== 'dark')
+			el.style.colorScheme = preference
+			var meta = document.querySelector('meta[name="theme-color"]')
+			if (meta) {
+				meta.setAttribute('content', preference === 'dark' ? '#10121b' : '#ffffff')
+			}
+		})()
+	</script>
 
 	<link rel="icon" href="/favicon.ico">
 	<link rel="apple-touch-icon" href="/images/icons/apple-touch-icon-180x180.png"/>
