@@ -490,6 +490,11 @@ $modal-width: 1024px;
 @media screen and (min-width: $tablet) {
 	.modal-container:has(> .modal-content.is-fit) {
 		display: flex;
+		// The container must not scroll: browsers count nested scrollable content
+		// (the permission list) in its scrollHeight, which makes it scrollable by
+		// wheel and drifts the whole dialog. The panel fits by construction — the
+		// permission list's own cap shrinks with the viewport — so clip here.
+		overflow: hidden;
 	}
 
 	.modal-content.is-fit {

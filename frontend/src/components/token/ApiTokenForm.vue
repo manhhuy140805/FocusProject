@@ -560,7 +560,7 @@ async function createToken() {
 	align-items: start;
 	// The only scrolling region of the dialog: cap it so the whole panel fits
 	// the viewport and the outer scrollbar never appears.
-	max-block-size: min(24rem, max(12rem, calc(100dvh - 21rem)));
+	max-block-size: min(24rem, max(8rem, calc(100dvh - 26rem)));
 	overflow-y: auto;
 	padding: var(--space-3);
 	border: 1px solid var(--border-subtle, var(--border));
