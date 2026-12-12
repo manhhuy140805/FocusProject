@@ -67,39 +67,6 @@ jobs:
           build-args: |
             RELEASE_VERSION=unstable-${{ github.sha }}
 
-  deploy:
-    name: Deploy
-    # Runs after the unstable image is pushed. The server pulls it and
-    # restarts. Reuses the SSH_* secrets the old deploy.yml flow used.
-    if: ${{ github.ref == 'refs/heads/main' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    needs:
-      - docker
-    concurrency:
-      # Queue deploys instead of running two restarts at once.
-      group: deploy-production
-      cancel-in-progress: false
-    steps:
-      - name: Deploy over SSH
-        env:
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-          SSH_PORT: ${{ secrets.SSH_PORT }}
-          SSH_USER: ${{ secrets.SSH_USER }}
-          SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          COMPOSE_DIR: ${{ secrets.DEPLOY_COMPOSE_DIR }}
-        run: |
-          if [ -z "$SSH_HOST" ] || [ -z "$SSH_PORT" ] || [ -z "$SSH_USER" ] || [ -z "$SSH_KEY" ] || [ -z "$COMPOSE_DIR" ]; then
-            echo "Missing one of SSH_HOST / SSH_PORT / SSH_USER / SSH_PRIVATE_KEY / DEPLOY_COMPOSE_DIR secrets"
-            exit 1
-          fi
-          install -m 600 -D /dev/null ~/.ssh/deploy_key
-          echo "$SSH_KEY" > ~/.ssh/deploy_key
-          trap 'rm -f ~/.ssh/deploy_key' EXIT
-          ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" -o IdentitiesOnly=yes -o BatchMode=yes \
-            -o StrictHostKeyChecking=accept-new "$SSH_USER@$SSH_HOST" \
-            "cd '$COMPOSE_DIR' && docker compose pull vikunja && docker compose up -d vikunja && docker image prune -f"
-
   release:
     name: Release
     # Tag builds only — the full stable release (binaries, os packages,
