@@ -22,6 +22,7 @@ import {
 	faCheckDouble,
 	faChessKnight,
 	faChevronDown,
+	faCircle,
 	faCircleInfo,
 	faCloudDownloadAlt,
 	faCloudUploadAlt,
@@ -147,6 +148,7 @@ library.add(faCheck)
 library.add(faCheckDouble)
 library.add(faChessKnight)
 library.add(faChevronDown)
+library.add(faCircle)
 library.add(faCircleInfo)
 library.add(faCircleQuestion)
 library.add(faClock)
