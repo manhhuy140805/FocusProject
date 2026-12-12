@@ -7,6 +7,8 @@ on:
   pull_request:
   merge_group:
   push:
+    tags:
+      - v*
     branches:
       - main
 
@@ -28,3 +30,48 @@ jobs:
       pull-requests: read
     secrets: inherit
 
+  release:
+    name: Release
+    # Build & push on tags (stable) and on every merge to main (unstable image
+    # + unstable apt/rpm repos) so the server can pull and deploy automatically.
+    if: ${{ github.ref_type == 'tag' || github.ref == 'refs/heads/main' }}
+    uses: ./.github/workflows/release.yml
+    # Called workflows can only narrow these, never widen them.
+    permissions:
+      contents: write
+      packages: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    needs:
+      - test
+    secrets: inherit
+
+  deploy:
+    name: Deploy
+    # Runs after the unstable image is pushed. The server pulls it and restarts.
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    needs:
+      - release
+    concurrency:
+      # Queue deploys instead of running two restarts at once.
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - name: Deploy over SSH
+        env:
+          SSH_HOST: ${{ secrets.DEPLOY_SSH_HOST }}
+          SSH_USER: ${{ secrets.DEPLOY_SSH_USER }}
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          COMPOSE_DIR: ${{ secrets.DEPLOY_COMPOSE_DIR }}
+        run: |
+          if [ -z "$SSH_HOST" ] || [ -z "$SSH_USER" ] || [ -z "$SSH_KEY" ] || [ -z "$COMPOSE_DIR" ]; then
+            echo "Missing one of DEPLOY_SSH_HOST / DEPLOY_SSH_USER / DEPLOY_SSH_KEY / DEPLOY_COMPOSE_DIR secrets"
+            exit 1
+          fi
+          install -m 600 -D /dev/null ~/.ssh/deploy_key
+          echo "$SSH_KEY" > ~/.ssh/deploy_key
+          trap 'rm -f ~/.ssh/deploy_key' EXIT
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new "$SSH_USER@$SSH_HOST" \
+            "cd '$COMPOSE_DIR' && docker compose pull vikunja && docker compose up -d vikunja && docker image prune -f"
