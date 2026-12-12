@@ -30,11 +30,81 @@ jobs:
       pull-requests: read
     secrets: inherit
 
+  docker:
+    name: Docker unstable
+    # On every merge to main, build & push the unstable image to this repo's
+    # GHCR so the deploy job can pull it. Stable tags are released by the
+    # release job below instead.
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    needs:
+      - test
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Login to GHCR
+        uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4.7.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push unstable
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          # amd64 for CI, arm64 for the deploy server. Add arm/v6/v7 back if
+          # needed — they are what makes this job slow.
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/vikunja:unstable
+          build-args: |
+            RELEASE_VERSION=unstable-${{ github.sha }}
+
+  deploy:
+    name: Deploy
+    # Runs after the unstable image is pushed. The server pulls it and
+    # restarts. Reuses the SSH_* secrets the old deploy.yml flow used.
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs:
+      - docker
+    concurrency:
+      # Queue deploys instead of running two restarts at once.
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - name: Deploy over SSH
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          COMPOSE_DIR: ${{ secrets.DEPLOY_COMPOSE_DIR }}
+        run: |
+          if [ -z "$SSH_HOST" ] || [ -z "$SSH_PORT" ] || [ -z "$SSH_USER" ] || [ -z "$SSH_KEY" ] || [ -z "$COMPOSE_DIR" ]; then
+            echo "Missing one of SSH_HOST / SSH_PORT / SSH_USER / SSH_PRIVATE_KEY / DEPLOY_COMPOSE_DIR secrets"
+            exit 1
+          fi
+          install -m 600 -D /dev/null ~/.ssh/deploy_key
+          echo "$SSH_KEY" > ~/.ssh/deploy_key
+          trap 'rm -f ~/.ssh/deploy_key' EXIT
+          ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o StrictHostKeyChecking=accept-new "$SSH_USER@$SSH_HOST" \
+            "cd '$COMPOSE_DIR' && docker compose pull vikunja && docker compose up -d vikunja && docker image prune -f"
+
   release:
     name: Release
-    # Build & push on tags (stable) and on every merge to main (unstable image
-    # + unstable apt/rpm repos) so the server can pull and deploy automatically.
-    if: ${{ github.ref_type == 'tag' || github.ref == 'refs/heads/main' }}
+    # Tag builds only — the full stable release (binaries, os packages,
+    # desktop, docker semver tags). Unstable builds happen in the docker job.
+    if: ${{ github.ref_type == 'tag' }}
     uses: ./.github/workflows/release.yml
     # Called workflows can only narrow these, never widen them.
     permissions:
@@ -46,32 +116,3 @@ jobs:
     needs:
       - test
     secrets: inherit
-
-  deploy:
-    name: Deploy
-    # Runs after the unstable image is pushed. The server pulls it and restarts.
-    if: ${{ github.ref == 'refs/heads/main' }}
-    runs-on: ubuntu-latest
-    needs:
-      - release
-    concurrency:
-      # Queue deploys instead of running two restarts at once.
-      group: deploy-production
-      cancel-in-progress: false
-    steps:
-      - name: Deploy over SSH
-        env:
-          SSH_HOST: ${{ secrets.DEPLOY_SSH_HOST }}
-          SSH_USER: ${{ secrets.DEPLOY_SSH_USER }}
-          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          COMPOSE_DIR: ${{ secrets.DEPLOY_COMPOSE_DIR }}
-        run: |
-          if [ -z "$SSH_HOST" ] || [ -z "$SSH_USER" ] || [ -z "$SSH_KEY" ] || [ -z "$COMPOSE_DIR" ]; then
-            echo "Missing one of DEPLOY_SSH_HOST / DEPLOY_SSH_USER / DEPLOY_SSH_KEY / DEPLOY_COMPOSE_DIR secrets"
-            exit 1
-          fi
-          install -m 600 -D /dev/null ~/.ssh/deploy_key
-          echo "$SSH_KEY" > ~/.ssh/deploy_key
-          trap 'rm -f ~/.ssh/deploy_key' EXIT
-          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new "$SSH_USER@$SSH_HOST" \
-            "cd '$COMPOSE_DIR' && docker compose pull vikunja && docker compose up -d vikunja && docker image prune -f"
