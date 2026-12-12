@@ -1305,8 +1305,6 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 		display: block;
 		flex-shrink: 0;
 		block-size: 2px;
-		inline-size: calc(50% - .625rem);
-		margin-inline-start: .625rem;
 		background-color: var(--bucket-accent, var(--accent-primary));
 		border-radius: 1px;
 	}
