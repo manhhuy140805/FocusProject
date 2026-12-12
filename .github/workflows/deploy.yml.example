@@ -1,0 +1,113 @@
+# ==============================================================================
+# GitHub Actions Workflow: Deploy FocusProject (Vikunja) lên Android VPS
+# Copy file này thành .github/workflows/deploy.yml rồi cấu hình secrets.
+# Tham khảo: https://github.com/manhhuy140805/termux-ubuntu-vps (docs/vi/cicd-github-actions.md)
+# Chi phí: 0đ — GitHub Actions free minutes + Tailscale Personal + Cloudflare Tunnel free.
+#
+# Kiến trúc: 1 binary Go (arm64) nhúng sẵn frontend dist (go:embed all:dist),
+# serve cả API + UI trên cổng 3456, SQLite file database, Cloudflare Tunnel ra Internet.
+# ==============================================================================
+name: Deploy to Android VPS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build arm64 artifact
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: Install arm64 cross-compiler (CGO required by mattn/go-sqlite3)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-aarch64-linux-gnu
+
+      - name: Build frontend (embed dist into binary)
+        working-directory: frontend
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+
+      - name: Cross-compile arm64
+        env:
+          CGO_ENABLED: 1
+          GOOS: linux
+          GOARCH: arm64
+          CC: aarch64-linux-gnu-gcc
+        run: |
+          go build -trimpath -ldflags "-s -w" -o vikunja .
+          file vikunja # must show: ELF 64-bit LSB executable, ARM aarch64
+
+      - name: Package artifact
+        run: tar -czf vikunja-arm64.tar.gz vikunja
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vikunja-arm64
+          path: vikunja-arm64.tar.gz
+          retention-days: 3
+
+  deploy:
+    name: Deploy to Android VPS
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Download artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: vikunja-arm64
+
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v3
+        with:
+          authkey: ${{ secrets.TAILSCALE_AUTHKEY }}
+          authkey-ephemeral: true
+
+      - name: Upload artifact to VPS
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}       # IP Tailscale, vd 100.85.120.45
+          port: ${{ secrets.SSH_PORT }}       # 2222
+          username: ${{ secrets.SSH_USER }}   # deploy
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source: vikunja-arm64.tar.gz
+          target: /home/deploy/incoming/
+
+      - name: Restart service on VPS
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: ${{ secrets.SSH_PORT }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          timeout: 120s
+          script: |
+            ~/scripts/deploy.sh ~/incoming/vikunja-arm64.tar.gz
+            ~/scripts/start-services.sh status
