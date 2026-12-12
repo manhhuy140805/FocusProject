@@ -1183,7 +1183,7 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 		max-block-size: calc(100% - 1rem); // 1rem spacing to the bottom
 		min-block-size: 20px;
 		margin: 0 $bucket-right-margin 0 0;
-		border: 1px solid var(--border-subtle);
+		border: 1px solid color-mix(in srgb, var(--bucket-accent, var(--accent-primary)) 45%, transparent);
 		border-radius: var(--radius-lg);
 		background-color: color-mix(in srgb, var(--surface-primary) 55%, var(--bg-app));
 		overflow: hidden; // Make sure the edges are always rounded
