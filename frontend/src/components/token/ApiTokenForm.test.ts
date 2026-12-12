@@ -108,7 +108,7 @@ describe('ApiTokenForm', () => {
 			},
 		})
 		wrapper = mounted.wrapper
-		const preset = wrapper.findAll('.preset-buttons button').find(button => button.text() === 'Veans')
+		const preset = wrapper.findAll('.preset-row button').find(button => button.text() === 'Veans')
 		expect(preset).toBeDefined()
 		await preset!.trigger('click')
 		await wrapper.get('form').trigger('submit')
@@ -141,7 +141,7 @@ describe('ApiTokenForm', () => {
 		wrapper = mounted.wrapper
 		await flushPromises()
 		expect(getAvailableRoutes).not.toHaveBeenCalled()
-		const buttons = wrapper.findAll('.preset-buttons button')
+		const buttons = wrapper.findAll('.preset-row button')
 		expect(buttons).toHaveLength(1)
 		await buttons[0].trigger('click')
 		const locked = wrapper.findAll('input[type="checkbox"]:disabled')
@@ -175,7 +175,7 @@ describe('ApiTokenForm', () => {
 		})
 		wrapper = mounted.wrapper
 		await flushPromises()
-		await wrapper.get('.preset-buttons button').trigger('click')
+		await wrapper.get('.preset-row button').trigger('click')
 		await wrapper.findAll('input[type="checkbox"]')[0].setValue(false)
 		await wrapper.find('form').trigger('submit')
 		await flushPromises()
@@ -204,7 +204,7 @@ describe('ApiTokenForm', () => {
 		})
 		wrapper = mounted.wrapper
 		await flushPromises()
-		await wrapper.get('.preset-buttons button').trigger('click')
+		await wrapper.get('.preset-row button').trigger('click')
 		await wrapper.find('form').trigger('submit')
 		await flushPromises()
 		expect(create).toHaveBeenCalledWith(expect.objectContaining({

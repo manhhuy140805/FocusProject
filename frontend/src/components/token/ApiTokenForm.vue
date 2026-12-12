@@ -339,77 +339,69 @@ async function createToken() {
 		:class="{'token-form--plain': plain}"
 		@submit.prevent="createToken"
 	>
-		<!-- Title -->
-		<FormField
-			id="apiTokenTitle"
-			ref="apiTokenTitle"
-			v-model="newToken.title"
-			v-focus
-			:label="$t('user.settings.apiTokens.attributes.title')"
-			type="text"
-			:placeholder="$t('user.settings.apiTokens.attributes.titlePlaceholder')"
-			:error="newTokenTitleValid ? null : $t('user.settings.apiTokens.titleRequired')"
-			@keyup="() => newTokenTitleValid = newToken.title !== ''"
-		/>
-
-		<!-- Expiry -->
-		<div class="field token-expiry">
-			<label
-				class="label"
-				for="apiTokenExpiry"
+		<!-- Title & Expiry -->
+		<div class="token-form-grid">
+			<FormField
+				id="apiTokenTitle"
+				ref="apiTokenTitle"
+				v-model="newToken.title"
+				v-focus
+				:label="$t('user.settings.apiTokens.attributes.title')"
+				type="text"
+				:placeholder="$t('user.settings.apiTokens.attributes.titlePlaceholder')"
+				:error="newTokenTitleValid ? null : $t('user.settings.apiTokens.titleRequired')"
+				@keyup="() => newTokenTitleValid = newToken.title !== ''"
+			/>
+			<FormField
+				id="apiTokenExpiry"
+				:label="$t('user.settings.apiTokens.attributes.expiresAt')"
+				:error="newTokenExpiryValid ? null : $t('user.settings.apiTokens.expiryInvalid')"
 			>
-				{{ $t('user.settings.apiTokens.attributes.expiresAt') }}
-			</label>
-			<div class="is-flex token-expiry-controls">
-				<div class="control select">
-					<select
-						id="apiTokenExpiry"
-						v-model="newTokenExpiry"
-						class="select"
-					>
-						<option value="30">
-							{{ $t('user.settings.apiTokens.30d') }}
-						</option>
-						<option value="60">
-							{{ $t('user.settings.apiTokens.60d') }}
-						</option>
-						<option value="90">
-							{{ $t('user.settings.apiTokens.90d') }}
-						</option>
-						<option value="custom">
-							{{ $t('misc.custom') }}
-						</option>
-					</select>
-				</div>
-				<div
-					v-if="newTokenExpiry === 'custom'"
-					class="control mis-2"
-				>
-					<Datepicker
-						v-model="newTokenExpiryCustom"
-						:choose-date-label="$t('user.settings.apiTokens.attributes.expiresAt')"
-						:show-shortcuts="false"
-						:min-date="now"
-						@update:modelValue="newTokenExpiryValid = true"
-					/>
-				</div>
-			</div>
-			<p
-				v-if="!newTokenExpiryValid"
-				class="help is-danger"
-			>
-				{{ $t('user.settings.apiTokens.expiryInvalid') }}
-			</p>
+				<template #default="{id}">
+					<div class="token-expiry-controls">
+						<select
+							:id="id"
+							v-model="newTokenExpiry"
+							class="select"
+						>
+							<option value="30">
+								{{ $t('user.settings.apiTokens.30d') }}
+							</option>
+							<option value="60">
+								{{ $t('user.settings.apiTokens.60d') }}
+							</option>
+							<option value="90">
+								{{ $t('user.settings.apiTokens.90d') }}
+							</option>
+							<option value="custom">
+								{{ $t('misc.custom') }}
+							</option>
+						</select>
+						<Datepicker
+							v-if="newTokenExpiry === 'custom'"
+							v-model="newTokenExpiryCustom"
+							:choose-date-label="$t('user.settings.apiTokens.attributes.expiresAt')"
+							:show-shortcuts="false"
+							:min-date="now"
+							@update:modelValue="newTokenExpiryValid = true"
+						/>
+					</div>
+				</template>
+			</FormField>
 		</div>
 
 		<!-- Permissions -->
 		<div class="field token-permissions">
-			<label class="label">{{ $t('user.settings.apiTokens.attributes.permissions') }}</label>
-			<p>{{ $t('user.settings.apiTokens.permissionExplanation') }}</p>
+			<div class="token-permissions-header">
+				<label class="label">{{ $t('user.settings.apiTokens.attributes.permissions') }}</label>
+				<p class="token-permissions-hint">
+					{{ $t('user.settings.apiTokens.permissionExplanation') }}
+				</p>
+			</div>
 
 			<!-- Presets -->
-			<div class="preset-buttons mbe-4">
-				<label class="label">{{ $t('user.settings.apiTokens.presets.title') }}</label>
+			<div class="preset-row">
+				<span class="preset-row-label">{{ $t('user.settings.apiTokens.presets.title') }}</span>
 				<div class="preset-list">
 					<XButton
 						v-for="preset in presets"
@@ -500,9 +492,45 @@ async function createToken() {
 	background: transparent;
 }
 
+.token-form-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+	gap: var(--space-4);
+
+	@media screen and (max-width: $tablet) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
 .token-expiry-controls {
+	display: flex;
 	gap: var(--space-2);
 	flex-wrap: wrap;
+
+	.select {
+		flex: 1 1 auto;
+		min-inline-size: 0;
+	}
+}
+
+.token-permissions-hint {
+	margin: 0;
+	font-size: var(--text-sm, 0.875rem);
+	color: var(--text-muted, var(--text-secondary));
+}
+
+.preset-row {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+	margin-block-end: var(--space-3);
+}
+
+.preset-row-label {
+	font-size: var(--text-sm, 0.875rem);
+	font-weight: 600;
+	color: var(--text-muted, var(--text-secondary));
 }
 
 .preset-list {
