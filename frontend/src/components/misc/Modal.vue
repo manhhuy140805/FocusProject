@@ -45,7 +45,8 @@
 						class="modal-content"
 						:class="{
 							'has-overflow': overflow,
-							'is-wide': wide
+							'is-wide': wide,
+							'is-fit': fit,
 						}"
 					>
 						<slot>
@@ -100,12 +101,16 @@ const props = withDefaults(defineProps<{
 	enabled?: boolean,
 	overflow?: boolean,
 	wide?: boolean,
+	// Content manages its own scrolling (inner regions scroll, the panel sizes
+	// to fit): drop the centered variant's viewport cap and outer scrollbar.
+	fit?: boolean,
 	variant?: 'default' | 'hint-modal' | 'scrolling' | 'top' | 'fullscreen' | 'sheet',
 	title?: string,
 }>(), {
 	enabled: true,
 	overflow: false,
 	wide: false,
+	fit: false,
 	variant: 'default',
 	title: '',
 })
@@ -466,6 +471,16 @@ $modal-width: 1024px;
 .is-wide {
 	max-inline-size: $desktop;
 	inline-size: calc(100% - 2rem);
+}
+
+// Consumers whose content scrolls internally (fit): the panel sizes to its
+// content — no viewport cap and no second scrollbar outside the inner region.
+// Mobile already flows in .modal-container, so this only relaxes desktop.
+@media screen and (min-width: $tablet) {
+	.modal-content.is-fit {
+		max-block-size: none;
+		overflow: visible;
+	}
 }
 
 // no centering transform: it would trap fixed descendants in a small containing block

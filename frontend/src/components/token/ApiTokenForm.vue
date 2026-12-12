@@ -265,6 +265,16 @@ function formatPermissionTitle(title: string): string {
 	return title.replace(/_/g, ' ')
 }
 
+// Tick-to-top: checked (or locked) permissions sort above unchecked ones so
+// the current selection is always visible first inside a group.
+function orderedGroupPermissions(group: string, groupRoutes: ApiTokenRoutes[string]): string[] {
+	return Object.keys(groupRoutes).sort((a, b) => {
+		const aChecked = Boolean(newTokenPermissions.value[group]?.[a]) || isLocked(group, a)
+		const bChecked = Boolean(newTokenPermissions.value[group]?.[b]) || isLocked(group, b)
+		return aChecked === bChecked ? 0 : aChecked ? -1 : 1
+	})
+}
+
 // Per-group counters shown on the permission card headers.
 function groupTotal(group: string): number {
 	return Object.keys(availableRoutes.value[group] ?? {}).length
@@ -437,7 +447,7 @@ async function createToken() {
 						</div>
 						<div class="permission-group-list">
 							<FancyCheckbox
-								v-for="(paths, permission) in groupRoutes"
+								v-for="permission in orderedGroupPermissions(group, groupRoutes)"
 								:key="group+'-'+permission"
 								v-model="newTokenPermissions[group][permission]"
 								:disabled="isLocked(group, permission)"
@@ -548,7 +558,9 @@ async function createToken() {
 	grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
 	gap: var(--space-2);
 	align-items: start;
-	max-block-size: 24rem;
+	// The only scrolling region of the dialog: cap it so the whole panel fits
+	// the viewport and the outer scrollbar never appears.
+	max-block-size: min(24rem, max(12rem, calc(100dvh - 21rem)));
 	overflow-y: auto;
 	padding: var(--space-3);
 	border: 1px solid var(--border-subtle, var(--border));
