@@ -1,8 +1,9 @@
 <template>
 	<Multiselect
-		v-model="selectedLabel"
+		v-model="labels"
 		:loading="loading"
 		:placeholder="placeholder ?? $t('task.label.placeholder')"
+		:multiple="true"
 		:search-results="foundLabels"
 		label="title"
 		:creatable="creatable"
@@ -10,11 +11,27 @@
 		:creation-disabled-message="creationDisabledMessage"
 		:create-placeholder="$t('task.label.createPlaceholder')"
 		:search-delay="10"
+		:close-after-select="false"
 		:disabled="disabled"
 		@search="findLabel"
 		@select="addLabel"
 		@create="createAndAddLabel"
 	>
+		<template #tag="{item: label}">
+			<span
+				:style="getLabelStyles(label)"
+				class="tag"
+			>
+				<span>{{ label.title }}</span>
+				<BaseButton
+					v-if="!disabled"
+					v-cy="'taskDetail.removeLabel'"
+					:aria-label="$t('task.label.removeLabel', {label: label.title})"
+					class="delete is-small"
+					@click="removeLabel(label)"
+				/>
+			</span>
+		</template>
 		<template #searchResult="{option}">
 			<span
 				:style="getLabelStyles(option)"
@@ -66,23 +83,17 @@ const emit = defineEmits<{
 
 const {t} = useI18n({useScope: 'global'})
 
-const selectedLabel = ref<Label | null>(null)
+const labels = ref<Label[]>([])
 const query = ref('')
 
 watch(
 	() => props.modelValue,
 	(value) => {
-		selectedLabel.value = (value ?? [])[0] ?? null
+		// A task carries a single label: cap the display to one tag.
+		labels.value = (value ?? []).slice(0, 1)
 	},
 	{immediate: true},
 )
-
-// Clearing the combobox field removes the label from the task.
-watch(selectedLabel, (newVal, oldVal) => {
-	if (newVal === null && oldVal !== null) {
-		removeLabel(oldVal)
-	}
-})
 
 const addLabelMutation = useAddTaskLabelMutation()
 const removeLabelMutation = useRemoveTaskLabelMutation()
@@ -90,7 +101,7 @@ const {filterLabelsByQuery, isPending} = useLabels()
 const createLabelMutation = useCreateLabelMutation()
 const {getLabelStyles} = useLabelStyles()
 
-const foundLabels = computed(() => filterLabelsByQuery(selectedLabel.value ? [selectedLabel.value] : [], query.value))
+const foundLabels = computed(() => filterLabelsByQuery(labels.value, query.value))
 const loading = computed(() => isPending.value
 	|| createLabelMutation.isPending.value
 	|| addLabelMutation.isPending.value
@@ -102,14 +113,15 @@ function findLabel(newQuery: string) {
 
 async function addLabel(label: Label, showNotification = true) {
 	if (props.taskId === 0) {
-		selectedLabel.value = label
-		emit('update:modelValue', [label])
+		labels.value = [label]
+		emit('update:modelValue', labels.value)
 		return
 	}
 
+	// Optimistically show the new single label; the backend replaces the old one.
+	labels.value = [label]
+	emit('update:modelValue', labels.value)
 	await addLabelMutation.mutateAsync({label: {...label, id: label.id!}, taskId: props.taskId})
-	selectedLabel.value = label
-	emit('update:modelValue', [label])
 	if (showNotification) {
 		success({message: t('task.label.addSuccess')})
 	}
@@ -120,7 +132,8 @@ async function removeLabel(label: Label) {
 		await removeLabelMutation.mutateAsync({label: {...label, id: label.id!}, taskId: props.taskId})
 	}
 
-	emit('update:modelValue', [])
+	labels.value = []
+	emit('update:modelValue', labels.value)
 	if (props.taskId !== 0) {
 		success({message: t('task.label.removeSuccess')})
 	}
