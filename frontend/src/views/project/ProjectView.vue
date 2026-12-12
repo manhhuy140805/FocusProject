@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, watch, watchEffect} from 'vue'
+import {computed, onActivated, watch, watchEffect} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import {useQuery} from '@tanstack/vue-query'
 
@@ -91,6 +91,18 @@ watch(
 	currentProject,
 	redirectToDefaultViewIfNecessary,
 )
+
+// <keep-alive> in ContentAuth.vue reuses this instance, so the immediate watch
+// above does not run again when the user navigates away and back. Re-sync the
+// store on reactivation, or the header and view switcher render empty.
+onActivated(() => {
+	if (currentProject.value) {
+		baseStore.setCurrentProject(currentProject.value, props.viewId)
+	} else {
+		project.refetch()
+	}
+	redirectToDefaultViewIfNecessary()
+})
 
 watchEffect(() => {
 	// Don't save to history if the user is not authenticated (e.g., during logout)
