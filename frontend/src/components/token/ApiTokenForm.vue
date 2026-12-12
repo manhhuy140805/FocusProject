@@ -67,6 +67,21 @@ const availableRoutes = computed<ApiTokenRoutes>(() => Object.fromEntries(
 	Object.entries(props.routes ?? routesData.value ?? {}).sort(otherGroupLast),
 ))
 
+function groupHasCheckedPermissions(group: string): boolean {
+	const selected = Object.values(newTokenPermissions.value[group] ?? {})
+	return selected.some(Boolean) || Object.keys(availableRoutes.value[group] ?? {}).some(p => isLocked(group, p))
+}
+
+// Tick-to-top at group level: groups whose permissions are ticked (by a quick
+// preset or manually) float above the untouched ones, stable otherwise.
+const orderedAvailableRoutes = computed<ApiTokenRoutes>(() => Object.fromEntries(
+	Object.entries(availableRoutes.value).sort(([a], [b]) => {
+		const aChecked = groupHasCheckedPermissions(a)
+		const bChecked = groupHasCheckedPermissions(b)
+		return aChecked === bChecked ? 0 : aChecked ? -1 : 1
+	}),
+))
+
 function emptyDraft(): ApiTokenDraft {
 	return {
 		title: '',
@@ -469,7 +484,7 @@ async function createToken() {
 
 			<div class="permission-groups">
 				<div
-					v-for="(groupRoutes, group) in availableRoutes"
+					v-for="(groupRoutes, group) in orderedAvailableRoutes"
 					:key="group"
 					class="permission-group"
 				>
