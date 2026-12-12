@@ -14,6 +14,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write  # needed to publish the rolling deploy-latest release
+
 jobs:
   build:
     name: Build arm64 artifact
@@ -66,6 +69,15 @@ jobs:
       - name: Package artifact
         run: tar -czf vikunja-arm64.tar.gz vikunja
 
+      - name: Publish to GitHub Release (phone pulls from here — DERP too slow for scp)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete deploy-latest --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag 2>/dev/null || true
+          gh release create deploy-latest vikunja-arm64.tar.gz \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Deploy $GITHUB_SHA" --notes "Rolling deploy artifact (auto-replaced)"
+
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
@@ -90,17 +102,7 @@ jobs:
           authkey: ${{ secrets.TAILSCALE_AUTHKEY }}
           authkey-ephemeral: true
 
-      - name: Upload artifact to VPS
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.SSH_HOST }}       # IP Tailscale, vd 100.85.120.45
-          port: ${{ secrets.SSH_PORT }}       # 2222
-          username: ${{ secrets.SSH_USER }}   # deploy
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          source: vikunja-arm64.tar.gz
-          target: /home/deploy/incoming/
-
-      - name: Restart service on VPS
+      - name: Trigger pull-deploy on VPS
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.SSH_HOST }}
@@ -109,5 +111,5 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           timeout: 120s
           script: |
-            ~/scripts/deploy.sh ~/incoming/vikunja-arm64.tar.gz
-            ~/scripts/start-services.sh status
+            ~/scripts/deploy.sh --pull deploy-latest
+            ~/scripts/focus-services.sh status
