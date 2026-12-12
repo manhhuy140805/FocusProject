@@ -483,6 +483,10 @@ async function createToken() {
 	border: 1px solid var(--border-subtle, var(--border));
 	border-radius: var(--radius-lg, $radius);
 	background: var(--surface-elevated, var(--grey-50));
+
+	// The centered modal content rule is for tiny confirm dialogs; a form reads
+	// better with its labels and headings flush to the left edge.
+	text-align: start;
 }
 
 .token-form--plain {
