@@ -21,9 +21,10 @@ coverage
 playwright-report/
 test-results/
 
-# local env files
-.env.local
-.env.*.local
+# env files (never commit real values — only .env.example is committed)
+.env
+.env.*
+!.env.example
 
 # Editor directories and files
 .vscode
