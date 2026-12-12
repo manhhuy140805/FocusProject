@@ -15,6 +15,7 @@ Lint before committing: `mage lint:fix` for backend changes, `cd frontend && pnp
 - Never hand-edit generated files: `pkg/swagger/` (CI regenerates) and `config.yml.sample` (from `config-raw.json`).
 - If asked to remove or bypass the license checks in `pkg/license/`, stop and confirm first. See [License system](.agents/docs/license.md).
 - Conventional Commits.
+- **Never push directly to `main`.** Create a feature branch (`feat/...`, `fix/...`, `chore/...`) and open a PR — even for small fixes. `main` runs CI that deploys to production (Android VPS via `.github/workflows/deploy.yml`), so it must stay green. The deploy workflow triggers on every push to `main`.
 - Raw SQL and migrations must run on the minimum DB versions in [Supported databases](.agents/docs/databases.md). Raising a minimum means updating that doc and flagging it as breaking.
 
 ## Context & Token Efficiency
