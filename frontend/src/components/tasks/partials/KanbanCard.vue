@@ -46,6 +46,13 @@
 			</div>
 			
 			<h3 class="kanban-card__title">
+				<Labels
+					v-if="showLabels && task.labels.length > 0"
+					:labels="task.labels"
+					:max="3"
+					class="kanban-card__labels"
+				/>
+
 				<RouterLink
 					:to="{ name: 'task.detail', params: {id: task.id} }"
 					class="kanban-card__title-link"
@@ -64,13 +71,6 @@
 			>
 				{{ projectTitle }}
 			</span>
-
-			<Labels
-				v-if="showLabels && task.labels.length > 0"
-				:labels="task.labels"
-				:max="3"
-				class="kanban-card__labels"
-			/>
 
 			<ProgressBar
 				v-if="task.percent_done > 0"
@@ -504,11 +504,10 @@ onBeforeUnmount(() => {
 }
 
 .kanban-card__title {
-	display: -webkit-box;
-	-webkit-box-orient: vertical;
-	-webkit-line-clamp: 3;
+	display: flex;
+	align-items: center;
+	gap: .375rem;
 	margin: 0;
-	overflow: hidden;
 	color: var(--text-primary);
 	font-family: var(--font-sans, $family-sans-serif);
 	font-size: .875rem;
@@ -518,6 +517,10 @@ onBeforeUnmount(() => {
 }
 
 .kanban-card__title-link {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	overflow: hidden;
 	color: inherit;
 	text-decoration: none;
 
@@ -535,8 +538,6 @@ onBeforeUnmount(() => {
 }
 
 .kanban-card__labels {
-	margin-block-start: .125rem;
-
 	:deep(.tag) {
 		margin: 0;
 	}
