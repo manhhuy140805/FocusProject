@@ -98,10 +98,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          DEPLOYMENT_ID=$(gh api "repos/$GITHUB_REPOSITORY/deployments" \
-            -f ref="$GITHUB_SHA" -f environment=android-vps \
-            -f auto_merge=false -f required_contexts='[]' \
-            -f description="Deploy vikunja arm64 to Android VPS" --jq '.id')
+          DEPLOYMENT_ID=$(printf '{"ref":"%s","environment":"android-vps","auto_merge":false,"required_contexts":[],"description":"Deploy vikunja arm64 to Android VPS"}' "$GITHUB_SHA" \
+            | gh api "repos/$GITHUB_REPOSITORY/deployments" --input - --jq '.id')
           echo "id=$DEPLOYMENT_ID" >> "$GITHUB_OUTPUT"
 
       - name: Download artifact
