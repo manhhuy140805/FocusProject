@@ -62,7 +62,7 @@ Trên máy tính (đã có Go + pnpm), tại repo FocusProject:
 
 ```bash
 # 0. (một lần) Cài cross-compiler — mattn/go-sqlite3 cần CGO
-sudo apt install -y gcc-aarch64-linux-gnu
+sudo apt install -y gcc-aarch64-linux-gnu libc6-dev-arm64-cross
 
 # 1. Build frontend → frontend/dist (sẽ được nhúng vào binary)
 cd frontend && pnpm install --frozen-lockfile && pnpm build && cd ..

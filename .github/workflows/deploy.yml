@@ -45,7 +45,7 @@ jobs:
       - name: Install arm64 cross-compiler (CGO required by mattn/go-sqlite3)
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends gcc-aarch64-linux-gnu
+          sudo apt-get install -y gcc-aarch64-linux-gnu libc6-dev-arm64-cross
 
       - name: Build frontend (embed dist into binary)
         working-directory: frontend
