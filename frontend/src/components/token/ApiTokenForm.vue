@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {computed, ref, watch} from 'vue'
 import {useNow} from '@vueuse/core'
+import {useI18n} from 'vue-i18n'
 import XButton from '@/components/input/Button.vue'
 import {useQuery} from '@tanstack/vue-query'
 import {apiTokenRoutesQuery, useCreateApiTokenMutation} from '@/client/queries/apiTokens'
@@ -9,6 +10,9 @@ import FancyCheckbox from '@/components/input/FancyCheckbox.vue'
 import {MILLISECONDS_A_DAY} from '@/constants/date'
 import Datepicker from '@/components/input/Datepicker.vue'
 import FormField from '@/components/input/FormField.vue'
+import Dropdown from '@/components/misc/Dropdown.vue'
+import DropdownItem from '@/components/misc/DropdownItem.vue'
+import Icon from '@/components/misc/Icon'
 import type {ApiToken as IApiToken} from '@/client/generated'
 import type {ApiTokenRoutes, ApiTokenPreset} from '@/helpers/apiToken'
 import {parseScopesFromQuery} from '@/helpers/parseScopesFromQuery'
@@ -85,6 +89,27 @@ const newTokenTitleValid = ref(true)
 const newTokenExpiryValid = ref(true)
 const newTokenPermissionValid = ref(true)
 const apiTokenTitle = ref()
+
+const {t} = useI18n({useScope: 'global'})
+
+const expiryOptions: Array<{value: number | string, label: string}> = [
+	{value: 30, label: 'user.settings.apiTokens.30d'},
+	{value: 60, label: 'user.settings.apiTokens.60d'},
+	{value: 90, label: 'user.settings.apiTokens.90d'},
+	{value: 'custom', label: 'misc.custom'},
+]
+
+const selectedExpiryLabel = computed(() => {
+	const option = expiryOptions.find(option => option.value === newTokenExpiry.value)
+	return option ? t(option.label) : ''
+})
+
+function selectExpiry(value: string, close: () => void) {
+	newTokenExpiry.value = value
+	// Selecting any preset expiry invalidates a previously chosen custom date.
+	newTokenExpiryValid.value = true
+	close()
+}
 
 const defaultPresets: ApiTokenPreset[] = [
 	{
@@ -369,24 +394,41 @@ async function createToken() {
 			>
 				<template #default="{id}">
 					<div class="token-expiry-controls">
-						<select
-							:id="id"
-							v-model="newTokenExpiry"
-							class="select"
-						>
-							<option value="30">
-								{{ $t('user.settings.apiTokens.30d') }}
-							</option>
-							<option value="60">
-								{{ $t('user.settings.apiTokens.60d') }}
-							</option>
-							<option value="90">
-								{{ $t('user.settings.apiTokens.90d') }}
-							</option>
-							<option value="custom">
-								{{ $t('misc.custom') }}
-							</option>
-						</select>
+						<Dropdown class="token-expiry-combobox">
+							<template #trigger="{toggleOpen, open}">
+								<button
+									:id="id"
+									type="button"
+									class="combobox-trigger"
+									:aria-expanded="open"
+									aria-haspopup="listbox"
+									@click="toggleOpen"
+								>
+									<span class="combobox-value">{{ selectedExpiryLabel }}</span>
+									<Icon
+										icon="chevron-down"
+										class="combobox-chevron"
+									/>
+								</button>
+							</template>
+							<template #default="{close}">
+								<DropdownItem
+									v-for="option in expiryOptions"
+									:key="option.value"
+									role="option"
+									:aria-selected="newTokenExpiry === option.value"
+									:class="{'is-selected': newTokenExpiry === option.value}"
+									@click="selectExpiry(option.value, close)"
+								>
+									<Icon
+										icon="check"
+										class="combobox-check"
+										:class="{'is-visible': newTokenExpiry === option.value}"
+									/>
+									<span>{{ $t(option.label) }}</span>
+								</DropdownItem>
+							</template>
+						</Dropdown>
 						<Datepicker
 							v-if="newTokenExpiry === 'custom'"
 							v-model="newTokenExpiryCustom"
@@ -521,10 +563,72 @@ async function createToken() {
 	gap: var(--space-2);
 	flex-wrap: wrap;
 
-	.select {
+	.token-expiry-combobox {
 		flex: 1 1 auto;
 		min-inline-size: 0;
+
+		:deep(.dropdown-menu) {
+			min-inline-size: 100%;
+		}
 	}
+}
+
+.combobox-trigger {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-2);
+	inline-size: 100%;
+	min-block-size: var(--input-height, 2.5rem);
+	padding: var(--space-2) var(--space-3);
+	background: var(--surface-primary, var(--white));
+	border: 1px solid var(--border-subtle, var(--border));
+	border-radius: var(--radius-md, $radius);
+	color: var(--text-primary, var(--text));
+	font-size: var(--text-body, 0.9375rem);
+	text-align: start;
+	cursor: pointer;
+	transition:
+		border-color var(--transition-fast, 120ms ease),
+		background-color var(--transition-fast, 120ms ease);
+
+	&:hover {
+		background: var(--surface-elevated, var(--grey-50));
+	}
+
+	&:focus-visible,
+	&[aria-expanded='true'] {
+		border-color: var(--accent-primary, var(--primary));
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--accent-primary, var(--primary));
+		outline-offset: 2px;
+	}
+}
+
+.combobox-chevron {
+	flex-shrink: 0;
+	color: var(--text-muted, var(--text-secondary));
+	transition: transform var(--transition-fast, 120ms ease);
+
+	[aria-expanded='true'] & {
+		transform: rotate(180deg);
+	}
+}
+
+.combobox-check {
+	visibility: hidden;
+	margin-inline-end: var(--space-1);
+	color: var(--accent-primary, var(--primary));
+
+	&.is-visible {
+		visibility: visible;
+	}
+}
+
+.combobox-option.is-selected {
+	background: color-mix(in srgb, var(--accent-primary, var(--primary)) 12%, transparent);
 }
 
 .token-permissions-hint {
