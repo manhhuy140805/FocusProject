@@ -28,7 +28,7 @@ test.describe('API Tokens', () => {
 		await expect(titleInput).toBeVisible()
 
 		// Find the div containing the "tasks" group by looking for the exact checkbox name
-		const tasksGroupDiv = page.locator('.mbe-2').filter({
+		const tasksGroupDiv = page.locator('.permission-group').filter({
 			has: page.getByRole('checkbox', {name: 'Checkbox tasks', exact: true}),
 		})
 		await expect(tasksGroupDiv).toBeVisible()
@@ -72,7 +72,7 @@ test.describe('API Tokens', () => {
 
 test('creates and revokes a scoped token with stored state surviving reload', async ({authenticatedPage: page, apiContext}) => {
 	await page.goto('/user/settings/api-tokens?title=Stored%20token&scopes=tasks:read_all')
-	const tasksGroup = page.locator('.mbe-2').filter({
+	const tasksGroup = page.locator('.permission-group').filter({
 		has: page.getByRole('checkbox', {name: 'Checkbox tasks', exact: true}),
 	})
 	await expect(page.locator('#apiTokenTitle')).toHaveValue('Stored token')

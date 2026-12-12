@@ -119,7 +119,7 @@ const selectedExpiryLabel = computed(() => {
 	return option ? t(option.label) : ''
 })
 
-function selectExpiry(value: string, close: () => void) {
+function selectExpiry(value: string | number, close: () => void) {
 	newTokenExpiry.value = value
 	// Selecting any preset expiry invalidates a previously chosen custom date.
 	newTokenExpiryValid.value = true
