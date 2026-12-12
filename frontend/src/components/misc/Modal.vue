@@ -483,8 +483,20 @@ $modal-width: 1024px;
 // Consumers whose content scrolls internally (fit): the panel sizes to its
 // content — no viewport cap and no second scrollbar outside the inner region.
 // Mobile already flows in .modal-container, so this only relaxes desktop.
+// The panel is pinned to the viewport center with flex + auto margins: it
+// stays centered when smaller than the viewport and remains fully reachable
+// through the container's scroll when taller — absolute centering inside an
+// overflow container drifts off-screen as soon as the container scrolls.
 @media screen and (min-width: $tablet) {
+	.modal-container:has(> .modal-content.is-fit) {
+		display: flex;
+	}
+
 	.modal-content.is-fit {
+		position: static;
+		inset: auto;
+		transform: none;
+		margin: auto;
 		max-block-size: none;
 		overflow: visible;
 	}
