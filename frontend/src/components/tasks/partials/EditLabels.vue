@@ -1,9 +1,8 @@
 <template>
 	<Multiselect
-		v-model="labels"
+		v-model="selectedLabel"
 		:loading="loading"
 		:placeholder="placeholder ?? $t('task.label.placeholder')"
-		:multiple="true"
 		:search-results="foundLabels"
 		label="title"
 		:creatable="creatable"
@@ -11,27 +10,11 @@
 		:creation-disabled-message="creationDisabledMessage"
 		:create-placeholder="$t('task.label.createPlaceholder')"
 		:search-delay="10"
-		:close-after-select="false"
 		:disabled="disabled"
 		@search="findLabel"
 		@select="addLabel"
 		@create="createAndAddLabel"
 	>
-		<template #tag="{item: label}">
-			<span
-				:style="getLabelStyles(label)"
-				class="tag"
-			>
-				<span>{{ label.title }}</span>
-				<BaseButton
-					v-if="!disabled"
-					v-cy="'taskDetail.removeLabel'"
-					:aria-label="$t('task.label.removeLabel', {label: label.title})"
-					class="delete is-small"
-					@click="removeLabel(label)"
-				/>
-			</span>
-		</template>
 		<template #searchResult="{option}">
 			<span
 				:style="getLabelStyles(option)"
@@ -54,7 +37,6 @@ import {useI18n} from 'vue-i18n'
 
 import {success} from '@/message'
 
-import BaseButton from '@/components/base/BaseButton.vue'
 import Multiselect from '@/components/input/Multiselect.vue'
 import type {Label} from '@/client/generated'
 import {useCreateLabelMutation} from '@/client/queries/labels'
@@ -84,19 +66,23 @@ const emit = defineEmits<{
 
 const {t} = useI18n({useScope: 'global'})
 
-const labels = ref<Label[]>([])
+const selectedLabel = ref<Label | null>(null)
 const query = ref('')
 
 watch(
 	() => props.modelValue,
 	(value) => {
-		labels.value = Array.from(new Map((value ?? []).map(label => [label.id, label])).values())
+		selectedLabel.value = (value ?? [])[0] ?? null
 	},
-	{
-		immediate: true,
-		deep: true,
-	},
+	{immediate: true},
 )
+
+// Clearing the combobox field removes the label from the task.
+watch(selectedLabel, (newVal, oldVal) => {
+	if (newVal === null && oldVal !== null) {
+		removeLabel(oldVal)
+	}
+})
 
 const addLabelMutation = useAddTaskLabelMutation()
 const removeLabelMutation = useRemoveTaskLabelMutation()
@@ -104,7 +90,7 @@ const {filterLabelsByQuery, isPending} = useLabels()
 const createLabelMutation = useCreateLabelMutation()
 const {getLabelStyles} = useLabelStyles()
 
-const foundLabels = computed(() => filterLabelsByQuery(labels.value, query.value))
+const foundLabels = computed(() => filterLabelsByQuery(selectedLabel.value ? [selectedLabel.value] : [], query.value))
 const loading = computed(() => isPending.value
 	|| createLabelMutation.isPending.value
 	|| addLabelMutation.isPending.value
@@ -116,12 +102,14 @@ function findLabel(newQuery: string) {
 
 async function addLabel(label: Label, showNotification = true) {
 	if (props.taskId === 0) {
-		emit('update:modelValue', labels.value)
+		selectedLabel.value = label
+		emit('update:modelValue', [label])
 		return
 	}
 
 	await addLabelMutation.mutateAsync({label: {...label, id: label.id!}, taskId: props.taskId})
-	labels.value = Array.from(new Map(labels.value.map(label => [label.id, label])).values())
+	selectedLabel.value = label
+	emit('update:modelValue', [label])
 	if (showNotification) {
 		success({message: t('task.label.addSuccess')})
 	}
@@ -132,11 +120,7 @@ async function removeLabel(label: Label) {
 		await removeLabelMutation.mutateAsync({label: {...label, id: label.id!}, taskId: props.taskId})
 	}
 
-	const idx = labels.value.findIndex(l => l.id === label.id)
-	if (idx !== -1) {
-		labels.value.splice(idx, 1)
-	}
-	emit('update:modelValue', labels.value)
+	emit('update:modelValue', [])
 	if (props.taskId !== 0) {
 		success({message: t('task.label.removeSuccess')})
 	}
