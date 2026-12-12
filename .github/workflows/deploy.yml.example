@@ -7,7 +7,7 @@
 # Kiến trúc: 1 binary Go (arm64) nhúng sẵn frontend dist (go:embed all:dist),
 # serve cả API + UI trên cổng 3456, SQLite file database, Cloudflare Tunnel ra Internet.
 # ==============================================================================
-name: Deploy to Android VPS
+name: Build and publish deploy artifact
 
 on:
   push:
@@ -69,30 +69,6 @@ jobs:
       - name: Package artifact
         run: tar -czf vikunja-arm64.tar.gz vikunja
 
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: vikunja-arm64
-          path: vikunja-arm64.tar.gz
-          retention-days: 3
-
-  deploy:
-    name: Deploy to Android VPS
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - name: Download artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: vikunja-arm64
-
-      - name: Connect to Tailscale
-        uses: tailscale/github-action@v3
-        with:
-          authkey: ${{ secrets.TAILSCALE_AUTHKEY }}
-          authkey-ephemeral: true
-
       - name: Publish to GitHub Release (phone pulls from here)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -102,26 +78,16 @@ jobs:
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Deploy $GITHUB_SHA" --notes "Rolling deploy artifact (auto-replaced)"
 
-      - name: Prepare SSH key
-        run: |
-          install -m 600 /dev/null ssh_key
-          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ssh_key
+  # Không auto-deploy từ cloud: runner -> phone qua tailscale relay không đáng tin
+  # (dial tcp i/o timeout khi phone đi mobile data). Deploy từ máy dev:
+  #   scripts/deploy/android-vps/deploy-from-dev.sh
+  # CI ở trên chỉ build và publish release deploy-latest để phone pull.
 
-      - name: Trigger pull-deploy on VPS (retry — phone's tailscale can flap)
-        uses: nick-fields/retry@v3
-        env:
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-          SSH_PORT: ${{ secrets.SSH_PORT }}
-          SSH_USER: ${{ secrets.SSH_USER }}
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
         with:
-          timeout_minutes: 5
-          max_attempts: 3
-          retry_wait_seconds: 60
-          command: |
-            ssh -i ssh_key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
-              -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" \
-              'bash ~/scripts/deploy.sh --pull deploy-latest && ~/scripts/focus-services.sh status'
+          name: vikunja-arm64
+          path: vikunja-arm64.tar.gz
+          retention-days: 3
 
-      - name: Cleanup SSH key
-        if: always()
-        run: rm -f ssh_key

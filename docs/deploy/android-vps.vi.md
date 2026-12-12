@@ -118,19 +118,18 @@ Làm theo mục Tunnel của [repo mẫu](https://github.com/manhhuy140805/termu
 
 Public hostname: `app.myserverdemo.net` → **HTTP** → `localhost:3456`. Truy cập `https://app.myserverdemo.net` — UI và API cùng 1 origin, không cần cấu hình CORS.
 
-## 6. CI/CD tự động (GitHub Actions)
+## 6. CI build + deploy từ máy dev
 
-Copy [`deploy.yml.example`](../../.github/workflows/deploy.yml.example) thành `.github/workflows/deploy.yml`. Mỗi lần `git push origin main`: build frontend + cross-compile arm64 → SSH qua Tailscale → `deploy.sh` restart zero-fuss.
+`push main` → CI build frontend + cross-compile arm64 và **publish release `deploy-latest`** (rolling). Việc deploy thực hiện **từ máy dev** — runner cloud → phone qua Tailscale relay không đáng tin khi phone đi mobile data (`dial tcp i/o timeout`), còn máy dev SSH trực tiếp được:
 
-Secrets cần thiết trên GitHub repo:
+```bash
+scripts/deploy/android-vps/deploy-from-dev.sh          # pull release deploy-latest
+scripts/deploy/android-vps/deploy-from-dev.sh deploy-latest   # hoặc tag khác
+```
 
-| Secret | Giá trị |
-|---|---|
-| `TAILSCALE_AUTHKEY` | Ephemeral auth key từ Tailscale admin (xem repo mẫu, Bước 2 của cicd-github-actions.md) |
-| `SSH_HOST` | IP Tailscale của điện thoại, vd `100.85.120.45` |
-| `SSH_PORT` | `2222` |
-| `SSH_USER` | `deploy` |
-| `SSH_PRIVATE_KEY` | Private key dùng cho CI (`ssh-keygen -t ed25519`, public key vào `~/.ssh/authorized_keys` bên VPS) |
+(override mục tiêu bằng env `FOCUS_VPS_HOST/PORT/USER/KEY` nếu cần)
+
+Secret cần trên repo: không bắt buộc gì thêm — `permissions: contents: write` cho `GITHUB_TOKEN` để publish release đã cấu hình sẵn trong workflow. (Secrets `SSH_*`/`TAILSCALE_AUTHKEY` cũ có thể xóa nếu không còn dùng.)
 
 ## 7. Troubleshooting
 
