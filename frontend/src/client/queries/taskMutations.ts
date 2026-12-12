@@ -292,7 +292,9 @@ export function addTaskLabelMutationOptions() {
 			(await taskLabelsCreate({path: {task: taskId}, body: {label_id: label.id}})).data,
 		onSuccess: (_data, {taskId, label}, client) => mapTaskEverywhere(client, taskId, task => ({
 			...task,
-			labels: [...task.labels.filter(item => item.id !== label.id), label],
+			// A task carries a single label: adding one replaces the current one,
+			// matching the server-side replace in LabelTask.Create.
+			labels: [label],
 		})),
 		onSettled: ({taskId}, client) => invalidateTaskMembership(client, taskId),
 	})
