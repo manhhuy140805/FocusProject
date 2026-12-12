@@ -525,10 +525,12 @@ async function createToken() {
 }
 
 .permission-group {
+	// One step elevated above the container's --surface-primary so the cards
+	// read as separate surfaces in both themes (dark: #222738 on #1b1f2d).
 	padding: var(--space-2) var(--space-3);
 	border: 1px solid var(--border-subtle, var(--border));
 	border-radius: var(--radius-md, $radius);
-	background: var(--surface-primary, var(--white));
+	background: var(--surface-elevated, var(--grey-50));
 }
 
 .permission-group-header {
@@ -547,7 +549,9 @@ async function createToken() {
 	font-size: var(--text-xs, 0.75rem);
 	font-variant-numeric: tabular-nums;
 	color: var(--text-muted, var(--text-secondary));
-	background: var(--surface-elevated, var(--grey-100));
+	// Inverted against the elevated card background for contrast in dark mode.
+	background: var(--surface-primary, var(--white));
+	border: 1px solid var(--border-subtle, var(--border));
 	border-radius: var(--radius-sm, 4px);
 }
 
