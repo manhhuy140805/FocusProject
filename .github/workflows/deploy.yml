@@ -90,7 +90,19 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    environment: android-vps
     steps:
+      - name: Create GitHub deployment (shows on the Deployments page)
+        id: deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          DEPLOYMENT_ID=$(gh api "repos/$GITHUB_REPOSITORY/deployments" \
+            -f ref="$GITHUB_SHA" -f environment=android-vps \
+            -f auto_merge=false -f required_contexts='[]' \
+            -f description="Deploy vikunja arm64 to Android VPS" --jq '.id')
+          echo "id=$DEPLOYMENT_ID" >> "$GITHUB_OUTPUT"
+
       - name: Download artifact
         uses: actions/download-artifact@v4
         with:
@@ -125,3 +137,11 @@ jobs:
       - name: Cleanup SSH key
         if: always()
         run: rm -f ssh_key
+
+      - name: Set deployment status
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/deployments/${{ steps.deployment.outputs.id }}/statuses" \
+            -f state="${{ job.status }}" -f environment=android-vps -f auto_inactive=true
