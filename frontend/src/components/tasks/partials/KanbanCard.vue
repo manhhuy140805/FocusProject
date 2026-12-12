@@ -86,14 +86,14 @@
 			<div class="footer kanban-card__footer">
 				<div class="footer__meta">
 					<span
-						class="card-state"
-						:class="{'is-done': task.done}"
+						v-if="task.done"
+						class="card-state is-done"
 					>
 						<Icon
-							:icon="task.done ? 'check-circle' : 'circle'"
+							icon="check-circle"
 							aria-hidden="true"
 						/>
-						{{ task.done ? $t('task.attributes.done') : $t('misc.open') }}
+						{{ $t('task.attributes.done') }}
 					</span>
 					<PriorityLabel
 						v-if="showPriority"

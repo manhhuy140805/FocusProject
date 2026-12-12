@@ -91,14 +91,14 @@
 
 				<span class="task-meta">
 					<span
-						class="task-state-badge"
-						:class="{'is-done': task.done}"
+						v-if="task.done"
+						class="task-state-badge is-done"
 					>
 						<Icon
-							:icon="task.done ? 'check-circle' : 'circle'"
+							icon="check-circle"
 							aria-hidden="true"
 						/>
-						<span>{{ task.done ? $t('task.attributes.done') : $t('misc.open') }}</span>
+						<span>{{ $t('task.attributes.done') }}</span>
 					</span>
 
 					<AssigneeList

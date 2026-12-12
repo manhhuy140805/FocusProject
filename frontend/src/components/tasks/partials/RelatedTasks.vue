@@ -231,10 +231,10 @@
 					</div>
 					<div class="task-indicators">
 						<span
-							class="relation-status"
-							:class="{'is-done': task.done}"
+							v-if="task.done"
+							class="relation-status is-done"
 						>
-							{{ task.done ? $t('task.attributes.done') : $t('misc.open') }}
+							{{ $t('task.attributes.done') }}
 						</span>
 						<PriorityLabel
 							:priority="task.priority ?? 0"
