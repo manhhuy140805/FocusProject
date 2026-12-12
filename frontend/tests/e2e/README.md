@@ -40,3 +40,36 @@ VIKUNJA_E2E_FRONTEND_PORT=4173 mage test:e2e 'tests/e2e/user/registration.spec.t
 ```
 
 Stop Mailpit and the mail-enabled API when finished.
+
+## OpenID login (Dex)
+
+The `openid-login.spec.ts` test needs the Dex testing container. CI runs it as
+a service on `dex:5556`, but the image's issuer is `http://dex:5556`, which
+needs an `/etc/hosts` entry. Locally, override the issuer to `127.0.0.1`
+instead (download the config, patch it, mount it):
+
+```shell
+docker run --rm --name vikunja-e2e-dex -d \
+  -p 127.0.0.1:5556:5556 \
+  ghcr.io/go-vikunja/dex-testing:main
+docker exec vikunja-e2e-dex cat /etc/dex/config.docker.yaml \
+  | sed 's|issuer: http://dex:5556|issuer: http://127.0.0.1:5556|' > /tmp/dex-config.yaml
+docker rm -f vikunja-e2e-dex
+docker run --rm --name vikunja-e2e-dex -d \
+  -p 127.0.0.1:5556:5556 \
+  -v /tmp/dex-config.yaml:/etc/dex/config.docker.yaml:ro \
+  ghcr.io/go-vikunja/dex-testing:main
+```
+
+Then run the spec with the frontend port pinned (Dex only allows port 4173
+redirect URIs):
+
+```shell
+VIKUNJA_E2E_FRONTEND_PORT=4173 \
+VIKUNJA_AUTH_OPENID_ENABLED=1 \
+VIKUNJA_AUTH_OPENID_PROVIDERS_DEX_NAME=Dex \
+VIKUNJA_AUTH_OPENID_PROVIDERS_DEX_AUTHURL=http://127.0.0.1:5556 \
+VIKUNJA_AUTH_OPENID_PROVIDERS_DEX_CLIENTID=vikunja \
+VIKUNJA_AUTH_OPENID_PROVIDERS_DEX_CLIENTSECRET=secret \
+mage test:e2e 'tests/e2e/user/openid-login.spec.ts'
+```
