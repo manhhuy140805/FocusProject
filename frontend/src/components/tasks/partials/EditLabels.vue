@@ -1,52 +1,73 @@
 <template>
 	<div class="edit-labels">
-		<span
-			v-if="combobox && currentLabel"
-			:style="getLabelStyles(currentLabel)"
-			class="tag current-label-tag"
-		>
-			<span>{{ currentLabel.title }}</span>
-			<BaseButton
-				v-if="!disabled"
-				v-cy="'taskDetail.removeLabel'"
-				:aria-label="$t('task.label.removeLabel', {label: currentLabel.title})"
-				class="delete is-small"
-				@click="removeLabel(currentLabel)"
-			/>
-		</span>
-		<Multiselect
+		<!-- Combobox: tag chip + tự viết select, một label mỗi task -->
+		<div
 			v-if="combobox"
-			:key="currentLabel?.id ?? 'none'"
-			:model-value="null"
-			:show-empty="true"
-			:loading="loading"
-			:placeholder="placeholder ?? $t('task.label.placeholder')"
-			:search-results="foundLabels"
-			label="title"
-			:creatable="creatable"
-			:confirm-create-on-enter="true"
-			:creation-disabled-message="creationDisabledMessage"
-			:create-placeholder="$t('task.label.createPlaceholder')"
-			:search-delay="10"
-			:disabled="disabled"
-			@search="findLabel"
-			@select="addLabel"
-			@create="createAndAddLabel"
+			class="label-combobox"
 		>
-			<template #searchResult="{option}">
-				<span
-					:style="getLabelStyles(option)"
-					class="tag search-result"
+			<span
+				v-if="currentLabel"
+				:style="getLabelStyles(currentLabel)"
+				class="tag current-label-tag"
+			>
+				<span>{{ currentLabel.title }}</span>
+				<BaseButton
+					v-if="!disabled"
+					v-cy="'taskDetail.removeLabel'"
+					:aria-label="$t('task.label.removeLabel', {label: currentLabel.title})"
+					class="delete is-small"
+					@click="removeLabel(currentLabel)"
+				/>
+			</span>
+
+			<div
+				v-if="!disabled"
+				class="combo-field"
+			>
+				<input
+					ref="comboInputRef"
+					v-model="query"
+					class="input"
+					type="text"
+					autocomplete="off"
+					:placeholder="placeholder ?? $t('task.label.placeholder')"
+					@focus="reopenList"
+					@click="reopenList"
+					@input="activeIndex = 0"
+					@keydown="onKeydown"
+					@blur="closeListSoon"
 				>
-					<span>{{ option.title }}</span>
-				</span>
-			</template>
-			<template #createOption="{query: newLabelTitle}">
-				<span class="tag search-result">
-					<span>{{ newLabelTitle }}</span>
-				</span>
-			</template>
-		</Multiselect>
+			</div>
+
+			<ul
+				v-if="listOpen && !disabled"
+				class="combo-list"
+			>
+				<li
+					v-for="(label, index) in options"
+					:key="label.id"
+					:class="{active: index === activeIndex}"
+					@mousedown.prevent="pick(label)"
+				>
+					<span
+						:style="getLabelStyles(label)"
+						class="tag search-result"
+					>
+						<span>{{ label.title }}</span>
+					</span>
+				</li>
+				<li
+					v-if="showCreate"
+					class="combo-create"
+					:class="{active: activeIndex >= options.length}"
+					@mousedown.prevent="pickCreate()"
+				>
+					+ {{ $t('task.label.createPlaceholder') }} "{{ query.trim() }}"
+				</li>
+			</ul>
+		</div>
+
+		<!-- Bộ lọc và các chỗ cần chọn nhiều label giữ nguyên multiselect -->
 		<Multiselect
 			v-else
 			v-model="labels"
@@ -74,7 +95,6 @@
 					<span>{{ label.title }}</span>
 					<BaseButton
 						v-if="!disabled"
-						v-cy="'taskDetail.removeLabel'"
 						:aria-label="$t('task.label.removeLabel', {label: label.title})"
 						class="delete is-small"
 						@click="removeLabel(label)"
@@ -99,7 +119,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref, computed, watch} from 'vue'
+import {ref, computed, watch, nextTick} from 'vue'
 import {useI18n} from 'vue-i18n'
 
 import {success} from '@/message'
@@ -139,6 +159,9 @@ const {t} = useI18n({useScope: 'global'})
 
 const labels = ref<Label[]>([])
 const query = ref('')
+const listOpen = ref(false)
+const activeIndex = ref(0)
+const comboInputRef = ref<HTMLInputElement | null>(null)
 
 watch(
 	() => props.modelValue,
@@ -161,14 +184,16 @@ const {
 const createLabelMutation = useCreateLabelMutation()
 const {getLabelStyles} = useLabelStyles()
 
-// In combobox mode the field always starts empty: list every label except the
-// one currently on the task (when no query is typed, show them all).
-const foundLabels = computed(() => {
-	const candidates = allLabels.value.filter(label => label.id !== currentLabel.value?.id)
-	if (!props.combobox) {
-		return filterLabelsByQuery(labels.value, query.value)
-	}
+const foundLabels = computed(() => filterLabelsByQuery(labels.value, query.value))
+const loading = computed(() => isPending.value
+	|| createLabelMutation.isPending.value
+	|| addLabelMutation.isPending.value
+	|| removeLabelMutation.isPending.value)
+
+// Combobox options: every label except the one currently on the task.
+const options = computed(() => {
 	const q = query.value.trim().toLowerCase()
+	const candidates = allLabels.value.filter(label => label.id !== currentLabel.value?.id)
 	if (q === '') {
 		return candidates
 	}
@@ -177,10 +202,64 @@ const foundLabels = computed(() => {
 		(label.description ?? '').toLowerCase().includes(q))
 })
 
-const loading = computed(() => isPending.value
-	|| createLabelMutation.isPending.value
-	|| addLabelMutation.isPending.value
-	|| removeLabelMutation.isPending.value)
+const showCreate = computed(() =>
+	props.creatable
+	&& query.value.trim() !== ''
+	&& !options.value.some(label => (label.title ?? '').toLowerCase() === query.value.trim().toLowerCase()))
+
+function reopenList() {
+	listOpen.value = true
+	activeIndex.value = 0
+}
+
+function closeListSoon() {
+	setTimeout(() => {
+		listOpen.value = false
+	}, 120)
+}
+
+function pick(label: Label) {
+	addLabel(label)
+	query.value = ''
+	listOpen.value = false
+	nextTick(() => comboInputRef.value?.focus())
+}
+
+function pickCreate() {
+	createAndAddLabel(query.value.trim())
+	query.value = ''
+	listOpen.value = false
+	nextTick(() => comboInputRef.value?.focus())
+}
+
+function onKeydown(e: KeyboardEvent) {
+	const totalCount = options.value.length + (showCreate.value ? 1 : 0)
+	switch (e.key) {
+		case 'ArrowDown':
+			e.preventDefault()
+			listOpen.value = true
+			activeIndex.value = Math.min(activeIndex.value + 1, totalCount - 1)
+			break
+		case 'ArrowUp':
+			e.preventDefault()
+			activeIndex.value = Math.max(activeIndex.value - 1, 0)
+			break
+		case 'Enter': {
+			if (!listOpen.value) return
+			e.preventDefault()
+			if (activeIndex.value < options.value.length && options.value[activeIndex.value]) {
+				pick(options.value[activeIndex.value])
+			} else if (showCreate.value) {
+				pickCreate()
+			}
+			break
+		}
+		case 'Escape':
+			e.preventDefault()
+			listOpen.value = false
+			break
+	}
+}
 
 function findLabel(newQuery: string) {
 	query.value = newQuery
@@ -255,5 +334,55 @@ async function createAndAddLabel(title: string) {
 
 :deep(input.input) {
 	padding: 0 .5rem;
+}
+
+.label-combobox {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: .25rem;
+	flex: 1 1 auto;
+	min-inline-size: 0;
+
+	.combo-field {
+		flex: 1 1 auto;
+		min-inline-size: 0;
+
+		input {
+			inline-size: 100%;
+		}
+	}
+
+	.combo-list {
+		position: absolute;
+		top: 100%;
+		left: 0;
+		right: 0;
+		z-index: 100;
+		margin-block-start: 2px;
+		padding: .25rem 0;
+		background: var(--white);
+		border: 1px solid var(--primary);
+		border-radius: 0 0 var(--input-radius) var(--input-radius);
+		box-shadow: 0 4px 8px rgb(0 0 0 / 12%);
+		list-style: none;
+		max-block-size: 40vh;
+		overflow-y: auto;
+
+		li {
+			padding: .5rem .75rem;
+			cursor: pointer;
+
+			&:hover,
+			&.active {
+				background: var(--grey-100);
+			}
+		}
+
+		.combo-create {
+			color: var(--grey-500);
+			font-size: .85rem;
+		}
+	}
 }
 </style>
