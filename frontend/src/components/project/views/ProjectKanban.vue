@@ -1482,15 +1482,15 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 		.button {
 			inline-size: 100%;
 			justify-content: center;
-			border-style: dashed;
-			border-color: var(--border-subtle);
+			border-style: solid;
+			border-color: color-mix(in srgb, var(--accent-primary) 35%, var(--border-subtle));
 			background-color: transparent;
 			box-shadow: none;
 			color: var(--text-secondary);
 			min-block-size: 2rem;
 
 			&:hover {
-				border-color: color-mix(in srgb, var(--accent-primary) 45%, var(--border-subtle));
+				border-color: var(--accent-primary);
 				background-color: var(--surface-elevated);
 				color: var(--text-primary);
 				box-shadow: none;
