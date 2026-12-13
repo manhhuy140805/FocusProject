@@ -246,7 +246,10 @@ describe('ProjectKanban', () => {
 
 		const bucket = wrapper.findAll('.bucket[data-bucket-id]')[0]
 		const header = bucket.get('.bucket-header')
-		expect(header.element.nextElementSibling).toBe(bucket.get('.bucket-footer').element)
+		// The thin accent bar sits between the header and the footer.
+		const accent = header.element.nextElementSibling
+		expect(accent).toBe(bucket.get('.bucket-accent').element)
+		expect(accent?.nextElementSibling).toBe(bucket.get('.bucket-footer').element)
 	})
 
 	it('saves the position of the dropped bucket', async () => {

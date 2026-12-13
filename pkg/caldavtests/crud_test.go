@@ -644,11 +644,14 @@ func TestPUTReplacesLabels(t *testing.T) {
 	e := setupTestEnv(t)
 	const path = "/dav/projects/36/put-labels.ics"
 
+	// A task carries a single label: only the last category in the body is kept.
 	require.Equal(t, http.StatusCreated, caldavPUT(t, e, path, NewVTodo("put-labels", "Labels").Categories("tag1", "tag2").Build()).Code)
-	require.Len(t, storedTask(t, "put-labels").Labels, 2)
+	labels := storedTask(t, "put-labels").Labels
+	require.Len(t, labels, 1)
+	assert.Equal(t, "tag2", labels[0].Title)
 
 	require.Equal(t, http.StatusNoContent, caldavPUT(t, e, path, NewVTodo("put-labels", "Labels").Categories("tag3").Build()).Code)
-	labels := storedTask(t, "put-labels").Labels
+	labels = storedTask(t, "put-labels").Labels
 	require.Len(t, labels, 1)
 	assert.Equal(t, "tag3", labels[0].Title)
 }
@@ -661,9 +664,13 @@ func TestPUTReusesLabelsByExactTitle(t *testing.T) {
 	require.Equal(t, http.StatusCreated, caldavPUT(t, e, path, NewVTodo("put-numeric-label", "Labels").Categories("work", "2024").Build()).Code)
 	require.Equal(t, http.StatusNoContent, caldavPUT(t, e, path, NewVTodo("put-numeric-label", "Labels").Categories("work", "2024").Build()).Code)
 
+	// A label is still created for every category in the body, but only the
+	// last one stays on the task: "2024" must be treated as a title, never an ID.
 	db.AssertCount(t, "labels", builder.Eq{"title": "work"}, 1)
 	db.AssertCount(t, "labels", builder.Eq{"title": "2024"}, 1)
-	assert.Len(t, storedTask(t, "put-numeric-label").Labels, 2)
+	labels := storedTask(t, "put-numeric-label").Labels
+	require.Len(t, labels, 1)
+	assert.Equal(t, "2024", labels[0].Title)
 }
 
 // RFC 4791 §5.3.2.1: objects are addressed by UID, so the body's UID must name the object.

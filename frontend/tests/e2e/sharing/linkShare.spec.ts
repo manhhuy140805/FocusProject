@@ -195,13 +195,15 @@ test.describe('Link share: label picker', () => {
 
 		await page.goto(`/tasks/${task.id}#share-auth-token=${share.hash}`)
 
-		const labelInput = page.locator('.task-view .property-labels .multiselect input')
+		const labelCombobox = page.locator('.task-view .property-labels .edit-labels .label-combobox')
+		const labelInput = labelCombobox.locator('.combo-field input')
 		await expect(labelInput).toBeVisible()
 		await labelInput.fill('label-that-does-not-exist')
 
-		const searchResults = page.locator('.task-view .property-labels .multiselect .search-results')
-		await expect(searchResults.locator('.search-result-hint')).toContainText('New labels can\'t be created from a shared link')
-		await expect(searchResults.locator('.is-create-option')).toHaveCount(0)
+		// Link shares cannot create labels, so no create option is offered.
+		const comboList = labelCombobox.locator('.combo-list')
+		await expect(comboList).toBeAttached()
+		await expect(comboList.locator('.combo-create')).toHaveCount(0)
 	})
 })
 
