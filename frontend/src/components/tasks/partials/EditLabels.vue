@@ -1,5 +1,10 @@
 <template>
-	<div class="edit-labels">
+	<div
+		ref="editLabelsRoot"
+		class="edit-labels"
+		tabindex="-1"
+		@focus="forwardFocus"
+	>
 		<!-- Combobox: tag chip + tự viết select, một label mỗi task -->
 		<div
 			v-if="combobox"
@@ -71,6 +76,7 @@
 		<Multiselect
 			v-else
 			v-model="labels"
+			:aria-label="ariaLabel"
 			:loading="loading"
 			:placeholder="placeholder ?? $t('task.label.placeholder')"
 			:multiple="true"
@@ -119,7 +125,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref, computed, watch, nextTick} from 'vue'
+import {ref, computed, watch, nextTick, useAttrs} from 'vue'
 import {useI18n} from 'vue-i18n'
 
 import {success} from '@/message'
@@ -157,11 +163,29 @@ const emit = defineEmits<{
 
 const {t} = useI18n({useScope: 'global'})
 
+// Before the combobox existed, this component's root was the Multiselect, so
+// `aria-label` reached it through attribute fallthrough and named its input.
+// The wrapper div now swallows it — forward it explicitly for the multiselect
+// branch (filters, and everywhere multiple labels are still selectable).
+const attrs = useAttrs()
+const ariaLabel = computed(() => attrs['aria-label'] as string | undefined)
+
 const labels = ref<Label[]>([])
 const query = ref('')
 const listOpen = ref(false)
 const activeIndex = ref(0)
 const comboInputRef = ref<HTMLInputElement | null>(null)
+const editLabelsRoot = ref<HTMLElement | null>(null)
+
+// TaskProperties' focusField focuses this component's root element; forward
+// that focus to the active search input, like Multiselect does for its root.
+function forwardFocus() {
+	if (props.combobox) {
+		comboInputRef.value?.focus()
+		return
+	}
+	editLabelsRoot.value?.querySelector<HTMLInputElement>('.multiselect input')?.focus()
+}
 
 watch(
 	() => props.modelValue,
@@ -355,9 +379,8 @@ async function createAndAddLabel(title: string) {
 
 	.combo-list {
 		position: absolute;
-		top: 100%;
-		left: 0;
-		right: 0;
+		inset-block-start: 100%;
+		inset-inline: 0;
 		z-index: 100;
 		margin-block-start: 2px;
 		padding: .25rem 0;
