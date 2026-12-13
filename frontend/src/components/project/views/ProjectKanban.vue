@@ -84,10 +84,6 @@
 								:data-bucket-id="bucket.id"
 								:style="{'--bucket-accent': bucketAccent(bucketIndex)}"
 							>
-								<span
-									class="bucket-accent"
-									aria-hidden="true"
-								/>
 								<div
 									class="bucket-header"
 									@click="() => unCollapseBucket(bucket)"
@@ -228,6 +224,10 @@
 									</button>
 								</div>
 
+								<span
+									class="bucket-accent"
+									aria-hidden="true"
+								/>
 								<div
 									v-if="canCreateTasks"
 									class="bucket-footer"
@@ -1183,7 +1183,7 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 		max-block-size: calc(100% - 1rem); // 1rem spacing to the bottom
 		min-block-size: 20px;
 		margin: 0 $bucket-right-margin 0 0;
-		border: 1px solid var(--border-subtle);
+		border: 1px solid color-mix(in srgb, var(--bucket-accent, var(--accent-primary)) 45%, transparent);
 		border-radius: var(--radius-lg);
 		background-color: color-mix(in srgb, var(--surface-primary) 55%, var(--bg-app));
 		overflow: hidden; // Make sure the edges are always rounded
@@ -1287,7 +1287,7 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 			transform: rotate(90deg) translateY(-100%);
 			transform-origin: top left;
 			// Using negative margins instead of translateY here to make all other buckets fill the empty space
-			margin-inline-end: calc((#{$bucket-width} - #{$bucket-header-height} - #{$bucket-right-margin} - 4px) * -1);
+			margin-inline-end: calc((#{$bucket-width} - #{$bucket-header-height} - #{$bucket-right-margin} - 2px) * -1);
 			cursor: pointer;
 
 			.bucket-header {
@@ -1304,8 +1304,10 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 	.bucket-accent {
 		display: block;
 		flex-shrink: 0;
-		block-size: 4px;
+		block-size: 2px;
+		margin-inline: .625rem;
 		background-color: var(--bucket-accent, var(--accent-primary));
+		border-radius: 1px;
 	}
 
 	.bucket-header {
@@ -1479,15 +1481,15 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 		.button {
 			inline-size: 100%;
 			justify-content: center;
-			border-style: dashed;
-			border-color: var(--border-subtle);
+			border-style: solid;
+			border-color: color-mix(in srgb, var(--accent-primary) 35%, var(--border-subtle));
 			background-color: transparent;
 			box-shadow: none;
 			color: var(--text-secondary);
 			min-block-size: 2rem;
 
 			&:hover {
-				border-color: color-mix(in srgb, var(--accent-primary) 45%, var(--border-subtle));
+				border-color: var(--accent-primary);
 				background-color: var(--surface-elevated);
 				color: var(--text-primary);
 				box-shadow: none;

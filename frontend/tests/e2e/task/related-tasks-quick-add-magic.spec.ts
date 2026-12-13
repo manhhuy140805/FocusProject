@@ -39,7 +39,7 @@ test.describe('Related tasks quick add magic', () => {
 
 		await relatedTaskLink.click()
 		await expect(page).toHaveURL(/\/tasks\/\d+/)
-		await expect(page.locator('.task-view .property-labels .multiselect .input-wrapper span.tag').filter({hasText: 'Urgent'}))
+		await expect(page.locator('.task-view .property-labels .edit-labels .tag.current-label-tag').filter({hasText: 'Urgent'}))
 			.toBeVisible({timeout: 10000})
 	})
 

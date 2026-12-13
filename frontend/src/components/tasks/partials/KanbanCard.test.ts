@@ -428,7 +428,8 @@ describe('KanbanCard', () => {
 
 		expect(wrapper.props('task').title).toHaveLength(250)
 		expect(wrapper.findComponent(Labels).props('max')).toBe(3)
-		expect(wrapper.find('.card-state').exists()).toBe(true)
+		// Open tasks render no state badge anymore; the unchecked checkbox already says it.
+		expect(wrapper.find('.card-state').exists()).toBe(false)
 	})
 
 	it('marks an overdue card with a data attribute for non-color signalling', () => {

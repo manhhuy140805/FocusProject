@@ -139,8 +139,10 @@ func TestLabelTask(t *testing.T) {
 			assert.Equal(t, http.StatusCreated, rec.Code)
 		})
 		t.Run("Already on task", func(t *testing.T) {
-			// label #4 is already attached to task 1.
-			_, err := owned.testCreateWithUser(nil, nil, `{"label_id":4}`)
+			// The Normal case replaced the fixture labels with label #1, which is
+			// now the single label on task 1; adding it again must surface as
+			// already-on-task.
+			_, err := owned.testCreateWithUser(nil, nil, `{"label_id":1}`)
 			require.Error(t, err)
 			assert.Equal(t, http.StatusBadRequest, getHTTPErrorCode(err))
 			assertHandlerErrorCode(t, err, models.ErrCodeLabelIsAlreadyOnTask)
@@ -168,8 +170,9 @@ func TestLabelTask(t *testing.T) {
 
 	t.Run("Delete", func(t *testing.T) {
 		t.Run("Normal", func(t *testing.T) {
-			// label #4 is attached to task 1.
-			rec, err := owned.testDeleteWithUser(nil, map[string]string{"label": "4"})
+			// label #1 replaced the fixture labels via Create and is now the
+			// single label on task 1.
+			rec, err := owned.testDeleteWithUser(nil, map[string]string{"label": "1"})
 			require.NoError(t, err)
 			assert.Equal(t, http.StatusNoContent, rec.Code)
 			assert.Empty(t, rec.Body.String())

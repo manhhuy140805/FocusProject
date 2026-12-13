@@ -117,6 +117,13 @@ func (lt *LabelTask) Create(s *xorm.Session, auth web.Auth) (err error) {
 		return ErrLabelIsAlreadyOnTask{lt.LabelID, lt.TaskID}
 	}
 
+	// A task can only carry a single label: adding one replaces the current
+	// label instead of stacking onto it.
+	if _, err = s.Where("task_id = ? AND label_id != ?", lt.TaskID, lt.LabelID).
+		Delete(&LabelTask{}); err != nil {
+		return err
+	}
+
 	lt.ID = 0
 	_, err = s.Insert(lt)
 	if err != nil {
@@ -371,6 +378,15 @@ func (t *Task) UpdateTaskLabels(s *xorm.Session, creator web.Auth, labels []*Lab
 	// If we didn't change anything (from 0 to zero) don't do anything.
 	if len(labels) == 0 && len(t.Labels) == 0 {
 		return nil
+	}
+
+	// A task can only carry a single label. The frontend already replaces the
+	// current label when adding a new one; this cap also converges API clients
+	// (and legacy multi-label tasks) to exactly one label per task on every
+	// write. The last label wins, since callers append the newly picked label
+	// at the end of the payload.
+	if len(labels) > 1 {
+		labels = labels[len(labels)-1:]
 	}
 
 	// Make a hashmap of the new labels for easier comparison

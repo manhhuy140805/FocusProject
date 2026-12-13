@@ -157,10 +157,8 @@ func TestVTodoRoundTrip(t *testing.T) {
 		catProp := result.GetProperty(ics.ComponentPropertyCategories)
 		require.NotNil(t, catProp, "CATEGORIES property should be present")
 
-		catStr := catProp.Value
-		assert.Contains(t, catStr, "work", "Should contain 'work' category")
-		assert.Contains(t, catStr, "urgent", "Should contain 'urgent' category")
-		assert.Contains(t, catStr, "bug", "Should contain 'bug' category")
+		// A task carries a single label: only the last category survives the round-trip.
+		assert.Equal(t, "bug", catProp.Value, "The last category wins under the single-label rule")
 	})
 
 	t.Run("Single CATEGORY round-trips", func(t *testing.T) {

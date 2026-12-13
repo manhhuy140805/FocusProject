@@ -201,6 +201,7 @@ const priority = computed({
 			</div>
 			<EditLabels
 				class="filter-labels"
+				:combobox="false"
 				:model-value="labels"
 				:creatable="false"
 				:placeholder="t('filters.simple.labelPlaceholder')"

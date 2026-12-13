@@ -71,6 +71,13 @@
 						class="pis-2 mie-1"
 					/>
 
+					<Labels
+						v-if="showLabels && (task.labels?.length ?? 0) > 0"
+						class="labels mie-1"
+						:labels="task.labels ?? []"
+						:max="3"
+					/>
+
 					<TaskGlanceTooltip :task="task">
 						<RouterLink
 							ref="taskLinkRef"
@@ -84,22 +91,15 @@
 
 				<span class="task-meta">
 					<span
-						class="task-state-badge"
-						:class="{'is-done': task.done}"
+						v-if="task.done"
+						class="task-state-badge is-done"
 					>
 						<Icon
-							:icon="task.done ? 'check-circle' : 'circle'"
+							icon="check-circle"
 							aria-hidden="true"
 						/>
-						<span>{{ task.done ? $t('task.attributes.done') : $t('misc.open') }}</span>
+						<span>{{ $t('task.attributes.done') }}</span>
 					</span>
-
-					<Labels
-						v-if="showLabels && (task.labels?.length ?? 0) > 0"
-						class="labels mie-1"
-						:labels="task.labels ?? []"
-						:max="3"
-					/>
 
 					<AssigneeList
 						v-if="showAssignees && (task.assignees?.length ?? 0) > 0"

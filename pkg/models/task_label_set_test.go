@@ -51,3 +51,23 @@ func TestTask_SetLabelsByTitle(t *testing.T) {
 		"label_id": created.ID,
 	}, false)
 }
+
+func TestTask_SetLabelsByTitle_OnlyOneLabelPerTask(t *testing.T) {
+	db.LoadAndAssertFixtures(t)
+	s := db.NewSession()
+	defer s.Close()
+
+	// A task can only carry a single label: setting two labels must converge
+	// to exactly one row, with the last label in the payload winning.
+	require.NoError(t, (&Task{ID: 1}).SetLabelsByTitle(s, &user.User{ID: 1},
+		[]string{"Label #3 - other user", "Label #4 - visible via other task"}))
+	require.NoError(t, s.Commit())
+
+	count, err := s.Where(builder.Eq{"task_id": 1}).Count(&LabelTask{})
+	require.NoError(t, err)
+	require.Equal(t, int64(1), count, "task 1 must end up with exactly one label")
+	db.AssertExists(t, "label_tasks", map[string]interface{}{
+		"task_id":  1,
+		"label_id": 4,
+	}, false)
+}
