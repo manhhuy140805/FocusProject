@@ -5,9 +5,12 @@
 	}
 }
 
-// Task detail sections are h2 for a correct heading outline but keep the smaller h3 sizing
+// Task detail sections are h2 for a correct heading outline but keep the
+// smaller, denser OpenProject section-heading look: 1rem, semibold.
 .content h2.task-section-title {
-	font-size: 1.5em;
+	font-size: 1rem;
+	// Wins over the global h2 { font-weight: 400 !important } rule.
+	font-weight: 600 !important;
 
 	.icon,
 	.is-small {

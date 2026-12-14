@@ -684,8 +684,11 @@ async function toggleTaskDone(task: ITask) {
 	inline-size: auto;
 }
 
+// OpenProject relation rows: the identifier reads as the work-package type
+// + key pair in the primary blue, the title carries the weight.
 .task-identifier {
-	color: var(--grey-500);
+	color: var(--primary);
+	font-weight: 600;
 	margin-inline-end: .35rem;
 	font-size: var(--text-meta-xs);
 	font-variant-numeric: tabular-nums;
@@ -704,6 +707,13 @@ async function toggleTaskDone(task: ITask) {
 	align-items: center;
 	gap: .4rem;
 	padding-block-end: .4rem;
+
+	// OpenProject group headers: small, uppercase, muted label + count badge.
+	.title {
+		text-transform: uppercase;
+		font-size: var(--text-meta-xs);
+		letter-spacing: .03em;
+	}
 }
 
 // Relation kinds render as cards: a tinted header row with the count badge,

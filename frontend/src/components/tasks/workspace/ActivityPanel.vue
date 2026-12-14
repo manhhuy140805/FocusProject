@@ -431,6 +431,7 @@ defineExpose({
 	flex-direction: column;
 	min-inline-size: 0;
 	min-block-size: 0;
+	padding-inline-end: var(--space-4);
 }
 
 .activity-panel__tabs {
@@ -453,27 +454,32 @@ defineExpose({
 	display: inline-flex;
 	align-items: center;
 	gap: var(--space-1);
-	padding: .55rem .1rem;
+	padding: .55rem .35rem;
 	border: 0;
 	border-block-end: 2px solid transparent;
-	border-radius: 0;
+	border-radius: var(--radius-sm) var(--radius-sm) 0 0;
 	margin-block-end: -1px;
 	background: transparent;
-	color: var(--text-muted);
-	font-size: var(--text-meta);
+	// OpenProject tab labels: uppercase, small, semibold.
+	color: var(--text-secondary);
+	font-size: .8125rem;
 	font-weight: 600;
+	letter-spacing: .02em;
 	line-height: 1.25;
+	text-transform: uppercase;
 	cursor: pointer;
 	white-space: nowrap;
-	transition: color var(--transition-fast), border-color var(--transition-fast);
+	transition: color var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
 
 	&:hover,
 	&:focus-visible {
 		color: var(--text);
+		background-color: var(--grey-100);
 	}
 
 	&.is-active {
-		color: var(--text);
+		color: var(--primary);
+		background-color: transparent;
 		border-block-end-color: var(--primary);
 	}
 }

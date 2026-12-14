@@ -838,6 +838,16 @@ async function setRelatedTasksActive() {
 	@media screen and (min-width: $desktop) {
 		padding-block-end: 1rem;
 	}
+
+	// Full-page task detail on desktop becomes a fixed-height shell: the
+	// global header and the project sidebar stay put while the work package
+	// content and the detail panel scroll independently. contain: paint also
+	// keeps floating editor popups from spilling into the page scroll area.
+	@media screen and (min-width: $bp-laptop) {
+		block-size: calc(100dvh - var(--n, #{$navbar-height}));
+		padding-block-end: 0;
+		contain: paint;
+	}
 }
 
 .task-view {
@@ -847,6 +857,13 @@ async function setRelatedTasksActive() {
 
 	@media screen and (min-width: $desktop) {
 		padding: 1rem;
+	}
+
+	@media screen and (min-width: $bp-laptop) {
+		block-size: 100%;
+		display: flex;
+		flex-direction: column;
+		padding-block-end: 0;
 	}
 }
 
@@ -1053,34 +1070,41 @@ h2 .button {
 
 	@media screen and (min-width: $bp-laptop) {
 		display: flex;
-		align-items: flex-start;
+		align-items: stretch;
 		gap: 1.5rem;
+		// Fill the fixed-height shell; both columns scroll independently.
+		flex: 1 1 auto;
+		min-block-size: 0;
 
 		.workspace-center {
 			display: flex;
 			flex-direction: column;
 			flex: 1 1 0;
 			min-inline-size: 0;
+			min-block-size: 0;
+			overflow-y: auto;
+			overscroll-behavior: contain;
 			// A finite value so the 48rem collapsed state can transition smoothly.
 			max-inline-size: 100%;
 			transition: max-inline-size var(--transition-panel);
 		}
 
 		.task-sidebar {
-			position: sticky;
-			inset-block-start: calc(var(--shell-topbar-height, #{$navbar-height}) + var(--space-4));
 			flex-grow: 0;
 			flex-shrink: 0;
-			flex-basis: clamp(var(--activity-panel-min-width), 32vw, var(--activity-panel-max-width));
-			block-size: calc(100dvh - var(--shell-topbar-height, #{$navbar-height}) - 2 * var(--space-4));
-			max-block-size: calc(100dvh - var(--shell-topbar-height, #{$navbar-height}) - 2 * var(--space-4));
+			flex-basis: clamp(var(--activity-panel-min-width), 26vw, var(--activity-panel-max-width));
+			min-block-size: 0;
+			max-block-size: none;
 			display: flex;
 			flex-direction: column;
-			padding: var(--space-4);
-			border: 1px solid var(--grey-200);
-			border-radius: $radius;
+			// OpenProject detail panel: a plain region separated from the reading
+			// column by a single vertical divider instead of a floating card.
+			padding: 0 0 0 var(--space-4);
+			border: 0;
+			border-inline-start: 1px solid var(--border);
+			border-radius: 0;
 			background-color: var(--scheme-main);
-			box-shadow: var(--shadow-sm);
+			box-shadow: none;
 			transition: flex-basis var(--transition-panel);
 		}
 
@@ -1098,6 +1122,7 @@ h2 .button {
 			// A thin rail that keeps the toggle reachable.
 			flex-basis: 3.5rem;
 			padding: var(--space-4) var(--space-2);
+			border-inline-start: 0;
 		}
 
 		&.panel-collapsed .workspace-center {

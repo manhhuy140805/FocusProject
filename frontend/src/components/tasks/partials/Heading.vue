@@ -264,6 +264,13 @@ async function cancel(event: KeyboardEvent) {
 	min-block-size: $task-title-height;
 	margin-inline-end: 0;
 
+	// OpenProject-style work package title: the most prominent text on the
+	// page, large but not a display heading, and always bold. The weight
+	// beats the global heading rule, which pins headings to 400.
+	font-size: 1.375rem;
+	font-weight: 600 !important;
+	line-height: 1.35;
+
 	// Plane-style inline title: looks like text until hovered or being edited.
 	&.is-editable {
 		cursor: text;

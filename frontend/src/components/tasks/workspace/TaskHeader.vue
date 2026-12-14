@@ -83,6 +83,29 @@
 				:can-write="canWrite"
 				@update:task="newTask => $emit('updateTask', newTask)"
 			/>
+		</div>
+
+		<!-- OpenProject-style status row: the state control on the left, the
+			metadata on the right, all on one vertically centered line. -->
+		<div
+			v-if="canWrite || createdMeta || updatedMeta"
+			class="task-header__status-row"
+		>
+			<div
+				v-if="canWrite"
+				class="action-buttons header-toolbar task-header__toolbar d-print-none"
+			>
+				<XButton
+					v-shortcut="SHORTCUTS.taskDetail.done"
+					:class="{'is-pending': !task.done}"
+					class="button--mark-done"
+					icon="check-double"
+					variant="secondary"
+					@click="$emit('toggleDone')"
+				>
+					{{ task.done ? $t('task.detail.undone') : $t('task.detail.done') }}
+				</XButton>
+			</div>
 
 			<p
 				v-if="task.id"
@@ -112,102 +135,92 @@
 					{{ updatedMeta }}
 				</span>
 			</p>
-		</div>
 
-		<div
-			v-if="canWrite"
-			class="action-buttons header-toolbar task-header__toolbar d-print-none"
-		>
-			<XButton
-				v-shortcut="SHORTCUTS.taskDetail.done"
-				:class="{'is-pending': !task.done}"
-				class="button--mark-done"
-				icon="check-double"
-				variant="secondary"
-				@click="$emit('toggleDone')"
+			<div
+				v-if="canWrite"
+				class="task-header__quick-actions"
 			>
-				{{ task.done ? $t('task.detail.undone') : $t('task.detail.done') }}
-			</XButton>
-			<BaseButton
-				v-shortcut="SHORTCUTS.taskDetail.favorite"
-				v-tooltip="favoriteLabel"
-				class="toolbar-icon-button favorite-button"
-				:class="{'is-favorite': task.is_favorite}"
-				:aria-label="favoriteLabel"
-				:aria-pressed="Boolean(task.is_favorite)"
-				@click="$emit('toggleFavorite')"
-			>
-				<Icon :icon="task.is_favorite ? 'star' : ['far', 'star']" />
-			</BaseButton>
-			<Dropdown
-				class="task-actions-menu"
-				:trigger-label="$t('task.detail.moreActions')"
-			>
-				<template #trigger="{toggleOpen, open}">
-					<BaseButton
-						v-tooltip="$t('task.detail.moreActions')"
-						v-cy="'taskDetail.moreActions'"
-						class="toolbar-icon-button"
-						:aria-label="$t('task.detail.moreActions')"
-						:aria-expanded="open"
-						@click="toggleOpen"
-					>
-						<Icon icon="ellipsis-h" />
-					</BaseButton>
-				</template>
-				<template #default="{close}">
-					<div @click="close">
-						<TaskSubscription
-							entity="task"
-							type="dropdown"
-							:entity-id="task.id ?? 0"
-							:model-value="task.subscription ?? null"
-							@toggle="subscribed => $emit('toggleSubscription', subscribed)"
-						/>
-						<DropdownItem
-							icon="paperclip"
-							@click="$emit('openAttachments')"
+				<BaseButton
+					v-shortcut="SHORTCUTS.taskDetail.favorite"
+					v-tooltip="favoriteLabel"
+					class="toolbar-icon-button favorite-button"
+					:class="{'is-favorite': task.is_favorite}"
+					:aria-label="favoriteLabel"
+					:aria-pressed="Boolean(task.is_favorite)"
+					@click="$emit('toggleFavorite')"
+				>
+					<Icon :icon="task.is_favorite ? 'star' : ['far', 'star']" />
+				</BaseButton>
+				<Dropdown
+					class="task-actions-menu"
+					:trigger-label="$t('task.detail.moreActions')"
+				>
+					<template #trigger="{toggleOpen, open}">
+						<BaseButton
+							v-tooltip="$t('task.detail.moreActions')"
+							v-cy="'taskDetail.moreActions'"
+							class="toolbar-icon-button"
+							:aria-label="$t('task.detail.moreActions')"
+							:aria-expanded="open"
+							@click="toggleOpen"
 						>
-							{{ $t('task.detail.actions.attachments') }}
-						</DropdownItem>
-						<DropdownItem
-							icon="sitemap"
-							@click="$emit('openRelatedTasks')"
-						>
-							{{ $t('task.detail.actions.relatedTasks') }}
-						</DropdownItem>
-						<DropdownItem
-							v-if="timeTrackingEnabled"
-							v-cy="'taskTrackTimeAction'"
-							:icon="['far', 'clock']"
-							@click="$emit('openTimeTracking')"
-						>
-							{{ $t('task.detail.actions.timeTracking') }}
-						</DropdownItem>
-						<DropdownItem
-							icon="list"
-							@click="$emit('openMoveProject')"
-						>
-							{{ $t('task.detail.actions.moveProject') }}
-						</DropdownItem>
-						<DropdownItem
-							icon="copy"
-							@click="$emit('duplicate')"
-						>
-							{{ $t('task.detail.actions.duplicate') }}
-						</DropdownItem>
-						<hr class="dropdown-divider">
-						<DropdownItem
-							icon="trash-alt"
-							icon-class="has-text-danger"
-							class="has-text-danger"
-							@click="$emit('delete')"
-						>
-							{{ $t('task.detail.actions.delete') }}
-						</DropdownItem>
-					</div>
-				</template>
-			</Dropdown>
+							<Icon icon="ellipsis-h" />
+						</BaseButton>
+					</template>
+					<template #default="{close}">
+						<div @click="close">
+							<TaskSubscription
+								entity="task"
+								type="dropdown"
+								:entity-id="task.id ?? 0"
+								:model-value="task.subscription ?? null"
+								@toggle="subscribed => $emit('toggleSubscription', subscribed)"
+							/>
+							<DropdownItem
+								icon="paperclip"
+								@click="$emit('openAttachments')"
+							>
+								{{ $t('task.detail.actions.attachments') }}
+							</DropdownItem>
+							<DropdownItem
+								icon="sitemap"
+								@click="$emit('openRelatedTasks')"
+							>
+								{{ $t('task.detail.actions.relatedTasks') }}
+							</DropdownItem>
+							<DropdownItem
+								v-if="timeTrackingEnabled"
+								v-cy="'taskTrackTimeAction'"
+								:icon="['far', 'clock']"
+								@click="$emit('openTimeTracking')"
+							>
+								{{ $t('task.detail.actions.timeTracking') }}
+							</DropdownItem>
+							<DropdownItem
+								icon="list"
+								@click="$emit('openMoveProject')"
+							>
+								{{ $t('task.detail.actions.moveProject') }}
+							</DropdownItem>
+							<DropdownItem
+								icon="copy"
+								@click="$emit('duplicate')"
+							>
+								{{ $t('task.detail.actions.duplicate') }}
+							</DropdownItem>
+							<hr class="dropdown-divider">
+							<DropdownItem
+								icon="trash-alt"
+								icon-class="has-text-danger"
+								class="has-text-danger"
+								@click="$emit('delete')"
+							>
+								{{ $t('task.detail.actions.delete') }}
+							</DropdownItem>
+						</div>
+					</template>
+				</Dropdown>
+			</div>
 		</div>
 
 		<ChecklistSummary :task="task" />
@@ -297,15 +310,28 @@ async function copyLink() {
 
 <style lang="scss" scoped>
 .task-header {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) auto;
-	grid-template-areas:
-		"bar bar"
-		"title actions";
-	align-items: start;
-	column-gap: var(--space-4, 1rem);
-	row-gap: var(--space-3, .75rem);
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3, .75rem);
 	min-inline-size: 0;
+}
+
+// OpenProject-style status row: done/state control left, metadata center,
+// quick actions right, all vertically centered on one line.
+.task-header__status-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-2, .5rem) var(--space-4, 1rem);
+	min-inline-size: 0;
+	padding-block: .125rem;
+}
+
+.task-header__quick-actions {
+	display: flex;
+	align-items: center;
+	gap: .375rem;
+	margin-inline-start: auto;
 }
 
 .task-header__bar {
@@ -376,7 +402,6 @@ async function copyLink() {
 }
 
 .task-title-block {
-	grid-area: title;
 	display: flex;
 	flex-direction: column;
 	gap: var(--space-2, .5rem);
@@ -410,28 +435,14 @@ async function copyLink() {
 }
 
 .task-header__toolbar {
-	grid-area: actions;
 	align-items: center;
-	justify-self: end;
 }
 
 .task-header :deep(.checklist-summary) {
-	grid-column: 1 / -1;
+	align-self: flex-start;
 }
 
 @media screen and (max-width: $tablet) {
-	.task-header {
-		grid-template-columns: minmax(0, 1fr);
-		grid-template-areas:
-			"bar"
-			"title"
-			"actions";
-	}
-
-	.task-header__toolbar {
-		justify-self: start;
-	}
-
 	// Keep the stacked title block compact: one meta row that truncates
 	// instead of pushing the rest of the page down on phones.
 	.task-meta {

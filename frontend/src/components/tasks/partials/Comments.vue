@@ -624,8 +624,17 @@ function getCommentUrl(commentId: string) {
 .comment-card {
 	padding: var(--space-3) var(--space-4);
 	border: 1px solid var(--border);
-	border-radius: var(--radius-lg);
+	border-radius: var(--radius-md);
 	background-color: var(--surface-primary);
+	font-size: .875rem;
+	line-height: 1.5;
+
+	// OpenProject comment card: a muted header line (author + time) above the body.
+	.comment-info {
+		padding-block-end: .5rem;
+		margin-block-end: .5rem;
+		border-block-end: 1px solid var(--border-subtle);
+	}
 }
 
 .image.is-avatar {
@@ -707,8 +716,9 @@ function getCommentUrl(commentId: string) {
 .comment-composer .media-content {
 	padding: var(--space-3) var(--space-4);
 	border: 1px solid var(--border);
-	border-radius: var(--radius-lg);
+	border-radius: var(--radius-md);
 	background-color: var(--surface-primary);
+	font-size: .875rem;
 }
 
 @media screen and (max-width: $tablet) {
