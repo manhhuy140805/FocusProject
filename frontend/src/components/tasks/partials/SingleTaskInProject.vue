@@ -242,7 +242,6 @@ const subtaskTreeKey: InjectionKey<{expandedTaskIds: Set<number>, depth: number}
 <script setup lang="ts">
 import {ref, watch, onMounted, onBeforeUnmount, computed, inject, provide} from 'vue'
 import {useI18n} from 'vue-i18n'
-import {useRouter} from 'vue-router'
 
 import {getHexColor, getTaskIdentifier} from '@/helpers/task'
 import type {Task as ITask} from '@/client/generated'
@@ -339,11 +338,6 @@ const isRepeating = computed(() => (task.value.repeat_after ?? 0) > 0
 		&& task.value.repeat_mode === TASK_REPEAT_MODES.REPEAT_MODE_MONTH))
 
 const projectList = useProjects()
-const router = useRouter()
-const opensSidePeek = computed(() => {
-	const name = router.currentRoute.value.name
-	return typeof name === 'string' && (name.startsWith('project.') || name.startsWith('tasks.'))
-})
 const updateTask = useUpdateTaskMutation(true)
 const favoriteTask = useFavoriteTaskMutation()
 const isLoading = useDelayedLoading(() => updateTask.isPending.value || favoriteTask.isPending.value)
@@ -360,8 +354,6 @@ const {currentProject} = useCurrentProject()
 const taskDetailRoute = computed(() => ({
 	name: 'task.detail',
 	params: {id: task.value.id},
-	// Rows in a project view open the side peek; a direct task URL still renders the full page.
-	...(opensSidePeek.value ? {state: {backdropView: router.currentRoute.value.fullPath, sidePeek: true}} : {}),
 }))
 
 function updateDueDate() {

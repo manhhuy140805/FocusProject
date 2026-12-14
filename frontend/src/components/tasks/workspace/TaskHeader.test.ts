@@ -40,8 +40,8 @@ const task: ITask = {
 const stubs = {
 	BaseButton: {template: '<button><slot /></button>'},
 	Heading: {
-		props: ['task', 'canWrite', 'hasClose'],
-		template: '<div class="heading" :data-can-write="String(canWrite)" :data-has-close="String(hasClose)"><span class="title task-id">{{ task.id }}</span></div>',
+		props: ['task', 'canWrite'],
+		template: '<div class="heading" :data-can-write="String(canWrite)"><span class="title task-id">{{ task.id }}</span></div>',
 	},
 	BucketSelect: {
 		props: ['task', 'canWrite'],
@@ -83,7 +83,6 @@ async function mountHeader(overrides: Record<string, unknown> = {}) {
 		props: {
 			task: {...task, ...(overrides.task as Record<string, unknown> ?? {})},
 			canWrite: true,
-			isModal: false,
 			panelCollapsed: false,
 			timeTrackingEnabled: true,
 			...(overrides.props as Record<string, unknown> ?? {}),
@@ -114,7 +113,6 @@ describe('TaskHeader', () => {
 		expect(wrapper.find('nav.subtitle').text()).toContain('Child')
 		expect(wrapper.find('.bucket-select').attributes('data-can-write')).toBe('true')
 		expect(wrapper.find('.heading').attributes('data-can-write')).toBe('true')
-		expect(wrapper.find('.heading').attributes('data-has-close')).toBe('false')
 		expect(wrapper.find('[data-cy="taskDetail.copyLink"]').exists()).toBe(true)
 		expect(wrapper.find('.panel-toggle').exists()).toBe(true)
 		expect(wrapper.find('.button--mark-done').exists()).toBe(true)
@@ -123,14 +121,6 @@ describe('TaskHeader', () => {
 		expect(wrapper.find('[data-cy="taskDetail.moreActions"]').exists()).toBe(true)
 		expect(wrapper.find('[data-cy="taskTrackTimeAction"]').exists()).toBe(true)
 		expect(wrapper.find('.checklist-summary').exists()).toBe(true)
-	})
-
-	it('hides back and panel controls in modal mode', async () => {
-		const wrapper = await mountHeader({props: {isModal: true}})
-
-		expect(wrapper.find('.back-button').exists()).toBe(false)
-		expect(wrapper.find('.panel-toggle').exists()).toBe(false)
-		expect(wrapper.find('.heading').attributes('data-has-close')).toBe('true')
 	})
 
 	it('copies the canonical task URL and confirms it', async () => {

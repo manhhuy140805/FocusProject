@@ -44,7 +44,7 @@ describe('TaskLinkView', () => {
 		push.mockReset()
 	})
 
-	it('opens the task as a modal over the current route when not editable', async () => {
+	it('opens the task detail page when not editable', async () => {
 		const wrapper = mountView(false)
 
 		await wrapper.find('a').trigger('click')
@@ -52,7 +52,6 @@ describe('TaskLinkView', () => {
 		expect(push).toHaveBeenCalledWith({
 			name: 'task.detail',
 			params: {id: 5},
-			state: {backdropView: '/projects/1/2'},
 		})
 	})
 

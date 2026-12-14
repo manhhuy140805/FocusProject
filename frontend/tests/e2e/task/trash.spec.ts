@@ -221,7 +221,7 @@ test.describe('Trash', () => {
 		expect(stored.ok()).toBe(true)
 	})
 
-	test('a task modal stays open when its project was trashed and restores it', async ({
+	test('a task page stays open when its project was trashed and restores it', async ({
 		authenticatedPage: page,
 		apiContext,
 		userToken,
@@ -244,18 +244,14 @@ test.describe('Trash', () => {
 		expect(deleted.ok()).toBe(true)
 		await card.click()
 
-		const modal = page.locator('.task-view-container.is-modal')
-		const notice = modal.locator('[data-cy="projectInTrashNotice"]')
+		const view = page.locator('.task-view-container')
+		const notice = view.locator('[data-cy="projectInTrashNotice"]')
 		await expect(notice).toContainText('This project is in the trash.')
-		await expect(modal.getByRole('button', {name: 'Close', exact: true})).toBeVisible()
 		await notice.getByRole('button', {name: 'Restore', exact: true}).click()
 
-		await expect(modal.locator('h1.title')).toContainText('Task in trashed project')
-		await expect(modal).toBeFocused()
-		await page.getByRole('dialog', {name: 'Task detail'}).getByRole('button', {
-			name: 'Close dialog',
-			exact: true,
-		}).click()
+		await expect(view.locator('h1.title')).toContainText('Task in trashed project')
+		await expect(view).toBeFocused()
+		await page.locator('.task-view .back-button').click()
 		await expect(page).toHaveURL(/\/projects\/1\/4/)
 		const stored = await apiContext.get('projects/1', {headers})
 		expect(stored.ok()).toBe(true)

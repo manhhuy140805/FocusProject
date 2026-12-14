@@ -2,7 +2,6 @@
 	<header class="task-header">
 		<div class="task-header__bar">
 			<BaseButton
-				v-if="!isModal"
 				class="back-button"
 				@click="$emit('back')"
 			>
@@ -66,7 +65,6 @@
 					<Icon icon="link" />
 				</BaseButton>
 				<BaseButton
-					v-if="!isModal"
 					v-tooltip="panelCollapsed ? $t('task.detail.expandPanel') : $t('task.detail.collapsePanel')"
 					v-cy="'taskDetail.togglePanel'"
 					class="toolbar-icon-button panel-toggle"
@@ -83,9 +81,7 @@
 			<Heading
 				:task="task"
 				:can-write="canWrite"
-				:has-close="isModal"
 				@update:task="newTask => $emit('updateTask', newTask)"
-				@close="$emit('close')"
 			/>
 
 			<p
@@ -245,14 +241,12 @@ import Heading from '@/components/tasks/partials/Heading.vue'
 const props = defineProps<{
 	task: ITask,
 	canWrite: boolean,
-	isModal: boolean,
 	panelCollapsed: boolean,
 	timeTrackingEnabled: boolean,
 }>()
 
 defineEmits<{
 	back: [],
-	close: [],
 	toggleDone: [],
 	toggleFavorite: [],
 	togglePanel: [],

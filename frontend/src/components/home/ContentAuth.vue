@@ -51,40 +51,11 @@
 					@close="baseStore.setCreateTaskActive(false)"
 				/>
 
-				<RouterView
-					v-slot="{ Component }"
-					:route="routeWithModal"
-				>
+				<RouterView v-slot="{ Component }">
 					<keep-alive :include="['project.view']">
 						<component :is="Component" />
 					</keep-alive>
 				</RouterView>
-
-				<TaskSidePeek
-					v-if="isTaskPeek"
-					:label="$t('task.detail.title')"
-					:task-id="peekTaskId"
-					@close="closeModal()"
-				>
-					<component
-						:is="currentModal"
-						@close="closeModal()"
-					/>
-				</TaskSidePeek>
-
-				<Modal
-					v-else
-					:enabled="typeof currentModal !== 'undefined'"
-					variant="scrolling"
-					class="task-detail-view-modal"
-					:aria-label="$t('task.detail.title')"
-					@close="closeModal()"
-				>
-					<component
-						:is="currentModal"
-						@close="closeModal()"
-					/>
-				</Modal>
 
 				<BaseButton
 					v-shortcut="SHORTCUTS.showKeyboardShortcuts"
@@ -108,14 +79,12 @@ import {SHORTCUTS} from '@/constants/shortcuts'
 import Navigation from '@/components/home/Navigation.vue'
 import QuickActions from '@/components/quick-actions/QuickActions.vue'
 import CreateTaskModal from '@/components/tasks/CreateTaskModal.vue'
-import TaskSidePeek from '@/components/tasks/TaskSidePeek.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 
 import {useBaseStore} from '@/stores/base'
 
 import {quickAddPrefillDescription} from '@/helpers/quickAddPrefill'
 
-import {useRouteWithModal} from '@/composables/useRouteWithModal'
 import {useRenewTokenOnFocus} from '@/composables/useRenewTokenOnFocus'
 import {useSidebarResize} from '@/composables/useSidebarResize'
 import {useWebSocket} from '@/composables/useWebSocket'
@@ -134,10 +103,7 @@ const shellSidebarWidth = computed(() =>
 	!isMobile.value && sidebarCollapsed.value ? 'var(--sidebar-collapsed-width)' : sidebarWidthStyle.value,
 )
 
-const {routeWithModal, currentModal, closeModal, sidePeek} = useRouteWithModal()
-const isFullBleedRoute = computed(() =>
-	!currentModal.value && routeWithModal.value.name === 'task.detail',
-)
+const isFullBleedRoute = computed(() => route.name === 'task.detail')
 
 const baseStore = useBaseStore()
 const background = computed(() => baseStore.background)
@@ -156,13 +122,6 @@ function showKeyboardShortcuts() {
 
 const route = useRoute()
 const router = useRouter()
-
-// Task detail opened from a list or table row renders as a side peek instead of the dialog modal.
-const isTaskPeek = computed(() => Boolean(currentModal.value) && route.name === 'task.detail' && sidePeek.value)
-const peekTaskId = computed(() => {
-	const id = Number(route.params.id)
-	return Number.isFinite(id) && id > 0 ? id : undefined
-})
 
 // FIXME: this is really error prone
 // Reset the current project highlight in menu if the current route is not project related.

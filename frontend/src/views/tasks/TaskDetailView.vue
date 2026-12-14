@@ -5,21 +5,12 @@
 		class="loader-container task-view-container"
 		:class="{
 			'is-loading': taskBusy || (!visible && !hasTrashNotice),
-			'is-modal': isModal,
 		}"
 	>
 		<div
 			v-if="hasTrashNotice"
 			class="task-view"
 		>
-			<BaseButton
-				v-if="isModal"
-				class="is-pulled-end"
-				:aria-label="$t('misc.close')"
-				@click="$emit('close')"
-			>
-				<Icon icon="times" />
-			</BaseButton>
 			<TaskInTrashNotice
 				v-if="trashedTask"
 				:in-trash="trashedTask"
@@ -35,22 +26,18 @@
 			class="task-view"
 		>
 			<div
-				class="task-columns task-detail-layout"
+				class="task-columns task-detail-layout mbs-2 task-workspace"
 				:class="{
-					'mbs-2': !isModal,
-					'task-workspace': !isModal,
-					'panel-collapsed': !isModal && panelCollapsed,
+					'panel-collapsed': panelCollapsed,
 				}"
 			>
 				<div class="workspace-center">
 					<TaskHeader
 						:task="task"
 						:can-write="canWrite"
-						:is-modal="isModal"
 						:panel-collapsed="panelCollapsed"
 						:time-tracking-enabled="timeTrackingEnabled"
 						@back="goBack()"
-						@close="$emit('close')"
 						@toggleDone="toggleTaskDone()"
 						@toggleFavorite="toggleFavorite()"
 						@togglePanel="togglePanelCollapsed()"
@@ -118,7 +105,6 @@
 					:style="{'--sidebar-height': `${sidebarHeight}px`}"
 				>
 					<div
-						v-if="!isModal"
 						class="panel-head d-print-none"
 					>
 						<BaseButton
@@ -134,7 +120,7 @@
 						</BaseButton>
 					</div>
 					<div
-						v-show="isModal || !panelCollapsed"
+						v-show="!panelCollapsed"
 						class="panel-body"
 					>
 						<section
@@ -213,7 +199,7 @@
 
 <script lang="ts" setup>
 import {ref, reactive, computed, watch, nextTick, onBeforeUnmount, onMounted, type ComponentPublicInstance} from 'vue'
-import {useRouter, useRoute, type RouteLocation, onBeforeRouteLeave} from 'vue-router'
+import {useRouter, useRoute, onBeforeRouteLeave} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 import {useDebounceFn, useElementSize, useIntersectionObserver, useMutationObserver} from '@vueuse/core'
 import {klona} from 'klona/lite'
@@ -275,11 +261,6 @@ import {useFocusAfterRemoval} from '@/composables/useFocusAfterRemoval'
 
 const props = defineProps<{
 	taskId: number,
-	backdropView?: RouteLocation['fullPath'],
-}>()
-
-defineEmits<{
-	'close': [],
 }>()
 
 const router = useRouter()
@@ -421,8 +402,6 @@ const projectRoute = computed(() => ({
 const canWrite = computed(() => (
 	(taskQuery.task.value?.max_permission ?? 0) > PERMISSIONS.READ
 ))
-
-const isModal = computed(() => Boolean(props.backdropView))
 
 const PANEL_COLLAPSED_STORAGE_KEY = 'vikunja-task-panel-collapsed'
 
@@ -629,7 +608,7 @@ function isPropertyField(name: FieldType): name is TaskPropertyField {
 }
 
 function setFieldActive(fieldName: FieldType) {
-	if (!isModal.value && panelCollapsed.value) {
+	if (panelCollapsed.value) {
 		togglePanelCollapsed()
 	}
 
@@ -691,7 +670,7 @@ onMounted(() => document.addEventListener('keydown', handleFieldShortcut))
 onBeforeUnmount(() => document.removeEventListener('keydown', handleFieldShortcut))
 
 function expandPanelForActivity() {
-	if (!isModal.value && panelCollapsed.value) {
+	if (panelCollapsed.value) {
 		togglePanelCollapsed()
 	}
 }
@@ -871,17 +850,6 @@ async function setRelatedTasksActive() {
 	}
 }
 
-.is-modal .task-view {
-	border-radius: $radius;
-	padding: 1rem;
-	color: var(--text);
-	background-color: var(--site-background) !important;
-
-	@media screen and (width <= calc(#{$desktop} + 1px)) {
-		border-radius: 0;
-	}
-}
-
 .task-view * {
 	transition: opacity 50ms ease;
 }
@@ -943,9 +911,6 @@ h2 .button {
 	}
 }
 
-.is-modal .task-sidebar {
-	--sidebar-top: 1rem;
-}
 
 .task-columns {
 	display: grid;
@@ -1226,10 +1191,4 @@ h2 .button {
 	inset-inline-end: 1rem;
 }
 
-// the task card spans the full width here, so the modal's white close button sits on it instead of the scrim
-@media screen and (min-width: $tablet) and (max-width: $desktop) {
-	.modal-dialog:has(.task-view-container.is-modal) .modal-container > .close {
-		color: var(--text);
-	}
-}
 </style>

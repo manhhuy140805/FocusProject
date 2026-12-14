@@ -206,7 +206,7 @@ test.describe('Project View Gantt', () => {
 		await expect(page).toHaveURL(new RegExp(`/tasks/${tasks[0].id}`))
 	})
 
-	test('Should preserve date range query parameters after opening and closing a task modal', async ({authenticatedPage: page}) => {
+	test('Should preserve date range query parameters after opening and leaving a task page', async ({authenticatedPage: page}) => {
 		await ProjectFactory.create(1)
 		await ProjectViewFactory.create(1, {id: 2, project_id: 1, view_kind: 1})
 		await TaskFactory.create(1, {
@@ -219,12 +219,12 @@ test.describe('Project View Gantt', () => {
 		await expect(page).toHaveURL(/dateFrom=2022-09-25/)
 		await expect(page).toHaveURL(/dateTo=2022-11-05/)
 
-		// Double-click the task to open the modal
+		// Double-click the task to open its detail page
 		await page.locator('.gantt-container .gantt-row-bars .gantt-bar').dblclick()
 		await expect(page).toHaveURL(/\/tasks\//)
 
-		// Close the modal
-		await page.locator('dialog[open] .modal-container > .close').click()
+		// Leave the task page via the back button
+		await page.locator('.task-view .back-button').click()
 
 		// Verify the date range query parameters are preserved
 		await expect(page).toHaveURL(/dateFrom=2022-09-25/)

@@ -96,7 +96,7 @@ describe('SingleTaskInProject', () => {
 		expect(wrapper.get('.task-state-badge').text()).toBe('task.attributes.done')
 	})
 
-	it('opens the task in the side peek from the row without leaving the project view', async () => {
+	it('opens the task detail page from the row', async () => {
 		const router = createTestRouter()
 		await router.push('/projects/1')
 		const wrapper = mount(SingleTaskInProject, {
@@ -113,8 +113,6 @@ describe('SingleTaskInProject', () => {
 		await flushPromises()
 
 		expect(router.currentRoute.value.path).toBe('/tasks/7')
-		expect(router.options.history.state.backdropView).toBe('/projects/1')
-		expect(router.options.history.state.sidePeek).toBe(true)
 	})
 
 	it('shows the row as loading while favouring it is in flight', async () => {
