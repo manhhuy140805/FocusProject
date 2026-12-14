@@ -161,13 +161,7 @@
 					</template>
 					<template #default="{close}">
 						<div @click="close">
-							<TaskSubscription
-								entity="task"
-								type="dropdown"
-								:entity-id="task.id ?? 0"
-								:model-value="task.subscription ?? null"
-								@toggle="subscribed => $emit('toggleSubscription', subscribed)"
-							/>
+							<!-- Subscription is managed once, in the properties section. -->
 							<DropdownItem
 								icon="paperclip"
 								@click="$emit('openAttachments')"
@@ -239,7 +233,6 @@ import BaseButton from '@/components/base/BaseButton.vue'
 import StatusControl from '@/components/tasks/workspace/StatusControl.vue'
 import Dropdown from '@/components/misc/Dropdown.vue'
 import DropdownItem from '@/components/misc/DropdownItem.vue'
-import TaskSubscription from '@/components/misc/Subscription.vue'
 import BucketSelect from '@/components/tasks/partials/BucketSelect.vue'
 import ChecklistSummary from '@/components/tasks/partials/ChecklistSummary.vue'
 import Heading from '@/components/tasks/partials/Heading.vue'
@@ -255,7 +248,6 @@ defineEmits<{
 	back: [],
 	toggleFavorite: [],
 	togglePanel: [],
-	toggleSubscription: [subscribed: boolean],
 	openAttachments: [],
 	openRelatedTasks: [],
 	openTimeTracking: [],

@@ -52,10 +52,6 @@ const stubs = {
 		template: '<span class="bucket-select" :data-can-write="String(canWrite)" />',
 	},
 	ChecklistSummary: {template: '<span class="checklist-summary" />'},
-	TaskSubscription: {
-		emits: ['toggle'],
-		template: '<button class="subscription" @click="$emit(\'toggle\', true)">subscribe</button>',
-	},
 	Dropdown: {
 		template: '<div class="dropdown"><slot name="trigger" :toggleOpen="() => {}" :open="false" /><slot :close="() => {}" /></div>',
 	},
@@ -178,7 +174,6 @@ describe('TaskHeader', () => {
 		await clickItem('task.detail.actions.moveProject')
 		await clickItem('task.detail.actions.duplicate')
 		await clickItem('task.detail.actions.delete')
-		await wrapper.find('.subscription').trigger('click')
 
 		expect(wrapper.emitted('openAttachments')).toHaveLength(1)
 		expect(wrapper.emitted('openRelatedTasks')).toHaveLength(1)
@@ -186,7 +181,6 @@ describe('TaskHeader', () => {
 		expect(wrapper.emitted('openMoveProject')).toHaveLength(1)
 		expect(wrapper.emitted('duplicate')).toHaveLength(1)
 		expect(wrapper.emitted('delete')).toHaveLength(1)
-		expect(wrapper.emitted('toggleSubscription')).toEqual([[true]])
 	})
 
 	it('hides the time tracking action when the feature is disabled', async () => {

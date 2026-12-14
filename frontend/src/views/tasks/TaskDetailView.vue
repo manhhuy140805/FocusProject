@@ -40,7 +40,6 @@
 						@back="goBack()"
 						@toggleFavorite="toggleFavorite()"
 						@togglePanel="togglePanelCollapsed()"
-						@toggleSubscription="toggleSubscription"
 						@openAttachments="openAttachments()"
 						@openRelatedTasks="setRelatedTasksActive()"
 						@openTimeTracking="setFieldActive('timeTracking')"
@@ -121,21 +120,6 @@
 								</TaskProperties>
 							</div>
 						</section>
-
-						<!-- Subscription lives here so it appears exactly once; creator and last
-							update are shown in the task header's meta line. -->
-						<div
-							v-if="task.id"
-							class="panel-meta d-print-none"
-						>
-							<TaskSubscription
-								entity="task"
-								type="button"
-								:entity-id="task.id"
-								:model-value="task.subscription ?? null"
-								@toggle="toggleSubscription"
-							/>
-						</div>
 
 						<!-- Marker element for scroll-to-bottom button visibility -->
 						<div
@@ -229,7 +213,6 @@ import {isTypingTarget, matchesKey, parseKey} from '@/helpers/shortcut'
 import {taskLoadErrorAction} from './taskDetailError'
 import TaskInTrashNotice from '@/components/tasks/partials/TaskInTrashNotice.vue'
 
-import TaskSubscription from '@/components/misc/Subscription.vue'
 import ProjectInTrashNotice from '@/components/project/ProjectInTrashNotice.vue'
 
 import {
@@ -420,10 +403,10 @@ function readPanelCollapsed() {
 }
 
 const panelCollapsed = ref(readPanelCollapsed())
-// Properties stay expanded by default (their fields are part of the page's
-// existing behaviour); the disclosure only lets the user fold them away, and
-// a shortcut or action targeting one of the fields opens it again.
-const propertiesOpen = ref(true)
+// Properties start collapsed so the page fits without a long scroll; the
+// disclosure opens them, and any shortcut or action targeting one of the
+// fields expands the section again.
+const propertiesOpen = ref(false)
 
 function togglePanelCollapsed() {
 	panelCollapsed.value = !panelCollapsed.value
@@ -1037,21 +1020,6 @@ h2 .button {
 
 .properties-section__body {
 	padding-block: var(--space-2, .5rem) var(--space-4, 1rem);
-}
-
-.panel-meta {
-	display: flex;
-	flex-direction: column;
-	gap: var(--space-1, .25rem);
-	padding-block: var(--space-3, .75rem);
-	border-block-start: 1px solid var(--border-subtle);
-}
-
-.panel-meta__text {
-	margin-block: 0;
-	color: var(--text-muted);
-	font-size: var(--text-meta-xs);
-	line-height: var(--leading-normal);
 }
 
 .task-sidebar {
