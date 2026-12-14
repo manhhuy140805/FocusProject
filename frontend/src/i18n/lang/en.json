@@ -1394,8 +1394,6 @@
       "back": "Back to project",
       "due": "Due {at}",
       "overdue": "Overdue",
-      "closeTaskDetail": "Close task detail",
-      "title": "Task detail",
       "markAsDone": "Mark '{task}' as done",
       "scrollToBottom": "Scroll to bottom",
       "moreActions": "More actions",
@@ -1424,10 +1422,6 @@
       "activityCreated": "Created by {0}",
       "activityUpdated": "Updated",
       "activityDone": "Done"
-    },
-    "peek": {
-      "expand": "Expand task detail",
-      "collapse": "Collapse task detail"
     },
     "attributes": {
       "assignees": "Assignees",

@@ -189,7 +189,7 @@ test.describe('Task', () => {
 	})
 
 	test.describe('Task Detail View', () => {
-		test('opens the task from the list view in the side peek and returns to the project', async ({authenticatedPage: page}) => {
+		test('opens the task from the list view as a page and returns to the project', async ({authenticatedPage: page}) => {
 			const tasks = await TaskFactory.create(1)
 			const loadTasksPromise = page.waitForResponse(response =>
 				response.url().includes('/projects/1/views/') && response.url().includes('/tasks'),
@@ -197,12 +197,13 @@ test.describe('Task', () => {
 			await page.goto('/projects/1/1')
 			await loadTasksPromise
 			await page.locator('.list-view .task').first().locator('a.task-link').click()
-			await expect(page.locator('.task-side-peek__panel .task-view')).toBeVisible()
-			await page.locator('.task-side-peek__close').click()
+			await expect(page.locator('.task-view')).toBeVisible()
+			await expect(page).toHaveURL(/\/tasks\/\d+/)
+			await page.locator('.task-view .back-button').click()
 			await expect(page).toHaveURL(/\/projects\/1\/\d+/)
 		})
 
-		test('opens the task from the table view in the side peek and returns to the project', async ({authenticatedPage: page}) => {
+		test('opens the task from the table view as a page and returns to the project', async ({authenticatedPage: page}) => {
 			const tasks = await TaskFactory.create(1)
 			const loadTasksPromise = page.waitForResponse(response =>
 				response.url().includes('/projects/1/views/') && response.url().includes('/tasks'),
@@ -210,8 +211,9 @@ test.describe('Task', () => {
 			await page.goto('/projects/1/3')
 			await loadTasksPromise
 			await page.locator('tbody tr').first().locator('a').first().click()
-			await expect(page.locator('.task-side-peek__panel .task-view')).toBeVisible()
-			await page.locator('.task-side-peek__close').click()
+			await expect(page.locator('.task-view')).toBeVisible()
+			await expect(page).toHaveURL(/\/tasks\/\d+/)
+			await page.locator('.task-view .back-button').click()
 			await expect(page).toHaveURL(/\/projects\/1\/\d+/)
 		})
 
@@ -235,13 +237,14 @@ test.describe('Task', () => {
 			const taskLocator = page.locator('.kanban-view .tasks .task').first()
 			await expect(taskLocator).toBeVisible({timeout: 10000})
 			await taskLocator.click()
-			// On mobile, the task opens as a modal with a close button instead of a back button
-			await expect(page.locator('.task-view .task-properties .close')).toBeVisible()
-			await page.locator('.task-view .task-properties .close').click()
+			// The task detail always opens as a dedicated page with a back button
+			await expect(page.locator('.task-view .back-button')).toBeVisible()
+			await expect(page).toHaveURL(/\/tasks\/\d+/)
+			await page.locator('.task-view .back-button').click()
 			await expect(page).toHaveURL(/\/projects\/\d+\/\d+/)
 		})
 
-		test('does not provide back navigation to the project in the kanban view on desktop', async ({authenticatedPage: page}) => {
+		test('provides back navigation to the project in the kanban view on desktop', async ({authenticatedPage: page}) => {
 			await page.setViewportSize({width: 1440, height: 900}) // macbook-15
 
 			const tasks = await TaskFactory.create(1, {
@@ -261,7 +264,8 @@ test.describe('Task', () => {
 			const taskLocator = page.locator('.kanban-view .tasks .task').first()
 			await expect(taskLocator).toBeVisible({timeout: 10000})
 			await taskLocator.click()
-			await expect(page.locator('.task-view .back-button')).not.toBeVisible()
+			await expect(page.locator('.task-view .back-button')).toBeVisible()
+			await expect(page).toHaveURL(/\/tasks\/\d+/)
 		})
 
 		test('Shows a 404 page for nonexisting tasks', async ({authenticatedPage: page}) => {
@@ -874,7 +878,7 @@ test.describe('Task', () => {
 
 			await addLabelToTaskAndVerify(page, labels[0].title)
 
-			await page.locator('dialog[open] .modal-container > .close').click()
+			await page.locator('.task-view .back-button').click()
 
 			await expect(page.locator('.bucket .task')).toContainText(labels[0].title)
 		})
@@ -1614,12 +1618,12 @@ test.describe('Task', () => {
 
 			await uploadAttachmentAndVerify(page, tasks[0].id)
 
-			await page.locator('dialog[open] .modal-container > .close').click()
+			await page.locator('.task-view .back-button').click()
 
 			await expect(page.locator('.bucket .task .footer .icon svg.fa-paperclip')).toBeVisible()
 		})
 
-		test('Keeps the task modal open when the attachment file picker is cancelled', async ({authenticatedPage: page}) => {
+		test('Keeps the task page open when the attachment file picker is cancelled', async ({authenticatedPage: page}) => {
 			const tasks = await TaskFactory.create(1, {
 				id: 1,
 				project_id: projects[0].id,
@@ -1632,7 +1636,8 @@ test.describe('Task', () => {
 
 			await page.goto(`/projects/${projects[0].id}/4`)
 			await page.locator('.bucket .task').filter({hasText: tasks[0].title}).click()
-			await expect(page.locator('dialog[open] .task-view')).toBeVisible()
+			await expect(page.locator('.task-view')).toBeVisible()
+			await expect(page).toHaveURL(`/tasks/${tasks[0].id}`)
 
 			const fileChooserPromise = page.waitForEvent('filechooser')
 			await clickTaskAction(page, 'Add attachments')
@@ -1641,11 +1646,11 @@ test.describe('Task', () => {
 			await page.locator('.attachments input[type="file"]').dispatchEvent('cancel', {bubbles: true})
 
 			await uploadAttachmentAndVerify(page, tasks[0].id)
-			await expect(page.locator('dialog[open] .task-view')).toBeVisible()
+			await expect(page.locator('.task-view')).toBeVisible()
 			await expect(page).toHaveURL(`/tasks/${tasks[0].id}`)
 		})
 
-		test('Escape closes a menu or picker in the task modal before the modal itself', async ({authenticatedPage: page}) => {
+		test('Escape closes a menu or picker in the task detail without navigating', async ({authenticatedPage: page}) => {
 			const tasks = await TaskFactory.create(1, {
 				id: 1,
 				project_id: projects[0].id,
@@ -1658,8 +1663,7 @@ test.describe('Task', () => {
 
 			await page.goto(`/projects/${projects[0].id}/4`)
 			await page.locator('.bucket .task').filter({hasText: tasks[0].title}).click()
-			const modal = page.locator('dialog[open] .task-view')
-			await expect(modal).toBeVisible()
+			await expect(page.locator('.task-view')).toBeVisible()
 
 			const actionsMenu = await openTaskActions(page)
 			await expect(actionsMenu).toBeVisible()
@@ -1671,12 +1675,8 @@ test.describe('Task', () => {
 			await expect(datepicker).toBeVisible()
 			await page.keyboard.press('Escape')
 			await expect(datepicker).toBeHidden()
-			await expect(modal).toBeVisible()
+			await expect(page.locator('.task-view')).toBeVisible()
 			await expect(page).toHaveURL(`/tasks/${tasks[0].id}`)
-
-			await page.keyboard.press('Escape')
-			await expect(modal).toBeHidden()
-			await expect(page).toHaveURL(`/projects/${projects[0].id}/4`)
 		})
 
 		test('Opens a PDF attachment in a preview modal', async ({authenticatedPage: page}) => {

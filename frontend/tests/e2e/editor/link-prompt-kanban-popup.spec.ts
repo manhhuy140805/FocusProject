@@ -5,12 +5,13 @@ import {BucketFactory} from '../../factories/bucket'
 import {TaskFactory} from '../../factories/task'
 import {TaskBucketFactory} from '../../factories/task_buckets'
 
-// Regression test for #2940: in the Kanban task popup the description editor is
-// rendered inside a native <dialog> opened via showModal() (browser top-layer).
-// The link prompt used to be appended to document.body, so it was painted behind
-// the dialog and unfocusable through its focus trap, making "set link" a no-op.
-test.describe('Editor link prompt inside the Kanban task popup', () => {
-	test('creates a link in the description when opened as the Kanban popup', async ({authenticatedPage: page}) => {
+// Regression coverage for #2940: the link prompt used to be painted behind and
+// unfocusable through the focus trap of the native <dialog> that rendered the
+// Kanban task popup, making "set link" a no-op. The task detail now opens as a
+// dedicated page without a dialog, but the flow from a Kanban card into the
+// description editor must still work.
+test.describe('Editor link prompt in the task page opened from Kanban', () => {
+	test('creates a link in the description', async ({authenticatedPage: page}) => {
 		const projects = await ProjectFactory.create(1)
 		const views = await ProjectViewFactory.create(1, {
 			id: 1,
@@ -37,17 +38,13 @@ test.describe('Editor link prompt inside the Kanban task popup', () => {
 		const card = page.locator('.kanban .bucket .tasks .task').filter({hasText: tasks[0].title})
 		await expect(card).toBeVisible()
 		await card.click()
+		await expect(page).toHaveURL(new RegExp(`/tasks/${tasks[0].id}`))
 
-		// The task popup must be a native <dialog> in the top layer.
-		const dialog = page.locator('dialog[open]')
-		await expect(dialog).toBeVisible()
-		await expect(dialog.locator('.task-view')).toBeVisible()
-
-		const editButton = dialog.locator('.details.content.description .tiptap button.done-edit').filter({hasText: 'Edit'})
+		const description = page.locator('.details.content.description')
+		const editButton = description.locator('.tiptap button.done-edit').filter({hasText: 'Edit'})
 		await expect(editButton).toBeVisible({timeout: 10000})
 		await editButton.click()
 
-		const description = dialog.locator('.details.content.description')
 		const editor = description.locator('[contenteditable="true"]').first()
 		await expect(editor).toBeVisible({timeout: 10000})
 		await editor.click()
@@ -55,7 +52,7 @@ test.describe('Editor link prompt inside the Kanban task popup', () => {
 
 		await description.locator('.editor-toolbar__button').filter({hasText: 'Link'}).click()
 
-		const urlInput = dialog.locator('input.input[placeholder="URL"]')
+		const urlInput = page.locator('input.input[placeholder="URL"]')
 		await expect(urlInput).toBeVisible()
 		await urlInput.fill('https://vikunja.io')
 		await urlInput.press('Enter')
@@ -65,10 +62,7 @@ test.describe('Editor link prompt inside the Kanban task popup', () => {
 		await expect(link).toHaveText('link me')
 	})
 
-	// The link prompt is a sub-modal of the task <dialog>: pressing Escape while
-	// it is open must cancel only the prompt and leave the task dialog open,
-	// instead of falling through to the native <dialog>'s Escape-to-close.
-	test('Escape cancels the link prompt without closing the task dialog', async ({authenticatedPage: page}) => {
+	test('Escape cancels the link prompt and stays on the task page', async ({authenticatedPage: page}) => {
 		const projects = await ProjectFactory.create(1)
 		const views = await ProjectViewFactory.create(1, {
 			id: 1,
@@ -95,16 +89,13 @@ test.describe('Editor link prompt inside the Kanban task popup', () => {
 		const card = page.locator('.kanban .bucket .tasks .task').filter({hasText: tasks[0].title})
 		await expect(card).toBeVisible()
 		await card.click()
+		await expect(page).toHaveURL(new RegExp(`/tasks/${tasks[0].id}`))
 
-		const dialog = page.locator('dialog[open]')
-		await expect(dialog).toBeVisible()
-		await expect(dialog.locator('.task-view')).toBeVisible()
-
-		const editButton = dialog.locator('.details.content.description .tiptap button.done-edit').filter({hasText: 'Edit'})
+		const description = page.locator('.details.content.description')
+		const editButton = description.locator('.tiptap button.done-edit').filter({hasText: 'Edit'})
 		await expect(editButton).toBeVisible({timeout: 10000})
 		await editButton.click()
 
-		const description = dialog.locator('.details.content.description')
 		const editor = description.locator('[contenteditable="true"]').first()
 		await expect(editor).toBeVisible({timeout: 10000})
 		await editor.click()
@@ -112,13 +103,13 @@ test.describe('Editor link prompt inside the Kanban task popup', () => {
 
 		await description.locator('.editor-toolbar__button').filter({hasText: 'Link'}).click()
 
-		const urlInput = dialog.locator('input.input[placeholder="URL"]')
+		const urlInput = page.locator('input.input[placeholder="URL"]')
 		await expect(urlInput).toBeVisible()
 		await urlInput.press('Escape')
 
-		// The prompt is gone, but the task dialog stays open.
+		// The prompt is gone, and the task page stays open.
 		await expect(urlInput).toBeHidden()
-		await expect(dialog).toBeVisible()
-		await expect(dialog.locator('.task-view')).toBeVisible()
+		await expect(page.locator('.task-view')).toBeVisible()
+		await expect(page).toHaveURL(new RegExp(`/tasks/${tasks[0].id}`))
 	})
 })
