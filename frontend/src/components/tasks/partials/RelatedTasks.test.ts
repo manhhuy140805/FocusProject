@@ -126,7 +126,7 @@ const RouterLink = defineComponent({
 	props: {
 		to: {type: Object, required: true},
 	},
-	template: '<a class="router-link-stub" :data-backdrop="JSON.stringify(to.state)"><slot /></a>',
+	template: '<a class="router-link-stub"><slot /></a>',
 })
 
 const Multiselect = defineComponent({
@@ -406,7 +406,6 @@ describe('RelatedTasks', () => {
 
 		const link = wrapper.find('.related-tasks .task a')
 		expect(link.exists()).toBe(true)
-		expect(link.attributes('data-backdrop')).toContain('backdropView')
 	})
 
 	it('asks for confirmation before unlinking a relation', async () => {

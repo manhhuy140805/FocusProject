@@ -555,10 +555,6 @@ function setActiveColumnsSortParam() {
 }
 
 const router = useRouter()
-const opensSidePeek = computed(() => {
-	const name = router.currentRoute.value.name
-	return typeof name === 'string' && (name.startsWith('project.') || name.startsWith('tasks.'))
-})
 
 const taskDetailRoutes = computed(() => Object.fromEntries(
 	tasks.value.map(({id}) => ([
@@ -566,8 +562,6 @@ const taskDetailRoutes = computed(() => Object.fromEntries(
 		{
 			name: 'task.detail',
 			params: {id},
-			// A row click opens the side peek, keeping the table mounted underneath.
-			...(opensSidePeek.value ? {state: {backdropView: router.currentRoute.value.fullPath, sidePeek: true}} : {}),
 		},
 	])),
 ))

@@ -581,7 +581,6 @@ function openTask(task: TaskResponse) {
 	router.push({
 		name: 'task.detail',
 		params: {id: task.id},
-		state: {backdropView: router.currentRoute.value.fullPath},
 	})
 }
 

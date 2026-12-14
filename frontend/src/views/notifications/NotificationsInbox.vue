@@ -268,11 +268,7 @@ async function openRow(row: InboxRow) {
 		return
 	}
 
-	const opensSidePeek = 'name' in row.route && row.route.name === 'task.detail'
-	const state = opensSidePeek
-		? {backdropView: router.currentRoute.value.fullPath, sidePeek: true}
-		: undefined
-	await router.push(state === undefined ? row.route : {...row.route, state})
+	await router.push(row.route)
 }
 
 function markAllRead() {

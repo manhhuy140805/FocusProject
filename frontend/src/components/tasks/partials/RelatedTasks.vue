@@ -211,7 +211,7 @@
 							@update:modelValue="toggleTaskDone({...task, done: $event})"
 						/>
 						<RouterLink
-							:to="{ name: route.name as string, params: { id: task.id }, state: { backdropView: route.fullPath } }"
+							:to="{ name: route.name as string, params: { id: task.id } }"
 							:class="{ 'is-strikethrough': task.done}"
 						>
 							<span

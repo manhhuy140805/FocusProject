@@ -212,15 +212,13 @@ describe('ProjectTable', () => {
 		expect(wrapper.find('.table-inline-date').exists()).toBe(true)
 	})
 
-	it('opens a task in the side peek from its row without leaving the table', async () => {
+	it('opens the task detail page from its row', async () => {
 		const {wrapper, router} = await mountTable()
 
 		await wrapper.get('tbody tr').trigger('click')
 		await flushPromises()
 
 		expect(router.currentRoute.value.path).toBe('/tasks/1')
-		expect(router.options.history.state.backdropView).toBe('/')
-		expect(router.options.history.state.sidePeek).toBe(true)
 	})
 
 	it('leaves clicks on row controls alone', async () => {

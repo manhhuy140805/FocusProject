@@ -27,7 +27,6 @@ vi.mock('vue-i18n', async importOriginal => ({
 vi.mock('@/i18n/lang/en.json', () => ({default: {}}))
 
 import {ApiError} from '@/client/problem'
-import BaseButton from '@/components/base/BaseButton.vue'
 import ProjectInTrashNotice from '@/components/project/ProjectInTrashNotice.vue'
 import TaskInTrashNotice from '@/components/tasks/partials/TaskInTrashNotice.vue'
 import {mapTaskEverywhere} from '@/client/queries/taskCache'
@@ -61,7 +60,7 @@ function dueDatePicker(wrapper: VueWrapper) {
 	return wrapper.findAllComponents(Datepicker)[0]!
 }
 
-async function mountDetail(taskId = 1, {visited = [], backdropView, stubs = {}}: {visited?: RouteLocationRaw[], backdropView?: string, stubs?: Record<string, unknown>} = {}) {
+async function mountDetail(taskId = 1, {visited = [], stubs = {}}: {visited?: RouteLocationRaw[], stubs?: Record<string, unknown>} = {}) {
 	queryClient = new QueryClient({defaultOptions: {queries: {retry: false}}})
 	const router = createRouter({
 		history: createMemoryHistory(),
@@ -80,7 +79,6 @@ async function mountDetail(taskId = 1, {visited = [], backdropView, stubs = {}}:
 		attachTo: document.body,
 		props: {
 			taskId,
-			backdropView,
 		},
 		global: {
 			plugins: [createPinia(), router, [VueQueryPlugin, {queryClient}]],
@@ -200,16 +198,7 @@ describe('TaskDetailView mark done and go back', () => {
 })
 
 describe('TaskDetailView in a trashed project', () => {
-	it.each([
-		{
-			mode: 'standalone',
-			backdropView: undefined,
-		},
-		{
-			mode: 'modal',
-			backdropView: '/projects/2',
-		},
-	])('shows the project notice in $mode mode without leaving the task route', async ({backdropView}) => {
+	it('shows the project notice without leaving the task route', async () => {
 		message.error.mockClear()
 		const inTrash = {
 			id: 1,
@@ -223,19 +212,13 @@ describe('TaskDetailView in a trashed project', () => {
 			detail: 'project in trash',
 			details: inTrash,
 		}))
-		const wrapper = await mountDetail(1, {visited: ['/tasks/1'], backdropView})
+		const wrapper = await mountDetail(1, {visited: ['/tasks/1']})
 
 		expect(message.error).not.toHaveBeenCalled()
 		expect(wrapper.findComponent(ProjectInTrashNotice).props('inTrash')).toEqual(inTrash)
 		expect(wrapper.findComponent(TaskInTrashNotice).exists()).toBe(false)
 		expect(wrapper.classes()).not.toContain('is-loading')
 		expect(wrapper.vm.$router.currentRoute.value.path).toBe('/tasks/1')
-		if (backdropView) {
-			const close = wrapper.findComponent(BaseButton)
-			expect(close.attributes('aria-label')).toBe('misc.close')
-			close.vm.$emit('click')
-			expect(wrapper.emitted('close')).toHaveLength(1)
-		}
 	})
 
 	it('restores focus when restoring the project reveals a task still in the trash', async () => {
@@ -370,16 +353,12 @@ describe('TaskDetailView task workspace panel', () => {
 		return (wrapper.find('.panel-body').element as HTMLElement).style.display
 	}
 
-	it('only renders the collapsible right panel in full-page mode', async () => {
+	it('renders the collapsible right panel', async () => {
 		const page = await mountDetail()
 		expect(page.find('.task-columns').classes()).toContain('task-workspace')
 		expect(page.find('.panel-toggle').exists()).toBe(true)
 		expect(page.find('.workspace-center').exists()).toBe(true)
 		expect(page.find('.panel-body').exists()).toBe(true)
-
-		const modal = await mountDetail(1, {backdropView: '/projects/2'})
-		expect(modal.find('.task-columns').classes()).not.toContain('task-workspace')
-		expect(modal.find('.panel-toggle').exists()).toBe(false)
 	})
 
 	it('collapses the panel and persists the state', async () => {
@@ -409,13 +388,6 @@ describe('TaskDetailView task workspace panel', () => {
 		expect(wrapper.find('.panel-toggle').attributes('aria-expanded')).toBe('false')
 	})
 
-	it('keeps the panel expanded in modal mode regardless of persistence', async () => {
-		localStorage.setItem('vikunja-task-panel-collapsed', 'true')
-		const wrapper = await mountDetail(1, {backdropView: '/projects/2', stubs: renderButtons})
-
-		expect(wrapper.find('.task-columns').classes()).not.toContain('panel-collapsed')
-		expect(panelBodyDisplay(wrapper)).not.toBe('none')
-	})
 })
 
 describe('TaskDetailView Plane detail layout', () => {
@@ -454,16 +426,4 @@ describe('TaskDetailView Plane detail layout', () => {
 		expect(wrapper.findComponent({name: 'ActivityPanel'}).exists()).toBe(true)
 	})
 
-	it('renders the peek with the same detail body as the full page', async () => {
-		const page = await mountDetail()
-		const peek = await mountDetail(1, {backdropView: '/projects/2'})
-
-		for (const name of ['TaskHeader', 'Description', 'TaskPropertyChips']) {
-			expect(page.findComponent({name}).exists(), name).toBe(true)
-			expect(peek.findComponent({name}).exists(), name).toBe(true)
-		}
-
-		expect(page.find('.property-list').exists()).toBe(true)
-		expect(peek.find('.property-list').exists()).toBe(true)
-	})
 })

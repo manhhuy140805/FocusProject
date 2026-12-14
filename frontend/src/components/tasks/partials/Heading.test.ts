@@ -42,7 +42,7 @@ async function mountHeading(canWrite = true) {
 
 	const wrapper = mount(Heading, {
 		attachTo: document.body,
-		props: {task, canWrite, hasClose: false},
+		props: {task, canWrite},
 		global: {
 			plugins: [router],
 			mocks: {$t: (key: string) => key},

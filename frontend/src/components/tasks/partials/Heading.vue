@@ -15,14 +15,6 @@
 			<Done
 				:is-done="task.done"
 			/>
-			<BaseButton
-				v-if="hasClose"
-				:aria-label="$t('task.detail.closeTaskDetail')"
-				class="close d-print-none"
-				@click="$emit('close')"
-			>
-				<Icon icon="times" />
-			</BaseButton>
 		</div>
 		<h1
 			ref="titleElement"
@@ -83,12 +75,10 @@ import {getHexColor, getTaskIdentifier} from '@/helpers/task'
 const props = defineProps<{
 	task: ITask,
 	canWrite: boolean,
-	hasClose: boolean,
 }>()
 
 const emit = defineEmits<{
 	'update:task': [task: ITask],
-	'close': [],
 }>()
 
 const router = useRouter()
@@ -304,20 +294,6 @@ async function cancel(event: KeyboardEvent) {
 .color-bubble {
 	block-size: .75rem;
 	inline-size: .75rem;
-}
-
-// Modal renders its own fixed close button from $tablet up
-.close {
-	display: none;
-	font-size: 2rem;
-	line-height: 1;
-	position: absolute;
-	inset-inline-end: 1.25rem;
-	inset-block-start: 1.1rem;
-
-	@media screen and (max-width: $tablet) {
-		display: block;
-	}
 }
 
 .task-properties {

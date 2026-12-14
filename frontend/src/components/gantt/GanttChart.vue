@@ -667,7 +667,6 @@ function openTask(bar: GanttBarModel) {
 	router.push({
 		name: 'task.detail',
 		params: {id: bar.id},
-		state: {backdropView: router.currentRoute.value.fullPath},
 	})
 }
 
