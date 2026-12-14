@@ -403,7 +403,6 @@ describe('TaskDetailView Plane detail layout', () => {
 
 		expect(wrapper.find('.workspace-center .property-list').exists()).toBe(true)
 		expect(wrapper.find('.task-sidebar .property-list').exists()).toBe(false)
-		expect(wrapper.find('.workspace-center').text()).toContain('task.detail.properties.title')
 	})
 
 	it('keeps the right panel to activity, files, related tasks and AI agent', async () => {
@@ -427,8 +426,10 @@ describe('TaskDetailView Plane detail layout', () => {
 		expect(wrapper.find('.task-columns').classes()).toContain('task-detail-layout')
 		expect(wrapper.find('.workspace-center').exists()).toBe(true)
 		expect(wrapper.find('.task-sidebar .panel-body').exists()).toBe(true)
-		// Properties start collapsed so the page fits without a long scroll.
-		expect(wrapper.find('.properties-section').classes()).not.toContain('is-open')
+		// Properties are always open, next to the description, with no toggle.
+		expect(wrapper.find('.properties-section').exists()).toBe(true)
+		expect(wrapper.find('.properties-section__toggle').exists()).toBe(false)
+		expect(wrapper.findComponent({name: 'TaskProperties'}).exists()).toBe(true)
 		expect(wrapper.findComponent({name: 'TaskHeader'}).exists()).toBe(true)
 		expect(wrapper.findComponent({name: 'ActivityPanel'}).exists()).toBe(true)
 	})

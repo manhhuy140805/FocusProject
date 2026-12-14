@@ -68,30 +68,17 @@
 
 						<!-- Subtasks are managed as relations in the right panel's Related Tasks tab. -->
 
-						<section
-							class="properties-section"
-							:class="{'is-open': propertiesOpen}"
-						>
-							<button
-								type="button"
-								class="properties-section__toggle"
-								aria-controls="task-properties-body"
-								:aria-expanded="propertiesOpen"
-								@click="propertiesOpen = !propertiesOpen"
-							>
-								<span class="icon is-grey">
-									<Icon icon="list" />
-								</span>
-								<span class="properties-section__label">
-									{{ $t('task.detail.properties.title') }}
-								</span>
-								<Icon
-									icon="chevron-down"
-									class="properties-section__chevron"
-								/>
-							</button>
+
+
+						<!-- Marker element for scroll-to-bottom button visibility -->
+						<div
+							ref="contentBottomMarker"
+							class="content-bottom-marker"
+						/>
+
+						<!-- Properties always sit with the description in the same block. -->
+						<section class="properties-section">
 							<div
-								v-show="propertiesOpen"
 								id="task-properties-body"
 								class="properties-section__body"
 							>
@@ -120,12 +107,6 @@
 								</TaskProperties>
 							</div>
 						</section>
-
-						<!-- Marker element for scroll-to-bottom button visibility -->
-						<div
-							ref="contentBottomMarker"
-							class="content-bottom-marker"
-						/>
 					</div>
 				</div>
 
@@ -403,11 +384,6 @@ function readPanelCollapsed() {
 }
 
 const panelCollapsed = ref(readPanelCollapsed())
-// Properties start collapsed so the page fits without a long scroll; the
-// disclosure opens them, and any shortcut or action targeting one of the
-// fields expands the section again.
-const propertiesOpen = ref(false)
-
 function togglePanelCollapsed() {
 	panelCollapsed.value = !panelCollapsed.value
 	try {
@@ -618,10 +594,6 @@ function isPropertyField(name: FieldType): name is TaskPropertyField {
 function setFieldActive(fieldName: FieldType) {
 	if (panelCollapsed.value) {
 		togglePanelCollapsed()
-	}
-
-	if (isPropertyField(fieldName) || fieldName === 'timeTracking' || fieldName === 'moveProject') {
-		propertiesOpen.value = true
 	}
 
 	if (fieldName in activeSections) {
@@ -852,7 +824,10 @@ async function setRelatedTasksActive() {
 	// content and the detail panel scroll independently. contain: paint also
 	// keeps floating editor popups from spilling into the page scroll area.
 	@media screen and (min-width: $bp-laptop) {
-		block-size: calc(100dvh - var(--n, #{$navbar-height}));
+		// Fill exactly the space below the global header and the app content's
+		// top padding (the same two values .app-content uses for its
+		// padding-block-start), so the page itself never scrolls.
+		block-size: calc(100dvh - var(--shell-topbar-height, #{$navbar-height}) - var(--space-6, 2rem));
 		padding-block-end: 0;
 		contain: paint;
 	}
@@ -982,42 +957,6 @@ h2 .button {
 	}
 }
 
-.properties-section__toggle {
-	display: flex;
-	align-items: center;
-	gap: var(--space-2, .5rem);
-	inline-size: 100%;
-	padding: var(--space-2, .5rem) 0;
-	border: 0;
-	background: transparent;
-	color: var(--text);
-	font: inherit;
-	font-size: var(--text-meta);
-	font-weight: 600;
-	text-align: start;
-	cursor: pointer;
-	transition: color var(--transition-fast);
-
-	&:hover,
-	&:focus-visible {
-		color: var(--primary);
-	}
-}
-
-.properties-section__label {
-	flex: 1 1 auto;
-}
-
-.properties-section__chevron {
-	color: var(--text-muted);
-	font-size: .625rem;
-	transition: transform var(--transition-fast);
-}
-
-.properties-section.is-open .properties-section__chevron {
-	transform: rotate(180deg);
-}
-
 .properties-section__body {
 	padding-block: var(--space-2, .5rem) var(--space-4, 1rem);
 }
@@ -1085,11 +1024,21 @@ h2 .button {
 			flex: 1 1 0;
 			min-inline-size: 0;
 			min-block-size: 0;
-			overflow-y: auto;
-			overscroll-behavior: contain;
+			// No column-level scroll: the header stays put and each content
+			// section below scrolls on its own instead.
+			overflow: hidden;
 			// A finite value so the 48rem collapsed state can transition smoothly.
 			max-inline-size: 100%;
 			transition: max-inline-size var(--transition-panel);
+		}
+
+		// The description, reactions and the always-open properties form one
+		// block that scrolls on its own; inner paddings are untouched.
+		.detail-content {
+			flex: 1 1 auto;
+			min-block-size: 0;
+			overflow-y: auto;
+			overscroll-behavior: contain;
 		}
 
 		.task-sidebar {
