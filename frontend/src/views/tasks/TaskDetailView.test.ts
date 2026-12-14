@@ -398,21 +398,27 @@ describe('TaskDetailView Plane detail layout', () => {
 		sdk.patchTasksRead.mockImplementation(async () => ({data: serverTask(1)}))
 	})
 
-	it('keeps the editable property list in the right properties panel', async () => {
+	it('renders the editable property list in the main column below the description', async () => {
 		const wrapper = await mountDetail()
 
-		expect(wrapper.find('.task-sidebar .property-list').exists()).toBe(true)
-		expect(wrapper.find('.workspace-center .property-list').exists()).toBe(false)
-		expect(wrapper.find('.task-sidebar').text()).toContain('task.detail.properties.title')
+		expect(wrapper.find('.workspace-center .property-list').exists()).toBe(true)
+		expect(wrapper.find('.task-sidebar .property-list').exists()).toBe(false)
+		expect(wrapper.find('.workspace-center').text()).toContain('task.detail.properties.title')
 	})
 
-	it('shows the property summary chips under the header', async () => {
+	it('keeps the right panel to activity, files, related tasks and AI agent', async () => {
 		const wrapper = await mountDetail()
 
-		const chips = wrapper.findComponent({name: 'TaskPropertyChips'})
-		expect(chips.exists()).toBe(true)
-		expect(chips.props('task')).toMatchObject({id: 1, title: 'Task 1'})
-		expect(chips.props('canWrite')).toBe(true)
+		// shallowMount stubs ActivityPanel; assert it mounts and the sidebar no longer holds properties.
+		const sidebar = wrapper.find('.task-sidebar')
+		expect(sidebar.exists()).toBe(true)
+		expect(sidebar.find('.property-list').exists()).toBe(false)
+		expect(sidebar.text()).not.toContain('task.detail.properties.title')
+		expect(wrapper.findComponent({name: 'ActivityPanel'}).exists()).toBe(true)
+		// The property summary chips are gone: properties live in the main column.
+		expect(wrapper.findComponent({name: 'TaskPropertyChips'}).exists()).toBe(false)
+		// Subtasks are managed as relations in the Related Tasks tab, not as a section.
+		expect(wrapper.find('.subtasks').exists()).toBe(false)
 	})
 
 	it('renders the OpenProject shell with a main column and right tab panel', async () => {

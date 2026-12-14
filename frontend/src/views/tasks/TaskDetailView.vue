@@ -49,13 +49,6 @@
 						@delete="deleteTask()"
 					/>
 
-					<TaskPropertyChips
-						class="detail-chips"
-						:task="task"
-						:can-write="canWrite"
-						@activate="setFieldActive"
-					/>
-
 					<div class="detail-content">
 						<!-- Description -->
 						<div class="details content description">
@@ -74,54 +67,8 @@
 							:disabled="!canWrite"
 						/>
 
-						<!-- Subtasks -->
-						<div class="content details mbe-0 subtasks">
-							<h2 class="task-section-title">
-								<span class="icon is-grey">
-									<Icon icon="list" />
-								</span>
-								{{ $t('task.relation.kinds.subtask', task.related_tasks?.subtask?.length ?? 0) }}
-							</h2>
-							<TaskSubtasks
-								:task-id="taskId"
-								:initial-related-tasks="task.related_tasks"
-								:project-id="task.project_id"
-								:edit-enabled="canWrite"
-							/>
-						</div>
+						<!-- Subtasks are managed as relations in the right panel's Related Tasks tab. -->
 
-						<!-- Marker element for scroll-to-bottom button visibility -->
-						<div
-							ref="contentBottomMarker"
-							class="content-bottom-marker"
-						/>
-					</div>
-				</div>
-
-				<aside
-					ref="sidebar"
-					class="action-buttons task-sidebar"
-					:style="{'--sidebar-height': `${sidebarHeight}px`}"
-				>
-					<div
-						class="panel-head d-print-none"
-					>
-						<BaseButton
-							v-show="panelCollapsed"
-							v-tooltip="panelCollapsed ? $t('task.detail.expandPanel') : $t('task.detail.collapsePanel')"
-							v-cy="'taskDetail.togglePanel'"
-							class="toolbar-icon-button panel-toggle"
-							:aria-label="panelCollapsed ? $t('task.detail.expandPanel') : $t('task.detail.collapsePanel')"
-							:aria-expanded="!panelCollapsed"
-							@click="togglePanelCollapsed()"
-						>
-							<Icon :icon="panelCollapsed ? 'angle-right' : 'angle-left'" />
-						</BaseButton>
-					</div>
-					<div
-						v-show="!panelCollapsed"
-						class="panel-body"
-					>
 						<section
 							class="properties-section"
 							:class="{'is-open': propertiesOpen}"
@@ -175,7 +122,8 @@
 							</div>
 						</section>
 
-						<!-- Compact metadata footer: subscription, creator and last update. -->
+						<!-- Subscription lives here so it appears exactly once; creator and last
+							update are shown in the task header's meta line. -->
 						<div
 							v-if="task.id"
 							class="panel-meta d-print-none"
@@ -187,20 +135,40 @@
 								:model-value="task.subscription ?? null"
 								@toggle="toggleSubscription"
 							/>
-							<p
-								v-if="createdMetaText"
-								class="panel-meta__text"
-							>
-								{{ createdMetaText }}
-							</p>
-							<p
-								v-if="updatedMetaText"
-								class="panel-meta__text"
-							>
-								{{ updatedMetaText }}
-							</p>
 						</div>
 
+						<!-- Marker element for scroll-to-bottom button visibility -->
+						<div
+							ref="contentBottomMarker"
+							class="content-bottom-marker"
+						/>
+					</div>
+				</div>
+
+				<aside
+					ref="sidebar"
+					class="action-buttons task-sidebar"
+					:style="{'--sidebar-height': `${sidebarHeight}px`}"
+				>
+					<div
+						class="panel-head d-print-none"
+					>
+						<BaseButton
+							v-show="panelCollapsed"
+							v-tooltip="panelCollapsed ? $t('task.detail.expandPanel') : $t('task.detail.collapsePanel')"
+							v-cy="'taskDetail.togglePanel'"
+							class="toolbar-icon-button panel-toggle"
+							:aria-label="panelCollapsed ? $t('task.detail.expandPanel') : $t('task.detail.collapsePanel')"
+							:aria-expanded="!panelCollapsed"
+							@click="togglePanelCollapsed()"
+						>
+							<Icon :icon="panelCollapsed ? 'angle-right' : 'angle-left'" />
+						</BaseButton>
+					</div>
+					<div
+						v-show="!panelCollapsed"
+						class="panel-body"
+					>
 						<ActivityPanel
 							ref="activityPanel"
 							:can-write="canWrite"
@@ -247,11 +215,9 @@ import BaseButton from '@/components/base/BaseButton.vue'
 import TaskTimeTracking from '@/components/time-tracking/TaskTimeTracking.vue'
 import Description from '@/components/tasks/partials/Description.vue'
 import ActivityPanel from '@/components/tasks/workspace/ActivityPanel.vue'
-import TaskSubtasks from '@/components/tasks/workspace/TaskSubtasks.vue'
 import TaskHeader from '@/components/tasks/workspace/TaskHeader.vue'
 import TaskProperties, {withAutoEndDate} from '@/components/tasks/workspace/TaskProperties.vue'
 import type {TaskPropertyField} from '@/components/tasks/workspace/TaskProperties.vue'
-import TaskPropertyChips from '@/components/tasks/workspace/TaskPropertyChips.vue'
 import Reactions from '@/components/input/Reactions.vue'
 
 import {getDefaultProjectView, getProjectViewId} from '@/helpers/projectView'
@@ -279,8 +245,6 @@ import {useBaseStore} from '@/stores/base'
 import {useConfigStore} from '@/stores/config'
 
 import {useTitle} from '@/composables/useTitle'
-import {formatDateSince} from '@/helpers/time/formatDate'
-import {getDisplayName} from '@/helpers/user'
 import {useTaskDetailShortcuts} from '@/composables/useTaskDetailShortcuts'
 import {useDelayedLoading} from '@/composables/useDelayedLoading'
 
@@ -376,17 +340,6 @@ const taskTitle = computed(() => {
 })
 useTitle(taskTitle)
 
-// Compact panel footer texts: who created the task and when it last changed.
-const createdMetaText = computed(() => {
-	const created = task.value.created
-	if (!created || new Date(created).getFullYear() <= 1) return ''
-	return t('task.detail.created', [formatDateSince(created), getDisplayName(task.value.created_by)])
-})
-const updatedMetaText = computed(() => {
-	const updated = task.value.updated
-	if (!updated || new Date(updated).getFullYear() <= 1) return ''
-	return t('task.detail.updated', [formatDateSince(updated)])
-})
 
 const lastProject = computed(() => {
 	const backRoute = router.options.history.state?.back
@@ -1038,10 +991,6 @@ h2 .button {
 	padding-block-start: .75rem;
 }
 
-.detail-chips {
-	padding-block-start: var(--space-3, .75rem);
-}
-
 .properties-section {
 	border-block-end: 1px solid var(--border-subtle);
 
@@ -1138,8 +1087,7 @@ h2 .button {
 		min-inline-size: 0;
 	}
 
-	.detail-content,
-	.detail-chips {
+	.detail-content {
 		min-inline-size: 0;
 	}
 }
@@ -1260,9 +1208,6 @@ h2 .button {
 		padding: var(--space-3, .75rem);
 	}
 
-	.detail-chips {
-		flex-wrap: wrap;
-	}
 }
 
 .scroll-to-comments-button {
