@@ -90,6 +90,12 @@
 									@dragenter="() => expandWhileDragging(bucket)"
 								>
 									<span
+										v-if="bucket.hex_color"
+										class="bucket-color-dot"
+										:style="{backgroundColor: `#${bucket.hex_color}`}"
+										aria-hidden="true"
+									/>
+									<span
 										v-if="bucket.id !== 0 && (view.done_bucket_id === bucket.id || view.default_bucket_id === bucket.id)"
 										class="bucket-status"
 									>
@@ -180,6 +186,35 @@
 												$t('project.kanban.limit', {limit: bucket.limit > 0 ? bucket.limit : $t('misc.notSet')})
 											}}
 										</DropdownItem>
+										<DropdownItem
+											icon="palette"
+											@click.stop="() => {
+												showBucketColorPicker = showBucketColorPicker === bucket.id ? null : bucket.id
+												bucketColorDraft = bucket.hex_color ? `#${bucket.hex_color}` : ''
+											}"
+										>
+											{{ $t('project.kanban.bucketColor') }}
+										</DropdownItem>
+										<div
+											v-if="showBucketColorPicker === bucket.id"
+											class="field bucket-color-field"
+											@click.stop
+										>
+											<div class="control">
+												<ColorPicker
+													v-model="bucketColorDraft"
+													:resettable="false"
+												/>
+											</div>
+											<div class="control">
+												<XButton
+													:aria-label="$t('misc.save')"
+													:icon="['far', 'save']"
+													:shadow="false"
+													@click="() => {saveBucketColor(bucket.id); showBucketColorPicker = null}"
+												/>
+											</div>
+										</div>
 										<DropdownItem
 											v-tooltip="$t('project.kanban.doneBucketHintExtended')"
 											:icon-class="{'has-text-success': bucket.id === view.done_bucket_id}"
@@ -418,6 +453,7 @@ import DisplayPopup from '@/components/project/partials/DisplayPopup.vue'
 import KanbanCard from '@/components/tasks/partials/KanbanCard.vue'
 import Dropdown from '@/components/misc/Dropdown.vue'
 import DropdownItem from '@/components/misc/DropdownItem.vue'
+import ColorPicker from '@/components/input/ColorPicker.vue'
 import Skeleton from '@/components/misc/Skeleton.vue'
 
 import {
@@ -510,6 +546,8 @@ const newTaskError = ref<{ [id: number]: boolean }>({})
 const newTaskInputFocused = ref(false)
 
 const showSetLimitInput = ref(false)
+const showBucketColorPicker = ref<number | null>(null)
+const bucketColorDraft = ref('')
 const collapsedBuckets = ref<CollapsedBuckets>({})
 const dragExpandedBuckets = ref(new Set<number>())
 
@@ -612,7 +650,7 @@ const saveBucketLimitMutation = useUpdateBucketMutation(t('project.kanban.bucket
 const bucketPageMutation = useLoadBucketPageMutation()
 const getBucketById = (id: number) => buckets.value.find(bucket => bucket.id === id)
 
-type BucketPatch = {id: number} & Partial<Pick<BucketResponse, 'title' | 'limit' | 'position'>>
+type BucketPatch = {id: number} & Partial<Pick<BucketResponse, 'title' | 'limit' | 'position' | 'hex_color'>>
 
 // The update is a PUT: the fields the caller does not touch come from the cached bucket.
 function updateBucket(patch: BucketPatch, mutation = updateBucketMutation) {
@@ -948,6 +986,17 @@ async function saveBucketLimit(bucketId: number, limit: number) {
 
 const setBucketLimitCancel = ref<ReturnType<typeof setTimeout> | null>(null)
 
+async function saveBucketColor(bucketId: number) {
+	let hex = bucketColorDraft.value.trim()
+	if (hex.startsWith('#')) {
+		hex = hex.slice(1)
+	}
+	if (hex !== '' && !/^[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/.test(hex)) {
+		return
+	}
+	await updateBucket({id: bucketId, hex_color: hex}, updateBucketMutation)
+}
+
 async function setBucketLimit(bucketId: number, now: boolean = false) {
 	const limit = parseInt(bucketLimitInputRef.value?.value || '')
 
@@ -1064,6 +1113,19 @@ function unCollapseBucket(bucket: BucketResponse) {
 
 	--loader-border-color: var(--grey-500);
   }
+}
+
+// Inline bucket color editing inside the bucket options dropdown.
+.bucket-color-field {
+	display: flex;
+	align-items: center;
+	gap: .5rem;
+	padding: .5rem .75rem;
+
+	:deep(.color-picker-container) {
+		inline-size: 100%;
+		justify-content: flex-start;
+	}
 }
 </style>
 
@@ -1322,6 +1384,14 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 			display: inline-flex;
 			align-items: center;
 			gap: var(--space-1, .25rem);
+			flex-shrink: 0;
+		}
+
+		.bucket-color-dot {
+			display: inline-block;
+			inline-size: .5rem;
+			block-size: .5rem;
+			border-radius: var(--radius-full, 50%);
 			flex-shrink: 0;
 		}
 

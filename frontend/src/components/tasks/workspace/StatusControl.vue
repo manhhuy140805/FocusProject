@@ -10,6 +10,7 @@
 				v-cy="'taskDetail.statusControl'"
 				class="status-control"
 				:class="[`is-${statusKind}`, {'is-pending': isPending}]"
+				:style="statusStyle"
 				:aria-label="$t('task.detail.statusControlLabel')"
 				:aria-expanded="open"
 				:disabled="isPending"
@@ -170,7 +171,8 @@ const options = computed<StatusOption[]>(() => {
 				id: bucket.id ?? `bucket-${bucket.title}`,
 				label: bucket.title,
 				icon: isDone ? 'check' : 'circle',
-				color: bucket.hex_color || undefined,
+				// The API stores hex colors without the leading '#'.
+				color: bucket.hex_color ? `#${bucket.hex_color}` : undefined,
 				isDone,
 				bucketId: bucket.id,
 			}
@@ -229,6 +231,17 @@ const statusIcon = computed<IconProp>(() => currentOption.value?.icon ?? 'circle
 const iconColor = computed(() => {
 	if (statusKind.value === 'done') return undefined
 	return currentOption.value?.color
+})
+
+// Tint the whole control with the bucket color so the status reads at a glance.
+const statusStyle = computed(() => {
+	const hex = currentOption.value?.color
+	if (!hex || statusKind.value === 'done') return undefined
+	return {
+		'--status-color': hex,
+		background: `color-mix(in srgb, ${hex} 14%, var(--scheme-main))`,
+		borderColor: `color-mix(in srgb, ${hex} 45%, var(--border))`,
+	}
 })
 
 const isPending = computed(() => moveMutation.isPending.value || updateTask.isPending.value)
@@ -322,8 +335,14 @@ async function changeStatus(option: StatusOption) {
 	}
 
 	&.is-open {
+		// Without a custom bucket color, fall back to a primary tint.
 		border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
 		background: color-mix(in srgb, var(--primary) 8%, var(--scheme-main));
+	}
+
+	// With a bucket color the inline style overrides these; the icon picks the color up.
+	.status-control__icon {
+		color: var(--status-color, inherit);
 	}
 }
 

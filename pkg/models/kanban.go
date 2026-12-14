@@ -46,6 +46,10 @@ type Bucket struct {
 	// How many tasks can be at the same time on this board max
 	Limit int64 `xorm:"default 0" json:"limit" minimum:"0" valid:"range(0|9223372036854775807)"`
 
+	// The bucket color as a hex string without the leading '#'. Used to tint
+	// the bucket in the kanban view and the status control in the task detail.
+	HexColor string `xorm:"varchar(6) null" json:"hex_color" valid:"hexcolor" maxLength:"7" doc:"The bucket color as a hex string without the leading '#'"`
+
 	// The number of tasks currently in this bucket
 	Count int64 `xorm:"-" json:"count"`
 
@@ -357,6 +361,7 @@ func (b *Bucket) Update(s *xorm.Session, _ web.Auth) (err error) {
 			"title",
 			"limit",
 			"position",
+			"hex_color",
 		).
 		Update(b)
 	return

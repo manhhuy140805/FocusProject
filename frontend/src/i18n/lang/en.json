@@ -741,6 +741,7 @@
       "addTask": "Add a task",
       "addAnotherTask": "Add another task",
       "addBucket": "Create a bucket",
+      "bucketColor": "Color",
       "addBucketPlaceholder": "Enter the new bucket title…",
       "deleteHeaderBucket": "Delete the bucket",
       "deleteBucketText1": "Are you sure you want to delete this bucket?",

@@ -9514,6 +9514,11 @@ const docTemplate = `{
                         }
                     ]
                 },
+                "hex_color": {
+                    "description": "The bucket color as a hex string without the leading '#'. Used to tint\nthe bucket in the kanban view and the status control in the task detail.",
+                    "type": "string",
+                    "maxLength": 7
+                },
                 "id": {
                     "description": "The unique, numeric id of this bucket.",
                     "type": "integer"

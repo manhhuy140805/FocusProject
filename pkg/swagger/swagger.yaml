@@ -281,6 +281,12 @@ definitions:
         allOf:
         - $ref: '#/definitions/user.User'
         description: The user who initially created the bucket.
+      hex_color:
+        description: |-
+          The bucket color as a hex string without the leading '#'. Used to tint
+          the bucket in the kanban view and the status control in the task detail.
+        maxLength: 7
+        type: string
       id:
         description: The unique, numeric id of this bucket.
         type: integer
