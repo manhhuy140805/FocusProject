@@ -82,7 +82,7 @@
 									'is-default-bucket': bucket.id !== 0 && view.default_bucket_id === bucket.id,
 								}"
 								:data-bucket-id="bucket.id"
-								:style="{'--bucket-accent': bucketAccent(bucketIndex)}"
+								:style="{'--bucket-accent': bucket.hex_color ? `#${bucket.hex_color}` : bucketAccent(bucketIndex)}"
 							>
 								<div
 									class="bucket-header"
