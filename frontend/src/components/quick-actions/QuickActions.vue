@@ -211,6 +211,7 @@ import {type ComponentPublicInstance, computed, ref, watch, watchEffect, onBefor
 import {useQuickAddMode} from '@/composables/useQuickAddMode'
 import {useI18n} from 'vue-i18n'
 import {useRouter} from 'vue-router'
+import {taskRoute} from '@/helpers/task'
 
 import {useTasks} from '@/composables/useTasks'
 import {useQueries} from '@tanstack/vue-query'
@@ -842,10 +843,7 @@ async function doAction(type: ACTION_TYPE, item: QuickActionItem) {
 				channel.close()
 				window.quickEntry?.showMainWindow()
 			} else {
-				await router.push({
-					name: 'task.detail',
-					params: {id: (item as ITask).id},
-				})
+				await router.push(taskRoute(item as ITask))
 			}
 			closeQuickActions()
 			break

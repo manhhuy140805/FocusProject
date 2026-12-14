@@ -14,6 +14,7 @@
 <script lang="ts" setup>
 import {nodeViewProps, NodeViewWrapper} from '@tiptap/vue-3'
 import {useRouter} from 'vue-router'
+import {taskRoute} from '@/helpers/task'
 
 import type {Task as ITask} from '@/client/generated'
 import TaskLinkPill from './TaskLinkPill.vue'
@@ -27,10 +28,7 @@ function open(task: ITask) {
 	if (props.editor.isEditable) {
 		return
 	}
-	router.push({
-		name: 'task.detail',
-		params: {id: task.id},
-	})
+	router.push(taskRoute(task))
 }
 </script>
 

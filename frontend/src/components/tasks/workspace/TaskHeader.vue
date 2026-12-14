@@ -43,7 +43,7 @@
 				> &gt; </span>
 				<RouterLink
 					v-if="parentTask"
-					:to="{ name: 'task.detail', params: { id: parentTask.id } }"
+					:to="taskRoute(parentTask)"
 					class="task-header__parent"
 				>
 					{{ parentTask.title }}
@@ -231,7 +231,7 @@ import {useProjects} from '@/composables/useProjects'
 import {useCopyToClipboard} from '@/composables/useCopyToClipboard'
 import {getProjectTitle} from '@/helpers/getProjectTitle'
 import {getDisplayName} from '@/helpers/user'
-import {getTaskIdentifier} from '@/helpers/task'
+import {getTaskIdentifier, taskRoute} from '@/helpers/task'
 import {formatDateSince} from '@/helpers/time/formatDate'
 import {success} from '@/message'
 
@@ -292,7 +292,7 @@ const updatedMeta = computed(() => isRealDate(props.task.updated)
 	: '')
 
 async function copyLink() {
-	const resolved = router.resolve({name: 'task.detail', params: {id: props.task.id ?? 0}})
+	const resolved = router.resolve(taskRoute(props.task))
 	const absoluteURL = new URL(resolved.href, window.location.origin).href
 
 	await copy(absoluteURL)

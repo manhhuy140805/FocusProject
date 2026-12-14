@@ -231,6 +231,7 @@ import {useDebounceFn, useElementSize, useIntersectionObserver, useMutationObser
 import {klona} from 'klona/lite'
 
 import {useTask} from '@/composables/useTask'
+import {fetchTaskIdByIndex} from '@/client/queries/tasks'
 import {createTaskDraft, mergeTask} from '@/helpers/task'
 
 import type {Task as ITask} from '@/client/generated'
@@ -290,7 +291,9 @@ import {useRestoreTaskMutation} from '@/client/queries/trash'
 import {useFocusAfterRemoval} from '@/composables/useFocusAfterRemoval'
 
 const props = defineProps<{
-	taskId: number,
+	taskId?: number,
+	projectKey?: string,
+	index?: number,
 }>()
 
 const router = useRouter()
@@ -318,8 +321,16 @@ const timeTrackingEnabled = computed(() => configStore.isProFeatureEnabled(PRO_F
 	&& !authStore.isLinkShareAuth)
 const baseStore = useBaseStore()
 
+// Tasks addressed by their per-project ticket code (project + index) resolve
+// to the numeric id once; the task query then works as usual.
+const resolvedTaskId = ref<number | null>(null)
+const effectiveTaskId = computed(() => props.taskId ?? resolvedTaskId.value ?? 0)
+const needsIndexResolution = computed(() =>
+	Boolean(props.projectKey && props.index && !props.taskId && resolvedTaskId.value === null),
+)
+
 const taskQuery = useTask(
-	() => props.taskId ?? 0,
+	() => effectiveTaskId.value,
 	() => [
 		'reactions',
 		'is_unread',
@@ -583,6 +594,25 @@ function resetSections() {
 	}
 	revealSectionsWithData()
 }
+
+// One-shot resolution of /tasks/:project/:index addresses. After the id is
+// known the regular task query takes over; failures mirror the by-id error
+// handling (missing tasks go to the not-found page).
+let indexResolutionStarted = false
+watch(needsIndexResolution, async (needed) => {
+	if (!needed || indexResolutionStarted) return
+	indexResolutionStarted = true
+	try {
+		resolvedTaskId.value = await fetchTaskIdByIndex(props.projectKey!, props.index!)
+	} catch (e) {
+		const action = taskLoadErrorAction(e)
+		if (action?.action === 'notFound') {
+			router.replace({name: 'not-found'})
+			return
+		}
+		error(e)
+	}
+}, {immediate: true})
 
 watch(taskQuery.task, async (loaded, previous) => {
 	if (!loaded) return

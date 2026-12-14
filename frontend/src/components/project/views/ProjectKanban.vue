@@ -462,6 +462,7 @@ import {
 	saveCollapsedBucketState,
 } from '@/helpers/saveCollapsedBucketState'
 import {calculateItemPosition} from '@/helpers/calculateItemPosition'
+import {taskRoute} from '@/helpers/task'
 
 import {getSavedFilterIdFromProjectId, isSavedFilterProject} from '@/client/queries/projects'
 import {savedFilterQuery} from '@/client/queries/savedFilters'
@@ -616,10 +617,7 @@ const router = useRouter()
 const touchStartY = ref(0)
 
 function openTask(task: TaskResponse) {
-	router.push({
-		name: 'task.detail',
-		params: {id: task.id},
-	})
+	router.push(taskRoute(task))
 }
 
 function onHandleTouchStart(e: TouchEvent) {

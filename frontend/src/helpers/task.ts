@@ -41,6 +41,22 @@ export function createReminderDraft(data: Partial<TaskReminder> = {}): TaskRemin
 	}
 }
 
+// The canonical task detail address uses the per-project ticket code
+// (project + index) so URLs stay meaningful within their project. Tasks
+// without a usable index keep the legacy numeric-id address.
+export function taskRoute(task: Pick<Task, 'id' | 'project_id' | 'index'> | null | undefined) {
+	if (!task?.id) {
+		return {name: 'home'}
+	}
+	if ((task.project_id ?? 0) > 0 && (task.index ?? 0) > 0) {
+		return {
+			name: 'task.detail.byIndex',
+			params: {project: String(task.project_id), index: String(task.index)},
+		}
+	}
+	return {name: 'task.detail', params: {id: task.id}}
+}
+
 export function getTaskIdentifier(task: Pick<Task, 'identifier' | 'index'> | null | undefined): string {
 	if (!task) return ''
 	return task.identifier && task.identifier !== `-${task.index}`

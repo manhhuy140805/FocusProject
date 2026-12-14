@@ -70,7 +70,7 @@ import {useDelayedLoading} from '@/composables/useDelayedLoading'
 import {useUpdateTaskMutation} from '@/client/queries/taskMutations'
 
 import type {Task as ITask} from '@/client/generated'
-import {getHexColor, getTaskIdentifier} from '@/helpers/task'
+import {getHexColor, getTaskIdentifier, taskRoute} from '@/helpers/task'
 
 const props = defineProps<{
 	task: ITask,
@@ -86,7 +86,7 @@ const copy = useCopyToClipboard()
 const {t} = useI18n({useScope: 'global'})
 
 async function copyUrl() {
-	const route = router.resolve({name: 'task.detail', params: {id: props.task.id ?? 0}})
+	const route = router.resolve(taskRoute(props.task))
 	const absoluteURL = new URL(route.href, window.location.origin).href
 
 	await copy(absoluteURL)

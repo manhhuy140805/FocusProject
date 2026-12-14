@@ -66,7 +66,7 @@ async function mountDetail(taskId = 1, {visited = [], stubs = {}}: {visited?: Ro
 		history: createMemoryHistory(),
 		routes: [
 			{path: '/', component: {render: () => null}},
-			{path: '/tasks/:id', name: 'task.detail', component: {render: () => null}},
+			{path: '/tasks/:id', name: 'task.detail', component: {render: () => null}}, {path: '/tasks/:project/:index', name: 'task.detail.byIndex', component: {render: () => null}},
 			{path: '/projects/:projectId', name: 'project.index', component: {render: () => null}},
 			{path: '/:pathMatch(.*)*', name: 'not-found', component: {render: () => null}},
 		],

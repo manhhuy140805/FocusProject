@@ -34,7 +34,7 @@ function createTestRouter() {
 	return createRouter({
 		history: createMemoryHistory(),
 		routes: [
-			{path: '/tasks/:id', name: 'task.detail', component: {render: () => null}},
+			{path: '/tasks/:id', name: 'task.detail', component: {render: () => null}}, {path: '/tasks/:project/:index', name: 'task.detail.byIndex', component: {render: () => null}},
 			{path: '/projects/:projectId', name: 'project.index', component: {render: () => null}},
 		],
 	})

@@ -74,7 +74,7 @@ async function mountInbox() {
 		routes: [
 			{path: '/', name: 'home', component: StubView},
 			{path: '/notifications', name: 'notifications.index', component: StubView},
-			{path: '/tasks/:id', name: 'task.detail', component: StubView},
+			{path: '/tasks/:id', name: 'task.detail', component: StubView}, {path: '/tasks/:project/:index', name: 'task.detail.byIndex', component: StubView},
 			{path: '/projects/:projectId', name: 'project.index', component: StubView},
 			{path: '/teams/:id/edit', name: 'teams.edit', component: StubView},
 			{path: '/user/settings/feeds', name: 'user.settings.feeds', component: StubView},

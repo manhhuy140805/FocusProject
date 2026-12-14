@@ -54,7 +54,7 @@
 				/>
 
 				<RouterLink
-					:to="{ name: 'task.detail', params: {id: task.id} }"
+					:to="taskRoute(task)"
 					class="kanban-card__title-link"
 					draggable="false"
 					@click.exact.prevent.stop="openTaskDetail()"
@@ -180,6 +180,7 @@ import ChecklistSummary from './ChecklistSummary.vue'
 import CommentCount from './CommentCount.vue'
 
 import {getHexColor, getTaskIdentifier} from '@/helpers/task'
+import {taskRoute} from '@/helpers/task'
 import {getChecklistStatistics} from '@/helpers/checklistFromText'
 import {getDisplayName} from '@/helpers/user'
 import type {Task as ITask} from '@/client/generated'
@@ -296,10 +297,7 @@ async function toggleTaskDone(task: TaskResponse) {
 
 function openTaskDetail() {
 	if (props.pending) return
-	router.push({
-		name: 'task.detail',
-		params: {id: props.task.id},
-	})
+	router.push(taskRoute(props.task))
 }
 
 const coverImageBlobUrl = ref<string | null>(null)

@@ -94,6 +94,11 @@ async function mountHome(path = '/') {
 				component: StubView,
 			},
 			{
+				path: '/tasks/:project/:index',
+				name: 'task.detail.byIndex',
+				component: StubView,
+			},
+			{
 				path: '/projects/:projectId',
 				name: 'task.index',
 				component: StubView,

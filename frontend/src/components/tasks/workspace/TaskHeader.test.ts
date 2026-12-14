@@ -77,7 +77,7 @@ async function mountHeader(overrides: Record<string, unknown> = {}) {
 		history: createMemoryHistory(),
 		routes: [
 			{path: '/', component: {render: () => null}},
-			{path: '/tasks/:id', name: 'task.detail', component: {render: () => null}},
+			{path: '/tasks/:id', name: 'task.detail', component: {render: () => null}}, {path: '/tasks/:project/:index', name: 'task.detail.byIndex', component: {render: () => null}},
 			{path: '/projects/:projectId', name: 'project.index', component: {render: () => null}},
 		],
 	})
@@ -134,7 +134,8 @@ describe('TaskHeader', () => {
 		await flushPromises()
 
 		expect(copy).toHaveBeenCalledOnce()
-		expect(copy.mock.calls[0]![0]).toBe(new URL('/tasks/42', window.location.origin).href)
+		// The canonical link uses the per-project ticket address.
+		expect(copy.mock.calls[0]![0]).toBe(new URL('/tasks/7/7', window.location.origin).href)
 		expect(message.success).toHaveBeenCalledWith({message: 'task.detail.linkCopied'})
 	})
 

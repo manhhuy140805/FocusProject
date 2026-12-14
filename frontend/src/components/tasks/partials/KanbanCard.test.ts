@@ -122,7 +122,7 @@ const tooltip: Directive<HTMLElement, string | {content: string}> = {
 function mountCard(task: TaskResponse) {
 	const router = createRouter({
 		history: createMemoryHistory(),
-		routes: [{path: '/tasks/:id', name: 'task.detail', component: {render: () => null}}],
+		routes: [{path: '/tasks/:id', name: 'task.detail', component: {render: () => null}}, {path: '/tasks/:project/:index', name: 'task.detail.byIndex', component: {render: () => null}}],
 	})
 	return shallowMount(KanbanCard, {
 		props: {task, projectId: 1},

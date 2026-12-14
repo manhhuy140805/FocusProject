@@ -211,7 +211,7 @@
 							@update:modelValue="toggleTaskDone({...task, done: $event})"
 						/>
 						<RouterLink
-							:to="{ name: route.name as string, params: { id: task.id } }"
+							:to="taskRoute(task)"
 							:class="{ 'is-strikethrough': task.done}"
 						>
 							<span
@@ -298,12 +298,11 @@
 <script setup lang="ts">
 import {ref, reactive, computed} from 'vue'
 import {useI18n} from 'vue-i18n'
-import {useRoute} from 'vue-router'
 
 import {useTasks} from '@/composables/useTasks'
 import {useDelayedLoading} from '@/composables/useDelayedLoading'
 import {useCreateTaskRelationMutation, useDeleteTaskRelationMutation, useUpdateTaskMutation} from '@/client/queries/taskMutations'
-import {createTaskDraft, getTaskIdentifier} from '@/helpers/task'
+import {createTaskDraft, getTaskIdentifier, taskRoute} from '@/helpers/task'
 import type {Task as ITask} from '@/client/generated'
 import type {TaskRelation as ITaskRelation} from '@/client/generated'
 import {RELATION_KINDS} from '@/types/IRelationKind'
@@ -361,7 +360,6 @@ const {createNewTask} = useQuickAddTask()
 const updateTask = useUpdateTaskMutation()
 const projectList = useProjects()
 const authStore = useAuthStore()
-const route = useRoute()
 const {t, te} = useI18n({useScope: 'global'})
 
 function tFallback(key: string, fallback: string) {
