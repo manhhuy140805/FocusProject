@@ -3,12 +3,8 @@
 		class="task-property-chips"
 		:class="{'is-readonly': !canWrite}"
 	>
-		<div class="task-property-chip task-property-chip--state">
-			<BucketSelect
-				:task="task"
-				:can-write="canWrite"
-			/>
-		</div>
+		<!-- Status lives in the prominent status control under the title; the
+			breadcrumb already shows the current kanban bucket. -->
 
 		<component
 			:is="canWrite ? BaseButton : 'span'"
@@ -96,7 +92,6 @@ import {formatDisplayDate} from '@/helpers/time/formatDate'
 
 import BaseButton from '@/components/base/BaseButton.vue'
 import AssigneeList from '@/components/tasks/partials/AssigneeList.vue'
-import BucketSelect from '@/components/tasks/partials/BucketSelect.vue'
 import PriorityLabel from '@/components/tasks/partials/PriorityLabel.vue'
 
 export type TaskChipField = 'assignees' | 'dueDate' | 'priority' | 'startDate'

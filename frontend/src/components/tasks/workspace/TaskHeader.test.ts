@@ -43,6 +43,10 @@ const stubs = {
 		props: ['task', 'canWrite'],
 		template: '<div class="heading" :data-can-write="String(canWrite)"><span class="title task-id">{{ task.id }}</span></div>',
 	},
+	StatusControl: {
+		props: ['task', 'canWrite'],
+		template: '<div class="status-control" :data-can-write="String(canWrite)" />',
+	},
 	BucketSelect: {
 		props: ['task', 'canWrite'],
 		template: '<span class="bucket-select" :data-can-write="String(canWrite)" />',
@@ -115,7 +119,7 @@ describe('TaskHeader', () => {
 		expect(wrapper.find('.heading').attributes('data-can-write')).toBe('true')
 		expect(wrapper.find('[data-cy="taskDetail.copyLink"]').exists()).toBe(true)
 		expect(wrapper.find('.panel-toggle').exists()).toBe(true)
-		expect(wrapper.find('.button--mark-done').exists()).toBe(true)
+		expect(wrapper.find('.status-control').exists()).toBe(true)
 		expect(wrapper.find('.favorite-button').exists()).toBe(true)
 		expect(wrapper.find('.task-actions-menu').exists()).toBe(true)
 		expect(wrapper.find('[data-cy="taskDetail.moreActions"]').exists()).toBe(true)
@@ -138,12 +142,10 @@ describe('TaskHeader', () => {
 		const wrapper = await mountHeader()
 
 		await wrapper.find('.back-button').trigger('click')
-		await wrapper.find('.button--mark-done').trigger('click')
 		await wrapper.find('.favorite-button').trigger('click')
 		await wrapper.find('.panel-toggle').trigger('click')
 
 		expect(wrapper.emitted('back')).toHaveLength(1)
-		expect(wrapper.emitted('toggleDone')).toHaveLength(1)
 		expect(wrapper.emitted('toggleFavorite')).toHaveLength(1)
 		expect(wrapper.emitted('togglePanel')).toHaveLength(1)
 	})
@@ -151,7 +153,7 @@ describe('TaskHeader', () => {
 	it('hides write controls when canWrite is false without hiding navigation', async () => {
 		const wrapper = await mountHeader({props: {canWrite: false}})
 
-		expect(wrapper.find('.button--mark-done').exists()).toBe(false)
+		expect(wrapper.find('.status-control').attributes('data-can-write')).toBe('false')
 		expect(wrapper.find('.favorite-button').exists()).toBe(false)
 		expect(wrapper.find('.task-actions-menu').exists()).toBe(false)
 		expect(wrapper.find('.heading').attributes('data-can-write')).toBe('false')

@@ -294,6 +294,11 @@ async function cancel(event: KeyboardEvent) {
 }
 
 .title.task-id {
+	// OpenProject-style task identifier: large, quiet, gray-blue.
+	font-size: 1.75rem;
+	font-weight: 600;
+	line-height: 1.2;
+	letter-spacing: .01em;
 	color: var(--grey-400);
 	white-space: nowrap;
 }

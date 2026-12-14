@@ -38,7 +38,6 @@
 						:panel-collapsed="panelCollapsed"
 						:time-tracking-enabled="timeTrackingEnabled"
 						@back="goBack()"
-						@toggleDone="toggleTaskDone()"
 						@toggleFavorite="toggleFavorite()"
 						@togglePanel="togglePanelCollapsed()"
 						@toggleSubscription="toggleSubscription"
@@ -175,6 +174,33 @@
 								</TaskProperties>
 							</div>
 						</section>
+
+						<!-- Compact metadata footer: subscription, creator and last update. -->
+						<div
+							v-if="task.id"
+							class="panel-meta d-print-none"
+						>
+							<TaskSubscription
+								entity="task"
+								type="button"
+								:entity-id="task.id"
+								:model-value="task.subscription ?? null"
+								@toggle="toggleSubscription"
+							/>
+							<p
+								v-if="createdMetaText"
+								class="panel-meta__text"
+							>
+								{{ createdMetaText }}
+							</p>
+							<p
+								v-if="updatedMetaText"
+								class="panel-meta__text"
+							>
+								{{ updatedMetaText }}
+							</p>
+						</div>
+
 						<ActivityPanel
 							ref="activityPanel"
 							:can-write="canWrite"
@@ -235,6 +261,8 @@ import {playPopSound} from '@/helpers/playPop'
 import {isTypingTarget, matchesKey, parseKey} from '@/helpers/shortcut'
 import {taskLoadErrorAction} from './taskDetailError'
 import TaskInTrashNotice from '@/components/tasks/partials/TaskInTrashNotice.vue'
+
+import TaskSubscription from '@/components/misc/Subscription.vue'
 import ProjectInTrashNotice from '@/components/project/ProjectInTrashNotice.vue'
 
 import {
@@ -250,6 +278,8 @@ import {useBaseStore} from '@/stores/base'
 import {useConfigStore} from '@/stores/config'
 
 import {useTitle} from '@/composables/useTitle'
+import {formatDateSince} from '@/helpers/time/formatDate'
+import {getDisplayName} from '@/helpers/user'
 import {useTaskDetailShortcuts} from '@/composables/useTaskDetailShortcuts'
 import {useDelayedLoading} from '@/composables/useDelayedLoading'
 
@@ -334,6 +364,18 @@ const taskTitle = computed(() => {
 	return trashedTask.value ? t('trash.taskInTrashTitle') : task.value.title
 })
 useTitle(taskTitle)
+
+// Compact panel footer texts: who created the task and when it last changed.
+const createdMetaText = computed(() => {
+	const created = task.value.created
+	if (!created || new Date(created).getFullYear() <= 1) return ''
+	return t('task.detail.created', [formatDateSince(created), getDisplayName(task.value.created_by)])
+})
+const updatedMetaText = computed(() => {
+	const updated = task.value.updated
+	if (!updated || new Date(updated).getFullYear() <= 1) return ''
+	return t('task.detail.updated', [formatDateSince(updated)])
+})
 
 const lastProject = computed(() => {
 	const backRoute = router.options.history.state?.back
@@ -1018,6 +1060,21 @@ h2 .button {
 	padding-block: var(--space-2, .5rem) var(--space-4, 1rem);
 }
 
+.panel-meta {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1, .25rem);
+	padding-block: var(--space-3, .75rem);
+	border-block-start: 1px solid var(--border-subtle);
+}
+
+.panel-meta__text {
+	margin-block: 0;
+	color: var(--text-muted);
+	font-size: var(--text-meta-xs);
+	line-height: var(--leading-normal);
+}
+
 .task-sidebar {
 	grid-area: sidebar;
 	container: task-sidebar / inline-size;
@@ -1092,7 +1149,7 @@ h2 .button {
 		.task-sidebar {
 			flex-grow: 0;
 			flex-shrink: 0;
-			flex-basis: clamp(var(--activity-panel-min-width), 26vw, var(--activity-panel-max-width));
+			flex-basis: clamp(var(--activity-panel-min-width), 30vw, var(--activity-panel-max-width));
 			min-block-size: 0;
 			max-block-size: none;
 			display: flex;

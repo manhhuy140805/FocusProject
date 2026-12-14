@@ -88,24 +88,15 @@
 		<!-- OpenProject-style status row: the state control on the left, the
 			metadata on the right, all on one vertically centered line. -->
 		<div
-			v-if="canWrite || createdMeta || updatedMeta"
+			v-if="task.id"
 			class="task-header__status-row"
 		>
-			<div
-				v-if="canWrite"
-				class="action-buttons header-toolbar task-header__toolbar d-print-none"
-			>
-				<XButton
-					v-shortcut="SHORTCUTS.taskDetail.done"
-					:class="{'is-pending': !task.done}"
-					class="button--mark-done"
-					icon="check-double"
-					variant="secondary"
-					@click="$emit('toggleDone')"
-				>
-					{{ task.done ? $t('task.detail.undone') : $t('task.detail.done') }}
-				</XButton>
-			</div>
+			<!-- OpenProject/Linear-style status control: the prominent state button
+				with a dropdown of every configured workflow status. -->
+			<StatusControl
+				:task="task"
+				:can-write="canWrite"
+			/>
 
 			<p
 				v-if="task.id"
@@ -116,7 +107,7 @@
 					v-if="createdMeta"
 					class="task-meta__separator"
 					aria-hidden="true"
-				>·</span>
+				>|</span>
 				<span
 					v-if="createdMeta"
 					class="task-meta__created"
@@ -127,7 +118,7 @@
 					v-if="updatedMeta"
 					class="task-meta__separator"
 					aria-hidden="true"
-				>·</span>
+				>|</span>
 				<span
 					v-if="updatedMeta"
 					class="task-meta__updated"
@@ -243,7 +234,7 @@ import {formatDateSince} from '@/helpers/time/formatDate'
 import {success} from '@/message'
 
 import BaseButton from '@/components/base/BaseButton.vue'
-import XButton from '@/components/input/Button.vue'
+import StatusControl from '@/components/tasks/workspace/StatusControl.vue'
 import Dropdown from '@/components/misc/Dropdown.vue'
 import DropdownItem from '@/components/misc/DropdownItem.vue'
 import TaskSubscription from '@/components/misc/Subscription.vue'
@@ -260,7 +251,6 @@ const props = defineProps<{
 
 defineEmits<{
 	back: [],
-	toggleDone: [],
 	toggleFavorite: [],
 	togglePanel: [],
 	toggleSubscription: [subscribed: boolean],

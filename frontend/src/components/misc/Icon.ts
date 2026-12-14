@@ -18,6 +18,7 @@ import {
 	faBell,
 	faBolt,
 	faCalendar,
+	faCalendarDay,
 	faCheck,
 	faCheckDouble,
 	faChessKnight,
@@ -143,6 +144,7 @@ library.add(faBars)
 library.add(faBell)
 library.add(faBellSlash)
 library.add(faCalendar)
+library.add(faCalendarDay)
 library.add(faCalendarAlt)
 library.add(faCheck)
 library.add(faCheckDouble)

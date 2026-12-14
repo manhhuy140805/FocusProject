@@ -236,6 +236,12 @@
 						>
 							{{ $t('task.attributes.done') }}
 						</span>
+						<span
+							v-else
+							class="relation-status is-todo"
+						>
+							{{ $t('task.detail.statusTodo') }}
+						</span>
 						<PriorityLabel
 							:priority="task.priority ?? 0"
 							:done="task.done"
@@ -275,7 +281,7 @@
 			v-if="showEmptyNotice"
 			class="none"
 		>
-			{{ $t('task.relation.noneYet') }}
+			{{ isSubtasksMode ? $t('task.relation.noSubtasksYet') : $t('task.relation.noneYet') }}
 		</p>
 
 		<ConfirmationDialog
@@ -800,6 +806,11 @@ async function toggleTaskDone(task: ITask) {
 	&.is-done {
 		background: color-mix(in srgb, var(--status-success) 14%, transparent);
 		color: var(--status-success);
+	}
+
+	&.is-todo {
+		background: var(--grey-100);
+		color: var(--text-muted);
 	}
 }
 
