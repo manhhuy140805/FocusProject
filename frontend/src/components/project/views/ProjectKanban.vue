@@ -63,7 +63,7 @@
 
 					<BucketDraggable
 						v-bind="DRAG_OPTIONS"
-						:model-value="buckets"
+						:model-value="displayBuckets"
 						group="buckets"
 						:disabled="!canWrite || newTaskInputFocused || dragLocked"
 						tag="ul"
@@ -640,6 +640,21 @@ const boardParams = computed(() => ({...params.value, filter_timezone: authStore
 const board = useKanban(projectId, () => props.viewId, boardParams)
 const queryClient = useQueryClient()
 const buckets = board.buckets
+
+// The default bucket is the backlog: it always reads in ticket-code order,
+// smallest first, regardless of the stored drag order. The other buckets keep
+// their manual (drag) order.
+const displayBuckets = computed<BucketResponse[]>(() => {
+	const defaultId = props.view?.default_bucket_id
+	if (!defaultId) {
+		return buckets.value
+	}
+	return buckets.value.map(bucket => (
+		bucket.id === defaultId && (bucket.tasks?.length ?? 0) > 1
+			? {...bucket, tasks: [...bucket.tasks ?? []].sort((a, b) => (a.index ?? 0) - (b.index ?? 0))}
+			: bucket
+	))
+})
 const createBucketMutation = useCreateBucketMutation()
 const deleteBucketMutation = useDeleteBucketMutation(t('project.kanban.deleteBucketSuccess'))
 const updateBucketMutation = useUpdateBucketMutation()
