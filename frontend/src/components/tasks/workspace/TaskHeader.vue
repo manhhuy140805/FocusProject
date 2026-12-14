@@ -102,7 +102,8 @@
 				v-if="task.id"
 				class="task-meta"
 			>
-				<span class="task-meta__id">#{{ task.id }}</span>
+				<!-- The per-project ticket code (identifier), matching the kanban and relations. -->
+				<span class="task-meta__id">{{ getTaskIdentifier(task) }}</span>
 				<span
 					v-if="createdMeta"
 					class="task-meta__separator"
@@ -230,6 +231,7 @@ import {useProjects} from '@/composables/useProjects'
 import {useCopyToClipboard} from '@/composables/useCopyToClipboard'
 import {getProjectTitle} from '@/helpers/getProjectTitle'
 import {getDisplayName} from '@/helpers/user'
+import {getTaskIdentifier} from '@/helpers/task'
 import {formatDateSince} from '@/helpers/time/formatDate'
 import {success} from '@/message'
 
