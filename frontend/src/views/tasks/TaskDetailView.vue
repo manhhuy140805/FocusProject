@@ -253,9 +253,6 @@ const baseStore = useBaseStore()
 // to the numeric id once; the task query then works as usual.
 const resolvedTaskId = ref<number | null>(null)
 const effectiveTaskId = computed(() => props.taskId ?? resolvedTaskId.value ?? 0)
-const needsIndexResolution = computed(() =>
-	Boolean(props.projectKey && props.index && !props.taskId && resolvedTaskId.value === null),
-)
 
 const taskQuery = useTask(
 	() => effectiveTaskId.value,
@@ -507,24 +504,30 @@ function resetSections() {
 	revealSectionsWithData()
 }
 
-// One-shot resolution of /tasks/:project/:index addresses. After the id is
-// known the regular task query takes over; failures mirror the by-id error
-// handling (missing tasks go to the not-found page).
-let indexResolutionStarted = false
-watch(needsIndexResolution, async (needed) => {
-	if (!needed || indexResolutionStarted) return
-	indexResolutionStarted = true
-	try {
-		resolvedTaskId.value = await fetchTaskIdByIndex(props.projectKey!, props.index!)
-	} catch (e) {
-		const action = taskLoadErrorAction(e)
-		if (action?.action === 'notFound') {
-			router.replace({name: 'not-found'})
+// Resolution of /tasks/:project/:index addresses. Re-runs whenever the
+// address changes: navigating from one ticket to another reuses this
+// component, so the id has to be resolved again. After the id is known the
+// regular task query takes over; failures mirror the by-id error handling
+// (missing tasks go to the not-found page).
+watch(
+	() => [props.projectKey, props.index] as const,
+	async ([projectKey, index]) => {
+		if (!projectKey || !index || props.taskId) {
 			return
 		}
-		error(e)
-	}
-}, {immediate: true})
+		try {
+			resolvedTaskId.value = await fetchTaskIdByIndex(projectKey, index)
+		} catch (e) {
+			const action = taskLoadErrorAction(e)
+			if (action?.action === 'notFound') {
+				router.replace({name: 'not-found'})
+				return
+			}
+			error(e)
+		}
+	},
+	{immediate: true},
+)
 
 watch(taskQuery.task, async (loaded, previous) => {
 	if (!loaded) return
@@ -827,7 +830,9 @@ async function setRelatedTasksActive() {
 		// Fill exactly the space below the global header (the app content's
 		// top padding above is the header height itself), so the page itself
 		// never scrolls.
-		block-size: calc(100dvh - var(--topbar-height, #{$navbar-height}));
+		// Fill the space between the header-height top padding and the 20px
+		// bottom padding, so the page itself never scrolls.
+		block-size: calc(100dvh - var(--topbar-height, #{$navbar-height}) - 1.25rem);
 		padding-block-end: 0;
 		contain: paint;
 	}
@@ -1167,8 +1172,9 @@ h2 .button {
 // unscoped: .app-content is an ancestor of this view.
 @media (width >= 1024px) {
 	.app-content:has(.task-view-container) {
-		padding-block-start: var(--topbar-height, #{$navbar-height});
-		padding-inline: 0;
+		// Top padding equals the global header height; the other three sides
+		// keep a slim 20px gutter.
+		padding: var(--topbar-height, #{$navbar-height}) 1.25rem 1.25rem;
 	}
 }
 // global style to override position when the modal task detail is active
