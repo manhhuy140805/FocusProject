@@ -953,7 +953,8 @@ h2 .button {
 .detail-content {
 	min-inline-size: 0;
 
-	padding-block-start: .75rem;
+	// Completes the header's 16px row rhythm: status row to description.
+	padding-block-start: 1rem;
 }
 
 .properties-section {

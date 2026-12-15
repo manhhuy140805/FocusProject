@@ -1,37 +1,45 @@
 <template>
 	<div class="heading">
-		<div class="tw:flex tw:items-center md:tw:items-stretch tw:flex-col tw:gap-1 task-properties">
-			<div class="tw:flex tw:items-center tw:gap-2">
-				<ColorBubble
-					v-if="task.hex_color !== ''"
-					:color="getHexColor(task.hex_color)"
-				/>
-				<BaseButton @click="copyUrl">
-					<span class="title task-id">
-						{{ textIdentifier }}
-					</span>
-				</BaseButton>
-			</div>
+		<!-- Compact OpenProject/Linear-style title line: ticket code, work
+			package type and title share one row. -->
+		<div class="heading__title-line task-properties">
+			<ColorBubble
+				v-if="task.hex_color !== ''"
+				:color="getHexColor(task.hex_color)"
+			/>
+			<BaseButton
+				class="task-id-button"
+				@click="copyUrl"
+			>
+				<span class="title task-id">
+					{{ textIdentifier }}
+				</span>
+			</BaseButton>
 			<Done
 				:is-done="task.done"
 			/>
+			<h1
+				ref="titleElement"
+				class="title input"
+				:class="{'disabled': !canWrite, 'is-editable': canWrite && !editing, 'is-editing': editing}"
+				:contenteditable="editing ? 'true' : undefined"
+				:tabindex="canWrite ? 0 : undefined"
+				:aria-label="canWrite ? $t('task.attributes.title') : undefined"
+				:spellcheck="false"
+				@click="startEditing"
+				@input="handleTitleInput"
+				@blur="finishEditing($event.target as HTMLElement)"
+				@keydown.enter.prevent.stop="handleEnter($event)"
+				@keydown.esc.prevent.stop="cancel($event)"
+			>
+				<template v-if="!editing && typePrefix !== ''">
+					<span class="task-type">{{ typePrefix }}</span>{{ titleWithoutType }}
+				</template>
+				<template v-else>
+					{{ (task.title ?? '').trim() }}
+				</template>
+			</h1>
 		</div>
-		<h1
-			ref="titleElement"
-			class="title input"
-			:class="{'disabled': !canWrite, 'is-editable': canWrite && !editing, 'is-editing': editing}"
-			:contenteditable="editing ? 'true' : undefined"
-			:tabindex="canWrite ? 0 : undefined"
-			:aria-label="canWrite ? $t('task.attributes.title') : undefined"
-			:spellcheck="false"
-			@click="startEditing"
-			@input="handleTitleInput"
-			@blur="finishEditing($event.target as HTMLElement)"
-			@keydown.enter.prevent.stop="handleEnter($event)"
-			@keydown.esc.prevent.stop="cancel($event)"
-		>
-			{{ (task.title ?? '').trim() }}
-		</h1>
 		<CustomTransition name="fade">
 			<span
 				v-if="loading && saving"
@@ -96,6 +104,13 @@ const updateTask = useUpdateTaskMutation()
 const loading = useDelayedLoading(updateTask.isPending)
 
 const textIdentifier = computed(() => getTaskIdentifier(props.task))
+
+// A leading "[EPIC]"/"[FEATURE]"/… tag in the title doubles as the work
+// package type: shown as a bold blue uppercase token while the title is
+// read-only, and edited as plain text once the title is being edited.
+const TYPE_PREFIX_RE = /^\[[^\]]+\]\s*/
+const typePrefix = computed(() => (props.task.title ?? '').trim().match(TYPE_PREFIX_RE)?.[0]?.trim() ?? '')
+const titleWithoutType = computed(() => (props.task.title ?? '').trim().replace(TYPE_PREFIX_RE, ''))
 
 // Since loading is global state, this variable ensures we're only showing the saving icon when saving the description.
 const saving = ref(false)
@@ -242,9 +257,25 @@ async function cancel(event: KeyboardEvent) {
 	align-items: stretch;
 	gap: .25rem;
 	text-transform: none;
+}
 
-	@media screen and (max-width: $tablet) {
-		align-items: start;
+// One compact row: color bubble, ticket code, done indicator and title.
+.heading__title-line {
+	display: flex;
+	align-items: center;
+	gap: .5rem;
+	min-inline-size: 0;
+	flex-wrap: wrap;
+
+	.color-bubble {
+		flex-shrink: 0;
+	}
+
+	// The title takes the remaining space of the row and wraps inside
+	// itself, so code, type and title start on one shared line.
+	.title.input {
+		flex: 1 1 20rem;
+		min-inline-size: 0;
 	}
 }
 
@@ -264,12 +295,11 @@ async function cancel(event: KeyboardEvent) {
 	min-block-size: $task-title-height;
 	margin-inline-end: 0;
 
-	// OpenProject-style work package title: the most prominent text on the
-	// page, large but not a display heading, and always bold. The weight
-	// beats the global heading rule, which pins headings to 400.
-	font-size: 1.375rem;
+	// OpenProject-style work package title: prominent but compact. The
+	// weight beats the global heading rule, which pins headings to 400.
+	font-size: 1.5rem;
 	font-weight: 600 !important;
-	line-height: 1.35;
+	line-height: 1.3;
 
 	// Plane-style inline title: looks like text until hovered or being edited.
 	&.is-editable {
@@ -294,13 +324,36 @@ async function cancel(event: KeyboardEvent) {
 }
 
 .title.task-id {
-	// OpenProject-style task identifier: large, quiet, gray-blue.
-	font-size: 1.75rem;
-	font-weight: 600;
+	// Compact ticket code, same size as the title but quiet.
+	font-size: 1.5rem;
+	font-weight: 500;
 	line-height: 1.2;
 	letter-spacing: .01em;
 	color: var(--grey-400);
 	white-space: nowrap;
+}
+
+.task-id-button {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+
+	&:hover,
+	&:focus-visible {
+		background: transparent;
+		color: var(--grey-500);
+	}
+}
+
+.task-type {
+	// The [EPIC]/[FEATURE] tag in the title, styled like a work package
+	// type. A fixed blue keeps it readable in both theme variants, since the
+	// theme's --primary follows the project accent (monochrome here).
+	color: #2563eb;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .02em;
 }
 
 .color-bubble {

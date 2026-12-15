@@ -102,8 +102,6 @@
 				v-if="task.id"
 				class="task-meta"
 			>
-				<!-- The per-project ticket code (identifier), matching the kanban and relations. -->
-				<span class="task-meta__id">{{ getTaskIdentifier(task) }}</span>
 				<span
 					v-if="createdMeta"
 					class="task-meta__separator"
@@ -127,6 +125,11 @@
 					{{ updatedMeta }}
 				</span>
 			</p>
+
+			<ChecklistSummary
+				v-if="task.id"
+				:task="task"
+			/>
 
 			<div
 				v-if="canWrite"
@@ -208,8 +211,6 @@
 				</Dropdown>
 			</div>
 		</div>
-
-		<ChecklistSummary :task="task" />
 	</header>
 </template>
 
@@ -225,7 +226,7 @@ import {useProjects} from '@/composables/useProjects'
 import {useCopyToClipboard} from '@/composables/useCopyToClipboard'
 import {getProjectTitle} from '@/helpers/getProjectTitle'
 import {getDisplayName} from '@/helpers/user'
-import {getTaskIdentifier, taskRoute} from '@/helpers/task'
+import {taskRoute} from '@/helpers/task'
 import {formatDateSince} from '@/helpers/time/formatDate'
 import {success} from '@/message'
 
@@ -296,7 +297,8 @@ async function copyLink() {
 .task-header {
 	display: flex;
 	flex-direction: column;
-	gap: var(--space-3, .75rem);
+	// 16px between the breadcrumb bar, the title line and the status row.
+	gap: 1rem;
 	min-inline-size: 0;
 }
 
@@ -308,7 +310,6 @@ async function copyLink() {
 	align-items: center;
 	gap: var(--space-2, .5rem) var(--space-4, 1rem);
 	min-inline-size: 0;
-	padding-block: .125rem;
 }
 
 .task-header__quick-actions {
@@ -325,7 +326,6 @@ async function copyLink() {
 	align-items: center;
 	gap: var(--space-2, .5rem);
 	min-inline-size: 0;
-	padding-block-end: var(--space-2, .5rem);
 }
 
 .back-button {
@@ -333,8 +333,17 @@ async function copyLink() {
 	align-items: center;
 	gap: var(--space-1, .25rem);
 	min-inline-size: 0;
-	padding-inline: var(--space-2, .5rem);
-	color: var(--text-secondary);
+	min-block-size: 2.25rem;
+	padding-inline: .5rem;
+	font-size: var(--text-meta);
+	color: var(--text-muted);
+	background: transparent;
+	border: 1px solid transparent;
+	box-shadow: none;
+
+	.icon {
+		font-size: .875rem;
+	}
 
 	&:hover,
 	&:focus-visible {
@@ -350,7 +359,7 @@ async function copyLink() {
 
 .subtitle {
 	display: flex;
-	flex-wrap: wrap;
+	flex-wrap: nowrap;
 	align-items: center;
 	gap: var(--space-1, .25rem);
 	flex: 1 1 18rem;
@@ -358,10 +367,13 @@ async function copyLink() {
 	margin-block-end: 0;
 	color: var(--text-muted);
 	font-size: var(--text-meta);
-	line-height: var(--leading-normal);
+	line-height: 1.4;
+	// Keep the navigation on one line; long names truncate.
+	overflow: hidden;
+	white-space: nowrap;
 
 	a {
-		color: var(--text-secondary);
+		color: var(--text-muted);
 		font-weight: 500;
 
 		&:hover,
@@ -396,17 +408,11 @@ async function copyLink() {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: var(--space-1, .25rem) var(--space-2, .5rem);
+	gap: var(--space-1, .25rem) .375rem;
 	margin: 0;
 	color: var(--text-muted);
 	font-size: var(--text-meta);
 	line-height: var(--leading-normal);
-}
-
-.task-meta__id {
-	font-variant-numeric: tabular-nums;
-	font-weight: 600;
-	color: var(--text-secondary);
 }
 
 .task-meta__separator {
@@ -422,8 +428,11 @@ async function copyLink() {
 	align-items: center;
 }
 
-.task-header :deep(.checklist-summary) {
-	align-self: flex-start;
+.task-header__status-row :deep(.checklist-summary) {
+	// Inline, compact: part of the status line instead of its own row.
+	display: inline-flex;
+	align-self: center;
+	margin-inline-start: .25rem;
 }
 
 @media screen and (max-width: $tablet) {
@@ -475,8 +484,9 @@ async function copyLink() {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	inline-size: 2.5rem;
-	min-block-size: $button-height;
+	inline-size: 2.25rem;
+	min-block-size: 2.25rem;
+	font-size: .875rem;
 	border-radius: $radius;
 	border: 1px solid var(--grey-300);
 	color: var(--grey-600);
