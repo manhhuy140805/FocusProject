@@ -1,7 +1,6 @@
 <template>
 	<Dropdown
 		class="task-type-combobox"
-		@close="close"
 	>
 		<template #trigger="{toggleOpen, open}">
 			<BaseButton
