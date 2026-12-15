@@ -230,27 +230,22 @@
 						</RouterLink>
 					</div>
 					<div class="task-indicators">
+						<!-- To-do / Done chip, the same component the kanban cards use. -->
 						<RouterLink
-							v-if="task.done"
 							:to="taskRoute(task)"
-							class="relation-status is-done"
+							class="state-chip-link"
 						>
-							{{ $t('task.attributes.done') }}
+							<TaskStateChip :done="task.done ?? false" />
 						</RouterLink>
+						<!-- Plus the workflow status tag: the bucket the task sits in. -->
 						<RouterLink
-							v-else-if="statusBucket(task) !== null"
+							v-if="!task.done && statusBucket(task) !== null"
 							:to="taskRoute(task)"
-							class="relation-status is-bucket"
+							class="status-tag"
 							:style="bucketStyle(statusBucket(task) as Bucket)"
 						>
+							<Icon icon="columns" />
 							{{ statusBucket(task)?.title }}
-						</RouterLink>
-						<RouterLink
-							v-else
-							:to="taskRoute(task)"
-							class="relation-status is-todo"
-						>
-							{{ $t('task.detail.statusTodo') }}
 						</RouterLink>
 						<PriorityLabel
 							:priority="task.priority ?? 0"
@@ -315,6 +310,7 @@ import {useCreateTaskRelationMutation, useDeleteTaskRelationMutation, useUpdateT
 import {createTaskDraft, getTaskIdentifier, taskRoute} from '@/helpers/task'
 import type {Task as ITask} from '@/client/generated'
 import type {TaskRelation as ITaskRelation} from '@/client/generated'
+import Icon from '@/components/misc/Icon.ts'
 import {RELATION_KINDS} from '@/types/IRelationKind'
 import type {Bucket} from '@/client/generated'
 import {formatDateLong, formatDisplayDate, formatISO} from '@/helpers/time/formatDate'
@@ -331,6 +327,7 @@ import ConfirmationDialog from '@/components/misc/ConfirmationDialog.vue'
 import {error, success} from '@/message'
 import {useQuickAddTask} from '@/composables/useQuickAddTask'
 import {PROJECT_VIEW_KINDS} from '@/constants/projectView'
+import TaskStateChip from '@/components/tasks/partials/TaskStateChip.vue'
 import {useProjects} from '@/composables/useProjects'
 import {useAuthStore} from '@/stores/auth'
 import {playPopSound} from '@/helpers/playPop'
@@ -836,39 +833,42 @@ async function toggleTaskDone(task: ITask) {
 	}
 }
 
-.relation-status {
-	padding-inline: .4rem;
-	border-radius: var(--radius-full);
-	background: var(--grey-100);
-	color: var(--text-muted);
-	font-size: var(--text-meta-xs);
-	font-weight: 600;
-	line-height: 1.6;
+.status-tag {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1, .25rem);
+	padding: .125rem .375rem;
+	border: 1px solid var(--border-subtle);
+	border-radius: var(--radius-sm);
+	background: var(--grey-200);
+	color: var(--scheme-main);
+	font-size: .75rem;
+	line-height: 1.2;
 	white-space: nowrap;
 	text-decoration: none;
 
-	// The chip links to the task's detail page.
+	svg {
+		inline-size: .75rem;
+		block-size: .75rem;
+	}
+
 	&:hover,
 	&:focus-visible {
 		filter: brightness(.95);
 		text-decoration: none;
 	}
+}
 
-	&.is-done {
-		background: color-mix(in srgb, var(--status-success) 14%, transparent);
-		color: var(--status-success);
-	}
+.state-chip-link {
+	text-decoration: none;
 
-	&.is-todo {
-		background: var(--grey-100);
-		color: var(--text-muted);
-	}
+	&:hover,
+	&:focus-visible {
+		text-decoration: none;
 
-	&.is-bucket {
-		// The bucket color is set inline; a light fallback keeps the chip
-		// readable when a bucket has no color configured.
-		background: var(--grey-200);
-		color: var(--scheme-main);
+		.task-state-chip {
+			filter: brightness(.95);
+		}
 	}
 }
 

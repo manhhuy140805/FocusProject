@@ -85,16 +85,10 @@
 
 			<div class="footer kanban-card__footer">
 				<div class="footer__meta">
-					<span
+					<TaskStateChip
 						v-if="task.done"
-						class="card-state is-done"
-					>
-						<Icon
-							icon="check-circle"
-							aria-hidden="true"
-						/>
-						{{ $t('task.attributes.done') }}
-					</span>
+						:done="task.done"
+					/>
 					<PriorityLabel
 						v-if="showPriority"
 						:priority="task.priority"
@@ -175,6 +169,7 @@ import PriorityLabel from '@/components/tasks/partials/PriorityLabel.vue'
 import OverdueIndicator from '@/components/tasks/partials/OverdueIndicator.vue'
 import ProgressBar from '@/components/misc/ProgressBar.vue'
 import Done from '@/components/misc/Done.vue'
+import TaskStateChip from '@/components/tasks/partials/TaskStateChip.vue'
 import Labels from '@/components/tasks/partials/Labels.vue'
 import ChecklistSummary from './ChecklistSummary.vue'
 import CommentCount from './CommentCount.vue'
@@ -597,35 +592,7 @@ onBeforeUnmount(() => {
 
 .footer__meta > .icon,
 .due-date,
-.priority-label,
-.card-state {
-	display: inline-flex;
-	align-items: center;
-	gap: var(--space-1, .25rem);
-	padding: .125rem .375rem;
-	border: 1px solid var(--border-subtle);
-	border-radius: var(--radius-sm);
-	background-color: var(--surface-primary);
-	color: var(--text-secondary);
-	font-size: .75rem;
-	line-height: 1.2;
-	white-space: nowrap;
-}
-
-.card-state {
-	svg {
-		inline-size: .75rem;
-		block-size: .75rem;
-	}
-
-	&.is-done {
-		border-color: color-mix(in srgb, var(--status-success) 35%, var(--border-subtle));
-		background-color: color-mix(in srgb, var(--status-success) 14%, var(--surface-primary));
-		color: var(--success-text, var(--status-success));
-	}
-}
-
-.due-date {
+.priority-label {
 	.icon {
 		margin: 0;
 	}

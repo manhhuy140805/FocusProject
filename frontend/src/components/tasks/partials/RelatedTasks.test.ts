@@ -257,11 +257,14 @@ describe('RelatedTasks', () => {
 		// Each card has its title link plus a status chip link to the task.
 		expect(wrapper.findAll('.related-tasks .task .task-main a')).toHaveLength(2)
 		expect(wrapper.findAll('.related-tasks .task .task-main a')[0]!.text()).toContain('Open subtask')
-		const chips = wrapper.findAll('.relation-status')
+		// Each card shows the shared kanban state chip; no bucket data means
+		// no extra status tag here.
+		const chips = wrapper.findAllComponents({name: 'TaskStateChip'})
 		expect(chips).toHaveLength(2)
-		expect(chips[1]!.classes()).toContain('is-done')
-		// Every status chip links to its task's detail page.
-		const chipLinks = wrapper.findAll('.relation-status').map(chip => chip.findComponent({name: 'RouterLink'}))
+		expect(chips[0]!.props('done')).toBe(false)
+		expect(chips[1]!.props('done')).toBe(true)
+		// Every state chip links to its task's detail page.
+		const chipLinks = wrapper.findAll('.state-chip-link').map(chip => chip.findComponent({name: 'RouterLink'}))
 		expect(chipLinks).toHaveLength(2)
 		expect(chipLinks[0]!.props('to')).toMatchObject({name: 'task.detail.byIndex', params: {project: '7', index: '1'}})
 		expect(chipLinks[1]!.props('to')).toMatchObject({name: 'task.detail.byIndex', params: {project: '7', index: '1'}})
