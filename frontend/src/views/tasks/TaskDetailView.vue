@@ -114,7 +114,7 @@
 					ref="sidebar"
 					class="action-buttons task-sidebar"
 					:class="{'is-resizing': panelResizing}"
-					:style="{'--sidebar-height': `${sidebarHeight}px`, '--activity-panel-current-width': panelWidth ? `${panelWidth}px` : null}"
+					:style="{'--sidebar-height': `${sidebarHeight}px`, '--activity-panel-current-width': panelWidth ? `${panelWidth}px` : undefined}"
 				>
 					<div
 						v-show="!panelCollapsed"

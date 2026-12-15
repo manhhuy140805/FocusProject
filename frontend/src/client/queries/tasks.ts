@@ -187,6 +187,9 @@ export function taskQuery(id: number, expand: TaskExpansion = []) {
 // task has moved, so the returned task is always the current one.
 export async function fetchTaskIdByIndex(project: string, index: number): Promise<number> {
 	const result = await tasksReadByIndex({path: {project, index}})
+	if (result.data.id == null) {
+		throw new Error(`Task index ${index} not found in project ${project}`)
+	}
 	return result.data.id
 }
 

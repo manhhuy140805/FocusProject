@@ -671,7 +671,7 @@ function updateBucket(patch: BucketPatch, mutation = updateBucketMutation) {
 	return mutation.mutateAsync({
 		project: projectId.value,
 		view: props.viewId,
-		bucket: {title: cached.title, limit: cached.limit, position: cached.position, ...patch},
+		bucket: {title: cached.title, limit: cached.limit, position: cached.position, hex_color: cached.hex_color ?? '', ...patch},
 	})
 }
 const initialLoading = board.isLoading

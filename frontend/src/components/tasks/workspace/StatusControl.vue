@@ -112,7 +112,7 @@ import {error, success} from '@/message'
 import {playPopSound} from '@/helpers/playPop'
 
 interface StatusOption {
-	id: number | 'done' | 'todo',
+	id: number | string,
 	label: string,
 	icon: IconProp,
 	color?: string,
@@ -169,7 +169,7 @@ const options = computed<StatusOption[]>(() => {
 				|| Boolean(props.task.done && bucket.id === currentBucket.value?.id)
 			return {
 				id: bucket.id ?? `bucket-${bucket.title}`,
-				label: bucket.title,
+				label: bucket.title ?? '',
 				icon: isDone ? 'check' : 'circle',
 				// The API stores hex colors without the leading '#'.
 				color: bucket.hex_color ? `#${bucket.hex_color}` : undefined,
