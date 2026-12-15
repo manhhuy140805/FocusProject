@@ -202,8 +202,8 @@ describe('TaskHeader', () => {
 		expect(wrapper.find('nav.subtitle').text()).toContain('Parent work item')
 		expect(wrapper.find('.task-title-block').exists()).toBe(true)
 		expect(wrapper.find('.task-title-block .heading').exists()).toBe(true)
-		// The meta line shows the per-project ticket code, not the global task id.
-		expect(wrapper.find('.task-meta').text()).toContain('TEST')
+		// The ticket code lives once, in the title line — not in the meta row.
+		expect(wrapper.find('.task-meta').text()).not.toContain('TEST')
 		expect(wrapper.find('.task-meta').text()).toContain('task.detail.created')
 		expect(wrapper.find('.task-header__actions [data-cy="taskDetail.copyLink"]').exists()).toBe(true)
 	})
