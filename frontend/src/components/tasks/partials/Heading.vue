@@ -319,8 +319,9 @@ async function cancel(event: KeyboardEvent) {
 }
 
 .title.task-id {
-	// Compact ticket code, same size as the title but quiet.
-	font-size: 1.5rem;
+	// Subtle identifying metadata: smaller than the type token and title,
+	// quiet gray, still readable.
+	font-size: 1.3125rem;
 	font-weight: 500;
 	line-height: 1.2;
 	letter-spacing: .01em;
