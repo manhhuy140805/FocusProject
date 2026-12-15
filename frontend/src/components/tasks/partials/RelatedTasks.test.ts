@@ -268,7 +268,6 @@ describe('RelatedTasks', () => {
 		expect(chipLinks).toHaveLength(2)
 		expect(chipLinks[0]!.props('to')).toMatchObject({name: 'task.detail.byIndex', params: {project: '7', index: '1'}})
 		expect(chipLinks[1]!.props('to')).toMatchObject({name: 'task.detail.byIndex', params: {project: '7', index: '1'}})
-		expect(wrapper.find('.priority-label-stub').text()).toBe('4')
 		expect(wrapper.find('.assignee-list-stub').text()).toBe('1')
 		expect(wrapper.find('.subtask-due').exists()).toBe(true)
 		expect(wrapper.find('.task-relations-toolbar #showSubtaskFormButton').exists()).toBe(true)

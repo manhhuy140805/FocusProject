@@ -252,10 +252,6 @@
 							<Icon icon="columns" />
 							{{ statusBucket(task)?.title }}
 						</RouterLink>
-						<PriorityLabel
-							:priority="task.priority ?? 0"
-							:done="task.done"
-						/>
 						<AssigneeList
 							v-if="(task.assignees?.length ?? 0) > 0"
 							:assignees="task.assignees ?? []"
@@ -327,7 +323,6 @@ import BaseButton from '@/components/base/BaseButton.vue'
 import Multiselect from '@/components/input/Multiselect.vue'
 import FancyCheckbox from '@/components/input/FancyCheckbox.vue'
 import QuickAddMagic from '@/components/tasks/partials/QuickAddMagic.vue'
-import PriorityLabel from '@/components/tasks/partials/PriorityLabel.vue'
 import AssigneeList from '@/components/tasks/partials/AssigneeList.vue'
 import ConfirmationDialog from '@/components/misc/ConfirmationDialog.vue'
 

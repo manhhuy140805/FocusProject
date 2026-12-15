@@ -357,7 +357,6 @@
 												:task="task"
 												:project-id="projectId"
 												:pending="pendingTaskId === task.id"
-												:show-priority="isVisible('priority')"
 												:show-due-date="isVisible('dueDate')"
 												:show-labels="isVisible('labels')"
 												@taskCompletedRecurring="handleRecurringTaskCompletion"

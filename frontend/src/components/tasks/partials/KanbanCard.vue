@@ -89,12 +89,6 @@
 						v-if="task.done"
 						:done="task.done"
 					/>
-					<PriorityLabel
-						v-if="showPriority"
-						:priority="task.priority"
-						:done="task.done"
-						class="priority-label"
-					/>
 					<span
 						v-if="showDueDate && hasDueDate"
 						v-tooltip="formatDateLong(task.due_date)"
@@ -165,7 +159,6 @@ import {useI18n} from 'vue-i18n'
 
 import {useGlobalNow} from '@/composables/useGlobalNow'
 
-import PriorityLabel from '@/components/tasks/partials/PriorityLabel.vue'
 import OverdueIndicator from '@/components/tasks/partials/OverdueIndicator.vue'
 import ProgressBar from '@/components/misc/ProgressBar.vue'
 import Done from '@/components/misc/Done.vue'
@@ -198,11 +191,9 @@ const props = withDefaults(defineProps<{
 	task: TaskResponse,
 	projectId: number,
 	pending?: boolean,
-	showPriority?: boolean,
 	showDueDate?: boolean,
 	showLabels?: boolean,
 }>(), {
-	showPriority: true,
 	showDueDate: true,
 	showLabels: true,
 })
@@ -579,20 +570,10 @@ onBeforeUnmount(() => {
 		padding-inline-start: 0;
 	}
 
-	.priority-label {
-		font-size: .75rem;
-	}
-
-	:deep(.priority-label .icon) {
-		block-size: 1rem;
-		padding-inline-end: .25rem;
-		margin-block-start: 0;
-	}
 }
 
 .footer__meta > .icon,
-.due-date,
-.priority-label {
+.due-date {
 	.icon {
 		margin: 0;
 	}
