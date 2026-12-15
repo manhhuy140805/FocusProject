@@ -64,6 +64,15 @@ export function getTaskIdentifier(task: Pick<Task, 'identifier' | 'index'> | nul
 		: `#${task.index ?? 0}`
 }
 
+// Many teams prefix the ticket code in the task title ("E7-T1 — Responsive
+// Pass"). In tight breadcrumbs only the code is useful; the em/en dash and
+// everything after it is dropped. Titles without a separator come back whole.
+export function getTicketCodeFromTitle(title: string | null | undefined): string {
+	if (!title) return ''
+	const [code] = title.split(/\s+[—–]\s+/)
+	return code.trim() || title
+}
+
 export function getHexColor(color?: string): string | undefined {
 	if (!color || color === '#') return undefined
 	return color.startsWith('#') ? color : `#${color}`

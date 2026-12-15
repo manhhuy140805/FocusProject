@@ -43,10 +43,11 @@
 				> &gt; </span>
 				<RouterLink
 					v-if="parentTask"
+					v-tooltip="parentTask.title"
 					:to="taskRoute(parentTask)"
 					class="task-header__parent"
 				>
-					{{ parentTask.title }}
+					{{ getTicketCodeFromTitle(parentTask.title) }}
 				</RouterLink>
 				<BucketSelect
 					:task="task"
@@ -63,16 +64,6 @@
 					@click="copyLink"
 				>
 					<Icon icon="link" />
-				</BaseButton>
-				<BaseButton
-					v-tooltip="panelCollapsed ? $t('task.detail.expandPanel') : $t('task.detail.collapsePanel')"
-					v-cy="'taskDetail.togglePanel'"
-					class="toolbar-icon-button panel-toggle"
-					:aria-label="panelCollapsed ? $t('task.detail.expandPanel') : $t('task.detail.collapsePanel')"
-					:aria-expanded="!panelCollapsed"
-					@click="$emit('togglePanel')"
-				>
-					<Icon :icon="panelCollapsed ? 'angle-right' : 'angle-left'" />
 				</BaseButton>
 			</div>
 		</div>
@@ -226,7 +217,7 @@ import {useProjects} from '@/composables/useProjects'
 import {useCopyToClipboard} from '@/composables/useCopyToClipboard'
 import {getProjectTitle} from '@/helpers/getProjectTitle'
 import {getDisplayName} from '@/helpers/user'
-import {taskRoute} from '@/helpers/task'
+import {getTicketCodeFromTitle, taskRoute} from '@/helpers/task'
 import {formatDateSince} from '@/helpers/time/formatDate'
 import {success} from '@/message'
 
@@ -241,14 +232,12 @@ import Heading from '@/components/tasks/partials/Heading.vue'
 const props = defineProps<{
 	task: ITask,
 	canWrite: boolean,
-	panelCollapsed: boolean,
 	timeTrackingEnabled: boolean,
 }>()
 
 defineEmits<{
 	back: [],
 	toggleFavorite: [],
-	togglePanel: [],
 	openAttachments: [],
 	openRelatedTasks: [],
 	openTimeTracking: [],
