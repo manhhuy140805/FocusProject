@@ -84,7 +84,10 @@ test.describe('Suggestion popup positioning', () => {
 		const anchorBefore = await page.locator('[data-decoration-id]').first().boundingBox()
 		const popupBefore = await popup.boundingBox()
 
-		await editor.hover()
+		// Hover the visible suggestion anchor instead of the editor's
+		// center: with a long description in the per-section scroll layout,
+		// the element's center can sit behind the pinned task header.
+		await page.mouse.move(anchorBefore!.x + 10, anchorBefore!.y + 10)
 		await page.mouse.wheel(0, -200)
 		await page.waitForTimeout(600)
 
