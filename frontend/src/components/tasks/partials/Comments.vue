@@ -718,8 +718,8 @@ function getCommentUrl(commentId: string) {
 	flex-shrink: 0;
 	display: flex;
 	align-items: flex-end;
-	gap: .5rem;
-	padding-block: .5rem;
+	gap: .375rem;
+	padding-block: .25rem;
 	border-block-start: 1px solid var(--border-subtle);
 	background-color: var(--scheme-main);
 
@@ -732,10 +732,6 @@ function getCommentUrl(commentId: string) {
 		margin-block-end: .25rem;
 		color: var(--text-muted);
 		font-size: var(--text-meta-xs);
-	}
-
-	.comment-composer__submit {
-		flex-shrink: 0;
 	}
 
 	// Keep the pinned footer a single slim input line: the editor toolbar
@@ -757,7 +753,15 @@ function getCommentUrl(commentId: string) {
 	}
 
 	:deep(.tiptap__content) {
-		min-block-size: 2.25rem;
+		min-block-size: 2rem;
+		padding-block: .25rem;
+	}
+
+	.comment-composer__submit {
+		flex-shrink: 0;
+		min-block-size: 2rem;
+		padding-block: .25rem;
+		font-size: var(--text-meta-xs);
 	}
 }
 

@@ -170,24 +170,6 @@ describe('ActivityPanel', () => {
 		expect(wrapper.find('#activity-tab-relations').attributes('aria-selected')).toBe('true')
 	})
 
-	it('filters between all, activity only and comments only', async () => {
-		const wrapper = mountPanel()
-
-		expect(wrapper.find('.activity-feed').exists()).toBe(true)
-		expect(wrapper.find('.comments-stub').exists()).toBe(true)
-
-		await wrapper.find('[data-activity-view="activity"]').trigger('click')
-		expect(wrapper.find('.activity-feed').exists()).toBe(true)
-		expect(wrapper.find('.comments-stub').exists()).toBe(false)
-
-		await wrapper.find('[data-activity-view="comments"]').trigger('click')
-		expect(wrapper.find('.activity-feed').exists()).toBe(false)
-		expect(wrapper.find('.comments-stub').exists()).toBe(true)
-
-		await wrapper.find('[data-activity-view="all"]').trigger('click')
-		expect(wrapper.find('.activity-feed').exists()).toBe(true)
-		expect(wrapper.find('.comments-stub').exists()).toBe(true)
-	})
 
 	it('never fabricates property history rows', () => {
 		const wrapper = mountPanel()
@@ -206,20 +188,22 @@ describe('ActivityPanel', () => {
 		expect(labels).toContain('Updated')
 	})
 
-	it('hides the activity view filters when comments are disabled', () => {
+	it('hides the comments when they are disabled', () => {
 		const wrapper = mountPanel(makeTask(), {comments: false})
 
 		expect(wrapper.find('.activity-subtabs').exists()).toBe(false)
 		expect(wrapper.find('.comments-stub').exists()).toBe(false)
 	})
 
-	it('renders the compact timeline toolbar, sort control and unread indicator', () => {
+	it('shows the timeline and comments without a filter toolbar', () => {
 		const wrapper = mountPanel(makeTask({is_unread: true}))
 
 		expect(wrapper.find('.activity-timeline').exists()).toBe(true)
-		expect(wrapper.find('.activity-toolbar').exists()).toBe(true)
-		expect(wrapper.find('.activity-toolbar__filter').exists()).toBe(true)
-		expect(wrapper.find('.activity-toolbar__sort').exists()).toBe(true)
+		// The view filter and sort control are gone: the timeline shows
+		// everything and the comment list keeps its own sort control.
+		expect(wrapper.find('.activity-toolbar').exists()).toBe(false)
+		expect(wrapper.find('.activity-feed-wrap').exists()).toBe(true)
+		expect(wrapper.findComponent({name: 'Comments'}).exists()).toBe(true)
 		expect(wrapper.findAll('.activity-feed__unread').length).toBeGreaterThan(0)
 	})
 

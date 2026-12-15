@@ -47,54 +47,7 @@
 				class="activity-panel__section activity-panel__section--activity"
 			>
 				<div class="activity-timeline">
-					<div
-						v-if="commentsEnabled"
-						class="activity-toolbar"
-					>
-						<div class="activity-toolbar__filter">
-							<span class="activity-toolbar__filter-label">
-								{{ tFallback('task.detail.activityShowEverything', 'Show everything') }}
-							</span>
-							<div
-								class="activity-subtabs"
-								role="group"
-								:aria-label="tFallback('task.detail.activityView', 'Activity view')"
-							>
-								<button
-									v-for="view in activityViews"
-									:key="view.id"
-									type="button"
-									class="activity-subtab"
-									:class="{'is-active': activityView === view.id}"
-									:data-activity-view="view.id"
-									:aria-pressed="activityView === view.id"
-									@click="activityView = view.id"
-								>
-									{{ view.label }}
-								</button>
-							</div>
-						</div>
-						<button
-							type="button"
-							class="activity-toolbar__sort"
-							:aria-label="sortLabel"
-							:aria-pressed="activitySortDesc"
-							@click="activitySortDesc = !activitySortDesc"
-						>
-							{{ sortLabel }}
-							<Icon
-								icon="chevron-down"
-								class="activity-toolbar__sort-icon"
-								:class="{'is-ascending': !activitySortDesc}"
-								aria-hidden="true"
-							/>
-						</button>
-					</div>
-
-					<div
-						v-if="activityView !== 'comments'"
-						class="activity-feed-wrap"
-					>
+					<div class="activity-feed-wrap">
 						<ol
 							v-if="sortedMilestones.length > 0"
 							class="activity-feed"
@@ -141,7 +94,7 @@
 						</p>
 					</div>
 					<Comments
-						v-if="commentsEnabled && activityView !== 'activity'"
+						v-if="commentsEnabled"
 						:can-write="canWrite"
 						:task-id="task.id ?? 0"
 						:project-id="task.project_id ?? 0"
@@ -233,7 +186,6 @@ import {getDisplayName} from '@/helpers/user'
 import {useConfigStore} from '@/stores/config'
 
 type ActivityTab = 'activity' | 'files' | 'relations' | 'ai-agent'
-type ActivityView = 'all' | 'activity' | 'comments'
 
 interface TabDefinition {
 	id: ActivityTab,
@@ -263,9 +215,6 @@ const configStore = useConfigStore()
 const panelRef = ref<HTMLElement | null>(null)
 const attachmentsRef = ref<InstanceType<typeof Attachments> | null>(null)
 const activeTab = ref<ActivityTab>('activity')
-const activityView = ref<ActivityView>('all')
-// false keeps the reference's oldest-first order ("Newest at the bottom").
-const activitySortDesc = ref(false)
 
 const commentsEnabled = computed(() => configStore.task_comments_enabled)
 const attachmentsEnabled = computed(() => configStore.task_attachments_enabled)
@@ -279,12 +228,6 @@ const relationCount = computed(() => Object.values(props.task.related_tasks ?? {
 function tFallback(key: string, fallback: string) {
 	return te(key) ? t(key) : fallback
 }
-
-const activityViews = computed<{id: ActivityView, label: string}[]>(() => [
-	{id: 'all', label: tFallback('task.detail.all', 'All')},
-	{id: 'activity', label: tFallback('task.detail.activity', 'Activity')},
-	{id: 'comments', label: t('task.comment.title')},
-])
 
 const tabs = computed<TabDefinition[]>(() => {
 	const items: TabDefinition[] = [{
@@ -375,18 +318,10 @@ watch(attachmentsEnabled, enabled => {
 	}
 })
 
-const sortedMilestones = computed(() => activitySortDesc.value
-	? [...milestones.value].reverse()
-	: milestones.value)
-
-const sortLabel = computed(() => activitySortDesc.value
-	? tFallback('task.detail.activitySortNewestTop', 'Newest at the top')
-	: tFallback('task.detail.activitySortNewestBottom', 'Newest at the bottom'))
+const sortedMilestones = computed(() => milestones.value)
 
 watch(() => props.task.id, () => {
 	activeTab.value = 'activity'
-	activityView.value = 'all'
-	activitySortDesc.value = false
 })
 
 function moveTab(direction: number) {
@@ -638,12 +573,9 @@ defineExpose({
 }
 
 .activity-feed-wrap {
-	// The activity feed yields space to the comments and scrolls on its
-	// own when it grows too tall.
-	flex: 0 1 auto;
-	min-block-size: 0;
+	// The timeline keeps its natural height; only the comment list scrolls.
+	flex-shrink: 0;
 	min-inline-size: 0;
-	overflow-y: auto;
 }
 
 .activity-feed {
