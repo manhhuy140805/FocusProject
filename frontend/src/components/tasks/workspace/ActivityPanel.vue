@@ -23,6 +23,11 @@
 				@keydown.left.prevent="moveTab(-1)"
 				@keydown.right.prevent="moveTab(1)"
 			>
+				<Icon
+					:icon="tab.icon"
+					class="activity-panel__tab-icon"
+					aria-hidden="true"
+				/>
 				<span class="activity-panel__tab-label">{{ tab.label }}</span>
 				<span
 					v-if="tab.count"
@@ -384,8 +389,8 @@ defineExpose({
 .activity-panel__tab {
 	display: inline-flex;
 	align-items: center;
-	gap: var(--space-1);
-	padding: .55rem 0;
+	gap: .25rem;
+	padding: .55rem .25rem;
 	border: 0;
 	border-block-end: 2px solid transparent;
 	border-radius: var(--radius-sm) var(--radius-sm) 0 0;
@@ -393,9 +398,9 @@ defineExpose({
 	background: transparent;
 	// OpenProject tab labels: uppercase, small, semibold.
 	color: var(--text-secondary);
-	font-size: .75rem;
+	font-size: .8125rem;
 	font-weight: 600;
-	letter-spacing: .04em;
+	letter-spacing: .02em;
 	white-space: nowrap;
 	line-height: 1.25;
 	text-transform: uppercase;
@@ -420,7 +425,7 @@ defineExpose({
 }
 
 .activity-panel__count {
-	padding-inline: .35rem;
+	padding-inline: .25rem;
 	border-radius: var(--radius-full);
 	background-color: var(--grey-200);
 	color: var(--text-muted);
