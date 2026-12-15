@@ -388,7 +388,7 @@ describe('RelatedTasks', () => {
 		})
 	})
 
-	it('shows parent and non-subtask relations grouped and hides subtasks', async () => {
+	it('shows parent, subtask and other relations grouped in the Related Tasks tab', async () => {
 		const wrapper = mountRelatedTasks({
 			mode: 'relations',
 			initialRelatedTasks: {
@@ -400,9 +400,9 @@ describe('RelatedTasks', () => {
 		})
 
 		const titles = wrapper.findAll('.related-tasks .title').map(title => title.text())
-		expect(titles).toEqual(['Parent Task', 'Blocking', 'Related Task'])
+		expect(titles).toEqual(['Parent Task', 'Blocking', 'Related Task', 'Subtask'])
 		expect(wrapper.text()).toContain('The parent')
-		expect(wrapper.text()).not.toContain('A subtask')
+		expect(wrapper.text()).toContain('A subtask')
 
 		const link = wrapper.find('.related-tasks .task a')
 		expect(link.exists()).toBe(true)
@@ -465,7 +465,7 @@ describe('RelatedTasks', () => {
 		})
 
 		const groups = wrapper.findAll('.related-tasks')
-		expect(groups).toHaveLength(10)
+		expect(groups).toHaveLength(11)
 		expect(groups.map(group => group.find('.title').text())).toEqual([
 			'Parent Task',
 			'Blocking',
@@ -477,9 +477,9 @@ describe('RelatedTasks', () => {
 			'Duplicates',
 			'Copied From',
 			'Copied To',
+			'Subtask',
 		])
 		expect(groups.every(group => group.find('.related-tasks__count').text() === '1')).toBe(true)
-		expect(wrapper.text()).not.toContain('A subtask')
 	})
 
 	it('shows a subtask header with the total and completed count', () => {

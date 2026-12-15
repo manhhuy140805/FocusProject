@@ -133,7 +133,8 @@ describe('ActivityPanel', () => {
 
 		await wrapper.find('#activity-tab-relations').trigger('click')
 		expect((wrapper.find('#activity-panel-relations').element as HTMLElement).style.display).not.toBe('none')
-		expect(wrapper.find('#activity-tab-relations').text()).toContain('2')
+		// The badge counts subtasks too, they render in the relations tab.
+		expect(wrapper.find('#activity-tab-relations').text()).toContain('3')
 		const relatedTasks = wrapper.findComponent({name: 'RelatedTasks'})
 		expect(relatedTasks.props('mode')).toBe('relations')
 		expect(relatedTasks.props('initialRelatedTasks')).toEqual(task.related_tasks)

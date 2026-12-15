@@ -271,9 +271,10 @@ const commentsEnabled = computed(() => configStore.task_comments_enabled)
 const attachmentsEnabled = computed(() => configStore.task_attachments_enabled)
 
 const attachmentCount = computed(() => props.task.attachments?.length ?? 0)
-const relationCount = computed(() => Object.entries(props.task.related_tasks ?? {})
-	.filter(([kind]) => kind !== 'subtask')
-	.reduce((total, [, tasks]) => total + (tasks?.length ?? 0), 0))
+// Subtasks appear in the Related Tasks tab as well, so they count towards
+// the tab badge like any other relation kind.
+const relationCount = computed(() => Object.values(props.task.related_tasks ?? {})
+	.reduce((total, tasks) => total + (tasks?.length ?? 0), 0))
 
 function tFallback(key: string, fallback: string) {
 	return te(key) ? t(key) : fallback

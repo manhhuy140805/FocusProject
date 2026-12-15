@@ -237,6 +237,13 @@
 							{{ $t('task.attributes.done') }}
 						</span>
 						<span
+							v-else-if="statusBucket(task) !== null"
+							class="relation-status is-bucket"
+							:style="bucketStyle(statusBucket(task) as Bucket)"
+						>
+							{{ statusBucket(task)?.title }}
+						</span>
+						<span
 							v-else
 							class="relation-status is-todo"
 						>
@@ -306,6 +313,7 @@ import {createTaskDraft, getTaskIdentifier, taskRoute} from '@/helpers/task'
 import type {Task as ITask} from '@/client/generated'
 import type {TaskRelation as ITaskRelation} from '@/client/generated'
 import {RELATION_KINDS} from '@/types/IRelationKind'
+import type {Bucket} from '@/client/generated'
 import {formatDateLong, formatDisplayDate, formatISO} from '@/helpers/time/formatDate'
 
 import CustomTransition from '@/components/misc/CustomTransition.vue'
@@ -319,6 +327,7 @@ import ConfirmationDialog from '@/components/misc/ConfirmationDialog.vue'
 
 import {error, success} from '@/message'
 import {useQuickAddTask} from '@/composables/useQuickAddTask'
+import {PROJECT_VIEW_KINDS} from '@/constants/projectView'
 import {useProjects} from '@/composables/useProjects'
 import {useAuthStore} from '@/stores/auth'
 import {playPopSound} from '@/helpers/playPop'
@@ -377,6 +386,37 @@ const isRelationsMode = computed(() => props.mode === 'relations')
 
 const relatedTasks = computed(() => props.initialRelatedTasks ?? {})
 const subtasks = computed(() => relatedTasks.value.subtask ?? [])
+
+// The status of a related task is the kanban bucket it currently sits in
+// (the same workflow the task detail's status control uses). Tasks without
+// a bucket embed fall back to the plain To-do / Done pair.
+const statusBucket = (task: ITask): Bucket | null => {
+	const buckets = task.buckets ?? []
+	if (buckets.length === 0) {
+		return null
+	}
+
+	const project = projectList.projects[task.project_id ?? 0]
+	const manualKanbanViews = (project?.views ?? []).filter(
+		view => view.view_kind === PROJECT_VIEW_KINDS.KANBAN
+			&& view.bucket_configuration_mode === 'manual',
+	)
+	if (manualKanbanViews.length === 1) {
+		const match = buckets.find(bucket => bucket.project_view_id === manualKanbanViews[0].id)
+		if (match) {
+			return match
+		}
+	}
+
+	return buckets[0]
+}
+
+const bucketStyle = (bucket: Bucket) => {
+	const hex = bucket.hex_color ? `#${bucket.hex_color.replace(/^#/, '')}` : ''
+	return hex
+		? {backgroundColor: hex, color: 'var(--scheme-main)'}
+		: undefined
+}
 const completedSubtaskCount = computed(() => subtasks.value.filter(task => task.done === true).length)
 
 function defaultRelationKind(): RelationKind {
@@ -459,8 +499,10 @@ const mappedRelatedTasks = computed<{kind: RelationKind, title: string, tasks: I
 		}]
 	}
 
+	// Subtasks are a relation kind, too: the Related Tasks tab shows them
+	// alongside the other groups.
 	const entries = Object.entries(relatedTasks.value)
-		.filter(([kind, tasks]) => (props.mode === 'all' || kind !== 'subtask') && (tasks ?? []).length > 0)
+		.filter(([, tasks]) => (tasks ?? []).length > 0)
 		.map(([kind, tasks]) => ({
 			kind: kind as RelationKind,
 			title: relationTitle(kind as RelationKind, (tasks ?? []).length),
@@ -809,6 +851,13 @@ async function toggleTaskDone(task: ITask) {
 	&.is-todo {
 		background: var(--grey-100);
 		color: var(--text-muted);
+	}
+
+	&.is-bucket {
+		// The bucket color is set inline; a light fallback keeps the chip
+		// readable when a bucket has no color configured.
+		background: var(--grey-200);
+		color: var(--scheme-main);
 	}
 }
 
