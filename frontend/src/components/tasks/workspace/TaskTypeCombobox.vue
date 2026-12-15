@@ -30,10 +30,6 @@
 				>
 					{{ t('task.detail.type') }}
 				</span>
-				<Icon
-					icon="chevron-down"
-					class="task-type-chevron"
-				/>
 			</BaseButton>
 		</template>
 		<template #default="{close}">
@@ -194,9 +190,14 @@ async function selectLabel(label: Label, close: () => void) {
 	// The work package type token in the title line. The colored chip look
 	// comes from the shared Label component; plain text tokens (legacy
 	// title prefix or placeholder) keep the accent blue.
-	font-size: .9375rem;
+	font-size: 1.0625rem;
 	font-weight: 700;
 	letter-spacing: .02em;
+
+	// The chip variant keeps the same, slightly larger type size.
+	&.tag {
+		font-size: 1.0625rem;
+	}
 
 	&:not(.tag) {
 		color: #2563eb;
