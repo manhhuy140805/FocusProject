@@ -11,11 +11,24 @@
 				:disabled="!canWrite || addLabelMutation.isPending.value"
 				@click="toggleOpen"
 			>
-				<span
+				<!-- The type token is the same label chip the label management
+					page renders. -->
+				<LabelChip
+					v-if="currentLabel"
+					:label="currentLabel"
 					class="task-type"
-					:class="{'is-empty': currentType === null}"
+				/>
+				<span
+					v-else-if="currentType"
+					class="task-type"
 				>
-					{{ currentType ?? t('task.detail.type') }}
+					{{ currentType }}
+				</span>
+				<span
+					v-else
+					class="task-type is-empty"
+				>
+					{{ t('task.detail.type') }}
 				</span>
 				<Icon
 					icon="chevron-down"
@@ -47,11 +60,10 @@
 								icon="check"
 							/>
 						</span>
-						<span
-							class="task-type-option__swatch"
-							:style="label.hex_color ? {backgroundColor: label.hex_color} : undefined"
+						<LabelChip
+							:label="label"
+							class="task-type-option__chip"
 						/>
-						<span>{{ label.title }}</span>
 					</button>
 				</li>
 				<li
@@ -74,6 +86,7 @@ import type {Label, Task as ITask} from '@/client/generated'
 
 import Dropdown from '@/components/misc/Dropdown.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
+import LabelChip from '@/components/tasks/partials/Label.vue'
 import Icon from '@/components/misc/Icon.ts'
 
 import {
@@ -103,6 +116,7 @@ const availableLabels = computed<Label[]>(() => labelsQueryResult.data.value ?? 
 // The current work package type: the task's label, or the legacy "[EPIC]"
 // style title prefix for tasks that predate the combobox.
 const currentType = computed(() => getTaskTypeTitle(props.task))
+const currentLabel = computed(() => getTaskTypeLabel(props.task))
 
 function isSelected(label: Label): boolean {
 	return getTaskTypeLabel(props.task)?.id === label.id
@@ -171,13 +185,16 @@ async function selectLabel(label: Label, close: () => void) {
 }
 
 .task-type {
-	// The work package type token in the title line. A fixed blue keeps it
-	// readable in both theme variants, since the theme's --primary follows
-	// the project accent (monochrome here).
-	color: #2563eb;
+	// The work package type token in the title line. The colored chip look
+	// comes from the shared Label component; plain text tokens (legacy
+	// title prefix or placeholder) keep the accent blue.
 	font-weight: 700;
-	text-transform: uppercase;
 	letter-spacing: .02em;
+
+	&:not(.tag) {
+		color: #2563eb;
+		text-transform: uppercase;
+	}
 
 	&.is-empty {
 		color: var(--grey-400);
@@ -231,12 +248,8 @@ async function selectLabel(label: Label, close: () => void) {
 		color: var(--primary);
 	}
 
-	.task-type-option__swatch {
-		display: inline-block;
-		inline-size: .625rem;
-		block-size: .625rem;
-		border-radius: var(--radius-full);
-		background: var(--grey-300);
+	.task-type-option__chip {
+		font-size: var(--text-meta-xs);
 	}
 }
 

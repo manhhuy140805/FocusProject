@@ -225,12 +225,11 @@
 									{{ projectList.projects[task.project_id ?? 0]?.title }} >
 								</span>
 							</span>
-							<span
-								v-if="getTaskTypeTitle(task) && getTaskTypeLabel(task)"
+							<Label
+								v-if="getTaskTypeLabel(task)"
+								:label="getTaskTypeLabel(task)"
 								class="task-type-label"
-							>
-								{{ getTaskTypeTitle(task) }}
-							</span>
+							/>
 							<span class="task-identifier">{{ getTaskIdentifier(task) }}</span>
 							{{ task.title }}
 						</RouterLink>
@@ -317,7 +316,8 @@ import {createTaskDraft, getTaskIdentifier, taskRoute} from '@/helpers/task'
 import type {Task as ITask} from '@/client/generated'
 import type {TaskRelation as ITaskRelation} from '@/client/generated'
 import Icon from '@/components/misc/Icon.ts'
-import {getTaskTypeLabel, getTaskTypeTitle} from '@/helpers/taskType'
+import Label from '@/components/tasks/partials/Label.vue'
+import {getTaskTypeLabel} from '@/helpers/taskType'
 import {RELATION_KINDS} from '@/types/IRelationKind'
 import type {Bucket} from '@/client/generated'
 import {formatDateLong, formatDisplayDate, formatISO} from '@/helpers/time/formatDate'
@@ -740,12 +740,9 @@ async function toggleTaskDone(task: ITask) {
 // OpenProject relation rows: the identifier reads as the work-package type
 // + key pair in the primary blue, the title carries the weight.
 .task-type-label {
-	// The work package type (a task label), non-editable on cards.
-	color: #2563eb;
+	// The work package type chip (a task label), non-editable on cards;
+	// the colored chip look comes from the shared Label component.
 	font-size: var(--text-meta-xs);
-	font-weight: 700;
-	text-transform: uppercase;
-	letter-spacing: .02em;
 }
 
 .task-identifier {
