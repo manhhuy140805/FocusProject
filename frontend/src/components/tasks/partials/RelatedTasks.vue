@@ -230,25 +230,28 @@
 						</RouterLink>
 					</div>
 					<div class="task-indicators">
-						<span
+						<RouterLink
 							v-if="task.done"
+							:to="taskRoute(task)"
 							class="relation-status is-done"
 						>
 							{{ $t('task.attributes.done') }}
-						</span>
-						<span
+						</RouterLink>
+						<RouterLink
 							v-else-if="statusBucket(task) !== null"
+							:to="taskRoute(task)"
 							class="relation-status is-bucket"
 							:style="bucketStyle(statusBucket(task) as Bucket)"
 						>
 							{{ statusBucket(task)?.title }}
-						</span>
-						<span
+						</RouterLink>
+						<RouterLink
 							v-else
+							:to="taskRoute(task)"
 							class="relation-status is-todo"
 						>
 							{{ $t('task.detail.statusTodo') }}
-						</span>
+						</RouterLink>
 						<PriorityLabel
 							:priority="task.priority ?? 0"
 							:done="task.done"
@@ -842,6 +845,14 @@ async function toggleTaskDone(task: ITask) {
 	font-weight: 600;
 	line-height: 1.6;
 	white-space: nowrap;
+	text-decoration: none;
+
+	// The chip links to the task's detail page.
+	&:hover,
+	&:focus-visible {
+		filter: brightness(.95);
+		text-decoration: none;
+	}
 
 	&.is-done {
 		background: color-mix(in srgb, var(--status-success) 14%, transparent);

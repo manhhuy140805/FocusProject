@@ -254,8 +254,17 @@ describe('RelatedTasks', () => {
 		})
 
 		expect(wrapper.find('.subtask-progress').text()).toBe('1 / 2')
-		expect(wrapper.findAll('.related-tasks .task a')).toHaveLength(2)
-		expect(wrapper.findAll('.related-tasks .task a')[0]!.text()).toContain('Open subtask')
+		// Each card has its title link plus a status chip link to the task.
+		expect(wrapper.findAll('.related-tasks .task .task-main a')).toHaveLength(2)
+		expect(wrapper.findAll('.related-tasks .task .task-main a')[0]!.text()).toContain('Open subtask')
+		const chips = wrapper.findAll('.relation-status')
+		expect(chips).toHaveLength(2)
+		expect(chips[1]!.classes()).toContain('is-done')
+		// Every status chip links to its task's detail page.
+		const chipLinks = wrapper.findAll('.relation-status').map(chip => chip.findComponent({name: 'RouterLink'}))
+		expect(chipLinks).toHaveLength(2)
+		expect(chipLinks[0]!.props('to')).toMatchObject({name: 'task.detail.byIndex', params: {project: '7', index: '1'}})
+		expect(chipLinks[1]!.props('to')).toMatchObject({name: 'task.detail.byIndex', params: {project: '7', index: '1'}})
 		expect(wrapper.find('.priority-label-stub').text()).toBe('4')
 		expect(wrapper.find('.assignee-list-stub').text()).toBe('1')
 		expect(wrapper.find('.subtask-due').exists()).toBe(true)
