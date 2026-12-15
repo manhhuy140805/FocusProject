@@ -6,8 +6,8 @@ import {QueryClient, VueQueryPlugin} from '@tanstack/vue-query'
 
 const addLabel = vi.hoisted(() => ({mutateAsync: vi.fn(), isPending: {value: false}}))
 const updateTask = vi.hoisted(() => ({mutateAsync: vi.fn(), isPending: {value: false}}))
-const createLabel = vi.hoisted(() => ({mutateAsync: vi.fn(), isPending: {value: false}}))
 const message = vi.hoisted(() => ({error: vi.fn(), success: vi.fn()}))
+const labelsData = vi.hoisted(() => ({data: [] as Array<{id: number, title: string, hex_color: string}>}))
 
 vi.mock('@/client/queries/taskMutations', async importOriginal => ({
 	...await importOriginal<typeof import('@/client/queries/taskMutations')>(),
@@ -17,7 +17,7 @@ vi.mock('@/client/queries/taskMutations', async importOriginal => ({
 
 vi.mock('@/client/queries/labels', async importOriginal => ({
 	...await importOriginal<typeof import('@/client/queries/labels')>(),
-	useCreateLabelMutation: () => createLabel,
+	labelsQuery: () => ({queryKey: ['labels'], queryFn: async () => labelsData.data}),
 }))
 
 vi.mock('@/message', () => ({
@@ -35,6 +35,9 @@ import type {Task as ITask} from '@/client/generated'
 
 enableAutoUnmount(afterEach)
 
+const epicLabel = {id: 11, title: 'Epic', hex_color: '#7f23ff'}
+const featureLabel = {id: 12, title: 'Feature', hex_color: ''}
+
 function makeTask(overrides: Record<string, unknown> = {}): ITask {
 	return {
 		id: 1,
@@ -44,9 +47,6 @@ function makeTask(overrides: Record<string, unknown> = {}): ITask {
 		...overrides,
 	} as ITask
 }
-
-const epicLabel = {id: 11, title: 'Epic', hex_color: '#2563eb'}
-const featureLabel = {id: 12, title: 'Feature', hex_color: '#2563eb'}
 
 async function mountCombobox(taskOverrides: Record<string, unknown> = {}, canWrite = true) {
 	const router = createRouter({
@@ -77,48 +77,47 @@ async function mountCombobox(taskOverrides: Record<string, unknown> = {}, canWri
 
 describe('TaskTypeCombobox', () => {
 	beforeEach(() => {
+		labelsData.data = [epicLabel, featureLabel]
 		addLabel.mutateAsync.mockReset()
 		addLabel.mutateAsync.mockImplementation(async ({label}) => label)
 		updateTask.mutateAsync.mockReset()
 		updateTask.mutateAsync.mockImplementation(async (input: ITask) => input)
-		createLabel.mutateAsync.mockReset()
-		createLabel.mutateAsync.mockImplementation(async (input: {title: string, hex_color: string}) => ({
-			id: 99,
-			title: input.title,
-			hex_color: input.hex_color,
-		}))
 		message.error.mockClear()
 		message.success.mockClear()
 	})
 
-	it('shows the current type label before the title', async () => {
+	it('shows the task\'s current label as the type', async () => {
 		const wrapper = await mountCombobox({labels: [epicLabel]})
 		expect(wrapper.find('.task-type').text()).toBe('Epic')
 	})
 
-	it('shows the placeholder when the task has no type label', async () => {
+	it('shows the placeholder when the task has no label', async () => {
 		const wrapper = await mountCombobox()
 		expect(wrapper.find('.task-type').text()).toBe('task.detail.type')
 		expect(wrapper.find('.task-type').classes()).toContain('is-empty')
 	})
 
-	it('selects a type from the predefined list and persists it as the task label', async () => {
+	it('offers the existing labels — and only them — as options', async () => {
 		const wrapper = await mountCombobox()
 		await wrapper.find('.task-type-trigger').trigger('click')
 		await flushPromises()
 
 		const options = wrapper.findAll('.task-type-option')
-		expect(options).toHaveLength(7)
-
-		await options.find(option => option.text() === 'Epic')!.trigger('click')
-		await flushPromises()
-
-		expect(addLabel.mutateAsync).toHaveBeenCalledTimes(1)
-		expect(addLabel.mutateAsync.mock.calls[0][0]).toMatchObject({taskId: 1, label: {title: 'Epic'}})
-		expect(message.success).toHaveBeenCalled()
+		expect(options).toHaveLength(2)
+		expect(options.map(option => option.text())).toEqual(['Epic', 'Feature'])
 	})
 
-	it('shows the check icon next to the selected option', async () => {
+	it('shows a hint instead of a create action when no labels exist', async () => {
+		labelsData.data = []
+		const wrapper = await mountCombobox()
+		await wrapper.find('.task-type-trigger').trigger('click')
+		await flushPromises()
+
+		expect(wrapper.findAll('.task-type-option')).toHaveLength(0)
+		expect(wrapper.find('.task-type-options__empty').exists()).toBe(true)
+	})
+
+	it('shows the check icon next to the selected label', async () => {
 		const wrapper = await mountCombobox({labels: [epicLabel]})
 		await wrapper.find('.task-type-trigger').trigger('click')
 		await flushPromises()
@@ -126,9 +125,23 @@ describe('TaskTypeCombobox', () => {
 		const selected = wrapper.find('.task-type-option.is-selected')
 		expect(selected.exists()).toBe(true)
 		expect(selected.text()).toBe('Epic')
+		expect(selected.find('svg').exists()).toBe(true)
 	})
 
-	it('replaces a different type instead of stacking labels', async () => {
+	it('persists the picked label through the existing mutation', async () => {
+		const wrapper = await mountCombobox()
+		await wrapper.find('.task-type-trigger').trigger('click')
+		await flushPromises()
+
+		await wrapper.findAll('.task-type-option').find(option => option.text() === 'Epic')!.trigger('click')
+		await flushPromises()
+
+		expect(addLabel.mutateAsync).toHaveBeenCalledTimes(1)
+		expect(addLabel.mutateAsync.mock.calls[0][0]).toMatchObject({taskId: 1, label: {id: 11, title: 'Epic'}})
+		expect(message.success).toHaveBeenCalled()
+	})
+
+	it('replaces a different label instead of stacking labels', async () => {
 		const wrapper = await mountCombobox({labels: [featureLabel]})
 		await wrapper.find('.task-type-trigger').trigger('click')
 		await flushPromises()
@@ -137,11 +150,11 @@ describe('TaskTypeCombobox', () => {
 		await flushPromises()
 
 		expect(addLabel.mutateAsync).toHaveBeenCalledTimes(1)
-		expect(addLabel.mutateAsync.mock.calls[0][0].label).toMatchObject({title: 'Epic'})
+		expect(addLabel.mutateAsync.mock.calls[0][0].label).toMatchObject({id: 11, title: 'Epic'})
 	})
 
-	it('strips the legacy title prefix when the matching type is picked', async () => {
-		const wrapper = await mountCombobox({title: '[EPIC] Phase 1 — Foundations'})
+	it('strips the legacy title prefix when the picked label matches it', async () => {
+		const wrapper = await mountCombobox({title: '[Epic] Phase 1 — Foundations'})
 		await wrapper.find('.task-type-trigger').trigger('click')
 		await flushPromises()
 
@@ -152,8 +165,8 @@ describe('TaskTypeCombobox', () => {
 		expect(updateTask.mutateAsync.mock.calls[0][0]).toMatchObject({id: 1, title: 'Phase 1 — Foundations'})
 	})
 
-	it('keeps the title untouched when the prefix names another type', async () => {
-		const wrapper = await mountCombobox({title: '[EPIC] Phase 1 — Foundations'})
+	it('keeps the title untouched when the prefix names another label', async () => {
+		const wrapper = await mountCombobox({title: '[Epic] Phase 1 — Foundations'})
 		await wrapper.find('.task-type-trigger').trigger('click')
 		await flushPromises()
 

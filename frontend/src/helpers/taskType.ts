@@ -1,51 +1,24 @@
 import type {Task as ITask} from '@/client/generated'
 
-// The work package types of this FocusProject setup. A type is modelled as
-// a task label: every task carries at most one label (adding one replaces
-// the previous one), so the type is simply the task's label when its title
-// matches one of these names.
-export const TASK_TYPE_LABELS = [
-	'Task',
-	'Milestone',
-	'Summary task',
-	'Feature',
-	'Epic',
-	'User story',
-	'Bug',
-] as const
-
-export type TaskTypeName = (typeof TASK_TYPE_LABELS)[number]
-
-// The accent blue used for the type token everywhere it is displayed.
-export const TASK_TYPE_COLOR = '#2563eb'
+// The work package type of a task is modelled as the task's label: every
+// task carries at most one label (adding one replaces the previous one),
+// so the type is simply the task's label. The dropdown offers the labels
+// that already exist in the account — no labels are created for typing.
 
 const TYPE_PREFIX_RE = /^\[([^\]]+)\]\s*/
 
-function normalize(name: string): string {
-	return name.trim().toLowerCase()
-}
-
-export function isTaskTypeName(name: string): boolean {
-	return TASK_TYPE_LABELS.some(type => normalize(type) === normalize(name))
-}
-
-// The label of the task that is one of the known work package types.
+// The label of the task that doubles as its work package type.
 export function getTaskTypeLabel(task: Pick<ITask, 'labels'> | null | undefined) {
-	return (task?.labels ?? []).find(label => isTaskTypeName(label.title ?? ''))
+	return task?.labels?.[0] ?? null
 }
 
-// The current work package type name: the task's type label, or — for
-// tasks created before the type combobox existed — a leading "[EPIC]"
-// style prefix in the title.
+// The current work package type name: the task's label, or — for tasks
+// created before the type combobox existed — a leading "[EPIC]" style
+// prefix in the title.
 export function getTaskTypeTitle(task: Pick<ITask, 'labels' | 'title'> | null | undefined): string | null {
 	const typeLabel = getTaskTypeLabel(task)
 	if (typeLabel) {
 		return typeLabel.title ?? null
-	}
-
-	const match = (task?.title ?? '').trim().match(TYPE_PREFIX_RE)
-	if (match && isTaskTypeName(match[1])) {
-		return match[1]
 	}
 
 	return null
@@ -65,7 +38,7 @@ export function stripTitleTypePrefix(title: string, typeName: string): string {
 	}
 
 	const prefixName = prefix.trim().slice(1, -1)
-	return normalize(prefixName) === normalize(typeName)
+	return prefixName.trim().toLowerCase() === typeName.trim().toLowerCase()
 		? title.trim().slice(prefix.length)
 		: title
 }

@@ -8,7 +8,7 @@
 				class="task-type-trigger"
 				:aria-label="t('task.detail.type')"
 				:aria-expanded="open"
-				:disabled="!canWrite || isSaving"
+				:disabled="!canWrite || addLabelMutation.isPending.value"
 				@click="toggleOpen"
 			>
 				<span
@@ -30,25 +30,35 @@
 				:aria-label="t('task.detail.type')"
 			>
 				<li
-					v-for="typeName in TASK_TYPE_LABELS"
-					:key="typeName"
+					v-for="label in availableLabels"
+					:key="label.id"
 				>
 					<button
 						type="button"
 						role="option"
 						class="task-type-option"
-						:class="{'is-selected': isSelected(typeName)}"
-						:aria-selected="isSelected(typeName)"
-						@click="selectType(typeName, close)"
+						:class="{'is-selected': isSelected(label)}"
+						:aria-selected="isSelected(label)"
+						@click="selectLabel(label, close)"
 					>
 						<span class="task-type-option__check">
 							<Icon
-								v-if="isSelected(typeName)"
+								v-if="isSelected(label)"
 								icon="check"
 							/>
 						</span>
-						<span>{{ typeName }}</span>
+						<span
+							class="task-type-option__swatch"
+							:style="label.hex_color ? {backgroundColor: label.hex_color} : undefined"
+						/>
+						<span>{{ label.title }}</span>
 					</button>
+				</li>
+				<li
+					v-if="availableLabels.length === 0"
+					class="task-type-options__empty"
+				>
+					{{ t('task.detail.noTypeLabels') }}
 				</li>
 			</ul>
 		</template>
@@ -60,20 +70,18 @@ import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {useQuery} from '@tanstack/vue-query'
 
-import type {Task as ITask} from '@/client/generated'
+import type {Label, Task as ITask} from '@/client/generated'
 
 import Dropdown from '@/components/misc/Dropdown.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import Icon from '@/components/misc/Icon.ts'
 
 import {
-	TASK_TYPE_COLOR,
-	TASK_TYPE_LABELS,
 	getTaskTypeLabel,
 	getTaskTypeTitle,
 	stripTitleTypePrefix,
 } from '@/helpers/taskType'
-import {labelsQuery, getLabelByExactTitle, useCreateLabelMutation} from '@/client/queries/labels'
+import {labelsQuery} from '@/client/queries/labels'
 import {useAddTaskLabelMutation, useUpdateTaskMutation} from '@/client/queries/taskMutations'
 import {error, success} from '@/message'
 
@@ -85,59 +93,39 @@ const props = defineProps<{
 const {t} = useI18n({useScope: 'global'})
 
 const labelsQueryResult = useQuery(labelsQuery())
-const createLabelMutation = useCreateLabelMutation()
 const addLabelMutation = useAddTaskLabelMutation()
 const updateTask = useUpdateTaskMutation()
 
-// The current work package type: the task's type label, or the legacy
-// "[EPIC]" style title prefix for tasks that predate the combobox.
+// The dropdown offers the labels that already exist in the account — the
+// work package type is one of them, not a freshly created label.
+const availableLabels = computed<Label[]>(() => labelsQueryResult.data.value ?? [])
+
+// The current work package type: the task's label, or the legacy "[EPIC]"
+// style title prefix for tasks that predate the combobox.
 const currentType = computed(() => getTaskTypeTitle(props.task))
 
-function isSelected(typeName: string): boolean {
-	return currentType.value !== null
-		&& currentType.value.toLowerCase() === typeName.toLowerCase()
+function isSelected(label: Label): boolean {
+	return getTaskTypeLabel(props.task)?.id === label.id
 }
 
-const isSaving = computed(() => createLabelMutation.isPending.value
-	|| addLabelMutation.isPending.value
-	|| updateTask.isPending.value)
-
-// The type label may not exist yet for this account: create it once,
-// tinted with the accent blue so every type token renders the same.
-async function resolveTypeLabel(typeName: string) {
-	const existing = getLabelByExactTitle(labelsQueryResult.data.value ?? [], typeName)
-	if (existing) {
-		return existing
-	}
-
-	return createLabelMutation.mutateAsync({
-		title: typeName,
-		hex_color: TASK_TYPE_COLOR,
-	})
-}
-
-async function selectType(typeName: string, close: () => void) {
+async function selectLabel(label: Label, close: () => void) {
 	const hasLegacyPrefix = (props.task.title ?? '').trim().startsWith('[')
-	if (!props.canWrite || props.task.id === undefined || (isSelected(typeName) && !hasLegacyPrefix)) {
+	if (!props.canWrite || props.task.id === undefined || (isSelected(label) && !hasLegacyPrefix)) {
 		return
 	}
 
 	try {
-		const label = await resolveTypeLabel(typeName)
-
 		// A task carries a single label: adding one replaces the previous
 		// one, which is exactly the type change.
-		if (getTaskTypeLabel(props.task)?.id !== label.id) {
-			await addLabelMutation.mutateAsync({
-				taskId: props.task.id,
-				label: {...label, id: label.id!},
-			})
-		}
+		await addLabelMutation.mutateAsync({
+			taskId: props.task.id,
+			label: {...label, id: label.id!},
+		})
 
 		// Tasks created before the combobox carried the type as a "[EPIC]"
 		// title prefix; drop it once it names the selected type so the type
 		// is not shown twice.
-		const strippedTitle = stripTitleTypePrefix(props.task.title ?? '', typeName)
+		const strippedTitle = stripTitleTypePrefix(props.task.title ?? '', label.title ?? '')
 		if (strippedTitle !== (props.task.title ?? '')) {
 			await updateTask.mutateAsync({
 				...props.task,
@@ -183,9 +171,9 @@ async function selectType(typeName: string, close: () => void) {
 }
 
 .task-type {
-	// The [EPIC]/[FEATURE] tag, now a selectable work package type. A fixed
-	// blue keeps it readable in both theme variants, since the theme's
-	// --primary follows the project accent (monochrome here).
+	// The work package type token in the title line. A fixed blue keeps it
+	// readable in both theme variants, since the theme's --primary follows
+	// the project accent (monochrome here).
 	color: #2563eb;
 	font-weight: 700;
 	text-transform: uppercase;
@@ -207,6 +195,8 @@ async function selectType(typeName: string, close: () => void) {
 	margin: 0;
 	padding: .25rem;
 	min-inline-size: 10rem;
+	max-block-size: 16rem;
+	overflow-y: auto;
 }
 
 .task-type-option {
@@ -240,5 +230,19 @@ async function selectType(typeName: string, close: () => void) {
 		inline-size: .875rem;
 		color: var(--primary);
 	}
+
+	.task-type-option__swatch {
+		display: inline-block;
+		inline-size: .625rem;
+		block-size: .625rem;
+		border-radius: var(--radius-full);
+		background: var(--grey-300);
+	}
+}
+
+.task-type-options__empty {
+	padding: .375rem .5rem;
+	color: var(--text-muted);
+	font-size: var(--text-meta);
 }
 </style>
