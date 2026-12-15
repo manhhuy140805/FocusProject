@@ -824,10 +824,10 @@ async function setRelatedTasksActive() {
 	// content and the detail panel scroll independently. contain: paint also
 	// keeps floating editor popups from spilling into the page scroll area.
 	@media screen and (min-width: $bp-laptop) {
-		// Fill exactly the space below the global header and the app content's
-		// top padding (the same two values .app-content uses for its
-		// padding-block-start), so the page itself never scrolls.
-		block-size: calc(100dvh - var(--shell-topbar-height, #{$navbar-height}) - var(--space-6, 2rem));
+		// Fill exactly the space below the global header (the app content's
+		// top padding above is the header height itself), so the page itself
+		// never scrolls.
+		block-size: calc(100dvh - var(--topbar-height, #{$navbar-height}));
 		padding-block-end: 0;
 		contain: paint;
 	}
@@ -846,7 +846,9 @@ async function setRelatedTasksActive() {
 		block-size: 100%;
 		display: flex;
 		flex-direction: column;
-		padding-block-end: 0;
+		// The app content's header-height top padding is the only outer
+		// spacing; the shell spans the full width and depth below the header.
+		padding: 0;
 	}
 }
 
@@ -1159,6 +1161,16 @@ h2 .button {
 </style>
 
 <style lang="scss">
+// The task detail page owns its spacing: the main content gives the shell
+// the full width below the global header, keeping only the header's height
+// as top padding instead of the generic page padding. This must stay
+// unscoped: .app-content is an ancestor of this view.
+@media (width >= 1024px) {
+	.app-content:has(.task-view-container) {
+		padding-block-start: var(--topbar-height, #{$navbar-height});
+		padding-inline: 0;
+	}
+}
 // global style to override position when the modal task detail is active
 .modal-content .scroll-to-comments-button {
 	inset-block-end: .75rem;
