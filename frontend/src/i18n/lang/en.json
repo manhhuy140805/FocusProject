@@ -1345,8 +1345,7 @@
       "assigneeCount": "{count} assignees",
       "labelCount": "{count} labels",
       "titleRequired": "Please specify a title.",
-      "noProjects": "You do not have write access to any project.",
-      "sidebarAction": "New task"
+      "noProjects": "You do not have write access to any project."
     },
     "createSuccess": "The task was successfully created.",
     "bulkCreateUnexpectedResponse": "The server returned an unexpected number of created tasks.",
