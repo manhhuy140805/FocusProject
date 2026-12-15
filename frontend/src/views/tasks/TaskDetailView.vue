@@ -113,8 +113,18 @@
 				<aside
 					ref="sidebar"
 					class="action-buttons task-sidebar"
-					:style="{'--sidebar-height': `${sidebarHeight}px`}"
+					:class="{'is-resizing': panelResizing}"
+					:style="{'--sidebar-height': `${sidebarHeight}px`, '--activity-panel-current-width': panelWidth ? `${panelWidth}px` : null}"
 				>
+					<div
+						v-show="!panelCollapsed"
+						class="panel-resizer d-print-none"
+						role="separator"
+						:aria-orientation="'vertical'"
+						:aria-valuenow="panelWidth"
+						aria-label="Resize panel"
+						@pointerdown="startPanelResize"
+					/>
 					<div
 						class="panel-head d-print-none"
 					>
@@ -388,6 +398,57 @@ function togglePanelCollapsed() {
 	} catch {
 		// Persistence is a nice-to-have; private browsing disables localStorage
 	}
+}
+
+const PANEL_WIDTH_STORAGE_KEY = 'vikunja-task-panel-width'
+const PANEL_WIDTH_MIN = 280
+const PANEL_WIDTH_DEFAULT = 360
+
+const panelWidth = ref<number | undefined>(readPanelWidth())
+const panelResizing = ref(false)
+
+function readPanelWidth() {
+	try {
+		const stored = Number(window.localStorage.getItem(PANEL_WIDTH_STORAGE_KEY))
+		return Number.isFinite(stored) && stored >= PANEL_WIDTH_MIN ? stored : undefined
+	} catch {
+		return undefined
+	}
+}
+
+function startPanelResize(event: PointerEvent) {
+	const asideEl = sidebar.value
+	if (!asideEl) return
+	event.preventDefault()
+	panelResizing.value = true
+	const workspaceEl = asideEl.parentElement
+	const workspaceRight = workspaceEl?.getBoundingClientRect().right ?? window.innerWidth
+	const workspaceWidth = workspaceEl?.getBoundingClientRect().width ?? window.innerWidth
+
+	function onMove(moveEvent: PointerEvent) {
+		const width = workspaceRight - moveEvent.clientX
+		// Keep a readable center column: never take more than half the row.
+		const max = Math.max(PANEL_WIDTH_MIN, Math.floor(workspaceWidth / 2))
+		panelWidth.value = Math.min(max, Math.max(PANEL_WIDTH_MIN, Math.round(width)))
+	}
+
+	function onEnd() {
+		panelResizing.value = false
+		window.removeEventListener('pointermove', onMove)
+		window.removeEventListener('pointerup', onEnd)
+		try {
+			if (panelWidth.value && panelWidth.value !== PANEL_WIDTH_DEFAULT) {
+				window.localStorage.setItem(PANEL_WIDTH_STORAGE_KEY, String(panelWidth.value))
+			} else {
+				window.localStorage.removeItem(PANEL_WIDTH_STORAGE_KEY)
+			}
+		} catch {
+			// Persistence is a nice-to-have; private browsing disables localStorage
+		}
+	}
+
+	window.addEventListener('pointermove', onMove)
+	window.addEventListener('pointerup', onEnd)
 }
 
 async function scrollToHeading() {
@@ -1057,9 +1118,10 @@ h2 .button {
 		}
 
 		.task-sidebar {
+			position: relative;
 			flex-grow: 0;
 			flex-shrink: 0;
-			flex-basis: clamp(var(--activity-panel-min-width), 30vw, var(--activity-panel-max-width));
+			flex-basis: var(--activity-panel-current-width, clamp(var(--activity-panel-min-width), 26vw, var(--activity-panel-max-width)));
 			min-block-size: 0;
 			max-block-size: none;
 			display: flex;
@@ -1073,6 +1135,29 @@ h2 .button {
 			background-color: var(--scheme-main);
 			box-shadow: none;
 			transition: flex-basis var(--transition-panel);
+
+			&.is-resizing {
+				transition: none;
+				user-select: none;
+			}
+		}
+
+		// Drag handle on the panel's left edge: grab anywhere on the strip
+		// to resize the panel to any width.
+		.panel-resizer {
+			position: absolute;
+			inset-block: 0;
+			inset-inline-start: calc(var(--space-4) * -1);
+			inline-size: var(--space-4);
+			z-index: 5;
+			cursor: col-resize;
+			background: transparent;
+			transition: background-color var(--transition);
+
+			&:hover,
+			&:focus-visible {
+				background: color-mix(in srgb, var(--primary) 18%, transparent);
+			}
 		}
 
 		// The panel body is a fixed frame: each tab scrolls on its own and
