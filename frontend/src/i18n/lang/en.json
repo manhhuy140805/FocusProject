@@ -1406,8 +1406,6 @@
       "moreActions": "More actions",
       "copyLink": "Copy task link",
       "linkCopied": "Task link copied to clipboard",
-      "collapsePanel": "Collapse task panel",
-      "expandPanel": "Expand task panel",
       "properties": {
         "title": "Properties",
         "dueDate": "Due date",

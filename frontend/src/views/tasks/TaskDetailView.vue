@@ -27,19 +27,14 @@
 		>
 			<div
 				class="task-columns task-detail-layout mbs-2 task-workspace"
-				:class="{
-					'panel-collapsed': panelCollapsed,
-				}"
 			>
 				<div class="workspace-center">
 					<TaskHeader
 						:task="task"
 						:can-write="canWrite"
-						:panel-collapsed="panelCollapsed"
 						:time-tracking-enabled="timeTrackingEnabled"
 						@back="goBack()"
 						@toggleFavorite="toggleFavorite()"
-						@togglePanel="togglePanelCollapsed()"
 						@openAttachments="openAttachments()"
 						@openRelatedTasks="setRelatedTasksActive()"
 						@openTimeTracking="setFieldActive('timeTracking')"
@@ -120,7 +115,6 @@
 					:style="{'--sidebar-height': `${sidebarHeight}px`, '--activity-panel-current-width': panelWidth ? `${panelWidth}px` : undefined}"
 				>
 					<div
-						v-show="!panelCollapsed"
 						class="panel-resizer d-print-none"
 						role="separator"
 						:aria-orientation="'vertical'"
@@ -129,22 +123,6 @@
 						@pointerdown="startPanelResize"
 					/>
 					<div
-						class="panel-head d-print-none"
-					>
-						<BaseButton
-							v-show="panelCollapsed"
-							v-tooltip="panelCollapsed ? $t('task.detail.expandPanel') : $t('task.detail.collapsePanel')"
-							v-cy="'taskDetail.togglePanel'"
-							class="toolbar-icon-button panel-toggle"
-							:aria-label="panelCollapsed ? $t('task.detail.expandPanel') : $t('task.detail.collapsePanel')"
-							:aria-expanded="!panelCollapsed"
-							@click="togglePanelCollapsed()"
-						>
-							<Icon :icon="panelCollapsed ? 'angle-right' : 'angle-left'" />
-						</BaseButton>
-					</div>
-					<div
-						v-show="!panelCollapsed"
 						class="panel-body"
 					>
 						<ActivityPanel
@@ -384,26 +362,6 @@ const projectRoute = computed(() => ({
 const canWrite = computed(() => (
 	(taskQuery.task.value?.max_permission ?? 0) > PERMISSIONS.READ
 ))
-
-const PANEL_COLLAPSED_STORAGE_KEY = 'vikunja-task-panel-collapsed'
-
-function readPanelCollapsed() {
-	try {
-		return window.localStorage.getItem(PANEL_COLLAPSED_STORAGE_KEY) === 'true'
-	} catch {
-		return false
-	}
-}
-
-const panelCollapsed = ref(readPanelCollapsed())
-function togglePanelCollapsed() {
-	panelCollapsed.value = !panelCollapsed.value
-	try {
-		window.localStorage.setItem(PANEL_COLLAPSED_STORAGE_KEY, String(panelCollapsed.value))
-	} catch {
-		// Persistence is a nice-to-have; private browsing disables localStorage
-	}
-}
 
 const PANEL_WIDTH_STORAGE_KEY = 'vikunja-task-panel-width'
 const PANEL_WIDTH_MIN = 280
@@ -681,10 +639,6 @@ function setFieldActive(fieldName: FieldType) {
 		return
 	}
 
-	if (panelCollapsed.value) {
-		togglePanelCollapsed()
-	}
-
 	if (fieldName in activeSections) {
 		activeSections[fieldName as SectionType] = true
 	}
@@ -738,14 +692,7 @@ function handleFieldShortcut(event: KeyboardEvent) {
 onMounted(() => document.addEventListener('keydown', handleFieldShortcut))
 onBeforeUnmount(() => document.removeEventListener('keydown', handleFieldShortcut))
 
-function expandPanelForActivity() {
-	if (panelCollapsed.value) {
-		togglePanelCollapsed()
-	}
-}
-
 async function openAttachments() {
-	expandPanelForActivity()
 	await nextTick()
 	await activityPanel.value?.openFiles()
 }
@@ -893,7 +840,6 @@ async function removeRepeatAfter() {
 }
 
 async function setRelatedTasksActive() {
-	expandPanelForActivity()
 	await nextTick()
 	await activityPanel.value?.openRelations()
 }
@@ -1096,15 +1042,10 @@ h2 .button {
 
 // Three-region Task Workspace for the full-page /tasks/:id view: the global
 // Navigation (region 1) is rendered by ContentAuth, region 2 is the flexible
-// center, region 3 the collapsible, independently scrollable right panel.
+// center, region 3 the independently scrollable right panel.
 // Below $bp-laptop the base single-column grid stacks the panel into the
 // document flow, so only the desktop 3-region layout needs defining here.
 .task-columns.task-workspace {
-	.panel-head {
-		display: flex;
-		justify-content: flex-end;
-	}
-
 	@media screen and (min-width: $bp-laptop) {
 		display: flex;
 		align-items: stretch;
@@ -1193,24 +1134,6 @@ h2 .button {
 			}
 		}
 
-		&.panel-collapsed .task-sidebar {
-			// A thin rail that keeps the toggle reachable.
-			flex-basis: 3.5rem;
-			padding: var(--space-4) var(--space-2);
-			border-inline-start: 0;
-		}
-
-		&.panel-collapsed .workspace-center {
-			// The header (title, status row) uses the full width the panel
-			// freed; only the reading content below keeps a line-length cap,
-			// centered in the space the panel freed.
-			max-inline-size: 100%;
-		}
-
-		&.panel-collapsed .detail-content {
-			max-inline-size: 48rem;
-			margin-inline: auto;
-		}
 	}
 }
 
