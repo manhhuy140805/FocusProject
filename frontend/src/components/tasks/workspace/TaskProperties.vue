@@ -725,6 +725,19 @@ defineExpose({focusField})
 	.username {
 		display: none;
 	}
+
+	// A single assignee reads better with the name visible; several assignees
+	// stay avatar-only so the row keeps its compact avatar-stack look.
+	// Weighted like the other property values so the name never blends into
+	// the multiselect placeholder next to it.
+	.assignee:first-child:nth-last-child(1) .username {
+		display: inline;
+		font-size: .875rem;
+		font-weight: 600;
+		color: var(--text-primary);
+		// Breathing room between the name and the "assign another" input.
+		margin-inline-end: .375rem;
+	}
 }
 
 @media (hover: hover) {
