@@ -39,7 +39,8 @@ test.describe('Related tasks quick add magic', () => {
 
 		await relatedTaskLink.click()
 		await expect(page).toHaveURL(/\/tasks\/\d+/)
-		await expect(page.locator('.task-view .property-labels .edit-labels .tag.current-label-tag').filter({hasText: 'Urgent'}))
+		// The label doubles as the work package type in the header.
+		await expect(page.locator('.task-view .task-type').filter({hasText: 'Urgent'}))
 			.toBeVisible({timeout: 10000})
 	})
 
@@ -79,7 +80,7 @@ test.describe('Related tasks quick add magic', () => {
 
 		const relatedTaskRow = page.locator('.task-relations .related-tasks .task').filter({hasText: 'Cross task'})
 		await expect(relatedTaskRow).toBeVisible({timeout: 10000})
-		await expect(relatedTaskRow.locator('a')).not.toContainText('+TargetProject')
+		await expect(relatedTaskRow.locator('a').first()).not.toContainText('+TargetProject')
 		// Cross-project marker shows the other project name
 		await expect(relatedTaskRow.locator('.different-project')).toContainText('TargetProject')
 	})

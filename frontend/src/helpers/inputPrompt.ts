@@ -63,14 +63,45 @@ export default function inputPrompt(pos: ClientRect, placeholder: string, oldVal
 		// Position the popup initially
 		updatePosition()
 
-		// Track scroll position
-		let lastScrollY = window.scrollY
-		let lastScrollX = window.scrollX
+		// Track scroll offsets of every scroller. The page itself may not
+		// scroll at all — layouts like the task detail scroll inside their own
+		// content region — so the anchor rect must follow whichever container
+		// actually moved, not just the window.
+		const lastScrollOffsets = new Map<globalThis.EventTarget, {x: number, y: number}>()
+
+		const readScrollOffsets = (target: EventTarget | null): {x: number, y: number} | null => {
+			if (target === window || target === document || target === document.documentElement) {
+				return {x: window.scrollX, y: window.scrollY}
+			}
+			if (target instanceof Element) {
+				return {x: target.scrollLeft, y: target.scrollTop}
+			}
+			return null
+		}
 
 		// Update position on scroll
-		const handleScroll = () => {
-			const deltaY = window.scrollY - lastScrollY
-			const deltaX = window.scrollX - lastScrollX
+		const handleScroll = (event: Event) => {
+			const current = readScrollOffsets(event.target)
+			if (!current) {
+				return
+			}
+
+			if (event.target == null) {
+				return
+			}
+			const target: globalThis.EventTarget = event.target
+			const previous = lastScrollOffsets.get(target)
+			lastScrollOffsets.set(target, current)
+			if (!previous) {
+				// First sighting only records the baseline.
+				return
+			}
+
+			const deltaX = current.x - previous.x
+			const deltaY = current.y - previous.y
+			if (deltaX === 0 && deltaY === 0) {
+				return
+			}
 
 			// Update the local mutable rect to account for scroll
 			currentRect = new DOMRect(
@@ -80,13 +111,26 @@ export default function inputPrompt(pos: ClientRect, placeholder: string, oldVal
 				currentRect.height,
 			)
 
-			lastScrollY = window.scrollY
-			lastScrollX = window.scrollX
-
 			updatePosition()
 		}
 
 		window.addEventListener('scroll', handleScroll, true)
+
+		// Seed the baseline offsets for the window and every scrollable
+		// ancestor of the editor, so the very first scroll event already
+		// produces a delta instead of only recording a baseline.
+		const seedScrollOffsets = (element: HTMLElement | null | undefined) => {
+			let el: HTMLElement | null = element ?? null
+			while (el) {
+				if (['auto', 'scroll', 'overlay'].includes(getComputedStyle(el).overflowY)) {
+					lastScrollOffsets.set(el, {x: el.scrollLeft, y: el.scrollTop})
+				}
+				el = el.parentElement
+			}
+			lastScrollOffsets.set(document, {x: window.scrollX, y: window.scrollY})
+			lastScrollOffsets.set(window, {x: window.scrollX, y: window.scrollY})
+		}
+		seedScrollOffsets(editor?.view.dom ?? null)
 
 		let focusedInputEl: HTMLInputElement | null = null
 		let blurHandler: (() => void) | null = null
@@ -145,6 +189,7 @@ export default function inputPrompt(pos: ClientRect, placeholder: string, oldVal
 
 		const cleanup = () => {
 			window.removeEventListener('scroll', handleScroll, true)
+			lastScrollOffsets.clear()
 			document.removeEventListener('click', handleClickOutside)
 			document.removeEventListener('mousedown', handleOutsideMousedown, true)
 			document.removeEventListener('mouseup', handleOutsideMouseup, true)

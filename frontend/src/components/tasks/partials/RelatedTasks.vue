@@ -211,7 +211,7 @@
 							@update:modelValue="toggleTaskDone({...task, done: $event})"
 						/>
 						<RouterLink
-							:to="{ name: route.name as string, params: { id: task.id } }"
+							:to="taskRoute(task)"
 							:class="{ 'is-strikethrough': task.done}"
 						>
 							<span
@@ -225,21 +225,33 @@
 									{{ projectList.projects[task.project_id ?? 0]?.title }} >
 								</span>
 							</span>
+							<Label
+								v-if="getTaskTypeLabel(task)"
+								:label="getTaskTypeLabel(task)"
+								class="task-type-label"
+							/>
 							<span class="task-identifier">{{ getTaskIdentifier(task) }}</span>
 							{{ task.title }}
 						</RouterLink>
 					</div>
 					<div class="task-indicators">
-						<span
-							v-if="task.done"
-							class="relation-status is-done"
+						<!-- To-do / Done chip, the same component the kanban cards use. -->
+						<RouterLink
+							:to="taskRoute(task)"
+							class="state-chip-link"
 						>
-							{{ $t('task.attributes.done') }}
-						</span>
-						<PriorityLabel
-							:priority="task.priority ?? 0"
-							:done="task.done"
-						/>
+							<TaskStateChip :done="task.done ?? false" />
+						</RouterLink>
+						<!-- Plus the workflow status tag: the bucket the task sits in. -->
+						<RouterLink
+							v-if="!task.done && statusBucket(task) !== null"
+							:to="taskRoute(task)"
+							class="status-tag"
+							:style="bucketStyle(statusBucket(task) as Bucket)"
+						>
+							<Icon icon="columns" />
+							{{ statusBucket(task)?.title }}
+						</RouterLink>
 						<AssigneeList
 							v-if="(task.assignees?.length ?? 0) > 0"
 							:assignees="task.assignees ?? []"
@@ -275,7 +287,7 @@
 			v-if="showEmptyNotice"
 			class="none"
 		>
-			{{ $t('task.relation.noneYet') }}
+			{{ isSubtasksMode ? $t('task.relation.noSubtasksYet') : $t('task.relation.noneYet') }}
 		</p>
 
 		<ConfirmationDialog
@@ -292,15 +304,18 @@
 <script setup lang="ts">
 import {ref, reactive, computed} from 'vue'
 import {useI18n} from 'vue-i18n'
-import {useRoute} from 'vue-router'
 
 import {useTasks} from '@/composables/useTasks'
 import {useDelayedLoading} from '@/composables/useDelayedLoading'
 import {useCreateTaskRelationMutation, useDeleteTaskRelationMutation, useUpdateTaskMutation} from '@/client/queries/taskMutations'
-import {createTaskDraft, getTaskIdentifier} from '@/helpers/task'
+import {createTaskDraft, getTaskIdentifier, taskRoute} from '@/helpers/task'
 import type {Task as ITask} from '@/client/generated'
 import type {TaskRelation as ITaskRelation} from '@/client/generated'
+import Icon from '@/components/misc/Icon.ts'
+import Label from '@/components/tasks/partials/Label.vue'
+import {getTaskTypeLabel} from '@/helpers/taskType'
 import {RELATION_KINDS} from '@/types/IRelationKind'
+import type {Bucket} from '@/client/generated'
 import {formatDateLong, formatDisplayDate, formatISO} from '@/helpers/time/formatDate'
 
 import CustomTransition from '@/components/misc/CustomTransition.vue'
@@ -308,12 +323,13 @@ import BaseButton from '@/components/base/BaseButton.vue'
 import Multiselect from '@/components/input/Multiselect.vue'
 import FancyCheckbox from '@/components/input/FancyCheckbox.vue'
 import QuickAddMagic from '@/components/tasks/partials/QuickAddMagic.vue'
-import PriorityLabel from '@/components/tasks/partials/PriorityLabel.vue'
 import AssigneeList from '@/components/tasks/partials/AssigneeList.vue'
 import ConfirmationDialog from '@/components/misc/ConfirmationDialog.vue'
 
 import {error, success} from '@/message'
 import {useQuickAddTask} from '@/composables/useQuickAddTask'
+import {PROJECT_VIEW_KINDS} from '@/constants/projectView'
+import TaskStateChip from '@/components/tasks/partials/TaskStateChip.vue'
 import {useProjects} from '@/composables/useProjects'
 import {useAuthStore} from '@/stores/auth'
 import {playPopSound} from '@/helpers/playPop'
@@ -355,7 +371,6 @@ const {createNewTask} = useQuickAddTask()
 const updateTask = useUpdateTaskMutation()
 const projectList = useProjects()
 const authStore = useAuthStore()
-const route = useRoute()
 const {t, te} = useI18n({useScope: 'global'})
 
 function tFallback(key: string, fallback: string) {
@@ -373,6 +388,37 @@ const isRelationsMode = computed(() => props.mode === 'relations')
 
 const relatedTasks = computed(() => props.initialRelatedTasks ?? {})
 const subtasks = computed(() => relatedTasks.value.subtask ?? [])
+
+// The status of a related task is the kanban bucket it currently sits in
+// (the same workflow the task detail's status control uses). Tasks without
+// a bucket embed fall back to the plain To-do / Done pair.
+const statusBucket = (task: ITask): Bucket | null => {
+	const buckets = task.buckets ?? []
+	if (buckets.length === 0) {
+		return null
+	}
+
+	const project = projectList.projects[task.project_id ?? 0]
+	const manualKanbanViews = (project?.views ?? []).filter(
+		view => view.view_kind === PROJECT_VIEW_KINDS.KANBAN
+			&& view.bucket_configuration_mode === 'manual',
+	)
+	if (manualKanbanViews.length === 1) {
+		const match = buckets.find(bucket => bucket.project_view_id === manualKanbanViews[0].id)
+		if (match) {
+			return match
+		}
+	}
+
+	return buckets[0]
+}
+
+const bucketStyle = (bucket: Bucket) => {
+	const hex = bucket.hex_color ? `#${bucket.hex_color.replace(/^#/, '')}` : ''
+	return hex
+		? {backgroundColor: hex, color: 'var(--scheme-main)'}
+		: undefined
+}
 const completedSubtaskCount = computed(() => subtasks.value.filter(task => task.done === true).length)
 
 function defaultRelationKind(): RelationKind {
@@ -455,8 +501,10 @@ const mappedRelatedTasks = computed<{kind: RelationKind, title: string, tasks: I
 		}]
 	}
 
+	// Subtasks are a relation kind, too: the Related Tasks tab shows them
+	// alongside the other groups.
 	const entries = Object.entries(relatedTasks.value)
-		.filter(([kind, tasks]) => (props.mode === 'all' || kind !== 'subtask') && (tasks ?? []).length > 0)
+		.filter(([, tasks]) => (tasks ?? []).length > 0)
 		.map(([kind, tasks]) => ({
 			kind: kind as RelationKind,
 			title: relationTitle(kind as RelationKind, (tasks ?? []).length),
@@ -684,8 +732,17 @@ async function toggleTaskDone(task: ITask) {
 	inline-size: auto;
 }
 
+// OpenProject relation rows: the identifier reads as the work-package type
+// + key pair in the primary blue, the title carries the weight.
+.task-type-label {
+	// The work package type chip (a task label), non-editable on cards;
+	// the colored chip look comes from the shared Label component.
+	font-size: .8125rem;
+}
+
 .task-identifier {
-	color: var(--grey-500);
+	color: var(--primary);
+	font-weight: 600;
 	margin-inline-end: .35rem;
 	font-size: var(--text-meta-xs);
 	font-variant-numeric: tabular-nums;
@@ -704,6 +761,13 @@ async function toggleTaskDone(task: ITask) {
 	align-items: center;
 	gap: .4rem;
 	padding-block-end: .4rem;
+
+	// OpenProject group headers: small, uppercase, muted label + count badge.
+	.title {
+		text-transform: uppercase;
+		font-size: var(--text-meta-xs);
+		letter-spacing: .03em;
+	}
 }
 
 // Relation kinds render as cards: a tinted header row with the count badge,
@@ -777,19 +841,42 @@ async function toggleTaskDone(task: ITask) {
 	}
 }
 
-.relation-status {
-	padding-inline: .4rem;
-	border-radius: var(--radius-full);
-	background: var(--grey-100);
-	color: var(--text-muted);
-	font-size: var(--text-meta-xs);
-	font-weight: 600;
-	line-height: 1.6;
+.status-tag {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1, .25rem);
+	padding: .125rem .375rem;
+	border: 1px solid var(--border-subtle);
+	border-radius: var(--radius-sm);
+	background: var(--grey-200);
+	color: var(--scheme-main);
+	font-size: .75rem;
+	line-height: 1.2;
 	white-space: nowrap;
+	text-decoration: none;
 
-	&.is-done {
-		background: color-mix(in srgb, var(--status-success) 14%, transparent);
-		color: var(--status-success);
+	svg {
+		inline-size: .75rem;
+		block-size: .75rem;
+	}
+
+	&:hover,
+	&:focus-visible {
+		filter: brightness(.95);
+		text-decoration: none;
+	}
+}
+
+.state-chip-link {
+	text-decoration: none;
+
+	&:hover,
+	&:focus-visible {
+		text-decoration: none;
+
+		.task-state-chip {
+			filter: brightness(.95);
+		}
 	}
 }
 

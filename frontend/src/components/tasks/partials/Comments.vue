@@ -151,64 +151,50 @@
 				:current-page="currentPage"
 				@pageChanged="changePage"
 			/>
+		</div>
 
-			<div
-				v-if="canWrite"
-				class="media comment comment-composer d-print-none"
-				:class="{'new-comment-top': commentSortOrder === 'desc'}"
-			>
-				<figure class="media-left is-hidden-mobile">
-					<UserAvatar
-						:user="authStore.info"
-						:size="48"
-						class="image is-avatar"
-					/>
-					<figcaption class="is-sr-only">
-						{{ $t('misc.avatarOfUser', {user: getDisplayName(authStore.info)}) }}
-					</figcaption>
-				</figure>
-				<div class="media-content">
-					<div class="form">
-						<CustomTransition name="fade">
-							<span
-								v-if="showLoading && creating"
-								class="is-inline-flex"
-							>
-								<span class="loader is-inline-block mie-2" />
-								{{ $t('task.comment.creating') }}
-							</span>
-						</CustomTransition>
-						<div class="field">
-							<Editor
-								v-if="editorActive"
-								:key="taskId"
-								ref="newCommentEditor"
-								v-model="newCommentText"
-								:class="{
-									'is-loading':
-										showLoading &&
-										!isCommentEdit,
-								}"
-								:upload-callback="attachmentUpload"
-								:placeholder="$t('task.comment.placeholder')"
-								:enable-mentions="true"
-								:project-id="projectId"
-								:storage-key="commentStorageKey"
-								@save="addComment()"
-							/>
-						</div>
-						<div class="field">
-							<XButton
-								:loading="loading && !isCommentEdit"
-								:aria-disabled="newCommentText === '' || creating"
-								@click="addComment()"
-							>
-								{{ $t('task.comment.comment') }}
-							</XButton>
-						</div>
-					</div>
-				</div>
+		<!-- Compact new-comment box, pinned to the bottom of the panel
+			frame so it stays reachable while scrolling the comments. -->
+		<div
+			v-if="canWrite"
+			class="comment-composer d-print-none"
+		>
+			<div class="comment-composer__editor-wrap">
+				<CustomTransition name="fade">
+					<span
+						v-if="showLoading && creating"
+						class="comment-composer__status is-inline-flex"
+					>
+						<span class="loader is-inline-block mie-2" />
+						{{ $t('task.comment.creating') }}
+					</span>
+				</CustomTransition>
+				<Editor
+					v-if="editorActive"
+					:key="taskId"
+					ref="newCommentEditor"
+					v-model="newCommentText"
+					:class="{
+						'is-loading':
+							showLoading &&
+							!isCommentEdit,
+					}"
+					:upload-callback="attachmentUpload"
+					:placeholder="$t('task.comment.placeholder')"
+					:enable-mentions="true"
+					:project-id="projectId"
+					:storage-key="commentStorageKey"
+					@save="addComment()"
+				/>
 			</div>
+			<XButton
+				class="comment-composer__submit"
+				:loading="loading && !isCommentEdit"
+				:aria-disabled="newCommentText === '' || creating"
+				@click="addComment()"
+			>
+				{{ $t('task.comment.comment') }}
+			</XButton>
 		</div>
 
 
@@ -569,7 +555,7 @@ function getCommentUrl(commentId: string) {
 	flex-basis: auto;
 	flex-grow: 0;
 	flex-shrink: 0;
-	margin: 0 .5rem !important;
+	margin: 0 .25rem !important;
 }
 
 .comment-info {
@@ -622,10 +608,19 @@ function getCommentUrl(commentId: string) {
 }
 
 .comment-card {
-	padding: var(--space-3) var(--space-4);
+	padding: .5rem .75rem;
 	border: 1px solid var(--border);
-	border-radius: var(--radius-lg);
+	border-radius: var(--radius-md);
 	background-color: var(--surface-primary);
+	font-size: .875rem;
+	line-height: 1.5;
+
+	// OpenProject comment card: a muted header line (author + time) above the body.
+	.comment-info {
+		padding-block-end: .25rem;
+		margin-block-end: .25rem;
+		border-block-end: 1px solid var(--border-subtle);
+	}
 }
 
 .image.is-avatar {
@@ -637,7 +632,7 @@ function getCommentUrl(commentId: string) {
 	flex-grow: 1;
 	flex-shrink: 1;
 	text-align: inherit;
-	inline-size: calc(100% - 48px - 2rem);
+	inline-size: calc(100% - 32px - 1rem);
 	min-inline-size: 0;
 }
 
@@ -691,29 +686,87 @@ function getCommentUrl(commentId: string) {
 	}
 }
 
+.comments-container {
+	scroll-margin-block-start: 4rem;
+	display: flex;
+	flex-direction: column;
+	min-block-size: 0;
+}
+
+// Inside the activity panel the list fills the space above the pinned
+// composer and scrolls on its own.
+.comments-container.activity-panel__comments {
+	flex: 1 1 auto;
+}
+
 .comments {
 	display: flex;
 	flex-direction: column;
+	min-block-size: 0;
+
+	.activity-panel__comments & {
+		flex: 1 1 auto;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
 }
 
-.new-comment-top {
-	order: -1;
-}
 
-.comments-container {
-	scroll-margin-block-start: 4rem;
-}
+// The new-comment box: a slim footer that stays at the bottom of the
+// panel frame while the comments scroll above it.
+.comment-composer {
+	flex-shrink: 0;
+	display: flex;
+	align-items: flex-end;
+	gap: .375rem;
+	padding-block: .25rem;
+	border-block-start: 1px solid var(--border-subtle);
+	background-color: var(--scheme-main);
 
-.comment-composer .media-content {
-	padding: var(--space-3) var(--space-4);
-	border: 1px solid var(--border);
-	border-radius: var(--radius-lg);
-	background-color: var(--surface-primary);
+	.comment-composer__editor-wrap {
+		flex: 1 1 auto;
+		min-inline-size: 0;
+	}
+
+	.comment-composer__status {
+		margin-block-end: .25rem;
+		color: var(--text-muted);
+		font-size: var(--text-meta-xs);
+	}
+
+	// Keep the pinned footer a single slim input line: the editor toolbar
+	// only appears while the composer has focus.
+	:deep(.editor-toolbar) {
+		display: none;
+	}
+
+	&:focus-within {
+		:deep(.editor-toolbar) {
+			display: flex;
+		}
+	}
+
+	:deep(.tiptap__editor) {
+		// The global editing editor reserves 10rem; the pinned composer only
+		// needs a slim one-line input that grows while typing.
+		min-block-size: 0;
+	}
+
+	:deep(.tiptap__content) {
+		min-block-size: 2rem;
+		padding-block: .25rem;
+	}
+
+	.comment-composer__submit {
+		flex-shrink: 0;
+		min-block-size: 2rem;
+		padding-block: .25rem;
+		font-size: var(--text-meta-xs);
+	}
 }
 
 @media screen and (max-width: $tablet) {
-	.comment-card,
-	.comment-composer .media-content {
+	.comment-card {
 		padding: var(--space-2) var(--space-3);
 	}
 

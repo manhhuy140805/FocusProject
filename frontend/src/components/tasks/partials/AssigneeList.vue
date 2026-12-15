@@ -54,33 +54,26 @@ defineEmits<{
 <style scoped lang="scss">
 .assignees-list {
 	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .375rem .5rem;
 
-	&:hover .assignee:not(:first-child) {
-		margin-inline-start: -0.5rem;
-	}
-
-	// Hide usernames on desktop, show on mobile
-	:deep(.user .username) {
-		@media screen and (min-width: $tablet) {
-			display: none;
-		}
-
-	}
-
+	// Assignees always show avatar and name together.
 	:deep(.user) {
 		display: flex;
 		align-content: center;
-  		align-items: center;
-  		gap: .5rem;
+		align-items: center;
+		gap: .375rem;
 	}
 
 	:deep(.user > .username) {
-		font-size: .75rem;
+		font-size: .8125rem;
+		white-space: nowrap;
 	}
 
 	&.is-inline {
 		:deep(.user) {
-			display: inline;
+			display: inline-flex;
 			text-wrap: nowrap;
 		}
 	}
@@ -89,10 +82,6 @@ defineEmits<{
 .assignee {
 	position: relative;
 	transition: all $transition;
-
-	&:not(:first-child) {
-		margin-inline-start: -1rem;
-	}
 
 	:deep(.user img) {
 		border: 2px solid var(--white);

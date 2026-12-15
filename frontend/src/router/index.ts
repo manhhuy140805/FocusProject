@@ -295,6 +295,18 @@ const router = createRouter({
 			}),
 		},
 		{
+			// Canonical per-project address: /tasks/:project/:index where project
+			// is a numeric id or the project's textual identifier and index is the
+			// per-project ticket number.
+			path: '/tasks/:project/:index',
+			name: 'task.detail.byIndex',
+			component: () => import('@/views/tasks/TaskDetailView.vue'),
+			props: route => ({
+				projectKey: String(route.params.project as string),
+				index: Number(route.params.index as string),
+			}),
+		},
+		{
 			// Redirect old list routes to the respective project routes
 			// see: https://router.vuejs.org/guide/essentials/dynamic-matching.html#catch-all-404-not-found-route
 			path: '/lists:pathMatch(.*)*',

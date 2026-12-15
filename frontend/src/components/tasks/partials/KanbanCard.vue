@@ -54,7 +54,7 @@
 				/>
 
 				<RouterLink
-					:to="{ name: 'task.detail', params: {id: task.id} }"
+					:to="taskRoute(task)"
 					class="kanban-card__title-link"
 					draggable="false"
 					@click.exact.prevent.stop="openTaskDetail()"
@@ -85,21 +85,9 @@
 
 			<div class="footer kanban-card__footer">
 				<div class="footer__meta">
-					<span
+					<TaskStateChip
 						v-if="task.done"
-						class="card-state is-done"
-					>
-						<Icon
-							icon="check-circle"
-							aria-hidden="true"
-						/>
-						{{ $t('task.attributes.done') }}
-					</span>
-					<PriorityLabel
-						v-if="showPriority"
-						:priority="task.priority"
 						:done="task.done"
-						class="priority-label"
 					/>
 					<span
 						v-if="showDueDate && hasDueDate"
@@ -171,15 +159,16 @@ import {useI18n} from 'vue-i18n'
 
 import {useGlobalNow} from '@/composables/useGlobalNow'
 
-import PriorityLabel from '@/components/tasks/partials/PriorityLabel.vue'
 import OverdueIndicator from '@/components/tasks/partials/OverdueIndicator.vue'
 import ProgressBar from '@/components/misc/ProgressBar.vue'
 import Done from '@/components/misc/Done.vue'
+import TaskStateChip from '@/components/tasks/partials/TaskStateChip.vue'
 import Labels from '@/components/tasks/partials/Labels.vue'
 import ChecklistSummary from './ChecklistSummary.vue'
 import CommentCount from './CommentCount.vue'
 
 import {getHexColor, getTaskIdentifier} from '@/helpers/task'
+import {taskRoute} from '@/helpers/task'
 import {getChecklistStatistics} from '@/helpers/checklistFromText'
 import {getDisplayName} from '@/helpers/user'
 import type {Task as ITask} from '@/client/generated'
@@ -202,11 +191,9 @@ const props = withDefaults(defineProps<{
 	task: TaskResponse,
 	projectId: number,
 	pending?: boolean,
-	showPriority?: boolean,
 	showDueDate?: boolean,
 	showLabels?: boolean,
 }>(), {
-	showPriority: true,
 	showDueDate: true,
 	showLabels: true,
 })
@@ -296,10 +283,7 @@ async function toggleTaskDone(task: TaskResponse) {
 
 function openTaskDetail() {
 	if (props.pending) return
-	router.push({
-		name: 'task.detail',
-		params: {id: props.task.id},
-	})
+	router.push(taskRoute(props.task))
 }
 
 const coverImageBlobUrl = ref<string | null>(null)
@@ -586,47 +570,9 @@ onBeforeUnmount(() => {
 		padding-inline-start: 0;
 	}
 
-	.priority-label {
-		font-size: .75rem;
-	}
-
-	:deep(.priority-label .icon) {
-		block-size: 1rem;
-		padding-inline-end: .25rem;
-		margin-block-start: 0;
-	}
 }
 
 .footer__meta > .icon,
-.due-date,
-.priority-label,
-.card-state {
-	display: inline-flex;
-	align-items: center;
-	gap: var(--space-1, .25rem);
-	padding: .125rem .375rem;
-	border: 1px solid var(--border-subtle);
-	border-radius: var(--radius-sm);
-	background-color: var(--surface-primary);
-	color: var(--text-secondary);
-	font-size: .75rem;
-	line-height: 1.2;
-	white-space: nowrap;
-}
-
-.card-state {
-	svg {
-		inline-size: .75rem;
-		block-size: .75rem;
-	}
-
-	&.is-done {
-		border-color: color-mix(in srgb, var(--status-success) 35%, var(--border-subtle));
-		background-color: color-mix(in srgb, var(--status-success) 14%, var(--surface-primary));
-		color: var(--success-text, var(--status-success));
-	}
-}
-
 .due-date {
 	.icon {
 		margin: 0;

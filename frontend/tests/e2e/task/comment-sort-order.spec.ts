@@ -88,11 +88,12 @@ test.describe('Comment sort order', () => {
 		await expect(comments.first()).toContainText('Comment 3')
 
 		// Add a new comment
-		const newCommentEditor = page.locator('.task-view .comments .media.comment .tiptap__editor .tiptap.ProseMirror[contenteditable="true"]')
+		// The pinned composer sits next to the comments list, not inside it.
+		const newCommentEditor = page.locator('.task-view .comment-composer .tiptap__editor .tiptap.ProseMirror[contenteditable="true"]')
 		await expect(newCommentEditor).toBeVisible({timeout: 10000})
 		await newCommentEditor.click()
 		await newCommentEditor.fill('Brand new comment')
-		const commentButton = page.locator('.task-view .comments').getByRole('button', {name: 'Comment', exact: true})
+		const commentButton = page.locator('.task-view .comments-container').getByRole('button', {name: 'Comment', exact: true})
 		await expect(commentButton).not.toHaveAttribute('aria-disabled', 'true')
 		await commentButton.click()
 
@@ -115,11 +116,12 @@ test.describe('Comment sort order', () => {
 		await expect(page.locator('.comment-sort-button')).toContainText('Newest first')
 
 		// Add a new comment (the editor is at the bottom)
-		const newCommentEditor = page.locator('.task-view .comments .media.comment .tiptap__editor .tiptap.ProseMirror[contenteditable="true"]')
+		// The pinned composer sits next to the comments list, not inside it.
+		const newCommentEditor = page.locator('.task-view .comment-composer .tiptap__editor .tiptap.ProseMirror[contenteditable="true"]')
 		await expect(newCommentEditor).toBeVisible({timeout: 10000})
 		await newCommentEditor.click()
 		await newCommentEditor.fill('Scroll test comment')
-		const commentButton = page.locator('.task-view .comments').getByRole('button', {name: 'Comment', exact: true})
+		const commentButton = page.locator('.task-view .comments-container').getByRole('button', {name: 'Comment', exact: true})
 		await expect(commentButton).not.toHaveAttribute('aria-disabled', 'true')
 		await commentButton.click()
 

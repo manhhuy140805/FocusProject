@@ -122,7 +122,7 @@ const tooltip: Directive<HTMLElement, string | {content: string}> = {
 function mountCard(task: TaskResponse) {
 	const router = createRouter({
 		history: createMemoryHistory(),
-		routes: [{path: '/tasks/:id', name: 'task.detail', component: {render: () => null}}],
+		routes: [{path: '/tasks/:id', name: 'task.detail', component: {render: () => null}}, {path: '/tasks/:project/:index', name: 'task.detail.byIndex', component: {render: () => null}}],
 	})
 	return shallowMount(KanbanCard, {
 		props: {task, projectId: 1},
@@ -385,14 +385,15 @@ describe('KanbanCard', () => {
 		expect(attachments.fetchAttachmentUrl).not.toHaveBeenCalled()
 	})
 
-	it('lays out the identifier, title, priority, labels, due date and assignees', () => {
+	it('lays out the identifier, title, labels, due date and assignees', () => {
 		const wrapper = mountCard(detailedTask)
 
 		expect(wrapper.find('.kanban-card__accent').exists()).toBe(true)
 		expect(wrapper.get('.task-id').text()).toContain('PROJ-10')
 		expect(wrapper.find('.kanban-card__title').exists()).toBe(true)
 		expect(wrapper.find('.kanban-card__title-link').exists()).toBe(true)
-		expect(wrapper.find('.priority-label').exists()).toBe(true)
+		// Priority no longer renders on kanban cards.
+		expect(wrapper.find('.priority-label').exists()).toBe(false)
 		expect(wrapper.find('.kanban-card__labels').exists()).toBe(true)
 		expect(wrapper.find('.footer__assignees').exists()).toBe(true)
 

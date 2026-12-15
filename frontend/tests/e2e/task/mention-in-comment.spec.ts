@@ -26,7 +26,7 @@ test.describe('Mention in task comment', () => {
 		await page.waitForLoadState('networkidle')
 
 		// Wait for comment input editor to be visible (the editable one)
-		const commentEditor = page.locator('.task-view .comments .media.comment .tiptap__editor .tiptap.ProseMirror[contenteditable="true"]')
+		const commentEditor = page.locator('.task-view .comment-composer .tiptap__editor .tiptap.ProseMirror[contenteditable="true"]')
 		await expect(commentEditor).toBeVisible({timeout: 10000})
 
 		// Click to focus the editor
@@ -62,7 +62,7 @@ test.describe('Mention in task comment', () => {
 
 		await page.goto('/tasks/1')
 
-		const commentEditor = page.locator('.task-view .comments .media.comment .tiptap__editor .tiptap.ProseMirror[contenteditable="true"]')
+		const commentEditor = page.locator('.task-view .comment-composer .tiptap__editor .tiptap.ProseMirror[contenteditable="true"]')
 		await expect(commentEditor).toBeVisible({timeout: 10000})
 		await commentEditor.click()
 		await commentEditor.pressSequentially(`@${member.username.substring(0, 8)}`, {delay: 50})
@@ -79,7 +79,7 @@ test.describe('Mention in task comment', () => {
 		await page.waitForLoadState('networkidle')
 
 		// Wait for comment input editor to be visible (the editable one)
-		const commentEditor = page.locator('.task-view .comments .media.comment .tiptap__editor .tiptap.ProseMirror[contenteditable="true"]')
+		const commentEditor = page.locator('.task-view .comment-composer .tiptap__editor .tiptap.ProseMirror[contenteditable="true"]')
 		await expect(commentEditor).toBeVisible({timeout: 10000})
 
 		// Click to focus the editor

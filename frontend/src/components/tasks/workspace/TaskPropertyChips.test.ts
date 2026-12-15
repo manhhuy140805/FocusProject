@@ -34,7 +34,6 @@ const task = {
 const stubs = {
 	Icon: true,
 	BaseButton: {template: '<button v-bind="$attrs"><slot /></button>'},
-	BucketSelect: {template: '<span class="bucket-select-stub" />'},
 	PriorityLabel: {template: '<span class="priority-stub">priority</span>'},
 	AssigneeList: {template: '<span class="assignees-stub">assignee</span>'},
 }
@@ -51,10 +50,9 @@ function mountChips(canWrite = true, overrides: Partial<ITask> = {}) {
 }
 
 describe('TaskPropertyChips', () => {
-	it('summarizes the state, priority, assignees and dates of the task', () => {
+	it('summarizes priority, assignees and dates of the task', () => {
 		const wrapper = mountChips()
 
-		expect(wrapper.find('.bucket-select-stub').exists()).toBe(true)
 		expect(wrapper.find('.task-property-chip--priority .priority-stub').exists()).toBe(true)
 		expect(wrapper.find('.task-property-chip--assignees .assignees-stub').exists()).toBe(true)
 		expect(wrapper.get('.task-property-chip--due-date').text()).toContain('day:2024-05-01T10:00:00Z')

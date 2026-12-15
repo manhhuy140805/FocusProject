@@ -243,7 +243,7 @@ const subtaskTreeKey: InjectionKey<{expandedTaskIds: Set<number>, depth: number}
 import {ref, watch, onMounted, onBeforeUnmount, computed, inject, provide} from 'vue'
 import {useI18n} from 'vue-i18n'
 
-import {getHexColor, getTaskIdentifier} from '@/helpers/task'
+import {getHexColor, getTaskIdentifier, taskRoute} from '@/helpers/task'
 import type {Task as ITask} from '@/client/generated'
 
 import PriorityLabel from '@/components/tasks/partials/PriorityLabel.vue'
@@ -351,10 +351,7 @@ const showProjectSeparately = computed(() => !props.showProject
 
 const {currentProject} = useCurrentProject()
 
-const taskDetailRoute = computed(() => ({
-	name: 'task.detail',
-	params: {id: task.value.id},
-}))
+const taskDetailRoute = computed(() => taskRoute(task.value))
 
 function updateDueDate() {
 	if (!task.value.due_date) {

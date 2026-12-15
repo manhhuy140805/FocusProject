@@ -106,10 +106,10 @@ describe('board mutations', () => {
 		sdk.bucketsUpdate.mockResolvedValue({data: {id: 3, title: 'new', count: 0, tasks: null}})
 		await client.getMutationCache()
 			.build(client, updateBucketMutationOptions())
-			.execute({project: 1, view: 2, bucket: {id: 3, title: 'new', limit: 5, position: 100}})
+			.execute({project: 1, view: 2, bucket: {id: 3, title: 'new', limit: 5, position: 100, hex_color: ''}})
 		expect(sdk.bucketsUpdate).toHaveBeenCalledWith({
 			path: {project: 1, view: 2, bucket: 3},
-			body: {title: 'new', limit: 5, position: 100},
+			body: {title: 'new', limit: 5, position: 100, hex_color: ''},
 		})
 	})
 
@@ -123,10 +123,10 @@ describe('board mutations', () => {
 				normalizeBucket({id: 5, title: 'c', position: 300, count: 0, tasks: []}),
 			],
 		})
-		sdk.bucketsUpdate.mockResolvedValue({data: {id: 5, title: 'c', limit: 0, position: 200}})
+		sdk.bucketsUpdate.mockResolvedValue({data: {id: 5, title: 'c', limit: 0, position: 200, hex_color: ''}})
 		await client.getMutationCache()
 			.build(client, updateBucketMutationOptions())
-			.execute({project: 1, view: 2, bucket: {id: 5, title: 'c', limit: 0, position: 200}})
+			.execute({project: 1, view: 2, bucket: {id: 5, title: 'c', limit: 0, position: 200, hex_color: ''}})
 		expect(client.getQueryData<BoardData>(key)?.buckets.map(bucket => bucket.id)).toEqual([3, 5, 4])
 		expect(client.getQueryState(key)?.isInvalidated).toBe(true)
 	})
@@ -149,7 +149,7 @@ describe('board mutations', () => {
 		})
 		await expect(client.getMutationCache()
 			.build(client, updateBucketMutationOptions())
-			.execute({project: 1, view: 2, bucket: {id: 5, title: 'c', limit: 0, position: 200}}))
+			.execute({project: 1, view: 2, bucket: {id: 5, title: 'c', limit: 0, position: 200, hex_color: ''}}))
 			.rejects.toThrow('Failed to fetch')
 		expect(client.getQueryData(key)).toEqual(original)
 		expect(error).toHaveBeenCalledWith(failure)
@@ -170,7 +170,7 @@ describe('board mutations', () => {
 		sdk.bucketsUpdate.mockRejectedValue(failure)
 		await expect(client.getMutationCache()
 			.build(client, updateBucketMutationOptions())
-			.execute({project: 1, view: 2, bucket: {id: 5, title: 'c', limit: 0, position: 200}}))
+			.execute({project: 1, view: 2, bucket: {id: 5, title: 'c', limit: 0, position: 200, hex_color: ''}}))
 			.rejects.toThrow('bucket limit')
 		expect(client.getQueryData(key)).toEqual(original)
 		expect(error).toHaveBeenCalledWith(failure)

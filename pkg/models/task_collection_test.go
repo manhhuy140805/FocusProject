@@ -120,6 +120,7 @@ func TestTaskCollection_ReadAll(t *testing.T) {
 				{
 					ID:          29,
 					Title:       "task #29 with parent task (1)",
+					Identifier:  "TEST1-14",
 					Index:       14,
 					CreatedByID: 1,
 					ProjectID:   1,
@@ -542,6 +543,7 @@ func TestTaskCollection_ReadAll(t *testing.T) {
 					ID:          1,
 					Title:       "task #1",
 					Description: "Lorem Ipsum",
+					Identifier:  "TEST1-1",
 					Index:       1,
 					CreatedByID: 1,
 					ProjectID:   1,

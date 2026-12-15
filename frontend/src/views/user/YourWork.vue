@@ -185,7 +185,7 @@
 						class="your-work__recent-item"
 					>
 						<RouterLink
-							:to="{name: 'task.detail', params: {id: task.id}}"
+							:to="taskRoute(task)"
 							class="your-work__recent-row"
 						>
 							<span
@@ -213,6 +213,7 @@
 <script setup lang="ts">
 import {computed, toValue, watchEffect, type MaybeRefOrGetter} from 'vue'
 import {useI18n} from 'vue-i18n'
+import {taskRoute} from '@/helpers/task'
 import {useQuery} from '@tanstack/vue-query'
 import type {IconProp} from '@fortawesome/fontawesome-svg-core'
 

@@ -31,8 +31,8 @@ import ProjectInTrashNotice from '@/components/project/ProjectInTrashNotice.vue'
 import TaskInTrashNotice from '@/components/tasks/partials/TaskInTrashNotice.vue'
 import {mapTaskEverywhere} from '@/client/queries/taskCache'
 import {taskKeys} from '@/client/queries/tasks'
-import EditLabels from '@/components/tasks/partials/EditLabels.vue'
 import PercentDoneSelect from '@/components/tasks/partials/PercentDoneSelect.vue'
+import TaskProperties from '@/components/tasks/workspace/TaskProperties.vue'
 import Datepicker from '@/components/input/Datepicker.vue'
 import TaskDetailView from './TaskDetailView.vue'
 
@@ -66,7 +66,7 @@ async function mountDetail(taskId = 1, {visited = [], stubs = {}}: {visited?: Ro
 		history: createMemoryHistory(),
 		routes: [
 			{path: '/', component: {render: () => null}},
-			{path: '/tasks/:id', name: 'task.detail', component: {render: () => null}},
+			{path: '/tasks/:id', name: 'task.detail', component: {render: () => null}}, {path: '/tasks/:project/:index', name: 'task.detail.byIndex', component: {render: () => null}},
 			{path: '/projects/:projectId', name: 'project.index', component: {render: () => null}},
 			{path: '/:pathMatch(.*)*', name: 'not-found', component: {render: () => null}},
 		],
@@ -111,7 +111,9 @@ describe('TaskDetailView draft', () => {
 
 		expect(sdk.patchTasksRead).not.toHaveBeenCalled()
 		expect(dueDatePicker(wrapper).props('modelValue')).toEqual(new Date('2024-02-02T10:00:00Z'))
-		expect(wrapper.findComponent(EditLabels).props('modelValue')).toEqual([{id: 1, title: 'First'}, {id: 2, title: 'Second'}])
+		// Labels follow the cache: the properties (and the header's type
+		// combobox) receive the updated task.
+		expect(wrapper.findComponent(TaskProperties).props('modelValue').labels).toEqual([{id: 1, title: 'First'}, {id: 2, title: 'Second'}])
 	})
 
 	it('reseeds the draft when the task id changes', async () => {
@@ -303,7 +305,8 @@ describe('TaskDetailView property sidebar', () => {
 		const wrapper = await mountDetail()
 
 		expect(wrapper.find('.property-due-date').exists()).toBe(true)
-		expect(wrapper.find('.property-labels').exists()).toBe(true)
+		// Labels double as the work package type, edited in the header combobox.
+		expect(wrapper.find('.property-labels').exists()).toBe(false)
 		expect(wrapper.find('.property-due-date').classes()).not.toContain('is-set')
 	})
 
@@ -398,21 +401,26 @@ describe('TaskDetailView Plane detail layout', () => {
 		sdk.patchTasksRead.mockImplementation(async () => ({data: serverTask(1)}))
 	})
 
-	it('keeps the editable property list in the right properties panel', async () => {
+	it('renders the editable property list in the main column below the description', async () => {
 		const wrapper = await mountDetail()
 
-		expect(wrapper.find('.task-sidebar .property-list').exists()).toBe(true)
-		expect(wrapper.find('.workspace-center .property-list').exists()).toBe(false)
-		expect(wrapper.find('.task-sidebar').text()).toContain('task.detail.properties.title')
+		expect(wrapper.find('.workspace-center .property-list').exists()).toBe(true)
+		expect(wrapper.find('.task-sidebar .property-list').exists()).toBe(false)
 	})
 
-	it('shows the property summary chips under the header', async () => {
+	it('keeps the right panel to activity, files, related tasks and AI agent', async () => {
 		const wrapper = await mountDetail()
 
-		const chips = wrapper.findComponent({name: 'TaskPropertyChips'})
-		expect(chips.exists()).toBe(true)
-		expect(chips.props('task')).toMatchObject({id: 1, title: 'Task 1'})
-		expect(chips.props('canWrite')).toBe(true)
+		// shallowMount stubs ActivityPanel; assert it mounts and the sidebar no longer holds properties.
+		const sidebar = wrapper.find('.task-sidebar')
+		expect(sidebar.exists()).toBe(true)
+		expect(sidebar.find('.property-list').exists()).toBe(false)
+		expect(sidebar.text()).not.toContain('task.detail.properties.title')
+		expect(wrapper.findComponent({name: 'ActivityPanel'}).exists()).toBe(true)
+		// The property summary chips are gone: properties live in the main column.
+		expect(wrapper.findComponent({name: 'TaskPropertyChips'}).exists()).toBe(false)
+		// Subtasks are managed as relations in the Related Tasks tab, not as a section.
+		expect(wrapper.find('.subtasks').exists()).toBe(false)
 	})
 
 	it('renders the OpenProject shell with a main column and right tab panel', async () => {
@@ -421,7 +429,10 @@ describe('TaskDetailView Plane detail layout', () => {
 		expect(wrapper.find('.task-columns').classes()).toContain('task-detail-layout')
 		expect(wrapper.find('.workspace-center').exists()).toBe(true)
 		expect(wrapper.find('.task-sidebar .panel-body').exists()).toBe(true)
-		expect(wrapper.find('.properties-section').classes()).toContain('is-open')
+		// Properties are always open, next to the description, with no toggle.
+		expect(wrapper.find('.properties-section').exists()).toBe(true)
+		expect(wrapper.find('.properties-section__toggle').exists()).toBe(false)
+		expect(wrapper.findComponent({name: 'TaskProperties'}).exists()).toBe(true)
 		expect(wrapper.findComponent({name: 'TaskHeader'}).exists()).toBe(true)
 		expect(wrapper.findComponent({name: 'ActivityPanel'}).exists()).toBe(true)
 	})

@@ -20,6 +20,7 @@
 				v-show="isEditing"
 				:editor="editor"
 				:should-show="showTextBubbleMenu"
+				:options="bubbleMenuOptions"
 			>
 				<div class="editor-bubble__wrapper">
 					<BaseButton
@@ -89,6 +90,7 @@
 				plugin-key="imageBubbleMenu"
 				:editor="editor"
 				:should-show="showImageBubbleMenu"
+				:options="bubbleMenuOptions"
 			>
 				<div class="editor-bubble__wrapper">
 					<BaseButton
@@ -557,6 +559,15 @@ function setLink(event: MouseEvent) {
 // guards (a doubleclicked empty paragraph reports a non-empty range; focus
 // prevents a sibling editor's menu from lingering), but also hide the menu over
 // a selected image node so only the image menu shows there.
+// Bubble menus reposition on window scroll only by default; layouts with
+// inner scroll regions (task detail content, comments) must pass the real
+// scroll container so the menus follow the content.
+const bubbleMenuOptions = computed(() => {
+	const element = editor.value?.options.element
+	const editorElement = element instanceof HTMLElement ? element.parentElement : null
+	return {scrollTarget: editorElement ? getScrollParent(editorElement) : window}
+})
+
 function showTextBubbleMenu({view, element, state, from, to}: {view: EditorView, element: HTMLElement, state: EditorState, from: number, to: number}) {
 	const isEmptyTextBlock = !state.doc.textBetween(from, to).length && isTextSelection(state.selection)
 	const hasEditorFocus = view.hasFocus() || element.contains(document.activeElement)

@@ -43,15 +43,15 @@ const stubs = {
 		props: ['task', 'canWrite'],
 		template: '<div class="heading" :data-can-write="String(canWrite)"><span class="title task-id">{{ task.id }}</span></div>',
 	},
+	StatusControl: {
+		props: ['task', 'canWrite'],
+		template: '<div class="status-control" :data-can-write="String(canWrite)" />',
+	},
 	BucketSelect: {
 		props: ['task', 'canWrite'],
 		template: '<span class="bucket-select" :data-can-write="String(canWrite)" />',
 	},
 	ChecklistSummary: {template: '<span class="checklist-summary" />'},
-	TaskSubscription: {
-		emits: ['toggle'],
-		template: '<button class="subscription" @click="$emit(\'toggle\', true)">subscribe</button>',
-	},
 	Dropdown: {
 		template: '<div class="dropdown"><slot name="trigger" :toggleOpen="() => {}" :open="false" /><slot :close="() => {}" /></div>',
 	},
@@ -73,7 +73,7 @@ async function mountHeader(overrides: Record<string, unknown> = {}) {
 		history: createMemoryHistory(),
 		routes: [
 			{path: '/', component: {render: () => null}},
-			{path: '/tasks/:id', name: 'task.detail', component: {render: () => null}},
+			{path: '/tasks/:id', name: 'task.detail', component: {render: () => null}}, {path: '/tasks/:project/:index', name: 'task.detail.byIndex', component: {render: () => null}},
 			{path: '/projects/:projectId', name: 'project.index', component: {render: () => null}},
 		],
 	})
@@ -115,7 +115,7 @@ describe('TaskHeader', () => {
 		expect(wrapper.find('.heading').attributes('data-can-write')).toBe('true')
 		expect(wrapper.find('[data-cy="taskDetail.copyLink"]').exists()).toBe(true)
 		expect(wrapper.find('.panel-toggle').exists()).toBe(true)
-		expect(wrapper.find('.button--mark-done').exists()).toBe(true)
+		expect(wrapper.find('.status-control').exists()).toBe(true)
 		expect(wrapper.find('.favorite-button').exists()).toBe(true)
 		expect(wrapper.find('.task-actions-menu').exists()).toBe(true)
 		expect(wrapper.find('[data-cy="taskDetail.moreActions"]').exists()).toBe(true)
@@ -130,7 +130,8 @@ describe('TaskHeader', () => {
 		await flushPromises()
 
 		expect(copy).toHaveBeenCalledOnce()
-		expect(copy.mock.calls[0]![0]).toBe(new URL('/tasks/42', window.location.origin).href)
+		// The canonical link uses the per-project ticket address.
+		expect(copy.mock.calls[0]![0]).toBe(new URL('/tasks/7/7', window.location.origin).href)
 		expect(message.success).toHaveBeenCalledWith({message: 'task.detail.linkCopied'})
 	})
 
@@ -138,12 +139,10 @@ describe('TaskHeader', () => {
 		const wrapper = await mountHeader()
 
 		await wrapper.find('.back-button').trigger('click')
-		await wrapper.find('.button--mark-done').trigger('click')
 		await wrapper.find('.favorite-button').trigger('click')
 		await wrapper.find('.panel-toggle').trigger('click')
 
 		expect(wrapper.emitted('back')).toHaveLength(1)
-		expect(wrapper.emitted('toggleDone')).toHaveLength(1)
 		expect(wrapper.emitted('toggleFavorite')).toHaveLength(1)
 		expect(wrapper.emitted('togglePanel')).toHaveLength(1)
 	})
@@ -151,7 +150,7 @@ describe('TaskHeader', () => {
 	it('hides write controls when canWrite is false without hiding navigation', async () => {
 		const wrapper = await mountHeader({props: {canWrite: false}})
 
-		expect(wrapper.find('.button--mark-done').exists()).toBe(false)
+		expect(wrapper.find('.status-control').attributes('data-can-write')).toBe('false')
 		expect(wrapper.find('.favorite-button').exists()).toBe(false)
 		expect(wrapper.find('.task-actions-menu').exists()).toBe(false)
 		expect(wrapper.find('.heading').attributes('data-can-write')).toBe('false')
@@ -175,7 +174,6 @@ describe('TaskHeader', () => {
 		await clickItem('task.detail.actions.moveProject')
 		await clickItem('task.detail.actions.duplicate')
 		await clickItem('task.detail.actions.delete')
-		await wrapper.find('.subscription').trigger('click')
 
 		expect(wrapper.emitted('openAttachments')).toHaveLength(1)
 		expect(wrapper.emitted('openRelatedTasks')).toHaveLength(1)
@@ -183,7 +181,6 @@ describe('TaskHeader', () => {
 		expect(wrapper.emitted('openMoveProject')).toHaveLength(1)
 		expect(wrapper.emitted('duplicate')).toHaveLength(1)
 		expect(wrapper.emitted('delete')).toHaveLength(1)
-		expect(wrapper.emitted('toggleSubscription')).toEqual([[true]])
 	})
 
 	it('hides the time tracking action when the feature is disabled', async () => {
@@ -205,7 +202,8 @@ describe('TaskHeader', () => {
 		expect(wrapper.find('nav.subtitle').text()).toContain('Parent work item')
 		expect(wrapper.find('.task-title-block').exists()).toBe(true)
 		expect(wrapper.find('.task-title-block .heading').exists()).toBe(true)
-		expect(wrapper.find('.task-meta').text()).toContain('#42')
+		// The ticket code lives once, in the title line — not in the meta row.
+		expect(wrapper.find('.task-meta').text()).not.toContain('TEST')
 		expect(wrapper.find('.task-meta').text()).toContain('task.detail.created')
 		expect(wrapper.find('.task-header__actions [data-cy="taskDetail.copyLink"]').exists()).toBe(true)
 	})

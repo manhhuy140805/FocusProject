@@ -38,10 +38,8 @@
 						:panel-collapsed="panelCollapsed"
 						:time-tracking-enabled="timeTrackingEnabled"
 						@back="goBack()"
-						@toggleDone="toggleTaskDone()"
 						@toggleFavorite="toggleFavorite()"
 						@togglePanel="togglePanelCollapsed()"
-						@toggleSubscription="toggleSubscription"
 						@openAttachments="openAttachments()"
 						@openRelatedTasks="setRelatedTasksActive()"
 						@openTimeTracking="setFieldActive('timeTracking')"
@@ -50,14 +48,10 @@
 						@delete="deleteTask()"
 					/>
 
-					<TaskPropertyChips
-						class="detail-chips"
-						:task="task"
-						:can-write="canWrite"
-						@activate="setFieldActive"
-					/>
-
-					<div class="detail-content">
+					<div
+						ref="detailContent"
+						class="detail-content"
+					>
 						<!-- Description -->
 						<div class="details content description">
 							<Description
@@ -75,78 +69,19 @@
 							:disabled="!canWrite"
 						/>
 
-						<!-- Subtasks -->
-						<div class="content details mbe-0 subtasks">
-							<h2 class="task-section-title">
-								<span class="icon is-grey">
-									<Icon icon="list" />
-								</span>
-								{{ $t('task.relation.kinds.subtask', task.related_tasks?.subtask?.length ?? 0) }}
-							</h2>
-							<TaskSubtasks
-								:task-id="taskId"
-								:initial-related-tasks="task.related_tasks"
-								:project-id="task.project_id"
-								:edit-enabled="canWrite"
-							/>
-						</div>
+						<!-- Subtasks are managed as relations in the right panel's Related Tasks tab. -->
+
+
 
 						<!-- Marker element for scroll-to-bottom button visibility -->
 						<div
 							ref="contentBottomMarker"
 							class="content-bottom-marker"
 						/>
-					</div>
-				</div>
 
-				<aside
-					ref="sidebar"
-					class="action-buttons task-sidebar"
-					:style="{'--sidebar-height': `${sidebarHeight}px`}"
-				>
-					<div
-						class="panel-head d-print-none"
-					>
-						<BaseButton
-							v-show="panelCollapsed"
-							v-tooltip="panelCollapsed ? $t('task.detail.expandPanel') : $t('task.detail.collapsePanel')"
-							v-cy="'taskDetail.togglePanel'"
-							class="toolbar-icon-button panel-toggle"
-							:aria-label="panelCollapsed ? $t('task.detail.expandPanel') : $t('task.detail.collapsePanel')"
-							:aria-expanded="!panelCollapsed"
-							@click="togglePanelCollapsed()"
-						>
-							<Icon :icon="panelCollapsed ? 'angle-right' : 'angle-left'" />
-						</BaseButton>
-					</div>
-					<div
-						v-show="!panelCollapsed"
-						class="panel-body"
-					>
-						<section
-							class="properties-section"
-							:class="{'is-open': propertiesOpen}"
-						>
-							<button
-								type="button"
-								class="properties-section__toggle"
-								aria-controls="task-properties-body"
-								:aria-expanded="propertiesOpen"
-								@click="propertiesOpen = !propertiesOpen"
-							>
-								<span class="icon is-grey">
-									<Icon icon="list" />
-								</span>
-								<span class="properties-section__label">
-									{{ $t('task.detail.properties.title') }}
-								</span>
-								<Icon
-									icon="chevron-down"
-									class="properties-section__chevron"
-								/>
-							</button>
+						<!-- Properties always sit with the description in the same block. -->
+						<section class="properties-section">
 							<div
-								v-show="propertiesOpen"
 								id="task-properties-body"
 								class="properties-section__body"
 							>
@@ -175,6 +110,43 @@
 								</TaskProperties>
 							</div>
 						</section>
+					</div>
+				</div>
+
+				<aside
+					ref="sidebar"
+					class="action-buttons task-sidebar"
+					:class="{'is-resizing': panelResizing}"
+					:style="{'--sidebar-height': `${sidebarHeight}px`, '--activity-panel-current-width': panelWidth ? `${panelWidth}px` : undefined}"
+				>
+					<div
+						v-show="!panelCollapsed"
+						class="panel-resizer d-print-none"
+						role="separator"
+						:aria-orientation="'vertical'"
+						:aria-valuenow="panelWidth"
+						aria-label="Resize panel"
+						@pointerdown="startPanelResize"
+					/>
+					<div
+						class="panel-head d-print-none"
+					>
+						<BaseButton
+							v-show="panelCollapsed"
+							v-tooltip="panelCollapsed ? $t('task.detail.expandPanel') : $t('task.detail.collapsePanel')"
+							v-cy="'taskDetail.togglePanel'"
+							class="toolbar-icon-button panel-toggle"
+							:aria-label="panelCollapsed ? $t('task.detail.expandPanel') : $t('task.detail.collapsePanel')"
+							:aria-expanded="!panelCollapsed"
+							@click="togglePanelCollapsed()"
+						>
+							<Icon :icon="panelCollapsed ? 'angle-right' : 'angle-left'" />
+						</BaseButton>
+					</div>
+					<div
+						v-show="!panelCollapsed"
+						class="panel-body"
+					>
 						<ActivityPanel
 							ref="activityPanel"
 							:can-write="canWrite"
@@ -205,6 +177,9 @@ import {useDebounceFn, useElementSize, useIntersectionObserver, useMutationObser
 import {klona} from 'klona/lite'
 
 import {useTask} from '@/composables/useTask'
+import {fetchTaskIdByIndex} from '@/client/queries/tasks'
+import {findCachedTaskIdByKey} from '@/client/queries/taskCache'
+import {useQueryClient} from '@tanstack/vue-query'
 import {createTaskDraft, mergeTask} from '@/helpers/task'
 
 import type {Task as ITask} from '@/client/generated'
@@ -220,11 +195,9 @@ import BaseButton from '@/components/base/BaseButton.vue'
 import TaskTimeTracking from '@/components/time-tracking/TaskTimeTracking.vue'
 import Description from '@/components/tasks/partials/Description.vue'
 import ActivityPanel from '@/components/tasks/workspace/ActivityPanel.vue'
-import TaskSubtasks from '@/components/tasks/workspace/TaskSubtasks.vue'
 import TaskHeader from '@/components/tasks/workspace/TaskHeader.vue'
 import TaskProperties, {withAutoEndDate} from '@/components/tasks/workspace/TaskProperties.vue'
 import type {TaskPropertyField} from '@/components/tasks/workspace/TaskProperties.vue'
-import TaskPropertyChips from '@/components/tasks/workspace/TaskPropertyChips.vue'
 import Reactions from '@/components/input/Reactions.vue'
 
 import {getDefaultProjectView, getProjectViewId} from '@/helpers/projectView'
@@ -235,6 +208,7 @@ import {playPopSound} from '@/helpers/playPop'
 import {isTypingTarget, matchesKey, parseKey} from '@/helpers/shortcut'
 import {taskLoadErrorAction} from './taskDetailError'
 import TaskInTrashNotice from '@/components/tasks/partials/TaskInTrashNotice.vue'
+
 import ProjectInTrashNotice from '@/components/project/ProjectInTrashNotice.vue'
 
 import {
@@ -260,7 +234,9 @@ import {useRestoreTaskMutation} from '@/client/queries/trash'
 import {useFocusAfterRemoval} from '@/composables/useFocusAfterRemoval'
 
 const props = defineProps<{
-	taskId: number,
+	taskId?: number,
+	projectKey?: string,
+	index?: number,
 }>()
 
 const router = useRouter()
@@ -288,8 +264,13 @@ const timeTrackingEnabled = computed(() => configStore.isProFeatureEnabled(PRO_F
 	&& !authStore.isLinkShareAuth)
 const baseStore = useBaseStore()
 
+// Tasks addressed by their per-project ticket code (project + index) resolve
+// to the numeric id once; the task query then works as usual.
+const resolvedTaskId = ref<number | null>(null)
+const effectiveTaskId = computed(() => props.taskId ?? resolvedTaskId.value ?? 0)
+
 const taskQuery = useTask(
-	() => props.taskId ?? 0,
+	() => effectiveTaskId.value,
 	() => [
 		'reactions',
 		'is_unread',
@@ -334,6 +315,7 @@ const taskTitle = computed(() => {
 	return trashedTask.value ? t('trash.taskInTrashTitle') : task.value.title
 })
 useTitle(taskTitle)
+
 
 const lastProject = computed(() => {
 	const backRoute = router.options.history.state?.back
@@ -414,11 +396,6 @@ function readPanelCollapsed() {
 }
 
 const panelCollapsed = ref(readPanelCollapsed())
-// Properties stay expanded by default (their fields are part of the page's
-// existing behaviour); the disclosure only lets the user fold them away, and
-// a shortcut or action targeting one of the fields opens it again.
-const propertiesOpen = ref(true)
-
 function togglePanelCollapsed() {
 	panelCollapsed.value = !panelCollapsed.value
 	try {
@@ -428,6 +405,57 @@ function togglePanelCollapsed() {
 	}
 }
 
+const PANEL_WIDTH_STORAGE_KEY = 'vikunja-task-panel-width'
+const PANEL_WIDTH_MIN = 280
+const PANEL_WIDTH_DEFAULT = 360
+
+const panelWidth = ref<number | undefined>(readPanelWidth())
+const panelResizing = ref(false)
+
+function readPanelWidth() {
+	try {
+		const stored = Number(window.localStorage.getItem(PANEL_WIDTH_STORAGE_KEY))
+		return Number.isFinite(stored) && stored >= PANEL_WIDTH_MIN ? stored : undefined
+	} catch {
+		return undefined
+	}
+}
+
+function startPanelResize(event: PointerEvent) {
+	const asideEl = sidebar.value
+	if (!asideEl) return
+	event.preventDefault()
+	panelResizing.value = true
+	const workspaceEl = asideEl.parentElement
+	const workspaceRight = workspaceEl?.getBoundingClientRect().right ?? window.innerWidth
+	const workspaceWidth = workspaceEl?.getBoundingClientRect().width ?? window.innerWidth
+
+	function onMove(moveEvent: PointerEvent) {
+		const width = workspaceRight - moveEvent.clientX
+		// Keep a readable center column: never take more than half the row.
+		const max = Math.max(PANEL_WIDTH_MIN, Math.floor(workspaceWidth / 2))
+		panelWidth.value = Math.min(max, Math.max(PANEL_WIDTH_MIN, Math.round(width)))
+	}
+
+	function onEnd() {
+		panelResizing.value = false
+		window.removeEventListener('pointermove', onMove)
+		window.removeEventListener('pointerup', onEnd)
+		try {
+			if (panelWidth.value && panelWidth.value !== PANEL_WIDTH_DEFAULT) {
+				window.localStorage.setItem(PANEL_WIDTH_STORAGE_KEY, String(panelWidth.value))
+			} else {
+				window.localStorage.removeItem(PANEL_WIDTH_STORAGE_KEY)
+			}
+		} catch {
+			// Persistence is a nice-to-have; private browsing disables localStorage
+		}
+	}
+
+	window.addEventListener('pointermove', onMove)
+	window.addEventListener('pointerup', onEnd)
+}
+
 async function scrollToHeading() {
 	scrollIntoView(taskViewContainer.value?.querySelector<HTMLElement>('.task-header'))
 }
@@ -435,6 +463,7 @@ async function scrollToHeading() {
 const activityPanel = ref<InstanceType<typeof ActivityPanel> | null>(null)
 
 const taskViewContainer = ref<HTMLElement | null>(null)
+const detailContent = ref<HTMLElement | null>(null)
 useFocusAfterRemoval(() => hasTrashNotice.value, () => taskViewContainer.value)
 const scrollContainer = ref<HTMLElement | null>(null)
 const contentBottomMarker = ref<HTMLElement | null>(null)
@@ -447,7 +476,9 @@ function resolveScrollContainer() {
 		return
 	}
 
-	scrollContainer.value = getScrollParent(taskViewContainer.value)
+	// The redesigned layout scrolls inside the center column's content
+	// region instead of the page, so track that element directly.
+	scrollContainer.value = detailContent.value ?? getScrollParent(taskViewContainer.value)
 }
 
 function updateScrollable() {
@@ -509,6 +540,8 @@ onMounted(async () => {
 	updateScrollable()
 })
 
+const queryClient = useQueryClient()
+
 const taskBusy = useDelayedLoading(() => taskQuery.isFetching.value || taskMutating.value)
 
 
@@ -541,6 +574,39 @@ function resetSections() {
 	}
 	revealSectionsWithData()
 }
+
+// Resolution of /tasks/:project/:index addresses. Re-runs whenever the
+// address changes: navigating from one ticket to another reuses this
+// component, so the id has to be resolved again. After the id is known the
+// regular task query takes over; failures mirror the by-id error handling
+// (missing tasks go to the not-found page).
+watch(
+	() => [props.projectKey, props.index] as const,
+	async ([projectKey, index]) => {
+		if (!projectKey || !index || props.taskId) {
+			return
+		}
+		try {
+			resolvedTaskId.value = await fetchTaskIdByIndex(projectKey, index)
+		} catch (e) {
+			// The API cannot resolve addresses of tasks in trashed projects
+			// (their read endpoints 404). The caches still hold the task the
+			// user navigated from, so fall back to it before giving up.
+			const cachedId = findCachedTaskIdByKey(queryClient, projectKey, index)
+			if (cachedId !== undefined) {
+				resolvedTaskId.value = cachedId
+				return
+			}
+			const action = taskLoadErrorAction(e)
+			if (action?.action === 'notFound') {
+				router.replace({name: 'not-found'})
+				return
+			}
+			error(e)
+		}
+	},
+	{immediate: true},
+)
 
 watch(taskQuery.task, async (loaded, previous) => {
 	if (!loaded) return
@@ -608,12 +674,15 @@ function isPropertyField(name: FieldType): name is TaskPropertyField {
 }
 
 function setFieldActive(fieldName: FieldType) {
-	if (panelCollapsed.value) {
-		togglePanelCollapsed()
+	// Labels double as the work package type: the keyboard shortcut jumps to
+	// the type combobox in the header instead of a properties row.
+	if (fieldName === 'labels') {
+		nextTick(() => document.getElementById('task-detail-type-trigger')?.focus())
+		return
 	}
 
-	if (isPropertyField(fieldName) || fieldName === 'timeTracking' || fieldName === 'moveProject') {
-		propertiesOpen.value = true
+	if (panelCollapsed.value) {
+		togglePanelCollapsed()
 	}
 
 	if (fieldName in activeSections) {
@@ -713,6 +782,7 @@ useTaskDetailShortcuts({
 	task: () => task.value,
 	taskTitle: () => taskTitle.value,
 	onSave: saveTask,
+	onToggleDone: toggleTaskDone,
 	onDoneAndBack: markDoneAndGoBack,
 })
 
@@ -838,6 +908,21 @@ async function setRelatedTasksActive() {
 	@media screen and (min-width: $desktop) {
 		padding-block-end: 1rem;
 	}
+
+	// Full-page task detail on desktop becomes a fixed-height shell: the
+	// global header and the project sidebar stay put while the work package
+	// content and the detail panel scroll independently. contain: paint also
+	// keeps floating editor popups from spilling into the page scroll area.
+	@media screen and (min-width: $bp-laptop) {
+		// Fill exactly the space below the global header (the app content's
+		// top padding above is the header height itself), so the page itself
+		// never scrolls.
+		// Fill the space between the header-height top padding and the 20px
+		// bottom padding, so the page itself never scrolls.
+		block-size: calc(100dvh - var(--topbar-height, #{$navbar-height}) - 1.25rem);
+		padding-block-end: 0;
+		contain: paint;
+	}
 }
 
 .task-view {
@@ -847,6 +932,15 @@ async function setRelatedTasksActive() {
 
 	@media screen and (min-width: $desktop) {
 		padding: 1rem;
+	}
+
+	@media screen and (min-width: $bp-laptop) {
+		block-size: 100%;
+		display: flex;
+		flex-direction: column;
+		// The app content's header-height top padding is the only outer
+		// spacing; the shell spans the full width and depth below the header.
+		padding: 0;
 	}
 }
 
@@ -946,11 +1040,8 @@ h2 .button {
 .detail-content {
 	min-inline-size: 0;
 
-	padding-block-start: .75rem;
-}
-
-.detail-chips {
-	padding-block-start: var(--space-3, .75rem);
+	// Completes the header's 16px row rhythm: status row to description.
+	padding-block-start: 1rem;
 }
 
 .properties-section {
@@ -959,42 +1050,6 @@ h2 .button {
 	.task-section-title {
 		margin-block-end: var(--space-2, .5rem);
 	}
-}
-
-.properties-section__toggle {
-	display: flex;
-	align-items: center;
-	gap: var(--space-2, .5rem);
-	inline-size: 100%;
-	padding: var(--space-2, .5rem) 0;
-	border: 0;
-	background: transparent;
-	color: var(--text);
-	font: inherit;
-	font-size: var(--text-meta);
-	font-weight: 600;
-	text-align: start;
-	cursor: pointer;
-	transition: color var(--transition-fast);
-
-	&:hover,
-	&:focus-visible {
-		color: var(--primary);
-	}
-}
-
-.properties-section__label {
-	flex: 1 1 auto;
-}
-
-.properties-section__chevron {
-	color: var(--text-muted);
-	font-size: .625rem;
-	transition: transform var(--transition-fast);
-}
-
-.properties-section.is-open .properties-section__chevron {
-	transform: rotate(180deg);
 }
 
 .properties-section__body {
@@ -1034,8 +1089,7 @@ h2 .button {
 		min-inline-size: 0;
 	}
 
-	.detail-content,
-	.detail-chips {
+	.detail-content {
 		min-inline-size: 0;
 	}
 }
@@ -1053,51 +1107,97 @@ h2 .button {
 
 	@media screen and (min-width: $bp-laptop) {
 		display: flex;
-		align-items: flex-start;
+		align-items: stretch;
 		gap: 1.5rem;
+		// Fill the fixed-height shell; both columns scroll independently.
+		flex: 1 1 auto;
+		min-block-size: 0;
 
 		.workspace-center {
 			display: flex;
 			flex-direction: column;
 			flex: 1 1 0;
 			min-inline-size: 0;
+			min-block-size: 0;
+			// No column-level scroll: the header stays put and each content
+			// section below scrolls on its own instead.
+			overflow: hidden;
 			// A finite value so the 48rem collapsed state can transition smoothly.
 			max-inline-size: 100%;
 			transition: max-inline-size var(--transition-panel);
 		}
 
-		.task-sidebar {
-			position: sticky;
-			inset-block-start: calc(var(--shell-topbar-height, #{$navbar-height}) + var(--space-4));
-			flex-grow: 0;
-			flex-shrink: 0;
-			flex-basis: clamp(var(--activity-panel-min-width), 32vw, var(--activity-panel-max-width));
-			block-size: calc(100dvh - var(--shell-topbar-height, #{$navbar-height}) - 2 * var(--space-4));
-			max-block-size: calc(100dvh - var(--shell-topbar-height, #{$navbar-height}) - 2 * var(--space-4));
-			display: flex;
-			flex-direction: column;
-			padding: var(--space-4);
-			border: 1px solid var(--grey-200);
-			border-radius: $radius;
-			background-color: var(--scheme-main);
-			box-shadow: var(--shadow-sm);
-			transition: flex-basis var(--transition-panel);
-		}
-
-		// The whole panel body scrolls, so the properties above the tabs stay
-		// reachable without a nested scroll area.
-		.task-sidebar > .panel-body {
-			display: block;
-			flex-grow: 1;
+		// The description, reactions and the always-open properties form one
+		// block that scrolls on its own; inner paddings are untouched.
+		.detail-content {
+			flex: 1 1 auto;
 			min-block-size: 0;
 			overflow-y: auto;
 			overscroll-behavior: contain;
+		}
+
+		.task-sidebar {
+			position: relative;
+			flex-grow: 0;
+			flex-shrink: 0;
+			flex-basis: var(--activity-panel-current-width, clamp(var(--activity-panel-min-width), 26vw, var(--activity-panel-max-width)));
+			min-block-size: 0;
+			max-block-size: none;
+			display: flex;
+			flex-direction: column;
+			// OpenProject detail panel: a plain region separated from the reading
+			// column by a single vertical divider instead of a floating card.
+			padding: 0 0 0 var(--space-4);
+			border: 0;
+			border-inline-start: 1px solid var(--border);
+			border-radius: 0;
+			background-color: var(--scheme-main);
+			box-shadow: none;
+			transition: flex-basis var(--transition-panel);
+
+			&.is-resizing {
+				transition: none;
+				user-select: none;
+			}
+		}
+
+		// Drag handle on the panel's left edge: grab anywhere on the strip
+		// to resize the panel to any width.
+		.panel-resizer {
+			position: absolute;
+			inset-block: 0;
+			inset-inline-start: calc(var(--space-4) * -1);
+			inline-size: var(--space-4);
+			z-index: 5;
+			cursor: col-resize;
+			background: transparent;
+			transition: background-color var(--transition);
+
+			&:hover,
+			&:focus-visible {
+				background: color-mix(in srgb, var(--primary) 18%, transparent);
+			}
+		}
+
+		// The panel body is a fixed frame: each tab scrolls on its own and
+		// the new-comment box stays pinned to the bottom edge.
+		.task-sidebar > .panel-body {
+			display: flex;
+			flex-direction: column;
+			flex-grow: 1;
+			min-block-size: 0;
+			overflow: hidden;
+
+			.activity-panel {
+				flex: 1 1 auto;
+			}
 		}
 
 		&.panel-collapsed .task-sidebar {
 			// A thin rail that keeps the toggle reachable.
 			flex-basis: 3.5rem;
 			padding: var(--space-4) var(--space-2);
+			border-inline-start: 0;
 		}
 
 		&.panel-collapsed .workspace-center {
@@ -1148,9 +1248,6 @@ h2 .button {
 		padding: var(--space-3, .75rem);
 	}
 
-	.detail-chips {
-		flex-wrap: wrap;
-	}
 }
 
 .scroll-to-comments-button {
@@ -1185,6 +1282,17 @@ h2 .button {
 </style>
 
 <style lang="scss">
+// The task detail page owns its spacing: the main content gives the shell
+// the full width below the global header, keeping only the header's height
+// as top padding instead of the generic page padding. This must stay
+// unscoped: .app-content is an ancestor of this view.
+@media (width >= 1024px) {
+	.app-content:has(.task-view-container) {
+		// Top padding equals the global header height; the other three sides
+		// keep a slim 20px gutter.
+		padding: var(--topbar-height, #{$navbar-height}) 1.25rem 1.25rem;
+	}
+}
 // global style to override position when the modal task detail is active
 .modal-content .scroll-to-comments-button {
 	inset-block-end: .75rem;

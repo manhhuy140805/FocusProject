@@ -9,6 +9,7 @@ interface UseTaskDetailShortcutsOptions {
 	task: () => ITask
 	taskTitle: () => string
 	onSave: () => void
+	onToggleDone: () => void
 	onDoneAndBack: () => void
 }
 
@@ -25,6 +26,7 @@ export function useTaskDetailShortcuts({
 	task,
 	taskTitle,
 	onSave,
+	onToggleDone,
 	onDoneAndBack,
 }: UseTaskDetailShortcutsOptions) {
 	const dotKeyPressedTimes = ref(0)
@@ -58,6 +60,12 @@ export function useTaskDetailShortcuts({
 			target.tagName.toLowerCase() === 'textarea' ||
 			target.contentEditable === 'true'
 		) {
+			return
+		}
+
+		if (shortcutString === SHORTCUTS.taskDetail.done) {
+			event.preventDefault()
+			onToggleDone()
 			return
 		}
 

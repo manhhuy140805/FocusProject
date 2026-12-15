@@ -3,7 +3,7 @@ import type {Label} from '@/client/generated'
 import {useLabelStyles} from '@/composables/useLabelStyles'
 
 defineProps<{
-	label: Label
+	label?: Label | null
 }>()
 
 const {getLabelStyles} = useLabelStyles()
@@ -11,6 +11,7 @@ const {getLabelStyles} = useLabelStyles()
 
 <template>
 	<span
+		v-if="label"
 		:key="label.id"
 		:style="getLabelStyles(label)"
 		class="tag"

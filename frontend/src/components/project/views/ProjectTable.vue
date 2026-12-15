@@ -445,7 +445,7 @@ import {useDelayedLoading} from '@/composables/useDelayedLoading'
 import {useDisplayOptions} from '@/composables/useDisplayOptions'
 import {useUpdateTaskMutation} from '@/client/queries/taskMutations'
 import AssigneeList from '@/components/tasks/partials/AssigneeList.vue'
-import {getTaskIdentifier} from '@/helpers/task'
+import {getTaskIdentifier, taskRoute} from '@/helpers/task'
 import { camelCase } from 'change-case'
 import {isSavedFilterProject} from '@/client/queries/projects'
 import {useProjects} from '@/composables/useProjects'
@@ -557,12 +557,9 @@ function setActiveColumnsSortParam() {
 const router = useRouter()
 
 const taskDetailRoutes = computed(() => Object.fromEntries(
-	tasks.value.map(({id}) => ([
-		id,
-		{
-			name: 'task.detail',
-			params: {id},
-		},
+	tasks.value.map(task => ([
+		task.id,
+		taskRoute(task),
 	])),
 ))
 

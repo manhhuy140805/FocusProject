@@ -708,7 +708,7 @@ func getTaskReminderMap(s *xorm.Session, taskIDs []int64) (taskReminders map[int
 	return
 }
 
-func addRelatedTasksToTasks(s *xorm.Session, taskIDs []int64, taskMap map[int64]*Task, a web.Auth) (err error) {
+func addRelatedTasksToTasks(s *xorm.Session, taskIDs []int64, taskMap map[int64]*Task, a web.Auth, expand []TaskCollectionExpandable) (err error) {
 	relatedTasks := []*TaskRelation{}
 	err = s.In("task_id", taskIDs).Find(&relatedTasks)
 	if err != nil {
@@ -742,9 +742,26 @@ func addRelatedTasksToTasks(s *xorm.Session, taskIDs []int64, taskMap map[int64]
 		return err
 	}
 
+	// Build the ticket identifiers (e.g. HEX-4) of the related tasks from
+	// their projects, so clients can show the same codes as everywhere else.
+	relatedProjectIDs := make([]int64, 0, len(fullRelatedTasks))
+	for _, t := range fullRelatedTasks {
+		relatedProjectIDs = append(relatedProjectIDs, t.ProjectID)
+	}
+	relatedProjects, err := GetProjectsMapByIDs(s, relatedProjectIDs)
+	if err != nil {
+		return err
+	}
+	for _, t := range fullRelatedTasks {
+		t.setIdentifier(relatedProjects[t.ProjectID])
+	}
+
 	// NOTE: while it certainly be possible to run this function on	fullRelatedTasks again, we don't do this for performance reasons.
 
 	// Go through all task relations and put them into the task objects
+	// Keep a map of the copies so they can be enriched below without
+	// touching the full task objects.
+	relatedTaskCopies := make(map[int64]*Task)
 	for _, rt := range relatedTasks {
 		_, has := fullRelatedTasks[rt.OtherTaskID]
 		if !has {
@@ -763,6 +780,35 @@ func addRelatedTasksToTasks(s *xorm.Session, taskIDs []int64, taskMap map[int64]
 		}
 		otherTask.RelatedTasks = nil
 		taskMap[rt.TaskID].RelatedTasks[rt.RelationKind] = append(taskMap[rt.TaskID].RelatedTasks[rt.RelationKind], otherTask)
+		if _, exists := relatedTaskCopies[otherTask.ID]; !exists {
+			relatedTaskCopies[otherTask.ID] = otherTask
+		}
+	}
+
+	// Give every related task copy its assignees — and, when the caller
+	// asked for buckets, its kanban buckets — so clients can render who is
+	// assigned and which status a related task is in without one extra
+	// request per task. Without the buckets expand, view-scoped collections
+	// keep returning flat tasks.
+	if len(relatedTaskCopies) > 0 {
+		relatedCopyIDs := make([]int64, 0, len(relatedTaskCopies))
+		for id := range relatedTaskCopies {
+			relatedCopyIDs = append(relatedCopyIDs, id)
+		}
+		err = addAssigneesToTasks(s, relatedCopyIDs, relatedTaskCopies)
+		if err != nil {
+			return
+		}
+		for _, expandable := range expand {
+			if expandable != TaskCollectionExpandBuckets {
+				continue
+			}
+			err = addBucketsToTasks(s, a, relatedCopyIDs, relatedTaskCopies)
+			if err != nil {
+				return
+			}
+			break
+		}
 	}
 
 	return
@@ -965,7 +1011,7 @@ func addMoreInfoToTasks(s *xorm.Session, taskMap map[int64]*Task, a web.Auth, vi
 	}
 
 	// Get all related tasks
-	err = addRelatedTasksToTasks(s, taskIDs, taskMap, a)
+	err = addRelatedTasksToTasks(s, taskIDs, taskMap, a, expand)
 	return
 }
 

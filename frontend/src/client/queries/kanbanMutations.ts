@@ -8,7 +8,7 @@ import {projectKeys} from './projects'
 
 type BucketDraft = Required<Pick<Bucket, 'title'>>
 // The update is a PUT, so a partial body would reset limit and position.
-type BucketUpdate = Required<Pick<Bucket, 'id' | 'title' | 'limit' | 'position'>>
+type BucketUpdate = Required<Pick<Bucket, 'id' | 'title' | 'limit' | 'position' | 'hex_color'>>
 
 export function createBucketMutationOptions() {
 	return contextMutationOptions({
@@ -33,7 +33,7 @@ export function updateBucketMutationOptions(successMessage?: string) {
 		mutationFn: async ({project, view, bucket}: {project: number, view: number, bucket: BucketUpdate}) =>
 			(await bucketsUpdate({
 				path: {project, view, bucket: bucket.id},
-				body: {title: bucket.title, limit: bucket.limit, position: bucket.position},
+				body: {title: bucket.title, limit: bucket.limit, position: bucket.position, hex_color: bucket.hex_color},
 			})).data,
 		optimistic: {
 			queryKeys: ({project, view}) => [kanbanKeys.view(project, view)],

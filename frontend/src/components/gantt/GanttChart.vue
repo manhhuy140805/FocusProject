@@ -157,7 +157,7 @@ import {useRouter} from 'vue-router'
 import dayjs from 'dayjs'
 import {useDayjsLanguageSync} from '@/i18n/useDayjsLanguageSync'
 
-import {getHexColor} from '@/helpers/task'
+import {getHexColor, taskRoute} from '@/helpers/task'
 import {buildGanttTaskTree, type GanttTaskTreeNode} from '@/helpers/ganttTaskTree'
 import {buildRelationArrows, type GanttBarPosition, type GanttArrow} from '@/helpers/ganttRelationArrows'
 
@@ -262,6 +262,8 @@ const timelineData = computed(() => {
 })
 
 const ganttBars = ref<GanttBarModel[][]>([])
+// Tasks behind the bars, keyed by bar id, so the detail route can use the per-project ticket address.
+const ganttTaskRouteTargets = ref(new Map<string, ITask>())
 const ganttRows = ref<string[]>([])
 const cellsByRow = ref<Record<string, string[]>>({})
 
@@ -346,6 +348,7 @@ function getTaskProjectTitle(task: ITask): string | undefined {
 
 function transformTaskToGanttBar(node: GanttTaskTreeNode): GanttBarModel {
 	const t = node.task
+	ganttTaskRouteTargets.value.set(String(t.id), t)
 	const DEFAULT_SPAN_DAYS = 7
 
 	// Use derived dates for dateless parents
@@ -664,10 +667,10 @@ function updateGanttTask(id: string, newStart: Date, newEnd: Date) {
 }
 
 function openTask(bar: GanttBarModel) {
-	router.push({
-		name: 'task.detail',
-		params: {id: bar.id},
-	})
+	const task = ganttTaskRouteTargets.value.get(bar.id)
+	router.push(task
+		? taskRoute(task)
+		: {name: 'task.detail', params: {id: Number(bar.id)}})
 }
 
 // Double-click and drag detection

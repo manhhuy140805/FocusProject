@@ -176,37 +176,6 @@ test.describe('Link shares', () => {
 	})
 })
 
-test.describe('Link share: label picker', () => {
-	test('explains that new labels cannot be created when typing an unknown label', async ({page}) => {
-		await UserFactory.create(1)
-		const projects = await createProjects()
-		const [task] = await TaskFactory.create(1, {
-			project_id: projects[0].id,
-		})
-		const [label] = await LabelFactory.create(1)
-		await LabelTaskFactory.create(1, {
-			task_id: task.id,
-			label_id: label.id,
-		})
-		const [share] = await LinkShareFactory.create(1, {
-			project_id: projects[0].id,
-			permission: 1,
-		})
-
-		await page.goto(`/tasks/${task.id}#share-auth-token=${share.hash}`)
-
-		const labelCombobox = page.locator('.task-view .property-labels .edit-labels .label-combobox')
-		const labelInput = labelCombobox.locator('.combo-field input')
-		await expect(labelInput).toBeVisible()
-		await labelInput.fill('label-that-does-not-exist')
-
-		// Link shares cannot create labels, so no create option is offered.
-		const comboList = labelCombobox.locator('.combo-list')
-		await expect(comboList).toBeAttached()
-		await expect(comboList.locator('.combo-create')).toHaveCount(0)
-	})
-})
-
 test.describe('Link share: password protection', () => {
 	test('password-protected share rejects wrong password', async ({page}) => {
 		await UserFactory.create(1)

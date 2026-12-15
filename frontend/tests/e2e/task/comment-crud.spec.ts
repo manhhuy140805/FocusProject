@@ -9,8 +9,9 @@ test('comment create, edit and delete persist after reload', async ({authenticat
 	const [task] = await TaskFactory.create(1, {project_id: project.id})
 	const headers = {Authorization: `Bearer ${userToken}`}
 	await page.goto(`/tasks/${task.id}`)
-	await page.locator('.comments .tiptap[contenteditable="true"]').fill('Original comment')
-	await page.locator('.comments').getByRole('button', {name: 'Comment', exact: true}).click()
+	// The pinned composer sits next to the comments list, not inside it.
+	await page.locator('.comments-container .comment-composer .tiptap[contenteditable="true"]').fill('Original comment')
+	await page.locator('.comments-container').getByRole('button', {name: 'Comment', exact: true}).click()
 	const row = page.locator('.comments .comment[id^="comment-"]')
 	await expect(row).toContainText('Original comment')
 	await expect(page.locator('.global-notification')).toContainText('Success')
@@ -29,7 +30,7 @@ test('comment create, edit and delete persist after reload', async ({authenticat
 	await page.getByRole('dialog').getByRole('button', {name: 'Do it!'}).click()
 	await expect(row).toHaveCount(0)
 	await page.reload()
-	await expect(page.locator('.comments').getByRole('button', {name: 'Comment', exact: true})).toBeVisible()
+	await expect(page.locator('.comments-container').getByRole('button', {name: 'Comment', exact: true})).toBeVisible()
 	await expect(row).toHaveCount(0)
 	stored = await apiContext.get(`tasks/${task.id}/comments`, {headers})
 	expect(stored.ok()).toBeTruthy()

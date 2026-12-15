@@ -44,57 +44,10 @@
 				id="activity-panel-activity"
 				role="tabpanel"
 				aria-labelledby="activity-tab-activity"
-				class="activity-panel__section"
+				class="activity-panel__section activity-panel__section--activity"
 			>
 				<div class="activity-timeline">
-					<div
-						v-if="commentsEnabled"
-						class="activity-toolbar"
-					>
-						<div class="activity-toolbar__filter">
-							<span class="activity-toolbar__filter-label">
-								{{ tFallback('task.detail.activityShowEverything', 'Show everything') }}
-							</span>
-							<div
-								class="activity-subtabs"
-								role="group"
-								:aria-label="tFallback('task.detail.activityView', 'Activity view')"
-							>
-								<button
-									v-for="view in activityViews"
-									:key="view.id"
-									type="button"
-									class="activity-subtab"
-									:class="{'is-active': activityView === view.id}"
-									:data-activity-view="view.id"
-									:aria-pressed="activityView === view.id"
-									@click="activityView = view.id"
-								>
-									{{ view.label }}
-								</button>
-							</div>
-						</div>
-						<button
-							type="button"
-							class="activity-toolbar__sort"
-							:aria-label="sortLabel"
-							:aria-pressed="activitySortDesc"
-							@click="activitySortDesc = !activitySortDesc"
-						>
-							{{ sortLabel }}
-							<Icon
-								icon="chevron-down"
-								class="activity-toolbar__sort-icon"
-								:class="{'is-ascending': !activitySortDesc}"
-								aria-hidden="true"
-							/>
-						</button>
-					</div>
-
-					<div
-						v-if="activityView !== 'comments'"
-						class="activity-feed-wrap"
-					>
+					<div class="activity-feed-wrap">
 						<ol
 							v-if="sortedMilestones.length > 0"
 							class="activity-feed"
@@ -141,7 +94,7 @@
 						</p>
 					</div>
 					<Comments
-						v-if="commentsEnabled && activityView !== 'activity'"
+						v-if="commentsEnabled"
 						:can-write="canWrite"
 						:task-id="task.id ?? 0"
 						:project-id="task.project_id ?? 0"
@@ -233,7 +186,6 @@ import {getDisplayName} from '@/helpers/user'
 import {useConfigStore} from '@/stores/config'
 
 type ActivityTab = 'activity' | 'files' | 'relations' | 'ai-agent'
-type ActivityView = 'all' | 'activity' | 'comments'
 
 interface TabDefinition {
 	id: ActivityTab,
@@ -263,27 +215,19 @@ const configStore = useConfigStore()
 const panelRef = ref<HTMLElement | null>(null)
 const attachmentsRef = ref<InstanceType<typeof Attachments> | null>(null)
 const activeTab = ref<ActivityTab>('activity')
-const activityView = ref<ActivityView>('all')
-// false keeps the reference's oldest-first order ("Newest at the bottom").
-const activitySortDesc = ref(false)
 
 const commentsEnabled = computed(() => configStore.task_comments_enabled)
 const attachmentsEnabled = computed(() => configStore.task_attachments_enabled)
 
 const attachmentCount = computed(() => props.task.attachments?.length ?? 0)
-const relationCount = computed(() => Object.entries(props.task.related_tasks ?? {})
-	.filter(([kind]) => kind !== 'subtask')
-	.reduce((total, [, tasks]) => total + (tasks?.length ?? 0), 0))
+// Subtasks appear in the Related Tasks tab as well, so they count towards
+// the tab badge like any other relation kind.
+const relationCount = computed(() => Object.values(props.task.related_tasks ?? {})
+	.reduce((total, tasks) => total + (tasks?.length ?? 0), 0))
 
 function tFallback(key: string, fallback: string) {
 	return te(key) ? t(key) : fallback
 }
-
-const activityViews = computed<{id: ActivityView, label: string}[]>(() => [
-	{id: 'all', label: tFallback('task.detail.all', 'All')},
-	{id: 'activity', label: tFallback('task.detail.activity', 'Activity')},
-	{id: 'comments', label: t('task.comment.title')},
-])
 
 const tabs = computed<TabDefinition[]>(() => {
 	const items: TabDefinition[] = [{
@@ -374,18 +318,10 @@ watch(attachmentsEnabled, enabled => {
 	}
 })
 
-const sortedMilestones = computed(() => activitySortDesc.value
-	? [...milestones.value].reverse()
-	: milestones.value)
-
-const sortLabel = computed(() => activitySortDesc.value
-	? tFallback('task.detail.activitySortNewestTop', 'Newest at the top')
-	: tFallback('task.detail.activitySortNewestBottom', 'Newest at the bottom'))
+const sortedMilestones = computed(() => milestones.value)
 
 watch(() => props.task.id, () => {
 	activeTab.value = 'activity'
-	activityView.value = 'all'
-	activitySortDesc.value = false
 })
 
 function moveTab(direction: number) {
@@ -431,12 +367,13 @@ defineExpose({
 	flex-direction: column;
 	min-inline-size: 0;
 	min-block-size: 0;
+	padding-inline-end: var(--space-4);
 }
 
 .activity-panel__tabs {
 	display: flex;
 	flex-wrap: nowrap;
-	gap: var(--space-4);
+	gap: var(--space-2);
 	padding-block-end: 0;
 	border-block-end: 1px solid var(--grey-200);
 	margin-block-end: var(--space-3);
@@ -452,28 +389,33 @@ defineExpose({
 .activity-panel__tab {
 	display: inline-flex;
 	align-items: center;
-	gap: var(--space-1);
-	padding: .55rem .1rem;
+	gap: .25rem;
+	padding: .55rem .25rem;
 	border: 0;
 	border-block-end: 2px solid transparent;
-	border-radius: 0;
+	border-radius: var(--radius-sm) var(--radius-sm) 0 0;
 	margin-block-end: -1px;
 	background: transparent;
-	color: var(--text-muted);
-	font-size: var(--text-meta);
+	// OpenProject tab labels: uppercase, small, semibold.
+	color: var(--text-secondary);
+	font-size: .8125rem;
 	font-weight: 600;
-	line-height: 1.25;
-	cursor: pointer;
+	letter-spacing: .02em;
 	white-space: nowrap;
-	transition: color var(--transition-fast), border-color var(--transition-fast);
+	line-height: 1.25;
+	text-transform: uppercase;
+	cursor: pointer;
+	transition: color var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
 
 	&:hover,
 	&:focus-visible {
 		color: var(--text);
+		background-color: var(--grey-100);
 	}
 
 	&.is-active {
-		color: var(--text);
+		color: var(--primary);
+		background-color: transparent;
 		border-block-end-color: var(--primary);
 	}
 }
@@ -483,7 +425,7 @@ defineExpose({
 }
 
 .activity-panel__count {
-	padding-inline: .35rem;
+	padding-inline: .25rem;
 	border-radius: var(--radius-full);
 	background-color: var(--grey-200);
 	color: var(--text-muted);
@@ -501,26 +443,43 @@ defineExpose({
 	flex: 1 1 auto;
 	min-inline-size: 0;
 	min-block-size: 0;
+	display: flex;
+	flex-direction: column;
 }
 
 .activity-panel__section {
 	min-inline-size: 0;
+	// Each tab fills the panel and scrolls on its own, so the pinned
+	// comment composer never scrolls away.
+	flex: 1 1 auto;
+	min-block-size: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+.activity-panel__section--activity {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
 }
 
 .activity-timeline {
+	flex: 1 1 auto;
+	min-block-size: 0;
 	display: flex;
 	flex-direction: column;
 	min-inline-size: 0;
 }
 
 .activity-toolbar {
+	flex-shrink: 0;
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
 	gap: var(--space-2);
-	padding-block-end: var(--space-3);
-	margin-block-end: var(--space-2);
+	padding-block-end: var(--space-2);
+	margin-block-end: var(--space-1);
 	border-block-end: 1px solid var(--border-subtle);
 }
 
@@ -535,12 +494,12 @@ defineExpose({
 .activity-toolbar__filter-label {
 	display: inline-flex;
 	align-items: center;
-	padding: var(--space-1) var(--space-2);
-	border: 1px solid var(--border);
-	border-radius: var(--radius-md);
-	background: var(--surface-primary);
-	color: var(--text-secondary);
-	font-size: var(--text-meta);
+	padding: .125rem .375rem;
+	border: 0;
+	border-radius: var(--radius-sm);
+	background: transparent;
+	color: var(--text-muted);
+	font-size: var(--text-meta-xs);
 	font-weight: 600;
 	white-space: nowrap;
 }
@@ -589,7 +548,7 @@ defineExpose({
 }
 
 .activity-subtab {
-	padding: var(--space-1) var(--space-3);
+	padding: .125rem var(--space-2);
 	border: 0;
 	border-radius: var(--radius-full);
 	background: transparent;
@@ -614,6 +573,8 @@ defineExpose({
 }
 
 .activity-feed-wrap {
+	// The timeline keeps its natural height; only the comment list scrolls.
+	flex-shrink: 0;
 	min-inline-size: 0;
 }
 
@@ -627,8 +588,8 @@ defineExpose({
 	position: relative;
 	display: flex;
 	align-items: flex-start;
-	gap: var(--space-3);
-	padding-block-end: var(--space-3);
+	gap: var(--space-2);
+	padding-block-end: var(--space-2);
 
 	// Timeline rail, drawn between the icon centres.
 	&:not(:last-child)::before {

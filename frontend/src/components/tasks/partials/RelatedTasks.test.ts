@@ -254,9 +254,20 @@ describe('RelatedTasks', () => {
 		})
 
 		expect(wrapper.find('.subtask-progress').text()).toBe('1 / 2')
-		expect(wrapper.findAll('.related-tasks .task a')).toHaveLength(2)
-		expect(wrapper.findAll('.related-tasks .task a')[0]!.text()).toContain('Open subtask')
-		expect(wrapper.find('.priority-label-stub').text()).toBe('4')
+		// Each card has its title link plus a status chip link to the task.
+		expect(wrapper.findAll('.related-tasks .task .task-main a')).toHaveLength(2)
+		expect(wrapper.findAll('.related-tasks .task .task-main a')[0]!.text()).toContain('Open subtask')
+		// Each card shows the shared kanban state chip; no bucket data means
+		// no extra status tag here.
+		const chips = wrapper.findAllComponents({name: 'TaskStateChip'})
+		expect(chips).toHaveLength(2)
+		expect(chips[0]!.props('done')).toBe(false)
+		expect(chips[1]!.props('done')).toBe(true)
+		// Every state chip links to its task's detail page.
+		const chipLinks = wrapper.findAll('.state-chip-link').map(chip => chip.findComponent({name: 'RouterLink'}))
+		expect(chipLinks).toHaveLength(2)
+		expect(chipLinks[0]!.props('to')).toMatchObject({name: 'task.detail.byIndex', params: {project: '7', index: '1'}})
+		expect(chipLinks[1]!.props('to')).toMatchObject({name: 'task.detail.byIndex', params: {project: '7', index: '1'}})
 		expect(wrapper.find('.assignee-list-stub').text()).toBe('1')
 		expect(wrapper.find('.subtask-due').exists()).toBe(true)
 		expect(wrapper.find('.task-relations-toolbar #showSubtaskFormButton').exists()).toBe(true)
@@ -388,7 +399,7 @@ describe('RelatedTasks', () => {
 		})
 	})
 
-	it('shows parent and non-subtask relations grouped and hides subtasks', async () => {
+	it('shows parent, subtask and other relations grouped in the Related Tasks tab', async () => {
 		const wrapper = mountRelatedTasks({
 			mode: 'relations',
 			initialRelatedTasks: {
@@ -400,9 +411,9 @@ describe('RelatedTasks', () => {
 		})
 
 		const titles = wrapper.findAll('.related-tasks .title').map(title => title.text())
-		expect(titles).toEqual(['Parent Task', 'Blocking', 'Related Task'])
+		expect(titles).toEqual(['Parent Task', 'Blocking', 'Related Task', 'Subtask'])
 		expect(wrapper.text()).toContain('The parent')
-		expect(wrapper.text()).not.toContain('A subtask')
+		expect(wrapper.text()).toContain('A subtask')
 
 		const link = wrapper.find('.related-tasks .task a')
 		expect(link.exists()).toBe(true)
@@ -465,7 +476,7 @@ describe('RelatedTasks', () => {
 		})
 
 		const groups = wrapper.findAll('.related-tasks')
-		expect(groups).toHaveLength(10)
+		expect(groups).toHaveLength(11)
 		expect(groups.map(group => group.find('.title').text())).toEqual([
 			'Parent Task',
 			'Blocking',
@@ -477,9 +488,9 @@ describe('RelatedTasks', () => {
 			'Duplicates',
 			'Copied From',
 			'Copied To',
+			'Subtask',
 		])
 		expect(groups.every(group => group.find('.related-tasks__count').text() === '1')).toBe(true)
-		expect(wrapper.text()).not.toContain('A subtask')
 	})
 
 	it('shows a subtask header with the total and completed count', () => {

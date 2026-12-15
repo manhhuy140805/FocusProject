@@ -1,5 +1,5 @@
 import {queryOptions, type QueryKey} from '@tanstack/vue-query'
-import {projectTasksList, projectViewTasksList, tasksList, tasksRead} from '@/client/generated'
+import {projectTasksList, projectViewTasksList, tasksList, tasksRead, tasksReadByIndex} from '@/client/generated'
 import type {
 	Label,
 	PaginatedTask,
@@ -180,6 +180,17 @@ export function taskQuery(id: number, expand: TaskExpansion = []) {
 		})).data),
 		enabled: id > 0,
 	})
+}
+
+// Resolves the numeric task id behind a per-project ticket address
+// (/tasks/:project/:index). The server follows up with a redirect when the
+// task has moved, so the returned task is always the current one.
+export async function fetchTaskIdByIndex(project: string, index: number): Promise<number> {
+	const result = await tasksReadByIndex({path: {project, index}})
+	if (result.data.id == null) {
+		throw new Error(`Task index ${index} not found in project ${project}`)
+	}
+	return result.data.id
 }
 
 export function tasksQuery(scope: TaskScope = {}, requestedPage = 1) {

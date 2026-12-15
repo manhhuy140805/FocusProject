@@ -63,7 +63,7 @@
 
 					<BucketDraggable
 						v-bind="DRAG_OPTIONS"
-						:model-value="buckets"
+						:model-value="displayBuckets"
 						group="buckets"
 						:disabled="!canWrite || newTaskInputFocused || dragLocked"
 						tag="ul"
@@ -82,13 +82,19 @@
 									'is-default-bucket': bucket.id !== 0 && view.default_bucket_id === bucket.id,
 								}"
 								:data-bucket-id="bucket.id"
-								:style="{'--bucket-accent': bucketAccent(bucketIndex)}"
+								:style="{'--bucket-accent': bucket.hex_color ? `#${bucket.hex_color}` : bucketAccent(bucketIndex)}"
 							>
 								<div
 									class="bucket-header"
 									@click="() => unCollapseBucket(bucket)"
 									@dragenter="() => expandWhileDragging(bucket)"
 								>
+									<span
+										v-if="bucket.hex_color"
+										class="bucket-color-dot"
+										:style="{backgroundColor: `#${bucket.hex_color}`}"
+										aria-hidden="true"
+									/>
 									<span
 										v-if="bucket.id !== 0 && (view.done_bucket_id === bucket.id || view.default_bucket_id === bucket.id)"
 										class="bucket-status"
@@ -180,6 +186,35 @@
 												$t('project.kanban.limit', {limit: bucket.limit > 0 ? bucket.limit : $t('misc.notSet')})
 											}}
 										</DropdownItem>
+										<DropdownItem
+											icon="palette"
+											@click.stop="() => {
+												showBucketColorPicker = showBucketColorPicker === bucket.id ? null : bucket.id
+												bucketColorDraft = bucket.hex_color ? `#${bucket.hex_color}` : ''
+											}"
+										>
+											{{ $t('project.kanban.bucketColor') }}
+										</DropdownItem>
+										<div
+											v-if="showBucketColorPicker === bucket.id"
+											class="field bucket-color-field"
+											@click.stop
+										>
+											<div class="control">
+												<ColorPicker
+													v-model="bucketColorDraft"
+													:resettable="false"
+												/>
+											</div>
+											<div class="control">
+												<XButton
+													:aria-label="$t('misc.save')"
+													:icon="['far', 'save']"
+													:shadow="false"
+													@click="() => {saveBucketColor(bucket.id); showBucketColorPicker = null}"
+												/>
+											</div>
+										</div>
 										<DropdownItem
 											v-tooltip="$t('project.kanban.doneBucketHintExtended')"
 											:icon-class="{'has-text-success': bucket.id === view.done_bucket_id}"
@@ -322,7 +357,6 @@
 												:task="task"
 												:project-id="projectId"
 												:pending="pendingTaskId === task.id"
-												:show-priority="isVisible('priority')"
 												:show-due-date="isVisible('dueDate')"
 												:show-labels="isVisible('labels')"
 												@taskCompletedRecurring="handleRecurringTaskCompletion"
@@ -418,6 +452,7 @@ import DisplayPopup from '@/components/project/partials/DisplayPopup.vue'
 import KanbanCard from '@/components/tasks/partials/KanbanCard.vue'
 import Dropdown from '@/components/misc/Dropdown.vue'
 import DropdownItem from '@/components/misc/DropdownItem.vue'
+import ColorPicker from '@/components/input/ColorPicker.vue'
 import Skeleton from '@/components/misc/Skeleton.vue'
 
 import {
@@ -426,6 +461,7 @@ import {
 	saveCollapsedBucketState,
 } from '@/helpers/saveCollapsedBucketState'
 import {calculateItemPosition} from '@/helpers/calculateItemPosition'
+import {taskRoute} from '@/helpers/task'
 
 import {getSavedFilterIdFromProjectId, isSavedFilterProject} from '@/client/queries/projects'
 import {savedFilterQuery} from '@/client/queries/savedFilters'
@@ -510,6 +546,8 @@ const newTaskError = ref<{ [id: number]: boolean }>({})
 const newTaskInputFocused = ref(false)
 
 const showSetLimitInput = ref(false)
+const showBucketColorPicker = ref<number | null>(null)
+const bucketColorDraft = ref('')
 const collapsedBuckets = ref<CollapsedBuckets>({})
 const dragExpandedBuckets = ref(new Set<number>())
 
@@ -578,10 +616,7 @@ const router = useRouter()
 const touchStartY = ref(0)
 
 function openTask(task: TaskResponse) {
-	router.push({
-		name: 'task.detail',
-		params: {id: task.id},
-	})
+	router.push(taskRoute(task))
 }
 
 function onHandleTouchStart(e: TouchEvent) {
@@ -604,6 +639,21 @@ const boardParams = computed(() => ({...params.value, filter_timezone: authStore
 const board = useKanban(projectId, () => props.viewId, boardParams)
 const queryClient = useQueryClient()
 const buckets = board.buckets
+
+// The default bucket is the backlog: it always reads in ticket-code order,
+// smallest first, regardless of the stored drag order. The other buckets keep
+// their manual (drag) order.
+const displayBuckets = computed<BucketResponse[]>(() => {
+	const defaultId = props.view?.default_bucket_id
+	if (!defaultId) {
+		return buckets.value
+	}
+	return buckets.value.map(bucket => (
+		bucket.id === defaultId && (bucket.tasks?.length ?? 0) > 1
+			? {...bucket, tasks: [...bucket.tasks ?? []].sort((a, b) => (a.index ?? 0) - (b.index ?? 0))}
+			: bucket
+	))
+})
 const createBucketMutation = useCreateBucketMutation()
 const deleteBucketMutation = useDeleteBucketMutation(t('project.kanban.deleteBucketSuccess'))
 const updateBucketMutation = useUpdateBucketMutation()
@@ -612,7 +662,7 @@ const saveBucketLimitMutation = useUpdateBucketMutation(t('project.kanban.bucket
 const bucketPageMutation = useLoadBucketPageMutation()
 const getBucketById = (id: number) => buckets.value.find(bucket => bucket.id === id)
 
-type BucketPatch = {id: number} & Partial<Pick<BucketResponse, 'title' | 'limit' | 'position'>>
+type BucketPatch = {id: number} & Partial<Pick<BucketResponse, 'title' | 'limit' | 'position' | 'hex_color'>>
 
 // The update is a PUT: the fields the caller does not touch come from the cached bucket.
 function updateBucket(patch: BucketPatch, mutation = updateBucketMutation) {
@@ -621,7 +671,7 @@ function updateBucket(patch: BucketPatch, mutation = updateBucketMutation) {
 	return mutation.mutateAsync({
 		project: projectId.value,
 		view: props.viewId,
-		bucket: {title: cached.title, limit: cached.limit, position: cached.position, ...patch},
+		bucket: {title: cached.title, limit: cached.limit, position: cached.position, hex_color: cached.hex_color ?? '', ...patch},
 	})
 }
 const initialLoading = board.isLoading
@@ -948,6 +998,17 @@ async function saveBucketLimit(bucketId: number, limit: number) {
 
 const setBucketLimitCancel = ref<ReturnType<typeof setTimeout> | null>(null)
 
+async function saveBucketColor(bucketId: number) {
+	let hex = bucketColorDraft.value.trim()
+	if (hex.startsWith('#')) {
+		hex = hex.slice(1)
+	}
+	if (hex !== '' && !/^[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/.test(hex)) {
+		return
+	}
+	await updateBucket({id: bucketId, hex_color: hex}, updateBucketMutation)
+}
+
 async function setBucketLimit(bucketId: number, now: boolean = false) {
 	const limit = parseInt(bucketLimitInputRef.value?.value || '')
 
@@ -1064,6 +1125,19 @@ function unCollapseBucket(bucket: BucketResponse) {
 
 	--loader-border-color: var(--grey-500);
   }
+}
+
+// Inline bucket color editing inside the bucket options dropdown.
+.bucket-color-field {
+	display: flex;
+	align-items: center;
+	gap: .5rem;
+	padding: .5rem .75rem;
+
+	:deep(.color-picker-container) {
+		inline-size: 100%;
+		justify-content: flex-start;
+	}
 }
 </style>
 
@@ -1322,6 +1396,14 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 			display: inline-flex;
 			align-items: center;
 			gap: var(--space-1, .25rem);
+			flex-shrink: 0;
+		}
+
+		.bucket-color-dot {
+			display: inline-block;
+			inline-size: .5rem;
+			block-size: .5rem;
+			border-radius: var(--radius-full, 50%);
 			flex-shrink: 0;
 		}
 

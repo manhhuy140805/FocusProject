@@ -117,6 +117,11 @@ async function mountYourWork(path = '/me') {
 				component: StubView,
 			},
 			{
+				path: '/tasks/:project/:index',
+				name: 'task.detail.byIndex',
+				component: StubView,
+			},
+			{
 				path: '/projects/:projectId',
 				name: 'project.view',
 				component: StubView,

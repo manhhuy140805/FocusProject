@@ -41,6 +41,6 @@ test.describe('Quick actions with an IME keyboard', () => {
 		const box = await tasks.nth(1).boundingBox()
 		await page.touchscreen.tap(box!.x + box!.width / 2, box!.y + box!.height / 2)
 
-		await expect(page).toHaveURL(/\/tasks\/6$/)
+		await expect(page).toHaveURL(/\/tasks\/(\d+\/)?6$/)
 	})
 })

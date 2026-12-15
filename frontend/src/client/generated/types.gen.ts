@@ -461,6 +461,10 @@ export type Bucket = {
     count?: number;
     created?: string;
     created_by?: User;
+    /**
+     * The bucket color as a hex string without the leading '#'
+     */
+    hex_color?: string;
     id?: number;
     limit?: number;
     position?: number;
@@ -4371,6 +4375,10 @@ export type BucketWritable = {
     count?: number;
     created?: string;
     created_by?: UserWritable;
+    /**
+     * The bucket color as a hex string without the leading '#'
+     */
+    hex_color?: string;
     id?: number;
     limit?: number;
     position?: number;

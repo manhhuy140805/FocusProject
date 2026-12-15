@@ -227,9 +227,9 @@
           "mm-dd-yyyy": "MM-DD-YYYY",
           "dd-mm-yyyy": "DD-MM-YYYY",
           "yyyy-mm-dd": "YYYY-MM-DD",
-          "mm\/dd\/yyyy": "MM\/DD\/YYYY",
-          "dd\/mm\/yyyy": "DD\/MM\/YYYY",
-          "yyyy\/mm\/dd": "YYYY\/MM\/DD"
+          "mm/dd/yyyy": "MM/DD/YYYY",
+          "dd/mm/yyyy": "DD/MM/YYYY",
+          "yyyy/mm/dd": "YYYY/MM/DD"
         },
         "timeFormat": "Time format",
         "defaultDueTime": "Default due time",
@@ -741,6 +741,7 @@
       "addTask": "Add a task",
       "addAnotherTask": "Add another task",
       "addBucket": "Create a bucket",
+      "bucketColor": "Color",
       "addBucketPlaceholder": "Enter the new bucket title…",
       "deleteHeaderBucket": "Delete the bucket",
       "deleteBucketText1": "Are you sure you want to delete this bucket?",
@@ -1368,6 +1369,8 @@
       "savedFilterIgnored": "Your saved homepage filter is not applied while viewing tasks by label."
     },
     "detail": {
+      "type": "Type",
+      "noTypeLabels": "Create labels to use them as types",
       "chooseDueDate": "Click here to set a due date",
       "chooseStartDate": "Click here to set a start date",
       "chooseEndDate": "Click here to set an end date",
@@ -1378,8 +1381,6 @@
       "removeRepeat": "Remove repeat interval",
       "removeAssignee": "Remove {user} as assignee",
       "move": "Move task to a different project",
-      "done": "Mark task done!",
-      "undone": "Mark as undone",
       "created": "Created {0} by {1}",
       "updated": "Updated {0}",
       "doneAt": "Done {0}",
@@ -1388,6 +1389,10 @@
       "deleteSuccess": "The task has been moved to the trash.",
       "duplicateSuccess": "The task was duplicated successfully.",
       "noBucket": "No bucket",
+      "status": "Status",
+      "statusControlLabel": "Change status",
+      "statusChangeSuccess": "The task status has been updated.",
+      "statusTodo": "To-do",
       "bucketSelectLabel": "Kanban bucket: {bucket}",
       "bucketChangedSuccess": "The task bucket has been changed successfully.",
       "belongsToProject": "This task belongs to project '{project}'",
@@ -1417,8 +1422,6 @@
         "favorite": "Add to favorites",
         "unfavorite": "Remove from favorites"
       },
-      "all": "All",
-      "activityView": "Activity view",
       "activityCreated": "Created by {0}",
       "activityUpdated": "Updated",
       "activityDone": "Done"
@@ -1529,7 +1532,6 @@
     "label": {
       "placeholder": "Type to add a label…",
       "createPlaceholder": "Add this as new label",
-      "linkShareCannotCreate": "New labels can't be created from a shared link. Only labels already used in this project can be added.",
       "removeLabel": "Remove label {label}",
       "addSuccess": "The label has been added successfully.",
       "removeSuccess": "The label has been removed successfully.",
@@ -1556,6 +1558,7 @@
       "createPlaceholder": "Add this as related task",
       "differentProject": "This task belongs to a different project.",
       "noneYet": "No task relations yet.",
+      "noSubtasksYet": "No subtasks yet.",
       "delete": "Delete Task Relation",
       "deleteText1": "Are you sure you want to delete this task relation?",
       "select": "Select a relation kind",
