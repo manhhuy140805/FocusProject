@@ -1369,6 +1369,7 @@
       "savedFilterIgnored": "Your saved homepage filter is not applied while viewing tasks by label."
     },
     "detail": {
+			"type": "Type",
       "chooseDueDate": "Click here to set a due date",
       "chooseStartDate": "Click here to set a start date",
       "chooseEndDate": "Click here to set an end date",
@@ -1420,8 +1421,6 @@
         "favorite": "Add to favorites",
         "unfavorite": "Remove from favorites"
       },
-      "all": "All",
-      "activityView": "Activity view",
       "activityCreated": "Created by {0}",
       "activityUpdated": "Updated",
       "activityDone": "Done"

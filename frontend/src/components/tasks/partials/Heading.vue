@@ -18,6 +18,10 @@
 			<Done
 				:is-done="task.done"
 			/>
+			<TaskTypeCombobox
+				:task="task"
+				:can-write="canWrite"
+			/>
 			<h1
 				ref="titleElement"
 				class="title input"
@@ -32,12 +36,7 @@
 				@keydown.enter.prevent.stop="handleEnter($event)"
 				@keydown.esc.prevent.stop="cancel($event)"
 			>
-				<template v-if="!editing && typePrefix !== ''">
-					<span class="task-type">{{ typePrefix }}</span>{{ titleWithoutType }}
-				</template>
-				<template v-else>
-					{{ (task.title ?? '').trim() }}
-				</template>
+				{{ (task.title ?? '').trim() }}
 			</h1>
 		</div>
 		<CustomTransition name="fade">
@@ -72,6 +71,7 @@ import BaseButton from '@/components/base/BaseButton.vue'
 import CustomTransition from '@/components/misc/CustomTransition.vue'
 import ColorBubble from '@/components/misc/ColorBubble.vue'
 import Done from '@/components/misc/Done.vue'
+import TaskTypeCombobox from '@/components/tasks/workspace/TaskTypeCombobox.vue'
 
 import {useCopyToClipboard} from '@/composables/useCopyToClipboard'
 import {useDelayedLoading} from '@/composables/useDelayedLoading'
@@ -105,12 +105,7 @@ const loading = useDelayedLoading(updateTask.isPending)
 
 const textIdentifier = computed(() => getTaskIdentifier(props.task))
 
-// A leading "[EPIC]"/"[FEATURE]"/… tag in the title doubles as the work
-// package type: shown as a bold blue uppercase token while the title is
-// read-only, and edited as plain text once the title is being edited.
-const TYPE_PREFIX_RE = /^\[[^\]]+\]\s*/
-const typePrefix = computed(() => (props.task.title ?? '').trim().match(TYPE_PREFIX_RE)?.[0]?.trim() ?? '')
-const titleWithoutType = computed(() => (props.task.title ?? '').trim().replace(TYPE_PREFIX_RE, ''))
+
 
 // Since loading is global state, this variable ensures we're only showing the saving icon when saving the description.
 const saving = ref(false)
@@ -344,16 +339,6 @@ async function cancel(event: KeyboardEvent) {
 		background: transparent;
 		color: var(--grey-500);
 	}
-}
-
-.task-type {
-	// The [EPIC]/[FEATURE] tag in the title, styled like a work package
-	// type. A fixed blue keeps it readable in both theme variants, since the
-	// theme's --primary follows the project accent (monochrome here).
-	color: #2563eb;
-	font-weight: 700;
-	text-transform: uppercase;
-	letter-spacing: .02em;
 }
 
 .color-bubble {

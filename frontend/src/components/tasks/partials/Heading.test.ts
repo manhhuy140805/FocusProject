@@ -1,6 +1,8 @@
 import {enableAutoUnmount, flushPromises, mount} from '@vue/test-utils'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import {createMemoryHistory, createRouter} from 'vue-router'
+import {createPinia} from 'pinia'
+import {QueryClient, VueQueryPlugin} from '@tanstack/vue-query'
 
 const updateTask = vi.hoisted(() => ({mutateAsync: vi.fn(), isPending: {value: false}}))
 const message = vi.hoisted(() => ({error: vi.fn(), success: vi.fn()}))
@@ -44,12 +46,14 @@ async function mountHeading(canWrite = true) {
 		attachTo: document.body,
 		props: {task, canWrite},
 		global: {
-			plugins: [router],
+			plugins: [router, createPinia(), [VueQueryPlugin, {queryClient: new QueryClient({defaultOptions: {queries: {retry: false}}})}]],
 			mocks: {$t: (key: string) => key},
 			stubs: {
 				Icon: true,
 				ColorBubble: true,
 				Done: true,
+				// The type combobox is covered by its own tests.
+				TaskTypeCombobox: true,
 				CustomTransition: {template: '<div><slot /></div>'},
 			},
 			directives: {tooltip: () => {}},
