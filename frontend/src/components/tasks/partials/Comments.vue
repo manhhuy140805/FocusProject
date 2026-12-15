@@ -765,6 +765,12 @@ function getCommentUrl(commentId: string) {
 	}
 }
 
+// The placeholder hint is long and overflows in the narrow activity panel,
+// so it renders one step smaller than the editor body text.
+:deep(.tiptap p::before) {
+	font-size: .75rem;
+}
+
 @media screen and (max-width: $tablet) {
 	.comment-card {
 		padding: var(--space-2) var(--space-3);
