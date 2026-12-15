@@ -44,7 +44,7 @@
 				id="activity-panel-activity"
 				role="tabpanel"
 				aria-labelledby="activity-tab-activity"
-				class="activity-panel__section"
+				class="activity-panel__section activity-panel__section--activity"
 			>
 				<div class="activity-timeline">
 					<div
@@ -508,26 +508,43 @@ defineExpose({
 	flex: 1 1 auto;
 	min-inline-size: 0;
 	min-block-size: 0;
+	display: flex;
+	flex-direction: column;
 }
 
 .activity-panel__section {
 	min-inline-size: 0;
+	// Each tab fills the panel and scrolls on its own, so the pinned
+	// comment composer never scrolls away.
+	flex: 1 1 auto;
+	min-block-size: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+.activity-panel__section--activity {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
 }
 
 .activity-timeline {
+	flex: 1 1 auto;
+	min-block-size: 0;
 	display: flex;
 	flex-direction: column;
 	min-inline-size: 0;
 }
 
 .activity-toolbar {
+	flex-shrink: 0;
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
 	gap: var(--space-2);
-	padding-block-end: var(--space-3);
-	margin-block-end: var(--space-2);
+	padding-block-end: var(--space-2);
+	margin-block-end: var(--space-1);
 	border-block-end: 1px solid var(--border-subtle);
 }
 
@@ -542,12 +559,12 @@ defineExpose({
 .activity-toolbar__filter-label {
 	display: inline-flex;
 	align-items: center;
-	padding: var(--space-1) var(--space-2);
-	border: 1px solid var(--border);
-	border-radius: var(--radius-md);
-	background: var(--surface-primary);
-	color: var(--text-secondary);
-	font-size: var(--text-meta);
+	padding: .125rem .375rem;
+	border: 0;
+	border-radius: var(--radius-sm);
+	background: transparent;
+	color: var(--text-muted);
+	font-size: var(--text-meta-xs);
 	font-weight: 600;
 	white-space: nowrap;
 }
@@ -596,7 +613,7 @@ defineExpose({
 }
 
 .activity-subtab {
-	padding: var(--space-1) var(--space-3);
+	padding: .125rem var(--space-2);
 	border: 0;
 	border-radius: var(--radius-full);
 	background: transparent;
@@ -621,7 +638,12 @@ defineExpose({
 }
 
 .activity-feed-wrap {
+	// The activity feed yields space to the comments and scrolls on its
+	// own when it grows too tall.
+	flex: 0 1 auto;
+	min-block-size: 0;
 	min-inline-size: 0;
+	overflow-y: auto;
 }
 
 .activity-feed {
@@ -634,8 +656,8 @@ defineExpose({
 	position: relative;
 	display: flex;
 	align-items: flex-start;
-	gap: var(--space-3);
-	padding-block-end: var(--space-3);
+	gap: var(--space-2);
+	padding-block-end: var(--space-2);
 
 	// Timeline rail, drawn between the icon centres.
 	&:not(:last-child)::before {

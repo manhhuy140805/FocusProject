@@ -1068,14 +1068,18 @@ h2 .button {
 			transition: flex-basis var(--transition-panel);
 		}
 
-		// The whole panel body scrolls, so the properties above the tabs stay
-		// reachable without a nested scroll area.
+		// The panel body is a fixed frame: each tab scrolls on its own and
+		// the new-comment box stays pinned to the bottom edge.
 		.task-sidebar > .panel-body {
-			display: block;
+			display: flex;
+			flex-direction: column;
 			flex-grow: 1;
 			min-block-size: 0;
-			overflow-y: auto;
-			overscroll-behavior: contain;
+			overflow: hidden;
+
+			.activity-panel {
+				flex: 1 1 auto;
+			}
 		}
 
 		&.panel-collapsed .task-sidebar {
