@@ -111,7 +111,6 @@ describe('TaskProperties', () => {
 
 		for (const name of [
 			'assignees',
-			'labels',
 			'priority',
 			'percent-done',
 			'due-date',
@@ -139,7 +138,8 @@ describe('TaskProperties', () => {
 		})
 
 		expect(wrapper.find('.property-due-date').classes()).toContain('is-set')
-		expect(wrapper.find('.property-labels').exists()).toBe(true)
+		// Labels double as the work package type, edited in the header combobox.
+		expect(wrapper.find('.property-labels').exists()).toBe(false)
 		expect(wrapper.find('.property-assignees').exists()).toBe(false)
 		expect(wrapper.find('.property-priority').exists()).toBe(false)
 		expect(wrapper.find('.property-percent-done').exists()).toBe(false)
@@ -149,8 +149,6 @@ describe('TaskProperties', () => {
 
 		expect(wrapper.findComponent({name: 'EditAssignees'}).exists()).toBe(false)
 		expect(wrapper.find('.assignee-list-stub').exists()).toBe(false)
-		expect(wrapper.find('.edit-labels-stub').exists()).toBe(true)
-		expect(wrapper.findComponent({name: 'EditLabels'}).props('disabled')).toBe(true)
 		expect(wrapper.find('.color-picker-stub').exists()).toBe(false)
 		expect(wrapper.findComponent({name: 'Subscription'}).exists()).toBe(false)
 	})
@@ -162,13 +160,6 @@ describe('TaskProperties', () => {
 		expect(wrapper.find('.created-updated-stub').exists()).toBe(true)
 	})
 
-	it('disables label creation for link share sessions', () => {
-		auth.isLinkShareAuth = true
-		const wrapper = mountProperties()
-
-		expect(wrapper.findComponent({name: 'EditLabels'}).props('creatable')).toBe(false)
-		expect(wrapper.findComponent({name: 'Subscription'}).exists()).toBe(false)
-	})
 
 	it('saves priority, percent done and reminders through the task model', async () => {
 		const wrapper = mountProperties()
@@ -270,9 +261,6 @@ describe('TaskProperties', () => {
 		await flushPromises()
 		expect(openDatepicker).toHaveBeenCalledOnce()
 
-		;(wrapper.vm as unknown as {focusField: (name: string) => void}).focusField('labels')
-		await flushPromises()
-		expect(document.activeElement).toBe(wrapper.find('.labels-input').element)
 	})
 
 	it('toggles the subscription through the parent mutation', async () => {

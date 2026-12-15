@@ -31,8 +31,8 @@ import ProjectInTrashNotice from '@/components/project/ProjectInTrashNotice.vue'
 import TaskInTrashNotice from '@/components/tasks/partials/TaskInTrashNotice.vue'
 import {mapTaskEverywhere} from '@/client/queries/taskCache'
 import {taskKeys} from '@/client/queries/tasks'
-import EditLabels from '@/components/tasks/partials/EditLabels.vue'
 import PercentDoneSelect from '@/components/tasks/partials/PercentDoneSelect.vue'
+import TaskProperties from '@/components/tasks/workspace/TaskProperties.vue'
 import Datepicker from '@/components/input/Datepicker.vue'
 import TaskDetailView from './TaskDetailView.vue'
 
@@ -111,7 +111,9 @@ describe('TaskDetailView draft', () => {
 
 		expect(sdk.patchTasksRead).not.toHaveBeenCalled()
 		expect(dueDatePicker(wrapper).props('modelValue')).toEqual(new Date('2024-02-02T10:00:00Z'))
-		expect(wrapper.findComponent(EditLabels).props('modelValue')).toEqual([{id: 1, title: 'First'}, {id: 2, title: 'Second'}])
+		// Labels follow the cache: the properties (and the header's type
+		// combobox) receive the updated task.
+		expect(wrapper.findComponent(TaskProperties).props('modelValue').labels).toEqual([{id: 1, title: 'First'}, {id: 2, title: 'Second'}])
 	})
 
 	it('reseeds the draft when the task id changes', async () => {
@@ -303,7 +305,8 @@ describe('TaskDetailView property sidebar', () => {
 		const wrapper = await mountDetail()
 
 		expect(wrapper.find('.property-due-date').exists()).toBe(true)
-		expect(wrapper.find('.property-labels').exists()).toBe(true)
+		// Labels double as the work package type, edited in the header combobox.
+		expect(wrapper.find('.property-labels').exists()).toBe(false)
 		expect(wrapper.find('.property-due-date').classes()).not.toContain('is-set')
 	})
 

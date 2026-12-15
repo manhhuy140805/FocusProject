@@ -595,6 +595,13 @@ function isPropertyField(name: FieldType): name is TaskPropertyField {
 }
 
 function setFieldActive(fieldName: FieldType) {
+	// Labels double as the work package type: the keyboard shortcut jumps to
+	// the type combobox in the header instead of a properties row.
+	if (fieldName === 'labels') {
+		nextTick(() => document.getElementById('task-detail-type-trigger')?.focus())
+		return
+	}
+
 	if (panelCollapsed.value) {
 		togglePanelCollapsed()
 	}

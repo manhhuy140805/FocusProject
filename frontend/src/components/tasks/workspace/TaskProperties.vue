@@ -28,23 +28,8 @@
 				/>
 			</TaskPropertyRow>
 
-			<TaskPropertyRow
-				name="labels"
-				icon="tags"
-				:label="$t('task.attributes.labels')"
-				:is-set="isSet.labels"
-				:can-write="canWrite"
-			>
-				<EditLabels
-					:ref="e => registerField('labels', e)"
-					:model-value="task.labels ?? undefined"
-					:disabled="!canWrite"
-					:task-id="task.id ?? 0"
-					:creatable="!authStore.isLinkShareAuth"
-					:creation-disabled-message="authStore.isLinkShareAuth ? $t('task.label.linkShareCannotCreate') : ''"
-					@update:modelValue="labels => updateTask({labels})"
-				/>
-			</TaskPropertyRow>
+			<!-- Labels double as the work package type and are managed through
+				the type combobox in the header, so there is no separate row here. -->
 
 			<!-- On the row because FormSelect's fragment root leaves PrioritySelect without an $el. -->
 			<TaskPropertyRow
@@ -309,7 +294,6 @@ import ColorPicker from '@/components/input/ColorPicker.vue'
 import CreatedUpdated from '@/components/tasks/partials/CreatedUpdated.vue'
 import Datepicker from '@/components/input/Datepicker.vue'
 import EditAssignees from '@/components/tasks/partials/EditAssignees.vue'
-import EditLabels from '@/components/tasks/partials/EditLabels.vue'
 import PercentDoneSelect from '@/components/tasks/partials/PercentDoneSelect.vue'
 import PrioritySelect from '@/components/tasks/partials/PrioritySelect.vue'
 import ProjectSearch from '@/components/tasks/partials/ProjectSearch.vue'
@@ -350,7 +334,6 @@ const task = computed(() => props.modelValue)
 
 const isSet = computed(() => ({
 	assignees: (task.value.assignees?.length ?? 0) > 0,
-	labels: (task.value.labels?.length ?? 0) > 0,
 	priority: task.value.priority !== PRIORITIES.UNSET,
 	percentDone: (task.value.percent_done ?? 0) > 0,
 	dueDate: Boolean(parseDateOrNull(task.value.due_date)),

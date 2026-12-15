@@ -5,6 +5,7 @@
 	>
 		<template #trigger="{toggleOpen, open}">
 			<BaseButton
+				id="task-detail-type-trigger"
 				class="task-type-trigger"
 				:aria-label="t('task.detail.type')"
 				:aria-expanded="open"
@@ -158,6 +159,12 @@ async function selectLabel(label: Label, close: () => void) {
 </script>
 
 <style lang="scss" scoped>
+// The shared Dropdown draws a hover-bridge pseudo element over its menu;
+// here it would swallow every click on the type options.
+.task-type-combobox :deep(.dropdown-menu::before) {
+	display: none;
+}
+
 .task-type-trigger {
 	display: inline-flex;
 	align-items: baseline;
