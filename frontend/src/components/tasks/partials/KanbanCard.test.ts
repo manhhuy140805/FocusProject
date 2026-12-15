@@ -138,6 +138,11 @@ function mountCard(task: TaskResponse) {
 				}),
 			],
 			directives: {tooltip},
+			stubs: {
+				// Render the slot content: the type token and title live inside
+				// the title link, and tests assert on them.
+				RouterLink: {template: '<a><slot /></a>'},
+			},
 			mocks: {$t: (key: string) => key},
 			config: {errorHandler},
 		},
@@ -394,8 +399,12 @@ describe('KanbanCard', () => {
 		expect(wrapper.find('.kanban-card__title-link').exists()).toBe(true)
 		// Priority no longer renders on kanban cards.
 		expect(wrapper.find('.priority-label').exists()).toBe(false)
-		expect(wrapper.find('.kanban-card__labels').exists()).toBe(true)
-		expect(wrapper.find('.footer__assignees').exists()).toBe(true)
+		// The work package type renders as inline text before the title.
+		expect(wrapper.find('.kanban-card__type').exists()).toBe(true)
+		// Assignees render below the title, not in the footer.
+		// Assignees render compactly in the footer.
+		expect(wrapper.find('.footer__assignee').exists()).toBe(true)
+		expect(wrapper.find('.kanban-card__assignees').exists()).toBe(false)
 
 		const dueDate = wrapper.get('.due-date')
 		expect(dueDate.get('time').attributes('datetime')).toBe(formatISO(detailedTask.due_date))
@@ -409,14 +418,47 @@ describe('KanbanCard', () => {
 		expect(wrapper.get('.kanban-card__id').classes()).toContain('task-id')
 		expect(wrapper.find('.kanban-card__title').exists()).toBe(true)
 		expect(wrapper.find('.kanban-card__footer .footer__meta').exists()).toBe(true)
-		expect(wrapper.find('.kanban-card__footer .footer__assignees').exists()).toBe(true)
+		expect(wrapper.find('.footer__assignee').exists()).toBe(true)
 	})
 
-	it('shows no type chip or project line for a task on its own board', () => {
+	it('renders the type token inline before the title', () => {
 		const wrapper = mountCard(detailedTask)
 
-		expect(wrapper.find('.kanban-card__type').exists()).toBe(false)
+		expect(wrapper.find('.kanban-card__type').exists()).toBe(true)
+		expect(wrapper.find('.kanban-card__type').text()).toBe('Backend')
+		// The project line renders from the projects store, which is empty
+		// in unit tests, so it stays absent here.
 		expect(wrapper.find('.project-title').exists()).toBe(false)
+	})
+
+	it('shows one avatar per assignee and no name text', () => {
+		const wrapper = mountCard(normalizeTask({
+			...detailedTask,
+			assignees: [
+				{id: 2, username: 'jane', name: 'Jane Marie Doe Longername'},
+				{id: 3, username: 'john', name: 'John Smith'},
+			],
+		}))
+
+		const assignee = wrapper.get('.footer__assignee')
+		// shallowMount stubs the User component; count its occurrences.
+		expect(assignee.findAll('user-stump, user-stub, .user')).toHaveLength(2)
+		// Avatars only: no name text is rendered.
+		expect(assignee.find('.assignee-name').exists()).toBe(false)
+		expect(assignee.text()).not.toContain('Jane')
+	})
+
+	it('shows the assignee name for a single assignee', () => {
+		const wrapper = mountCard(normalizeTask({
+			...detailedTask,
+			assignees: [{id: 2, username: 'jane', name: 'Jane Doe'}],
+		}))
+
+		const assignee = wrapper.get('.footer__assignee')
+		expect(assignee.findAll('user-stump, user-stub, .user')).toHaveLength(1)
+		// A single assignee keeps their name next to the avatar: the User
+		// component gets showUsername = true.
+		expect(assignee.findComponent({name: 'User'}).props('showUsername')).toBe(true)
 	})
 
 	it('caps labels and keeps a very long title in a real card', () => {
@@ -428,7 +470,9 @@ describe('KanbanCard', () => {
 		}))
 
 		expect(wrapper.props('task').title).toHaveLength(250)
-		expect(wrapper.findComponent(Labels).props('max')).toBe(3)
+		// Only the first label doubles as the type token; no label chips remain.
+		expect(wrapper.find('.kanban-card__type').text()).toBe('Label 1')
+		expect(wrapper.findComponent(Labels).exists()).toBe(false)
 		// Open tasks render no state badge anymore; the unchecked checkbox already says it.
 		expect(wrapper.find('.card-state').exists()).toBe(false)
 	})

@@ -6,6 +6,9 @@
 			'is-loading': showLoading,
 			'is-pending': pending,
 			'draggable': !loadingInternal,
+			// Done cards keep a subtle visual state even without the old
+			// done tag: the e2e suite and users both read it at a glance.
+			'is-done': task.done,
 		}"
 		:style="{'--task-color': color ?? undefined}"
 		:data-task-id="task.id"
@@ -28,13 +31,9 @@
 			class="kanban-card__cover"
 		>
 		<div class="kanban-card__body">
-			<div class="kanban-card__header">
+			<!-- Row 1: ticket metadata — ID and project name. -->
+			<div class="kanban-card__meta">
 				<span class="task-id kanban-card__id">
-					<Done
-						class="kanban-card__done"
-						:is-done="task.done"
-						variant="small"
-					/>
 					{{ getTaskIdentifier(task) }}
 					<span
 						v-if="showTaskPosition"
@@ -43,16 +42,18 @@
 						{{ task.position }}
 					</span>
 				</span>
+				<span
+					v-if="projectTitle"
+					class="project-title"
+				>
+					- {{ projectTitle }}
+				</span>
 			</div>
-			
-			<h3 class="kanban-card__title">
-				<Labels
-					v-if="showLabels && task.labels.length > 0"
-					:labels="task.labels"
-					:max="3"
-					class="kanban-card__labels"
-				/>
 
+			<!-- Row 2: the work package type and the title share one inline
+				text flow, so wrapped lines align with the card's left edge.
+				The done state is intentionally not shown as a tag here. -->
+			<h3 class="kanban-card__title">
 				<RouterLink
 					:to="taskRoute(task)"
 					class="kanban-card__title-link"
@@ -61,16 +62,15 @@
 					@click.ctrl.stop
 					@click.meta.stop
 				>
-					{{ task.title }}
+					<span
+						v-if="showLabels && taskType"
+						class="kanban-card__type"
+						:style="taskTypeColor ? {color: taskTypeColor} : undefined"
+					>{{ taskType }}</span>
+					{{ displayTitle }}
 				</RouterLink>
 			</h3>
-			
-			<span
-				v-if="projectTitle"
-				class="project-title"
-			>
-				{{ projectTitle }}
-			</span>
+
 
 			<ProgressBar
 				v-if="task.percent_done > 0"
@@ -84,23 +84,27 @@
 			/>
 
 			<div class="footer kanban-card__footer">
-				<div class="footer__meta">
-					<TaskStateChip
-						v-if="task.done"
-						:done="task.done"
+				<div
+					v-if="task.assignees.length > 0"
+					class="footer__assignee"
+				>
+					<!-- A single assignee shows their name next to the avatar; with
+						several assignees only the avatars fit. -->
+					<User
+						v-for="assignee in task.assignees"
+						:key="assignee.id"
+						:user="assignee"
+						:avatar-size="24"
+						:show-username="task.assignees.length === 1"
 					/>
+				</div>
+				<div class="footer__meta">
 					<span
 						v-if="showDueDate && hasDueDate"
 						v-tooltip="formatDateLong(task.due_date)"
 						class="due-date"
 					>
-						<span class="icon">
-							<OverdueIndicator v-if="isOverdue" />
-							<Icon
-								v-else
-								:icon="['far', 'calendar-alt']"
-							/>
-						</span>
+						<OverdueIndicator v-if="isOverdue" />
 						<time :datetime="formatISO(task.due_date)">
 							{{ formatDisplayDate(task.due_date) }}
 						</time>
@@ -141,12 +145,6 @@
 						</time>
 					</span>
 				</div>
-				<AssigneeList
-					v-if="task.assignees.length > 0"
-					:assignees="task.assignees"
-					:avatar-size="24"
-					class="footer__assignees"
-				/>
 			</div>
 		</div>
 	</div>
@@ -161,14 +159,12 @@ import {useGlobalNow} from '@/composables/useGlobalNow'
 
 import OverdueIndicator from '@/components/tasks/partials/OverdueIndicator.vue'
 import ProgressBar from '@/components/misc/ProgressBar.vue'
-import Done from '@/components/misc/Done.vue'
-import TaskStateChip from '@/components/tasks/partials/TaskStateChip.vue'
-import Labels from '@/components/tasks/partials/Labels.vue'
 import ChecklistSummary from './ChecklistSummary.vue'
 import CommentCount from './CommentCount.vue'
 
 import {getHexColor, getTaskIdentifier} from '@/helpers/task'
 import {taskRoute} from '@/helpers/task'
+import {stripTitleTypePrefix} from '@/helpers/taskType'
 import {getChecklistStatistics} from '@/helpers/checklistFromText'
 import {getDisplayName} from '@/helpers/user'
 import type {Task as ITask} from '@/client/generated'
@@ -179,7 +175,7 @@ import {ApiError} from '@/client/problem'
 
 import {formatDateLong, formatDateSince, formatDisplayDate, formatISO} from '@/helpers/time/formatDate'
 import {useUpdateTaskMutation} from '@/client/queries/taskMutations'
-import AssigneeList from '@/components/tasks/partials/AssigneeList.vue'
+import User from '@/components/misc/User.vue'
 import {playPopSound} from '@/helpers/playPop'
 import {isEditorContentEmpty} from '@/helpers/editorContentEmpty'
 import {useProjects} from '@/composables/useProjects'
@@ -214,13 +210,25 @@ const color = computed(() => getHexColor(props.task.hex_color))
 
 const projectList = useProjects()
 
-const projectTitle = computed(() => {
-	if (props.projectId === props.task.project_id) {
-		return
-	}
-	
-	const project = projectList.projects[props.task.project_id]
-	return project?.title
+// Row 1 always names the project the ticket belongs to.
+const projectTitle = computed(() => projectList.projects[props.task.project_id]?.title)
+
+// The footer shows one small avatar per assignee — no name text — so a
+// task with two assignees renders two avatars side by side.
+
+// The work package type is the task's label; its color tints the type
+// token on the card (Bug red, Feature blue, ...).
+const taskType = computed(() => props.task.labels?.[0]?.title ?? '')
+const taskTypeColor = computed(() => {
+	const hex = props.task.labels?.[0]?.hex_color
+	return hex && hex !== '' ? `#${hex}` : undefined
+})
+
+// Never show the type twice: when the card renders the type token, a
+// legacy "[FEATURE] " style prefix in the title is dropped.
+const displayTitle = computed(() => {
+	const title = props.task.title ?? ''
+	return taskType.value ? stripTitleTypePrefix(title, taskType.value) : title
 })
 
 const showTaskPosition = computed(() => window.DEBUG_TASK_POSITION)
@@ -373,7 +381,7 @@ onBeforeUnmount(() => {
 	display: block;
 	cursor: pointer;
 	border: 1px solid var(--border-subtle);
-	border-radius: var(--radius-md, 8px);
+	border-radius: var(--radius-sm, 5px);
 	background-color: var(--surface-primary);
 	color: var(--text-primary);
 	box-shadow: var(--shadow-xs);
@@ -457,15 +465,16 @@ onBeforeUnmount(() => {
 .kanban-card__body {
 	display: flex;
 	flex-direction: column;
-	gap: var(--space-1, .375rem);
-	padding: .625rem .75rem;
+	gap: var(--space-2, .5rem);
+	padding: 1rem;
 }
 
-.kanban-card__header {
+// Row 1: ticket metadata — ID (medium, neutral gray) and project name
+// (italic, muted gray) on one shared line.
+.kanban-card__meta {
 	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: var(--space-2, .5rem);
+	align-items: baseline;
+	gap: .375rem;
 	min-inline-size: 0;
 }
 
@@ -486,17 +495,34 @@ onBeforeUnmount(() => {
 	color: var(--danger-text);
 }
 
+.task.is-done .kanban-card__title {
+	// Done cards read as finished without a tag: dimmed, struck through.
+	color: var(--text-secondary);
+	text-decoration: line-through;
+}
+
 .kanban-card__title {
-	display: flex;
-	align-items: center;
-	gap: .375rem;
 	margin: 0;
 	color: var(--text-primary);
 	font-family: var(--font-sans, $family-sans-serif);
-	font-size: .875rem;
+	font-size: 1rem;
 	font-weight: 400;
-	line-height: var(--leading-snug, 1.4);
-	overflow-wrap: anywhere;
+	line-height: 1.25;
+	// Undo the global balanced heading wrap: the title must fill the full
+	// card width before it wraps to the next line.
+	text-wrap: initial;
+	// Words break at spaces and after hyphens — never mid-word.
+	word-break: normal;
+	overflow-wrap: break-word;
+}
+
+.kanban-card__type {
+	// OpenProject-style work package type token: bold colored uppercase
+	// text inline before the title. No pill, no badge, no border.
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .01em;
+	margin-inline-end: .375rem;
 }
 
 .kanban-card__title-link {
@@ -508,22 +534,52 @@ onBeforeUnmount(() => {
 	text-decoration: none;
 
 	&:hover {
-		color: var(--accent-primary);
+		.kanban-card__type {
+			text-decoration: underline;
+		}
 	}
 }
 
 .project-title {
-	display: flex;
-	margin-block-end: .125rem;
+	color: var(--text-secondary);
+	font-size: .75rem;
+	font-style: italic;
+	line-height: 1.2;
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.footer__assignee {
+	display: inline-flex;
+	align-items: center;
+	gap: .1875rem;
+	flex-shrink: 0;
+	min-inline-size: 0;
+
+	:deep(.user) {
+		gap: .25rem;
+	}
+
+	:deep(.user .username) {
+		max-inline-size: 10rem;
+		overflow: hidden;
+		color: var(--text-secondary);
+		font-size: .75rem;
+		line-height: 1.2;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+}
+
+.assignee-name {
 	color: var(--text-secondary);
 	font-size: .75rem;
 	line-height: 1.2;
-}
-
-.kanban-card__labels {
-	:deep(.tag) {
-		margin: 0;
-	}
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 .task-progress {
@@ -540,34 +596,38 @@ onBeforeUnmount(() => {
 
 .footer {
 	display: flex;
-	flex-wrap: wrap;
 	align-items: center;
-	justify-content: space-between;
-	gap: var(--space-2, .5rem);
+	gap: var(--space-1, .25rem);
 	margin-block-start: .125rem;
 	padding-block-start: .375rem;
 	border-block-start: 1px solid var(--border-subtle);
 
+	// Compact meta row: small date, small icons, all left-aligned.
 	&__meta {
 		display: inline-flex;
 		flex-wrap: wrap;
 		align-items: center;
-		justify-content: flex-end;
-		gap: var(--space-1, .25rem);
+		gap: .375rem;
 		min-inline-size: 0;
 		order: 2;
 		margin-inline-start: auto;
-	}
+		color: var(--text-secondary);
+		font-size: .6875rem;
+		line-height: 1.2;
 
-	&__assignees {
-		flex-shrink: 0;
-		order: 1;
-		margin-inline-start: 0;
-		margin-inline-end: auto;
+		.icon {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			inline-size: auto;
+			block-size: auto;
+			font-size: .625rem;
+		}
 	}
 
 	:deep(.checklist-summary) {
 		padding-inline-start: 0;
+		font-size: .6875rem;
 	}
 
 }
@@ -588,21 +648,18 @@ onBeforeUnmount(() => {
 .updated {
 	display: inline-flex;
 	align-items: center;
-	gap: var(--space-1, .25rem);
-	padding: 0 .25rem;
+	gap: .1875rem;
+	padding: 0;
 	color: var(--text-secondary);
-	font-size: .75rem;
+	font-size: .6875rem;
 }
 
 :deep(.comment-count) {
-	padding: .125rem .375rem;
-	border: 1px solid var(--border-subtle);
-	border-radius: var(--radius-sm);
-	background-color: var(--surface-primary);
-}
-
-.kanban-card__done {
-	margin-inline-end: .25rem;
+	padding: 0 .25rem;
+	border: 0;
+	border-radius: 0;
+	background-color: transparent;
+	font-size: .6875rem;
 }
 
 .task.has-custom-background-color {

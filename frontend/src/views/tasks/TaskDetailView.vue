@@ -1201,7 +1201,13 @@ h2 .button {
 		}
 
 		&.panel-collapsed .workspace-center {
-			// A readable line length, centered in the space the panel freed.
+			// The header (title, status row) uses the full width the panel
+			// freed; only the reading content below keeps a line-length cap,
+			// centered in the space the panel freed.
+			max-inline-size: 100%;
+		}
+
+		&.panel-collapsed .detail-content {
 			max-inline-size: 48rem;
 			margin-inline: auto;
 		}

@@ -33,6 +33,10 @@ test.describe('Editor link prompt in the task page opened from Kanban', () => {
 			project_view_id: views[0].id,
 		})
 
+		// A wide viewport keeps the editor toolbar from overflowing at the
+		// default 1280px width, where the right panel leaves too little
+		// room and the Link button moves into the overflow menu.
+		await page.setViewportSize({width: 1920, height: 1080})
 		await page.goto(`/projects/${projects[0].id}/${views[0].id}`)
 
 		const card = page.locator('.kanban .bucket .tasks .task').filter({hasText: tasks[0].title})

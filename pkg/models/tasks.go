@@ -799,6 +799,12 @@ func addRelatedTasksToTasks(s *xorm.Session, taskIDs []int64, taskMap map[int64]
 		if err != nil {
 			return
 		}
+		// Related task copies also carry their labels, so clients can render
+		// the work package type without one extra request per task.
+		err = addLabelsToTasks(s, relatedCopyIDs, relatedTaskCopies)
+		if err != nil {
+			return
+		}
 		for _, expandable := range expand {
 			if expandable != TaskCollectionExpandBuckets {
 				continue

@@ -1,8 +1,11 @@
 <template>
 	<div class="heading">
-		<!-- Compact OpenProject/Linear-style title line: ticket code, work
-			package type and title share one row. -->
-		<div class="heading__title-line task-properties">
+		<!-- Ticket code on its own small meta line above the title, so the
+			title line only carries the state, type and title. -->
+		<div
+			v-if="textIdentifier || task.hex_color !== ''"
+			class="heading__task-id-line"
+		>
 			<ColorBubble
 				v-if="task.hex_color !== ''"
 				:color="getHexColor(task.hex_color)"
@@ -15,6 +18,10 @@
 					{{ textIdentifier }}
 				</span>
 			</BaseButton>
+		</div>
+		<!-- Compact OpenProject/Linear-style title line: state, type and
+			title share one row. -->
+		<div class="heading__title-line task-properties">
 			<Done
 				:is-done="task.done"
 			/>
@@ -23,6 +30,7 @@
 				:can-write="canWrite"
 			/>
 			<h1
+				:key="taskKey"
 				ref="titleElement"
 				class="title input"
 				:class="{'disabled': !canWrite, 'is-editable': canWrite && !editing, 'is-editing': editing}"
@@ -36,7 +44,13 @@
 				@keydown.enter.prevent.stop="handleEnter($event)"
 				@keydown.esc.prevent.stop="cancel($event)"
 			>
-				{{ (task.title ?? '').trim() }}
+				<!-- Always rendered as spans from the title segments: one stable
+					render path for editing and display. -->
+				<span
+					v-for="(segment, i) in titleSegments"
+					:key="i"
+					:class="{'nowrap-token': segment.nowrap}"
+				>{{ segment.text }}</span>
 			</h1>
 		</div>
 		<CustomTransition name="fade">
@@ -104,6 +118,37 @@ const updateTask = useUpdateTaskMutation()
 const loading = useDelayedLoading(updateTask.isPending)
 
 const textIdentifier = computed(() => getTaskIdentifier(props.task))
+
+// Remount the title element per task revision, so the contenteditable DOM
+// never goes stale after edits.
+const taskKey = computed(() => `${props.task.id}-${props.task.updated ?? ''}`)
+
+// Hyphenated compounds like "qa-admin" count as one word: they must not
+// break across lines. CSS cannot stop the browser from breaking after a
+// hyphen, so while the title is only displayed (not edited) each
+// hyphenated token is wrapped in a no-wrap span. While editing the plain
+// text is rendered so typing and the caret behave normally.
+const titleSegments = computed(() => {
+	const title = (props.task.title ?? '').trim()
+	if (title === '') {
+		return []
+	}
+	const segments: {text: string, nowrap: boolean}[] = []
+	const hyphenated = /[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)+/gu
+	let last = 0
+	for (const match of title.matchAll(hyphenated)) {
+		const start = match.index ?? 0
+		if (start > last) {
+			segments.push({text: title.slice(last, start), nowrap: false})
+		}
+		segments.push({text: match[0], nowrap: true})
+		last = start + match[0].length
+	}
+	if (last < title.length) {
+		segments.push({text: title.slice(last), nowrap: false})
+	}
+	return segments
+})
 
 
 
@@ -266,10 +311,11 @@ async function cancel(event: KeyboardEvent) {
 		flex-shrink: 0;
 	}
 
-	// The title takes the remaining space of the row and wraps inside
-	// itself, so code, type and title start on one shared line.
+	// The title takes the remaining space of the row, so code, type and
+	// title always share one line. A zero flex basis keeps the title from
+	// dropping to its own row while the row still has free space.
 	.title.input {
-		flex: 1 1 20rem;
+		flex: 1 1 0;
 		min-inline-size: 0;
 	}
 }
@@ -292,9 +338,22 @@ async function cancel(event: KeyboardEvent) {
 
 	// OpenProject-style work package title: prominent but compact. The
 	// weight beats the global heading rule, which pins headings to 400.
-	font-size: 1.5rem;
+	font-size: 1.3125rem;
 	font-weight: 600 !important;
 	line-height: 1.3;
+
+	// Undo the global balanced heading wrap: the title must fill the full
+	// input width before it wraps to the next line.
+	text-wrap: initial;
+
+	// Words only break at spaces and after hyphens between words — never
+	// in the middle of a word.
+	word-break: normal;
+	overflow-wrap: break-word;
+
+	.nowrap-token {
+		white-space: nowrap;
+	}
 
 	// Plane-style inline title: looks like text until hovered or being edited.
 	&.is-editable {
@@ -318,10 +377,16 @@ async function cancel(event: KeyboardEvent) {
 	}
 }
 
-.title.task-id {
-	// Subtle identifying metadata: smaller than the type token and title,
-	// quiet gray, still readable.
-	font-size: 1.3125rem;
+.title.heading__task-id-line {
+	display: flex;
+	align-items: center;
+	gap: .375rem;
+}
+
+.task-id {
+	// Small identifying metadata on its own line above the title: quiet
+	// gray, compact, still readable and still the copy-URL button.
+	font-size: .875rem;
 	font-weight: 500;
 	line-height: 1.2;
 	letter-spacing: .01em;
@@ -351,7 +416,9 @@ async function cancel(event: KeyboardEvent) {
 	display: flex;
 	flex-direction: row;
 	align-items: center;
-	align-self: flex-start;
+	// Stretch to the full column width so the title can use all the
+	// horizontal space instead of stopping at its content width.
+	align-self: stretch;
 	gap: .5rem;
 }
 </style>

@@ -208,10 +208,10 @@
 											</div>
 											<div class="control">
 												<XButton
-													:aria-label="$t('misc.save')"
-													:icon="['far', 'save']"
+													:aria-label="$t('project.kanban.clearBucketColor')"
+													icon="times"
 													:shadow="false"
-													@click="() => {saveBucketColor(bucket.id); showBucketColorPicker = null}"
+													@click="() => {bucketColorDraft = ''}"
 												/>
 											</div>
 										</div>
@@ -998,6 +998,27 @@ async function saveBucketLimit(bucketId: number, limit: number) {
 
 const setBucketLimitCancel = ref<ReturnType<typeof setTimeout> | null>(null)
 
+// Picking a color saves it immediately: the color picker only shows a
+// clear control, so the draft is pushed to the API whenever it changes.
+// A short debounce keeps dragging the picker from spamming requests.
+const saveBucketColorCancel = ref<ReturnType<typeof setTimeout> | null>(null)
+
+watch(bucketColorDraft, (draft) => {
+	const bucketId = showBucketColorPicker.value
+	if (bucketId === null) {
+		return
+	}
+	const hex = draft.trim().replace(/^#/, '')
+	const bucket = board.data.value?.buckets.find(b => b.id === bucketId)
+	if ((bucket?.hex_color ?? '') === hex) {
+		return
+	}
+	if (saveBucketColorCancel.value !== null) {
+		clearTimeout(saveBucketColorCancel.value)
+	}
+	saveBucketColorCancel.value = setTimeout(saveBucketColor, 600, bucketId)
+})
+
 async function saveBucketColor(bucketId: number) {
 	let hex = bucketColorDraft.value.trim()
 	if (hex.startsWith('#')) {
@@ -1149,12 +1170,52 @@ $bucket-right-margin: 1rem;
 $crazy-height-calculation: '100vh - 4.5rem - 1.5rem - 1rem - 1.5rem - 11px';
 $filter-container-height: '1rem - #{$switch-view-height}';
 
+// Pin the kanban board to the viewport: the page itself never scrolls —
+// each bucket scrolls its own tasks and the board scrolls horizontally.
+// The app content's top padding is trimmed to a slim gap on this view so
+// the board gets the vertical space back.
+@media screen and (min-width: $bp-laptop) {
+	.app-content:has(.project-kanban) {
+		padding-block-start: calc(var(--topbar-height, #{$navbar-height}) + .5rem);
+	}
+}
+
+.project-kanban {
+	@media screen and (min-width: $bp-laptop) {
+		display: flex;
+		flex-direction: column;
+		// Fill exactly the space below the slim top gap, so no page-level
+		// scrollbar appears.
+		block-size: calc(100dvh - var(--topbar-height, #{$navbar-height}) - .5rem);
+	}
+
+	.project-header,
+	.filter-container {
+		flex-shrink: 0;
+	}
+
+	.kanban-view {
+		display: flex;
+		flex-direction: column;
+		flex: 1 1 auto;
+		min-block-size: 0;
+	}
+
+	// Inside the pinned shell the board stretches instead of using the
+	// fragile viewport height calculation.
+	.kanban {
+		flex: 1 1 auto;
+		min-block-size: 0;
+		block-size: auto;
+	}
+}
+
 .kanban {
 	overflow-x: auto;
 	overflow-y: hidden;
 	block-size: calc(#{$crazy-height-calculation});
 	margin: 0 -1.5rem;
-	padding: 0 1.5rem 1rem;
+	padding: 0 1.5rem .5rem;
 	scrollbar-color: var(--grey-300) transparent;
 
 	&:focus, .bucket .tasks:focus {
@@ -1253,7 +1314,7 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 		display: flex;
 		flex-direction: column;
 		inline-size: $bucket-width;
-		max-block-size: calc(100% - 1rem); // 1rem spacing to the bottom
+		max-block-size: 100%;
 		min-block-size: 20px;
 		margin: 0 $bucket-right-margin 0 0;
 		border: 1px solid color-mix(in srgb, var(--bucket-accent, var(--accent-primary)) 45%, transparent);
@@ -1290,6 +1351,34 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 			list-style: none;
 			margin: 0;
 			padding: 0;
+
+			// Keep the bucket scrollable but hide the scrollbar until the
+			// pointer is on the bucket, so the bar does not eat card width.
+			scrollbar-width: thin;
+			scrollbar-color: transparent transparent;
+
+			&:hover,
+			&:focus-within {
+				scrollbar-color: var(--grey-300) transparent;
+			}
+
+			&::-webkit-scrollbar {
+				inline-size: 6px;
+			}
+
+			&::-webkit-scrollbar-track {
+				background: transparent;
+			}
+
+			&::-webkit-scrollbar-thumb {
+				background: transparent;
+				border-radius: 3px;
+			}
+
+			&:hover::-webkit-scrollbar-thumb,
+			&:focus-within::-webkit-scrollbar-thumb {
+				background: var(--grey-300);
+			}
 		}
 
 		.task-item {

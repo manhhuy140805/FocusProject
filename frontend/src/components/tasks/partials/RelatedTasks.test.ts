@@ -254,21 +254,13 @@ describe('RelatedTasks', () => {
 		})
 
 		expect(wrapper.find('.subtask-progress').text()).toBe('1 / 2')
-		// Each card has its title link plus a status chip link to the task.
+		// Each card renders kanban-style: one title link per task.
 		expect(wrapper.findAll('.related-tasks .task .task-main a')).toHaveLength(2)
 		expect(wrapper.findAll('.related-tasks .task .task-main a')[0]!.text()).toContain('Open subtask')
-		// Each card shows the shared kanban state chip; no bucket data means
-		// no extra status tag here.
-		const chips = wrapper.findAllComponents({name: 'TaskStateChip'})
-		expect(chips).toHaveLength(2)
-		expect(chips[0]!.props('done')).toBe(false)
-		expect(chips[1]!.props('done')).toBe(true)
-		// Every state chip links to its task's detail page.
-		const chipLinks = wrapper.findAll('.state-chip-link').map(chip => chip.findComponent({name: 'RouterLink'}))
-		expect(chipLinks).toHaveLength(2)
-		expect(chipLinks[0]!.props('to')).toMatchObject({name: 'task.detail.byIndex', params: {project: '7', index: '1'}})
-		expect(chipLinks[1]!.props('to')).toMatchObject({name: 'task.detail.byIndex', params: {project: '7', index: '1'}})
-		expect(wrapper.find('.assignee-list-stub').text()).toBe('1')
+		// No bucket data means no status tag; the checkbox carries the state.
+		expect(wrapper.find('.status-tag').exists()).toBe(false)
+		// The open subtask shows its assignee as an avatar only.
+		expect(wrapper.findAll('user-stub, .user')).toHaveLength(1)
 		expect(wrapper.find('.subtask-due').exists()).toBe(true)
 		expect(wrapper.find('.task-relations-toolbar #showSubtaskFormButton').exists()).toBe(true)
 
@@ -283,6 +275,22 @@ describe('RelatedTasks', () => {
 		expect(request.path).toEqual({task: 2})
 		expect(request.body).toContainEqual({op: 'add', path: '/done', value: true})
 		expect(message.success).toHaveBeenCalledOnce()
+	})
+
+	it('hides assignee names when a related task has several assignees', () => {
+		const wrapper = mountRelatedTasks({
+			mode: 'subtasks',
+			initialRelatedTasks: {subtask: [task({
+				id: 9,
+				title: 'Shared subtask',
+				assignees: [{id: 3, username: 'a'}, {id: 4, username: 'b'}],
+			})]},
+		})
+
+		const users = wrapper.findAllComponents({name: 'User'})
+		expect(users).toHaveLength(2)
+		// Several assignees render as avatars only.
+		expect(users.every(u => u.props('showUsername') === false)).toBe(true)
 	})
 
 	it('creates a new task and links it as an inline subtask', async () => {

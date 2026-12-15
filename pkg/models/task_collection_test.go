@@ -548,6 +548,7 @@ func TestTaskCollection_ReadAll(t *testing.T) {
 					CreatedByID: 1,
 					ProjectID:   1,
 					IsFavorite:  true,
+					Labels:      []*Label{label4},
 					Created:     time.Unix(1543626724, 0).In(loc),
 					Updated:     time.Unix(1543626724, 0).In(loc),
 				},

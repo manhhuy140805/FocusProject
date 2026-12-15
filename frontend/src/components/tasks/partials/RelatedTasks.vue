@@ -201,73 +201,70 @@
 				<div
 					v-for="task in rts.tasks"
 					:key="task.id"
-					class="task"
+					class="task related-task"
 				>
-					<div class="task-main is-flex is-align-items-center">
-						<FancyCheckbox
-							:model-value="task.done ?? false"
-							:disabled="!editEnabled"
-							class="task-done-checkbox"
-							@update:modelValue="toggleTaskDone({...task, done: $event})"
-						/>
+					<div class="task-main">
+						<!-- Row 1: ticket metadata, the same hierarchy the kanban cards use. -->
+						<div class="related-task-meta">
+							<FancyCheckbox
+								:model-value="task.done ?? false"
+								:disabled="!editEnabled"
+								class="task-done-checkbox"
+								@update:modelValue="toggleTaskDone({...task, done: $event})"
+							/>
+							<span class="task-identifier">{{ getTaskIdentifier(task) }}</span>
+							<span
+								v-if="task.project_id !== projectId && projectList.projects[task.project_id ?? 0]?.title"
+								v-tooltip="$t('task.relation.differentProject')"
+								class="different-project"
+							>- {{ projectList.projects[task.project_id ?? 0]?.title }}</span>
+						</div>
+						<!-- Row 2: work package type + title in one inline text flow. -->
 						<RouterLink
 							:to="taskRoute(task)"
+							class="related-task-title-link"
 							:class="{ 'is-strikethrough': task.done}"
 						>
 							<span
-								v-if="task.project_id !== projectId"
-								class="different-project"
-							>
-								<span
-									v-if="projectList.projects[task.project_id ?? 0]?.title"
-									v-tooltip="$t('task.relation.differentProject')"
-								>
-									{{ projectList.projects[task.project_id ?? 0]?.title }} >
-								</span>
-							</span>
-							<Label
 								v-if="getTaskTypeLabel(task)"
-								:label="getTaskTypeLabel(task)"
-								class="task-type-label"
-							/>
-							<span class="task-identifier">{{ getTaskIdentifier(task) }}</span>
-							{{ task.title }}
+								class="related-task-type"
+								:style="taskTypeStyle(getTaskTypeLabel(task)!)"
+							>{{ getTaskTypeLabel(task)!.title }}</span>{{ displayTitle(task) }}
 						</RouterLink>
-					</div>
-					<div class="task-indicators">
-						<!-- To-do / Done chip, the same component the kanban cards use. -->
-						<RouterLink
-							:to="taskRoute(task)"
-							class="state-chip-link"
-						>
-							<TaskStateChip :done="task.done ?? false" />
-						</RouterLink>
-						<!-- Plus the workflow status tag: the bucket the task sits in. -->
-						<RouterLink
-							v-if="!task.done && statusBucket(task) !== null"
-							:to="taskRoute(task)"
-							class="status-tag"
-							:style="bucketStyle(statusBucket(task) as Bucket)"
-						>
-							<Icon icon="columns" />
-							{{ statusBucket(task)?.title }}
-						</RouterLink>
-						<AssigneeList
-							v-if="(task.assignees?.length ?? 0) > 0"
-							:assignees="task.assignees ?? []"
-							:avatar-size="20"
-							inline
-						/>
-						<span
-							v-if="hasValidDueDate(task)"
-							v-tooltip="formatDateLong(task.due_date)"
-							class="subtask-due"
-						>
-							<Icon icon="calendar-day" />
-							<time :datetime="formatISO(task.due_date)">
-								{{ formatDisplayDate(task.due_date) }}
-							</time>
-						</span>
+						<!-- Row 3: status, assignee avatars and due date. -->
+						<div class="task-indicators">
+							<RouterLink
+								v-if="statusBucket(task) !== null"
+								:to="taskRoute(task)"
+								class="status-tag"
+								:style="bucketStyle(statusBucket(task) as Bucket)"
+							>
+								<Icon icon="columns" />
+								{{ statusBucket(task)?.title }}
+							</RouterLink>
+							<template
+								v-for="assignee in (task.assignees ?? [])"
+								:key="assignee.id"
+							>
+								<!-- Same rule as the kanban cards: a single assignee
+									shows their name, several assignees show avatars only. -->
+								<User
+									:user="assignee"
+									:avatar-size="24"
+									:show-username="(task.assignees?.length ?? 0) === 1"
+								/>
+							</template>
+							<span
+								v-if="hasValidDueDate(task)"
+								v-tooltip="formatDateLong(task.due_date)"
+								class="subtask-due"
+							>
+								<Icon icon="calendar-day" />
+								<time :datetime="formatISO(task.due_date)">
+									{{ formatDisplayDate(task.due_date) }}
+								</time>
+							</span>
+						</div>
 					</div>
 					<BaseButton
 						v-if="editEnabled"
@@ -312,8 +309,8 @@ import {createTaskDraft, getTaskIdentifier, taskRoute} from '@/helpers/task'
 import type {Task as ITask} from '@/client/generated'
 import type {TaskRelation as ITaskRelation} from '@/client/generated'
 import Icon from '@/components/misc/Icon.ts'
-import Label from '@/components/tasks/partials/Label.vue'
-import {getTaskTypeLabel} from '@/helpers/taskType'
+import User from '@/components/misc/User.vue'
+import {getTaskTypeLabel, stripTitleTypePrefix} from '@/helpers/taskType'
 import {RELATION_KINDS} from '@/types/IRelationKind'
 import type {Bucket} from '@/client/generated'
 import {formatDateLong, formatDisplayDate, formatISO} from '@/helpers/time/formatDate'
@@ -323,13 +320,11 @@ import BaseButton from '@/components/base/BaseButton.vue'
 import Multiselect from '@/components/input/Multiselect.vue'
 import FancyCheckbox from '@/components/input/FancyCheckbox.vue'
 import QuickAddMagic from '@/components/tasks/partials/QuickAddMagic.vue'
-import AssigneeList from '@/components/tasks/partials/AssigneeList.vue'
 import ConfirmationDialog from '@/components/misc/ConfirmationDialog.vue'
 
 import {error, success} from '@/message'
 import {useQuickAddTask} from '@/composables/useQuickAddTask'
 import {PROJECT_VIEW_KINDS} from '@/constants/projectView'
-import TaskStateChip from '@/components/tasks/partials/TaskStateChip.vue'
 import {useProjects} from '@/composables/useProjects'
 import {useAuthStore} from '@/stores/auth'
 import {playPopSound} from '@/helpers/playPop'
@@ -392,6 +387,20 @@ const subtasks = computed(() => relatedTasks.value.subtask ?? [])
 // The status of a related task is the kanban bucket it currently sits in
 // (the same workflow the task detail's status control uses). Tasks without
 // a bucket embed fall back to the plain To-do / Done pair.
+// The work package type renders as bold colored uppercase text inline
+// before the title, like the kanban cards; no chip, no pill.
+const taskTypeStyle = (label: NonNullable<ReturnType<typeof getTaskTypeLabel>>) => {
+	const hex = label.hex_color ? `#${label.hex_color.replace(/^#/, '')}` : ''
+	return hex ? {color: hex} : undefined
+}
+
+// Never show the type twice: when the type token renders, a legacy
+// "[FEATURE] " style prefix in the title is dropped.
+const displayTitle = (task: ITask) => {
+	const label = getTaskTypeLabel(task)
+	return label ? stripTitleTypePrefix(task.title ?? '', label.title ?? '') : task.title
+}
+
 const statusBucket = (task: ITask): Bucket | null => {
 	const buckets = task.buckets ?? []
 	if (buckets.length === 0) {
@@ -728,24 +737,58 @@ async function toggleTaskDone(task: ITask) {
 }
 
 .different-project {
-	color: var(--grey-500);
-	inline-size: auto;
+	color: var(--text-secondary);
+	font-size: .75rem;
+	font-style: italic;
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
-// OpenProject relation rows: the identifier reads as the work-package type
-// + key pair in the primary blue, the title carries the weight.
-.task-type-label {
-	// The work package type chip (a task label), non-editable on cards;
-	// the colored chip look comes from the shared Label component.
-	font-size: .8125rem;
+// Kanban-card-style related task row: metadata line, inline type + title,
+// then status / avatars / due date.
+.related-task-meta {
+	display: flex;
+	align-items: center;
+	gap: .375rem;
+	min-inline-size: 0;
+
+	.task-identifier {
+		color: var(--text-muted);
+		font-weight: 500;
+		font-size: .75rem;
+		font-variant-numeric: tabular-nums;
+	}
 }
 
-.task-identifier {
-	color: var(--primary);
-	font-weight: 600;
-	margin-inline-end: .35rem;
-	font-size: var(--text-meta-xs);
-	font-variant-numeric: tabular-nums;
+.task .related-task-title-link {
+	display: block;
+	margin-block-start: .125rem;
+	color: var(--text);
+	font-size: 1rem;
+	font-weight: 400;
+	line-height: 1.3;
+	// Undo the global balanced heading wrap and mid-word breaks: the title
+	// fills the line before it wraps, like the kanban cards.
+	text-wrap: initial;
+	word-break: normal;
+	overflow-wrap: break-word;
+
+	&:hover {
+		color: var(--grey-900);
+	}
+
+	&.is-strikethrough {
+		text-decoration: line-through;
+	}
+}
+
+.related-task-type {
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .01em;
+	margin-inline-end: .375rem;
 }
 
 .related-tasks {
@@ -813,13 +856,18 @@ async function toggleTaskDone(task: ITask) {
 
 .task {
 	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
+	align-items: flex-start;
 	justify-content: space-between;
 	gap: .25rem .5rem;
 	padding: .5rem .25rem;
 	border-block-end: 1px solid var(--border);
 	transition: background-color $transition;
+	position: relative;
+
+	// The status sits in the item's top-right corner, outside the text flow.
+	&:has(.status-tag) {
+		padding-inline-end: 5.5rem;
+	}
 
 	&:last-child {
 		border-block-end: 0;
@@ -830,18 +878,14 @@ async function toggleTaskDone(task: ITask) {
 	}
 
 	a {
-		color: var(--text);
-		font-size: var(--text-body);
-		font-weight: 600;
 		transition: color ease $transition-duration;
-
-		&:hover {
-			color: var(--grey-900);
-		}
 	}
 }
 
 .status-tag {
+	position: absolute;
+	inset-block-start: .5rem;
+	inset-inline-end: .375rem;
 	display: inline-flex;
 	align-items: center;
 	gap: var(--space-1, .25rem);
@@ -867,19 +911,6 @@ async function toggleTaskDone(task: ITask) {
 	}
 }
 
-.state-chip-link {
-	text-decoration: none;
-
-	&:hover,
-	&:focus-visible {
-		text-decoration: none;
-
-		.task-state-chip {
-			filter: brightness(.95);
-		}
-	}
-}
-
 .task-main {
 	min-inline-size: 0;
 	flex: 1 1 12rem;
@@ -887,11 +918,26 @@ async function toggleTaskDone(task: ITask) {
 
 .task-indicators {
 	display: inline-flex;
+	flex-wrap: wrap;
 	align-items: center;
-	gap: .5rem;
+	gap: .375rem;
+	margin-block-start: .25rem;
 	color: var(--grey-500);
 	font-size: var(--text-meta-xs);
-	white-space: nowrap;
+
+	// Assignees: avatar with the display name right next to it.
+	:deep(.user) {
+		display: inline-flex;
+		align-items: center;
+		gap: .25rem;
+	}
+
+	:deep(.user .username) {
+		color: var(--text-secondary);
+		font-size: .75rem;
+		line-height: 1.2;
+		white-space: nowrap;
+	}
 
 	:deep(.priority-label) {
 		inline-size: auto;
@@ -907,6 +953,9 @@ async function toggleTaskDone(task: ITask) {
 }
 
 .remove {
+	position: absolute;
+	inset-block-end: .35rem;
+	inset-inline-end: .375rem;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
