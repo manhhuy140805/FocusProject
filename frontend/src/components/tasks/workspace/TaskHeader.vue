@@ -368,13 +368,17 @@ async function copyLink() {
 	color: var(--text-muted);
 	font-size: var(--text-meta);
 	line-height: 1.4;
-	// Keep the navigation on one line; long names truncate.
-	overflow: hidden;
+	// Keep the navigation on one line. The nav itself must not clip: the
+	// bucket dropdown renders inside it and would be cut off.
 	white-space: nowrap;
 
 	a {
 		color: var(--text-muted);
 		font-weight: 500;
+		// Long project names truncate on the link, not the nav, so the
+		// dropdown stays unclipped.
+		overflow: hidden;
+		text-overflow: ellipsis;
 
 		&:hover,
 		&:focus-visible {

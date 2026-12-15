@@ -30,7 +30,8 @@ test.describe('Reply to a task comment', () => {
 
 		// The new-comment editor (the contenteditable one) should now contain
 		// the prefilled blockquote pointing back at comment 1.
-		const newCommentEditor = page.locator('.task-view .comments .media.comment .tiptap__editor .tiptap.ProseMirror[contenteditable="true"]').last()
+		// The reply prefills the pinned new-comment composer below the feed.
+		const newCommentEditor = page.locator('.task-view .comment-composer .tiptap__editor .tiptap.ProseMirror[contenteditable="true"]')
 		await expect(newCommentEditor).toBeVisible()
 		await expect(newCommentEditor.locator('blockquote[data-comment-id="1"]')).toBeVisible()
 		await expect(newCommentEditor.locator('blockquote[data-comment-id="1"]')).toContainText('Original message that we will quote.')

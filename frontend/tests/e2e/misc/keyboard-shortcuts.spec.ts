@@ -71,9 +71,11 @@ test.describe('Keyboard layouts', () => {
 		await expect(row).toBeFocused()
 		await page.keyboard.press('Enter')
 		await expect(page).toHaveURL(new RegExp(`/tasks/${task.id}`))
-		const doneButton = page.locator('.button--mark-done')
-		await expect(doneButton).toBeVisible()
-		await doneButton.focus()
+		// The done state lives in the header status control now; the 't'
+		// shortcut toggles it from anywhere in the detail view.
+		const statusControl = page.locator('[data-cy="taskDetail.statusControl"]')
+		await expect(statusControl).toBeVisible()
+		await statusControl.focus()
 		const saved = page.waitForResponse(response =>
 			response.url().endsWith(`/api/v2/tasks/${task.id}`) && response.request().method() === 'PATCH',
 		)
@@ -83,7 +85,7 @@ test.describe('Keyboard layouts', () => {
 		})
 		expect((await saved).ok()).toBe(true)
 		await page.reload()
-		await expect(doneButton).not.toHaveClass(/is-pending/)
+		await expect(statusControl).not.toHaveClass(/is-pending/)
 		const response = await apiContext.get(`${workerApiRootUrl()}/api/v2/tasks/${task.id}`, {
 			headers: {Authorization: `Bearer ${userToken}`},
 		})

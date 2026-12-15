@@ -58,17 +58,15 @@ interface Bucket {
 	project_view_id: number;
 }
 
-async function addLabelToTaskAndVerify(page: Page, labelTitle: string) {
-	const labelCombobox = page.locator('.task-view .property-labels .edit-labels .label-combobox')
-	await labelCombobox.locator('.combo-field input').fill(labelTitle)
-	// Wait for search results to appear before clicking
-	const searchResults = labelCombobox.locator('.combo-list')
-	await searchResults.waitFor({state: 'visible'})
-	await searchResults.locator('> li').first().click()
+
+// Sets the work package type through the header combobox. The type is a
+// task label, so the dropdown lists existing labels only.
+async function setTypeViaCombobox(page: Page, labelTitle: string) {
+	await page.locator('#task-detail-type-trigger').click()
+	await page.locator('.task-type-option').filter({hasText: labelTitle}).click()
 
 	await expect(page.locator('.global-notification')).toContainText('Success', {timeout: 4000})
-	await expect(labelCombobox.locator('.tag.current-label-tag')).toBeVisible()
-	await expect(labelCombobox.locator('.tag.current-label-tag')).toContainText(labelTitle)
+	await expect(page.locator('.task-view .task-type').first()).toContainText(labelTitle)
 }
 
 async function uploadAttachmentAndVerify(page: Page, taskId: number, file = 'tests/fixtures/image.jpg') {
@@ -285,7 +283,7 @@ test.describe('Task', () => {
 			await expect(page.locator('.task-view span.title.task-id')).toContainText('#1')
 			await expect(page.locator('.task-view nav.subtitle')).toContainText(projects[0].title)
 			await expect(page.locator('.task-view .details.content.description')).toContainText(tasks[0].description)
-			await expect(page.locator('.task-view .task-sidebar p.created')).toContainText('Created')
+			await expect(page.locator('.task-view .properties-section p.created')).toContainText('Created')
 		})
 
 		test('Shows a done label for done tasks', async ({authenticatedPage: page}) => {
@@ -299,9 +297,9 @@ test.describe('Task', () => {
 
 			await expect(page.locator('.task-view .heading .is-done')).toBeVisible()
 			await expect(page.locator('.task-view .heading .is-done')).toContainText('Done')
-			await page.locator('.task-view .task-sidebar p.created').scrollIntoViewIfNeeded()
-			await expect(page.locator('.task-view .task-sidebar p.created')).toBeVisible()
-			await expect(page.locator('.task-view .task-sidebar p.created')).toContainText('Done')
+			await page.locator('.task-view .properties-section p.created').scrollIntoViewIfNeeded()
+			await expect(page.locator('.task-view .properties-section p.created')).toBeVisible()
+			await expect(page.locator('.task-view .properties-section p.created')).toContainText('Done')
 		})
 
 		test('Can mark a task as done', async ({authenticatedPage: page}) => {
@@ -311,12 +309,14 @@ test.describe('Task', () => {
 			})
 			await page.goto(`/tasks/${tasks[0].id}`)
 
-			await page.locator('.task-view .action-buttons .button').filter({hasText: 'Mark task done!'}).click()
+			// The done state is toggled through the header status control.
+			await page.locator('[data-cy="taskDetail.statusControl"]').click()
+			await page.locator('.status-control__menu .dropdown-item').filter({hasText: 'Done'}).click()
 
 			await expect(page.locator('.task-view .heading .is-done')).toBeVisible()
 			await expect(page.locator('.task-view .heading .is-done')).toContainText('Done')
 			await expect(page.locator('.global-notification')).toContainText('Success')
-			await expect(page.locator('.task-view .action-buttons .button').filter({hasText: 'Mark as undone'})).toBeVisible()
+			await expect(page.locator('[data-cy="taskDetail.statusControl"]')).toContainText('Done')
 		})
 
 		test('Shows a task identifier since the project has one', async ({authenticatedPage: page}) => {
@@ -612,34 +612,6 @@ test.describe('Task', () => {
 			expect(apiAssignees.map((a: User) => a.id)).toEqual([userToAssign.id])
 		})
 
-		test('Moves from the assignee input to labels with Tab', async ({authenticatedPage: page}) => {
-			const users = await UserFactory.create(5, {
-				id: (i: number) => 100 + i,
-			}, false)
-			const projects = await ProjectFactory.create(1)
-			const tasks = await TaskFactory.create(1, {
-				id: 1,
-				project_id: projects[0].id,
-			})
-			await UserProjectFactory.create(5, {
-				project_id: projects[0].id,
-				user_id: (i: number) => users[i - 1].id,
-			})
-
-			await page.goto(`/tasks/${tasks[0].id}`)
-			await page.waitForLoadState('networkidle')
-
-			const input = page.locator('.task-view .property-assignees .multiselect input')
-			const options = page.locator('.task-view .property-assignees .multiselect .search-result-button')
-
-			await input.click()
-			await expect(options.first()).toBeVisible({timeout: 5000})
-
-			await page.keyboard.press('Tab')
-			await expect(page.locator('.task-view .property-labels .edit-labels .combo-field input')).toBeFocused()
-			await expect(page.locator('.task-view .property-assignees .search-results')).toBeHidden()
-		})
-
 		test('Can remove an assignee from a task', async ({authenticatedPage: page}) => {
 			const users = await UserFactory.create(2)
 			const tasks = await TaskFactory.create(1, {
@@ -707,127 +679,7 @@ test.describe('Task', () => {
 			await expect(assignees).toContainText(kept.username)
 		})
 
-		test('Can add a new label to a task', async ({authenticatedPage: page}) => {
-			const tasks = await TaskFactory.create(1, {
-				id: 1,
-				project_id: 1,
-			})
-			const newLabelText = 'some new label'
-
-			await page.goto(`/tasks/${tasks[0].id}`)
-
-			const labelCombobox = page.locator('.task-view .property-labels .edit-labels .label-combobox')
-			await labelCombobox.locator('.combo-field input').fill(newLabelText)
-			const createOption = labelCombobox.locator('.combo-create')
-			// The create option reads: + Add this as new label "<query>"
-			await expect(createOption).toContainText('Add this as new label')
-			await expect(createOption).toContainText(newLabelText)
-
-			await labelCombobox.locator('.combo-list > li').last().click()
-
-			await expect(page.locator('.global-notification')).toContainText('Success')
-			await expect(labelCombobox.locator('.tag.current-label-tag')).toBeVisible()
-			await expect(labelCombobox.locator('.tag.current-label-tag')).toContainText(newLabelText)
-		})
-
-		test('Creates a new label with Enter', async ({
-			authenticatedPage: page,
-			apiContext,
-			userToken,
-		}) => {
-			const tasks = await TaskFactory.create(1, {
-				id: 1,
-				project_id: 1,
-			})
-			const newLabelText = 'keyboard label'
-
-			await page.goto(`/tasks/${tasks[0].id}`)
-
-			// The combobox commits the highlighted create option on Enter.
-			const labelCombobox = page.locator('.task-view .property-labels .edit-labels .label-combobox')
-			const labelInput = labelCombobox.locator('.combo-field input')
-			await labelInput.fill(newLabelText)
-			const createOption = labelCombobox.locator('.combo-create')
-			await expect(createOption).toContainText(newLabelText)
-
-			await labelInput.press('Enter')
-
-			await expect(page.locator('.global-notification')).toContainText('Success')
-			await expect(labelCombobox.locator('.tag.current-label-tag')).toHaveCount(1)
-			await expect(labelCombobox.locator('.tag.current-label-tag')).toContainText(newLabelText)
-			await expect(labelInput).toBeFocused()
-
-			const after = await apiContext.get(`tasks/${tasks[0].id}`, {
-				headers: {Authorization: `Bearer ${userToken}`},
-			})
-			expect(after.ok()).toBe(true)
-			expect((await after.json()).labels.map((label: Label) => label.title)).toEqual([newLabelText])
-
-			await page.reload()
-			await expect(page.locator('.task-view .property-labels .edit-labels .tag.current-label-tag'))
-				.toContainText(newLabelText)
-		})
-
-		for (const {query, expectedTitle} of [
-			{
-				query: 'ni',
-				expectedTitle: 'a nix',
-			},
-			{
-				query: 'nix',
-				expectedTitle: 'nix',
-			},
-		]) {
-			test(`Completes label "${query}" as "${expectedTitle}" on Enter`, async ({
-				authenticatedPage: page,
-				apiContext,
-				userToken,
-			}) => {
-				const [task] = await TaskFactory.create(1, {project_id: projects[0].id})
-				const labels = await LabelFactory.create(3, {
-					title: (index: number) => ['a nix', 'nix', 'nixos'][index - 1],
-					description: '',
-				})
-				const expectedLabel = labels.find((label: Label) => label.title === expectedTitle)!
-
-				await page.goto(`/tasks/${task.id}`)
-
-				const picker = page.locator('.task-view .property-labels .edit-labels .label-combobox')
-				const input = picker.locator('.combo-field input')
-				await input.pressSequentially(query)
-
-				// The list keeps the labels in backend order, so walk down to the
-				// expected option before Enter completes it.
-				const options = picker.locator('.combo-list > li')
-				await expect(options.filter({hasText: new RegExp(`^${expectedTitle}$`)})).toBeVisible()
-				let presses = 0
-				for (let index = 0; index < await options.count(); index++) {
-					if ((await options.nth(index).textContent())?.trim() === expectedTitle) {
-						presses = index
-						break
-					}
-				}
-				for (let index = 0; index < presses; index++) {
-					await input.press('ArrowDown')
-				}
-				await input.press('Enter')
-
-				await expect(page.locator('.global-notification')).toContainText('Success')
-				await expect(picker.locator('.tag.current-label-tag')).toContainText(expectedTitle)
-				await expect(input).toBeFocused()
-
-				const response = await apiContext.get(`tasks/${task.id}`, {
-					headers: {Authorization: `Bearer ${userToken}`},
-				})
-				expect(response.ok()).toBe(true)
-				expect((await response.json()).labels.map((label: Label) => label.id)).toEqual([expectedLabel.id])
-
-				await page.reload()
-				await expect(picker.locator('.tag.current-label-tag')).toContainText(expectedTitle)
-			})
-		}
-
-		test('Can add an existing label to a task', async ({authenticatedPage: page}) => {
+		test('Can set an existing label as the work package type', async ({authenticatedPage: page}) => {
 			const tasks = await TaskFactory.create(1, {
 				id: 1,
 				project_id: 1,
@@ -836,28 +688,7 @@ test.describe('Task', () => {
 
 			await page.goto(`/tasks/${tasks[0].id}`)
 
-			await addLabelToTaskAndVerify(page, labels[0].title)
-		})
-
-		test('Keeps the focus in the label input after selecting a label with the keyboard', async ({authenticatedPage: page}) => {
-			const tasks = await TaskFactory.create(1, {
-				id: 1,
-				project_id: 1,
-			})
-			const labels = await LabelFactory.create(1)
-
-			await page.goto(`/tasks/${tasks[0].id}`)
-
-			const labelCombobox = page.locator('.task-view .property-labels .edit-labels .label-combobox')
-			const labelInput = labelCombobox.locator('.combo-field input')
-			await labelInput.fill(labels[0].title)
-			await labelCombobox.locator('.combo-list').waitFor({state: 'visible'})
-
-			await labelInput.press('ArrowDown')
-			await page.keyboard.press('Enter')
-
-			await expect(labelCombobox.locator('.tag.current-label-tag')).toContainText(labels[0].title)
-			await expect(labelInput).toBeFocused()
+			await setTypeViaCombobox(page, labels[0].title)
 		})
 
 		test('Can add a label to a task and it shows up on the kanban board afterwards', async ({authenticatedPage: page}) => {
@@ -876,37 +707,11 @@ test.describe('Task', () => {
 
 			await page.locator('.bucket .task').filter({hasText: tasks[0].title}).click()
 
-			await addLabelToTaskAndVerify(page, labels[0].title)
+			await setTypeViaCombobox(page, labels[0].title)
 
 			await page.locator('.task-view .back-button').click()
 
 			await expect(page.locator('.bucket .task')).toContainText(labels[0].title)
-		})
-
-		test('Can remove a label from a task', async ({authenticatedPage: page}) => {
-			const tasks = await TaskFactory.create(1, {
-				id: 1,
-				project_id: 1,
-			})
-			const labels = await LabelFactory.create(1)
-			await LabelTaskFactory.create(1, {
-				task_id: tasks[0].id,
-				label_id: labels[0].id,
-			})
-
-			await page.goto(`/tasks/${tasks[0].id}`)
-			await page.waitForLoadState('networkidle')
-
-			const labelChip = page.locator('.task-view .property-labels .edit-labels .tag.current-label-tag')
-			await expect(labelChip).toBeVisible({timeout: 10000})
-			await expect(labelChip).toContainText(labels[0].title)
-
-			const removeButton = labelChip.locator('[data-cy="taskDetail.removeLabel"]')
-			await expect(removeButton).toBeVisible()
-			await removeButton.click()
-
-			await expect(page.locator('.global-notification')).toContainText('Success')
-			await expect(labelChip).toHaveCount(0)
 		})
 
 		for (const {key, property} of [{key: 'l', property: 'labels'}, {key: 'a', property: 'assignees'}]) {
@@ -926,13 +731,14 @@ test.describe('Task', () => {
 					user_id: users[1].id,
 				})
 				await page.goto(`/tasks/${tasks[0].id}`)
-				await expect(page.locator('.task-view .property-labels .edit-labels .tag.current-label-tag')).toContainText(labels[0].title)
+				await expect(page.locator('.task-view .task-type').first()).toContainText(labels[0].title)
 				await expect(page.locator('.task-view .property-assignees .multiselect .input-wrapper span.assignee')).toHaveCount(1)
 
 				await page.locator('body').press(key)
 
 				if (property === 'labels') {
-					await expect(page.locator('.task-view .property-labels .edit-labels .combo-field input.input')).toBeFocused()
+					// The type lives in the header combobox now.
+					await expect(page.locator('#task-detail-type-trigger')).toBeFocused()
 				} else {
 					await expect(page.locator(`.task-view .property-${property} .multiselect input.input`)).toBeFocused()
 				}
@@ -1637,7 +1443,7 @@ test.describe('Task', () => {
 			await page.goto(`/projects/${projects[0].id}/4`)
 			await page.locator('.bucket .task').filter({hasText: tasks[0].title}).click()
 			await expect(page.locator('.task-view')).toBeVisible()
-			await expect(page).toHaveURL(`/tasks/${tasks[0].id}`)
+			await expect(page).toHaveURL(`/tasks/${tasks[0].id}/${tasks[0].index}`)
 
 			const fileChooserPromise = page.waitForEvent('filechooser')
 			await clickTaskAction(page, 'Add attachments')
@@ -1647,7 +1453,7 @@ test.describe('Task', () => {
 
 			await uploadAttachmentAndVerify(page, tasks[0].id)
 			await expect(page.locator('.task-view')).toBeVisible()
-			await expect(page).toHaveURL(`/tasks/${tasks[0].id}`)
+			await expect(page).toHaveURL(`/tasks/${tasks[0].id}/${tasks[0].index}`)
 		})
 
 		test('Escape closes a menu or picker in the task detail without navigating', async ({authenticatedPage: page}) => {
@@ -1676,7 +1482,7 @@ test.describe('Task', () => {
 			await page.keyboard.press('Escape')
 			await expect(datepicker).toBeHidden()
 			await expect(page.locator('.task-view')).toBeVisible()
-			await expect(page).toHaveURL(`/tasks/${tasks[0].id}`)
+			await expect(page).toHaveURL(`/tasks/${tasks[0].id}/${tasks[0].index}`)
 		})
 
 		test('Opens a PDF attachment in a preview modal', async ({authenticatedPage: page}) => {
@@ -2287,8 +2093,9 @@ Everything looks good!
 			const initialBox = await urlInput.boundingBox()
 			expect(initialBox).not.toBeNull()
 
-			// Scroll down while URL input is open
-			await page.evaluate(() => window.scrollBy(0, 300))
+			// Scroll down while URL input is open; the task content scrolls in
+			// its own region in the redesigned layout.
+			await page.evaluate(() => document.querySelector('.task-view .detail-content')?.scrollBy(0, 300))
 			await page.waitForTimeout(400)
 
 			// Get new position after scroll

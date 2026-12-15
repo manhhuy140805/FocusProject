@@ -267,7 +267,7 @@ test.describe('Task Bucket Select', () => {
 		await page.locator('.task-view .subtitle .dropdown-item').filter({hasText: buckets[1].title}).click()
 		await expect(page.locator('.global-notification')).toContainText('Success')
 
-		// Action buttons should still be visible
-		await expect(page.locator('.task-view .action-buttons .button').filter({hasText: 'Done'})).toBeVisible()
+		// The status control should still be visible
+		await expect(page.locator('[data-cy="taskDetail.statusControl"]')).toBeVisible()
 	})
 })

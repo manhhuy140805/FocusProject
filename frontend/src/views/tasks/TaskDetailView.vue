@@ -48,7 +48,10 @@
 						@delete="deleteTask()"
 					/>
 
-					<div class="detail-content">
+					<div
+						ref="detailContent"
+						class="detail-content"
+					>
 						<!-- Description -->
 						<div class="details content description">
 							<Description
@@ -458,6 +461,7 @@ async function scrollToHeading() {
 const activityPanel = ref<InstanceType<typeof ActivityPanel> | null>(null)
 
 const taskViewContainer = ref<HTMLElement | null>(null)
+const detailContent = ref<HTMLElement | null>(null)
 useFocusAfterRemoval(() => hasTrashNotice.value, () => taskViewContainer.value)
 const scrollContainer = ref<HTMLElement | null>(null)
 const contentBottomMarker = ref<HTMLElement | null>(null)
@@ -470,7 +474,9 @@ function resolveScrollContainer() {
 		return
 	}
 
-	scrollContainer.value = getScrollParent(taskViewContainer.value)
+	// The redesigned layout scrolls inside the center column's content
+	// region instead of the page, so track that element directly.
+	scrollContainer.value = detailContent.value ?? getScrollParent(taskViewContainer.value)
 }
 
 function updateScrollable() {
@@ -764,6 +770,7 @@ useTaskDetailShortcuts({
 	task: () => task.value,
 	taskTitle: () => taskTitle.value,
 	onSave: saveTask,
+	onToggleDone: toggleTaskDone,
 	onDoneAndBack: markDoneAndGoBack,
 })
 
