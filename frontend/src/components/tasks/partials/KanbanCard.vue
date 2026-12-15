@@ -6,6 +6,9 @@
 			'is-loading': showLoading,
 			'is-pending': pending,
 			'draggable': !loadingInternal,
+			// Done cards keep a subtle visual state even without the old
+			// done tag: the e2e suite and users both read it at a glance.
+			'is-done': task.done,
 		}"
 		:style="{'--task-color': color ?? undefined}"
 		:data-task-id="task.id"
@@ -490,6 +493,12 @@ onBeforeUnmount(() => {
 .task-position {
 	padding-inline-start: .5rem;
 	color: var(--danger-text);
+}
+
+.task.is-done .kanban-card__title {
+	// Done cards read as finished without a tag: dimmed, struck through.
+	color: var(--text-secondary);
+	text-decoration: line-through;
 }
 
 .kanban-card__title {

@@ -30,6 +30,7 @@
 				:can-write="canWrite"
 			/>
 			<h1
+				:key="taskKey"
 				ref="titleElement"
 				class="title input"
 				:class="{'disabled': !canWrite, 'is-editable': canWrite && !editing, 'is-editing': editing}"
@@ -43,23 +44,13 @@
 				@keydown.enter.prevent.stop="handleEnter($event)"
 				@keydown.esc.prevent.stop="cancel($event)"
 			>
-				<template v-if="editing">
-					{{ (task.title ?? '').trim() }}
-				</template>
-				<template v-else>
-					<template
-						v-for="(segment, i) in titleSegments"
-						:key="i"
-					>
-						<span
-							v-if="segment.nowrap"
-							class="nowrap-token"
-						>{{ segment.text }}</span>
-						<template v-else>
-							{{ segment.text }}
-						</template>
-					</template>
-				</template>
+				<!-- Always rendered as spans from the title segments: one stable
+					render path for editing and display. -->
+				<span
+					v-for="(segment, i) in titleSegments"
+					:key="i"
+					:class="{'nowrap-token': segment.nowrap}"
+				>{{ segment.text }}</span>
 			</h1>
 		</div>
 		<CustomTransition name="fade">
@@ -127,6 +118,10 @@ const updateTask = useUpdateTaskMutation()
 const loading = useDelayedLoading(updateTask.isPending)
 
 const textIdentifier = computed(() => getTaskIdentifier(props.task))
+
+// Remount the title element per task revision, so the contenteditable DOM
+// never goes stale after edits.
+const taskKey = computed(() => `${props.task.id}-${props.task.updated ?? ''}`)
 
 // Hyphenated compounds like "qa-admin" count as one word: they must not
 // break across lines. CSS cannot stop the browser from breaking after a

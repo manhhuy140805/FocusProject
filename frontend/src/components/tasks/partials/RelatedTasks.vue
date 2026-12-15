@@ -216,7 +216,7 @@
 							<span
 								v-if="task.project_id !== projectId && projectList.projects[task.project_id ?? 0]?.title"
 								v-tooltip="$t('task.relation.differentProject')"
-								class="related-task-project"
+								class="different-project"
 							>- {{ projectList.projects[task.project_id ?? 0]?.title }}</span>
 						</div>
 						<!-- Row 2: work package type + title in one inline text flow. -->
@@ -737,8 +737,13 @@ async function toggleTaskDone(task: ITask) {
 }
 
 .different-project {
-	color: var(--grey-500);
-	inline-size: auto;
+	color: var(--text-secondary);
+	font-size: .75rem;
+	font-style: italic;
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 // Kanban-card-style related task row: metadata line, inline type + title,
@@ -755,16 +760,6 @@ async function toggleTaskDone(task: ITask) {
 		font-size: .75rem;
 		font-variant-numeric: tabular-nums;
 	}
-}
-
-.related-task-project {
-	color: var(--text-secondary);
-	font-size: .75rem;
-	font-style: italic;
-	min-inline-size: 0;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
 }
 
 .task .related-task-title-link {

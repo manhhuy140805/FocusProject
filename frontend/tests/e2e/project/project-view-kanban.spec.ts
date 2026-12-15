@@ -386,7 +386,8 @@ test.describe('Project View Kanban', () => {
 		await card.locator('.task-id').click({modifiers: ['ControlOrMeta']})
 		expect((await update).ok()).toBeTruthy()
 
-		await expect(card.locator('.kanban-card__done')).toBeVisible()
+		// Done cards keep a subtle state instead of the old done tag.
+		await expect(card).toHaveClass(/is-done/)
 		await expect(page).toHaveURL(/\/projects\/1\/4/)
 
 		const stored = await apiContext.get(`tasks/${task.id}`, {
