@@ -178,6 +178,8 @@ import {klona} from 'klona/lite'
 
 import {useTask} from '@/composables/useTask'
 import {fetchTaskIdByIndex} from '@/client/queries/tasks'
+import {findCachedTaskIdByKey} from '@/client/queries/taskCache'
+import {useQueryClient} from '@tanstack/vue-query'
 import {createTaskDraft, mergeTask} from '@/helpers/task'
 
 import type {Task as ITask} from '@/client/generated'
@@ -538,6 +540,8 @@ onMounted(async () => {
 	updateScrollable()
 })
 
+const queryClient = useQueryClient()
+
 const taskBusy = useDelayedLoading(() => taskQuery.isFetching.value || taskMutating.value)
 
 
@@ -585,6 +589,14 @@ watch(
 		try {
 			resolvedTaskId.value = await fetchTaskIdByIndex(projectKey, index)
 		} catch (e) {
+			// The API cannot resolve addresses of tasks in trashed projects
+			// (their read endpoints 404). The caches still hold the task the
+			// user navigated from, so fall back to it before giving up.
+			const cachedId = findCachedTaskIdByKey(queryClient, projectKey, index)
+			if (cachedId !== undefined) {
+				resolvedTaskId.value = cachedId
+				return
+			}
 			const action = taskLoadErrorAction(e)
 			if (action?.action === 'notFound') {
 				router.replace({name: 'not-found'})

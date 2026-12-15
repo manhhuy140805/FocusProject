@@ -42,7 +42,9 @@ test.describe('Task recurrence', () => {
 		const completed = page.waitForResponse(r =>
 			new URL(r.url()).pathname.endsWith(`/tasks/${task.id}`) && r.request().method() === 'PATCH',
 		)
-		await page.locator('.task-view .action-buttons .button').filter({hasText: 'Mark task done!'}).click()
+		// The done state lives in the header status control.
+		await page.locator('[data-cy="taskDetail.statusControl"]').click()
+		await page.locator('.status-control__menu .dropdown-item').filter({hasText: 'Done'}).click()
 		await completed
 
 		// Fetch fresh state from the API to verify the backend regenerated the task.

@@ -42,6 +42,48 @@ export function mapTaskEverywhere(
 	})
 }
 
+// Resolves a /tasks/:project/:index address from the caches alone. Used as a
+// fallback when the API cannot resolve the address — notably for tasks in
+// trashed projects, whose read endpoints 404 but whose cached copies (from the
+// kanban board the user navigated from) still carry the id. `projectKey` may be
+// a numeric project id or a project identifier.
+export function findCachedTaskIdByKey(client: QueryClient, projectKey: string, index: number): number | undefined {
+	const wantedIndex = Number(index)
+	if (!Number.isFinite(wantedIndex)) return undefined
+	const numericKey = Number(projectKey)
+	const keyIsId = projectKey !== '' && Number.isFinite(numericKey) && numericKey > 0
+
+	const matches = (task: Task): boolean => {
+		if ((task.index ?? 0) !== wantedIndex) return false
+		if (keyIsId) return task.project_id === numericKey
+		const project = getCachedProject(task.project_id ?? 0, client)
+		return (project?.identifier ?? '') === projectKey
+	}
+
+	const scan = (tasks: readonly TaskResponse[] | undefined): number | undefined => {
+		for (const task of tasks ?? []) {
+			if (matches(task)) return task.id
+		}
+		return undefined
+	}
+
+	for (const [, data] of client.getQueriesData<TaskResponse[]>({queryKey: taskKeys.allLists})) {
+		const id = scan(data)
+		if (id !== undefined) return id
+	}
+	for (const [, data] of client.getQueriesData<PaginatedTaskResponse>({queryKey: taskKeys.lists})) {
+		const id = scan(data?.items)
+		if (id !== undefined) return id
+	}
+	for (const [, data] of client.getQueriesData<BoardData>({queryKey: kanbanKeys.all})) {
+		for (const bucket of data?.buckets ?? []) {
+			const id = scan(bucket.tasks)
+			if (id !== undefined) return id
+		}
+	}
+	return undefined
+}
+
 // undefined: task absent, entry stays untouched
 type TaskRemoval = (tasks: readonly TaskResponse[], id: number) => TaskResponse[] | undefined
 
