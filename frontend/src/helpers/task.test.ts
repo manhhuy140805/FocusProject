@@ -5,6 +5,7 @@ import {
 	createReminderDraft,
 	getTaskIdentifier,
 	getHexColor,
+	getTicketCodeFromTitle,
 	parseRepeatAfter,
 	repeatAfterToSeconds,
 	mergeTask,
@@ -229,5 +230,24 @@ describe('task domain helpers', () => {
 				assignees: null,
 			}))[0],
 		).toMatchObject({...task, title: 'new'})
+	})
+})
+
+describe('getTicketCodeFromTitle', () => {
+	it('keeps only the leading code before an em dash', () => {
+		expect(getTicketCodeFromTitle('E7-T1 — Responsive Pass (Desktop → Mobile)')).toBe('E7-T1')
+	})
+
+	it('also splits on an en dash', () => {
+		expect(getTicketCodeFromTitle('API-4 – Retry uploads')).toBe('API-4')
+	})
+
+	it('returns plain titles unchanged', () => {
+		expect(getTicketCodeFromTitle('Fix sidebar')).toBe('Fix sidebar')
+	})
+
+	it('returns an empty string for missing titles', () => {
+		expect(getTicketCodeFromTitle(null)).toBe('')
+		expect(getTicketCodeFromTitle('')).toBe('')
 	})
 })

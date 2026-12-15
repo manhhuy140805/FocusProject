@@ -154,6 +154,14 @@
 					{{ $t('misc.save') }}
 				</BaseButton>
 			</li>
+			<li v-if="isEditing && showSave">
+				<BaseButton
+					class="cancel-edit"
+					@click="exitEditMode"
+				>
+					{{ $t('misc.cancel') }}
+				</BaseButton>
+			</li>
 			<li v-if="!isEditing && isEditEnabled">
 				<BaseButton
 					class="done-edit"
@@ -171,17 +179,27 @@
 				</BaseButton>
 			</li>
 		</ul>
-		<XButton
+		<div
 			v-else-if="isEditing && showSave"
-			v-cy="'saveEditor'"
-			class="mbs-4"
-			variant="secondary"
-			:shadow="false"
-			:disabled="!contentHasChanged"
-			@click="bubbleSave"
+			class="tiptap__save-actions"
 		>
-			{{ $t('misc.save') }}
-		</XButton>
+			<BaseButton
+				v-cy="'cancelEditor'"
+				class="cancel-edit"
+				@click="exitEditMode"
+			>
+				{{ $t('misc.cancel') }}
+			</BaseButton>
+			<XButton
+				v-cy="'saveEditor'"
+				variant="secondary"
+				:shadow="false"
+				:disabled="!contentHasChanged"
+				@click="bubbleSave"
+			>
+				{{ $t('misc.save') }}
+			</XButton>
+		</div>
 	</div>
 </template>
 
@@ -428,6 +446,14 @@ function exitEditMode() {
 		...defaultSetContentOptions,
 		emitUpdate: false,
 	})
+
+	// Sync the bound value back to the restored content, otherwise the discarded
+	// text stays in the model (and would still be saved, e.g. on unmount).
+	const restoredHtml = editor.value?.getHTML() ?? lastSavedState
+	const restored = lastSavedState === '' && restoredHtml === '<p></p>' ? '' : restoredHtml
+	if (restored !== modelValue.value) {
+		modelValue.value = restored
+	}
 
 	// Clear draft from localStorage when discarding changes
 	if (props.storageKey) {
@@ -1165,6 +1191,31 @@ ul[data-type='taskList'] {
 		padding: .5rem .75rem;
 		font-size: .9rem;
 		white-space: nowrap;
+	}
+}
+
+.tiptap__save-actions {
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	gap: var(--space-2, .5rem);
+	margin-block-start: 1rem;
+
+	.cancel-edit {
+		color: var(--text-secondary, var(--grey-700));
+		background: transparent;
+		border: 1px solid transparent;
+		border-radius: var(--radius-md, $radius);
+		padding-inline: .75rem;
+		padding-block: .375rem;
+		font-size: .875rem;
+		cursor: pointer;
+		transition: color $transition, background-color $transition;
+
+		&:hover {
+			color: var(--text-primary, var(--grey-900));
+			background-color: var(--surface-elevated, var(--grey-100));
+		}
 	}
 }
 

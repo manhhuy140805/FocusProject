@@ -83,7 +83,6 @@ async function mountHeader(overrides: Record<string, unknown> = {}) {
 		props: {
 			task: {...task, ...(overrides.task as Record<string, unknown> ?? {})},
 			canWrite: true,
-			panelCollapsed: false,
 			timeTrackingEnabled: true,
 			...(overrides.props as Record<string, unknown> ?? {}),
 		},
@@ -114,7 +113,6 @@ describe('TaskHeader', () => {
 		expect(wrapper.find('.bucket-select').attributes('data-can-write')).toBe('true')
 		expect(wrapper.find('.heading').attributes('data-can-write')).toBe('true')
 		expect(wrapper.find('[data-cy="taskDetail.copyLink"]').exists()).toBe(true)
-		expect(wrapper.find('.panel-toggle').exists()).toBe(true)
 		expect(wrapper.find('.status-control').exists()).toBe(true)
 		expect(wrapper.find('.favorite-button').exists()).toBe(true)
 		expect(wrapper.find('.task-actions-menu').exists()).toBe(true)
@@ -140,11 +138,9 @@ describe('TaskHeader', () => {
 
 		await wrapper.find('.back-button').trigger('click')
 		await wrapper.find('.favorite-button').trigger('click')
-		await wrapper.find('.panel-toggle').trigger('click')
 
 		expect(wrapper.emitted('back')).toHaveLength(1)
 		expect(wrapper.emitted('toggleFavorite')).toHaveLength(1)
-		expect(wrapper.emitted('togglePanel')).toHaveLength(1)
 	})
 
 	it('hides write controls when canWrite is false without hiding navigation', async () => {
@@ -157,7 +153,6 @@ describe('TaskHeader', () => {
 		expect(wrapper.find('.bucket-select').attributes('data-can-write')).toBe('false')
 		expect(wrapper.find('.back-button').exists()).toBe(true)
 		expect(wrapper.find('[data-cy="taskDetail.copyLink"]').exists()).toBe(true)
-		expect(wrapper.find('.panel-toggle').exists()).toBe(true)
 	})
 
 	it('emits every more-actions command', async () => {
@@ -194,12 +189,14 @@ describe('TaskHeader', () => {
 			task: {
 				created: '2024-01-01T10:00:00Z',
 				created_by: {id: 3, username: 'alice', name: 'Alice'},
-				related_tasks: {parenttask: [{id: 9, title: 'Parent work item', project_id: 7}]},
+				related_tasks: {parenttask: [{id: 9, title: 'E7-T1 — Responsive Pass (Desktop → Mobile)', project_id: 7}]},
 			},
 		})
 
 		expect(wrapper.find('.task-header__breadcrumb').exists()).toBe(true)
-		expect(wrapper.find('nav.subtitle').text()).toContain('Parent work item')
+		// The parent task shows only its ticket code; the full title stays on the tooltip.
+		expect(wrapper.find('.task-header__parent').text()).toBe('E7-T1')
+		expect(wrapper.find('nav.subtitle').text()).not.toContain('Responsive Pass')
 		expect(wrapper.find('.task-title-block').exists()).toBe(true)
 		expect(wrapper.find('.task-title-block .heading').exists()).toBe(true)
 		// The ticket code lives once, in the title line — not in the meta row.

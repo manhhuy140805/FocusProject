@@ -229,10 +229,11 @@ describe('Navigation.vue', () => {
 		// The logo moved to the app header, so the sidebar must not render it anymore.
 		expect(wrapper!.find('.sidebar-header .logo').exists()).toBe(false)
 		expect(wrapper!.find('.sidebar-bottom-row .sidebar-collapse-toggle').exists()).toBe(true)
-		expect(wrapper!.find('.sidebar-create-task .sidebar-create-task-button').exists()).toBe(true)
+		expect(wrapper!.find('.sidebar-create-task').exists()).toBe(false)
 
-		// The Overview entry was removed from the sidebar; home is reachable via the header logo.
-		expect(wrapper!.find('nav.top-menu a[href="/"]').exists()).toBe(false)
+		// The create-task button was removed from the sidebar; home is the first menu entry.
+		expect(wrapper!.find('nav.top-menu a[href="/"]').exists()).toBe(true)
+		expect(wrapper!.find('nav.top-menu a[href="/"]').text()).toContain(i18n.global.t('navigation.homePage'))
 
 		expect(wrapper!.find('.sidebar-footer .footer-menu a[href="/user/settings"]').classes()).toContain('menu-item')
 		expect(wrapper!.find('.sidebar-footer .sidebar-user-profile').exists()).toBe(true)
