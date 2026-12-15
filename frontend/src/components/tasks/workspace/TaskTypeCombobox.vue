@@ -194,6 +194,7 @@ async function selectLabel(label: Label, close: () => void) {
 	// The work package type token in the title line. The colored chip look
 	// comes from the shared Label component; plain text tokens (legacy
 	// title prefix or placeholder) keep the accent blue.
+	font-size: .9375rem;
 	font-weight: 700;
 	letter-spacing: .02em;
 
@@ -255,7 +256,7 @@ async function selectLabel(label: Label, close: () => void) {
 	}
 
 	.task-type-option__chip {
-		font-size: var(--text-meta-xs);
+		font-size: .875rem;
 	}
 }
 

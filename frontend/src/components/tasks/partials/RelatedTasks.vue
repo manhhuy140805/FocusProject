@@ -742,7 +742,7 @@ async function toggleTaskDone(task: ITask) {
 .task-type-label {
 	// The work package type chip (a task label), non-editable on cards;
 	// the colored chip look comes from the shared Label component.
-	font-size: var(--text-meta-xs);
+	font-size: .8125rem;
 }
 
 .task-identifier {

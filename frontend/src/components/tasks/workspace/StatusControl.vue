@@ -286,14 +286,14 @@ async function changeStatus(option: StatusOption) {
 .status-control {
 	display: inline-flex;
 	align-items: center;
-	gap: .5rem;
-	min-block-size: 2.5rem;
-	padding-inline: .75rem;
+	gap: .375rem;
+	min-block-size: 2rem;
+	padding-inline: .5rem;
 	border: 1px solid var(--border);
 	border-radius: var(--radius-md);
 	background: var(--grey-100);
 	color: var(--text);
-	font-size: .875rem;
+	font-size: .8125rem;
 	font-weight: 600;
 	line-height: 1.25;
 	white-space: nowrap;
