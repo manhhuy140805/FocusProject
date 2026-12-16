@@ -148,7 +148,9 @@ export function restoreTaskMutationOptions() {
 		},
 		onSuccess: (restored, id, client) => {
 			removeTrashedTask(client, id)
-			insertTaskIntoBoards(client, restored)
+			// The server places restored tasks on top of every view so they show up
+			// on the first fetched page; the cached board is patched the same way.
+			insertTaskIntoBoards(client, restored, {placeAtTop: true})
 		},
 		onSettled: (id, client) => invalidateAfterTrashChange(client, id),
 		successMessage: () => i18n.global.t('trash.restoreSuccess'),

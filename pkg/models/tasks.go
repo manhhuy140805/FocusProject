@@ -1274,7 +1274,7 @@ func createTasksInViews(s *xorm.Session, projectID int64, tasks []*Task, a web.A
 		return err
 	}
 
-	err = placeTasksInViews(s, a, views, tasks, setBucket, taskProvidedBucket)
+	err = placeTasksInViews(s, a, views, tasks, setBucket, taskProvidedBucket, false)
 	if err != nil {
 		return err
 	}
@@ -1326,8 +1326,8 @@ func createTasksInViews(s *xorm.Session, projectID int64, tasks []*Task, a web.A
 	return
 }
 
-func placeTasksInViews(s *xorm.Session, a web.Auth, views []*ProjectView, tasks []*Task, setBucket bool, providedBuckets map[int64]*Bucket) error {
-	positions, taskBuckets, err := setTasksInBucketInViews(s, views, tasks, a, setBucket, providedBuckets)
+func placeTasksInViews(s *xorm.Session, a web.Auth, views []*ProjectView, tasks []*Task, setBucket bool, providedBuckets map[int64]*Bucket, placeAtTop bool) error {
+	positions, taskBuckets, err := setTasksInBucketInViews(s, views, tasks, a, setBucket, providedBuckets, placeAtTop)
 	if err != nil {
 		return err
 	}
@@ -1363,7 +1363,7 @@ func placeTasksInViews(s *xorm.Session, a web.Auth, views []*ProjectView, tasks 
 	return nil
 }
 
-func setTasksInBucketInViews(s *xorm.Session, views []*ProjectView, tasks []*Task, a web.Auth, setBucket bool, providedBuckets map[int64]*Bucket) ([]*TaskPosition, []*TaskBucket, error) {
+func setTasksInBucketInViews(s *xorm.Session, views []*ProjectView, tasks []*Task, a web.Auth, setBucket bool, providedBuckets map[int64]*Bucket, placeAtTop bool) ([]*TaskPosition, []*TaskBucket, error) {
 	if len(tasks) == 0 {
 		return nil, nil, nil
 	}
@@ -1440,7 +1440,7 @@ func setTasksInBucketInViews(s *xorm.Session, views []*ProjectView, tasks []*Tas
 
 	positions := []*TaskPosition{}
 	for _, view := range views {
-		viewPositions, err := calculateNewPositionsForTasks(s, a, tasks, view)
+		viewPositions, err := calculateNewPositionsForTasks(s, a, tasks, view, placeAtTop)
 		if err != nil {
 			return nil, nil, err
 		}

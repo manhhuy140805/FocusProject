@@ -611,7 +611,7 @@ func recalculateTaskPositionsForRepair(s *xorm.Session, view *ProjectView) error
 }
 
 func calculateNewPositionForTask(s *xorm.Session, a web.Auth, t *Task, view *ProjectView) (*TaskPosition, error) {
-	positions, err := calculateNewPositionsForTasks(s, a, []*Task{t}, view)
+	positions, err := calculateNewPositionsForTasks(s, a, []*Task{t}, view, false)
 	if err != nil {
 		return nil, err
 	}
@@ -657,8 +657,9 @@ func defaultPositionsForEmptyView(tasks []*Task, viewID int64) []*TaskPosition {
 // the batch at the bottom so the oldest task always stays first and newer ones
 // load below it when scrolling — list and table views read in the same ticket
 // order as kanban. Saved-filter views keep the top placement so a task that newly
-// matches the filter shows up on the very first fetch.
-func calculateNewPositionsForTasks(s *xorm.Session, a web.Auth, tasks []*Task, view *ProjectView) ([]*TaskPosition, error) {
+// matches the filter shows up on the very first fetch, and restored tasks are
+// placed on top for the same reason: the first fetched page must show them.
+func calculateNewPositionsForTasks(s *xorm.Session, a web.Auth, tasks []*Task, view *ProjectView, placeAtTop bool) ([]*TaskPosition, error) {
 	positions := make([]*TaskPosition, 0, len(tasks))
 	needDefault := make([]*Task, 0, len(tasks))
 	for _, t := range tasks {
@@ -677,9 +678,9 @@ func calculateNewPositionsForTasks(s *xorm.Session, a web.Auth, tasks []*Task, v
 		return positions, nil
 	}
 
-	// Saved-filter views (project id below the saved-filter offset) keep the top
-	// placement; regular project views append at the bottom.
-	placeAtBottom := view.ProjectID > 0
+	// Saved-filter views (project id below the saved-filter offset) and restored
+	// tasks keep the top placement; regular project views append at the bottom.
+	placeAtBottom := view.ProjectID > 0 && !placeAtTop
 
 	anchorOrder := "position asc"
 	if placeAtBottom {
@@ -881,7 +882,7 @@ func ensureTaskPositionsForView(s *xorm.Session, a web.Auth, projects []*Project
 		return err
 	}
 
-	positions, err := calculateNewPositionsForTasks(s, a, tasks, view)
+	positions, err := calculateNewPositionsForTasks(s, a, tasks, view, false)
 	if err != nil {
 		return err
 	}

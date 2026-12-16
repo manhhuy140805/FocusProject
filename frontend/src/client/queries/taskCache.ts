@@ -184,10 +184,17 @@ export function removeTaskEverywhere(client: QueryClient, id: number) {
 	)
 }
 
-// Mirrors the server, which places a task without a stored position below the view's highest one.
+// Mirror the server's placements for tasks without a stored position: created
+// tasks go below the view's highest one, restored tasks above the lowest one so
+// they show up on the first fetched page.
 function positionBelowBoard(board: BoardData, task: TaskResponse): number {
 	const highest = Math.max(...board.buckets.flatMap(bucket => bucket.tasks.map(item => item.position)))
 	return Number.isFinite(highest) && highest > 0 ? highest * 2 : task.index * 2 ** 16
+}
+
+function positionAboveBoard(board: BoardData, task: TaskResponse): number {
+	const lowest = Math.min(...board.buckets.flatMap(bucket => bucket.tasks.map(item => item.position)))
+	return Number.isFinite(lowest) && lowest > 0 ? lowest / 2 : task.index * 2 ** 16
 }
 
 // Filter buckets are server-decided and a filtered or searched board may not match the task.
@@ -206,7 +213,7 @@ function targetBucketId(view: ProjectView, board: BoardData, task: TaskResponse)
 	return getDefaultBucketId(view, board.buckets)
 }
 
-export function insertTaskIntoBoards(client: QueryClient, created: Task) {
+export function insertTaskIntoBoards(client: QueryClient, created: Task, {placeAtTop = false} = {}) {
 	const task = normalizeTask(created)
 	const unpatchable: QueryKey[] = []
 	for (const [key, board] of client.getQueriesData<BoardData>({queryKey: kanbanKeys.all})) {
@@ -222,8 +229,9 @@ export function insertTaskIntoBoards(client: QueryClient, created: Task) {
 		if (target === undefined) continue
 		// A card left over from another tab would otherwise show twice.
 		const deduped = removeFromBoard(board, task.id, dropMembership) ?? board
+		const fallback = placeAtTop ? positionAboveBoard(deduped, task) : positionBelowBoard(deduped, task)
 		const position = task.positions?.find(item => item.project_view_id === viewId)?.position
-			?? (task.position || positionBelowBoard(deduped, task))
+			?? (task.position || fallback)
 		client.setQueryData(key, {
 			...deduped,
 			buckets: deduped.buckets.map(bucket => {
