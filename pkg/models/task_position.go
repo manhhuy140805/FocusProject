@@ -653,9 +653,10 @@ func defaultPositionsForEmptyView(tasks []*Task, viewID int64) []*TaskPosition {
 
 // calculateNewPositionsForTasks places a batch without explicit positions in one
 // view, keeping explicit positions the migration importer seeds to preserve
-// export order (#3297). Regular kanban views append the batch at the bottom so
-// the oldest task always stays first and newer ones load below it when scrolling
-// a bucket. Saved-filter views keep the top placement so a task that newly
+// export order (#3297). Regular project views (kanban, list, table, gantt) append
+// the batch at the bottom so the oldest task always stays first and newer ones
+// load below it when scrolling — list and table views read in the same ticket
+// order as kanban. Saved-filter views keep the top placement so a task that newly
 // matches the filter shows up on the very first fetch.
 func calculateNewPositionsForTasks(s *xorm.Session, a web.Auth, tasks []*Task, view *ProjectView) ([]*TaskPosition, error) {
 	positions := make([]*TaskPosition, 0, len(tasks))
@@ -677,8 +678,8 @@ func calculateNewPositionsForTasks(s *xorm.Session, a web.Auth, tasks []*Task, v
 	}
 
 	// Saved-filter views (project id below the saved-filter offset) keep the top
-	// placement; regular kanban views append at the bottom.
-	placeAtBottom := view.ProjectID > 0 && view.ViewKind == ProjectViewKindKanban
+	// placement; regular project views append at the bottom.
+	placeAtBottom := view.ProjectID > 0
 
 	anchorOrder := "position asc"
 	if placeAtBottom {

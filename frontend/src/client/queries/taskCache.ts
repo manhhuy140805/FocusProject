@@ -184,10 +184,10 @@ export function removeTaskEverywhere(client: QueryClient, id: number) {
 	)
 }
 
-// Mirrors the server, which places a task without a stored position above the view's lowest one.
-function positionAboveBoard(board: BoardData, task: TaskResponse): number {
-	const lowest = Math.min(...board.buckets.flatMap(bucket => bucket.tasks.map(item => item.position)))
-	return Number.isFinite(lowest) && lowest > 0 ? lowest / 2 : task.index * 2 ** 16
+// Mirrors the server, which places a task without a stored position below the view's highest one.
+function positionBelowBoard(board: BoardData, task: TaskResponse): number {
+	const highest = Math.max(...board.buckets.flatMap(bucket => bucket.tasks.map(item => item.position)))
+	return Number.isFinite(highest) && highest > 0 ? highest * 2 : task.index * 2 ** 16
 }
 
 // Filter buckets are server-decided and a filtered or searched board may not match the task.
@@ -223,12 +223,19 @@ export function insertTaskIntoBoards(client: QueryClient, created: Task) {
 		// A card left over from another tab would otherwise show twice.
 		const deduped = removeFromBoard(board, task.id, dropMembership) ?? board
 		const position = task.positions?.find(item => item.project_view_id === viewId)?.position
-			?? (task.position || positionAboveBoard(deduped, task))
+			?? (task.position || positionBelowBoard(deduped, task))
 		client.setQueryData(key, {
 			...deduped,
-			buckets: deduped.buckets.map(bucket => bucket.id === target
-				? {...bucket, count: bucket.count + 1, tasks: [{...task, bucket_id: target, position}, ...bucket.tasks]}
-				: bucket),
+			buckets: deduped.buckets.map(bucket => {
+				if (bucket.id !== target) return bucket
+				// The server appends new tasks at the bottom, so slot the card in at its
+				// position instead of prepending it.
+				const cards = [...bucket.tasks]
+				const at = cards.findIndex(item => (item.position ?? 0) > position)
+				const inserted = {...task, bucket_id: target, position}
+				const tasks = at === -1 ? [...cards, inserted] : [...cards.slice(0, at), inserted, ...cards.slice(at)]
+				return {...bucket, count: bucket.count + 1, tasks}
+			}),
 		})
 	}
 	for (const queryKey of unpatchable) {
