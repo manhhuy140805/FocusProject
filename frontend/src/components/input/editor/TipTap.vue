@@ -938,7 +938,10 @@ watch(
 	}
 
 	code {
-		background-color: var(--surface-elevated);
+		// surface-elevated sits too close to the page background in the light
+		// theme, so inline code blends in; tint from text-secondary instead for
+		// a clearly visible chip in both themes.
+		background-color: color-mix(in srgb, var(--text-secondary, var(--grey-500)) 16%, var(--surface-primary, var(--white)));
 		color: var(--text-primary);
 		border-radius: $radius;
 		padding: .1rem .25rem;

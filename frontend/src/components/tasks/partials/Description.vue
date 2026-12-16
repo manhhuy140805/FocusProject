@@ -254,9 +254,9 @@ function uploadCallback(files: File[] | FileList): Promise<string[]> {
 	border-block-start: 1px solid transparent;
 	transition: border-color $transition;
 
-	// OpenProject-style reading density: 14px body text at 1.5 line height.
+	// OpenProject-style reading density: 15px body text at 1.5 line height.
 	:deep(.tiptap__editor) {
-		font-size: .875rem;
+		font-size: .9375rem;
 		line-height: 1.5;
 	}
 
