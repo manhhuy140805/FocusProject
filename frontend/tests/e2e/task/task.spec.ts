@@ -280,7 +280,6 @@ test.describe('Task', () => {
 			await page.goto(`/tasks/${tasks[0].id}`)
 
 			await expect(page.locator('.task-view h1.title.input')).toContainText(tasks[0].title)
-			await expect(page.locator('.task-view span.title.task-id')).toContainText('#1')
 			await expect(page.locator('.task-view nav.subtitle')).toContainText(projects[0].title)
 			await expect(page.locator('.task-view .details.content.description')).toContainText(tasks[0].description)
 			await expect(page.locator('.task-view .properties-section p.created')).toContainText('Created')
@@ -319,7 +318,7 @@ test.describe('Task', () => {
 			await expect(page.locator('[data-cy="taskDetail.statusControl"]')).toContainText('Done')
 		})
 
-		test('Shows a task identifier since the project has one', async ({authenticatedPage: page}) => {
+		test('Renders the title like a plain heading without a separate identifier line', async ({authenticatedPage: page}) => {
 			const projects = await ProjectFactory.create(1, {
 				id: 1,
 				identifier: 'TEST',
@@ -332,7 +331,10 @@ test.describe('Task', () => {
 
 			await page.goto(`/tasks/${tasks[0].id}`)
 
-			await expect(page.locator('.task-view span.title.task-id')).toContainText(`${projects[0].identifier}-${tasks[0].index}`)
+			// The identifier is not shown as a separate chip line above the title:
+			// the title renders like a plain heading, codes inside it stay part of it.
+			await expect(page.locator('.task-view span.title.task-id')).toHaveCount(0)
+			await expect(page.locator('.task-view h1.title.input')).toContainText(tasks[0].title)
 		})
 
 		test('Can edit the description', async ({authenticatedPage: page}) => {

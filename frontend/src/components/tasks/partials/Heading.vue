@@ -298,6 +298,12 @@ async function cancel(event: KeyboardEvent) {
 	min-block-size: $task-title-height;
 	margin-inline-end: 0;
 
+	// The generic `.input` class (shared with real form inputs) resolves to
+	// display: inline-flex, which turns the title's segment spans into
+	// side-by-side flex "columns" instead of flowing text. The title must
+	// lay out like a plain heading.
+	display: block;
+
 	// OpenProject-style work package title: prominent but compact. The
 	// weight beats the global heading rule, which pins headings to 400.
 	font-size: 1.3125rem;
