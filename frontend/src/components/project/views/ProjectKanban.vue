@@ -739,7 +739,7 @@ function setTaskContainerRef(id: number, el: HTMLElement) {
 // The buckets hide their native scrollbar (it would eat card width), so a thin
 // overlay thumb is drawn instead: it shows on hover or while scrolling and
 // hides again once the scrolling stops.
-const BUCKET_SCROLLBAR_IDLE_MS = 700
+const BUCKET_SCROLLBAR_IDLE_MS = 2000
 const scrollbarThumbRefs = ref<{ [id: number]: HTMLElement }>({})
 const scrollbarScrolling = ref<{ [id: number]: boolean }>({})
 const scrollbarIdleTimers: { [id: number]: ReturnType<typeof setTimeout> } = {}
@@ -1499,7 +1499,7 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 		.bucket-scrollbar {
 			position: absolute;
 			inset-block: 0;
-			inset-inline-end: 3px;
+			inset-inline-end: 0;
 			inline-size: 10px;
 			opacity: 0;
 			pointer-events: none;
@@ -1519,17 +1519,17 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 
 			&__thumb {
 				position: absolute;
-				inset-inline-end: 2px;
+				inset-inline-end: 1px;
 				inline-size: 4px;
 				pointer-events: auto;
 				min-block-size: 24px;
 				border-radius: 999px;
-				background-color: var(--grey-400);
+				background-color: color-mix(in srgb, var(--grey-400) 55%, transparent);
 				cursor: grab;
 				touch-action: none;
 
 				&.is-dragging {
-					background-color: var(--grey-500);
+					background-color: color-mix(in srgb, var(--grey-500) 70%, transparent);
 					cursor: grabbing;
 				}
 			}
