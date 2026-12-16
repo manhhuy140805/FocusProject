@@ -328,6 +328,32 @@
 								>
 									<template #footer>
 										<li
+											v-if="loadingNextPageBucketId === bucket.id"
+											class="bucket-page-skeleton"
+											aria-hidden="true"
+										>
+											<div
+												v-for="card in 3"
+												:key="card"
+												class="bucket-page-skeleton__card"
+											>
+												<Skeleton
+													width="72%"
+													height="0.875rem"
+													radius="sm"
+												/>
+												<Skeleton
+													width="45%"
+													height="0.75rem"
+													radius="sm"
+												/>
+												<Skeleton
+													height="2.75rem"
+													radius="md"
+												/>
+											</div>
+										</li>
+										<li
 											v-if="bucket.tasks.length === 0 && !showInitialLoading"
 											class="bucket-empty"
 											aria-hidden="true"
@@ -709,16 +735,22 @@ function handleTaskContainerScroll(id: number, el: HTMLElement) {
 	loadNextBucketPage(id)?.catch(() => { /* Mutation reports the error. */ })
 }
 
+// The bucket whose next page is currently loading, so its skeleton cards can show.
+const loadingNextPageBucketId = ref<number | null>(null)
+
 function loadNextBucketPage(id: number) {
 	// Mid-drag the copy in `buckets` is one task short, which would look like a missing page.
 	const bucket = board.data.value?.buckets.find(item => item.id === id)
 	if (bucketPageMutation.isPending.value || !bucket || !bucketHasMore(bucket)) return
+	loadingNextPageBucketId.value = id
 	return bucketPageMutation.mutateAsync({
 		project: projectId.value,
 		view: props.viewId,
 		params: boardParams.value,
 		bucket: id,
 		page: nextBucketPage(bucket),
+	}).finally(() => {
+		if (loadingNextPageBucketId.value === id) loadingNextPageBucketId.value = null
 	})
 }
 
@@ -1378,6 +1410,25 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 			&:hover::-webkit-scrollbar-thumb,
 			&:focus-within::-webkit-scrollbar-thumb {
 				background: var(--grey-300);
+			}
+		}
+
+		.bucket-page-skeleton {
+			display: flex;
+			flex-direction: column;
+			gap: .5rem;
+			padding-block: .25rem .5rem;
+			padding-inline: .5rem;
+			list-style: none;
+
+			&__card {
+				display: flex;
+				flex-direction: column;
+				gap: .375rem;
+				padding: .75rem;
+				border: 1px solid var(--border-subtle);
+				border-radius: var(--radius-lg);
+				background-color: var(--surface-primary);
 			}
 		}
 
