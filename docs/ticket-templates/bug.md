@@ -9,6 +9,8 @@ Sub-issue của: `#<n Feature>` hoặc `#<n Epic>` nếu có.
 
 ---
 
+## Mô tả
+
 <Một đoạn: người dùng thấy gì sai, ở đâu, ai bị ảnh hưởng.>
 
 ## Steps to reproduce

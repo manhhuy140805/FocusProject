@@ -1,0 +1,42 @@
+<!--
+  Mẫu HTML cho Description của ticket trên app (Vikunja lưu description dạng
+  HTML cho editor TipTap — dán markdown sẽ hiện chữ thô).
+
+  Cấu trúc: đoạn mô tả mở đầu không cần heading; các mục lớn là heading cấp 3
+  in đậm; Scope / Out of scope / Acceptance criteria / Done when là danh sách
+  gạch đầu dòng; AC là item có nhãn in đậm; "Đường lỗi:" là một item riêng.
+
+  Cách dùng:
+  1. Copy nội dung dưới đây (từ <p> đầu đến hết), thay mọi <placeholder>.
+  2. Dán vào phần Description của ticket qua API ("description": "<HTML>")
+     hoặc dán thẳng vào editor.
+  3. Không dùng checklist `- [ ]` — chỉ sub-issue thật mới tính là subtask.
+-->
+<p>&lt;Một đoạn: thay đổi gì cho người dùng hoặc hệ thống, và vì sao bây giờ. Viết đoạn văn, không dùng checklist.&gt;</p>
+<p>Spec đầy đủ: <code>&lt;đường dẫn spec&gt;</code> — bản ticket theo template: <code>&lt;đường dẫn ticket&gt;</code>.</p>
+<h4><strong>Scope</strong></h4>
+<ul>
+  <li>&lt;Layer hoặc khu vực&gt;: &lt;việc cần làm, mức hành vi&gt;. Contract: &lt;route <code>/api/v2</code> hoặc file trong <code>frontend/src/client/</code>, nếu API đổi&gt;.</li>
+  <li>&lt;Layer hoặc khu vực&gt;: &lt;việc cần làm&gt;.</li>
+</ul>
+<h4><strong>Out of scope</strong></h4>
+<ul>
+  <li>&lt;Việc hấp dẫn nhưng ticket này không được làm, kèm số ticket làm việc đó&gt;</li>
+</ul>
+<h4><strong>Acceptance criteria</strong></h4>
+<ul>
+  <li><strong>AC-1</strong> &lt;Input hoặc trạng thái → kết quả mong đợi: status code, response, dữ liệu được ghi, màn hình hiển thị.&gt;</li>
+  <li><strong>AC-2</strong> &lt;Như trên, cho hành vi tiếp theo.&gt;</li>
+  <li>Đường lỗi:</li>
+  <li><strong>AC-3</strong> &lt;Input sai → báo lỗi, và những gì không được lưu.&gt;</li>
+  <li><strong>AC-4</strong> &lt;Người gọi không có quyền hoặc ngoài phạm vi được chia sẻ → bị từ chối, không lộ dữ liệu.&gt;</li>
+  <li><strong>AC-5</strong> &lt;Không được xảy ra: không ghi dòng, không gửi email, không lộ trường nhạy cảm trong log hoặc response.&gt;</li>
+</ul>
+<h4><strong>Done when</strong></h4>
+<ul>
+  <li>Có test tự động cho mọi AC, và PR liệt kê tên test đó. AC thủ công đánh dấu <code>(manual)</code> kèm việc reviewer phải kiểm tra.</li>
+  <li>Chuỗi UI mới có bản dịch đủ (nếu project đang dùng i18n).</li>
+  <li>Có test chạy qua <code>mage test:feature</code> hoặc <code>mage test:web</code> (backend), <code>pnpm test:unit</code> (frontend), hoặc <code>mage test:e2e</code> khi chạm luồng người dùng.</li>
+  <li>CI xanh và PR có <code>Closes #&lt;n&gt;</code>.</li>
+</ul>
+<p>Ước lượng: &lt;ngày&gt;<br>Priority: &lt;P0|P1|P2&gt;<br>Depends on: &lt;tên hoặc mã ticket&gt;<br>Milestone: &lt;tên milestone / epic&gt;</p>

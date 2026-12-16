@@ -1,6 +1,6 @@
 # Template: Feature (label `feature`)
 
-Dùng cho một tính năng người dùng thấy được, cần nhiều PR. Tách thành Task ngay trước khi bắt đầu làm, không tách sớm hơn. Agent không nhận Feature, chỉ nhận các Task con.
+Dùng cho một tính năng người dùng thấy được, cần nhiều PR. Tách thành Task ngay trước khi bắt đầu làm, không tách sớm hơn.
 
 Tiêu đề: `<Danh từ cụm mô tả tính năng>`, ví dụ `Leave approval chain`.
 Labels: `feature`, một label priority.
@@ -8,6 +8,8 @@ Milestone: `<tên milestone>`.
 Sub-issue của: `#<n Epic>`.
 
 ---
+
+## Mô tả
 
 <Một đoạn: tính năng là gì, ai dùng, vì sao. Ghi tên mục PRD nếu có.>
 
