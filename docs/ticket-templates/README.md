@@ -12,6 +12,7 @@ Cách dùng: copy phần dưới dòng `---` của file tương ứng vào body 
 | `bug.md` | `bug` (label có sẵn) | Có steps to reproduce |
 | `milestone.md` | **Milestone** | Có exit conditions |
 | `qa-clarification.md` | Không có label: comment trên issue | Tiếng Việt |
+| `vikunja-description.html` | — | Mẫu HTML cho phần Description trên app (Vikunja lưu HTML, dán markdown sẽ hiện chữ thô) |
 
 Ví dụ điền mẫu: [`examples/task-example.md`](./examples/task-example.md).
 
