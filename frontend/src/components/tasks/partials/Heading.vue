@@ -1,26 +1,7 @@
 <template>
 	<div class="heading">
-		<!-- Ticket code on its own small meta line above the title, so the
-			title line only carries the state, type and title. -->
-		<div
-			v-if="textIdentifier || task.hex_color !== ''"
-			class="heading__task-id-line"
-		>
-			<ColorBubble
-				v-if="task.hex_color !== ''"
-				:color="getHexColor(task.hex_color)"
-			/>
-			<BaseButton
-				class="task-id-button"
-				@click="copyUrl"
-			>
-				<span class="title task-id">
-					{{ textIdentifier }}
-				</span>
-			</BaseButton>
-		</div>
-		<!-- Compact OpenProject/Linear-style title line: state, type and
-			title share one row. -->
+		<!-- The title renders like a plain heading: no separate ticket-code
+			line above it. Codes that live inside the title text stay there. -->
 		<div class="heading__title-line task-properties">
 			<Done
 				:is-done="task.done"
@@ -77,22 +58,18 @@
 
 <script setup lang="ts">
 import {ref, computed, nextTick, onMounted, onBeforeUnmount, watch} from 'vue'
-import {useRouter} from 'vue-router'
+
 import {useI18n} from 'vue-i18n'
 
 import {error} from '@/message'
-import BaseButton from '@/components/base/BaseButton.vue'
 import CustomTransition from '@/components/misc/CustomTransition.vue'
-import ColorBubble from '@/components/misc/ColorBubble.vue'
 import Done from '@/components/misc/Done.vue'
 import TaskTypeCombobox from '@/components/tasks/workspace/TaskTypeCombobox.vue'
 
-import {useCopyToClipboard} from '@/composables/useCopyToClipboard'
 import {useDelayedLoading} from '@/composables/useDelayedLoading'
 import {useUpdateTaskMutation} from '@/client/queries/taskMutations'
 
 import type {Task as ITask} from '@/client/generated'
-import {getHexColor, getTaskIdentifier, taskRoute} from '@/helpers/task'
 
 const props = defineProps<{
 	task: ITask,
@@ -103,21 +80,10 @@ const emit = defineEmits<{
 	'update:task': [task: ITask],
 }>()
 
-const router = useRouter()
-const copy = useCopyToClipboard()
 const {t} = useI18n({useScope: 'global'})
-
-async function copyUrl() {
-	const route = router.resolve(taskRoute(props.task))
-	const absoluteURL = new URL(route.href, window.location.origin).href
-
-	await copy(absoluteURL)
-}
 
 const updateTask = useUpdateTaskMutation()
 const loading = useDelayedLoading(updateTask.isPending)
-
-const textIdentifier = computed(() => getTaskIdentifier(props.task))
 
 // Remount the title element per task revision, so the contenteditable DOM
 // never goes stale after edits.
@@ -307,11 +273,7 @@ async function cancel(event: KeyboardEvent) {
 	min-inline-size: 0;
 	flex-wrap: wrap;
 
-	.color-bubble {
-		flex-shrink: 0;
-	}
-
-	// The title takes the remaining space of the row, so code, type and
+	// The title takes the remaining space of the row, so type and
 	// title always share one line. A zero flex basis keeps the title from
 	// dropping to its own row while the row still has free space.
 	.title.input {
@@ -335,6 +297,12 @@ async function cancel(event: KeyboardEvent) {
 .title.input {
 	min-block-size: $task-title-height;
 	margin-inline-end: 0;
+
+	// The generic `.input` class (shared with real form inputs) resolves to
+	// display: inline-flex, which turns the title's segment spans into
+	// side-by-side flex "columns" instead of flowing text. The title must
+	// lay out like a plain heading.
+	display: block;
 
 	// OpenProject-style work package title: prominent but compact. The
 	// weight beats the global heading rule, which pins headings to 400.
@@ -375,41 +343,6 @@ async function cancel(event: KeyboardEvent) {
 	@media screen and (max-width: $tablet) {
 		margin: 0 -.3rem .5rem; // the title has 0.3rem padding - this make the text inside of it align with the rest
 	}
-}
-
-.title.heading__task-id-line {
-	display: flex;
-	align-items: center;
-	gap: .375rem;
-}
-
-.task-id {
-	// Small identifying metadata on its own line above the title: quiet
-	// gray, compact, still readable and still the copy-URL button.
-	font-size: .875rem;
-	font-weight: 500;
-	line-height: 1.2;
-	letter-spacing: .01em;
-	color: var(--grey-400);
-	white-space: nowrap;
-}
-
-.task-id-button {
-	padding: 0;
-	border: 0;
-	background: transparent;
-	box-shadow: none;
-
-	&:hover,
-	&:focus-visible {
-		background: transparent;
-		color: var(--grey-500);
-	}
-}
-
-.color-bubble {
-	block-size: .75rem;
-	inline-size: .75rem;
 }
 
 .task-properties {
