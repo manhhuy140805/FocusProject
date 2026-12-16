@@ -254,16 +254,10 @@ function uploadCallback(files: File[] | FileList): Promise<string[]> {
 	border-block-start: 1px solid transparent;
 	transition: border-color $transition;
 
-	// OpenProject-style reading density: 14px body text at 1.5 line height.
-	// Paragraphs and list items justify so the ticket body reads like a spec.
+	// OpenProject-style reading density: 15px body text at 1.5 line height.
 	:deep(.tiptap__editor) {
-		font-size: .875rem;
+		font-size: .9375rem;
 		line-height: 1.5;
-
-		p,
-		li {
-			text-align: justify;
-		}
 	}
 
 	// The read view stays flat; editing gets a visible frame so the two modes never blur together.
