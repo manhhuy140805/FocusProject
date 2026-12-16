@@ -240,7 +240,7 @@ describe('Navigation.vue', () => {
 		expect(wrapper!.find('.sidebar-footer .sidebar-user-profile .sidebar-user-name').exists()).toBe(true)
 	})
 
-	it('renders only the saved filters section; favorites and projects are not listed in the sidebar', async () => {
+	it('renders the projects list and the saved filters section; favorites are not listed in the sidebar', async () => {
 		mocks.projectLists = {
 			favoriteProjects: [{id: -1, title: 'Favorites', position: 0}],
 			savedFilterProjects: [{id: -2, title: 'My filter', position: 0}],
@@ -251,8 +251,10 @@ describe('Navigation.vue', () => {
 
 		const headings = wrapper!.findAll('.sidebar-projects .sidebar-section-heading')
 		expect(headings.map(heading => heading.text())).toEqual([
+			i18n.global.t('project.projects'),
 			i18n.global.t('navigation.savedFilters'),
 		])
+		// ProjectsNavigation itself is stubbed; the section order is what matters here.
 		expect(wrapper!.find('.sidebar-add-project-button').exists()).toBe(false)
 	})
 

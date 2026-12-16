@@ -132,6 +132,19 @@
 			/>
 			<template v-else>
 				<nav
+					v-if="rootProjects.length"
+					class="menu sidebar-section"
+					:aria-label="$t('project.projects')"
+				>
+					<div class="sidebar-section-header">
+						<span class="sidebar-section-heading">{{ $t('project.projects') }}</span>
+					</div>
+					<ProjectsNavigation
+						:model-value="rootProjects"
+						:can-edit-order="false"
+					/>
+				</nav>
+				<nav
 					v-if="savedFilterProjects.length"
 					class="menu sidebar-section"
 					:aria-label="$t('navigation.savedFilters')"
@@ -308,6 +321,7 @@ function tooltipFor(label?: string) {
 }
 
 const savedFilterProjects = computed(() => projectList.savedFilterProjects)
+const rootProjects = computed(() => projectList.notArchivedRootProjects)
 </script>
 
 <style lang="scss" scoped>
