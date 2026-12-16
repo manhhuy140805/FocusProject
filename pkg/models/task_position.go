@@ -651,7 +651,12 @@ func defaultPositionsForEmptyView(tasks []*Task, viewID int64) []*TaskPosition {
 	return positions
 }
 
-// calculateNewPositionsForTasks places a batch on top of one view, keeping explicit positions the migration importer seeds to preserve export order (#3297).
+// calculateNewPositionsForTasks places a batch without explicit positions in one
+// view, keeping explicit positions the migration importer seeds to preserve
+// export order (#3297). Regular kanban views append the batch at the bottom so
+// the oldest task always stays first and newer ones load below it when scrolling
+// a bucket. Saved-filter views keep the top placement so a task that newly
+// matches the filter shows up on the very first fetch.
 func calculateNewPositionsForTasks(s *xorm.Session, a web.Auth, tasks []*Task, view *ProjectView) ([]*TaskPosition, error) {
 	positions := make([]*TaskPosition, 0, len(tasks))
 	needDefault := make([]*Task, 0, len(tasks))
@@ -671,10 +676,19 @@ func calculateNewPositionsForTasks(s *xorm.Session, a web.Auth, tasks []*Task, v
 		return positions, nil
 	}
 
-	lowestPosition := &TaskPosition{}
+	// Saved-filter views (project id below the saved-filter offset) keep the top
+	// placement; regular kanban views append at the bottom.
+	placeAtBottom := view.ProjectID > 0 && view.ViewKind == ProjectViewKindKanban
+
+	anchorOrder := "position asc"
+	if placeAtBottom {
+		anchorOrder = "position desc"
+	}
+
+	anchorPosition := &TaskPosition{}
 	exists, err := s.Where("project_view_id = ?", view.ID).
-		OrderBy("position asc").
-		Get(lowestPosition)
+		OrderBy(anchorOrder).
+		Get(anchorPosition)
 	if err != nil {
 		return nil, err
 	}
@@ -683,7 +697,8 @@ func calculateNewPositionsForTasks(s *xorm.Session, a web.Auth, tasks []*Task, v
 		return append(positions, defaultPositionsForEmptyView(needDefault, view.ID)...), nil
 	}
 
-	step := lowestPosition.Position / float64(len(needDefault)+1)
+	anchor := anchorPosition.Position
+	step := anchor / float64(len(needDefault)+1)
 	if step < MinPositionSpacing {
 		// The recalculation persists positions for the batch's own rows too; drop only the ones it did not have before, so rows written earlier in this creation (moveTaskToDoneBuckets) survive.
 		batchIDs := make([]int64, 0, len(tasks))
@@ -719,10 +734,10 @@ func calculateNewPositionsForTasks(s *xorm.Session, a web.Auth, tasks []*Task, v
 			}
 		}
 
-		lowestPosition = &TaskPosition{}
+		anchorPosition = &TaskPosition{}
 		exists, err = s.Where("project_view_id = ?", view.ID).
-			OrderBy("position asc").
-			Get(lowestPosition)
+			OrderBy(anchorOrder).
+			Get(anchorPosition)
 		if err != nil {
 			return nil, err
 		}
@@ -730,14 +745,19 @@ func calculateNewPositionsForTasks(s *xorm.Session, a web.Auth, tasks []*Task, v
 			return append(positions, defaultPositionsForEmptyView(needDefault, view.ID)...), nil
 		}
 
-		step = lowestPosition.Position / float64(len(needDefault)+1)
+		anchor = anchorPosition.Position
+		step = anchor / float64(len(needDefault)+1)
 	}
 
 	for i, t := range needDefault {
+		position := step * float64(i+1)
+		if placeAtBottom {
+			position = anchor + step*float64(i+1)
+		}
 		positions = append(positions, &TaskPosition{
 			TaskID:        t.ID,
 			ProjectViewID: view.ID,
-			Position:      step * float64(i+1),
+			Position:      position,
 		})
 	}
 
