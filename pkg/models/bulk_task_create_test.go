@@ -104,25 +104,29 @@ func TestBulkTaskCreation_Create(t *testing.T) {
 		events.AssertDispatched(t, &TasksBatchCreatedEvent{})
 	})
 
-	t.Run("batch lands on top of a view with existing positions", func(t *testing.T) {
+	t.Run("batch lands at the bottom of a view with existing positions", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
 		defer s.Close()
 
+		highest := &TaskPosition{}
+		exists, err := s.Where("project_view_id = ?", 1).OrderBy("position desc").Get(highest)
+		require.NoError(t, err)
+		require.True(t, exists, "view 1 fixtures must have positions")
+
 		btc := &BulkTaskCreation{
 			ProjectID: 1,
-			Tasks:     []*Task{{Title: "top one"}, {Title: "top two"}},
+			Tasks:     []*Task{{Title: "bottom one"}, {Title: "bottom two"}},
 		}
 		require.NoError(t, btc.Create(s, usr))
 		require.NoError(t, s.Commit())
 
-		// View 1's lowest fixture position is 2 → step 2/3, new tasks below it.
 		positions := positionsForTasks(t, s, 1, []int64{btc.Tasks[0].ID, btc.Tasks[1].ID})
-		assert.Less(t, positions[btc.Tasks[0].ID], positions[btc.Tasks[1].ID])
-		assert.Less(t, positions[btc.Tasks[1].ID], 2.0)
+		assert.Greater(t, positions[btc.Tasks[0].ID], highest.Position)
+		assert.Greater(t, positions[btc.Tasks[1].ID], positions[btc.Tasks[0].ID])
 	})
 
-	t.Run("batch lands on top of a crowded view forcing a recalculation", func(t *testing.T) {
+	t.Run("batch lands at the bottom of a crowded view forcing a recalculation", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
 		defer s.Close()
@@ -149,7 +153,7 @@ func TestBulkTaskCreation_Create(t *testing.T) {
 		require.NoError(t, err)
 		require.NotEmpty(t, others)
 		for _, p := range others {
-			assert.Less(t, positions[newIDs[1]], p.Position)
+			assert.Greater(t, positions[newIDs[1]], p.Position)
 		}
 	})
 
