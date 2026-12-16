@@ -311,85 +311,98 @@
 									</XButton>
 								</div>
 
-								<TaskDraggable
-									v-bind="DRAG_OPTIONS"
-									:handle="taskDragHandle"
-									:delay="isTouchDevice ? 300 : 1000"
-									:model-value="bucket.tasks"
-									:group="{name: 'tasks', put: shouldAcceptDrop(bucket) && !dragBucket}"
-									:disabled="!canWrite || dragLocked"
-									:data-bucket-index="bucketIndex"
-									tag="ul"
-									:item-key="(task: TaskResponse) => `bucket${bucket.id}-task${task.id}`"
-									:component-data="getTaskDraggableTaskComponentData(bucket)"
-									@update:modelValue="(tasks) => updateTasks(bucket.id, tasks)"
-									@start="handleTaskDragStart"
-									@end="updateTaskPosition"
-								>
-									<template #footer>
-										<li
-											v-if="loadingNextPageBucketId === bucket.id"
-											class="bucket-page-skeleton"
-											aria-hidden="true"
-										>
-											<div
-												v-for="card in 3"
-												:key="card"
-												class="bucket-page-skeleton__card"
+								<div class="tasks-scroll">
+									<TaskDraggable
+										v-bind="DRAG_OPTIONS"
+										:handle="taskDragHandle"
+										:delay="isTouchDevice ? 300 : 1000"
+										:model-value="bucket.tasks"
+										:group="{name: 'tasks', put: shouldAcceptDrop(bucket) && !dragBucket}"
+										:disabled="!canWrite || dragLocked"
+										:data-bucket-index="bucketIndex"
+										tag="ul"
+										:item-key="(task: TaskResponse) => `bucket${bucket.id}-task${task.id}`"
+										:component-data="getTaskDraggableTaskComponentData(bucket)"
+										@update:modelValue="(tasks) => updateTasks(bucket.id, tasks)"
+										@start="handleTaskDragStart"
+										@end="updateTaskPosition"
+									>
+										<template #footer>
+											<li
+												v-if="loadingNextPageBucketId === bucket.id"
+												class="bucket-page-skeleton"
+												aria-hidden="true"
 											>
-												<Skeleton
-													width="72%"
-													height="0.875rem"
-													radius="sm"
-												/>
-												<Skeleton
-													width="45%"
-													height="0.75rem"
-													radius="sm"
-												/>
-												<Skeleton
-													height="2.75rem"
-													radius="md"
-												/>
-											</div>
-										</li>
-										<li
-											v-if="bucket.tasks.length === 0 && !showInitialLoading"
-											class="bucket-empty"
-											aria-hidden="true"
-										>
-											<span class="bucket-empty__icon">
-												<Icon icon="inbox" />
-											</span>
-										</li>
-									</template>
+												<div
+													v-for="card in 3"
+													:key="card"
+													class="bucket-page-skeleton__card"
+												>
+													<Skeleton
+														width="72%"
+														height="0.875rem"
+														radius="sm"
+													/>
+													<Skeleton
+														width="45%"
+														height="0.75rem"
+														radius="sm"
+													/>
+													<Skeleton
+														height="2.75rem"
+														radius="md"
+													/>
+												</div>
+											</li>
+											<li
+												v-if="bucket.tasks.length === 0 && !showInitialLoading"
+												class="bucket-empty"
+												aria-hidden="true"
+											>
+												<span class="bucket-empty__icon">
+													<Icon icon="inbox" />
+												</span>
+											</li>
+										</template>
 
-									<template #item="{element: task}">
-										<li
-											class="task-item"
-											:class="{'is-pending': pendingTaskId === task.id}"
-											:data-task-id="task.id"
-											:aria-busy="pendingTaskId === task.id || undefined"
-										>
-											<span
-												v-if="canWrite && isTouchDevice"
-												class="handle"
-												@click="openTask(task)"
-												@touchstart.passive="onHandleTouchStart"
-												@touchmove.passive="onHandleTouchMove"
-											/>
-											<KanbanCard
-												class="kanban-card"
-												:task="task"
-												:project-id="projectId"
-												:pending="pendingTaskId === task.id"
-												:show-due-date="isVisible('dueDate')"
-												:show-labels="isVisible('labels')"
-												@taskCompletedRecurring="handleRecurringTaskCompletion"
-											/>
-										</li>
-									</template>
-								</TaskDraggable>
+										<template #item="{element: task}">
+											<li
+												class="task-item"
+												:class="{'is-pending': pendingTaskId === task.id}"
+												:data-task-id="task.id"
+												:aria-busy="pendingTaskId === task.id || undefined"
+											>
+												<span
+													v-if="canWrite && isTouchDevice"
+													class="handle"
+													@click="openTask(task)"
+													@touchstart.passive="onHandleTouchStart"
+													@touchmove.passive="onHandleTouchMove"
+												/>
+												<KanbanCard
+													class="kanban-card"
+													:task="task"
+													:project-id="projectId"
+													:pending="pendingTaskId === task.id"
+													:show-due-date="isVisible('dueDate')"
+													:show-labels="isVisible('labels')"
+													@taskCompletedRecurring="handleRecurringTaskCompletion"
+												/>
+											</li>
+										</template>
+									</TaskDraggable>
+									<div
+										class="bucket-scrollbar"
+										:class="{'is-scrolling': scrollbarScrolling[bucket.id]}"
+										aria-hidden="true"
+									>
+										<span
+											:ref="(el) => setScrollbarThumbRef(bucket.id, el)"
+											class="bucket-scrollbar__thumb"
+											@pointerdown="(event) => onScrollbarThumbPointerDown(bucket.id, event)"
+										/>
+									</div>
+								</div>
 							</li>
 						</template>
 					</BucketDraggable>
@@ -456,7 +469,7 @@ import {
 	useUpdateBucketMutation,
 	useLoadBucketPageMutation,
 } from '@/client/queries/kanbanMutations'
-import {computed, nextTick, ref, watch, toRef} from 'vue'
+import {computed, nextTick, onBeforeUnmount, onMounted, ref, watch, toRef, type ComponentPublicInstance} from 'vue'
 import {useQuery, useQueryClient} from '@tanstack/vue-query'
 import {useRouter} from 'vue-router'
 import {useRouteQuery} from '@vueuse/router'
@@ -723,10 +736,93 @@ function setTaskContainerRef(id: number, el: HTMLElement) {
 	taskContainerRefs.value[id] = el
 }
 
+// The buckets hide their native scrollbar (it would eat card width), so a thin
+// overlay thumb is drawn instead: it shows on hover or while scrolling and
+// hides again once the scrolling stops.
+const BUCKET_SCROLLBAR_IDLE_MS = 700
+const scrollbarThumbRefs = ref<{ [id: number]: HTMLElement }>({})
+const scrollbarScrolling = ref<{ [id: number]: boolean }>({})
+const scrollbarIdleTimers: { [id: number]: ReturnType<typeof setTimeout> } = {}
+
+function setScrollbarThumbRef(id: number, el: Element | ComponentPublicInstance | null) {
+	if (!(el instanceof HTMLElement)) {
+		delete scrollbarThumbRefs.value[id]
+		return
+	}
+	scrollbarThumbRefs.value[id] = el
+}
+
+function updateBucketScrollbar(id: number) {
+	const container = taskContainerRefs.value[id]
+	const thumb = scrollbarThumbRefs.value[id]
+	if (!container || !thumb) return
+	const wrapper = thumb.parentElement as HTMLElement
+	const {scrollTop, scrollHeight, clientHeight} = container
+	const overflowing = scrollHeight > clientHeight + 1
+	wrapper.classList.toggle('is-overflowing', overflowing)
+	if (!overflowing) return
+
+	const trackHeight = wrapper.clientHeight
+	const thumbHeight = Math.max(24, Math.round(clientHeight / scrollHeight * trackHeight))
+	const maxOffset = trackHeight - thumbHeight
+	const offset = Math.round(scrollTop / (scrollHeight - clientHeight) * maxOffset)
+	thumb.style.blockSize = `${thumbHeight}px`
+	thumb.style.insetBlockStart = `${offset}px`
+
+	scrollbarScrolling.value = {...scrollbarScrolling.value, [id]: true}
+	clearTimeout(scrollbarIdleTimers[id])
+	scrollbarIdleTimers[id] = setTimeout(() => {
+		scrollbarScrolling.value = {...scrollbarScrolling.value, [id]: false}
+	}, BUCKET_SCROLLBAR_IDLE_MS)
+}
+
+function onScrollbarThumbPointerDown(bucketId: number, event: PointerEvent) {
+	const container = taskContainerRefs.value[bucketId]
+	const thumb = scrollbarThumbRefs.value[bucketId]
+	if (!container || !thumb || event.button !== 0) return
+	event.preventDefault()
+	const track = thumb.parentElement as HTMLElement
+	const pixelsPerTrackPixel = container.scrollHeight / track.clientHeight
+	const startY = event.clientY
+	const startScrollTop = container.scrollTop
+	thumb.setPointerCapture(event.pointerId)
+	thumb.classList.add('is-dragging')
+	const onMove = (moveEvent: PointerEvent) => {
+		container.scrollTop = startScrollTop + (moveEvent.clientY - startY) * pixelsPerTrackPixel
+	}
+	const onUp = () => {
+		thumb.classList.remove('is-dragging')
+		thumb.removeEventListener('pointermove', onMove)
+		thumb.removeEventListener('pointerup', onUp)
+		thumb.removeEventListener('pointercancel', onUp)
+	}
+	thumb.addEventListener('pointermove', onMove)
+	thumb.addEventListener('pointerup', onUp)
+	thumb.addEventListener('pointercancel', onUp)
+}
+
+// Keep thumb geometry in sync when tasks are added, loaded or collapsed.
+watch([() => board.data.value, collapsedBuckets], () => {
+	void nextTick(() => {
+		Object.keys(taskContainerRefs.value).forEach(id => updateBucketScrollbar(Number(id)))
+	})
+}, {flush: 'post'})
+
+function handleWindowResize() {
+	Object.keys(taskContainerRefs.value).forEach(id => updateBucketScrollbar(Number(id)))
+}
+onMounted(handleWindowResize)
+window.addEventListener('resize', handleWindowResize)
+onBeforeUnmount(() => {
+	window.removeEventListener('resize', handleWindowResize)
+	Object.values(scrollbarIdleTimers).forEach(clearTimeout)
+})
+
 function handleTaskContainerScroll(id: number, el: HTMLElement) {
 	if (!el) {
 		return
 	}
+	updateBucketScrollbar(id)
 	const scrollTopMax = el.scrollHeight - el.clientHeight
 	const threshold = el.scrollTop + el.scrollTop * MIN_SCROLL_HEIGHT_PERCENT
 	if (scrollTopMax > threshold) {
@@ -1376,6 +1472,13 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 			border-color: color-mix(in srgb, var(--accent-primary) 45%, var(--border-subtle));
 		}
 
+		.tasks-scroll {
+			position: relative;
+			flex: 1 1 auto;
+			min-block-size: 2.75rem;
+			display: flex;
+		}
+
 		.tasks {
 			flex: 1 1 auto;
 			min-block-size: 2.75rem;
@@ -1384,32 +1487,51 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 			margin: 0;
 			padding: 0;
 
-			// Keep the bucket scrollable but hide the scrollbar until the
-			// pointer is on the bucket, so the bar does not eat card width.
-			scrollbar-width: thin;
-			scrollbar-color: transparent transparent;
-
-			&:hover,
-			&:focus-within {
-				scrollbar-color: var(--grey-300) transparent;
-			}
+			// The native scrollbar would eat card width even while hidden, so it is
+			// removed entirely; the overlay thumb below replaces it.
+			scrollbar-width: none;
 
 			&::-webkit-scrollbar {
-				inline-size: 6px;
+				display: none;
+			}
+		}
+
+		.bucket-scrollbar {
+			position: absolute;
+			inset-block: 0;
+			inset-inline-end: 3px;
+			inline-size: 10px;
+			opacity: 0;
+			pointer-events: none;
+			transition: opacity var(--transition-fast, 120ms ease);
+
+			// Without overflow there is nothing to scroll, so the thumb must not
+			// block clicks on the cards under it.
+			&:not(.is-overflowing) {
+				visibility: hidden;
 			}
 
-			&::-webkit-scrollbar-track {
-				background: transparent;
+			.bucket:hover &,
+			.bucket:focus-within &,
+			&.is-scrolling {
+				opacity: 1;
 			}
 
-			&::-webkit-scrollbar-thumb {
-				background: transparent;
-				border-radius: 3px;
-			}
+			&__thumb {
+				position: absolute;
+				inset-inline-end: 2px;
+				inline-size: 4px;
+				pointer-events: auto;
+				min-block-size: 24px;
+				border-radius: 999px;
+				background-color: var(--grey-400);
+				cursor: grab;
+				touch-action: none;
 
-			&:hover::-webkit-scrollbar-thumb,
-			&:focus-within::-webkit-scrollbar-thumb {
-				background: var(--grey-300);
+				&.is-dragging {
+					background-color: var(--grey-500);
+					cursor: grabbing;
+				}
 			}
 		}
 
