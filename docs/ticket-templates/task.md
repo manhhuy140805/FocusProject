@@ -10,7 +10,9 @@ Blocked by: các issue phụ thuộc (relationship của GitHub).
 
 ---
 
-<Một đoạn: thay đổi gì cho người dùng hoặc hệ thống, và vì sao bây giờ.>
+## Mô tả
+
+<Một đoạn: thay đổi gì cho người dùng hoặc hệ thống, và vì sao bây giờ. Viết đoạn văn, không dùng checklist — GitHub đếm checklist trong body vào tracking sub-task.>
 
 ## Scope
 - <Layer hoặc khu vực>: <việc cần làm, mức hành vi>. Contract: <route `/api/v2` hoặc file trong `frontend/src/client/`, nếu API đổi>. Xem `.agents/docs/api.md`.

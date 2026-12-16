@@ -9,6 +9,8 @@ Sub-issue của: `#<n Epic>`.
 
 ---
 
+## Mô tả
+
 <Một đoạn: tính năng là gì, ai dùng, vì sao. Ghi tên mục PRD nếu có.>
 
 ## Scope
