@@ -365,6 +365,17 @@ function viewKindIcon(viewKind?: string): IconProp {
 	&.is-active {
 		border-block-end: 1px solid var(--border-subtle, var(--border));
 	}
+
+	// No background image: fall back to a solid accent-tinted block so the
+	// cover never reads as an empty grey strip.
+	&:not(.is-active) {
+		background-image: none;
+		background-color: color-mix(
+			in srgb,
+			var(--project-accent, var(--grey-300)) 24%,
+			var(--surface-elevated, var(--grey-100))
+		);
+	}
 }
 
 .project-background {

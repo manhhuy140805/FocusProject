@@ -32,6 +32,16 @@
 					class="collapse-project-button-placeholder"
 				/>
 				<div class="color-bubble-wrapper">
+					<ColorBubble
+						v-if="project.id > 0 && project.hex_color"
+						class="color-bubble"
+						:color="getHexColor(project.hex_color)"
+					/>
+					<span
+						v-else-if="project.id > 0"
+						class="project-color-fallback"
+						aria-hidden="true"
+					/>
 					<span
 						v-if="project.id < -1"
 						class="saved-filter-icon icon menu-item-icon"
@@ -118,7 +128,9 @@ import {useStorage} from '@vueuse/core'
 import type {ProjectResponse} from '@/client/queries/projects'
 
 import BaseButton from '@/components/base/BaseButton.vue'
+import ColorBubble from '@/components/misc/ColorBubble.vue'
 import ProjectSettingsDropdown from '@/components/project/ProjectSettingsDropdown.vue'
+import {getHexColor} from '@/helpers/task'
 import {getProjectTitle} from '@/helpers/getProjectTitle'
 import ProjectsNavigation from '@/components/home/ProjectsNavigation.vue'
 import {PERMISSIONS} from '@/constants/permissions'
@@ -275,7 +287,8 @@ async function toggleProjectFavorite() {
 	opacity: 1;
 }
 
-.list-menu:hover .color-bubble-wrapper > .color-bubble {
+.list-menu:hover .color-bubble-wrapper > .color-bubble,
+.list-menu:hover .color-bubble-wrapper > .project-color-fallback {
 	opacity: 0;
 }
 
@@ -289,12 +302,25 @@ async function toggleProjectFavorite() {
 	margin-inline-end: .25rem;
 	flex-shrink: 0;
 
-	.color-bubble, .icon {
+	.color-bubble, .icon, .project-color-fallback {
 		transition: all $transition;
 		position: absolute;
 		inline-size: 12px;
 		margin: 0 !important;
 		padding: 0 !important;
+	}
+
+	// Projects without a color still get a block so the row never looks bare.
+	.project-color-fallback {
+		block-size: 12px;
+		background-color: color-mix(in srgb, var(--text-secondary) 25%, transparent);
+	}
+
+	// Square tiles with a soft radius, not circles.
+	> .color-bubble,
+	> .project-color-fallback {
+		block-size: 12px;
+		border-radius: 3px;
 	}
 
 	// Line up with the icons of the top menu, which start left of the color bubbles
@@ -385,6 +411,13 @@ async function toggleProjectFavorite() {
 	.project-color-fallback {
 		opacity: 1 !important;
 	}
+}
+
+// The sidebar never collapses project rows, so the 2rem chevron placeholder
+// is dead space — keep a narrow gutter and the rows sit closer to the edge.
+// The extra specificity beats the generic menu theme's 2rem width.
+.list-menu .navigation-item .list-menu-link .collapse-project-button-placeholder {
+	inline-size: .75rem;
 }
 
 .navigation-item {

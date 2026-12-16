@@ -484,7 +484,7 @@ onBeforeUnmount(() => {
 	gap: var(--space-1, .25rem);
 	min-inline-size: 0;
 	color: var(--text-muted, var(--text-secondary));
-	font-size: .75rem;
+	font-size: .6875rem;
 	font-weight: 500;
 	letter-spacing: .01em;
 	line-height: 1.2;
@@ -505,7 +505,7 @@ onBeforeUnmount(() => {
 	margin: 0;
 	color: var(--text-primary);
 	font-family: var(--font-sans, $family-sans-serif);
-	font-size: 1rem;
+	font-size: .875rem;
 	font-weight: 400;
 	line-height: 1.25;
 	// Undo the global balanced heading wrap: the title must fill the full
@@ -519,6 +519,8 @@ onBeforeUnmount(() => {
 .kanban-card__type {
 	// OpenProject-style work package type token: bold colored uppercase
 	// text inline before the title. No pill, no badge, no border.
+	// One step smaller than the title so the token reads as a chip label.
+	font-size: .875rem;
 	font-weight: 700;
 	text-transform: uppercase;
 	letter-spacing: .01em;
@@ -542,7 +544,7 @@ onBeforeUnmount(() => {
 
 .project-title {
 	color: var(--text-secondary);
-	font-size: .75rem;
+	font-size: .6875rem;
 	font-style: italic;
 	line-height: 1.2;
 	min-inline-size: 0;
@@ -566,7 +568,7 @@ onBeforeUnmount(() => {
 		max-inline-size: 10rem;
 		overflow: hidden;
 		color: var(--text-secondary);
-		font-size: .75rem;
+		font-size: .6875rem;
 		line-height: 1.2;
 		white-space: nowrap;
 		text-overflow: ellipsis;
@@ -575,7 +577,7 @@ onBeforeUnmount(() => {
 
 .assignee-name {
 	color: var(--text-secondary);
-	font-size: .75rem;
+	font-size: .6875rem;
 	line-height: 1.2;
 	white-space: nowrap;
 	overflow: hidden;
@@ -591,7 +593,7 @@ onBeforeUnmount(() => {
 .kanban-card__checklist {
 	display: inline-flex;
 	padding-inline-start: 0;
-	font-size: .75rem;
+	font-size: .6875rem;
 }
 
 .footer {
@@ -612,7 +614,7 @@ onBeforeUnmount(() => {
 		order: 2;
 		margin-inline-start: auto;
 		color: var(--text-secondary);
-		font-size: .6875rem;
+		font-size: .625rem;
 		line-height: 1.2;
 
 		.icon {
@@ -627,7 +629,7 @@ onBeforeUnmount(() => {
 
 	:deep(.checklist-summary) {
 		padding-inline-start: 0;
-		font-size: .6875rem;
+		font-size: .625rem;
 	}
 
 }
@@ -651,7 +653,7 @@ onBeforeUnmount(() => {
 	gap: .1875rem;
 	padding: 0;
 	color: var(--text-secondary);
-	font-size: .6875rem;
+	font-size: .625rem;
 }
 
 :deep(.comment-count) {
@@ -659,7 +661,7 @@ onBeforeUnmount(() => {
 	border: 0;
 	border-radius: 0;
 	background-color: transparent;
-	font-size: .6875rem;
+	font-size: .625rem;
 }
 
 .task.has-custom-background-color {
