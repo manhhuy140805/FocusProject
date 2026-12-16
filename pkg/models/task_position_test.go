@@ -915,3 +915,50 @@ func TestTaskPosition_CanUpdate_SubprojectTaskWithoutParentAccess(t *testing.T) 
 	require.NoError(t, err)
 	assert.False(t, canUpdatePosition)
 }
+
+func TestCalculateNewPositionsForTasksAppendsAtBottom(t *testing.T) {
+	db.LoadAndAssertFixtures(t)
+	s := db.NewSession()
+	defer s.Close()
+
+	views, err := getViewsForProject(s, 1)
+	require.NoError(t, err)
+	var view *ProjectView
+	for _, candidate := range views {
+		if candidate.ViewKind == ProjectViewKindKanban {
+			view = candidate
+			break
+		}
+	}
+	require.NotNil(t, view, "project 1 fixtures must have a kanban view")
+
+	highestPosition := &TaskPosition{}
+	exists, err := s.Where("project_view_id = ?", view.ID).
+		OrderBy("position desc").
+		Get(highestPosition)
+	require.NoError(t, err)
+	if !exists {
+		// The fixture kanban view has no positions yet; seed one so there is a
+		// bottom to append below.
+		seed := &TaskPosition{TaskID: 8999, ProjectViewID: view.ID, Position: 1 << 17}
+		_, err = s.Insert(seed)
+		require.NoError(t, err)
+		highestPosition = seed
+	}
+
+	// Two new tasks without an explicit position: they must land below every
+	// existing task, in payload order, so the oldest task stays first.
+	tasks := []*Task{
+		{ID: 9001, Index: 9001, ProjectID: 1},
+		{ID: 9002, Index: 9002, ProjectID: 1},
+	}
+	positions, err := calculateNewPositionsForTasks(s, &user.User{ID: 1}, tasks, view)
+	require.NoError(t, err)
+	require.Len(t, positions, 2)
+
+	previous := highestPosition.Position
+	for i, p := range positions {
+		assert.Greater(t, p.Position, previous, "task %d must land below all existing tasks", i)
+		previous = p.Position
+	}
+}
