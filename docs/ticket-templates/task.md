@@ -1,9 +1,9 @@
 # Template: Task (label `task`)
 
-Dùng cho một PR, khoảng 1-2 ngày công, kiểm thử được độc lập. Đây là loại agent hoặc người nhận. Chỉ làm đúng Scope và AC, không thêm gì.
+Dùng cho một PR, khoảng 1-2 ngày công, kiểm thử được độc lập. Chỉ làm đúng Scope và AC, không thêm gì.
 
 Tiêu đề: `<Động từ nguyên thể> <việc cần làm>`, ví dụ `Add the approval chain endpoint`.
-Labels: `task`, một label priority (`P0|P1|P2`), `agent-ready` hoặc `specified`.
+Labels: `task`, một label priority (`P0|P1|P2`), `specified`.
 Milestone: `<tên milestone>`.
 Sub-issue của: `#<n Feature>` (hoặc `#<n Epic>` nếu đã đủ nhỏ để làm một PR).
 Blocked by: các issue phụ thuộc (relationship của GitHub).

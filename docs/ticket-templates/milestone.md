@@ -1,6 +1,6 @@
 # Template: Milestone (GitHub Milestone, không phải issue)
 
-Dùng cho một mốc thời gian. Tạo trong **Issues → Milestones** của repo, không tạo bằng issue. Milestone không có con, không có AC và không có `Done when`. Agent không nhận. Các issue phụ thuộc vào mốc này đánh dấu bằng "blocked by" trỏ tới issue mô tả mốc, nếu cần.
+Dùng cho một mốc thời gian. Tạo trong **Issues → Milestones** của repo, không tạo bằng issue. Milestone không có con, không có AC và không có `Done when`. Các issue phụ thuộc vào mốc này đánh dấu bằng "blocked by" trỏ tới issue mô tả mốc, nếu cần.
 
 Tên: `<Tên mốc>`, ví dụ `MVP`, `Phase 2`.
 Due date: <ngày>.

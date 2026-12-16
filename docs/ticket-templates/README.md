@@ -8,7 +8,7 @@ Cách dùng: copy phần dưới dòng `---` của file tương ứng vào body 
 | --- | --- | --- |
 | `epic.md` | `epic` | Không có AC |
 | `feature.md` | `feature` | Có AC end-to-end |
-| `task.md` | `task` | Một PR, có AC; agent nhận được |
+| `task.md` | `task` | Một PR, có AC |
 | `bug.md` | `bug` (label có sẵn) | Có steps to reproduce |
 | `milestone.md` | **Milestone** | Có exit conditions |
 | `qa-clarification.md` | Không có label: comment trên issue | Tiếng Việt |
@@ -17,7 +17,7 @@ Cách dùng: copy phần dưới dòng `---` của file tương ứng vào body 
 
 - **Một label loại** cho mỗi issue: `epic`, `feature`, `task` hoặc `bug`. Không gắn hai loại cùng lúc.
 - **Priority**: label `P0`, `P1`, `P2`. Mỗi issue có đúng một label priority.
-- **Triage**: `specified` (người làm) hoặc `agent-ready` (agent làm). Chỉ `task` và `bug` được gắn `agent-ready`. `epic`, `feature` không bao giờ được gắn `agent-ready`.
+- **Triage**: gắn nhãn `specified` khi ticket đã được duyệt spec và sẵn sàng bắt đầu làm.
 - **Phiên bản / đợt phát hành**: GitHub Milestone (ví dụ `MVP`, `Phase 2`). Không dùng label cho việc này.
 - **Cấp cha**: dùng GitHub sub-issues (Feature là cha của Task, Epic là cha của Feature).
 - **Phụ thuộc**: dùng relationship "blocked by" của GitHub, đồng thời ghi `Depends on: #<n>, #<n>` trong body.
@@ -25,4 +25,4 @@ Cách dùng: copy phần dưới dòng `---` của file tương ứng vào body 
 - **Task tách từ Feature**: ghi `Part of #<feature>` trong body, dùng sub-issue thay cho đánh số `3a`, `3b`.
 - **PR**: body có `Closes #<n>` và liệt kê AC nào có test.
 
-Nhãn cần tạo trên repo nếu chưa có: `epic`, `feature`, `task`, `P0`, `P1`, `P2`, `specified`, `agent-ready`. Nhãn `bug` đã có sẵn.
+Nhãn cần tạo trên repo nếu chưa có: `epic`, `feature`, `task`, `P0`, `P1`, `P2`, `specified`. Nhãn `bug` đã có sẵn.
