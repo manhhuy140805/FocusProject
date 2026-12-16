@@ -248,11 +248,12 @@ it('patches the restored card with the full task detail', async () => {
 	await client.getMutationCache().build(client, restoreTaskMutationOptions()).execute(2)
 
 	expect(sdk.tasksRead).toHaveBeenCalledWith(expect.objectContaining({path: {task: 2}}))
-	expect(client.getQueryData<BoardData>(kanbanKeys.board(5, 6))?.buckets[0].tasks[1]).toMatchObject({
+	// Restored cards go on top so they are visible on the first fetched page.
+	expect(client.getQueryData<BoardData>(kanbanKeys.board(5, 6))?.buckets[0].tasks[0]).toMatchObject({
 		id: 2,
 		identifier: 'P-2',
 		labels: [{id: 7}],
-		position: 800,
+		position: 200,
 	})
 })
 

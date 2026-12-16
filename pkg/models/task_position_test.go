@@ -964,7 +964,7 @@ func appendsAtBottomForKind(t *testing.T, kind ProjectViewKind) {
 		{ID: 9001, Index: 9001, ProjectID: 1},
 		{ID: 9002, Index: 9002, ProjectID: 1},
 	}
-	positions, err := calculateNewPositionsForTasks(s, &user.User{ID: 1}, tasks, view)
+	positions, err := calculateNewPositionsForTasks(s, &user.User{ID: 1}, tasks, view, false)
 	require.NoError(t, err)
 	require.Len(t, positions, 2)
 
@@ -973,4 +973,35 @@ func appendsAtBottomForKind(t *testing.T, kind ProjectViewKind) {
 		assert.Greater(t, p.Position, previous, "task %d must land below all existing tasks", i)
 		previous = p.Position
 	}
+}
+
+func TestCalculateNewPositionsForTasksPlacesRestoredTaskOnTop(t *testing.T) {
+	db.LoadAndAssertFixtures(t)
+	s := db.NewSession()
+	defer s.Close()
+
+	views, err := getViewsForProject(s, 1)
+	require.NoError(t, err)
+	var view *ProjectView
+	for _, candidate := range views {
+		if candidate.ViewKind == ProjectViewKindList {
+			view = candidate
+			break
+		}
+	}
+	require.NotNil(t, view, "project 1 fixtures must have a list view")
+
+	lowest := &TaskPosition{}
+	exists, err := s.Where("project_view_id = ?", view.ID).
+		OrderBy("position asc").
+		Get(lowest)
+	require.NoError(t, err)
+	require.True(t, exists, "view 1 fixtures must have positions")
+
+	// A restored task must show up on the first fetched page, so it lands above
+	// every existing task.
+	positions, err := calculateNewPositionsForTasks(s, &user.User{ID: 1}, []*Task{{ID: 9003, Index: 9003, ProjectID: 1}}, view, true)
+	require.NoError(t, err)
+	require.Len(t, positions, 1)
+	assert.Less(t, positions[0].Position, lowest.Position)
 }

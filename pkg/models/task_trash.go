@@ -151,7 +151,9 @@ func (t *Task) Restore(s *xorm.Session, a web.Auth) error {
 		return err
 	}
 
-	if err := placeTasksInViews(s, a, views, []*Task{t}, true, nil); err != nil {
+	// A restored task must show up on the first fetched page, so it goes on top
+	// of every view instead of the bottom placement used for created tasks.
+	if err := placeTasksInViews(s, a, views, []*Task{t}, true, nil, true); err != nil {
 		return err
 	}
 
