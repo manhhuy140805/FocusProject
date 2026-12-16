@@ -1,8 +1,32 @@
 <template>
-	<Loading
+	<!-- First load: skeleton rows instead of a spinner. -->
+	<div
 		v-if="(isLoading && !ganttBars.length) || dayjsLanguageLoading"
-		class="gantt-container"
-	/>
+		class="gantt-container gantt-skeleton"
+		aria-hidden="true"
+	>
+		<Skeleton
+			height="2.25rem"
+			width="100%"
+			radius="md"
+		/>
+		<div
+			v-for="row in 9"
+			:key="row"
+			class="gantt-skeleton__row"
+		>
+			<Skeleton
+				width="9rem"
+				height="1.1rem"
+				radius="sm"
+			/>
+			<Skeleton
+				:width="`${28 + ((row * 17) % 42)}%`"
+				height="0.9rem"
+				radius="full"
+			/>
+		</div>
+	</div>
 	<div
 		v-else
 		ref="ganttContainer"
@@ -175,7 +199,6 @@ import GanttRowBars from '@/components/gantt/GanttRowBars.vue'
 import GanttVerticalGridLines from '@/components/gantt/GanttVerticalGridLines.vue'
 import GanttTimelineHeader from '@/components/gantt/GanttTimelineHeader.vue'
 import GanttRelationArrows from '@/components/gantt/GanttRelationArrows.vue'
-import Loading from '@/components/misc/Loading.vue'
 
 import {getCalendarDayDiff, getNaturalDayCount, roundToNaturalDayBoundary} from '@/helpers/time/roundToNaturalDayBoundary'
 
@@ -930,6 +953,20 @@ onUnmounted(() => {
 	overscroll-behavior-x: contain;
 	scrollbar-color: var(--grey-300) transparent;
 	scrollbar-width: thin;
+}
+
+.gantt-skeleton {
+	overflow-x: hidden;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3, .75rem);
+	padding: var(--space-3, .75rem);
+
+	&__row {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3, .75rem);
+	}
 }
 
 .gantt-chart-wrapper {

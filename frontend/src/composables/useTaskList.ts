@@ -8,9 +8,8 @@ import {
 	type TaskExpansion,
 	type TaskFilterParams,
 } from '@/client/queries/tasks'
-import {normalizePageNumber} from '@/client/queries/pagination'
 import {isRequestContextAbort} from '@/client/requestContext'
-import {useTasks} from '@/composables/useTasks'
+import {useInfiniteTasks} from '@/composables/useTasks'
 import {error} from '@/message'
 import {useAuthStore} from '@/stores/auth'
 import {useViewFiltersStore} from '@/stores/viewFilters'
@@ -115,7 +114,6 @@ export function useTaskList(
 
 	const params = ref<TaskFilterParams>({...getDefaultTaskFilterParams()})
 
-	const page = useRouteQuery('page', '1', { transform: normalizePageNumber })
 	const filter = useRouteQuery('filter')
 	const s = useRouteQuery('s')
 	const {includeSubprojects, queryParam: includeSubprojectsParam} = useIncludeSubprojects(viewGetter)
@@ -143,18 +141,22 @@ export function useTaskList(
 	// Sidebar links omit the query, and project views are reused across navigation.
 	const syncedViewId = shallowRef<number>()
 	watch(
-		[projectViewId, sortQuery, filter, s, page, includeSubprojectsParam],
-		([viewId, sortValue, filterValue, sValue, pageValue, includeValue]) => {
+		[projectViewId, sortQuery, filter, s, includeSubprojectsParam],
+		([viewId, sortValue, filterValue, sValue, includeValue]) => {
 			const viewIdChanged = viewId !== syncedViewId.value
 			syncedViewId.value = viewId
 			// Re-entering the open project via its link redirects without changing the view.
 			const enteredViaLink = router.currentRoute.value.redirectedFrom !== undefined
 
-			const urlIsEmpty = !sortValue && !filterValue && !sValue && pageValue === 1 && !includeValue
+			const urlIsEmpty = !sortValue && !filterValue && !sValue && !includeValue
 			if ((viewIdChanged || enteredViaLink) && urlIsEmpty) {
 				const storedQuery = viewFiltersStore.getViewQuery(viewId)
-				if (Object.keys(storedQuery).length > 0) {
-					const restore = router.replace({query: {...router.currentRoute.value.query, ...storedQuery}})
+				// Older stored queries may carry a page param from the paginated era;
+				// the list loads lazily now, so a stale page would hide early tasks.
+				const {page: _droppedPage, ...storedWithoutPage} = storedQuery
+				void _droppedPage
+				if (Object.keys(storedWithoutPage).length > 0) {
+					const restore = router.replace({query: {...router.currentRoute.value.query, ...storedWithoutPage}})
 					pendingQueryRestore.value = restore
 					restore
 						.catch(failure => {
@@ -173,7 +175,6 @@ export function useTaskList(
 				sort: sortValue as string | undefined,
 				filter: filterValue as string | undefined,
 				s: sValue as string | undefined,
-				page: pageValue,
 				includeSubprojects: includeValue,
 			})
 			if (Object.keys(query).length > 0) {
@@ -199,17 +200,6 @@ export function useTaskList(
 		return formatSortOrder(sortBy.value, loadParams)
 	})
 
-	watch(
-		[params, sortBy, page, includeSubprojects],
-		([, , newPage], [, , oldPage]) => {
-			// A redundant page write can cancel the navigation restoring a saved sort.
-			if (newPage === oldPage && newPage !== 1) {
-				page.value = 1
-			}
-		},
-		{deep: true},
-	)
-	
 	const authStore = useAuthStore()
 	
 	const scope = computed(() => ({
@@ -222,13 +212,12 @@ export function useTaskList(
 			expand: expandGetter(),
 		},
 	}))
-	const query = useTasks(scope, {
-		page,
+	const query = useInfiniteTasks(scope, {
 		// Scope updates before the restore decision is made; hold the fetch until then.
 		enabled: () => !pendingQueryRestore.value && projectViewId.value === syncedViewId.value,
 	})
-	const loading = query.isFetching
-	const {tasks, totalPages} = query
+	const loading = query.isLoading
+	const {tasks} = query
 
 	watch(query.error, cause => {
 		if (cause && !isRequestContextAbort(cause)) error(cause)
@@ -241,9 +230,12 @@ export function useTaskList(
 
 	return {
 		tasks,
+		total: query.total,
 		loading,
-		totalPages,
-		currentPage: page,
+		isLoadingFirstPage: query.isLoading,
+		isFetchingNextPage: query.isFetchingNextPage,
+		hasMore: query.hasMore,
+		loadNextPage: query.loadNextPage,
 		loadTasks,
 		params,
 		sortByParam: sortBy,

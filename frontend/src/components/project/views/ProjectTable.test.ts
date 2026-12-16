@@ -162,18 +162,38 @@ describe('ProjectTable', () => {
 		expect(header(wrapper, 'task.attributes.title')!.attributes('aria-sort')).toBe('descending')
 	})
 
-	it('loads another page from the pagination links', async () => {
+	it('lazy-loads the next page when the scroll sentinel becomes visible', async () => {
+		// Capture the sentinel's observer callback so the test can simulate the
+		// list being scrolled to the end.
+		const observerCallbacks: IntersectionObserverCallback[] = []
+		const observerInstances: MockIntersectionObserver[] = []
+		class MockIntersectionObserver {
+			constructor(callback: IntersectionObserverCallback) {
+				observerCallbacks.push(callback)
+				observerInstances.push(this)
+			}
+			observe() { /* noop */ }
+			disconnect() { /* noop */ }
+			unobserve() { /* noop */ }
+			takeRecords(): IntersectionObserverEntry[] { return [] }
+		}
+		vi.stubGlobal('IntersectionObserver', MockIntersectionObserver)
+
 		sdk.projectViewTasksList.mockResolvedValue(page([makeTask(1, 'First task')], 3))
-		const {wrapper, router} = await mountTable()
+		const {wrapper} = await mountTable()
+		sdk.projectViewTasksList.mockClear()
+		sdk.projectViewTasksList.mockResolvedValueOnce(page([
+			makeTask(1, 'First task'),
+			makeTask(2, 'Second task'),
+		], 3))
 
-		const secondPage = wrapper.findAll('.pagination-link').find(link => link.text().trim() === '2')
-		expect(secondPage, 'The pagination should render a link to page 2').toBeDefined()
-
-		await secondPage!.trigger('click')
+		const entries = [{isIntersecting: true}] as unknown as IntersectionObserverEntry[]
+		observerCallbacks.forEach(callback => callback(entries, observerInstances[0] as unknown as IntersectionObserver))
 		await flushPromises()
 
-		expect(router.currentRoute.value.query.page).toBe('2')
 		expect(sdk.projectViewTasksList.mock.lastCall![0].query.page).toBe(2)
+		expect(wrapper.text()).toContain('Second task')
+		vi.unstubAllGlobals()
 	})
 
 	it('toggles a task done inline without leaving the table', async () => {

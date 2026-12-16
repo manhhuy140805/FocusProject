@@ -103,9 +103,68 @@
 						@tasksAdded="updateTaskList"
 					/>
 
-					<Pagination
-						:total-pages="totalPages"
-						:current-page="currentPage"
+					<!-- First load: skeleton rows instead of an empty spinner overlay. -->
+					<ul
+						v-if="isLoadingFirstPage"
+						class="list-view__skeleton"
+						aria-hidden="true"
+					>
+						<li
+							v-for="row in 6"
+							:key="row"
+							class="list-view__skeleton-row"
+						>
+							<Skeleton
+								width="1.5rem"
+								height="1.1rem"
+								radius="sm"
+							/>
+							<Skeleton
+								height="1.1rem"
+								width="55%"
+								radius="sm"
+							/>
+							<Skeleton
+								width="6rem"
+								height="1.1rem"
+								radius="sm"
+							/>
+						</li>
+					</ul>
+
+					<!-- Lazy-loading: skeleton rows while the next page is in flight. -->
+					<div
+						v-if="isFetchingNextPage"
+						class="list-view__skeleton"
+						aria-hidden="true"
+					>
+						<div
+							v-for="row in 2"
+							:key="row"
+							class="list-view__skeleton-row"
+						>
+							<Skeleton
+								width="1.5rem"
+								height="1.1rem"
+								radius="sm"
+							/>
+							<Skeleton
+								height="1.1rem"
+								width="45%"
+								radius="sm"
+							/>
+							<Skeleton
+								width="6rem"
+								height="1.1rem"
+								radius="sm"
+							/>
+						</div>
+					</div>
+
+					<div
+						ref="loadMoreSentinel"
+						class="list-view__load-more"
+						aria-hidden="true"
 					/>
 				</Card>
 			</div>
@@ -125,7 +184,7 @@ import AddTask from '@/components/tasks/AddTask.vue'
 import SingleTaskInProject from '@/components/tasks/partials/SingleTaskInProject.vue'
 import FilterPopup from '@/components/project/partials/FilterPopup.vue'
 import Nothing from '@/components/misc/Nothing.vue'
-import Pagination from '@/components/misc/Pagination.vue'
+import Skeleton from '@/components/misc/Skeleton.vue'
 import SortPopup from '@/components/project/partials/SortPopup.vue'
 import FilterChips from '@/components/project/partials/FilterChips.vue'
 import DisplayPopup from '@/components/project/partials/DisplayPopup.vue'
@@ -175,8 +234,10 @@ const drag = ref(false)
 const {
 	tasks: allTasks,
 	loading,
-	totalPages,
-	currentPage,
+	isLoadingFirstPage,
+	isFetchingNextPage,
+	hasMore,
+	loadNextPage,
 	loadTasks,
 	params,
 	sortByParam,
@@ -191,6 +252,20 @@ const {
 	() => props.view,
 )
 const showLoading = useDelayedLoading(loading)
+
+// Lazy-load the next page when the reader approaches the end of the list.
+const loadMoreSentinel = ref<HTMLElement | null>(null)
+let sentinelObserver: IntersectionObserver | undefined
+onMounted(() => {
+	sentinelObserver = new IntersectionObserver(entries => {
+		if (entries.some(entry => entry.isIntersecting)) void loadNextPage()
+	}, {rootMargin: '240px'})
+	watch(hasMore, active => {
+		if (active && loadMoreSentinel.value) sentinelObserver?.observe(loadMoreSentinel.value)
+		else sentinelObserver?.disconnect()
+	}, {immediate: true, flush: 'post'})
+})
+onBeforeUnmount(() => sentinelObserver?.disconnect())
 
 const {options: displayOptions, isVisible, setOptions: setDisplayOptions} = useDisplayOptions()
 
@@ -453,6 +528,28 @@ onBeforeUnmount(() => {
 .list-view__add-task {
 	padding: var(--space-2, .5rem) var(--space-3, .75rem);
 	border-block-start: 1px solid var(--border-subtle, var(--grey-200));
+}
+
+.list-view__skeleton {
+	display: flex;
+	flex-direction: column;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.list-view__skeleton-row {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3, .75rem);
+	padding: var(--space-3, .75rem) var(--space-4, 1rem);
+	border-block-end: 1px solid var(--border-subtle, var(--grey-200));
+}
+
+// Invisible scroll sentinel: just tall enough for the IntersectionObserver
+// to fire before the reader reaches the real end of the list.
+.list-view__load-more {
+	block-size: 1px;
 }
 
 .link-share-view .card {

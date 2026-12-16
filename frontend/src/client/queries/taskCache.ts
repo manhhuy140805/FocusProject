@@ -28,9 +28,13 @@ export function mapTaskEverywhere(
 	client.setQueriesData<TaskResponse>({queryKey: taskKeys.details}, current =>
 		current && holds([current]) ? map([current])[0] : undefined,
 	)
-	client.setQueriesData<PaginatedTaskResponse>({queryKey: taskKeys.lists}, current =>
-		current && holds(current.items) ? {...current, items: map(current.items)} : undefined,
-	)
+	client.setQueriesData<PaginatedTaskResponse>({queryKey: taskKeys.lists}, current => {
+		if (!current) return undefined
+		const pages = listPagesOf(current)
+		if (!pages.some(page => holds(page.items))) return undefined
+		const nextPages = pages.map(page => holds(page.items) ? {...page, items: map(page.items)} : page)
+		return isInfiniteListData(current) ? {...current, pages: nextPages} : nextPages[0]
+	})
 	client.setQueriesData<BoardData>({queryKey: kanbanKeys.all}, current => {
 		if (!current) return undefined
 		const buckets = current.buckets.map(bucket =>
@@ -72,8 +76,10 @@ export function findCachedTaskIdByKey(client: QueryClient, projectKey: string, i
 		if (id !== undefined) return id
 	}
 	for (const [, data] of client.getQueriesData<PaginatedTaskResponse>({queryKey: taskKeys.lists})) {
-		const id = scan(data?.items)
-		if (id !== undefined) return id
+		for (const page of data ? listPagesOf(data) : []) {
+			const id = scan(page.items)
+			if (id !== undefined) return id
+		}
 	}
 	for (const [, data] of client.getQueriesData<BoardData>({queryKey: kanbanKeys.all})) {
 		for (const bucket of data?.buckets ?? []) {
@@ -82,6 +88,18 @@ export function findCachedTaskIdByKey(client: QueryClient, projectKey: string, i
 		}
 	}
 	return undefined
+}
+
+// The lazy-loading variant stacks every fetched page under `pages`; the
+// plain variant is a single page. Cache rewrites must handle both shapes.
+type InfiniteListData = {pages: PaginatedTaskResponse[]}
+
+function isInfiniteListData(list: unknown): list is InfiniteListData {
+	return typeof list === 'object' && list !== null && Array.isArray((list as {pages?: unknown}).pages)
+}
+
+function listPagesOf(list: PaginatedTaskResponse | InfiniteListData): PaginatedTaskResponse[] {
+	return isInfiniteListData(list) ? list.pages : [list]
 }
 
 // undefined: task absent, entry stays untouched
@@ -112,7 +130,7 @@ export function taskQueryKeys(client: QueryClient, id: number): QueryKey[] {
 		...client.getQueriesData<TaskResponse[]>({queryKey: taskKeys.allLists})
 			.filter(([, tasks]) => tasks && containsTask(tasks, id)),
 		...client.getQueriesData<PaginatedTaskResponse>({queryKey: taskKeys.lists})
-			.filter(([, list]) => list && containsTask(list.items, id)),
+			.filter(([, list]) => list && listPagesOf(list).some(page => containsTask(page.items, id))),
 		...client.getQueriesData<BoardData>({queryKey: kanbanKeys.all})
 			.filter(([, board]) => board?.buckets.some(bucket => containsTask(bucket.tasks, id))),
 	].map(([key]) => key)
@@ -135,17 +153,27 @@ function removeTaskFromCollections(client: QueryClient, id: number, removal: Col
 	const scopeOf = (key: QueryKey) => hashKey(key.slice(0, -1))
 	for (const [key, list] of client.getQueriesData<PaginatedTaskResponse>({queryKey: taskKeys.lists})) {
 		if (!list || !inScope(taskKeys.projectOf(key))) continue
-		const items = remove(list.items, id)
-		if (!items) continue
-		client.setQueryData(key, {...list, items})
-		removedPerScope.set(scopeOf(key), (removedPerScope.get(scopeOf(key)) ?? 0) + list.items.length - items.length)
+		const pages = listPagesOf(list)
+		let removedInList = 0
+		const nextPages = pages.map(page => {
+			if (!page.items) return page
+			const items = remove(page.items, id)
+			if (!items) return page
+			removedInList += page.items.length - items.length
+			return {...page, items}
+		})
+		if (removedInList === 0) continue
+		removedPerScope.set(scopeOf(key), removedInList)
+		client.setQueryData(key, isInfiniteListData(list) ? {...list, pages: nextPages} : nextPages[0])
 	}
 	for (const [key, list] of client.getQueriesData<PaginatedTaskResponse>({queryKey: taskKeys.lists})) {
 		const removed = removedPerScope.get(scopeOf(key))
 		if (!list || !removed) continue
-		const total = Math.max(0, list.total - removed)
-		const total_pages = totalPagesFor(list, total)
-		client.setQueryData(key, {...list, total, total_pages})
+		const pages = listPagesOf(list).map(page => {
+			const total = Math.max(0, page.total - removed)
+			return {...page, total, total_pages: totalPagesFor(page, total)}
+		})
+		client.setQueryData(key, isInfiniteListData(list) ? {...list, pages} : pages[0])
 	}
 	for (const [key, board] of client.getQueriesData<BoardData>({queryKey: kanbanKeys.all})) {
 		if (!board || !inScope(kanbanKeys.projectOf(key))) continue
