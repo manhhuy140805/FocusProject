@@ -208,12 +208,10 @@ async function mountRoutedTaskList() {
 	return {router, taskList: taskList!}
 }
 
-describe('useTaskList navigation and pagination', () => {
-	it.each([1, 3])('restores the sort and page %i when returning to a project', async (page) => {
+describe('useTaskList navigation and lazy loading', () => {
+	it('restores the sort when returning to a project', async () => {
 		const {router, taskList} = await mountRoutedTaskList()
 		taskList.sortByParam.value = {due_date: 'asc'}
-		await flushPromises()
-		taskList.currentPage.value = page
 		await flushPromises()
 
 		sdk.projectViewTasksList.mockClear()
@@ -230,11 +228,10 @@ describe('useTaskList navigation and pagination', () => {
 		await flushPromises()
 		expect(listRequests()).toEqual([{
 			path: {project: 1, view: 11},
-			query: expect.objectContaining({sort_by: ['due_date'], order_by: ['asc'], page}),
+			query: expect.objectContaining({sort_by: ['due_date'], order_by: ['asc'], page: 1}),
 		}])
 		expect(router.currentRoute.value.query.sort).toBe('due_date:asc')
 		expect(taskList.sortByParam.value).toEqual({due_date: 'asc'})
-		expect(taskList.currentPage.value).toBe(page)
 	})
 
 	it('keeps the sort when re-opening the already open project via its link', async () => {
@@ -271,9 +268,10 @@ describe('useTaskList navigation and pagination', () => {
 		await router.push('/projects/2/21')
 		await flushPromises()
 
+		// A stale stored page is dropped: the list lazy-loads from page 1 now.
 		expect(listRequests()).toEqual([{
 			path: {project: 2, view: 21},
-			query: expect.objectContaining({sort_by: ['due_date'], order_by: ['asc'], page: 2}),
+			query: expect.objectContaining({sort_by: ['due_date'], order_by: ['asc'], page: 1}),
 		}])
 	})
 
@@ -299,15 +297,14 @@ describe('useTaskList navigation and pagination', () => {
 		expect(taskList.tasks.value).toEqual(currentTasks)
 	})
 
-	it('resets pagination when the user changes the sort', async () => {
+	it('reloads from the first page when the user changes the sort', async () => {
 		const {taskList} = await mountRoutedTaskList()
-		taskList.currentPage.value = 3
 		await flushPromises()
-		expect(taskList.currentPage.value).toBe(3)
 
+		sdk.projectViewTasksList.mockClear()
 		taskList.sortByParam.value = {due_date: 'asc'}
 		await flushPromises()
-		expect(taskList.currentPage.value).toBe(1)
 		expect(lastQuery().sort_by).toEqual(['due_date'])
+		expect(listRequests().every(r => r.query.page === 1)).toBe(true)
 	})
 })

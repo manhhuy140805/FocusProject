@@ -1,4 +1,4 @@
-import {queryOptions, type QueryKey} from '@tanstack/vue-query'
+import {infiniteQueryOptions, queryOptions, type QueryKey} from '@tanstack/vue-query'
 import {projectTasksList, projectViewTasksList, tasksList, tasksRead, tasksReadByIndex} from '@/client/generated'
 import type {
 	Label,
@@ -148,6 +148,10 @@ export const taskKeys = {
 		[...taskKeys.allLists, project, view, params] as const,
 	list: ({project = null, view = 0, params = {}}: TaskScope, page = 1) =>
 		[...taskKeys.lists, project, view, params, normalizePageNumber(page)] as const,
+	// The infinite variant holds every loaded page under one key, so the same
+	// 'tasks/list' prefix invalidations still cover it.
+	infiniteList: ({project = null, view = 0, params = {}}: TaskScope) =>
+		[...taskKeys.lists, project, view, params, 'infinite'] as const,
 	projectOf: (key: QueryKey): number | null | undefined => key[1] === 'list' || key[1] === 'all'
 		? key[2] as number | null
 		: undefined,
@@ -198,6 +202,23 @@ export function tasksQuery(scope: TaskScope = {}, requestedPage = 1) {
 	return queryOptions({
 		queryKey: taskKeys.list(scope, page),
 		queryFn: async ({signal}) => normalizeTaskList(await fetchTaskList(scope, page, signal)),
+	})
+}
+
+// Lazy-loading variant: every fetched page accumulates under one key, so the
+// list and table views can append pages while scrolling (hasNextPage comes
+// from the server's pagination metadata).
+export function tasksInfiniteQuery(scope: TaskScope = {}) {
+	return infiniteQueryOptions({
+		queryKey: taskKeys.infiniteList(scope),
+		queryFn: async ({signal, pageParam}) =>
+			normalizeTaskList(await fetchTaskList(scope, normalizePageNumber(pageParam as number), signal)),
+		initialPageParam: 1,
+		getNextPageParam: lastPage => (
+			lastPage.per_page > 0 && lastPage.page < lastPage.total_pages
+				? lastPage.page + 1
+				: undefined
+		),
 	})
 }
 

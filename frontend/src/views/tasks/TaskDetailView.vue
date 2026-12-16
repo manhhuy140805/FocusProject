@@ -20,9 +20,52 @@
 				:in-trash="trashedProject"
 			/>
 		</div>
+		<!-- Loading: skeleton mirroring the detail layout instead of a blank page. -->
+		<div
+			v-else-if="!visible"
+			class="task-view task-view--skeleton"
+			aria-hidden="true"
+		>
+			<div class="task-columns task-detail-layout mbs-2 task-workspace">
+				<div class="workspace-center">
+					<Skeleton
+						width="11rem"
+						height="0.9rem"
+						radius="sm"
+					/>
+					<div class="task-view-skeleton__title">
+						<Skeleton
+							width="2rem"
+							height="1.5rem"
+							radius="full"
+						/>
+						<Skeleton
+							width="55%"
+							height="1.75rem"
+							radius="md"
+						/>
+					</div>
+					<div class="details content description">
+						<Skeleton
+							:lines="4"
+							height="0.9rem"
+							radius="sm"
+						/>
+					</div>
+				</div>
+				<div class="task-view-skeleton__side">
+					<Skeleton
+						v-for="field in 6"
+						:key="field"
+						height="1.5rem"
+						radius="sm"
+					/>
+				</div>
+			</div>
+		</div>
 		<!-- Removing everything until the task is loaded to prevent empty initialization of other components -->
 		<div
-			v-else-if="visible"
+			v-else
 			class="task-view"
 		>
 			<div
@@ -210,6 +253,7 @@ import type {Action as MessageAction} from '@/message'
 import {useSetTaskSubscriptionMutation} from '@/client/queries/subscriptions'
 import {useRestoreTaskMutation} from '@/client/queries/trash'
 import {useFocusAfterRemoval} from '@/composables/useFocusAfterRemoval'
+import Skeleton from '@/components/misc/Skeleton.vue'
 
 const props = defineProps<{
 	taskId?: number,
@@ -846,6 +890,38 @@ async function setRelatedTasksActive() {
 </script>
 
 <style lang="scss" scoped>
+.task-view--skeleton {
+	.task-view-skeleton__title {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3, .75rem);
+		margin-block: var(--space-3, .75rem);
+	}
+
+	.task-view-skeleton__side {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3, .75rem);
+	}
+
+	.details.description {
+		padding: 0;
+	}
+
+	// The skeleton mimics the workspace grid without the interactive panel.
+	.task-workspace {
+		@media screen and (min-width: $tablet) {
+			grid-template-columns: calc(200% / 3 - .5rem) minmax(0, 1fr);
+			grid-template-areas: 'center sidebar';
+			column-gap: 1.5rem;
+		}
+
+		.task-view-skeleton__side {
+			grid-area: sidebar;
+		}
+	}
+}
+
 .task-view-container {
 	// simulate sass lighten($primary, 30) by increasing lightness 30% to 73%
 	--primary-light: hsla(var(--primary-h), var(--primary-s), 73%, var(--primary-a));

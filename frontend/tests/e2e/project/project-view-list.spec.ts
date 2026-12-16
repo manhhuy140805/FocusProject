@@ -149,7 +149,7 @@ test.describe('Project View List', () => {
 		await expect(page.locator('input.input[placeholder="Add a task…"]')).not.toBeVisible()
 	})
 
-	test('Should paginate for > 50 tasks', async ({authenticatedPage: page}) => {
+	test('Should lazy-load more tasks when scrolling to the end of the list', async ({authenticatedPage: page}) => {
 		await createProjects(1)
 		const tasks = await TaskFactory.create(100, {
 			id: '{increment}',
@@ -161,14 +161,15 @@ test.describe('Project View List', () => {
 		await expect(page.locator('.tasks')).toContainText(tasks[20].title)
 		await expect(page.locator('.tasks')).not.toContainText(tasks[99].title)
 
-		await page.locator('.card-content .pagination .pagination-link').filter({hasText: '2'}).click()
+		// The scroll sentinel sits below the list; scrolling to the bottom loads
+		// the next page and the already-loaded tasks stay in place.
+		await page.locator('.list-view__load-more').scrollIntoViewIfNeeded()
 
-		await expect(page).toHaveURL(/\?page=2/)
 		await expect(page.locator('.tasks')).toContainText(tasks[99].title)
-		await expect(page.locator('.tasks')).not.toContainText(tasks[20].title)
+		await expect(page.locator('.tasks')).toContainText(tasks[20].title)
 	})
 
-	test('Should not navigate to a negative page when clicking previous on the first page', async ({authenticatedPage: page}) => {
+	test('Should ignore a stale page query from old links', async ({authenticatedPage: page}) => {
 		await createProjects(1)
 		const tasks = await TaskFactory.create(100, {
 			id: '{increment}',
@@ -177,14 +178,9 @@ test.describe('Project View List', () => {
 		})
 		await page.goto('/projects/1/1?page=1')
 
+		// The list lazy-loads from the first page regardless of a legacy page param.
 		await expect(page.locator('.tasks')).toContainText(tasks[20].title)
-
-		const previous = page.locator('.card-content .pagination .pagination-previous')
-		await expect(previous).toHaveAttribute('aria-disabled', 'true')
-		await previous.click({force: true})
-
-		await expect(page).not.toHaveURL(/\?page=0/)
-		await expect(page.locator('.tasks')).toContainText(tasks[20].title)
+		await expect(page.locator('.tasks')).not.toContainText(tasks[99].title)
 		await expect(page.locator('.global-notification.is-danger, .global-notification.error')).not.toBeVisible()
 	})
 

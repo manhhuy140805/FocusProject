@@ -244,6 +244,24 @@
 								</tr>
 							</thead>
 							<tbody>
+								<!-- First load: skeleton rows instead of a spinner overlay. -->
+								<template v-if="isLoadingFirstPage">
+									<tr
+										v-for="row in 6"
+										:key="`skeleton-${row}`"
+										class="table-view__skeleton-row"
+										aria-hidden="true"
+									>
+										<td :colspan="visibleColumnCount || 1">
+											<Skeleton
+												height="1.1rem"
+												width="65%"
+												radius="sm"
+											/>
+										</td>
+									</tr>
+								</template>
+								<!-- tasks is empty during the first load, so no rows double up. -->
 								<tr
 									v-for="t in tasks"
 									:key="t.id"
@@ -389,6 +407,20 @@
 										/>
 									</td>
 								</tr>
+								<!-- Lazy-loading: skeleton row while the next page is in flight. -->
+								<tr
+									v-if="isFetchingNextPage"
+									class="table-view__skeleton-row"
+									aria-hidden="true"
+								>
+									<td :colspan="visibleColumnCount || 1">
+										<Skeleton
+											height="1.1rem"
+											width="45%"
+											radius="sm"
+										/>
+									</td>
+								</tr>
 							</tbody>
 						</table>
 					</div>
@@ -399,9 +431,10 @@
 						:autofocus="false"
 					/>
 
-					<Pagination
-						:total-pages="totalPages"
-						:current-page="currentPage"
+					<div
+						ref="loadMoreSentinel"
+						class="table-view__load-more"
+						aria-hidden="true"
 					/>
 				</Card>
 			</div>
@@ -410,7 +443,7 @@
 </template>
 
 <script setup lang="ts">
-import {computed, ref, type ComponentPublicInstance, type Ref, watch} from 'vue'
+import {computed, onBeforeUnmount, onMounted, ref, type ComponentPublicInstance, type Ref, watch} from 'vue'
 import {useRouter} from 'vue-router'
 
 import {useStorage} from '@vueuse/core'
@@ -432,7 +465,7 @@ import Icon from '@/components/misc/Icon'
 import Sort from '@/components/tasks/partials/Sort.vue'
 import FilterPopup from '@/components/project/partials/FilterPopup.vue'
 import DisplayPopup from '@/components/project/partials/DisplayPopup.vue'
-import Pagination from '@/components/misc/Pagination.vue'
+import Skeleton from '@/components/misc/Skeleton.vue'
 import Popup from '@/components/misc/Popup.vue'
 import AddTask from '@/components/tasks/AddTask.vue'
 
@@ -494,6 +527,7 @@ const SORT_BY_DEFAULT: SortBy = {
 }
 
 const activeColumns = useStorage('tableViewColumns', {...ACTIVE_COLUMNS_DEFAULT})
+const visibleColumnCount = computed(() => Object.values(activeColumns.value).filter(Boolean).length)
 const sortBy = useStorage<SortBy>('tableViewSortBy', {...SORT_BY_DEFAULT})
 
 const {options: displayOptions, isVisible, setOptions: setDisplayOptions} = useDisplayOptions()
@@ -516,12 +550,28 @@ const taskList = useTaskList(
 
 const {
 	params,
-	totalPages,
-	currentPage,
+	isLoadingFirstPage,
+	isFetchingNextPage,
+	hasMore,
+	loadNextPage,
 	sortByParam,
 } = taskList
 const loading = useDelayedLoading(taskList.loading)
 const tasks: Ref<TaskResponse[]> = taskList.tasks
+
+// Lazy-load the next page when the reader approaches the end of the table.
+const loadMoreSentinel = ref<HTMLElement | null>(null)
+let sentinelObserver: IntersectionObserver | undefined
+onMounted(() => {
+	sentinelObserver = new IntersectionObserver(entries => {
+		if (entries.some(entry => entry.isIntersecting)) void loadNextPage()
+	}, {rootMargin: '240px'})
+	watch(hasMore, active => {
+		if (active && loadMoreSentinel.value) sentinelObserver?.observe(loadMoreSentinel.value)
+		else sentinelObserver?.disconnect()
+	}, {immediate: true, flush: 'post'})
+})
+onBeforeUnmount(() => sentinelObserver?.disconnect())
 
 const updateTask = useUpdateTaskMutation()
 
@@ -759,6 +809,11 @@ function openTask(task: TaskResponse, event: MouseEvent) {
 .table-view__add-task {
 	padding: var(--space-4, 1rem);
 	border-block-start: 1px solid var(--border-subtle, var(--grey-200));
+}
+
+// Invisible scroll sentinel for the lazy next page.
+.table-view__load-more {
+	block-size: 1px;
 }
 
 .columns-filter {
