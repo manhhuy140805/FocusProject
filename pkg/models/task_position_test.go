@@ -917,6 +917,18 @@ func TestTaskPosition_CanUpdate_SubprojectTaskWithoutParentAccess(t *testing.T) 
 }
 
 func TestCalculateNewPositionsForTasksAppendsAtBottom(t *testing.T) {
+	for kind, name := range map[ProjectViewKind]string{
+		ProjectViewKindKanban: "kanban",
+		ProjectViewKindList:   "list",
+		ProjectViewKindTable:  "table",
+	} {
+		t.Run(name, func(t *testing.T) {
+			appendsAtBottomForKind(t, kind)
+		})
+	}
+}
+
+func appendsAtBottomForKind(t *testing.T, kind ProjectViewKind) {
 	db.LoadAndAssertFixtures(t)
 	s := db.NewSession()
 	defer s.Close()
@@ -925,12 +937,12 @@ func TestCalculateNewPositionsForTasksAppendsAtBottom(t *testing.T) {
 	require.NoError(t, err)
 	var view *ProjectView
 	for _, candidate := range views {
-		if candidate.ViewKind == ProjectViewKindKanban {
+		if candidate.ViewKind == kind {
 			view = candidate
 			break
 		}
 	}
-	require.NotNil(t, view, "project 1 fixtures must have a kanban view")
+	require.NotNil(t, view, "project 1 fixtures must have a kanban/list/table view")
 
 	highestPosition := &TaskPosition{}
 	exists, err := s.Where("project_view_id = ?", view.ID).
