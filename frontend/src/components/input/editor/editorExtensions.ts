@@ -3,6 +3,8 @@ import {nextTick, toValue, type MaybeRefOrGetter, type Ref} from 'vue'
 import StarterKit from '@tiptap/starter-kit'
 import {Extension, mergeAttributes, type Editor, type Extensions} from '@tiptap/core'
 import {Plugin, PluginKey} from '@tiptap/pm/state'
+import type {Decoration as PMDecoration} from '@tiptap/pm/view'
+import {Decoration, DecorationSet} from '@tiptap/pm/view'
 import {DOMParser as ProseMirrorDOMParser, type Node as ProseMirrorNode} from '@tiptap/pm/model'
 import {marked} from 'marked'
 
@@ -250,6 +252,42 @@ export function createEditorExtensions(deps: EditorExtensionDeps): Extensions {
 		},
 	})
 
+	// Tokens joined by hyphens or double hyphens ("--shadow-xs", "FEDESIGN-31",
+	// "$bp-mobile") read as one word, so they must never wrap at the hyphen.
+	// Decorations only: the document text stays untouched, so saving keeps the
+	// original characters.
+	const NoBreakHyphenatedTokens = Extension.create({
+		name: 'noBreakHyphenatedTokens',
+
+		addProseMirrorPlugins() {
+			return [
+				new Plugin({
+					key: new PluginKey('noBreakHyphenatedTokens'),
+					props: {
+						decorations(state) {
+							const decorations: PMDecoration[] = []
+							state.doc.descendants((node, pos) => {
+								if (!node.isText || !node.text) return
+								// "--shadow-xs", "FEDESIGN-31", "$bp-mobile": an optional `--`
+								// prefix, then word characters joined by hyphen segments.
+								const tokenPattern = /(?:--)?[\w$@]+(?:[-–][\w./$@]+)+/g
+								let match
+								while ((match = tokenPattern.exec(node.text)) !== null) {
+									decorations.push(Decoration.inline(
+										pos + match.index,
+										pos + match.index + match[0].length,
+										{style: 'white-space: nowrap'},
+									))
+								}
+							})
+							return DecorationSet.create(state.doc, decorations)
+						},
+					},
+				}),
+			]
+		},
+	})
+
 	const PasteHandler = Extension.create({
 		name: 'pasteHandler',
 
@@ -329,6 +367,7 @@ export function createEditorExtensions(deps: EditorExtensionDeps): Extensions {
 		ListKeymapWithJoin,
 		DeleteSelectionBeforeEnter,
 		BlockquoteWithCommentId,
+		NoBreakHyphenatedTokens,
 
 		CodeBlockLowlight.configure({
 			lowlight: createLowlight(common),
