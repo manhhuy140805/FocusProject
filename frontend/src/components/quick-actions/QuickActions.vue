@@ -1241,8 +1241,11 @@ onBeforeUnmount(() => {
 }
 
 .results {
+	// Takes the space the capped dialog leaves and scrolls internally, so the
+	// outer scrollbar (on the modal layer) never appears.
+	flex: 1 1 auto;
+	min-block-size: 0;
 	inline-size: 100%;
-	max-block-size: min(60vh, 32rem);
 	overflow-y: auto;
 	text-align: start;
 	color: var(--text-primary);
