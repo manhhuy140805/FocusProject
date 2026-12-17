@@ -15,6 +15,7 @@ import type {QuickAddPrefill} from '@/helpers/quickAddPrefill'
 const sdk = vi.hoisted(() => ({
 	teamsList: vi.fn(async () => ({data: {items: []}})),
 	tasksList: vi.fn(async () => ({data: {items: []}})),
+	tasksReadByIndex: vi.fn(async () => ({data: {}})),
 	labelsList: vi.fn(async () => ({data: {items: [], total_pages: 1}})),
 	projectsList: vi.fn(async () => ({data: {items: [], total_pages: 1}})),
 	projectsRead: vi.fn(async () => ({data: {id: 1, title: 'Test'}})),
@@ -294,5 +295,30 @@ describe('QuickActions', () => {
 		expect(wrapper.text()).not.toContain('Navigate: Dashboard')
 		expect(wrapper.text()).not.toContain('Theme: Dark')
 		expect(wrapper.text()).toContain('New task')
+	})
+
+	it('resolves a ticket-code query to its task', async () => {
+		sdk.tasksReadByIndex.mockImplementation(async () => ({
+			data: {id: 126, title: 'Fix login redirect', project_id: 3, index: 126, identifier: 'CNF-126', done: false},
+		}))
+		const {wrapper, errors} = await mountQuickActions(null)
+
+		await wrapper.get('input.input').setValue('CNF-126')
+		await flushPromises()
+
+		expect(sdk.tasksReadByIndex).toHaveBeenCalledWith({path: {project: 'CNF', index: 126}})
+		const taskRows = wrapper.findAllComponents({name: 'SingleTaskInlineReadonly'})
+		expect(taskRows.some(row => (row.props('task') as {title?: string} | undefined)?.title === 'Fix login redirect')).toBe(true)
+		expect(errors).toEqual([])
+	})
+
+	it('does not resolve a plain-text query through the by-index endpoint', async () => {
+		const {wrapper, errors} = await mountQuickActions(null)
+
+		await wrapper.get('input.input').setValue('just some words')
+		await flushPromises()
+
+		expect(sdk.tasksReadByIndex).not.toHaveBeenCalled()
+		expect(errors).toEqual([])
 	})
 })
