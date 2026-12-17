@@ -1445,7 +1445,7 @@ test.describe('Task', () => {
 			await page.goto(`/projects/${projects[0].id}/4`)
 			await page.locator('.bucket .task').filter({hasText: tasks[0].title}).click()
 			await expect(page.locator('.task-view')).toBeVisible()
-			await expect(page).toHaveURL(`/tasks/${tasks[0].id}/${tasks[0].index}`)
+			await expect(page).toHaveURL(`/tasks/${projects[0].id}-${tasks[0].index}`)
 
 			const fileChooserPromise = page.waitForEvent('filechooser')
 			await clickTaskAction(page, 'Add attachments')
@@ -1455,7 +1455,7 @@ test.describe('Task', () => {
 
 			await uploadAttachmentAndVerify(page, tasks[0].id)
 			await expect(page.locator('.task-view')).toBeVisible()
-			await expect(page).toHaveURL(`/tasks/${tasks[0].id}/${tasks[0].index}`)
+			await expect(page).toHaveURL(`/tasks/${projects[0].id}-${tasks[0].index}`)
 		})
 
 		test('Escape closes a menu or picker in the task detail without navigating', async ({authenticatedPage: page}) => {
@@ -1484,7 +1484,7 @@ test.describe('Task', () => {
 			await page.keyboard.press('Escape')
 			await expect(datepicker).toBeHidden()
 			await expect(page.locator('.task-view')).toBeVisible()
-			await expect(page).toHaveURL(`/tasks/${tasks[0].id}/${tasks[0].index}`)
+			await expect(page).toHaveURL(`/tasks/${projects[0].id}-${tasks[0].index}`)
 		})
 
 		test('Opens a PDF attachment in a preview modal', async ({authenticatedPage: page}) => {
