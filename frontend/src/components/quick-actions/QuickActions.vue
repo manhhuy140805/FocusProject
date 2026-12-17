@@ -1241,14 +1241,24 @@ onBeforeUnmount(() => {
 }
 
 .results {
-	// Takes the space the capped dialog leaves and scrolls internally, so the
-	// outer scrollbar (on the modal layer) never appears.
+	// On desktop the capped dialog leaves the space and this list scrolls
+	// internally, so the outer scrollbar (on the modal layer) never appears.
+	// The mobile layout flows uncapped in the page container, so the list
+	// keeps its own height bound there.
 	flex: 1 1 auto;
 	min-block-size: 0;
 	inline-size: 100%;
 	overflow-y: auto;
 	text-align: start;
 	color: var(--text-primary);
+
+	@media screen and (min-width: $tablet) {
+		max-block-size: none;
+	}
+
+	@media screen and (max-width: $tablet) {
+		max-block-size: min(60vh, 32rem);
+	}
 }
 
 .search-summary {
