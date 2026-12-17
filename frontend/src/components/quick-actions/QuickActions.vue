@@ -1104,13 +1104,13 @@ onBeforeUnmount(() => {
 	align-items: center;
 	gap: var(--space-2);
 	padding-inline: var(--space-4);
-	min-block-size: 3.75rem;
+	min-block-size: 4rem;
 	border-block-end: 1px solid var(--border-subtle);
 
 	.action-input-icon {
 		flex: 0 0 auto;
 		color: var(--text-secondary);
-		font-size: .95rem;
+		font-size: 1.05rem;
 	}
 
 	.input {
@@ -1120,7 +1120,7 @@ onBeforeUnmount(() => {
 		background: transparent;
 		box-shadow: none;
 		padding-inline: 0;
-		font-size: 1.125rem;
+		font-size: 1.25rem;
 
 		&:focus {
 			box-shadow: none;
@@ -1180,8 +1180,8 @@ onBeforeUnmount(() => {
 
 .filter-chip {
 	flex: 0 0 auto;
-	block-size: 1.75rem;
-	padding-inline: var(--space-3);
+	block-size: 2rem;
+	padding-inline: var(--space-4);
 	border: 1px solid transparent;
 	border-radius: var(--radius-full);
 	background: transparent;
@@ -1284,8 +1284,29 @@ onBeforeUnmount(() => {
 	font-weight: normal;
 	text-align: start;
 	text-transform: none;
-	padding: .5rem var(--space-4);
+	padding: .625rem var(--space-4);
 	cursor: pointer;
+
+	// Task results are chip cards: the chip itself (SingleTaskInlineReadonly)
+	// carries the border and the row only frames it.
+	&:has(.task) {
+		padding-block: .375rem;
+		padding-inline: var(--space-3);
+
+		:deep(.task) {
+			inline-size: 100%;
+			border: 1px solid var(--border-subtle);
+			border-radius: var(--radius-md);
+			background: var(--surface-primary);
+			transition: border-color var(--transition-fast, 120ms ease);
+		}
+
+		&:hover :deep(.task),
+		&:focus :deep(.task),
+		&[aria-current='true'] :deep(.task) {
+			border-color: color-mix(in srgb, var(--accent-primary) 35%, transparent);
+		}
+	}
 
 	&:focus,
 	&:hover {
