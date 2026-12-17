@@ -1176,6 +1176,9 @@ onBeforeUnmount(() => {
 	padding: var(--space-2) var(--space-3);
 	overflow-x: auto;
 	border-block-end: 1px solid var(--border-subtle);
+	// Never shrink vertically: the overflow-x above would let the flex column
+	// squeeze this row and clip the chips when the dialog hits its height cap.
+	flex-shrink: 0;
 }
 
 .filter-chip {
@@ -1373,6 +1376,8 @@ onBeforeUnmount(() => {
 }
 
 .shortcut-hints {
+	flex-shrink: 0;
+
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--space-3);
