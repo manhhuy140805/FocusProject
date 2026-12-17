@@ -211,10 +211,10 @@ import {type ComponentPublicInstance, computed, ref, watch, watchEffect, onBefor
 import {useQuickAddMode} from '@/composables/useQuickAddMode'
 import {useI18n} from 'vue-i18n'
 import {useRouter} from 'vue-router'
-import {taskRoute} from '@/helpers/task'
+import {parseTaskAddress, taskRoute} from '@/helpers/task'
 
 import {useTasks} from '@/composables/useTasks'
-import {useQueries} from '@tanstack/vue-query'
+import {useQueries, useQuery} from '@tanstack/vue-query'
 import {teamSearchQuery, useCreateTeamMutation} from '@/client/queries/teams'
 import type {Team as ITeam} from '@/client/generated'
 import {refDebounced} from '@vueuse/core'
@@ -242,7 +242,7 @@ import {success} from '@/message'
 
 import type {Task as ITask, Label} from '@/client/generated'
 import type {IconProp} from '@fortawesome/fontawesome-svg-core'
-import type {TaskFilterParams} from '@/client/queries/tasks'
+import {taskByIndexQuery, type TaskFilterParams} from '@/client/queries/tasks'
 import {
 	createProjectDraft,
 	isSavedFilterProject,
@@ -307,6 +307,24 @@ const foundTasks = computed(() => taskSearchParams.value
 const createTeamMutation = useCreateTeamMutation()
 
 const active = computed(() => baseStore.quickActionsActive)
+
+// A query shaped like a ticket code (CNF-126) resolves directly through the
+// by-index endpoint, so the exact ticket can be opened even though the text
+// search would never find the identifier inside a title.
+const ticketAddress = computed(() => {
+	const address = parseTaskAddress(query.value.trim())
+	return address?.kind === 'code' ? address : null
+})
+const ticketTaskQuery = useQuery(computed(() => ({
+	...taskByIndexQuery(
+		ticketAddress.value?.projectKey ?? '',
+		ticketAddress.value?.index ?? 0,
+	),
+	enabled: active.value && ticketAddress.value !== null && selectedCmd.value === null,
+	meta: {handlesError: true},
+})))
+const foundTicketTask = computed(() => ticketTaskQuery.data.value ?? null)
+
 
 watchEffect(() => {
 	if (!active.value) {
@@ -415,7 +433,7 @@ const results = computed<Result[]>(() => {
 			type: ACTION_TYPE.TASK,
 			title: t('quickActions.tasks'),
 			typeLabel: t('quickActions.resultTypes.task'),
-			items: foundTasks.value,
+			items: foundTicketTask.value ? [foundTicketTask.value, ...foundTasks.value] : foundTasks.value,
 		},
 		{
 			type: ACTION_TYPE.LABELS,
@@ -748,6 +766,7 @@ const foundTeams = computed(() => teamQueries.value.flatMap(result => result.dat
 const teamSearchLoading = computed(() => teamQueries.value.some(result => result.isFetching))
 const loading = useDelayedLoading(() =>
 	taskQuery.isFetching.value ||
+	ticketTaskQuery.isFetching.value ||
 	projectList.isLoading ||
 	teamSearchLoading.value || createTeamMutation.isPending.value,
 )

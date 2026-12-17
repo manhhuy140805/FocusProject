@@ -207,6 +207,15 @@ export function taskIdByIndexQuery(project: string, index: number) {
 	})
 }
 
+// The full task behind a ticket-code address (/tasks/CNF-126), e.g. for the
+// quick actions' direct ticket-code match.
+export function taskByIndexQuery(project: string, index: number) {
+	return queryOptions({
+		queryKey: [...taskKeyRoot, 'by-index', project, index] as const,
+		queryFn: async () => normalizeTask((await tasksReadByIndex({path: {project, index}})).data),
+	})
+}
+
 export function tasksQuery(scope: TaskScope = {}, requestedPage = 1) {
 	const page = normalizePageNumber(requestedPage)
 	return queryOptions({
