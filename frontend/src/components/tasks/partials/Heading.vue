@@ -6,7 +6,9 @@
 		<p
 			v-if="ticketCode"
 			class="heading__ticket-code"
-		>{{ ticketCode }}</p>
+		>
+			{{ ticketCode }}
+		</p>
 		<div class="heading__title-line task-properties">
 			<Done
 				:is-done="task.done"

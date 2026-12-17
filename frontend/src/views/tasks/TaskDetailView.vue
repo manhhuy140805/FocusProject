@@ -966,8 +966,12 @@ async function setRelatedTasksActive() {
 	padding-inline: .5rem;
 	background-color: var(--site-background);
 
+	// Breathe on the left from desktop up, matching the page-level
+	// padding-inline of the other views; the right edge stays tight so the
+	// detail panel keeps its full-bleed look.
 	@media screen and (min-width: $desktop) {
 		padding: 1rem;
+		padding-inline-start: var(--space-6);
 	}
 
 	@media screen and (min-width: $bp-laptop) {
@@ -977,6 +981,7 @@ async function setRelatedTasksActive() {
 		// The app content's header-height top padding is the only outer
 		// spacing; the shell spans the full width and depth below the header.
 		padding: 0;
+		padding-inline-start: var(--space-6);
 	}
 }
 
