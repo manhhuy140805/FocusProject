@@ -6,6 +6,9 @@ import {
 	getTaskIdentifier,
 	getHexColor,
 	getTicketCodeFromTitle,
+	parseTaskAddress,
+	taskAddressCode,
+	taskRoute,
 	parseRepeatAfter,
 	repeatAfterToSeconds,
 	mergeTask,
@@ -249,5 +252,51 @@ describe('getTicketCodeFromTitle', () => {
 	it('returns an empty string for missing titles', () => {
 		expect(getTicketCodeFromTitle(null)).toBe('')
 		expect(getTicketCodeFromTitle('')).toBe('')
+	})
+})
+
+describe('task detail addresses', () => {
+	it('parses the legacy numeric id', () => {
+		expect(parseTaskAddress('123')).toEqual({kind: 'id', id: 123})
+		expect(parseTaskAddress('0')).toBeNull()
+		expect(parseTaskAddress('-5')).toBeNull()
+	})
+
+	it('parses the ticket code form', () => {
+		expect(parseTaskAddress('PROJ-97')).toEqual({kind: 'code', projectKey: 'PROJ', index: 97})
+		expect(parseTaskAddress('3-97')).toEqual({kind: 'code', projectKey: '3', index: 97})
+		expect(parseTaskAddress('WEB-APP-97')).toEqual({kind: 'code', projectKey: 'WEB-APP', index: 97})
+		expect(parseTaskAddress('PROJ/97')).toBeNull()
+		expect(parseTaskAddress('PROJ-0')).toBeNull()
+		expect(parseTaskAddress('abc')).toBeNull()
+		expect(parseTaskAddress('12abc')).toBeNull()
+		expect(parseTaskAddress('')).toBeNull()
+	})
+
+	it('builds the canonical code from a usable identifier', () => {
+		expect(taskAddressCode({project_id: 3, index: 97, identifier: 'PROJ-97'})).toBe('PROJ-97')
+	})
+
+	it('falls back to the project id when the identifier lacks the index', () => {
+		expect(taskAddressCode({project_id: 3, index: 97, identifier: 'TEST'})).toBe('3-97')
+		expect(taskAddressCode({project_id: 3, index: 97, identifier: ''})).toBe('3-97')
+	})
+
+	it('returns null without a usable index', () => {
+		expect(taskAddressCode({project_id: 3, index: 0, identifier: 'PROJ-0'})).toBeNull()
+		expect(taskAddressCode({project_id: 0, index: 0, identifier: ''})).toBeNull()
+	})
+
+	it('routes tasks to the single-segment ticket-code address', () => {
+		expect(taskRoute({id: 5, project_id: 3, index: 97, identifier: 'PROJ-97'}))
+			.toEqual({name: 'task.detail', params: {id: 'PROJ-97'}})
+		expect(taskRoute({id: 5, project_id: 3, index: 97, identifier: ''}))
+			.toEqual({name: 'task.detail', params: {id: '3-97'}})
+	})
+
+	it('keeps the legacy numeric address for tasks without an index', () => {
+		expect(taskRoute({id: 5, project_id: 0, index: 0, identifier: ''}))
+			.toEqual({name: 'task.detail', params: {id: 5}})
+		expect(taskRoute(null)).toEqual({name: 'home'})
 	})
 })

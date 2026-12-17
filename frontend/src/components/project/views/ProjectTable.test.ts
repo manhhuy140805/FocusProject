@@ -238,8 +238,8 @@ describe('ProjectTable', () => {
 		await wrapper.get('tbody tr').trigger('click')
 		await flushPromises()
 
-		// The detail route now carries the per-project ticket code: /tasks/:project/:index.
-		expect(router.currentRoute.value.path).toBe('/tasks/1/1')
+		// The detail route carries the per-project ticket code: /tasks/<project>-<index>.
+		expect(router.currentRoute.value.path).toBe('/tasks/1-1')
 	})
 
 	it('leaves clicks on row controls alone', async () => {

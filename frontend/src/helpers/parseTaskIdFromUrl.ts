@@ -1,4 +1,6 @@
 import {getFullBaseUrl} from '@/helpers/getFullBaseUrl'
+import type {TaskAddress} from '@/helpers/task'
+import {parseTaskAddress} from '@/helpers/task'
 import {useConfigStore} from '@/stores/config'
 
 interface AppBase {
@@ -38,9 +40,11 @@ function getAcceptedBases(): AppBase[] {
 	return bases
 }
 
-// Task id when `href` is this app's task detail route (current origin or configured
-// frontend url, base path aware), else null.
-export function parseTaskIdFromUrl(href: string): number | null {
+// The task a `href` addresses when it is this app's task detail route (current
+// origin or configured frontend url, base path aware), else null. Accepts the
+// legacy numeric id (/tasks/123) and the canonical ticket code (/tasks/PROJ-97,
+// including the retired two-segment /tasks/3/97 form).
+export function parseTaskAddressFromUrl(href: string): TaskAddress | null {
 	if (!href) {
 		return null
 	}
@@ -62,14 +66,12 @@ export function parseTaskIdFromUrl(href: string): number | null {
 			continue
 		}
 
-		const rest = url.pathname.slice(prefix.length)
-		if (!/^\d+$/.test(rest)) {
-			continue
-		}
-
-		const id = Number(rest)
-		if (id > 0) {
-			return id
+		// The retired two-segment form (/tasks/3/97) reads as the equivalent
+		// ticket code; malformed two-segment paths ("by/upcoming") still fail
+		// the code syntax below.
+		const address = parseTaskAddress(url.pathname.slice(prefix.length).replaceAll('/', '-'))
+		if (address) {
+			return address
 		}
 	}
 

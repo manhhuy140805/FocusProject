@@ -40,11 +40,13 @@
 
 <script lang="ts" setup>
 import {computed, inject} from 'vue'
+import {useQuery} from '@tanstack/vue-query'
 
 import type {TaskResponse} from '@/client/queries/tasks'
+import {taskIdByIndexQuery} from '@/client/queries/tasks'
 import {getTaskIdentifier} from '@/helpers/task'
 import {getProjectTitle} from '@/helpers/getProjectTitle'
-import {parseTaskIdFromUrl} from '@/helpers/parseTaskIdFromUrl'
+import {parseTaskAddressFromUrl} from '@/helpers/parseTaskIdFromUrl'
 import {useTask} from '@/composables/useTask'
 import {useBaseStore} from '@/stores/base'
 import {useProjects} from '@/composables/useProjects'
@@ -72,10 +74,28 @@ const providedProjectId = inject(taskLinkCurrentProjectIdKey, null)
 
 const currentProjectId = computed(() => providedProjectId?.value ?? (baseStore.currentProjectId || undefined))
 
-const taskId = computed(() => parseTaskIdFromUrl(props.href))
+// Task links carry either the legacy numeric id (/tasks/5) or the canonical
+// ticket code (/tasks/PROJ-97); the code resolves to the id once, shared by
+// every pill for the same ticket.
+const address = computed(() => parseTaskAddressFromUrl(props.href))
+const byIndex = useQuery(computed(() => ({
+	...taskIdByIndexQuery(
+		address.value?.kind === 'code' ? address.value.projectKey : '',
+		address.value?.kind === 'code' ? address.value.index : 0,
+	),
+	enabled: address.value?.kind === 'code',
+})))
+const taskId = computed(() => {
+	if (address.value?.kind === 'id') return address.value.id
+	if (address.value?.kind === 'code') return byIndex.data.value ?? null
+	return null
+})
 const query = useTask(() => taskId.value ?? 0)
 const state = computed<PillState>(() => {
-	if (taskId.value === null) return {status: 'invalid'}
+	if (address.value === null) return {status: 'invalid'}
+	if (taskId.value === null) {
+		return {status: byIndex.isError.value ? 'error' : 'loading'}
+	}
 	if (query.data.value) return {status: 'loaded', task: query.data.value}
 	return {status: query.isError.value ? 'error' : 'loading'}
 })

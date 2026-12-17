@@ -4,6 +4,7 @@ import {saveLastVisited} from '@/helpers/saveLastVisited'
 import {getSensitiveParam} from '@/helpers/sensitiveQueryParams'
 
 import {getProjectViewId} from '@/helpers/projectView'
+import {parseTaskAddress} from '@/helpers/task'
 import {parseDateOrString} from '@/helpers/time/parseDateOrString'
 import {getNextWeekDate} from '@/helpers/time/getNextWeekDate'
 import {LINK_SHARE_HASH_PREFIX} from '@/constants/linkShareHash'
@@ -267,10 +268,19 @@ const router = createRouter({
 			},
 		},
 		{
+			// Task detail addresses are either the legacy numeric id (/tasks/123)
+			// or the canonical per-project ticket code (/tasks/PROJ-97). The view
+			// canonicalizes legacy addresses to their code once the task is known.
 			path: '/tasks/:id',
 			name: 'task.detail',
 			component: () => import('@/views/tasks/TaskDetailView.vue'),
-			props: route => ({ taskId: Number(route.params.id as string) }),
+			props: route => {
+				const address = parseTaskAddress(String(route.params.id as string))
+				if (address?.kind === 'code') {
+					return {projectKey: address.projectKey, index: address.index}
+				}
+				return {taskId: address?.id}
+			},
 		},
 		{
 			path: '/tasks/by/upcoming',
@@ -295,15 +305,13 @@ const router = createRouter({
 			}),
 		},
 		{
-			// Canonical per-project address: /tasks/:project/:index where project
-			// is a numeric id or the project's textual identifier and index is the
-			// per-project ticket number.
+			// Retired two-segment per-project address (/tasks/3/97): redirect to
+			// the canonical single-segment ticket code (/tasks/3-97).
 			path: '/tasks/:project/:index',
-			name: 'task.detail.byIndex',
-			component: () => import('@/views/tasks/TaskDetailView.vue'),
-			props: route => ({
-				projectKey: String(route.params.project as string),
-				index: Number(route.params.index as string),
+			redirect: to => ({
+				path: `/tasks/${to.params.project}-${to.params.index}`,
+				query: to.query,
+				hash: to.hash,
 			}),
 		},
 		{

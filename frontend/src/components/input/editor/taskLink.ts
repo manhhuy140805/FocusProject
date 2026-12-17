@@ -2,7 +2,7 @@ import {Node} from '@tiptap/core'
 import {Plugin, PluginKey} from '@tiptap/pm/state'
 import {VueNodeViewRenderer} from '@tiptap/vue-3'
 
-import {parseTaskIdFromUrl} from '@/helpers/parseTaskIdFromUrl'
+import {parseTaskAddressFromUrl} from '@/helpers/parseTaskIdFromUrl'
 
 import TaskLinkView from './TaskLinkView.vue'
 
@@ -50,7 +50,7 @@ export const TaskLink = Node.create({
 				priority: 100,
 				getAttrs: (element) => {
 					const href = element.getAttribute('href') ?? ''
-					if (parseTaskIdFromUrl(href) === null) {
+					if (parseTaskAddressFromUrl(href) === null) {
 						return false
 					}
 					if (element.textContent?.trim() !== href) {
@@ -96,7 +96,7 @@ export const TaskLink = Node.create({
 							return false
 						}
 						const text = slice.content.textBetween(0, slice.content.size, ' ').trim()
-						if (/\s/.test(text) || parseTaskIdFromUrl(text) === null) {
+						if (/\s/.test(text) || parseTaskAddressFromUrl(text) === null) {
 							return false
 						}
 						return this.editor.commands.insertContent({
