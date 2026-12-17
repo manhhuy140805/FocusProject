@@ -422,7 +422,11 @@ $modal-width: 1024px;
 	inset-block-start: 3rem;
 	transform: translate(-50%, 0);
 	max-block-size: calc(100dvh - 6rem);
-	overflow: auto;
+	// The card scrolls its results internally: no outer scrollbar, the dialog
+	// stays fixed in place no matter how many results come back.
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
 
 	[dir="rtl"] & {
 		transform: translate(50%, 0);
@@ -433,6 +437,12 @@ $modal-width: 1024px;
 		transform: none;
 		max-block-size: none;
 		overflow: visible;
+		display: block;
+	}
+
+	:deep(.card) {
+		flex: 1 1 auto;
+		min-block-size: 0;
 	}
 }
 

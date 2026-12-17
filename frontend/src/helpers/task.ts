@@ -41,18 +41,60 @@ export function createReminderDraft(data: Partial<TaskReminder> = {}): TaskRemin
 	}
 }
 
+// A task detail address is either a legacy numeric task id (`123`) or a
+// per-project ticket code (`PROJ-97`, `3-97`). Digits-only always means the
+// legacy id; anything ending in `-<digits>` (or the retired `/` separator)
+// addresses a task by its project and ticket index.
+export type TaskAddress = {kind: 'id', id: number} | {kind: 'code', projectKey: string, index: number}
+
+export function parseTaskAddress(address: string): TaskAddress | null {
+	if (!address || /[/?#]/.test(address)) {
+		return null
+	}
+	if (/^\d+$/.test(address)) {
+		const id = Number(address)
+		return id > 0 ? {kind: 'id', id} : null
+	}
+	const match = /^(.+?)[-/](\d+)$/.exec(address)
+	if (!match) {
+		return null
+	}
+	const index = Number(match[2])
+	if (index <= 0) {
+		return null
+	}
+	return {kind: 'code', projectKey: match[1], index}
+}
+
+// The canonical ticket code for a task: its textual identifier ("PROJ-97")
+// when the project has one and it really ends in the task's index (identifiers
+// without a usable index suffix would produce an unparseable address), else
+// "<project id>-<index>". Null when the task has no usable index, in which
+// case the legacy numeric id applies.
+export function taskAddressCode(task: Pick<Task, 'project_id' | 'index' | 'identifier'>): string | null {
+	if ((task.index ?? 0) <= 0) {
+		return null
+	}
+	const indexSuffix = `-${task.index}`
+	if (task.identifier && task.identifier.endsWith(indexSuffix) && task.identifier.length > indexSuffix.length) {
+		return task.identifier
+	}
+	if ((task.project_id ?? 0) > 0) {
+		return `${task.project_id}-${task.index}`
+	}
+	return null
+}
+
 // The canonical task detail address uses the per-project ticket code
 // (project + index) so URLs stay meaningful within their project. Tasks
 // without a usable index keep the legacy numeric-id address.
-export function taskRoute(task: Pick<Task, 'id' | 'project_id' | 'index'> | null | undefined) {
+export function taskRoute(task: Pick<Task, 'id' | 'project_id' | 'index' | 'identifier'> | null | undefined) {
 	if (!task?.id) {
 		return {name: 'home'}
 	}
-	if ((task.project_id ?? 0) > 0 && (task.index ?? 0) > 0) {
-		return {
-			name: 'task.detail.byIndex',
-			params: {project: String(task.project_id), index: String(task.index)},
-		}
+	const code = taskAddressCode(task)
+	if (code) {
+		return {name: 'task.detail', params: {id: code}}
 	}
 	return {name: 'task.detail', params: {id: task.id}}
 }

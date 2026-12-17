@@ -3,72 +3,72 @@
 		class="task"
 		:data-is-overdue="isOverdue() || undefined"
 	>
-		<span>
+		<span class="task__title-line">
+			<span
+				v-if="ticketCode"
+				class="task-code"
+			>{{ ticketCode }}</span>
+			<span class="task__title-text">
+				<!-- Show any parent tasks to make it clear this task is a sub task of something -->
+				<span
+					v-if="typeof task.related_tasks?.parenttask !== 'undefined'"
+					class="parent-tasks"
+				>
+					<template v-for="(pt, i) in task.related_tasks.parenttask">
+						{{ pt.title }}<template v-if="(i + 1) < (task.related_tasks.parenttask?.length ?? 0)">,&nbsp;</template>
+					</template>
+					&rsaquo;
+				</span>
+				{{ task.title }}
+			</span>
+		</span>
+
+		<span class="task__meta-line">
 			<span
 				v-if="showProject && typeof project !== 'undefined'"
 				v-tooltip="$t('task.detail.belongsToProject', {project: project.title})"
 				class="task-project"
-				:class="{'mie-2': task.hex_color !== ''}"
 			>
+				<ColorBubble
+					v-if="task.hex_color !== ''"
+					:color="getHexColor(task.hex_color)"
+				/>
 				{{ project.title }}
 			</span>
-
-			<ColorBubble
-				v-if="task.hex_color !== ''"
-				:color="getHexColor(task.hex_color)"
-				class="mie-1"
-			/>
 
 			<PriorityLabel
 				:priority="task.priority ?? 0"
 				:done="task.done"
 			/>
 
-			<!-- Show any parent tasks to make it clear this task is a sub task of something -->
-			<span
-				v-if="typeof task.related_tasks?.parenttask !== 'undefined'"
-				class="parent-tasks"
-			>
-				<template v-for="(pt, i) in task.related_tasks.parenttask">
-					{{ pt.title }}<template v-if="(i + 1) < (task.related_tasks.parenttask?.length ?? 0)">,&nbsp;</template>
-				</template>
-				&rsaquo;
-			</span>
-			{{ task.title }}
-		</span>
-
-		<Labels
-			v-if="(task.labels?.length ?? 0) > 0"
-			class="labels mis-2 mie-1"
-			:labels="task.labels ?? []"
-		/>
-
-		<AssigneeList
-			v-if="(task.assignees?.length ?? 0) > 0"
-			:assignees="task.assignees ?? []"
-			:avatar-size="20"
-			class="mis-1"
-			:inline="true"
-		/>
-
-		<span
-			v-if="dueDate"
-			v-tooltip="formatDateLong(task.due_date)"
-			class="dueDate"
-		>
-			<OverdueIndicator
-				v-if="isOverdue()"
-				class="mie-1"
+			<Labels
+				v-if="(task.labels?.length ?? 0) > 0"
+				class="labels"
+				:labels="task.labels ?? []"
 			/>
-			<time
-				:datetime="formatISO(task.due_date)"
-				class="is-italic"
-			>
-				{{ $t('task.detail.due', {at: formatDisplayDate(task.due_date)}) }}
-			</time>
-		</span>
 
-		<span>
+			<AssigneeList
+				v-if="(task.assignees?.length ?? 0) > 0"
+				:assignees="task.assignees ?? []"
+				:avatar-size="20"
+				:inline="true"
+			/>
+
+			<span
+				v-if="dueDate"
+				v-tooltip="formatDateLong(task.due_date)"
+				class="dueDate"
+			>
+				<OverdueIndicator
+					v-if="isOverdue()"
+				/>
+				<time
+					:datetime="formatISO(task.due_date)"
+				>
+					{{ $t('task.detail.due', {at: formatDisplayDate(task.due_date)}) }}
+				</time>
+			</span>
+
 			<span
 				v-if="(task.attachments?.length ?? 0) > 0"
 				class="project-task-icon"
@@ -89,18 +89,18 @@
 			>
 				<Icon icon="history" />
 			</span>
+
+			<ChecklistSummary :task="task" />
+
+			<progress
+				v-if="(task.percent_done ?? 0) > 0"
+				class="progress is-small"
+				:value="(task.percent_done ?? 0) * 100"
+				max="100"
+			>
+				{{ (task.percent_done ?? 0) * 100 }}%
+			</progress>
 		</span>
-
-		<ChecklistSummary :task="task" />
-
-		<progress
-			v-if="(task.percent_done ?? 0) > 0"
-			class="progress is-small"
-			:value="(task.percent_done ?? 0) * 100"
-			max="100"
-		>
-			{{ (task.percent_done ?? 0) * 100 }}%
-		</progress>
 	</div>
 </template>
 
@@ -108,7 +108,7 @@
 import {computed} from 'vue'
 import {parseDateOrNull} from '@/helpers/parseDateOrNull'
 
-import {getHexColor} from '@/helpers/task'
+import {getHexColor, taskAddressCode} from '@/helpers/task'
 import type {Task as ITask} from '@/client/generated'
 
 import PriorityLabel from '@/components/tasks/partials/PriorityLabel.vue'
@@ -133,6 +133,11 @@ const props = withDefaults(defineProps<{
 const projectList = useProjects()
 
 const dueDate = computed(() => parseDateOrNull(props.task.due_date))
+
+// The ticket code mirrors the canonical task address (see Heading), so the
+// chip and the detail page name the task the same way.
+const ticketCode = computed(() => taskAddressCode(props.task)
+	?? (props.task.index ? `#${props.task.index}` : ''))
 // Not a computed: `new Date()` is no reactive dependency, so it would never refresh.
 function isOverdue() {
 	return dueDate.value !== null && dueDate.value <= new Date() && !props.task.done
@@ -141,57 +146,96 @@ const project = computed(() => projectList.projects[props.task.project_id ?? 0])
 </script>
 
 <style lang="scss" scoped>
+// Two-line chip: the title line carries the ticket code and the title, the
+// meta line carries project, priority, labels, assignees and dates. The card
+// chrome (border, background) is added by the embedding view, so lists like
+// the trash stay borderless.
 .task {
 	display: flex;
-	flex-wrap: wrap;
-	transition: background-color $transition;
-	align-items: center;
+	flex-direction: column;
+	gap: .25rem;
+	min-inline-size: 0;
+	padding: .375rem .625rem;
 	cursor: pointer;
-	border-radius: $radius;
-	border: 2px solid transparent;
-
-	text-overflow: ellipsis;
-	word-wrap: break-word;
-	word-break: break-word;
-	//display: -webkit-box;
-	hyphens: auto;
-	-webkit-line-clamp: 4;
-	-webkit-box-orient: vertical;
 	overflow: hidden;
-
-	//flex: 1 0 50%;
-
-	.dueDate {
-		display: inline-block;
-		margin-inline-start: 5px;
-	}
 
 	&[data-is-overdue] .dueDate {
 		color: var(--danger-text);
 	}
+}
+
+.task__title-line {
+	display: flex;
+	align-items: baseline;
+	gap: .5rem;
+	min-inline-size: 0;
+}
+
+.task-code {
+	flex: 0 0 auto;
+	padding: .1rem .4rem;
+	border-radius: var(--radius-full);
+	background: color-mix(in srgb, var(--accent-primary) 10%, transparent);
+	color: var(--accent-primary);
+	font-family: var(--font-mono, monospace);
+	font-size: var(--text-meta-xs, .75rem);
+	font-weight: 600;
+	letter-spacing: .02em;
+	line-height: 1.4;
+	white-space: nowrap;
+}
+
+.task__title-text {
+	min-inline-size: 0;
+	overflow: hidden;
+	color: var(--text-primary, var(--text));
+	font-size: var(--text-body);
+	font-weight: 500;
+	line-height: 1.4;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+
+	span.parent-tasks {
+		color: var(--grey-500);
+		font-weight: 400;
+		margin-inline-end: .25rem;
+	}
+}
+
+.task__meta-line {
+	display: flex;
+	align-items: center;
+	gap: .5rem;
+	flex-wrap: wrap;
+	min-inline-size: 0;
+	color: var(--text-secondary, var(--grey-500));
+	font-size: var(--text-meta);
 
 	.task-project {
-		inline-size: auto;
-		color: var(--grey-400);
-		font-size: .9rem;
+		display: inline-flex;
+		align-items: center;
+		gap: .25rem;
+		color: var(--text-secondary, var(--grey-500));
+		font-weight: 500;
+		white-space: nowrap;
+	}
+
+	.dueDate {
+		display: inline-flex;
+		align-items: center;
+		gap: .25rem;
 		white-space: nowrap;
 	}
 
 	.avatar {
 		border-radius: 50%;
-		vertical-align: bottom;
-		margin-inline-start: .5rem;
-		block-size: 21px;
-		inline-size: 21px;
+		block-size: 20px;
+		inline-size: 20px;
 	}
 
 	.project-task-icon {
-		margin-inline-start: 6px;
-
-		&:not(:first-of-type) {
-			margin-inline-start: 8px;
-		}
-
+		color: var(--text-secondary, var(--grey-500));
+		font-size: .85rem;
 	}
 
 	a {
@@ -208,10 +252,9 @@ const project = computed(() => projectList.projects[props.task.project_id ?? 0])
 		color: var(--grey-500);
 	}
 
-	span.parent-tasks {
-		color: var(--grey-500);
-		inline-size: auto;
-		margin-inline-start: .25rem;
+	.progress {
+		flex: 1 1 6rem;
+		min-inline-size: 4rem;
 	}
 }
 </style>

@@ -1,7 +1,14 @@
 <template>
 	<div class="heading">
-		<!-- The title renders like a plain heading: no separate ticket-code
-			line above it. Codes that live inside the title text stay there. -->
+		<!-- A small ticket code above the title (e.g. PROJ-97), matching the
+			canonical task address. Titles that carry the code inside their
+			text keep rendering it there. -->
+		<p
+			v-if="ticketCode"
+			class="heading__ticket-code"
+		>
+			{{ ticketCode }}
+		</p>
 		<div class="heading__title-line task-properties">
 			<Done
 				:is-done="task.done"
@@ -62,6 +69,7 @@ import {ref, computed, nextTick, onMounted, onBeforeUnmount, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
 
 import {error} from '@/message'
+import {taskAddressCode} from '@/helpers/task'
 import CustomTransition from '@/components/misc/CustomTransition.vue'
 import Done from '@/components/misc/Done.vue'
 import TaskTypeCombobox from '@/components/tasks/workspace/TaskTypeCombobox.vue'
@@ -88,6 +96,12 @@ const loading = useDelayedLoading(updateTask.isPending)
 // Remount the title element per task revision, so the contenteditable DOM
 // never goes stale after edits.
 const taskKey = computed(() => `${props.task.id}-${props.task.updated ?? ''}`)
+
+// The ticket code shown above the title mirrors the canonical address
+// (identifier when usable, else "<project id>-<index>"), falling back to the
+// bare #index when neither applies.
+const ticketCode = computed(() => taskAddressCode(props.task)
+	?? (props.task.index ? `#${props.task.index}` : ''))
 
 // Hyphenated compounds like "qa-admin" count as one word: they must not
 // break across lines. CSS cannot stop the browser from breaking after a
@@ -263,6 +277,14 @@ async function cancel(event: KeyboardEvent) {
 	align-items: stretch;
 	gap: .25rem;
 	text-transform: none;
+}
+
+.heading__ticket-code {
+	margin-block: 0;
+	font-size: var(--text-meta);
+	font-weight: 600;
+	letter-spacing: .02em;
+	color: var(--grey-500);
 }
 
 // One compact row: color bubble, ticket code, done indicator and title.

@@ -64,6 +64,12 @@ export function findCachedTaskIdByKey(client: QueryClient, projectKey: string, i
 		return (project?.identifier ?? '') === projectKey
 	}
 
+	// The detail cache is the most precise source: a task just opened by its
+	// legacy numeric id sits here even when no list or board holds it.
+	for (const [, task] of client.getQueriesData<TaskResponse>({queryKey: taskKeys.details})) {
+		if (task && matches(task)) return task.id
+	}
+
 	const scan = (tasks: readonly TaskResponse[] | undefined): number | undefined => {
 		for (const task of tasks ?? []) {
 			if (matches(task)) return task.id

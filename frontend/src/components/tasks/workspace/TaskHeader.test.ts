@@ -128,8 +128,8 @@ describe('TaskHeader', () => {
 		await flushPromises()
 
 		expect(copy).toHaveBeenCalledOnce()
-		// The canonical link uses the per-project ticket address.
-		expect(copy.mock.calls[0]![0]).toBe(new URL('/tasks/7/7', window.location.origin).href)
+		// The canonical link uses the per-project ticket code.
+		expect(copy.mock.calls[0]![0]).toBe(new URL('/tasks/7-7', window.location.origin).href)
 		expect(message.success).toHaveBeenCalledWith({message: 'task.detail.linkCopied'})
 	})
 

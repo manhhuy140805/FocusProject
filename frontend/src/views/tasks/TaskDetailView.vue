@@ -201,7 +201,7 @@ import {useTask} from '@/composables/useTask'
 import {fetchTaskIdByIndex} from '@/client/queries/tasks'
 import {findCachedTaskIdByKey} from '@/client/queries/taskCache'
 import {useQueryClient} from '@tanstack/vue-query'
-import {createTaskDraft, mergeTask} from '@/helpers/task'
+import {createTaskDraft, mergeTask, taskAddressCode} from '@/helpers/task'
 
 import type {Task as ITask} from '@/client/generated'
 import type {ProjectResponse} from '@/client/queries/projects'
@@ -577,7 +577,7 @@ function resetSections() {
 	revealSectionsWithData()
 }
 
-// Resolution of /tasks/:project/:index addresses. Re-runs whenever the
+// Resolution of ticket-code addresses (/tasks/PROJ-97). Re-runs whenever the
 // address changes: navigating from one ticket to another reuses this
 // component, so the id has to be resolved again. After the id is known the
 // regular task query takes over; failures mirror the by-id error handling
@@ -588,17 +588,18 @@ watch(
 		if (!projectKey || !index || props.taskId) {
 			return
 		}
+		// The caches come first: a task opened right before (for example a
+		// canonicalization replace away from its legacy numeric address) is
+		// already known, and trashed projects' read endpoints 404 so the API
+		// could not resolve those addresses at all.
+		const cachedId = findCachedTaskIdByKey(queryClient, projectKey, index)
+		if (cachedId !== undefined) {
+			resolvedTaskId.value = cachedId
+			return
+		}
 		try {
 			resolvedTaskId.value = await fetchTaskIdByIndex(projectKey, index)
 		} catch (e) {
-			// The API cannot resolve addresses of tasks in trashed projects
-			// (their read endpoints 404). The caches still hold the task the
-			// user navigated from, so fall back to it before giving up.
-			const cachedId = findCachedTaskIdByKey(queryClient, projectKey, index)
-			if (cachedId !== undefined) {
-				resolvedTaskId.value = cachedId
-				return
-			}
 			const action = taskLoadErrorAction(e)
 			if (action?.action === 'notFound') {
 				router.replace({name: 'not-found'})
@@ -608,6 +609,19 @@ watch(
 		}
 	},
 	{immediate: true},
+)
+
+// Legacy numeric addresses (/tasks/97) rewrite to the canonical ticket code
+// (PROJ-97) once the task is known, so copied or shared links always carry the
+// unambiguous per-project form.
+watch(
+	() => taskQuery.task.value ? taskAddressCode(taskQuery.task.value) : null,
+	code => {
+		if (!code || String(route.params.id ?? '') === code) {
+			return
+		}
+		router.replace({name: 'task.detail', params: {id: code}, query: route.query, hash: route.hash})
+	},
 )
 
 watch(taskQuery.task, async (loaded, previous) => {
@@ -952,8 +966,12 @@ async function setRelatedTasksActive() {
 	padding-inline: .5rem;
 	background-color: var(--site-background);
 
+	// Breathe on the left from desktop up, matching the page-level
+	// padding-inline of the other views; the right edge stays tight so the
+	// detail panel keeps its full-bleed look.
 	@media screen and (min-width: $desktop) {
 		padding: 1rem;
+		padding-inline-start: var(--space-6);
 	}
 
 	@media screen and (min-width: $bp-laptop) {
@@ -963,6 +981,7 @@ async function setRelatedTasksActive() {
 		// The app content's header-height top padding is the only outer
 		// spacing; the shell spans the full width and depth below the header.
 		padding: 0;
+		padding-inline-start: var(--space-6);
 	}
 }
 

@@ -70,6 +70,15 @@ describe('Heading', () => {
 		message.error.mockClear()
 	})
 
+	it('shows the ticket code above the title', async () => {
+		const wrapper = await mountHeading()
+
+		const code = wrapper.get('.heading__ticket-code')
+		// The fixture identifier ("TEST") lacks the index suffix, so the
+		// fallback "<project id>-<index>" applies.
+		expect(code.text()).toBe('7-7')
+	})
+
 	it('renders the title read-only until it is clicked', async () => {
 		const wrapper = await mountHeading()
 		const title = wrapper.get('h1.title')

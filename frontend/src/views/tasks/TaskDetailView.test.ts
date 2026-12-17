@@ -6,6 +6,7 @@ import {createMemoryHistory, createRouter, type RouteLocationRaw} from 'vue-rout
 
 const sdk = vi.hoisted(() => ({
 	tasksRead: vi.fn(),
+	tasksReadByIndex: vi.fn(),
 	patchTasksRead: vi.fn(),
 	tasksList: vi.fn(async () => ({data: {items: []}})),
 	projectTasksList: vi.fn(async () => ({data: {items: []}})),
@@ -60,8 +61,9 @@ function dueDatePicker(wrapper: VueWrapper) {
 	return wrapper.findAllComponents(Datepicker)[0]!
 }
 
-async function mountDetail(taskId = 1, {visited = [], stubs = {}}: {visited?: RouteLocationRaw[], stubs?: Record<string, unknown>} = {}) {
+async function mountDetail(taskId = 1, {visited = [], stubs = {}, props, beforeMount}: {visited?: RouteLocationRaw[], stubs?: Record<string, unknown>, props?: Record<string, unknown>, beforeMount?: (client: QueryClient) => void} = {}) {
 	queryClient = new QueryClient({defaultOptions: {queries: {retry: false}}})
+	beforeMount?.(queryClient)
 	const router = createRouter({
 		history: createMemoryHistory(),
 		routes: [
@@ -77,7 +79,7 @@ async function mountDetail(taskId = 1, {visited = [], stubs = {}}: {visited?: Ro
 	}
 	const wrapper = shallowMount(TaskDetailView, {
 		attachTo: document.body,
-		props: {
+		props: props ?? {
 			taskId,
 		},
 		global: {
@@ -395,6 +397,49 @@ describe('TaskDetailView Plane detail layout', () => {
 		expect(wrapper.findComponent({name: 'TaskProperties'}).exists()).toBe(true)
 		expect(wrapper.findComponent({name: 'TaskHeader'}).exists()).toBe(true)
 		expect(wrapper.findComponent({name: 'ActivityPanel'}).exists()).toBe(true)
+	})
+
+})
+
+describe('TaskDetailView addresses', () => {
+	beforeEach(() => {
+		sdk.tasksRead.mockReset()
+		sdk.tasksRead.mockImplementation(async ({path}: {path: {task: number}}) => ({
+			data: serverTask(path.task, {project_id: 3, index: 97, identifier: 'PROJ-97'}),
+		}))
+		sdk.tasksReadByIndex.mockReset()
+		sdk.tasksReadByIndex.mockImplementation(async ({path}: {path: {project: string, index: number}}) => ({
+			data: serverTask(5, {project_id: 3, index: 97, identifier: 'PROJ-97'}),
+		}))
+	})
+
+	it('rewrites a legacy numeric address to the canonical ticket code', async () => {
+		const wrapper = await mountDetail(1, {visited: ['/tasks/1']})
+
+		await flushPromises()
+		expect(wrapper.vm.$router.currentRoute.value.path).toBe('/tasks/PROJ-97')
+	})
+
+	it('resolves a ticket-code address through the by-index endpoint', async () => {
+		const wrapper = await mountDetail(1, {props: {projectKey: 'PROJ', index: 97}})
+
+		await flushPromises()
+		expect(sdk.tasksReadByIndex).toHaveBeenCalledWith(expect.objectContaining({path: {project: 'PROJ', index: 97}}))
+		expect(sdk.tasksRead).toHaveBeenCalledWith(expect.objectContaining({path: {task: 5}}))
+	})
+
+	it('resolves a ticket-code address from the detail cache without an api call', async () => {
+		const wrapper = await mountDetail(1, {
+			props: {projectKey: '3', index: 97},
+			beforeMount: client => client.setQueryData(
+				taskKeys.detail(7),
+				serverTask(7, {project_id: 3, index: 97, identifier: 'PROJ-97'}),
+			),
+		})
+
+		await flushPromises()
+		expect(sdk.tasksReadByIndex).not.toHaveBeenCalled()
+		expect(sdk.tasksRead).toHaveBeenCalledWith(expect.objectContaining({path: {task: 7}}))
 	})
 
 })

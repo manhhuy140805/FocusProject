@@ -197,6 +197,16 @@ export async function fetchTaskIdByIndex(project: string, index: number): Promis
 	return result.data.id
 }
 
+// Resolves a ticket-code address (/tasks/PROJ-97) to the numeric task id for
+// readers that only take an id, e.g. task link pills. Its own query key so
+// many pills for the same ticket share one lookup.
+export function taskIdByIndexQuery(project: string, index: number) {
+	return queryOptions({
+		queryKey: [...taskKeyRoot, 'id-by-index', project, index] as const,
+		queryFn: () => fetchTaskIdByIndex(project, index),
+	})
+}
+
 export function tasksQuery(scope: TaskScope = {}, requestedPage = 1) {
 	const page = normalizePageNumber(requestedPage)
 	return queryOptions({
