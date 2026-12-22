@@ -69,11 +69,24 @@ start_tunnel() {
     fi
 }
 
+start_bot() {
+    # Optional FreePi bot worker (see docs/deploy/bot-server.vi.md).
+    if [ -x "$HOME/scripts/bot-services.sh" ]; then
+        "$HOME/scripts/bot-services.sh" start >> "$LOG_DIR/bot-boot.log" 2>&1 || true
+        echo "[Bot] bot-services started (or already running)."
+    fi
+    if [ -x "$HOME/scripts/telegram-services.sh" ] && [ -f "$HOME/.config/freepi-bot/telegram.env" ]; then
+        "$HOME/scripts/telegram-services.sh" start >> "$LOG_DIR/bot-boot.log" 2>&1 || true
+        echo "[Bot] telegram relay started (or already running)."
+    fi
+}
+
 start_services() {
     echo "=== Starting Services [$(date '+%Y-%m-%d %H:%M:%S')] ==="
     start_ssh
     start_app
     start_tunnel
+    start_bot
 }
 
 stop_services() {
