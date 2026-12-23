@@ -88,8 +88,8 @@
 				"discoverableByEmail": "Permetti agli altri di aggiungermi a gruppi o progetti cercando il mio indirizzo email",
 				"playSoundWhenDone": "Riproduci un suono quando le attività vengono contrassegnate come completate",
 				"allowIconChanges": "Mostra loghi speciali durante determinati periodi",
-				"alwaysShowBucketTaskCount": "Mostra sempre il conteggio delle attività nelle colonne Kanban",
-				"defaultTaskRelationType": "Tipo di relazione attività predefinita",
+				"alwaysShowBucketTicketCount": "Mostra sempre il conteggio delle attività nelle colonne Kanban",
+				"defaultTicketRelationType": "Tipo di relazione attività predefinita",
 				"weekStart": "La settimana inizia di",
 				"weekStartSunday": "Domenica",
 				"weekStartMonday": "Lunedì",
@@ -97,7 +97,7 @@
 				"defaultProject": "Progetto predefinito",
 				"defaultView": "Vista predefinita",
 				"timezone": "Fuso orario",
-				"overdueTasksRemindersTime": "Orario d'invio delle e-mail per attività scadute",
+				"overdueTicketsRemindersTime": "Orario d'invio delle e-mail per attività scadute",
 				"filterUsedOnOverview": "Filtro utilizzato nella panoramica",
 				"minimumPriority": "Priorità minima delle attività visibili",
 				"dateDisplay": "Formato data",
@@ -119,7 +119,7 @@
 			},
 			"sections": {
 				"personalInformation": "Informazioni Personali",
-				"taskAndNotifications": "Progetti e Attività",
+				"ticketAndNotifications": "Progetti e Attività",
 				"privacy": "Privacy",
 				"localization": "Posizione",
 				"appearance": "Aspetto e comportamento"
@@ -344,8 +344,8 @@
 			"add": "Aggiungi",
 			"addPlaceholder": "Aggiungi un'attività…",
 			"empty": "Questo progetto è attualmente vuoto.",
-			"newTaskCta": "Crea un'attività.",
-			"editTask": "Modifica Attività"
+			"newTicketCta": "Crea un'attività.",
+			"editTicket": "Modifica Attività"
 		},
 		"gantt": {
 			"title": "Gantt",
@@ -355,20 +355,20 @@
 			"day": "Giorno",
 			"hour": "Ora",
 			"chartLabel": "Progetto diagramma di Gantt",
-			"taskBarsForRow": "Barre delle attività per riga {rowId}",
-			"taskBarLabel": "Attività: {task}. Da {startDate} a {endDate}. {dateType}. Clicca per modificare, trascina per spostare.",
+			"ticketBarsForRow": "Barre delle attività per riga {rowId}",
+			"ticketBarLabel": "Attività: {ticket}. Da {startDate} a {endDate}. {dateType}. Clicca per modificare, trascina per spostare.",
 			"scheduledDates": "Date previste",
 			"estimatedDates": "Date stimate",
-			"resizeStartDate": "Ridimensiona la data di inizio per l'attività {task}",
-			"resizeEndDate": "Ridimensiona la data di fine per l'attività {task}",
+			"resizeStartDate": "Ridimensiona la data di inizio per l'attività {ticket}",
+			"resizeEndDate": "Ridimensiona la data di fine per l'attività {ticket}",
 			"timelineHeader": "Intestazione linea temporale con mesi e giorni",
 			"monthsRow": "Riga mesi",
 			"daysRow": "Riga giorni",
 			"monthLabel": "Mese: {month}",
 			"dayLabel": "Giorno: {weekday}, {date}",
 			"dayLabelToday": "Oggi: {weekday}, {date}",
-			"taskAriaLabel": "Attività: {task}",
-			"taskAriaLabelById": "Attività {id}"
+			"ticketAriaLabel": "Attività: {ticket}",
+			"ticketAriaLabelById": "Attività {id}"
 		},
 		"table": {
 			"title": "Tabella",
@@ -385,9 +385,9 @@
 			"defaultBucketHint": "Quando si creano attività senza specificare una lista, verranno aggiunte a questa lista.",
 			"defaultBucketSavedSuccess": "Lista predefinita salvata con successo.",
 			"deleteLast": "Impossibile eliminare l'ultima lista.",
-			"addTaskPlaceholder": "Inserisci il nuovo titolo dell'attività…",
-			"addTask": "Aggiungi un'attività",
-			"addAnotherTask": "Aggiungi un'altra attività",
+			"addTicketPlaceholder": "Inserisci il nuovo titolo dell'attività…",
+			"addTicket": "Aggiungi un'attività",
+			"addAnotherTicket": "Aggiungi un'altra attività",
 			"addBucket": "Crea nuova lista",
 			"addBucketPlaceholder": "Inserisci il titolo della nuova lista…",
 			"deleteHeaderBucket": "Elimina la lista",
@@ -643,8 +643,8 @@
 			"horizontalRuleTooltip": "Dividi una sezione.",
 			"text": "Testo",
 			"textTooltip": "Inizia a digitare del testo semplice.",
-			"taskList": "Elenco attività",
-			"taskListTooltip": "Crea un elenco con caselle di controllo.",
+			"ticketList": "Elenco attività",
+			"ticketListTooltip": "Crea un elenco con caselle di controllo.",
 			"undo": "Annulla",
 			"redo": "Ripristina",
 			"placeholder": "Digita del testo o premi '/' per vedere più opzioni…",
@@ -745,7 +745,7 @@
 			}
 		}
 	},
-	"task": {
+	"ticket": {
 		"new": "Crea un'attività",
 		"createSuccess": "Attività creata.",
 		"addReminder": "Aggiungi un promemoria…",
@@ -761,7 +761,7 @@
 			"overdue": "Mostra attività scadute",
 			"fromuntil": "Attività dal {from} al {until}",
 			"select": "Seleziona intervallo di date",
-			"noTasks": "Nessuna attività — Buona giornata!",
+			"noTickets": "Nessuna attività — Buona giornata!",
 			"filterByLabel": "Filtra per etichetta {label}",
 			"clearLabelFilter": "Cancella filtro etichetta"
 		},
@@ -797,7 +797,7 @@
 			"labels": "Etichette",
 			"percentDone": "Progresso",
 			"priority": "Priorità",
-			"relatedTasks": "Attività Collegate",
+			"relatedTickets": "Attività Collegate",
 			"reminders": "Promemoria",
 			"repeat": "Ripeti",
 			"comment": "{count} commento | {count} commenti",
@@ -810,14 +810,14 @@
 		"subscription": {
 			"subscribedProject": "Sei iscritto a questo progetto e riceverai avvisato delle modifiche.",
 			"notSubscribedProject": "Non sei iscritto a questo progetto e non riceverai notifiche per le modifiche.",
-			"subscribedTask": "Sei iscritto a questa attività e verrai notificato delle modifiche.",
-			"notSubscribedTask": "Non sei iscritto a questa attività e non verrai notificato delle modifiche.",
+			"subscribedTicket": "Sei iscritto a questa attività e verrai notificato delle modifiche.",
+			"notSubscribedTicket": "Non sei iscritto a questa attività e non verrai notificato delle modifiche.",
 			"subscribe": "Iscriviti",
 			"unsubscribe": "Disiscriviti",
 			"subscribeSuccessProject": "Ora sei iscritto a questo progetto",
 			"unsubscribeSuccessProject": "Ora non sei più iscritto a questo progetto",
-			"subscribeSuccessTask": "Sei iscritto a questa attività",
-			"unsubscribeSuccessTask": "Non sei più iscritto a questa attività"
+			"subscribeSuccessTicket": "Sei iscritto a questa attività",
+			"unsubscribeSuccessTicket": "Non sei più iscritto a questa attività"
 		},
 		"attachment": {
 			"title": "Allegati",
@@ -895,10 +895,10 @@
 			"delete": "Elimina Collegamento Attività",
 			"deleteText1": "Confermi di voler eliminare questo collegamento all'attività?",
 			"select": "Seleziona un tipo di collegamento",
-			"taskRequired": "Seleziona un'attività o inserisci il nuovo titolo.",
+			"ticketRequired": "Seleziona un'attività o inserisci il nuovo titolo.",
 			"kinds": {
-				"subtask": "Sotto-attività | Sotto-attività",
-				"parenttask": "Attività Principale | Attività Principali",
+				"subticket": "Sotto-attività | Sotto-attività",
+				"parentticket": "Attività Principale | Attività Principali",
 				"related": "Attività Correlata | Attività Correlate",
 				"duplicateof": "Duplicato Di | Duplicati Di",
 				"duplicates": "Duplicato | Duplicati",
@@ -1017,7 +1017,7 @@
 		"toggleMenu": "Attiva / Disattiva Menù",
 		"quickSearch": "Apri barra di ricerca / azione rapida",
 		"then": "e dopo",
-		"task": {
+		"ticket": {
 			"title": "Pagina Attività",
 			"done": "Segna l'attività come completata / da completare",
 			"assign": "Assegna questa attività a un utente",
@@ -1062,12 +1062,12 @@
 		},
 		"gantt": {
 			"title": "Diagramma di Gantt",
-			"moveTaskLeft": "Sposta attività a data precedente",
-			"moveTaskRight": "Sposta l'attività in data successiva",
-			"expandTaskLeft": "Espandi inizio attività a data precedente",
-			"expandTaskRight": "Espandi fine attività a data successiva",
-			"shrinkTaskLeft": "Riduci l'attività dalla data di inizio",
-			"shrinkTaskRight": "Riduci l'attività dalla data di fine"
+			"moveTicketLeft": "Sposta attività a data precedente",
+			"moveTicketRight": "Sposta l'attività in data successiva",
+			"expandTicketLeft": "Espandi inizio attività a data precedente",
+			"expandTicketRight": "Espandi fine attività a data successiva",
+			"shrinkTicketLeft": "Riduci l'attività dalla data di inizio",
+			"shrinkTicketRight": "Riduci l'attività dalla data di fine"
 		}
 	},
 	"menu": {
@@ -1107,17 +1107,17 @@
 	"quickActions": {
 		"commands": "Comandi",
 		"placeholder": "Digita un comando o cerca…",
-		"tasks": "Attività",
+		"tickets": "Attività",
 		"projects": "Progetti",
 		"teams": "Gruppi",
 		"labels": "Etichette",
 		"newProject": "Inserire il titolo del nuovo progetto…",
-		"newTask": "Inserisci il titolo della nuova attività…",
+		"newTicket": "Inserisci il titolo della nuova attività…",
 		"newTeam": "Inserisci il nome del nuovo gruppo…",
-		"createTask": "Crea un'attività nel progetto attuale ({title})",
+		"createTicket": "Crea un'attività nel progetto attuale ({title})",
 		"createProject": "Crea un progetto",
 		"cmds": {
-			"newTask": "Nuova attività",
+			"newTicket": "Nuova attività",
 			"newProject": "Nuovo progetto",
 			"newTeam": "Nuovo gruppo"
 		}
@@ -1173,8 +1173,8 @@
 		"4010": "Non è possibile relazionare un'attività con se stessa.",
 		"4011": "L'allegato dell'attività non esiste.",
 		"4012": "L'allegato dell'attività è troppo grande.",
-		"4013": "Il parametro di ordinamento dei task non è valido.",
-		"4014": "L' ordinamento dei task non è valido.",
+		"4013": "Il parametro di ordinamento dei ticket non è valido.",
+		"4014": "L' ordinamento dei ticket non è valido.",
 		"4015": "Il commento all'attività non esiste.",
 		"4016": "Campo attività non valido.",
 		"4017": "Comparatore di filtri attività non valido.",

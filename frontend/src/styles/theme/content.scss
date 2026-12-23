@@ -5,9 +5,9 @@
 	}
 }
 
-// Task detail sections are h2 for a correct heading outline but keep the
+// Ticket detail sections are h2 for a correct heading outline but keep the
 // smaller, denser OpenProject section-heading look: 1rem, semibold.
-.content h2.task-section-title {
+.content h2.ticket-section-title {
 	font-size: 1rem;
 	// Wins over the global h2 { font-weight: 400 !important } rule.
 	font-weight: 600 !important;

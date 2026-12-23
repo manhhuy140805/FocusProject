@@ -12,7 +12,7 @@ import BlockquoteCommentView from './BlockquoteCommentView.vue'
  *
  * A Vue NodeView renders the in-app header + chevron when the surrounding
  * component (Comments.vue) provides a `commentReplyContext`. Outside that
- * context (task descriptions, etc.) the NodeView falls back to a plain
+ * context (ticket descriptions, etc.) the NodeView falls back to a plain
  * blockquote.
  */
 export const BlockquoteWithCommentId = Blockquote.extend({

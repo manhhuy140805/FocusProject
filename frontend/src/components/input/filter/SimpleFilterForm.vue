@@ -7,10 +7,10 @@ import {formatDate} from '@/helpers/time/formatDate'
 import {createDateFromString} from '@/helpers/time/createDateFromString'
 import FancyCheckbox from '@/components/input/FancyCheckbox.vue'
 import DatepickerWithRange from '@/components/date/DatepickerWithRange.vue'
-import PrioritySelect from '@/components/tasks/partials/PrioritySelect.vue'
-import EditLabels from '@/components/tasks/partials/EditLabels.vue'
-import EditAssignees from '@/components/tasks/partials/EditAssignees.vue'
-import ProjectSearch from '@/components/tasks/partials/ProjectSearch.vue'
+import PrioritySelect from '@/components/tickets/partials/PrioritySelect.vue'
+import EditLabels from '@/components/tickets/partials/EditLabels.vue'
+import EditAssignees from '@/components/tickets/partials/EditAssignees.vue'
+import ProjectSearch from '@/components/tickets/partials/ProjectSearch.vue'
 import XButton from '@/components/input/Button.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import Icon from '@/components/misc/Icon'
@@ -153,7 +153,7 @@ const priority = computed({
 				:id="`${id}-due`"
 				class="label"
 			>
-				{{ t('task.attributes.dueDate') }}
+				{{ t('ticket.attributes.dueDate') }}
 			</div>
 			<div class="due-date">
 				<DatepickerWithRange
@@ -185,7 +185,7 @@ const priority = computed({
 				:model-value="model.due.kind === 'before'"
 				@update:modelValue="setOverdue"
 			>
-				{{ t('task.show.overdue') }}
+				{{ t('ticket.show.overdue') }}
 			</FancyCheckbox>
 		</div>
 		<div
@@ -197,7 +197,7 @@ const priority = computed({
 				:id="`${id}-labels`"
 				class="label"
 			>
-				{{ t('task.attributes.labels') }}
+				{{ t('ticket.attributes.labels') }}
 			</div>
 			<EditLabels
 				class="filter-labels"
@@ -205,7 +205,7 @@ const priority = computed({
 				:model-value="labels"
 				:creatable="false"
 				:placeholder="t('filters.simple.labelPlaceholder')"
-				:aria-label="t('task.attributes.labels')"
+				:aria-label="t('ticket.attributes.labels')"
 				@update:modelValue="update({labelIds: $event.map(label => label.id!)})"
 			/>
 		</div>
@@ -218,14 +218,14 @@ const priority = computed({
 				:id="`${id}-assignees`"
 				class="label"
 			>
-				{{ t('task.attributes.assignees') }}
+				{{ t('ticket.attributes.assignees') }}
 			</div>
 			<EditAssignees
 				:model-value="assignees"
 				:project-id="props.projectId"
 				:filter="isSelectableAssignee"
 				:placeholder="t('filters.simple.assigneePlaceholder')"
-				:aria-label="t('task.attributes.assignees')"
+				:aria-label="t('ticket.attributes.assignees')"
 				@update:modelValue="update({assignees: ($event ?? []).map(user => user.username!)})"
 			/>
 		</div>
@@ -287,7 +287,7 @@ const priority = computed({
 	align-items: center;
 }
 
-// EditLabels' tighter padding suits the task detail; match the other filter inputs here.
+// EditLabels' tighter padding suits the ticket detail; match the other filter inputs here.
 .filter-labels {
 	:deep(.input-wrapper) {
 		padding: 0 !important;

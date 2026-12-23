@@ -95,7 +95,7 @@
 				"defaultProject": "Projet par défaut",
 				"defaultView": "Vue par défaut",
 				"timezone": "Fuseau horaire",
-				"overdueTasksRemindersTime": "Heure du courriel de rappel des tâches en retard",
+				"overdueTicketsRemindersTime": "Heure du courriel de rappel des tâches en retard",
 				"filterUsedOnOverview": "Filtre enregistré utilisé sur la vue d’ensemble",
 				"minimumPriority": "Priorité minimale de la tâche visible",
 				"dateDisplay": "Format d'affichage de la date",
@@ -112,7 +112,7 @@
 			},
 			"sections": {
 				"personalInformation": "Informations personnelles",
-				"taskAndNotifications": "Projets & Tâches",
+				"ticketAndNotifications": "Projets & Tâches",
 				"privacy": "Confidentialité",
 				"localization": "Paramètres régionaux",
 				"appearance": "Apparence et comportement"
@@ -328,8 +328,8 @@
 			"add": "Ajouter",
 			"addPlaceholder": "Ajouter une tâche…",
 			"empty": "Ce projet est actuellement vide.",
-			"newTaskCta": "Créer une tâche.",
-			"editTask": "Modifier la tâche"
+			"newTicketCta": "Créer une tâche.",
+			"editTicket": "Modifier la tâche"
 		},
 		"gantt": {
 			"title": "Gantt",
@@ -339,20 +339,20 @@
 			"day": "Jour",
 			"hour": "Heure",
 			"chartLabel": "Diagramme de Gantt du projet",
-			"taskBarsForRow": "Barres de tâches pour la ligne {rowId}",
-			"taskBarLabel": "Tâche : {task}. De {startDate} à {endDate}. {dateType}. Cliquez pour modifier, faites glisser pour déplacer.",
+			"ticketBarsForRow": "Barres de tâches pour la ligne {rowId}",
+			"ticketBarLabel": "Tâche : {ticket}. De {startDate} à {endDate}. {dateType}. Cliquez pour modifier, faites glisser pour déplacer.",
 			"scheduledDates": "Dates prévues",
 			"estimatedDates": "Dates estimées",
-			"resizeStartDate": "Redimensionner la date de début de la tâche {task}",
-			"resizeEndDate": "Redimensionner la date de fin de la tâche {task}",
+			"resizeStartDate": "Redimensionner la date de début de la tâche {ticket}",
+			"resizeEndDate": "Redimensionner la date de fin de la tâche {ticket}",
 			"timelineHeader": "En-tête de la chronologie avec mois et jours",
 			"monthsRow": "Ligne des mois",
 			"daysRow": "Lignes des jours",
 			"monthLabel": "Mois : {month}",
 			"dayLabel": "Jour : {date}, {weekday}",
 			"dayLabelToday": "Aujourd'hui : {date}, {weekday}",
-			"taskAriaLabel": "Tâche : {task}",
-			"taskAriaLabelById": "Tâche {id}"
+			"ticketAriaLabel": "Tâche : {ticket}",
+			"ticketAriaLabelById": "Tâche {id}"
 		},
 		"table": {
 			"title": "Tableau",
@@ -369,9 +369,9 @@
 			"defaultBucketHint": "Quand une tache est créée sans spécifier de colonne, elle sera ajoutée à cette colonne.",
 			"defaultBucketSavedSuccess": "La colonne par défaut a été enregistrée.",
 			"deleteLast": "Vous ne pouvez pas retirer la dernière colonne.",
-			"addTaskPlaceholder": "Saisir le nouveau nom de la tâche…",
-			"addTask": "Ajouter une tâche",
-			"addAnotherTask": "Ajouter une autre tâche",
+			"addTicketPlaceholder": "Saisir le nouveau nom de la tâche…",
+			"addTicket": "Ajouter une tâche",
+			"addAnotherTicket": "Ajouter une autre tâche",
 			"addBucket": "Créer une colonne",
 			"addBucketPlaceholder": "Saisir le titre de la nouvelle colonne…",
 			"deleteHeaderBucket": "Supprimer la colonne",
@@ -623,8 +623,8 @@
 			"horizontalRuleTooltip": "Diviser une section.",
 			"text": "Texte",
 			"textTooltip": "Commencez à taper du texte brut.",
-			"taskList": "Liste de tâches",
-			"taskListTooltip": "Suivre les tâches avec une liste de tâches à faire.",
+			"ticketList": "Liste de tâches",
+			"ticketListTooltip": "Suivre les tâches avec une liste de tâches à faire.",
 			"undo": "Annuler",
 			"redo": "Rétablir",
 			"placeholder": "Tapez du texte ou appuyez sur \"/\" pour voir plus d'options…",
@@ -725,7 +725,7 @@
 			}
 		}
 	},
-	"task": {
+	"ticket": {
 		"new": "Créer une tâche",
 		"createSuccess": "Tâche créée.",
 		"addReminder": "Ajouter un rappel…",
@@ -739,7 +739,7 @@
 			"overdue": "Montrer les tâches en retard",
 			"fromuntil": "Tâches du {from} au {until}",
 			"select": "Choisissez une période",
-			"noTasks": "Rien à faire — Passez une bonne journée !"
+			"noTickets": "Rien à faire — Passez une bonne journée !"
 		},
 		"detail": {
 			"chooseDueDate": "Cliquez ici pour définir une date d’échéance",
@@ -771,7 +771,7 @@
 			"labels": "Étiquettes",
 			"percentDone": "Progression",
 			"priority": "Priorité",
-			"relatedTasks": "Tâches connexes",
+			"relatedTickets": "Tâches connexes",
 			"reminders": "Rappels",
 			"repeat": "Répéter",
 			"startDate": "Date de début",
@@ -782,14 +782,14 @@
 		"subscription": {
 			"subscribedProject": "Vous êtes abonné·e à ce projet et vous recevrez ses notifications.",
 			"notSubscribedProject": "Vous n’êtes pas abonné·e à ce projet et vous ne recevrez pas de notifications.",
-			"subscribedTask": "Vous êtes abonné·e à cette tâche et vous recevrez ses notifications.",
-			"notSubscribedTask": "Vous n'êtes pas abonné·e à cette tâche et vous ne recevrez donc pas ses notifications.",
+			"subscribedTicket": "Vous êtes abonné·e à cette tâche et vous recevrez ses notifications.",
+			"notSubscribedTicket": "Vous n'êtes pas abonné·e à cette tâche et vous ne recevrez donc pas ses notifications.",
 			"subscribe": "S’abonner",
 			"unsubscribe": "Se désabonner",
 			"subscribeSuccessProject": "Vous êtes maintenant abonné·e à ce projet",
 			"unsubscribeSuccessProject": "Vous n’êtes désormais plus abonné·e à ce projet",
-			"subscribeSuccessTask": "Vous êtes désormais abonné·e à cette tâche",
-			"unsubscribeSuccessTask": "Vous êtes désormais désabonné·e de cette tâche"
+			"subscribeSuccessTicket": "Vous êtes désormais abonné·e à cette tâche",
+			"unsubscribeSuccessTicket": "Vous êtes désormais désabonné·e de cette tâche"
 		},
 		"attachment": {
 			"title": "Pièces jointes",
@@ -864,10 +864,10 @@
 			"delete": "Supprimer la relation de tâche",
 			"deleteText1": "Supprimer cette relation de tâche ?",
 			"select": "Choisir le type de relation",
-			"taskRequired": "Choisissez une tâche ou saisissez un nouveau titre de tâche.",
+			"ticketRequired": "Choisissez une tâche ou saisissez un nouveau titre de tâche.",
 			"kinds": {
-				"subtask": "Sous-tâche | Sous-tâches",
-				"parenttask": "Tâche parente | Tâches parentes",
+				"subticket": "Sous-tâche | Sous-tâches",
+				"parentticket": "Tâche parente | Tâches parentes",
 				"related": "Tâche connexe | Tâches connexes",
 				"duplicateof": "Doublon de | Doublons de",
 				"duplicates": "Doublon | Doublons",
@@ -985,7 +985,7 @@
 		"toggleMenu": "Basculer le menu",
 		"quickSearch": "Ouvrir la barre de recherche/action rapide",
 		"then": "puis",
-		"task": {
+		"ticket": {
 			"title": "Page de tâche",
 			"done": "Marquer la tâche comme terminée ou non",
 			"assign": "Assigner cette tâche à un utilisateur",
@@ -1026,12 +1026,12 @@
 		},
 		"gantt": {
 			"title": "Diagramme de Gantt",
-			"moveTaskLeft": "Déplacer la tâche vers une date antérieure",
-			"moveTaskRight": "Déplacer la tâche vers une date ultérieure",
-			"expandTaskLeft": "Étendre la date de début de la tâche",
-			"expandTaskRight": "Étendre la date de fin de la tâche",
-			"shrinkTaskLeft": "Réduire la tâche à partir de la date de début",
-			"shrinkTaskRight": "Réduire la tâche à partir de la date de fin"
+			"moveTicketLeft": "Déplacer la tâche vers une date antérieure",
+			"moveTicketRight": "Déplacer la tâche vers une date ultérieure",
+			"expandTicketLeft": "Étendre la date de début de la tâche",
+			"expandTicketRight": "Étendre la date de fin de la tâche",
+			"shrinkTicketLeft": "Réduire la tâche à partir de la date de début",
+			"shrinkTicketRight": "Réduire la tâche à partir de la date de fin"
 		}
 	},
 	"menu": {
@@ -1070,17 +1070,17 @@
 	"quickActions": {
 		"commands": "Commandes",
 		"placeholder": "Saisir une commande ou une recherche…",
-		"tasks": "Tâches",
+		"tickets": "Tâches",
 		"projects": "Projets",
 		"teams": "Équipes",
 		"labels": "Étiquettes",
 		"newProject": "Saisissez le nom du nouveau projet…",
-		"newTask": "Saisir le nom de la nouvelle tâche…",
+		"newTicket": "Saisir le nom de la nouvelle tâche…",
 		"newTeam": "Saisir le nom de la nouvelle équipe…",
-		"createTask": "Créer une tâche dans le projet ({title})",
+		"createTicket": "Créer une tâche dans le projet ({title})",
 		"createProject": "Créer un projet",
 		"cmds": {
-			"newTask": "Nouvelle tâche",
+			"newTicket": "Nouvelle tâche",
 			"newProject": "Nouveau projet",
 			"newTeam": "Nouvelle équipe"
 		}

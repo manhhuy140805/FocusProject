@@ -85,9 +85,9 @@ type Bucket struct {
 	Position      float64 `json:"position,omitempty"`
 }
 
-// Task mirrors the on-the-wire task representation. Many fields are omitted —
+// Ticket mirrors the on-the-wire ticket representation. Many fields are omitted —
 // veans only consumes what its commands print or filter on.
-type Task struct {
+type Ticket struct {
 	ID          int64      `json:"id"`
 	Title       string     `json:"title"`
 	Description string     `json:"description,omitempty"`
@@ -100,7 +100,7 @@ type Task struct {
 	Position    float64    `json:"position,omitempty"`
 	Created     time.Time  `json:"created,omitempty"`
 	Updated     time.Time  `json:"updated,omitempty"`
-	// BucketID is only set by Vikunja when sending a task to a server-
+	// BucketID is only set by Vikunja when sending a ticket to a server-
 	// side endpoint (e.g. the bucket-move POST); reads return it as 0.
 	// The current bucket(s) — one per Kanban view — are exposed via
 	// ?expand=buckets in the Buckets slice.
@@ -108,40 +108,40 @@ type Task struct {
 	Buckets   []*Bucket `json:"buckets,omitempty"`
 	Assignees []*User   `json:"assignees,omitempty"`
 	Labels    []*Label  `json:"labels,omitempty"`
-	// RelatedTasks groups other tasks by relation kind ("blocking",
-	// "blocked", "parenttask", "subtask", "related", ...). Vikunja
-	// populates this on every task read; the nested tasks have their
-	// own RelatedTasks nil'd out server-side to avoid cycles.
-	RelatedTasks map[string][]*Task `json:"related_tasks,omitempty"`
-	StartDate    *time.Time         `json:"start_date,omitempty"`
-	DueDate      *time.Time         `json:"due_date,omitempty"`
-	EndDate      *time.Time         `json:"end_date,omitempty"`
-	PercentDone  float64            `json:"percent_done,omitempty"`
-	Attachments  []*TaskAttachment  `json:"attachments,omitempty"`
+	// RelatedTickets groups other tickets by relation kind ("blocking",
+	// "blocked", "parentticket", "subticket", "related", ...). Vikunja
+	// populates this on every ticket read; the nested tickets have their
+	// own RelatedTickets nil'd out server-side to avoid cycles.
+	RelatedTickets map[string][]*Ticket `json:"related_tickets,omitempty"`
+	StartDate      *time.Time           `json:"start_date,omitempty"`
+	DueDate        *time.Time           `json:"due_date,omitempty"`
+	EndDate        *time.Time           `json:"end_date,omitempty"`
+	PercentDone    float64              `json:"percent_done,omitempty"`
+	Attachments    []*TicketAttachment  `json:"attachments,omitempty"`
 	// URL is not on the wire; commands fill it before printing.
 	URL string `json:"url,omitempty"`
 }
 
-// TaskPatch is the JSON Merge Patch body for UpdateTask (PATCH /tasks/{id}).
+// TicketPatch is the JSON Merge Patch body for UpdateTicket (PATCH /tickets/{id}).
 // Every field is a pointer with omitempty so only the fields the caller sets
 // are serialized; absent fields are left untouched server-side. This is the
 // fix for issue #2962 — a status-only update no longer zeroes description or
 // priority the way the old whole-object write did. A non-nil pointer to a zero
 // value (e.g. *Priority = 0, *Done = false) still serializes, which is how an
 // explicit "clear priority" or "reopen" reaches the server.
-type TaskPatch struct {
+type TicketPatch struct {
 	Title       *string `json:"title,omitempty"`
 	Description *string `json:"description,omitempty"`
 	Done        *bool   `json:"done,omitempty"`
 	Priority    *int64  `json:"priority,omitempty"`
 }
 
-// TaskAttachment matches pkg/models.TaskAttachment.
-type TaskAttachment struct {
-	ID      int64     `json:"id"`
-	TaskID  int64     `json:"task_id"`
-	File    *File     `json:"file,omitempty"`
-	Created time.Time `json:"created,omitempty"`
+// TicketAttachment matches pkg/models.TicketAttachment.
+type TicketAttachment struct {
+	ID       int64     `json:"id"`
+	TicketID int64     `json:"ticket_id"`
+	File     *File     `json:"file,omitempty"`
+	Created  time.Time `json:"created,omitempty"`
 	// URL is not on the wire; commands fill it before printing.
 	URL string `json:"url,omitempty"`
 }
@@ -154,8 +154,8 @@ type File struct {
 	Size uint64 `json:"size"`
 }
 
-// TaskComment matches pkg/models/task_comments.TaskComment.
-type TaskComment struct {
+// TicketComment matches pkg/models/ticket_comments.TicketComment.
+type TicketComment struct {
 	ID      int64     `json:"id"`
 	Comment string    `json:"comment"`
 	Author  *User     `json:"author,omitempty"`
@@ -173,22 +173,22 @@ type Label struct {
 	Updated     time.Time `json:"updated,omitempty"`
 }
 
-// LabelTask is the body for `POST /tasks/{id}/labels`.
-type LabelTask struct {
+// LabelTicket is the body for `POST /tickets/{id}/labels`.
+type LabelTicket struct {
 	LabelID int64 `json:"label_id"`
 }
 
-// TaskRelation is the body for `POST /tasks/{id}/relations` and the row
-// returned. RelationKind is one of: subtask, parenttask, related, duplicates,
+// TicketRelation is the body for `POST /tickets/{id}/relations` and the row
+// returned. RelationKind is one of: subticket, parentticket, related, duplicates,
 // duplicateof, blocking, blocked, precedes, follows, copiedfrom, copiedto.
-type TaskRelation struct {
-	TaskID       int64  `json:"task_id,omitempty"`
-	OtherTaskID  int64  `json:"other_task_id"`
-	RelationKind string `json:"relation_kind"`
+type TicketRelation struct {
+	TicketID      int64  `json:"ticket_id,omitempty"`
+	OtherTicketID int64  `json:"other_ticket_id"`
+	RelationKind  string `json:"relation_kind"`
 }
 
-// TaskAssignee is the body for `POST /tasks/{id}/assignees`.
-type TaskAssignee struct {
+// TicketAssignee is the body for `POST /tickets/{id}/assignees`.
+type TicketAssignee struct {
 	UserID int64 `json:"user_id"`
 }
 

@@ -13,13 +13,13 @@ describe('Find checklists in text', () => {
 		const text: string = `
 <ul data-type="taskList">
 	<li data-checked="false" data-type="taskItem"><label><input type="checkbox"><span></span></label>
-		<div><p>Task</p></div>
+		<div><p>Ticket</p></div>
 	</li>
 	<li data-checked="false" data-type="taskItem"><label><input type="checkbox"><span></span></label>
-		<div><p>Another task</p>
+		<div><p>Another ticket</p>
 			<ul data-type="taskList">
 				<li data-checked="false" data-type="taskItem"><label><input type="checkbox"><span></span></label>
-					<div><p>subtask</p></div>
+					<div><p>subticket</p></div>
 				</li>
 				<li data-checked="true" data-type="taskItem"><label><input type="checkbox"
 																		   checked="checked"><span></span></label>
@@ -33,15 +33,15 @@ describe('Find checklists in text', () => {
 
 		expect(checkboxes).toHaveLength(4)
 		expect(checkboxes[0]).toBe(32)
-		expect(checkboxes[1]).toBe(163)
-		expect(checkboxes[2]).toBe(321)
-		expect(checkboxes[3]).toBe(464)
+		expect(checkboxes[1]).toBe(165)
+		expect(checkboxes[2]).toBe(325)
+		expect(checkboxes[3]).toBe(470)
 	})
 	it('should find one unchecked checkbox', () => {
 		const text: string = `
 <ul data-type="taskList">
 	<li data-checked="false" data-type="taskItem"><label><input type="checkbox"><span></span></label>
-		<div><p>Task</p></div>
+		<div><p>Ticket</p></div>
 	</li>
 </ul>`
 		const checkboxes = findCheckboxesInText(text)
@@ -53,7 +53,7 @@ describe('Find checklists in text', () => {
 		const text: string = `
 <ul data-type="taskList">
 	<li data-checked="true" data-type="taskItem"><label><input type="checkbox"><span></span></label>
-		<div><p>Task</p></div>
+		<div><p>Ticket</p></div>
 	</li>
 </ul>`
 		const checkboxes = findCheckboxesInText(text)
@@ -74,7 +74,7 @@ describe('Get Checklist Statistics in a Text', () => {
 		const text: string = `
 <ul data-type="taskList">
 	<li data-checked="false" data-type="taskItem"><label><input type="checkbox"><span></span></label>
-		<div><p>Task</p></div>
+		<div><p>Ticket</p></div>
 	</li>
 </ul>`
 		const stats = getChecklistStatistics(text)
@@ -86,7 +86,7 @@ describe('Get Checklist Statistics in a Text', () => {
 		const text: string = `
 <ul data-type="taskList">
 	<li data-checked="true" data-type="taskItem"><label><input type="checkbox"><span></span></label>
-		<div><p>Task</p></div>
+		<div><p>Ticket</p></div>
 	</li>
 </ul>`
 		const stats = getChecklistStatistics(text)
@@ -98,16 +98,16 @@ describe('Get Checklist Statistics in a Text', () => {
 		const text: string = `
 <ul data-type="taskList">
 	<li data-checked="false" data-type="taskItem"><label><input type="checkbox"><span></span></label>
-		<div><p>Task</p></div>
+		<div><p>Ticket</p></div>
 	</li>
 	<li data-checked="false" data-type="taskItem"><label><input type="checkbox"><span></span></label>
-		<div><p>Another task</p>
+		<div><p>Another ticket</p>
 			<ul data-type="taskList">
 				<li data-checked="false" data-type="taskItem"><label><input type="checkbox"><span></span></label>
-					<div><p>subtask</p></div>
+					<div><p>subticket</p></div>
 				</li>
 				<li data-checked="false" data-type="taskItem"><label><input type="checkbox"><span></span></label>
-					<div><p>subtask 2</p></div>
+					<div><p>subticket 2</p></div>
 				</li>
 				<li data-checked="true" data-type="taskItem"><label><input type="checkbox"
 																		   checked="checked"><span></span></label>

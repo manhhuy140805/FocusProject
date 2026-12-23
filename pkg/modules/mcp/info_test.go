@@ -33,8 +33,8 @@ import (
 
 func TestMCPConnectionInfo(t *testing.T) {
 	for _, route := range []echo.RouteInfo{
-		{Path: "/api/v2/tasks/:id", Method: http.MethodPut},
-		{Path: "/api/v2/tasks/:id", Method: http.MethodGet},
+		{Path: "/api/v2/tickets/:id", Method: http.MethodPut},
+		{Path: "/api/v2/tickets/:id", Method: http.MethodGet},
 		{Path: "/api/v2/projects/:project/labels", Method: http.MethodGet},
 		{Path: "/api/v2/projects/:project/webhooks", Method: http.MethodGet},
 		{Path: "/api/v1/labels/:id", Method: http.MethodGet},
@@ -44,8 +44,8 @@ func TestMCPConnectionInfo(t *testing.T) {
 	config.ServicePublicURL.Set("https://example.com/")
 	m := &Module{tools: func() *toolset {
 		return &toolset{order: []*tool{
-			{echoPath: "/api/v2/tasks/:id", op: &huma.Operation{Method: http.MethodPatch}, typed: true},
-			{echoPath: "/api/v2/tasks/:id", op: &huma.Operation{Method: http.MethodGet}, typed: true},
+			{echoPath: "/api/v2/tickets/:id", op: &huma.Operation{Method: http.MethodPatch}, typed: true},
+			{echoPath: "/api/v2/tickets/:id", op: &huma.Operation{Method: http.MethodGet}, typed: true},
 			{echoPath: "/api/v2/projects/:project/labels", op: &huma.Operation{Method: http.MethodGet}},
 			{echoPath: "/api/v2/labels/:id", op: &huma.Operation{Method: http.MethodGet}, typed: true},
 		}}
@@ -56,8 +56,8 @@ func TestMCPConnectionInfo(t *testing.T) {
 		included          bool
 	}{
 		{"mcp", "access", true},
-		{"tasks", "update", true},
-		{"tasks", "read_one", true},
+		{"tickets", "update", true},
+		{"tickets", "read_one", true},
 		{"projects", "labels", true},
 		{"projects_webhooks", "read_all", false},
 		{"labels", "read_one", false},
@@ -66,8 +66,8 @@ func TestMCPConnectionInfo(t *testing.T) {
 		assert.Equal(t, tc.included, has, "%s:%s", tc.group, tc.permission)
 	}
 	assert.Equal(t, "https://example.com/api/v2/mcp", info.Endpoint)
-	assert.Equal(t, models.APIPermissions{"tasks": {"read_one", "update"}}, info.Presets.Typed)
-	assert.Equal(t, http.MethodPatch, info.Routes["tasks"]["update"].Method)
+	assert.Equal(t, models.APIPermissions{"tickets": {"read_one", "update"}}, info.Presets.Typed)
+	assert.Equal(t, http.MethodPatch, info.Routes["tickets"]["update"].Method)
 	assert.Equal(t, map[string][]string{
 		"*":        {"read_one", "read_all"},
 		"projects": {"labels"},
@@ -78,7 +78,7 @@ func TestMCPConnectionInfo(t *testing.T) {
 func TestMCPConnectionInfoAllowlist(t *testing.T) {
 	_, api := humatest.New(t)
 	for _, op := range []huma.Operation{
-		{OperationID: "tasks-list", Method: http.MethodGet, Path: "/tasks"},
+		{OperationID: "tickets-list", Method: http.MethodGet, Path: "/tickets"},
 		{OperationID: "teams-list", Method: http.MethodGet, Path: "/teams"},
 		{OperationID: "filters-preview", Method: http.MethodGet, Path: "/filters"},
 	} {
@@ -95,8 +95,8 @@ func TestMCPConnectionInfoAllowlist(t *testing.T) {
 
 	info := m.ConnectionInfo()
 	assert.Contains(t, info.Routes["mcp"], "access")
-	assert.Contains(t, info.Routes["tasks"], "read_all")
+	assert.Contains(t, info.Routes["tickets"], "read_all")
 	assert.Contains(t, info.Routes["teams"], "read_all")
 	assert.NotContains(t, info.Routes, "filters")
-	assert.Equal(t, models.APIPermissions{"tasks": {"read_all"}}, info.Presets.Typed)
+	assert.Equal(t, models.APIPermissions{"tickets": {"read_all"}}, info.Presets.Typed)
 }

@@ -47,11 +47,11 @@ const i18n = createI18n({legacy: false, locale: 'en', messages: {en}})
 function mountReactions(
 	modelValue: Record<string, typeof CURRENT_USER[]>,
 	disabled = false,
-	entityKind: 'tasks' | 'comments' = 'tasks',
+	entityKind: 'tickets' | 'comments' = 'tickets',
 ) {
 	const queryClient = new QueryClient()
 	const subjectProps = entityKind === 'comments'
-		? {entityKind, taskId: 1}
+		? {entityKind, ticketId: 1}
 		: {entityKind}
 	return mount(Reactions, {
 		props: {

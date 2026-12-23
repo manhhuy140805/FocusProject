@@ -80,7 +80,7 @@
 				}
 			}
 		},
-		"task": {
+		"ticket": {
 			"reminder": {
 				"subject": "Przypomnienie o „%[1]s” (%[2]s)",
 				"message": "To uprzejme przypomnienie o zadaniu „%[1]s” (%[2]s)."
@@ -169,7 +169,7 @@
 			"have_nice_day": "Miłego dnia!",
 			"copy_url": "Jeśli powyższy przycisk nie działa, skopiuj poniższy adres URL i wklej go do paska adresu przeglądarki:",
 			"actions": {
-				"open_task": "Otwórz zadanie w Vikunja",
+				"open_ticket": "Otwórz zadanie w Vikunja",
 				"open_vikunja": "Otwórz Vikunja",
 				"open_project": "Otwórz projekt",
 				"open_team": "Otwórz zespół",
@@ -183,7 +183,7 @@
 				"left_comment": "%[1]s dodał komentarz",
 				"mentioned_you_comment": "%[1]s wspomniał o Tobie w komentarzu",
 				"mentioned_you": "%[1]s wspomniał o Tobie",
-				"mentioned_you_new_task": "%[1]s wspomniał o Tobie w nowym zadaniu"
+				"mentioned_you_new_ticket": "%[1]s wspomniał o Tobie w nowym zadaniu"
 			}
 		}
 	},

@@ -1,6 +1,6 @@
 import {test, expect} from '../../support/fixtures'
 import type {Page} from '@playwright/test'
-import {TaskFactory} from '../../factories/task'
+import {TicketFactory} from '../../factories/ticket'
 import {ProjectFactory} from '../../factories/project'
 import {join, dirname} from 'path'
 import {fileURLToPath} from 'url'
@@ -35,15 +35,15 @@ test.describe('Editor image alt text', () => {
 	test('sets alt text on a selected image via the image bubble menu', async ({authenticatedPage: page}) => {
 		await serveTestImage(page)
 
-		const tasks = await TaskFactory.create(1, {
+		const tickets = await TicketFactory.create(1, {
 			id: 1,
 			description: `<p>before</p><img src="${IMAGE_SRC}"><p>after</p>`,
 		})
 
-		await page.goto(`/tasks/${tasks[0].id}`)
+		await page.goto(`/tickets/${tickets[0].id}`)
 		await page.waitForLoadState('networkidle')
 
-		const description = page.locator('.task-view .details.content.description')
+		const description = page.locator('.ticket-view .details.content.description')
 
 		const editButton = description.locator('.tiptap button.done-edit').filter({hasText: 'Edit'})
 		await expect(editButton).toBeVisible({timeout: 10000})
@@ -80,15 +80,15 @@ test.describe('Editor image alt text', () => {
 	test('does not wipe existing alt text when the prompt is cancelled', async ({authenticatedPage: page}) => {
 		await serveTestImage(page)
 
-		const tasks = await TaskFactory.create(1, {
+		const tickets = await TicketFactory.create(1, {
 			id: 1,
 			description: `<p>before</p><img src="${IMAGE_SRC}" alt="existing alt text"><p>after</p>`,
 		})
 
-		await page.goto(`/tasks/${tasks[0].id}`)
+		await page.goto(`/tickets/${tickets[0].id}`)
 		await page.waitForLoadState('networkidle')
 
-		const description = page.locator('.task-view .details.content.description')
+		const description = page.locator('.ticket-view .details.content.description')
 
 		const editButton = description.locator('.tiptap button.done-edit').filter({hasText: 'Edit'})
 		await expect(editButton).toBeVisible({timeout: 10000})
@@ -112,20 +112,20 @@ test.describe('Editor image alt text', () => {
 	})
 
 	test('prompts for alt text right after inserting an uploaded image', async ({authenticatedPage: page}) => {
-		const tasks = await TaskFactory.create(1, {
+		const tickets = await TicketFactory.create(1, {
 			id: 1,
 			description: '',
 		})
 
-		await page.goto(`/tasks/${tasks[0].id}`)
+		await page.goto(`/tickets/${tickets[0].id}`)
 		await page.waitForLoadState('networkidle')
 
-		const description = page.locator('.task-view .details.content.description')
+		const description = page.locator('.ticket-view .details.content.description')
 		const editor = description.locator('.tiptap__editor .tiptap.ProseMirror')
 		await expect(editor).toBeVisible({timeout: 30_000})
 
 		const uploadPromise = page.waitForResponse(r =>
-			r.url().includes(`/api/v2/tasks/${tasks[0].id}/attachments`) && r.request().method() === 'POST',
+			r.url().includes(`/api/v2/tickets/${tickets[0].id}/attachments`) && r.request().method() === 'POST',
 		)
 		await description.locator('#tiptap__image-upload').setInputFiles(join(__dirname, '../../fixtures/image.jpg'))
 		await uploadPromise
@@ -139,20 +139,20 @@ test.describe('Editor image alt text', () => {
 	})
 
 	test('leaves an inserted image without alt text when the prompt is cancelled', async ({authenticatedPage: page}) => {
-		const tasks = await TaskFactory.create(1, {
+		const tickets = await TicketFactory.create(1, {
 			id: 1,
 			description: '',
 		})
 
-		await page.goto(`/tasks/${tasks[0].id}`)
+		await page.goto(`/tickets/${tickets[0].id}`)
 		await page.waitForLoadState('networkidle')
 
-		const description = page.locator('.task-view .details.content.description')
+		const description = page.locator('.ticket-view .details.content.description')
 		const editor = description.locator('.tiptap__editor .tiptap.ProseMirror')
 		await expect(editor).toBeVisible({timeout: 30_000})
 
 		const uploadPromise = page.waitForResponse(r =>
-			r.url().includes(`/api/v2/tasks/${tasks[0].id}/attachments`) && r.request().method() === 'POST',
+			r.url().includes(`/api/v2/tickets/${tickets[0].id}/attachments`) && r.request().method() === 'POST',
 		)
 		await description.locator('#tiptap__image-upload').setInputFiles(join(__dirname, '../../fixtures/image.jpg'))
 		await uploadPromise

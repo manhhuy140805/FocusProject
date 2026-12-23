@@ -32,8 +32,8 @@ func TestJSONBodyWithNULRejected(t *testing.T) {
 	token := humaTokenFor(t, &testuser1)
 
 	cases := []struct{ method, path string }{
-		{http.MethodPut, "/api/v1/tasks/1/comments"},
-		{http.MethodPost, "/api/v2/tasks/1/comments"},
+		{http.MethodPut, "/api/v1/tickets/1/comments"},
+		{http.MethodPost, "/api/v2/tickets/1/comments"},
 	}
 	for _, c := range cases {
 		t.Run(c.path, func(t *testing.T) {

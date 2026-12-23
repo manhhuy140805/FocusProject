@@ -40,10 +40,10 @@ func TestDatabaseNotifications_ReadAll_RefreshesUsers(t *testing.T) {
 		defer s.Close()
 
 		// user12 has the display name "Name with spaces" in the fixtures.
-		insertStoredNotification(t, s, 1, &TaskAssignedNotification{
+		insertStoredNotification(t, s, 1, &TicketAssignedNotification{
 			Doer:     &user.User{ID: 12, Username: "user12"},
 			Assignee: &user.User{ID: 12, Username: "user12"},
-			Task:     &Task{ID: 1, ProjectID: 1},
+			Ticket:   &Ticket{ID: 1, ProjectID: 1},
 		})
 
 		got := readAssignedNotification(t, s, 1)
@@ -56,9 +56,9 @@ func TestDatabaseNotifications_ReadAll_RefreshesUsers(t *testing.T) {
 		s := db.NewSession()
 		defer s.Close()
 
-		insertStoredNotification(t, s, 1, &TaskAssignedNotification{
-			Doer: &user.User{ID: 999999, Username: "ghost"},
-			Task: &Task{ID: 1, ProjectID: 1},
+		insertStoredNotification(t, s, 1, &TicketAssignedNotification{
+			Doer:   &user.User{ID: 999999, Username: "ghost"},
+			Ticket: &Ticket{ID: 1, ProjectID: 1},
 		})
 
 		got := readAssignedNotification(t, s, 1)
@@ -72,9 +72,9 @@ func TestDatabaseNotifications_ReadAll_RefreshesUsers(t *testing.T) {
 
 		// user17 is disabled in the fixtures; the reload must still win over the
 		// stale stored value.
-		insertStoredNotification(t, s, 1, &TaskAssignedNotification{
-			Doer: &user.User{ID: 17, Username: "stale"},
-			Task: &Task{ID: 1, ProjectID: 1},
+		insertStoredNotification(t, s, 1, &TicketAssignedNotification{
+			Doer:   &user.User{ID: 17, Username: "stale"},
+			Ticket: &Ticket{ID: 1, ProjectID: 1},
 		})
 
 		got := readAssignedNotification(t, s, 1)
@@ -97,16 +97,16 @@ func insertStoredNotification(t *testing.T, s *xorm.Session, notifiableID int64,
 	return dbn
 }
 
-func readAssignedNotification(t *testing.T, s *xorm.Session, notifiableID int64) *TaskAssignedNotification {
+func readAssignedNotification(t *testing.T, s *xorm.Session, notifiableID int64) *TicketAssignedNotification {
 	t.Helper()
 	result, _, _, err := (&DatabaseNotifications{}).ReadAll(s, &user.User{ID: notifiableID}, "", 1, 50)
 	require.NoError(t, err)
 
 	for _, dbn := range result.([]*notifications.DatabaseNotification) {
-		if n, is := dbn.Notification.(*TaskAssignedNotification); is {
+		if n, is := dbn.Notification.(*TicketAssignedNotification); is {
 			return n
 		}
 	}
-	t.Fatal("no task.assigned notification was returned")
+	t.Fatal("no ticket.assigned notification was returned")
 	return nil
 }

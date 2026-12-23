@@ -1,5 +1,5 @@
 import {ProjectFactory} from '../../factories/project'
-import {TaskFactory} from '../../factories/task'
+import {TicketFactory} from '../../factories/ticket'
 import {ProjectViewFactory} from '../../factories/project_view'
 
 export async function createDefaultViews(projectId: number, startViewId = 1) {

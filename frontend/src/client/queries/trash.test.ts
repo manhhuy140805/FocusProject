@@ -2,20 +2,20 @@ import {describe, it, expect, vi} from 'vitest'
 import {QueryClient, QueryObserver} from '@tanstack/vue-query'
 import {
 	deleteProjectMutationOptions,
-	deleteTaskPermanentlyMutationOptions,
-	emptyTaskTrashMutationOptions,
+	deleteTicketPermanentlyMutationOptions,
+	emptyTicketTrashMutationOptions,
 	projectInTrashFromError,
 	restoreProjectMutationOptions,
-	restoreTaskMutationOptions,
-	taskInTrashFromError,
+	restoreTicketMutationOptions,
+	ticketInTrashFromError,
 	trashDaysLeft,
 	trashedProjectsQuery,
-	trashedTasksQuery,
+	trashedTicketsQuery,
 	trashKeys,
 } from './trash'
 import {timeEntryKeys} from './timeEntries'
 import {kanbanKeys, normalizeBucket, type BoardData} from './kanban'
-import {taskKeys} from './tasks'
+import {ticketKeys} from './tickets'
 import {
 	normalizeProject,
 	projectKeys,
@@ -25,11 +25,11 @@ import {ApiError} from '@/client/problem'
 import {error} from '@/message'
 
 const sdk = vi.hoisted(() => ({
-	tasksTrashList: vi.fn(),
-	tasksRestore: vi.fn(),
-	tasksRead: vi.fn(),
-	tasksDeletePermanently: vi.fn(),
-	tasksTrashEmpty: vi.fn(),
+	ticketsTrashList: vi.fn(),
+	ticketsRestore: vi.fn(),
+	ticketsRead: vi.fn(),
+	ticketsDeletePermanently: vi.fn(),
+	ticketsTrashEmpty: vi.fn(),
 	projectsDelete: vi.fn(),
 	projectsRestore: vi.fn(),
 	projectsTrashList: vi.fn(),
@@ -41,7 +41,7 @@ vi.mock('@/message', () => ({
 }))
 
 function seedTrash(client: QueryClient) {
-	client.setQueryData(trashKeys.taskList(1), {
+	client.setQueryData(trashKeys.ticketList(1), {
 		items: [
 			{
 				id: 1,
@@ -66,9 +66,9 @@ function seedTrash(client: QueryClient) {
 	})
 }
 
-it('normalizes the trashed tasks of a page', async () => {
+it('normalizes the trashed tickets of a page', async () => {
 	const client = new QueryClient()
-	sdk.tasksTrashList.mockResolvedValue({
+	sdk.ticketsTrashList.mockResolvedValue({
 		data: {
 			items: [
 				{id: 3},
@@ -84,9 +84,9 @@ it('normalizes the trashed tasks of a page', async () => {
 		},
 	})
 
-	const page = await client.fetchQuery(trashedTasksQuery(2))
+	const page = await client.fetchQuery(trashedTicketsQuery(2))
 
-	expect(sdk.tasksTrashList).toHaveBeenCalledWith(expect.objectContaining({query: {page: 2}}))
+	expect(sdk.ticketsTrashList).toHaveBeenCalledWith(expect.objectContaining({query: {page: 2}}))
 	expect(page.total).toBe(51)
 	expect(page.items[0]).toMatchObject({
 		id: 3,
@@ -100,26 +100,26 @@ it('normalizes the trashed tasks of a page', async () => {
 	})
 })
 
-it('drops a restored task from the trash and marks time entries stale', async () => {
+it('drops a restored ticket from the trash and marks time entries stale', async () => {
 	const client = new QueryClient()
 	seedTrash(client)
-	sdk.tasksRestore.mockResolvedValue({
+	sdk.ticketsRestore.mockResolvedValue({
 		data: {
 			id: 2,
 			title: 'restore',
 		},
 	})
-	sdk.tasksRead.mockResolvedValue({
+	sdk.ticketsRead.mockResolvedValue({
 		data: {
 			id: 2,
 			title: 'restore',
 		},
 	})
 
-	await client.getMutationCache().build(client, restoreTaskMutationOptions()).execute(2)
+	await client.getMutationCache().build(client, restoreTicketMutationOptions()).execute(2)
 
-	expect(sdk.tasksRestore).toHaveBeenCalledWith({path: {task: 2}})
-	expect(client.getQueryData(trashKeys.taskList(1))).toMatchObject({
+	expect(sdk.ticketsRestore).toHaveBeenCalledWith({path: {ticket: 2}})
+	expect(client.getQueryData(trashKeys.ticketList(1))).toMatchObject({
 		items: [{id: 1}],
 		total: 2,
 		total_pages: 1,
@@ -148,7 +148,7 @@ it('patches the restored card into scrolled boards and refetches only filter boa
 		buckets: [normalizeBucket({
 			id: 3,
 			count: 30,
-			tasks: [{id: 1}],
+			tickets: [{id: 1}],
 		})],
 	})
 	const readFilterBoard = vi.fn().mockResolvedValue({
@@ -177,14 +177,14 @@ it('patches the restored card into scrolled boards and refetches only filter boa
 		expect(readOtherBoard).toHaveBeenCalledTimes(1)
 		expect(client.getQueryData(kanbanKeys.board(5, 6))).toBeDefined()
 	})
-	sdk.tasksRestore.mockResolvedValue({
+	sdk.ticketsRestore.mockResolvedValue({
 		data: {
 			id: 2,
 			title: 'restore',
 			project_id: 5,
 		},
 	})
-	sdk.tasksRead.mockResolvedValue({
+	sdk.ticketsRead.mockResolvedValue({
 		data: {
 			id: 2,
 			title: 'restore',
@@ -192,12 +192,12 @@ it('patches the restored card into scrolled boards and refetches only filter boa
 		},
 	})
 
-	await client.getMutationCache().build(client, restoreTaskMutationOptions()).execute(2)
+	await client.getMutationCache().build(client, restoreTicketMutationOptions()).execute(2)
 	observers.forEach(stop => stop())
 
 	const board = client.getQueryData<BoardData>(kanbanKeys.board(5, 6))!
 	// The restored card slots in below the existing ones, like the server does.
-	expect(board.buckets[0].tasks.map(task => task.id)).toEqual([
+	expect(board.buckets[0].tickets.map(ticket => ticket.id)).toEqual([
 		1,
 		2,
 	])
@@ -207,7 +207,7 @@ it('patches the restored card into scrolled boards and refetches only filter boa
 	expect(readOtherBoard).toHaveBeenCalledTimes(1)
 })
 
-it('patches the restored card with the full task detail', async () => {
+it('patches the restored card with the full ticket detail', async () => {
 	const client = new QueryClient()
 	client.setQueryData(projectKeys.detail(5), {
 		id: 5,
@@ -221,19 +221,19 @@ it('patches the restored card with the full task detail', async () => {
 		buckets: [normalizeBucket({
 			id: 3,
 			count: 1,
-			tasks: [{
+			tickets: [{
 				id: 1,
 				position: 400,
 			}],
 		})],
 	})
-	sdk.tasksRestore.mockResolvedValue({
+	sdk.ticketsRestore.mockResolvedValue({
 		data: {
 			id: 2,
 			project_id: 5,
 		},
 	})
-	sdk.tasksRead.mockResolvedValue({
+	sdk.ticketsRead.mockResolvedValue({
 		data: {
 			id: 2,
 			project_id: 5,
@@ -245,11 +245,11 @@ it('patches the restored card with the full task detail', async () => {
 		},
 	})
 
-	await client.getMutationCache().build(client, restoreTaskMutationOptions()).execute(2)
+	await client.getMutationCache().build(client, restoreTicketMutationOptions()).execute(2)
 
-	expect(sdk.tasksRead).toHaveBeenCalledWith(expect.objectContaining({path: {task: 2}}))
+	expect(sdk.ticketsRead).toHaveBeenCalledWith(expect.objectContaining({path: {ticket: 2}}))
 	// Restored cards go on top so they are visible on the first fetched page.
-	expect(client.getQueryData<BoardData>(kanbanKeys.board(5, 6))?.buckets[0].tasks[0]).toMatchObject({
+	expect(client.getQueryData<BoardData>(kanbanKeys.board(5, 6))?.buckets[0].tickets[0]).toMatchObject({
 		id: 2,
 		identifier: 'P-2',
 		labels: [{id: 7}],
@@ -257,18 +257,18 @@ it('patches the restored card with the full task detail', async () => {
 	})
 })
 
-it('falls back to the restore response when the task detail fails', async () => {
+it('falls back to the restore response when the ticket detail fails', async () => {
 	const client = new QueryClient()
 	seedTrash(client)
-	sdk.tasksRestore.mockResolvedValue({
+	sdk.ticketsRestore.mockResolvedValue({
 		data: {
 			id: 2,
 			title: 'restore',
 		},
 	})
-	sdk.tasksRead.mockRejectedValue(new Error('network'))
+	sdk.ticketsRead.mockRejectedValue(new Error('network'))
 
-	const restored = await client.getMutationCache().build(client, restoreTaskMutationOptions()).execute(2)
+	const restored = await client.getMutationCache().build(client, restoreTicketMutationOptions()).execute(2)
 
 	expect(restored).toMatchObject({
 		id: 2,
@@ -276,18 +276,18 @@ it('falls back to the restore response when the task detail fails', async () => 
 		labels: [],
 	})
 	expect(error).not.toHaveBeenCalled()
-	expect(client.getQueryData(trashKeys.taskList(1))).toMatchObject({items: [{id: 1}]})
+	expect(client.getQueryData(trashKeys.ticketList(1))).toMatchObject({items: [{id: 1}]})
 })
 
-it('drops a permanently deleted task from the trash', async () => {
+it('drops a permanently deleted ticket from the trash', async () => {
 	const client = new QueryClient()
 	seedTrash(client)
-	sdk.tasksDeletePermanently.mockResolvedValue({})
+	sdk.ticketsDeletePermanently.mockResolvedValue({})
 
-	await client.getMutationCache().build(client, deleteTaskPermanentlyMutationOptions()).execute(1)
+	await client.getMutationCache().build(client, deleteTicketPermanentlyMutationOptions()).execute(1)
 
-	expect(sdk.tasksDeletePermanently).toHaveBeenCalledWith({path: {task: 1}})
-	expect(client.getQueryData(trashKeys.taskList(1))).toMatchObject({
+	expect(sdk.ticketsDeletePermanently).toHaveBeenCalledWith({path: {ticket: 1}})
+	expect(client.getQueryData(trashKeys.ticketList(1))).toMatchObject({
 		items: [{id: 2}],
 		total: 2,
 		total_pages: 1,
@@ -297,15 +297,15 @@ it('drops a permanently deleted task from the trash', async () => {
 it('marks the trash and time entries stale after emptying the trash', async () => {
 	const client = new QueryClient()
 	seedTrash(client)
-	sdk.tasksTrashEmpty.mockResolvedValue({})
+	sdk.ticketsTrashEmpty.mockResolvedValue({})
 
-	client.setQueryData(trashKeys.taskCount, {total: 2, by_others: 1})
+	client.setQueryData(trashKeys.ticketCount, {total: 2, by_others: 1})
 
-	await client.getMutationCache().build(client, emptyTaskTrashMutationOptions()).execute({includeOthers: false})
+	await client.getMutationCache().build(client, emptyTicketTrashMutationOptions()).execute({includeOthers: false})
 
-	expect(sdk.tasksTrashEmpty).toHaveBeenCalledWith({query: {include_others: false}})
-	expect(client.getQueryState(trashKeys.taskList(1))?.isInvalidated).toBe(true)
-	expect(client.getQueryState(trashKeys.taskCount)?.isInvalidated).toBe(true)
+	expect(sdk.ticketsTrashEmpty).toHaveBeenCalledWith({query: {include_others: false}})
+	expect(client.getQueryState(trashKeys.ticketList(1))?.isInvalidated).toBe(true)
+	expect(client.getQueryState(trashKeys.ticketCount)?.isInvalidated).toBe(true)
 	expect(client.getQueryState(timeEntryKeys.list('', 'UTC', 1))?.isInvalidated).toBe(true)
 })
 
@@ -319,7 +319,7 @@ it('drops a restored project from the trash and marks time entries stale', async
 		total: 3,
 		total_pages: 2,
 	})
-	client.setQueryData(taskKeys.detail(5), {id: 5})
+	client.setQueryData(ticketKeys.detail(5), {id: 5})
 	sdk.projectsRestore.mockResolvedValue({data: {id: 2, title: 'restore'}})
 
 	await client.getMutationCache().build(client, restoreProjectMutationOptions()).execute(2)
@@ -327,7 +327,7 @@ it('drops a restored project from the trash and marks time entries stale', async
 	expect(sdk.projectsRestore).toHaveBeenCalledWith({path: {id: 2}})
 	expect(client.getQueryData(trashKeys.projectList(1))).toMatchObject({items: [{id: 1}], total: 2})
 	expect(client.getQueryState(timeEntryKeys.list('', 'UTC', 1))?.isInvalidated).toBe(true)
-	expect(client.getQueryState(taskKeys.detail(5))?.isInvalidated).toBe(true)
+	expect(client.getQueryState(ticketKeys.detail(5))?.isInvalidated).toBe(true)
 })
 
 describe('deleteProjectMutationOptions', () => {
@@ -360,30 +360,30 @@ describe('deleteProjectMutationOptions', () => {
 		expect(client.getQueryData(projectKeys.detail(4))).toBeDefined()
 	})
 
-	it('marks time entries, task lists and task details stale', async () => {
+	it('marks time entries, ticket lists and ticket details stale', async () => {
 		const client = new QueryClient()
 		seedTrash(client)
-		client.setQueryData(taskKeys.list({}), [])
-		client.setQueryData(taskKeys.detail(5), {id: 5})
+		client.setQueryData(ticketKeys.list({}), [])
+		client.setQueryData(ticketKeys.detail(5), {id: 5})
 		sdk.projectsDelete.mockResolvedValue({data: undefined})
 
 		await client.getMutationCache().build(client, deleteProjectMutationOptions()).execute(1)
 
 		expect(client.getQueryState(timeEntryKeys.list('', 'UTC', 1))?.isInvalidated).toBe(true)
-		expect(client.getQueryState(taskKeys.list({}))?.isInvalidated).toBe(true)
-		expect(client.getQueryState(taskKeys.detail(5))?.isInvalidated).toBe(true)
+		expect(client.getQueryState(ticketKeys.list({}))?.isInvalidated).toBe(true)
+		expect(client.getQueryState(ticketKeys.detail(5))?.isInvalidated).toBe(true)
 	})
 })
 
-describe('taskInTrashFromError', () => {
-	it('reads the details of a trashed task', () => {
+describe('ticketInTrashFromError', () => {
+	it('reads the details of a trashed ticket', () => {
 		const details = {
 			id: 1,
 			project_id: 1,
 			deleted_at: '2026-01-01T00:00:00Z',
 			can_restore: true,
 		}
-		expect(taskInTrashFromError(new ApiError({
+		expect(ticketInTrashFromError(new ApiError({
 			status: 404,
 			code: 4040,
 			detail: 'in trash',
@@ -391,7 +391,7 @@ describe('taskInTrashFromError', () => {
 		}))).toEqual(details)
 	})
 	it('ignores a plain not found', () => {
-		expect(taskInTrashFromError(new ApiError({
+		expect(ticketInTrashFromError(new ApiError({
 			status: 404,
 			code: 4002,
 			detail: 'not found',
@@ -420,7 +420,7 @@ describe('projectInTrashFromError', () => {
 			detail: 'not found',
 		}))).toBeNull()
 	})
-	it('ignores a trashed task', () => {
+	it('ignores a trashed ticket', () => {
 		expect(projectInTrashFromError(new ApiError({
 			status: 404,
 			code: 4040,

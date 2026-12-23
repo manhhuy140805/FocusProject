@@ -95,15 +95,15 @@ func TestFindMentionedUsersInText(t *testing.T) {
 	}
 }
 
-func TestHandleMentionsWithNilTask(t *testing.T) {
-	t.Run("HandleTaskUpdatedMentions should not panic with nil task", func(t *testing.T) {
-		events.TestListener(t, &TaskUpdatedEvent{Task: nil, Doer: nil}, &HandleTaskUpdatedMentions{})
+func TestHandleMentionsWithNilTicket(t *testing.T) {
+	t.Run("HandleTicketUpdatedMentions should not panic with nil ticket", func(t *testing.T) {
+		events.TestListener(t, &TicketUpdatedEvent{Ticket: nil, Doer: nil}, &HandleTicketUpdatedMentions{})
 	})
-	t.Run("HandleTaskCreateMentions should not panic with nil task", func(t *testing.T) {
-		events.TestListener(t, &TaskCreatedEvent{Task: nil, Doer: nil}, &HandleTaskCreateMentions{})
+	t.Run("HandleTicketCreateMentions should not panic with nil ticket", func(t *testing.T) {
+		events.TestListener(t, &TicketCreatedEvent{Ticket: nil, Doer: nil}, &HandleTicketCreateMentions{})
 	})
-	t.Run("HandleTaskCommentEditMentions should not panic with nil task", func(t *testing.T) {
-		events.TestListener(t, &TaskCommentUpdatedEvent{Task: nil, Comment: nil, Doer: nil}, &HandleTaskCommentEditMentions{})
+	t.Run("HandleTicketCommentEditMentions should not panic with nil ticket", func(t *testing.T) {
+		events.TestListener(t, &TicketCommentUpdatedEvent{Ticket: nil, Comment: nil, Doer: nil}, &HandleTicketCommentEditMentions{})
 	})
 }
 
@@ -116,24 +116,24 @@ func TestSendingMentionNotification(t *testing.T) {
 		defer s.Close()
 		grantUser1WriteOnProject3(t, s)
 
-		task, err := GetTaskByIDSimple(s, 32)
+		ticket, err := GetTicketByIDSimple(s, 32)
 		require.NoError(t, err)
-		project, err := GetProjectSimpleByID(s, task.ProjectID)
+		project, err := GetProjectSimpleByID(s, ticket.ProjectID)
 		require.NoError(t, err)
-		tc := &TaskComment{
-			Comment: `<p>Lorem Ipsum <mention-user data-id="user1">@user1</mention-user> <mention-user data-id="user2">@user2</mention-user> <mention-user data-id="user3">@user3</mention-user> <mention-user data-id="user4">@user4</mention-user> <mention-user data-id="user5">@user5</mention-user> <mention-user data-id="user6">@user6</mention-user></p>`,
-			TaskID:  32, // user2 has access to the project that task belongs to
+		tc := &TicketComment{
+			Comment:  `<p>Lorem Ipsum <mention-user data-id="user1">@user1</mention-user> <mention-user data-id="user2">@user2</mention-user> <mention-user data-id="user3">@user3</mention-user> <mention-user data-id="user4">@user4</mention-user> <mention-user data-id="user5">@user5</mention-user> <mention-user data-id="user6">@user6</mention-user></p>`,
+			TicketID: 32, // user2 has access to the project that ticket belongs to
 		}
 		err = tc.Create(s, u)
 		require.NoError(t, err)
-		n := &TaskCommentNotification{
+		n := &TicketCommentNotification{
 			Doer:    u,
-			Task:    &task,
+			Ticket:  &ticket,
 			Comment: tc,
 			Project: project,
 		}
 
-		_, err = notifyMentionedUsers(s, &task, tc.Comment, n)
+		_, err = notifyMentionedUsers(s, &ticket, tc.Comment, n)
 		require.NoError(t, err)
 
 		require.NoError(t, s.Commit())
@@ -174,30 +174,30 @@ func TestSendingMentionNotification(t *testing.T) {
 		defer s.Close()
 		grantUser1WriteOnProject3(t, s)
 
-		task, err := GetTaskByIDSimple(s, 32)
+		ticket, err := GetTicketByIDSimple(s, 32)
 		require.NoError(t, err)
-		project, err := GetProjectSimpleByID(s, task.ProjectID)
+		project, err := GetProjectSimpleByID(s, ticket.ProjectID)
 		require.NoError(t, err)
-		tc := &TaskComment{
-			Comment: `<p>Lorem Ipsum <mention-user data-id="user2">@user2</mention-user></p>`,
-			TaskID:  32, // user2 has access to the project that task belongs to
+		tc := &TicketComment{
+			Comment:  `<p>Lorem Ipsum <mention-user data-id="user2">@user2</mention-user></p>`,
+			TicketID: 32, // user2 has access to the project that ticket belongs to
 		}
 		err = tc.Create(s, u)
 		require.NoError(t, err)
-		n := &TaskCommentNotification{
+		n := &TicketCommentNotification{
 			Doer:    u,
-			Task:    &task,
+			Ticket:  &ticket,
 			Comment: tc,
 			Project: project,
 		}
 
-		_, err = notifyMentionedUsers(s, &task, tc.Comment, n)
+		_, err = notifyMentionedUsers(s, &ticket, tc.Comment, n)
 		require.NoError(t, err)
 
-		_, err = notifyMentionedUsers(s, &task, `<p>Lorem Ipsum <mention-user data-id="user2">@user2</mention-user> <mention-user data-id="user3">@user3</mention-user></p>`, n)
+		_, err = notifyMentionedUsers(s, &ticket, `<p>Lorem Ipsum <mention-user data-id="user2">@user2</mention-user> <mention-user data-id="user3">@user3</mention-user></p>`, n)
 		require.NoError(t, err)
 
-		// The second time mentioning the user in the same task should not create another notification
+		// The second time mentioning the user in the same ticket should not create another notification
 		dbNotifications, err := notifications.GetNotificationsForNameAndUser(s, 2, n.Name(), tc.ID)
 		require.NoError(t, err)
 		assert.Len(t, dbNotifications, 1)

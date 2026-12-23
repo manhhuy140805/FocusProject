@@ -13,7 +13,7 @@ export interface GanttBarModel {
 		hasActualDates?: boolean
 		dateType?: GanttBarDateType
 		isDone?: boolean
-		task?: unknown
+		ticket?: unknown
 		isParent?: boolean
 		hasDerivedDates?: boolean
 		indentLevel?: number
@@ -44,10 +44,10 @@ export function useGanttBar(options: UseGanttBarOptions) {
 		const newEnd = new Date(options.model.end)
 
 		if (direction === 'left') {
-			// Shift+Left: Expand task to the left (move start date earlier)
+			// Shift+Left: Expand ticket to the left (move start date earlier)
 			newStart.setDate(newStart.getDate() - 1 * modifier)
 		} else {
-			// Shift+Right: Expand task to the right (move end date later)  
+			// Shift+Right: Expand ticket to the right (move end date later)  
 			newEnd.setDate(newEnd.getDate() + 1 * modifier)
 		}
 
@@ -63,7 +63,7 @@ export function useGanttBar(options: UseGanttBarOptions) {
 	}
 
 	function onKeyDown(e: KeyboardEvent) {
-		// task expanding
+		// ticket expanding
 		if (e.shiftKey) {
 			if (e.code === 'ArrowLeft') {
 				e.preventDefault()
@@ -74,7 +74,7 @@ export function useGanttBar(options: UseGanttBarOptions) {
 				changeSize('right', 1)
 			}
 		}
-		// task shrinking
+		// ticket shrinking
 		else if (e.ctrlKey) {
 			if (e.code === 'ArrowLeft') {
 				e.preventDefault()
@@ -85,7 +85,7 @@ export function useGanttBar(options: UseGanttBarOptions) {
 				changeSize('right', -1)
 			}
 		}
-		// task movement
+		// ticket movement
 		else if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
 			e.preventDefault()
 

@@ -77,7 +77,7 @@
 				"weekStartSunday": "Domingo",
 				"weekStartMonday": "Segunda-feira",
 				"language": "Idioma",
-				"overdueTasksRemindersTime": "Horário do e-mail de lembrete de tarefas pendentes",
+				"overdueTicketsRemindersTime": "Horário do e-mail de lembrete de tarefas pendentes",
 				"filterUsedOnOverview": "Salvo filtro utilizado na visão geral"
 			},
 			"totp": {
@@ -271,7 +271,7 @@
 			"title": "Lista",
 			"add": "Adicionar",
 			"empty": "Este projeto está vazio no momento.",
-			"editTask": "Editar Tarefa"
+			"editTicket": "Editar Tarefa"
 		},
 		"gantt": {
 			"title": "Gantt",
@@ -296,9 +296,9 @@
 			"defaultBucketHint": "Ao criar tarefas sem especificar um bucket, elas serão adicionadas a este bucket.",
 			"defaultBucketSavedSuccess": "O bucket foi marcado como concluído com sucesso.",
 			"deleteLast": "Você não pode remover o último bucket.",
-			"addTaskPlaceholder": "Digite o título da tarefa…",
-			"addTask": "Adicionar uma tarefa",
-			"addAnotherTask": "Adicionar outra tarefa",
+			"addTicketPlaceholder": "Digite o título da tarefa…",
+			"addTicket": "Adicionar uma tarefa",
+			"addAnotherTicket": "Adicionar outra tarefa",
 			"addBucketPlaceholder": "Digite o título do novo bucket…",
 			"deleteHeaderBucket": "Excluir o bucket",
 			"deleteBucketText1": "Tem certeza que deseja excluir este bucket?",
@@ -472,8 +472,8 @@
 			"horizontalRuleTooltip": "Divida uma seção.",
 			"text": "Texto",
 			"textTooltip": "Apenas comece a escrever.",
-			"taskList": "Lista de tarefas",
-			"taskListTooltip": "Rastrear tarefas com uma lista de tarefas.",
+			"ticketList": "Lista de tarefas",
+			"ticketListTooltip": "Rastrear tarefas com uma lista de tarefas.",
 			"undo": "Desfazer",
 			"redo": "Refazer",
 			"placeholder": "Digite algum texto ou toque em '/' para ver mais opções…",
@@ -551,7 +551,7 @@
 			}
 		}
 	},
-	"task": {
+	"ticket": {
 		"createSuccess": "A tarefa foi criada com sucesso.",
 		"doneSuccess": "A tarefa foi marcada como feita com sucesso.",
 		"undoneSuccess": "A tarefa foi desmarcada como feita com sucesso.",
@@ -563,7 +563,7 @@
 			"overdue": "Mostrar tarefas atrasadas",
 			"fromuntil": "Tarefas de {from} até {until}",
 			"select": "Selecione um intervalo de datas",
-			"noTasks": "Nada a fazer — Tenha um ótimo dia!"
+			"noTickets": "Nada a fazer — Tenha um ótimo dia!"
 		},
 		"detail": {
 			"chooseDueDate": "Clique aqui para definir a data de vencimento",
@@ -595,7 +595,7 @@
 			"labels": "Etiquetas",
 			"percentDone": "Progresso",
 			"priority": "Prioridade",
-			"relatedTasks": "Tarefas relacionadas",
+			"relatedTickets": "Tarefas relacionadas",
 			"reminders": "Lembretes",
 			"repeat": "Repetir",
 			"startDate": "Data de ínicio",
@@ -605,14 +605,14 @@
 		"subscription": {
 			"subscribedProject": "Você está atualmente inscrito para esse projeto e receberá notificações de alterações.",
 			"notSubscribedProject": "Você não está inscrito para este projeto e não receberá notificações para alterações.",
-			"subscribedTask": "Você está atualmente inscrito a essa tarefa e receberá notificações de alterações.",
-			"notSubscribedTask": "Você não está inscrito nesta tarefa e não receberá notificações para as alterações.",
+			"subscribedTicket": "Você está atualmente inscrito a essa tarefa e receberá notificações de alterações.",
+			"notSubscribedTicket": "Você não está inscrito nesta tarefa e não receberá notificações para as alterações.",
 			"subscribe": "Inscrever-se",
 			"unsubscribe": "Desinscrever-se",
 			"subscribeSuccessProject": "Você agora está inscrito neste projeto",
 			"unsubscribeSuccessProject": "Você agora não está inscrito neste projeto",
-			"subscribeSuccessTask": "Você agora está inscrito neste projeto",
-			"unsubscribeSuccessTask": "Você agora não está mais inscrito nesta tarefa"
+			"subscribeSuccessTicket": "Você agora está inscrito neste projeto",
+			"unsubscribeSuccessTicket": "Você agora não está mais inscrito nesta tarefa"
 		},
 		"attachment": {
 			"title": "Anexos",
@@ -683,10 +683,10 @@
 			"delete": "Excluir Relação Entre Tarefas",
 			"deleteText1": "Tem certeza que deseja excluir esta relação entre tarefas?",
 			"select": "Selecione um tipo de relação",
-			"taskRequired": "Por favor, selecione uma tarefa ou digite um novo título para a tarefa.",
+			"ticketRequired": "Por favor, selecione uma tarefa ou digite um novo título para a tarefa.",
 			"kinds": {
-				"subtask": "Subtarefa | Subtarefas",
-				"parenttask": "Tarefa Pai | Tarefas Pais",
+				"subticket": "Subtarefa | Subtarefas",
+				"parentticket": "Tarefa Pai | Tarefas Pais",
 				"related": "Tarefa Relacionada | Tarefas relacionadas",
 				"duplicateof": "Duplicar de | Duplicatas de",
 				"duplicates": "Duplica | Duplicadas",
@@ -800,7 +800,7 @@
 		"toggleMenu": "Ativar/Desativar o Menu",
 		"quickSearch": "Abrir a barra de ação/pesquisa rápida",
 		"then": "então",
-		"task": {
+		"ticket": {
 			"title": "Página de tarefas",
 			"done": "Marcar tarefa como concluída / desfeita",
 			"assign": "Atribuir esta tarefa a um usuário",
@@ -865,17 +865,17 @@
 	"quickActions": {
 		"commands": "Comandos",
 		"placeholder": "Digite um comando ou pesquise…",
-		"tasks": "Tarefas",
+		"tickets": "Tarefas",
 		"projects": "Projetos",
 		"teams": "Equipes",
 		"labels": "Etiquetas",
 		"newProject": "Digite o título do novo projeto…",
-		"newTask": "Digite o título da nova tarefa…",
+		"newTicket": "Digite o título da nova tarefa…",
 		"newTeam": "Digite o nome da nova equipe…",
-		"createTask": "Criar uma tarefa no projeto atual ({title})",
+		"createTicket": "Criar uma tarefa no projeto atual ({title})",
 		"createProject": "Criar um projeto",
 		"cmds": {
-			"newTask": "Nova tarefa",
+			"newTicket": "Nova tarefa",
 			"newProject": "Novo projeto",
 			"newTeam": "Nova equipe"
 		}

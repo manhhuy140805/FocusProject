@@ -89,7 +89,7 @@ func TestMarkdownToHTMLWithMentions(t *testing.T) {
 		assert.Contains(t, got, "<code>@user1</code>")
 	})
 
-	t.Run("mention inside task list item", func(t *testing.T) {
+	t.Run("mention inside ticket list item", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
 		defer s.Close()

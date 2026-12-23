@@ -81,17 +81,17 @@ func TestMultiFieldSearchWithTableAlias(t *testing.T) {
 		t.Skip("requires initialized database engine")
 	}
 
-	cond := MultiFieldSearchWithTableAlias([]string{"title"}, "test", "tasks")
+	cond := MultiFieldSearchWithTableAlias([]string{"title"}, "test", "tickets")
 
 	w := builder.NewWriter()
 	err := cond.WriteTo(w)
 	require.NoError(t, err)
 
 	if isParadeDB() {
-		assert.Equal(t, "tasks.title ||| ?::pdb.fuzzy(1, t)", w.String())
+		assert.Equal(t, "tickets.title ||| ?::pdb.fuzzy(1, t)", w.String())
 		assert.Equal(t, []interface{}{"test"}, w.Args())
 	} else {
-		assert.Contains(t, w.String(), "tasks.title")
+		assert.Contains(t, w.String(), "tickets.title")
 		assert.Contains(t, w.String(), "LIKE")
 		assert.Equal(t, []interface{}{"%test%"}, w.Args())
 	}
@@ -102,18 +102,18 @@ func TestMultiFieldSearchMultiFieldWithTableAlias(t *testing.T) {
 		t.Skip("requires initialized database engine")
 	}
 
-	cond := MultiFieldSearchWithTableAlias([]string{"title", "description"}, "test", "tasks")
+	cond := MultiFieldSearchWithTableAlias([]string{"title", "description"}, "test", "tickets")
 
 	w := builder.NewWriter()
 	err := cond.WriteTo(w)
 	require.NoError(t, err)
 
 	if isParadeDB() {
-		assert.Equal(t, "(tasks.title ||| ?::pdb.fuzzy(1, t)) OR (tasks.description ||| ?::pdb.fuzzy(1, t))", w.String())
+		assert.Equal(t, "(tickets.title ||| ?::pdb.fuzzy(1, t)) OR (tickets.description ||| ?::pdb.fuzzy(1, t))", w.String())
 		assert.Equal(t, []interface{}{"test", "test"}, w.Args())
 	} else {
-		assert.Contains(t, w.String(), "tasks.title")
-		assert.Contains(t, w.String(), "tasks.description")
+		assert.Contains(t, w.String(), "tickets.title")
+		assert.Contains(t, w.String(), "tickets.description")
 		assert.Contains(t, w.String(), "LIKE")
 		assert.Equal(t, []interface{}{"%test%", "%test%"}, w.Args())
 	}
@@ -129,31 +129,31 @@ func TestIsMySQLDuplicateEntryError(t *testing.T) {
 		{
 			name:           "nil error",
 			err:            nil,
-			constraintName: "UQE_task_buckets_task_project_view",
+			constraintName: "UQE_ticket_buckets_ticket_project_view",
 			expected:       false,
 		},
 		{
 			name:           "matching MySQL duplicate entry error",
-			err:            errors.New("Error 1062 (23000): Duplicate entry '424-557' for key 'UQE_task_buckets_task_project_view'"),
-			constraintName: "UQE_task_buckets_task_project_view",
+			err:            errors.New("Error 1062 (23000): Duplicate entry '424-557' for key 'UQE_ticket_buckets_ticket_project_view'"),
+			constraintName: "UQE_ticket_buckets_ticket_project_view",
 			expected:       true,
 		},
 		{
 			name:           "MySQL duplicate entry error with different constraint",
 			err:            errors.New("Error 1062 (23000): Duplicate entry '424-557' for key 'some_other_constraint'"),
-			constraintName: "UQE_task_buckets_task_project_view",
+			constraintName: "UQE_ticket_buckets_ticket_project_view",
 			expected:       false,
 		},
 		{
 			name:           "non-MySQL error",
 			err:            errors.New("some other database error"),
-			constraintName: "UQE_task_buckets_task_project_view",
+			constraintName: "UQE_ticket_buckets_ticket_project_view",
 			expected:       false,
 		},
 		{
 			name:           "case insensitive matching",
-			err:            errors.New("ERROR 1062 (23000): DUPLICATE ENTRY '424-557' FOR KEY 'UQE_TASK_BUCKETS_TASK_PROJECT_VIEW'"),
-			constraintName: "uqe_task_buckets_task_project_view",
+			err:            errors.New("ERROR 1062 (23000): DUPLICATE ENTRY '424-557' FOR KEY 'UQE_TICKET_BUCKETS_TICKET_PROJECT_VIEW'"),
+			constraintName: "uqe_ticket_buckets_ticket_project_view",
 			expected:       true,
 		},
 	}
@@ -176,65 +176,65 @@ func TestIsUniqueConstraintError(t *testing.T) {
 		{
 			name:           "nil error",
 			err:            nil,
-			constraintName: "UQE_task_buckets_task_project_view",
+			constraintName: "UQE_ticket_buckets_ticket_project_view",
 			expected:       false,
 		},
 		// MySQL tests
 		{
 			name:           "MySQL duplicate entry error",
-			err:            errors.New("Error 1062 (23000): Duplicate entry '424-557' for key 'UQE_task_buckets_task_project_view'"),
-			constraintName: "UQE_task_buckets_task_project_view",
+			err:            errors.New("Error 1062 (23000): Duplicate entry '424-557' for key 'UQE_ticket_buckets_ticket_project_view'"),
+			constraintName: "UQE_ticket_buckets_ticket_project_view",
 			expected:       true,
 		},
 		{
 			name:           "MySQL duplicate entry error with different constraint",
 			err:            errors.New("Error 1062 (23000): Duplicate entry '424-557' for key 'some_other_constraint'"),
-			constraintName: "UQE_task_buckets_task_project_view",
+			constraintName: "UQE_ticket_buckets_ticket_project_view",
 			expected:       false,
 		},
 		// PostgreSQL tests
 		{
 			name:           "PostgreSQL duplicate key error",
-			err:            errors.New(`duplicate key value violates unique constraint "UQE_task_buckets_task_project_view"`),
-			constraintName: "UQE_task_buckets_task_project_view",
+			err:            errors.New(`duplicate key value violates unique constraint "UQE_ticket_buckets_ticket_project_view"`),
+			constraintName: "UQE_ticket_buckets_ticket_project_view",
 			expected:       true,
 		},
 		{
 			name:           "PostgreSQL duplicate key error with different constraint",
 			err:            errors.New(`duplicate key value violates unique constraint "some_other_constraint"`),
-			constraintName: "UQE_task_buckets_task_project_view",
+			constraintName: "UQE_ticket_buckets_ticket_project_view",
 			expected:       false,
 		},
 		// SQLite tests
 		{
 			name:           "SQLite unique constraint failed",
-			err:            errors.New("UNIQUE constraint failed: task_buckets.task_id, task_buckets.project_view_id"),
-			constraintName: "UQE_task_buckets_task_project_view",
+			err:            errors.New("UNIQUE constraint failed: ticket_buckets.ticket_id, ticket_buckets.project_view_id"),
+			constraintName: "UQE_ticket_buckets_ticket_project_view",
 			expected:       true,
 		},
 		{
 			name:           "SQLite constraint failed with unique",
-			err:            errors.New("constraint failed: UNIQUE constraint failed: task_buckets.task_id"),
-			constraintName: "UQE_task_buckets_task_project_view",
-			expected:       true, // Should match on task_buckets table pattern
+			err:            errors.New("constraint failed: UNIQUE constraint failed: ticket_buckets.ticket_id"),
+			constraintName: "UQE_ticket_buckets_ticket_project_view",
+			expected:       true, // Should match on ticket_buckets table pattern
 		},
 		// General tests
 		{
 			name:           "non-constraint error",
 			err:            errors.New("some other database error"),
-			constraintName: "UQE_task_buckets_task_project_view",
+			constraintName: "UQE_ticket_buckets_ticket_project_view",
 			expected:       false,
 		},
 		{
 			name:           "case insensitive matching - MySQL",
-			err:            errors.New("ERROR 1062 (23000): DUPLICATE ENTRY '424-557' FOR KEY 'UQE_TASK_BUCKETS_TASK_PROJECT_VIEW'"),
-			constraintName: "uqe_task_buckets_task_project_view",
+			err:            errors.New("ERROR 1062 (23000): DUPLICATE ENTRY '424-557' FOR KEY 'UQE_TICKET_BUCKETS_TICKET_PROJECT_VIEW'"),
+			constraintName: "uqe_ticket_buckets_ticket_project_view",
 			expected:       true,
 		},
 		{
 			name:           "case insensitive matching - PostgreSQL",
-			err:            errors.New(`DUPLICATE KEY VALUE VIOLATES UNIQUE CONSTRAINT "UQE_TASK_BUCKETS_TASK_PROJECT_VIEW"`),
-			constraintName: "uqe_task_buckets_task_project_view",
+			err:            errors.New(`DUPLICATE KEY VALUE VIOLATES UNIQUE CONSTRAINT "UQE_TICKET_BUCKETS_TICKET_PROJECT_VIEW"`),
+			constraintName: "uqe_ticket_buckets_ticket_project_view",
 			expected:       true,
 		},
 	}

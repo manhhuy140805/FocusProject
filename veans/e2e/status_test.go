@@ -24,17 +24,17 @@ import (
 	"code.vikunja.io/veans/internal/client"
 )
 
-func decodeTask(t *testing.T, out string) *client.Task {
+func decodeTicket(t *testing.T, out string) *client.Ticket {
 	t.Helper()
-	var task client.Task
-	if err := json.Unmarshal([]byte(out), &task); err != nil {
-		t.Fatalf("decode task: %v\n%s", err, out)
+	var ticket client.Ticket
+	if err := json.Unmarshal([]byte(out), &ticket); err != nil {
+		t.Fatalf("decode ticket: %v\n%s", err, out)
 	}
-	return &task
+	return &ticket
 }
 
-func hasParent(task *client.Task, parentID int64) bool {
-	for _, rt := range task.RelatedTasks["parenttask"] {
+func hasParent(ticket *client.Ticket, parentID int64) bool {
+	for _, rt := range ticket.RelatedTickets["parentticket"] {
 		if rt != nil && rt.ID == parentID {
 			return true
 		}
@@ -50,7 +50,7 @@ func TestCreate_NonTodoStatus(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("create parent exit %d\n%s", code, errOut)
 	}
-	parent := decodeTask(t, parentOut)
+	parent := decodeTicket(t, parentOut)
 
 	for status, want := range map[string]int64{
 		"in-progress": cfg.Buckets.InProgress,
@@ -62,20 +62,20 @@ func TestCreate_NonTodoStatus(t *testing.T) {
 			if code != 0 {
 				t.Fatalf("create -s %s exit %d\nstdout: %s\nstderr: %s", status, code, out, errOut)
 			}
-			created := decodeTask(t, out)
-			server := h.GetTask(t, created.ID)
+			created := decodeTicket(t, out)
+			server := h.GetTicket(t, created.ID)
 			if got := server.CurrentBucketID(cfg.ViewID); got != want {
 				t.Fatalf("bucket = %d, want %d", got, want)
 			}
 			if !hasParent(server, parent.ID) {
-				t.Fatalf("parent relation missing: %+v", server.RelatedTasks)
+				t.Fatalf("parent relation missing: %+v", server.RelatedTickets)
 			}
 		})
 	}
 }
 
-// Vikunja un-marks a task leaving the done bucket, so scrapped lands in the
-// Scrapped bucket with done=false, even when the task was completed before.
+// Vikunja un-marks a ticket leaving the done bucket, so scrapped lands in the
+// Scrapped bucket with done=false, even when the ticket was completed before.
 func TestUpdate_Scrapped(t *testing.T) {
 	ws, h := provisionWorkspace(t)
 	cfg := loadConfig(t, ws)
@@ -86,20 +86,20 @@ func TestUpdate_Scrapped(t *testing.T) {
 			if code != 0 {
 				t.Fatalf("create exit %d\n%s", code, errOut)
 			}
-			created := decodeTask(t, out)
+			created := decodeTicket(t, out)
 
 			out, errOut, code = h.Run(t, ws, "update", strconv.FormatInt(created.Index, 10),
 				"-s", "scrapped", "--reason", "probe")
 			if code != 0 {
 				t.Fatalf("update exit %d\nstdout: %s\nstderr: %s", code, out, errOut)
 			}
-			printed := decodeTask(t, out)
-			server := h.GetTask(t, created.ID)
+			printed := decodeTicket(t, out)
+			server := h.GetTicket(t, created.ID)
 			if got := server.CurrentBucketID(cfg.ViewID); got != cfg.Buckets.Scrapped {
 				t.Fatalf("bucket = %d, want scrapped %d", got, cfg.Buckets.Scrapped)
 			}
 			if server.Done || printed.Done {
-				t.Fatalf("scrapped task should not be done (server=%v printed=%v)", server.Done, printed.Done)
+				t.Fatalf("scrapped ticket should not be done (server=%v printed=%v)", server.Done, printed.Done)
 			}
 		})
 	}
@@ -112,12 +112,12 @@ func TestListReady_ScrappedBlockerDoesNotBlock(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("create blocker exit %d\n%s", code, errOut)
 	}
-	blocker := decodeTask(t, out)
+	blocker := decodeTicket(t, out)
 	out, errOut, code = h.Run(t, ws, "create", "dependent", "--blocked-by", strconv.FormatInt(blocker.Index, 10))
 	if code != 0 {
 		t.Fatalf("create dependent exit %d\n%s", code, errOut)
 	}
-	dependent := decodeTask(t, out)
+	dependent := decodeTicket(t, out)
 
 	if _, errOut, code = h.Run(t, ws, "update", strconv.FormatInt(blocker.Index, 10),
 		"-s", "scrapped", "--reason", "probe"); code != 0 {
@@ -128,7 +128,7 @@ func TestListReady_ScrappedBlockerDoesNotBlock(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("list --ready exit %d\n%s", code, errOut)
 	}
-	var ready []*client.Task
+	var ready []*client.Ticket
 	if err := json.Unmarshal([]byte(out), &ready); err != nil {
 		t.Fatal(err)
 	}
@@ -137,72 +137,72 @@ func TestListReady_ScrappedBlockerDoesNotBlock(t *testing.T) {
 			return
 		}
 	}
-	t.Fatalf("dependent of a scrapped blocker should be ready; got %d ready tasks", len(ready))
+	t.Fatalf("dependent of a scrapped blocker should be ready; got %d ready tickets", len(ready))
 }
 
 func TestUpdate_Parent(t *testing.T) {
 	ws, h := provisionWorkspace(t)
 
-	mk := func(title string) *client.Task {
+	mk := func(title string) *client.Ticket {
 		out, errOut, code := h.Run(t, ws, "create", title)
 		if code != 0 {
 			t.Fatalf("create %q exit %d\n%s", title, code, errOut)
 		}
-		return decodeTask(t, out)
+		return decodeTicket(t, out)
 	}
 	first, second, child := mk("first parent"), mk("second parent"), mk("child")
 	childRef := strconv.FormatInt(child.Index, 10)
 
-	update := func(args ...string) *client.Task {
+	update := func(args ...string) *client.Ticket {
 		t.Helper()
 		out, errOut, code := h.Run(t, ws, append([]string{"update", childRef}, args...)...)
 		if code != 0 {
 			t.Fatalf("update %v exit %d\nstdout: %s\nstderr: %s", args, code, out, errOut)
 		}
-		return decodeTask(t, out)
+		return decodeTicket(t, out)
 	}
 
 	printed := update("--parent", strconv.FormatInt(first.Index, 10))
 	if !hasParent(printed, first.ID) {
-		t.Fatalf("parent not set: %+v", printed.RelatedTasks)
+		t.Fatalf("parent not set: %+v", printed.RelatedTickets)
 	}
 
 	// Setting a new parent replaces the old one.
 	update("--parent", strconv.FormatInt(second.Index, 10))
-	server := h.GetTask(t, child.ID)
+	server := h.GetTicket(t, child.ID)
 	if !hasParent(server, second.ID) || hasParent(server, first.ID) {
-		t.Fatalf("parent not replaced: %+v", server.RelatedTasks["parenttask"])
+		t.Fatalf("parent not replaced: %+v", server.RelatedTickets["parentticket"])
 	}
 
 	update("--no-parent")
-	server = h.GetTask(t, child.ID)
-	if n := len(server.RelatedTasks["parenttask"]); n != 0 {
-		t.Fatalf("parent not removed: %+v", server.RelatedTasks["parenttask"])
+	server = h.GetTicket(t, child.ID)
+	if n := len(server.RelatedTickets["parentticket"]); n != 0 {
+		t.Fatalf("parent not removed: %+v", server.RelatedTickets["parentticket"])
 	}
 }
 
 func TestUpdate_BlockedBy(t *testing.T) {
 	ws, h := provisionWorkspace(t)
 
-	mk := func(title string) *client.Task {
+	mk := func(title string) *client.Ticket {
 		out, errOut, code := h.Run(t, ws, "create", title)
 		if code != 0 {
 			t.Fatalf("create %q exit %d\n%s", title, code, errOut)
 		}
-		return decodeTask(t, out)
+		return decodeTicket(t, out)
 	}
-	a, b, task := mk("blocker a"), mk("blocker b"), mk("blocked")
-	ref := func(x *client.Task) string { return strconv.FormatInt(x.Index, 10) }
+	a, b, ticket := mk("blocker a"), mk("blocker b"), mk("blocked")
+	ref := func(x *client.Ticket) string { return strconv.FormatInt(x.Index, 10) }
 	blockers := func() map[int64]bool {
 		got := map[int64]bool{}
-		for _, r := range h.GetTask(t, task.ID).RelatedTasks["blocked"] {
+		for _, r := range h.GetTicket(t, ticket.ID).RelatedTickets["blocked"] {
 			got[r.ID] = true
 		}
 		return got
 	}
 	update := func(args ...string) {
 		t.Helper()
-		if _, errOut, code := h.Run(t, ws, append([]string{"update", ref(task)}, args...)...); code != 0 {
+		if _, errOut, code := h.Run(t, ws, append([]string{"update", ref(ticket)}, args...)...); code != 0 {
 			t.Fatalf("update %v exit %d\n%s", args, code, errOut)
 		}
 	}
@@ -213,7 +213,7 @@ func TestUpdate_BlockedBy(t *testing.T) {
 	}
 
 	// Re-adding is a no-op; removing a non-blocker too.
-	update("--blocked-by-add", ref(a), "--blocked-by-remove", ref(b), "--blocked-by-remove", ref(task))
+	update("--blocked-by-add", ref(a), "--blocked-by-remove", ref(b), "--blocked-by-remove", ref(ticket))
 	if got := blockers(); !got[a.ID] || len(got) != 1 {
 		t.Fatalf("after remove: %v", got)
 	}

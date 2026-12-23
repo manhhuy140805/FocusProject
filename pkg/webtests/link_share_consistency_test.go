@@ -28,7 +28,7 @@ import (
 )
 
 // collidingLinkShareJWT builds a real link-share JWT for share id 2 (hash test2),
-// which has write access to project 2 (task 13) and whose id collides with user 2.
+// which has write access to project 2 (ticket 13) and whose id collides with user 2.
 func collidingLinkShareJWT(t *testing.T) string {
 	jwt, err := auth.NewLinkShareJWTAuthtoken(&models.LinkSharing{
 		ID:          2,
@@ -48,37 +48,37 @@ func TestReactionLinkShareForbidden(t *testing.T) {
 	t.Run("create forbidden for link share", func(t *testing.T) {
 		e, err := setupTestEnv()
 		require.NoError(t, err)
-		res := apiTokenReq(e, http.MethodPut, "/api/v1/tasks/13/reactions", collidingLinkShareJWT(t), `{"value":"👍"}`)
+		res := apiTokenReq(e, http.MethodPut, "/api/v1/tickets/13/reactions", collidingLinkShareJWT(t), `{"value":"👍"}`)
 		assert.Equal(t, http.StatusForbidden, res.Code)
 	})
 	t.Run("delete forbidden for link share", func(t *testing.T) {
 		e, err := setupTestEnv()
 		require.NoError(t, err)
-		res := apiTokenReq(e, http.MethodPost, "/api/v1/tasks/13/reactions/delete", collidingLinkShareJWT(t), `{"value":"👍"}`)
+		res := apiTokenReq(e, http.MethodPost, "/api/v1/tickets/13/reactions/delete", collidingLinkShareJWT(t), `{"value":"👍"}`)
 		assert.Equal(t, http.StatusForbidden, res.Code)
 	})
 	t.Run("create allowed for regular user", func(t *testing.T) {
 		e, err := setupTestEnv()
 		require.NoError(t, err)
-		// user 3 owns project 2 and can update task 13.
-		res := apiTokenReq(e, http.MethodPut, "/api/v1/tasks/13/reactions", userJWT(t, 3), `{"value":"👍"}`)
+		// user 3 owns project 2 and can update ticket 13.
+		res := apiTokenReq(e, http.MethodPut, "/api/v1/tickets/13/reactions", userJWT(t, 3), `{"value":"👍"}`)
 		assert.Equal(t, http.StatusCreated, res.Code)
 	})
 }
 
 // GHSA-vvcv-vpph-h844 consistency hardening: the unread status is per-user, so a
 // link share must not clear it via a colliding GetID().
-func TestTaskReadLinkShareForbidden(t *testing.T) {
+func TestTicketReadLinkShareForbidden(t *testing.T) {
 	t.Run("forbidden for link share", func(t *testing.T) {
 		e, err := setupTestEnv()
 		require.NoError(t, err)
-		res := apiTokenReq(e, http.MethodPost, "/api/v1/tasks/13/read", collidingLinkShareJWT(t), "")
+		res := apiTokenReq(e, http.MethodPost, "/api/v1/tickets/13/read", collidingLinkShareJWT(t), "")
 		assert.Equal(t, http.StatusForbidden, res.Code)
 	})
 	t.Run("allowed for regular user", func(t *testing.T) {
 		e, err := setupTestEnv()
 		require.NoError(t, err)
-		res := apiTokenReq(e, http.MethodPost, "/api/v1/tasks/13/read", userJWT(t, 3), "")
+		res := apiTokenReq(e, http.MethodPost, "/api/v1/tickets/13/read", userJWT(t, 3), "")
 		assert.Equal(t, http.StatusOK, res.Code)
 	})
 }

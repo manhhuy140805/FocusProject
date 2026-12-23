@@ -4,11 +4,11 @@ import {QueryClient, VueQueryPlugin} from '@tanstack/vue-query'
 import {createRouter, createMemoryHistory} from 'vue-router'
 import {createPinia} from 'pinia'
 
-import type {Task as ITask} from '@/client/generated'
+import type {Ticket as ITicket} from '@/client/generated'
 
 const sdk = vi.hoisted(() => ({
-	projectViewTasksList: vi.fn(),
-	patchTasksRead: vi.fn(),
+	projectViewTicketsList: vi.fn(),
+	patchTicketsRead: vi.fn(),
 }))
 
 vi.mock('@/client/generated', () => sdk)
@@ -36,7 +36,7 @@ import ProjectTable from './ProjectTable.vue'
 
 enableAutoUnmount(afterEach)
 
-function makeTask(id: number, title: string): ITask {
+function makeTicket(id: number, title: string): ITicket {
 	return {
 		id,
 		index: id,
@@ -49,11 +49,11 @@ function makeTask(id: number, title: string): ITask {
 		labels: [],
 		assignees: [],
 		attachments: [],
-		related_tasks: {},
-	} as unknown as ITask
+		related_tickets: {},
+	} as unknown as ITicket
 }
 
-function page(items: ITask[], totalPages = 1) {
+function page(items: ITicket[], totalPages = 1) {
 	return {
 		data: {
 			items,
@@ -78,7 +78,7 @@ async function mountTable() {
 		history: createMemoryHistory(),
 		routes: [
 			{path: '/', name: 'project.view', component: {render: () => null}},
-			{path: '/tasks/:id', name: 'task.detail', component: {render: () => null}}, {path: '/tasks/:project/:index', name: 'task.detail.byIndex', component: {render: () => null}},
+			{path: '/tickets/:id', name: 'ticket.detail', component: {render: () => null}}, {path: '/tickets/:project/:index', name: 'ticket.detail.byIndex', component: {render: () => null}},
 		],
 	})
 	await router.push('/')
@@ -102,8 +102,8 @@ async function mountTable() {
 				ProjectWrapper: {template: '<div><slot name="header" /><slot /></div>'},
 				Card: {template: '<div class="card"><slot /></div>'},
 				FilterPopup: true,
-				AddTask: true,
-				TaskGlanceTooltip: {template: '<span><slot /></span>'},
+				AddTicket: true,
+				TicketGlanceTooltip: {template: '<span><slot /></span>'},
 				Popup: popupStub,
 				EditLabels: true,
 				EditAssignees: true,
@@ -129,37 +129,37 @@ function columnCheckbox(wrapper: Awaited<ReturnType<typeof mountTable>>['wrapper
 describe('ProjectTable', () => {
 	beforeEach(() => {
 		window.localStorage.clear()
-		sdk.projectViewTasksList.mockReset()
-		sdk.patchTasksRead.mockReset()
-		sdk.projectViewTasksList.mockResolvedValue(page([makeTask(1, 'First task'), makeTask(2, 'Second task')]))
+		sdk.projectViewTicketsList.mockReset()
+		sdk.patchTicketsRead.mockReset()
+		sdk.projectViewTicketsList.mockResolvedValue(page([makeTicket(1, 'First ticket'), makeTicket(2, 'Second ticket')]))
 	})
 
 	it('toggles column visibility from the columns selector', async () => {
 		const {wrapper} = await mountTable()
 
-		expect(header(wrapper, 'task.attributes.priority')).toBeUndefined()
-		expect(header(wrapper, 'task.attributes.done')).toBeDefined()
+		expect(header(wrapper, 'ticket.attributes.priority')).toBeUndefined()
+		expect(header(wrapper, 'ticket.attributes.done')).toBeDefined()
 
-		await columnCheckbox(wrapper, 'task.attributes.priority').setValue(true)
-		await columnCheckbox(wrapper, 'task.attributes.done').setValue(false)
+		await columnCheckbox(wrapper, 'ticket.attributes.priority').setValue(true)
+		await columnCheckbox(wrapper, 'ticket.attributes.done').setValue(false)
 		await flushPromises()
 
-		expect(header(wrapper, 'task.attributes.priority')).toBeDefined()
-		expect(header(wrapper, 'task.attributes.done')).toBeUndefined()
+		expect(header(wrapper, 'ticket.attributes.priority')).toBeDefined()
+		expect(header(wrapper, 'ticket.attributes.done')).toBeUndefined()
 	})
 
 	it('sorts the table through the clickable header and updates the server query', async () => {
 		const {wrapper} = await mountTable()
-		sdk.projectViewTasksList.mockClear()
+		sdk.projectViewTicketsList.mockClear()
 
-		const titleHeader = header(wrapper, 'task.attributes.title')!
+		const titleHeader = header(wrapper, 'ticket.attributes.title')!
 		await titleHeader.find('button').trigger('click')
 		await flushPromises()
 
-		const request = sdk.projectViewTasksList.mock.lastCall![0]
+		const request = sdk.projectViewTicketsList.mock.lastCall![0]
 		expect(request.query.sort_by).toEqual(['title'])
 		expect(request.query.order_by).toEqual(['desc'])
-		expect(header(wrapper, 'task.attributes.title')!.attributes('aria-sort')).toBe('descending')
+		expect(header(wrapper, 'ticket.attributes.title')!.attributes('aria-sort')).toBe('descending')
 	})
 
 	it('lazy-loads the next page when the scroll sentinel becomes visible', async () => {
@@ -179,49 +179,49 @@ describe('ProjectTable', () => {
 		}
 		vi.stubGlobal('IntersectionObserver', MockIntersectionObserver)
 
-		sdk.projectViewTasksList.mockResolvedValue(page([makeTask(1, 'First task')], 3))
+		sdk.projectViewTicketsList.mockResolvedValue(page([makeTicket(1, 'First ticket')], 3))
 		const {wrapper} = await mountTable()
-		sdk.projectViewTasksList.mockClear()
-		sdk.projectViewTasksList.mockResolvedValueOnce(page([
-			makeTask(1, 'First task'),
-			makeTask(2, 'Second task'),
+		sdk.projectViewTicketsList.mockClear()
+		sdk.projectViewTicketsList.mockResolvedValueOnce(page([
+			makeTicket(1, 'First ticket'),
+			makeTicket(2, 'Second ticket'),
 		], 3))
 
 		const entries = [{isIntersecting: true}] as unknown as IntersectionObserverEntry[]
 		observerCallbacks.forEach(callback => callback(entries, observerInstances[0] as unknown as IntersectionObserver))
 		await flushPromises()
 
-		expect(sdk.projectViewTasksList.mock.lastCall![0].query.page).toBe(2)
-		expect(wrapper.text()).toContain('Second task')
+		expect(sdk.projectViewTicketsList.mock.lastCall![0].query.page).toBe(2)
+		expect(wrapper.text()).toContain('Second ticket')
 		vi.unstubAllGlobals()
 	})
 
-	it('toggles a task done inline without leaving the table', async () => {
-		sdk.patchTasksRead.mockResolvedValue({data: {...makeTask(1, 'First task'), done: true}})
+	it('toggles a ticket done inline without leaving the table', async () => {
+		sdk.patchTicketsRead.mockResolvedValue({data: {...makeTicket(1, 'First ticket'), done: true}})
 		const {wrapper} = await mountTable()
 
 		await wrapper.get('.table-state-toggle').trigger('click')
 		await flushPromises()
 
-		expect(sdk.patchTasksRead).toHaveBeenCalledWith(expect.objectContaining({
-			path: {task: 1},
+		expect(sdk.patchTicketsRead).toHaveBeenCalledWith(expect.objectContaining({
+			path: {ticket: 1},
 			body: expect.arrayContaining([{op: 'add', path: '/done', value: true}]),
 		}))
 	})
 
 	it('edits the priority inline', async () => {
-		sdk.patchTasksRead.mockResolvedValue({data: {...makeTask(1, 'First task'), priority: 4}})
+		sdk.patchTicketsRead.mockResolvedValue({data: {...makeTicket(1, 'First ticket'), priority: 4}})
 		const {wrapper} = await mountTable()
 
-		await columnCheckbox(wrapper, 'task.attributes.priority').setValue(true)
+		await columnCheckbox(wrapper, 'ticket.attributes.priority').setValue(true)
 		await flushPromises()
 
 		const select = wrapper.get('select.table-inline-select')
 		await select.setValue('4')
 		await flushPromises()
 
-		expect(sdk.patchTasksRead).toHaveBeenCalledWith(expect.objectContaining({
-			path: {task: 1},
+		expect(sdk.patchTicketsRead).toHaveBeenCalledWith(expect.objectContaining({
+			path: {ticket: 1},
 			body: expect.arrayContaining([{op: 'add', path: '/priority', value: 4}]),
 		}))
 	})
@@ -232,14 +232,14 @@ describe('ProjectTable', () => {
 		expect(wrapper.find('.table-inline-date').exists()).toBe(true)
 	})
 
-	it('opens the task detail page from its row', async () => {
+	it('opens the ticket detail page from its row', async () => {
 		const {wrapper, router} = await mountTable()
 
 		await wrapper.get('tbody tr').trigger('click')
 		await flushPromises()
 
-		// The detail route carries the per-project ticket code: /tasks/<project>-<index>.
-		expect(router.currentRoute.value.path).toBe('/tasks/1-1')
+		// The detail route carries the per-project ticket code: /tickets/<project>-<index>.
+		expect(router.currentRoute.value.path).toBe('/tickets/1-1')
 	})
 
 	it('leaves clicks on row controls alone', async () => {
@@ -248,6 +248,6 @@ describe('ProjectTable', () => {
 		await wrapper.get('.table-state-toggle').trigger('click')
 		await flushPromises()
 
-		expect(router.currentRoute.value.path).not.toBe('/tasks/1/1')
+		expect(router.currentRoute.value.path).not.toBe('/tickets/1/1')
 	})
 })

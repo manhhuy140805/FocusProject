@@ -45,9 +45,9 @@ func TestConverting(t *testing.T) {
 	microsoftTodoData := []*project{
 		{
 			DisplayName: "Project 1",
-			Tasks: []*task{
+			Tickets: []*ticket{
 				{
-					Title:  "Task 1",
+					Title:  "Ticket 1",
 					Status: "notStarted",
 					Body: &body{
 						Content:     "This is a description",
@@ -55,33 +55,33 @@ func TestConverting(t *testing.T) {
 					},
 				},
 				{
-					Title:             "Task 2",
+					Title:             "Ticket 2",
 					Status:            "completed",
 					CompletedDateTime: testtime,
 				},
 				{
-					Title:      "Task 3",
+					Title:      "Ticket 3",
 					Status:     "notStarted",
 					Importance: "low",
 				},
 				{
-					Title:      "Task 4",
+					Title:      "Ticket 4",
 					Status:     "notStarted",
 					Importance: "high",
 				},
 				{
-					Title:            "Task 5",
+					Title:            "Ticket 5",
 					Status:           "notStarted",
 					IsReminderOn:     true,
 					ReminderDateTime: testtime,
 				},
 				{
-					Title:       "Task 6",
+					Title:       "Ticket 6",
 					Status:      "notStarted",
 					DueDateTime: testtime,
 				},
 				{
-					Title:       "Task 7",
+					Title:       "Ticket 7",
 					Status:      "notStarted",
 					DueDateTime: testtime,
 					Recurrence: &recurrence{
@@ -96,20 +96,20 @@ func TestConverting(t *testing.T) {
 		},
 		{
 			DisplayName: "Project 2",
-			Tasks: []*task{
+			Tickets: []*ticket{
 				{
-					Title:  "Task 1",
+					Title:  "Ticket 1",
 					Status: "notStarted",
 				},
 				{
-					Title:  "Task 2",
+					Title:  "Ticket 2",
 					Status: "notStarted",
 				},
 			},
 		},
 	}
 
-	expectedHierachie := []*models.ProjectWithTasksAndBuckets{
+	expectedHierachie := []*models.ProjectWithTicketsAndBuckets{
 		{
 			Project: models.Project{
 				Title: "Migrated from Microsoft Todo",
@@ -122,36 +122,36 @@ func TestConverting(t *testing.T) {
 				ParentProjectID: models.Ptr(int64(1)),
 				Title:           "Project 1",
 			},
-			Tasks: []*models.TaskWithComments{
+			Tickets: []*models.TicketWithComments{
 				{
-					Task: models.Task{
-						Title:       "Task 1",
+					Ticket: models.Ticket{
+						Title:       "Ticket 1",
 						Description: "This is a description",
 					},
 				},
 				{
-					Task: models.Task{
-						Title:  "Task 2",
+					Ticket: models.Ticket{
+						Title:  "Ticket 2",
 						Done:   true,
 						DoneAt: testtimeTime,
 					},
 				},
 				{
-					Task: models.Task{
-						Title:    "Task 3",
+					Ticket: models.Ticket{
+						Title:    "Ticket 3",
 						Priority: 1,
 					},
 				},
 				{
-					Task: models.Task{
-						Title:    "Task 4",
+					Ticket: models.Ticket{
+						Title:    "Ticket 4",
 						Priority: 3,
 					},
 				},
 				{
-					Task: models.Task{
-						Title: "Task 5",
-						Reminders: []*models.TaskReminder{
+					Ticket: models.Ticket{
+						Title: "Ticket 5",
+						Reminders: []*models.TicketReminder{
 							{
 								Reminder: testtimeTime,
 							},
@@ -159,14 +159,14 @@ func TestConverting(t *testing.T) {
 					},
 				},
 				{
-					Task: models.Task{
-						Title:   "Task 6",
+					Ticket: models.Ticket{
+						Title:   "Ticket 6",
 						DueDate: testtimeTime,
 					},
 				},
 				{
-					Task: models.Task{
-						Title:       "Task 7",
+					Ticket: models.Ticket{
+						Title:       "Ticket 7",
 						DueDate:     testtimeTime,
 						RepeatAfter: 60 * 60 * 24 * 7, // The amount of seconds in a week
 					},
@@ -179,15 +179,15 @@ func TestConverting(t *testing.T) {
 				ID:              3,
 				ParentProjectID: models.Ptr(int64(1)),
 			},
-			Tasks: []*models.TaskWithComments{
+			Tickets: []*models.TicketWithComments{
 				{
-					Task: models.Task{
-						Title: "Task 1",
+					Ticket: models.Ticket{
+						Title: "Ticket 1",
 					},
 				},
 				{
-					Task: models.Task{
-						Title: "Task 2",
+					Ticket: models.Ticket{
+						Title: "Ticket 2",
 					},
 				},
 			},

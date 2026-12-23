@@ -21,11 +21,11 @@ import {Placeholder} from '@tiptap/extensions'
 import HardBreak from '@tiptap/extension-hard-break'
 
 import {TaskList} from '@tiptap/extension-list'
-import {TaskItemWithId} from './taskItemWithId'
+import {TicketItemWithId} from './ticketItemWithId'
 import {ListKeymapWithJoin} from './listKeymapWithJoin'
 import {DeleteSelectionBeforeEnter} from './deleteSelectionBeforeEnter'
 import {BlockquoteWithCommentId} from './blockquoteWithCommentId'
-import {TaskLink, LINK_HTML_ATTRIBUTES} from './taskLink'
+import {TicketLink, LINK_HTML_ATTRIBUTES} from './ticketLink'
 import {createClipboardParser, fillRequiredContent, repairSliceContent} from './contentRepair'
 import {htmlHasFormatting} from './clipboardHtml'
 import {parseSpan, tableLimitedElementFromString} from './tableBudget'
@@ -39,15 +39,15 @@ import {EmojiExtension} from './emoji/emojiExtension'
 import {common, createLowlight} from 'lowlight'
 
 import type {UploadCallback} from './types'
-import type {Task as ITask} from '@/client/generated'
-import type {TaskAttachment as IAttachment} from '@/client/generated'
+import type {Ticket as ITicket} from '@/client/generated'
+import type {TicketAttachment as IAttachment} from '@/client/generated'
 import {fetchAttachmentUrl, releaseAttachmentUrl} from '@/helpers/attachments'
 import {getApiRootUrl} from '@/helpers/apiUrl'
 
-type ImageNodeKey = `${ITask['id']}-${IAttachment['id']}`
+type ImageNodeKey = `${ITicket['id']}-${IAttachment['id']}`
 
 // stored srcs predate the v2 flip, so the version segment is matched, not compared
-const ATTACHMENT_URL = /^(.*?)(?:\/api\/v[12])?\/tasks\/(\d+)\/attachments\/(\d+)$/
+const ATTACHMENT_URL = /^(.*?)(?:\/api\/v[12])?\/tickets\/(\d+)\/attachments\/(\d+)$/
 
 interface AttachmentRef {
 	taskId: number
@@ -178,7 +178,7 @@ export function createEditorExtensions(deps: EditorExtensionDeps): Extensions {
 			return cached
 		}
 
-		const url = await fetchAttachmentUrl({task_id: taskId, id: attachmentId})
+		const url = await fetchAttachmentUrl({ticket_id: taskId, id: attachmentId})
 		const won = imageUrls.get(nodeKey)
 		if (won !== undefined) {
 			releaseAttachmentUrl(url)
@@ -412,7 +412,7 @@ export function createEditorExtensions(deps: EditorExtensionDeps): Extensions {
 			protocols: additionalLinkProtocols,
 			HTMLAttributes: LINK_HTML_ATTRIBUTES,
 		}),
-		TaskLink,
+		TicketLink,
 		Table.configure({
 			resizable: true,
 		}),
@@ -424,7 +424,7 @@ export function createEditorExtensions(deps: EditorExtensionDeps): Extensions {
 		CustomImage,
 
 		TaskList,
-		TaskItemWithId.configure({
+		TicketItemWithId.configure({
 			nested: true,
 			onReadOnlyChecked(node, checked) {
 				if (!isEditEnabled()) {

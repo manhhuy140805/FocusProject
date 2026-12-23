@@ -35,7 +35,7 @@ func TestBucket_ReadAll(t *testing.T) {
 		defer s.Close()
 
 		testuser := &user.User{ID: 1}
-		b := &TaskCollection{
+		b := &TicketCollection{
 			ProjectViewID: 4,
 			ProjectID:     1,
 		}
@@ -53,27 +53,27 @@ func TestBucket_ReadAll(t *testing.T) {
 		// Assert our three test buckets
 		assert.Len(t, buckets, 3)
 
-		// Assert all tasks are in the right bucket
-		assert.Len(t, buckets[0].Tasks, 11)
-		assert.Len(t, buckets[1].Tasks, 3)
-		assert.Len(t, buckets[2].Tasks, 4)
+		// Assert all tickets are in the right bucket
+		assert.Len(t, buckets[0].Tickets, 11)
+		assert.Len(t, buckets[1].Tickets, 3)
+		assert.Len(t, buckets[2].Tickets, 4)
 
 		// Assert we have bucket 1, 2, 3 but not 4 (that belongs to a different project) and their position
 		assert.Equal(t, int64(1), buckets[0].ID)
 		assert.Equal(t, int64(2), buckets[1].ID)
 		assert.Equal(t, int64(3), buckets[2].ID)
 
-		// Kinda assert all tasks are in the right buckets
-		assert.Equal(t, int64(1), buckets[0].Tasks[0].BucketID)
-		assert.Equal(t, int64(1), buckets[0].Tasks[1].BucketID)
+		// Kinda assert all tickets are in the right buckets
+		assert.Equal(t, int64(1), buckets[0].Tickets[0].BucketID)
+		assert.Equal(t, int64(1), buckets[0].Tickets[1].BucketID)
 
-		assert.Equal(t, int64(2), buckets[1].Tasks[0].BucketID)
-		assert.Equal(t, int64(2), buckets[1].Tasks[1].BucketID)
-		assert.Equal(t, int64(2), buckets[1].Tasks[2].BucketID)
+		assert.Equal(t, int64(2), buckets[1].Tickets[0].BucketID)
+		assert.Equal(t, int64(2), buckets[1].Tickets[1].BucketID)
+		assert.Equal(t, int64(2), buckets[1].Tickets[2].BucketID)
 
-		assert.Equal(t, int64(3), buckets[2].Tasks[0].BucketID)
-		assert.Equal(t, int64(3), buckets[2].Tasks[1].BucketID)
-		assert.Equal(t, int64(3), buckets[2].Tasks[2].BucketID)
+		assert.Equal(t, int64(3), buckets[2].Tickets[0].BucketID)
+		assert.Equal(t, int64(3), buckets[2].Tickets[1].BucketID)
+		assert.Equal(t, int64(3), buckets[2].Tickets[2].BucketID)
 	})
 	t.Run("filtered", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
@@ -81,7 +81,7 @@ func TestBucket_ReadAll(t *testing.T) {
 		defer s.Close()
 
 		testuser := &user.User{ID: 1}
-		b := &TaskCollection{
+		b := &TicketCollection{
 			ProjectViewID: 4,
 			ProjectID:     1,
 			Filter:        "title ~ 'done'",
@@ -91,8 +91,8 @@ func TestBucket_ReadAll(t *testing.T) {
 
 		buckets := bucketsInterface.([]*Bucket)
 		assert.Len(t, buckets, 3)
-		assert.Equal(t, int64(33), buckets[0].Tasks[0].ID)
-		assert.Equal(t, int64(2), buckets[2].Tasks[0].ID)
+		assert.Equal(t, int64(33), buckets[0].Tickets[0].ID)
+		assert.Equal(t, int64(2), buckets[2].Tickets[0].ID)
 	})
 	t.Run("filtered by bucket", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
@@ -100,19 +100,19 @@ func TestBucket_ReadAll(t *testing.T) {
 		defer s.Close()
 
 		testuser := &user.User{ID: 1}
-		b := &TaskCollection{
+		b := &TicketCollection{
 			ProjectViewID: 4,
 			ProjectID:     1,
-			Filter:        "title ~ 'task' && bucket_id = 2",
+			Filter:        "title ~ 'ticket' && bucket_id = 2",
 		}
-		taskIn, _, _, err := b.ReadAll(s, testuser, "", -1, 0)
+		ticketIn, _, _, err := b.ReadAll(s, testuser, "", -1, 0)
 		require.NoError(t, err)
 
-		tasks := taskIn.([]*Task)
-		assert.Len(t, tasks, 3)
-		assert.Equal(t, int64(3), tasks[0].ID)
-		assert.Equal(t, int64(4), tasks[1].ID)
-		assert.Equal(t, int64(5), tasks[2].ID)
+		tickets := ticketIn.([]*Ticket)
+		assert.Len(t, tickets, 3)
+		assert.Equal(t, int64(3), tickets[0].ID)
+		assert.Equal(t, int64(4), tickets[1].ID)
+		assert.Equal(t, int64(5), tickets[2].ID)
 	})
 	t.Run("accessed by link share", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
@@ -124,7 +124,7 @@ func TestBucket_ReadAll(t *testing.T) {
 			ProjectID:  1,
 			Permission: PermissionRead,
 		}
-		b := &TaskCollection{
+		b := &TicketCollection{
 			ProjectID:     1,
 			ProjectViewID: 4,
 		}
@@ -141,7 +141,7 @@ func TestBucket_ReadAll(t *testing.T) {
 		defer s.Close()
 
 		testuser := &user.User{ID: 12}
-		b := &TaskCollection{
+		b := &TicketCollection{
 			ProjectID:     23,
 			ProjectViewID: 92,
 		}
@@ -165,15 +165,15 @@ func TestBucket_ReadAll(t *testing.T) {
 			ViewKind:                ProjectViewKindKanban,
 			BucketConfigurationMode: BucketConfigurationModeFilter,
 			BucketConfiguration: []*ProjectViewBucketConfiguration{
-				{Title: "Basic", Filter: &TaskCollection{Search: "basic"}},
-				{Title: "Prioritized", Filter: &TaskCollection{Filter: "priority > 0"}},
+				{Title: "Basic", Filter: &TicketCollection{Search: "basic"}},
+				{Title: "Prioritized", Filter: &TicketCollection{Filter: "priority > 0"}},
 			},
 		}
 		require.NoError(t, view.Update(s, testuser))
 
 		// Buckets are iterated in map order, so repeat to hit the leaking order reliably.
 		for range 10 {
-			b := &TaskCollection{
+			b := &TicketCollection{
 				ProjectViewID: 4,
 				ProjectID:     1,
 			}
@@ -182,15 +182,15 @@ func TestBucket_ReadAll(t *testing.T) {
 
 			buckets := result.([]*Bucket)
 			require.Len(t, buckets, 2)
-			taskIDs := func(b *Bucket) []int64 {
-				ids := make([]int64, 0, len(b.Tasks))
-				for _, task := range b.Tasks {
-					ids = append(ids, task.ID)
+			ticketIDs := func(b *Bucket) []int64 {
+				ids := make([]int64, 0, len(b.Tickets))
+				for _, ticket := range b.Tickets {
+					ids = append(ids, ticket.ID)
 				}
 				return ids
 			}
-			require.ElementsMatch(t, []int64{10, 11, 12}, taskIDs(buckets[0]))
-			require.ElementsMatch(t, []int64{3, 4}, taskIDs(buckets[1]))
+			require.ElementsMatch(t, []int64{10, 11, 12}, ticketIDs(buckets[0]))
+			require.ElementsMatch(t, []int64{3, 4}, ticketIDs(buckets[1]))
 		}
 	})
 }
@@ -204,7 +204,7 @@ func TestBucket_Delete(t *testing.T) {
 		defer s.Close()
 
 		b := &Bucket{
-			ID:            2, // The second bucket only has 3 tasks
+			ID:            2, // The second bucket only has 3 tickets
 			ProjectID:     1,
 			ProjectViewID: 4,
 		}
@@ -213,11 +213,11 @@ func TestBucket_Delete(t *testing.T) {
 		err = s.Commit()
 		require.NoError(t, err)
 
-		// Assert all tasks have been moved to bucket 1 as that one is the first
-		tasks := []*TaskBucket{}
-		err = s.Where("bucket_id = ?", 1).Find(&tasks)
+		// Assert all tickets have been moved to bucket 1 as that one is the first
+		tickets := []*TicketBucket{}
+		err = s.Where("bucket_id = ?", 1).Find(&tickets)
 		require.NoError(t, err)
-		assert.Len(t, tasks, 14)
+		assert.Len(t, tickets, 14)
 		db.AssertMissing(t, "buckets", map[string]interface{}{
 			"id":              2,
 			"project_view_id": 4,

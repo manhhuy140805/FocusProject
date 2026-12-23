@@ -30,7 +30,7 @@
 			v-else
 			class="mention-item no-results"
 		>
-			{{ $t('task.mention.noUsersFound') }}
+			{{ $t('ticket.mention.noUsersFound') }}
 		</div>
 	</div>
 </template>

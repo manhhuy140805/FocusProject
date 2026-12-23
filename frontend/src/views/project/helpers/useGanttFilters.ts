@@ -7,11 +7,11 @@ import {isoToKebabDate} from '@/helpers/time/isoToKebabDate'
 import {parseDateProp} from '@/helpers/time/parseDateProp'
 import {parseBooleanProp} from '@/helpers/time/parseBooleanProp'
 import {useRouteFilters, type UseRouteFiltersReturn} from '@/composables/useRouteFilters'
-import {useGanttTaskList, type UseGanttTaskListReturn} from './useGanttTaskList'
+import {useGanttTicketList, type UseGanttTicketListReturn} from './useGanttTicketList'
 import {useIncludeSubprojects} from '@/composables/useIncludeSubprojects'
-import {buildStoredQuery} from '@/composables/useTaskList'
+import {buildStoredQuery} from '@/composables/useTicketList'
 
-import type {TaskFilterParams} from '@/client/queries/tasks'
+import type {TicketFilterParams} from '@/client/queries/tickets'
 import type {ProjectView} from '@/client/generated'
 
 import type {DateISO} from '@/types/DateISO'
@@ -23,10 +23,10 @@ export interface GanttFilters {
 	viewId: number,
 	dateFrom: DateISO
 	dateTo: DateISO
-	showTasksWithoutDates: boolean
+	showTicketsWithoutDates: boolean
 }
 
-const DEFAULT_SHOW_TASKS_WITHOUT_DATES = false
+const DEFAULT_SHOW_TICKETS_WITHOUT_DATES = false
 
 const DEFAULT_DATEFROM_DAY_OFFSET = -15
 const DEFAULT_DATETO_DAY_OFFSET = +55
@@ -48,7 +48,7 @@ function ganttRouteToFilters(route: Partial<RouteLocationNormalized>, projectId:
 		viewId,
 		dateFrom: parseDateProp(route.query?.dateFrom as DateKebab) || getDefaultDateFrom(),
 		dateTo: parseDateProp(route.query?.dateTo as DateKebab) || getDefaultDateTo(),
-		showTasksWithoutDates: parseBooleanProp(route.query?.showTasksWithoutDates as string) || DEFAULT_SHOW_TASKS_WITHOUT_DATES,
+		showTicketsWithoutDates: parseBooleanProp(route.query?.showTicketsWithoutDates as string) || DEFAULT_SHOW_TICKETS_WITHOUT_DATES,
 	}
 }
 
@@ -69,8 +69,8 @@ function ganttFiltersToRoute(filters: GanttFilters) {
 		}
 	}
 
-	if (filters.showTasksWithoutDates) {
-		query.showTasksWithoutDates = String(filters.showTasksWithoutDates)
+	if (filters.showTicketsWithoutDates) {
+		query.showTicketsWithoutDates = String(filters.showTicketsWithoutDates)
 	}
 
 	return {
@@ -83,7 +83,7 @@ function ganttFiltersToRoute(filters: GanttFilters) {
 	}
 }
 
-const GANTT_QUERY_PARAMS = ['dateFrom', 'dateTo', 'showTasksWithoutDates']
+const GANTT_QUERY_PARAMS = ['dateFrom', 'dateTo', 'showTicketsWithoutDates']
 
 // useRouteFilters rebuilds the url from gantt filters alone; carry the rest over, in place.
 function ganttFiltersToRoutePreservingQuery(
@@ -102,7 +102,7 @@ function ganttFiltersToRoutePreservingQuery(
 	return {...routeLocation, query}
 }
 
-function ganttFiltersToApiParams(filters: GanttFilters, includeSubprojects: boolean): TaskFilterParams {
+function ganttFiltersToApiParams(filters: GanttFilters, includeSubprojects: boolean): TicketFilterParams {
 	const dateFrom = isoToKebabDate(filters.dateFrom)
 	const dateTo = isoToKebabDate(filters.dateTo)
 
@@ -116,14 +116,14 @@ function ganttFiltersToApiParams(filters: GanttFilters, includeSubprojects: bool
 			'(due_date >= "' + dateFrom + '" && due_date <= "' + dateTo + '") || ' +
 			'(start_date <= "' + dateFrom + '" && end_date >= "' + dateTo + '")' +
 			')',
-		filter_include_nulls: filters.showTasksWithoutDates,
-		expand: ['subtasks'],
+		filter_include_nulls: filters.showTicketsWithoutDates,
+		expand: ['subtickets'],
 	}
 }
 
 export type UseGanttFiltersReturn =
 	UseRouteFiltersReturn<GanttFilters> &
-	UseGanttTaskListReturn & {
+	UseGanttTicketListReturn & {
 		includeSubprojects: WritableComputedRef<boolean>
 		includeSubprojectsFromView: ComputedRef<boolean>
 	}
@@ -141,8 +141,8 @@ export function useGanttFilters(
 		queryParam: includeSubprojectsParam,
 	} = useIncludeSubprojects(viewGetter)
 
-	// Ids come from the props and not from the route: while the task detail modal is open, gantt
-	// renders as its backdrop and the current route is the task, without any project params.
+	// Ids come from the props and not from the route: while the ticket detail modal is open, gantt
+	// renders as its backdrop and the current route is the ticket, without any project params.
 	const {
 		filters,
 		hasDefaultFilters,
@@ -173,13 +173,13 @@ export function useGanttFilters(
 	)
 
 	const {
-		tasks,
-		loadTasks,
+		tickets,
+		loadTickets,
 
 		isLoading,
-		addTask,
-		updateTask,
-	} = useGanttTaskList<GanttFilters>(
+		addTicket,
+		updateTicket,
+	} = useGanttTicketList<GanttFilters>(
 		filters,
 		currentFilters => ganttFiltersToApiParams(currentFilters, includeSubprojects.value),
 		viewId,
@@ -190,12 +190,12 @@ export function useGanttFilters(
 		hasDefaultFilters,
 		setDefaultFilters,
 
-		tasks,
-		loadTasks,
+		tickets,
+		loadTickets,
 
 		isLoading,
-		addTask,
-		updateTask,
+		addTicket,
+		updateTicket,
 
 		includeSubprojects,
 		includeSubprojectsFromView,

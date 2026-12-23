@@ -84,7 +84,7 @@ func TestChanged(t *testing.T) {
 			want:     true,
 		},
 		{
-			name:     "task list round trip unchanged",
+			name:     "ticket list round trip unchanged",
 			stored:   `<ul data-type="taskList"><li data-checked="true" data-type="taskItem"><label><input type="checkbox" checked="checked"><span></span></label><div><p>done</p></div></li></ul>`,
 			incoming: "- [x] done",
 			want:     false,

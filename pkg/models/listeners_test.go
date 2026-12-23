@@ -46,49 +46,49 @@ import (
 
 // The CalDAV ctag derives from the project's updated timestamp, so the
 // listener must bump it on sub-entity changes or clients never refetch.
-func TestHandleTaskUpdateLastUpdated(t *testing.T) {
-	t.Run("bumps task and project updated times", func(t *testing.T) {
+func TestHandleTicketUpdateLastUpdated(t *testing.T) {
+	t.Run("bumps ticket and project updated times", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
-		taskBefore, err := GetTaskByIDSimple(s, 1)
+		ticketBefore, err := GetTicketByIDSimple(s, 1)
 		require.NoError(t, err)
 		projectBefore, err := GetProjectSimpleByID(s, 1)
 		require.NoError(t, err)
 		_ = s.Close()
 
-		events.TestListener(t, &TaskRelationCreatedEvent{
-			Task: &taskBefore,
-			Doer: &user.User{ID: 1},
-		}, &HandleTaskUpdateLastUpdated{})
+		events.TestListener(t, &TicketRelationCreatedEvent{
+			Ticket: &ticketBefore,
+			Doer:   &user.User{ID: 1},
+		}, &HandleTicketUpdateLastUpdated{})
 
 		s2 := db.NewSession()
 		defer s2.Close()
-		taskAfter, err := GetTaskByIDSimple(s2, 1)
+		ticketAfter, err := GetTicketByIDSimple(s2, 1)
 		require.NoError(t, err)
 		projectAfter, err := GetProjectSimpleByID(s2, 1)
 		require.NoError(t, err)
 
-		require.True(t, taskAfter.Updated.After(taskBefore.Updated), "task updated time must advance")
+		require.True(t, ticketAfter.Updated.After(ticketBefore.Updated), "ticket updated time must advance")
 		require.True(t, projectAfter.Updated.After(projectBefore.Updated), "project updated time must advance")
 	})
 
-	t.Run("does not fail for a nonexistent task", func(t *testing.T) {
+	t.Run("does not fail for a nonexistent ticket", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 
-		events.TestListener(t, &TaskRelationCreatedEvent{
-			Task: &Task{ID: 99999},
-			Doer: &user.User{ID: 1},
-		}, &HandleTaskUpdateLastUpdated{})
+		events.TestListener(t, &TicketRelationCreatedEvent{
+			Ticket: &Ticket{ID: 99999},
+			Doer:   &user.User{ID: 1},
+		}, &HandleTicketUpdateLastUpdated{})
 	})
 }
 
-// Access-filtering only excludes owners without access to the task's project, not disabled
+// Access-filtering only excludes owners without access to the ticket's project, not disabled
 // ones: recalculating positions for a disabled owner's filter must not fail it for everyone.
-func TestUpdateTaskInSavedFilterViews_InactiveFilterOwner(t *testing.T) {
-	// Positions are crowded enough to force a recalculation when a task is added.
+func TestUpdateTicketInSavedFilterViews_InactiveFilterOwner(t *testing.T) {
+	// Positions are crowded enough to force a recalculation when a ticket is added.
 	createCrowdedFilterView := func(t *testing.T, s *xorm.Session, filterID, viewID, ownerID int64) *ProjectView {
 		view, _ := createKanbanFilterView(t, s, filterID, viewID, ownerID, "done = false")
-		_, err := s.Insert(&TaskPosition{TaskID: 2, ProjectViewID: view.ID, Position: MinPositionSpacing / 2})
+		_, err := s.Insert(&TicketPosition{TicketID: 2, ProjectViewID: view.ID, Position: MinPositionSpacing / 2})
 		require.NoError(t, err)
 		return view
 	}
@@ -103,28 +103,28 @@ func TestUpdateTaskInSavedFilterViews_InactiveFilterOwner(t *testing.T) {
 	require.NoError(t, s.Commit())
 	_ = s.Close()
 
-	events.TestListener(t, &TaskUpdatedEvent{
-		Task: &Task{ID: 1, ProjectID: 1},
-		Doer: &user.User{ID: 1},
-	}, &UpdateTaskInSavedFilterViews{})
+	events.TestListener(t, &TicketUpdatedEvent{
+		Ticket: &Ticket{ID: 1, ProjectID: 1},
+		Doer:   &user.User{ID: 1},
+	}, &UpdateTicketInSavedFilterViews{})
 
 	s2 := db.NewSession()
 	defer s2.Close()
 
 	// The filter of the active owner is still maintained,
-	db.AssertExists(t, "task_buckets", map[string]interface{}{
-		"task_id":         1,
+	db.AssertExists(t, "ticket_buckets", map[string]interface{}{
+		"ticket_id":       1,
 		"project_view_id": activeOwnerView.ID,
 	}, false)
 
 	// the one of the disabled owner is skipped.
-	db.AssertMissing(t, "task_buckets", map[string]interface{}{
-		"task_id":         1,
+	db.AssertMissing(t, "ticket_buckets", map[string]interface{}{
+		"ticket_id":       1,
 		"project_view_id": disabledOwnerView.ID,
 	})
 }
 
-func TestUpdateTasksBatchInSavedFilterViews(t *testing.T) {
+func TestUpdateTicketsBatchInSavedFilterViews(t *testing.T) {
 	db.LoadAndAssertFixtures(t)
 	s := db.NewSession()
 
@@ -132,39 +132,39 @@ func TestUpdateTasksBatchInSavedFilterViews(t *testing.T) {
 	require.NoError(t, s.Commit())
 	_ = s.Close()
 
-	events.TestListener(t, &TasksBatchCreatedEvent{
-		Tasks: []*Task{
+	events.TestListener(t, &TicketsBatchCreatedEvent{
+		Tickets: []*Ticket{
 			{ID: 1, ProjectID: 1, Index: 1},
 			{ID: 3, ProjectID: 1, Index: 3},
 		},
 		Doer: &user.User{ID: 1},
-	}, &UpdateTasksBatchInSavedFilterViews{})
+	}, &UpdateTicketsBatchInSavedFilterViews{})
 
-	for _, taskID := range []int64{1, 3} {
-		db.AssertExists(t, "task_buckets", map[string]interface{}{
-			"task_id":         taskID,
+	for _, ticketID := range []int64{1, 3} {
+		db.AssertExists(t, "ticket_buckets", map[string]interface{}{
+			"ticket_id":       ticketID,
 			"project_view_id": view.ID,
 		}, false)
-		db.AssertExists(t, "task_positions", map[string]interface{}{
-			"task_id":         taskID,
+		db.AssertExists(t, "ticket_positions", map[string]interface{}{
+			"ticket_id":       ticketID,
 			"project_view_id": view.ID,
 		}, false)
 	}
 
 	s2 := db.NewSession()
 	defer s2.Close()
-	positions := []*TaskPosition{}
-	require.NoError(t, s2.Where("project_view_id = ?", view.ID).In("task_id", 1, 3).Find(&positions))
+	positions := []*TicketPosition{}
+	require.NoError(t, s2.Where("project_view_id = ?", view.ID).In("ticket_id", 1, 3).Find(&positions))
 	require.Len(t, positions, 2)
 
-	positionByTask := map[int64]float64{}
+	positionByTicket := map[int64]float64{}
 	for _, p := range positions {
-		positionByTask[p.TaskID] = p.Position
+		positionByTicket[p.TicketID] = p.Position
 	}
-	assert.NotZero(t, positionByTask[1])
-	assert.NotZero(t, positionByTask[3])
-	// Each task lands on top of the view, so later batch members get smaller positions.
-	assert.Less(t, positionByTask[3], positionByTask[1])
+	assert.NotZero(t, positionByTicket[1])
+	assert.NotZero(t, positionByTicket[3])
+	// Each ticket lands on top of the view, so later batch members get smaller positions.
+	assert.Less(t, positionByTicket[3], positionByTicket[1])
 }
 
 func newKanbanView(t *testing.T, s *xorm.Session, viewID, projectID, ownerID int64) (*ProjectView, *Bucket) {
@@ -190,17 +190,17 @@ func createKanbanFilterView(t *testing.T, s *xorm.Session, filterID, viewID, own
 		ID:      filterID,
 		Title:   "filter",
 		OwnerID: ownerID,
-		Filters: &TaskCollection{Filter: filter},
+		Filters: &TicketCollection{Filter: filter},
 	})
 	require.NoError(t, err)
 
 	return newKanbanView(t, s, viewID, getProjectIDFromSavedFilterID(filterID), ownerID)
 }
 
-// A filter can only contain tasks its owner can see, so filters of users without
-// access to the task's project must neither be evaluated nor receive rows.
-// Task 1 lives on project 1 (owner user 1), task 34 on project 20 (owner user 13); neither is shared.
-func TestUpdateTasksInSavedFilterViews_OnlyFiltersOfUsersWithAccess(t *testing.T) {
+// A filter can only contain tickets its owner can see, so filters of users without
+// access to the ticket's project must neither be evaluated nor receive rows.
+// Ticket 1 lives on project 1 (owner user 1), ticket 34 on project 20 (owner user 13); neither is shared.
+func TestUpdateTicketsInSavedFilterViews_OnlyFiltersOfUsersWithAccess(t *testing.T) {
 	db.LoadAndAssertFixtures(t)
 	s := db.NewSession()
 	user1View, _ := createKanbanFilterView(t, s, 9999, 9999, 1, "done = false")
@@ -208,32 +208,32 @@ func TestUpdateTasksInSavedFilterViews_OnlyFiltersOfUsersWithAccess(t *testing.T
 	require.NoError(t, s.Commit())
 	_ = s.Close()
 
-	events.TestListener(t, &TasksBatchCreatedEvent{
-		Tasks: []*Task{
+	events.TestListener(t, &TicketsBatchCreatedEvent{
+		Tickets: []*Ticket{
 			{ID: 1, ProjectID: 1, Index: 1},
 			{ID: 34, ProjectID: 20, Index: 20},
 		},
 		Doer: &user.User{ID: 1},
-	}, &UpdateTasksBatchInSavedFilterViews{})
+	}, &UpdateTicketsBatchInSavedFilterViews{})
 
-	for _, table := range []string{"task_buckets", "task_positions"} {
-		db.AssertExists(t, table, map[string]interface{}{"task_id": 1, "project_view_id": user1View.ID}, false)
-		db.AssertExists(t, table, map[string]interface{}{"task_id": 34, "project_view_id": user13View.ID}, false)
-		db.AssertMissing(t, table, map[string]interface{}{"task_id": 34, "project_view_id": user1View.ID})
-		db.AssertMissing(t, table, map[string]interface{}{"task_id": 1, "project_view_id": user13View.ID})
+	for _, table := range []string{"ticket_buckets", "ticket_positions"} {
+		db.AssertExists(t, table, map[string]interface{}{"ticket_id": 1, "project_view_id": user1View.ID}, false)
+		db.AssertExists(t, table, map[string]interface{}{"ticket_id": 34, "project_view_id": user13View.ID}, false)
+		db.AssertMissing(t, table, map[string]interface{}{"ticket_id": 34, "project_view_id": user1View.ID})
+		db.AssertMissing(t, table, map[string]interface{}{"ticket_id": 1, "project_view_id": user13View.ID})
 	}
 }
 
 // Access via share, team or ancestor ownership must feed the filter like direct ownership.
-func TestUpdateTasksInSavedFilterViews_AccessViaShareOrParent(t *testing.T) {
-	assertHasRows := func(t *testing.T, taskID, viewID int64) {
-		for _, table := range []string{"task_buckets", "task_positions"} {
-			db.AssertExists(t, table, map[string]interface{}{"task_id": taskID, "project_view_id": viewID}, false)
+func TestUpdateTicketsInSavedFilterViews_AccessViaShareOrParent(t *testing.T) {
+	assertHasRows := func(t *testing.T, ticketID, viewID int64) {
+		for _, table := range []string{"ticket_buckets", "ticket_positions"} {
+			db.AssertExists(t, table, map[string]interface{}{"ticket_id": ticketID, "project_view_id": viewID}, false)
 		}
 	}
-	assertNoRows := func(t *testing.T, taskID, viewID int64) {
-		for _, table := range []string{"task_buckets", "task_positions"} {
-			db.AssertMissing(t, table, map[string]interface{}{"task_id": taskID, "project_view_id": viewID})
+	assertNoRows := func(t *testing.T, ticketID, viewID int64) {
+		for _, table := range []string{"ticket_buckets", "ticket_positions"} {
+			db.AssertMissing(t, table, map[string]interface{}{"ticket_id": ticketID, "project_view_id": viewID})
 		}
 	}
 
@@ -246,10 +246,10 @@ func TestUpdateTasksInSavedFilterViews_AccessViaShareOrParent(t *testing.T) {
 		require.NoError(t, s.Commit())
 		_ = s.Close()
 
-		events.TestListener(t, &TaskUpdatedEvent{
-			Task: &Task{ID: 18, ProjectID: 9},
-			Doer: &user.User{ID: 1},
-		}, &UpdateTaskInSavedFilterViews{})
+		events.TestListener(t, &TicketUpdatedEvent{
+			Ticket: &Ticket{ID: 18, ProjectID: 9},
+			Doer:   &user.User{ID: 1},
+		}, &UpdateTicketInSavedFilterViews{})
 
 		assertHasRows(t, 18, sharedView.ID)
 		assertNoRows(t, 18, noAccessView.ID)
@@ -264,10 +264,10 @@ func TestUpdateTasksInSavedFilterViews_AccessViaShareOrParent(t *testing.T) {
 		require.NoError(t, s.Commit())
 		_ = s.Close()
 
-		events.TestListener(t, &TaskUpdatedEvent{
-			Task: &Task{ID: 15, ProjectID: 6},
-			Doer: &user.User{ID: 1},
-		}, &UpdateTaskInSavedFilterViews{})
+		events.TestListener(t, &TicketUpdatedEvent{
+			Ticket: &Ticket{ID: 15, ProjectID: 6},
+			Doer:   &user.User{ID: 1},
+		}, &UpdateTicketInSavedFilterViews{})
 
 		assertHasRows(t, 15, teamView.ID)
 		assertNoRows(t, 15, noAccessView.ID)
@@ -280,7 +280,7 @@ func TestUpdateTasksInSavedFilterViews_AccessViaShareOrParent(t *testing.T) {
 		s := db.NewSession()
 		const (
 			childProjectID int64 = 9991
-			taskID         int64 = 9990
+			ticketID       int64 = 9990
 			parentOwnerID  int64 = 16
 			childOwnerID   int64 = 13
 			noAccessID     int64 = 2
@@ -288,7 +288,7 @@ func TestUpdateTasksInSavedFilterViews_AccessViaShareOrParent(t *testing.T) {
 		parentProjectID := int64(9990)
 		insertTestProject(t, s, &Project{ID: parentProjectID, Title: "ancestor parent", Identifier: "ANCPARENT", OwnerID: parentOwnerID})
 		insertTestProject(t, s, &Project{ID: childProjectID, Title: "ancestor child", Identifier: "ANCCHILD", OwnerID: childOwnerID, ParentProjectID: &parentProjectID})
-		_, err := s.Insert(&Task{ID: taskID, Title: "child project task", ProjectID: childProjectID, Index: 1, CreatedByID: childOwnerID})
+		_, err := s.Insert(&Ticket{ID: ticketID, Title: "child project ticket", ProjectID: childProjectID, Index: 1, CreatedByID: childOwnerID})
 		require.NoError(t, err)
 
 		parentOwnerView, _ := createKanbanFilterView(t, s, 9999, 9999, parentOwnerID, "done = false")
@@ -296,36 +296,36 @@ func TestUpdateTasksInSavedFilterViews_AccessViaShareOrParent(t *testing.T) {
 		require.NoError(t, s.Commit())
 		_ = s.Close()
 
-		events.TestListener(t, &TaskUpdatedEvent{
-			Task: &Task{ID: taskID, ProjectID: childProjectID},
-			Doer: &user.User{ID: 1},
-		}, &UpdateTaskInSavedFilterViews{})
+		events.TestListener(t, &TicketUpdatedEvent{
+			Ticket: &Ticket{ID: ticketID, ProjectID: childProjectID},
+			Doer:   &user.User{ID: 1},
+		}, &UpdateTicketInSavedFilterViews{})
 
-		assertHasRows(t, taskID, parentOwnerView.ID)
-		assertNoRows(t, taskID, noAccessView.ID)
+		assertHasRows(t, ticketID, parentOwnerView.ID)
+		assertNoRows(t, ticketID, noAccessView.ID)
 	})
 }
 
-// Tasks not matching the filter expression get no rows even though the owner can see them.
-func TestUpdateTasksInSavedFilterViews_TaskNotInFilter(t *testing.T) {
+// Tickets not matching the filter expression get no rows even though the owner can see them.
+func TestUpdateTicketsInSavedFilterViews_TicketNotInFilter(t *testing.T) {
 	db.LoadAndAssertFixtures(t)
 	s := db.NewSession()
 	view, _ := createKanbanFilterView(t, s, 9999, 9999, 1, "done = false")
 	require.NoError(t, s.Commit())
 	_ = s.Close()
 
-	// Task 2 is done.
-	events.TestListener(t, &TaskUpdatedEvent{
-		Task: &Task{ID: 2, ProjectID: 1},
-		Doer: &user.User{ID: 1},
-	}, &UpdateTaskInSavedFilterViews{})
+	// Ticket 2 is done.
+	events.TestListener(t, &TicketUpdatedEvent{
+		Ticket: &Ticket{ID: 2, ProjectID: 1},
+		Doer:   &user.User{ID: 1},
+	}, &UpdateTicketInSavedFilterViews{})
 
-	db.AssertMissing(t, "task_buckets", map[string]interface{}{"task_id": 2, "project_view_id": view.ID})
-	db.AssertMissing(t, "task_positions", map[string]interface{}{"task_id": 2, "project_view_id": view.ID})
+	db.AssertMissing(t, "ticket_buckets", map[string]interface{}{"ticket_id": 2, "project_view_id": view.ID})
+	db.AssertMissing(t, "ticket_positions", map[string]interface{}{"ticket_id": 2, "project_view_id": view.ID})
 }
 
 // Covers multi-view fan-out and the per-view bucket_id LEFT JOIN match, neither tested above.
-func TestUpdateTasksInSavedFilterViews_BucketIDFilterAndMultipleViews(t *testing.T) {
+func TestUpdateTicketsInSavedFilterViews_BucketIDFilterAndMultipleViews(t *testing.T) {
 	t.Run("multiple views of one filter", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
@@ -335,18 +335,18 @@ func TestUpdateTasksInSavedFilterViews_BucketIDFilterAndMultipleViews(t *testing
 		require.NoError(t, s.Commit())
 		_ = s.Close()
 
-		events.TestListener(t, &TaskUpdatedEvent{
-			Task: &Task{ID: 1, ProjectID: 1},
-			Doer: &user.User{ID: 1},
-		}, &UpdateTaskInSavedFilterViews{})
+		events.TestListener(t, &TicketUpdatedEvent{
+			Ticket: &Ticket{ID: 1, ProjectID: 1},
+			Doer:   &user.User{ID: 1},
+		}, &UpdateTicketInSavedFilterViews{})
 
 		for _, vb := range []struct {
 			view   *ProjectView
 			bucket *Bucket
 		}{{view1, bucket1}, {view2, bucket2}} {
-			// Each view has its own default bucket; the task must land in that view's own bucket, not the other view's.
-			db.AssertExists(t, "task_buckets", map[string]interface{}{"task_id": 1, "project_view_id": vb.view.ID, "bucket_id": vb.bucket.ID}, false)
-			db.AssertExists(t, "task_positions", map[string]interface{}{"task_id": 1, "project_view_id": vb.view.ID}, false)
+			// Each view has its own default bucket; the ticket must land in that view's own bucket, not the other view's.
+			db.AssertExists(t, "ticket_buckets", map[string]interface{}{"ticket_id": 1, "project_view_id": vb.view.ID, "bucket_id": vb.bucket.ID}, false)
+			db.AssertExists(t, "ticket_positions", map[string]interface{}{"ticket_id": 1, "project_view_id": vb.view.ID}, false)
 		}
 	})
 
@@ -364,7 +364,7 @@ func TestUpdateTasksInSavedFilterViews_BucketIDFilterAndMultipleViews(t *testing
 			ID:      filterID,
 			Title:   "bucket filter",
 			OwnerID: 1,
-			Filters: &TaskCollection{Filter: fmt.Sprintf("done = false && bucket_id = %d", bucket.ID)},
+			Filters: &TicketCollection{Filter: fmt.Sprintf("done = false && bucket_id = %d", bucket.ID)},
 		})
 		require.NoError(t, err)
 
@@ -372,21 +372,21 @@ func TestUpdateTasksInSavedFilterViews_BucketIDFilterAndMultipleViews(t *testing
 		require.NoError(t, s.Commit())
 		_ = s.Close()
 
-		events.TestListener(t, &TaskUpdatedEvent{
-			Task: &Task{ID: 1, ProjectID: 1},
-			Doer: &user.User{ID: 1},
-		}, &UpdateTaskInSavedFilterViews{})
+		events.TestListener(t, &TicketUpdatedEvent{
+			Ticket: &Ticket{ID: 1, ProjectID: 1},
+			Doer:   &user.User{ID: 1},
+		}, &UpdateTicketInSavedFilterViews{})
 
 		// The plain done=false filter is unaffected by the bucket_id filter's join path.
-		db.AssertExists(t, "task_buckets", map[string]interface{}{"task_id": 1, "project_view_id": plainView.ID}, false)
-		db.AssertExists(t, "task_positions", map[string]interface{}{"task_id": 1, "project_view_id": plainView.ID}, false)
+		db.AssertExists(t, "ticket_buckets", map[string]interface{}{"ticket_id": 1, "project_view_id": plainView.ID}, false)
+		db.AssertExists(t, "ticket_positions", map[string]interface{}{"ticket_id": 1, "project_view_id": plainView.ID}, false)
 
-		// Task 1 has no task_buckets row in this view yet, so the LEFT JOIN yields no match.
-		db.AssertMissing(t, "task_buckets", map[string]interface{}{"task_id": 1, "project_view_id": view.ID})
-		db.AssertMissing(t, "task_positions", map[string]interface{}{"task_id": 1, "project_view_id": view.ID})
+		// Ticket 1 has no ticket_buckets row in this view yet, so the LEFT JOIN yields no match.
+		db.AssertMissing(t, "ticket_buckets", map[string]interface{}{"ticket_id": 1, "project_view_id": view.ID})
+		db.AssertMissing(t, "ticket_positions", map[string]interface{}{"ticket_id": 1, "project_view_id": view.ID})
 	})
 
-	t.Run("filter on bucket_id, task already in bucket", func(t *testing.T) {
+	t.Run("filter on bucket_id, ticket already in bucket", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
 
@@ -400,29 +400,29 @@ func TestUpdateTasksInSavedFilterViews_BucketIDFilterAndMultipleViews(t *testing
 			ID:      filterID,
 			Title:   "bucket filter",
 			OwnerID: 1,
-			Filters: &TaskCollection{Filter: fmt.Sprintf("done = false && bucket_id = %d", bucket.ID)},
+			Filters: &TicketCollection{Filter: fmt.Sprintf("done = false && bucket_id = %d", bucket.ID)},
 		})
 		require.NoError(t, err)
 
-		// Task 1 is already in the matching bucket for this view, so the join now matches it.
-		_, err = s.Insert(&TaskBucket{TaskID: 1, ProjectViewID: view.ID, BucketID: bucket.ID})
+		// Ticket 1 is already in the matching bucket for this view, so the join now matches it.
+		_, err = s.Insert(&TicketBucket{TicketID: 1, ProjectViewID: view.ID, BucketID: bucket.ID})
 		require.NoError(t, err)
 		require.NoError(t, s.Commit())
 		_ = s.Close()
 
-		events.TestListener(t, &TaskUpdatedEvent{
-			Task: &Task{ID: 1, ProjectID: 1},
-			Doer: &user.User{ID: 1},
-		}, &UpdateTaskInSavedFilterViews{})
+		events.TestListener(t, &TicketUpdatedEvent{
+			Ticket: &Ticket{ID: 1, ProjectID: 1},
+			Doer:   &user.User{ID: 1},
+		}, &UpdateTicketInSavedFilterViews{})
 
 		// The freshly computed position is written even though the bucket already existed.
-		db.AssertExists(t, "task_buckets", map[string]interface{}{"task_id": 1, "project_view_id": view.ID, "bucket_id": bucket.ID}, false)
-		db.AssertExists(t, "task_positions", map[string]interface{}{"task_id": 1, "project_view_id": view.ID}, false)
+		db.AssertExists(t, "ticket_buckets", map[string]interface{}{"ticket_id": 1, "project_view_id": view.ID, "bucket_id": bucket.ID}, false)
+		db.AssertExists(t, "ticket_positions", map[string]interface{}{"ticket_id": 1, "project_view_id": view.ID}, false)
 
 		s3 := db.NewSession()
 		defer s3.Close()
-		position := &TaskPosition{}
-		has, err := s3.Where("task_id = ? AND project_view_id = ?", 1, view.ID).Get(position)
+		position := &TicketPosition{}
+		has, err := s3.Where("ticket_id = ? AND project_view_id = ?", 1, view.ID).Get(position)
 		require.NoError(t, err)
 		require.True(t, has)
 		assert.NotZero(t, position.Position)
@@ -431,28 +431,28 @@ func TestUpdateTasksInSavedFilterViews_BucketIDFilterAndMultipleViews(t *testing
 
 // A filter that fails to parse is logged and skipped, not treated as a listener error
 // that would abort processing for every other filter.
-func TestUpdateTasksInSavedFilterViews_InvalidFilterIsSkipped(t *testing.T) {
+func TestUpdateTicketsInSavedFilterViews_InvalidFilterIsSkipped(t *testing.T) {
 	db.LoadAndAssertFixtures(t)
 	s := db.NewSession()
 
 	const brokenFilterID, brokenViewID int64 = 9995, 9995
-	// bogus_field has no corresponding Task struct field, so parsing rejects it with ErrInvalidTaskField.
+	// bogus_field has no corresponding Ticket struct field, so parsing rejects it with ErrInvalidTicketField.
 	brokenView, _ := createKanbanFilterView(t, s, brokenFilterID, brokenViewID, 1, "bogus_field = 1")
 
 	healthyView, _ := createKanbanFilterView(t, s, 9996, 9996, 1, "done = false")
 	require.NoError(t, s.Commit())
 	_ = s.Close()
 
-	events.TestListener(t, &TaskUpdatedEvent{
-		Task: &Task{ID: 1, ProjectID: 1},
-		Doer: &user.User{ID: 1},
-	}, &UpdateTaskInSavedFilterViews{})
+	events.TestListener(t, &TicketUpdatedEvent{
+		Ticket: &Ticket{ID: 1, ProjectID: 1},
+		Doer:   &user.User{ID: 1},
+	}, &UpdateTicketInSavedFilterViews{})
 
-	db.AssertExists(t, "task_buckets", map[string]interface{}{"task_id": 1, "project_view_id": healthyView.ID}, false)
-	db.AssertExists(t, "task_positions", map[string]interface{}{"task_id": 1, "project_view_id": healthyView.ID}, false)
+	db.AssertExists(t, "ticket_buckets", map[string]interface{}{"ticket_id": 1, "project_view_id": healthyView.ID}, false)
+	db.AssertExists(t, "ticket_positions", map[string]interface{}{"ticket_id": 1, "project_view_id": healthyView.ID}, false)
 
-	db.AssertMissing(t, "task_buckets", map[string]interface{}{"task_id": 1, "project_view_id": brokenView.ID})
-	db.AssertMissing(t, "task_positions", map[string]interface{}{"task_id": 1, "project_view_id": brokenView.ID})
+	db.AssertMissing(t, "ticket_buckets", map[string]interface{}{"ticket_id": 1, "project_view_id": brokenView.ID})
+	db.AssertMissing(t, "ticket_positions", map[string]interface{}{"ticket_id": 1, "project_view_id": brokenView.ID})
 }
 
 // Subscriptions survive losing access to the entity they point at: nothing
@@ -460,10 +460,10 @@ func TestUpdateTasksInSavedFilterViews_InvalidFilterIsSkipped(t *testing.T) {
 // revocation event at all. Every notification listener must therefore re-check
 // read permission before delivering.
 //
-// Task 32 lives on project 3, which user 2 can read and user 6 cannot.
+// Ticket 32 lives on project 3, which user 2 can read and user 6 cannot.
 func TestSubscriberNotifications_SkipUsersWithoutReadAccess(t *testing.T) {
 	const (
-		taskID      int64 = 32
+		ticketID    int64 = 32
 		projectID   int64 = 3
 		withAccess  int64 = 2
 		lostAccess  int64 = 6
@@ -494,84 +494,84 @@ func TestSubscriberNotifications_SkipUsersWithoutReadAccess(t *testing.T) {
 		})
 	}
 
-	t.Run("task comment", func(t *testing.T) {
+	t.Run("ticket comment", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
-		subscribeBoth(t, s, SubscriptionEntityTask, taskID)
+		subscribeBoth(t, s, SubscriptionEntityTicket, ticketID)
 
-		task, err := GetTaskByIDSimple(s, taskID)
+		ticket, err := GetTicketByIDSimple(s, ticketID)
 		require.NoError(t, err)
 
-		comment := &TaskComment{Comment: "secret", TaskID: taskID, AuthorID: doerID}
+		comment := &TicketComment{Comment: "secret", TicketID: ticketID, AuthorID: doerID}
 		_, err = s.Insert(comment)
 		require.NoError(t, err)
 		require.NoError(t, s.Commit())
 		_ = s.Close()
 
-		events.TestListener(t, &TaskCommentCreatedEvent{
-			Task:    &task,
+		events.TestListener(t, &TicketCommentCreatedEvent{
+			Ticket:  &ticket,
 			Doer:    &user.User{ID: doerID},
 			Comment: comment,
-		}, &SendTaskCommentNotification{})
+		}, &SendTicketCommentNotification{})
 
-		assertOnlySubscriberWithAccessNotified(t, (&TaskCommentNotification{}).Name())
+		assertOnlySubscriberWithAccessNotified(t, (&TicketCommentNotification{}).Name())
 	})
 
-	t.Run("task assigned", func(t *testing.T) {
+	t.Run("ticket assigned", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
-		subscribeBoth(t, s, SubscriptionEntityTask, taskID)
+		subscribeBoth(t, s, SubscriptionEntityTicket, ticketID)
 
-		task, err := GetTaskByIDSimple(s, taskID)
+		ticket, err := GetTicketByIDSimple(s, ticketID)
 		require.NoError(t, err)
 		assignee, err := user.GetUserByID(s, assigneeID)
 		require.NoError(t, err)
 		require.NoError(t, s.Commit())
 		_ = s.Close()
 
-		events.TestListener(t, &TaskAssigneeCreatedEvent{
-			Task:     &task,
+		events.TestListener(t, &TicketAssigneeCreatedEvent{
+			Ticket:   &ticket,
 			Assignee: assignee,
 			Doer:     &user.User{ID: doerID},
-		}, &SendTaskAssignedNotification{})
+		}, &SendTicketAssignedNotification{})
 
-		assertOnlySubscriberWithAccessNotified(t, (&TaskAssignedNotification{}).Name())
+		assertOnlySubscriberWithAccessNotified(t, (&TicketAssignedNotification{}).Name())
 	})
 
-	t.Run("task deleted", func(t *testing.T) {
+	t.Run("ticket deleted", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
-		subscribeBoth(t, s, SubscriptionEntityTask, taskID)
+		subscribeBoth(t, s, SubscriptionEntityTicket, ticketID)
 
-		task, err := GetTaskByIDSimple(s, taskID)
+		ticket, err := GetTicketByIDSimple(s, ticketID)
 		require.NoError(t, err)
 		require.NoError(t, s.Commit())
 		_ = s.Close()
 
-		events.TestListener(t, &TaskDeletedEvent{
-			Task: &task,
-			Doer: &user.User{ID: doerID},
-		}, &SendTaskDeletedNotification{})
+		events.TestListener(t, &TicketDeletedEvent{
+			Ticket: &ticket,
+			Doer:   &user.User{ID: doerID},
+		}, &SendTicketDeletedNotification{})
 
-		assertOnlySubscriberWithAccessNotified(t, (&TaskDeletedNotification{}).Name())
+		assertOnlySubscriberWithAccessNotified(t, (&TicketDeletedNotification{}).Name())
 	})
 
-	t.Run("task created", func(t *testing.T) {
+	t.Run("ticket created", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
-		subscribeBoth(t, s, SubscriptionEntityTask, taskID)
+		subscribeBoth(t, s, SubscriptionEntityTicket, ticketID)
 
-		task, err := GetTaskByIDSimple(s, taskID)
+		ticket, err := GetTicketByIDSimple(s, ticketID)
 		require.NoError(t, err)
 		require.NoError(t, s.Commit())
 		_ = s.Close()
 
-		events.TestListener(t, &TaskCreatedEvent{
-			Task: &task,
-			Doer: &user.User{ID: doerID},
-		}, &SendTaskCreatedNotification{})
+		events.TestListener(t, &TicketCreatedEvent{
+			Ticket: &ticket,
+			Doer:   &user.User{ID: doerID},
+		}, &SendTicketCreatedNotification{})
 
-		assertOnlySubscriberWithAccessNotified(t, (&TaskCreatedNotification{}).Name())
+		assertOnlySubscriberWithAccessNotified(t, (&TicketCreatedNotification{}).Name())
 	})
 
 	// Subscribers are inherited from the parent project, but the notification
@@ -602,36 +602,36 @@ func TestSubscriberNotifications_SkipUsersWithoutReadAccess(t *testing.T) {
 	})
 }
 
-// The listener runs after the deleting transaction committed, so the task is already
+// The listener runs after the deleting transaction committed, so the ticket is already
 // soft-deleted by the time it looks up who to notify.
-func TestSendTaskDeletedNotification(t *testing.T) {
-	// Task 32 belongs to project 3, which user 2 can read and user 6 cannot.
+func TestSendTicketDeletedNotification(t *testing.T) {
+	// Ticket 32 belongs to project 3, which user 2 can read and user 6 cannot.
 	const (
-		taskID       = 32
+		ticketID     = 32
 		projectID    = 3
 		subscriberID = 2
 		outsiderID   = 6
 	)
 
 	doer := &user.User{ID: 3}
-	notificationName := (&TaskDeletedNotification{}).Name()
+	notificationName := (&TicketDeletedNotification{}).Name()
 
-	deleteSubscribedTask := func(t *testing.T) {
+	deleteSubscribedTicket := func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
 
 		for _, userID := range []int64{subscriberID, outsiderID} {
 			_, err := s.Insert(&Subscription{
-				EntityType: SubscriptionEntityTask,
-				EntityID:   taskID,
+				EntityType: SubscriptionEntityTicket,
+				EntityID:   ticketID,
 				UserID:     userID,
 			})
 			require.NoError(t, err)
 		}
 
-		task := &Task{ID: taskID}
-		require.NoError(t, task.ReadOne(s, doer))
-		require.Equal(t, int64(projectID), task.ProjectID)
+		ticket := &Ticket{ID: ticketID}
+		require.NoError(t, ticket.ReadOne(s, doer))
+		require.Equal(t, int64(projectID), ticket.ProjectID)
 
 		canRead, _, err := (&Project{ID: projectID}).CanRead(s, &user.User{ID: subscriberID})
 		require.NoError(t, err)
@@ -640,21 +640,21 @@ func TestSendTaskDeletedNotification(t *testing.T) {
 		require.NoError(t, err)
 		require.False(t, canRead)
 
-		require.NoError(t, task.Delete(s, doer))
+		require.NoError(t, ticket.Delete(s, doer))
 		require.NoError(t, s.Commit())
 		_ = s.Close()
 
 		s2 := db.NewSession()
-		softDeleted, err := s2.Unscoped().Where("id = ? AND deleted_at IS NOT NULL", taskID).Exist(&Task{})
+		softDeleted, err := s2.Unscoped().Where("id = ? AND deleted_at IS NOT NULL", ticketID).Exist(&Ticket{})
 		require.NoError(t, err)
-		require.True(t, softDeleted, "the task must be soft-deleted before the event fires")
+		require.True(t, softDeleted, "the ticket must be soft-deleted before the event fires")
 		_ = s2.Close()
 
-		events.TestListener(t, &TaskDeletedEvent{Task: task, Doer: doer}, &SendTaskDeletedNotification{})
+		events.TestListener(t, &TicketDeletedEvent{Ticket: ticket, Doer: doer}, &SendTicketDeletedNotification{})
 	}
 
 	t.Run("notifies a subscriber who can read the project", func(t *testing.T) {
-		deleteSubscribedTask(t)
+		deleteSubscribedTicket(t)
 
 		db.AssertExists(t, "notifications", map[string]interface{}{
 			"notifiable_id": subscriberID,
@@ -662,7 +662,7 @@ func TestSendTaskDeletedNotification(t *testing.T) {
 		}, false)
 	})
 	t.Run("does not notify a subscriber who cannot read the project", func(t *testing.T) {
-		deleteSubscribedTask(t)
+		deleteSubscribedTicket(t)
 
 		db.AssertMissing(t, "notifications", map[string]interface{}{
 			"notifiable_id": outsiderID,
@@ -739,32 +739,32 @@ func TestAuditUserDataExportRequested(t *testing.T) {
 	assert.Equal(t, audit.OutcomeSuccess, entry.Outcome)
 }
 
-func TestAuditTaskPurged(t *testing.T) {
+func TestAuditTicketPurged(t *testing.T) {
 	logfile := startAuditLogForTest(t)
 
-	require.NoError(t, events.Dispatch(&TaskPurgedEvent{
-		Task: &Task{
+	require.NoError(t, events.Dispatch(&TicketPurgedEvent{
+		Ticket: &Ticket{
 			ID:        51,
 			ProjectID: 1,
 		},
 		Doer: &user.User{ID: 3},
 	}))
 	waitForAuditEntries(t, logfile, 1)
-	require.NoError(t, events.Dispatch(&TaskPurgedEvent{Task: &Task{
+	require.NoError(t, events.Dispatch(&TicketPurgedEvent{Ticket: &Ticket{
 		ID:        52,
 		ProjectID: 1,
 	}}))
 	entries := waitForAuditEntries(t, logfile, 2)
 	require.Len(t, entries, 2)
 
-	assert.Equal(t, audit.ActionTaskPurged, entries[0].Action)
+	assert.Equal(t, audit.ActionTicketPurged, entries[0].Action)
 	assert.Equal(t, audit.ActorFromDoerID(3), entries[0].Actor)
-	assert.Equal(t, audit.TaskTarget(51), entries[0].Target)
+	assert.Equal(t, audit.TicketTarget(51), entries[0].Target)
 	assert.Equal(t, map[string]any{"project_id": float64(1)}, entries[0].Metadata)
 
-	assert.Equal(t, audit.ActionTaskPurged, entries[1].Action)
+	assert.Equal(t, audit.ActionTicketPurged, entries[1].Action)
 	assert.Equal(t, audit.SystemActor(), entries[1].Actor, "retention cron")
-	assert.Equal(t, audit.TaskTarget(52), entries[1].Target)
+	assert.Equal(t, audit.TicketTarget(52), entries[1].Target)
 }
 
 func TestAuditProjectPurged(t *testing.T) {
@@ -809,7 +809,7 @@ func TestWebhookDeliveryListenerSkipsErrorReporting(t *testing.T) {
 	s := db.NewSession()
 	webhook := &Webhook{
 		TargetURL:   ts.URL,
-		Events:      []string{"task.updated"},
+		Events:      []string{"ticket.updated"},
 		ProjectID:   1,
 		CreatedByID: 1,
 	}
@@ -820,7 +820,7 @@ func TestWebhookDeliveryListenerSkipsErrorReporting(t *testing.T) {
 
 	payload, err := json.Marshal(&WebhookDeliveryEvent{
 		WebhookID: webhook.ID,
-		Payload:   &WebhookPayload{EventName: "task.updated"},
+		Payload:   &WebhookPayload{EventName: "ticket.updated"},
 	})
 	require.NoError(t, err)
 
@@ -828,12 +828,12 @@ func TestWebhookDeliveryListenerSkipsErrorReporting(t *testing.T) {
 	err = (&WebhookDeliveryListener{}).Handle(msg)
 
 	require.Error(t, err)
-	assert.Equal(t, "true", msg.Metadata.Get(events.MetadataSkipErrorReporting))
+	assert.Equal(t, "true", msg.Metadata.Get(events.MetadaticketipErrorReporting))
 }
 
-// Existing rows must follow the task's done state into and out of the view's done bucket.
-func TestUpdateTasksInSavedFilterViews_DoneBucket(t *testing.T) {
-	setup := func(t *testing.T, taskID int64, startInDoneBucket bool) (view *ProjectView, defaultBucket, doneBucket *Bucket) {
+// Existing rows must follow the ticket's done state into and out of the view's done bucket.
+func TestUpdateTicketsInSavedFilterViews_DoneBucket(t *testing.T) {
+	setup := func(t *testing.T, ticketID int64, startInDoneBucket bool) (view *ProjectView, defaultBucket, doneBucket *Bucket) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
 		view, defaultBucket = createKanbanFilterView(t, s, 9999, 9999, 1, "project = 1")
@@ -848,33 +848,33 @@ func TestUpdateTasksInSavedFilterViews_DoneBucket(t *testing.T) {
 		if startInDoneBucket {
 			startBucket = doneBucket
 		}
-		_, err = s.Insert(&TaskBucket{TaskID: taskID, ProjectViewID: view.ID, BucketID: startBucket.ID})
+		_, err = s.Insert(&TicketBucket{TicketID: ticketID, ProjectViewID: view.ID, BucketID: startBucket.ID})
 		require.NoError(t, err)
 		require.NoError(t, s.Commit())
 		_ = s.Close()
 		return
 	}
 
-	t.Run("done task moves to done bucket", func(t *testing.T) {
+	t.Run("done ticket moves to done bucket", func(t *testing.T) {
 		view, _, doneBucket := setup(t, 2, false)
 
-		events.TestListener(t, &TaskUpdatedEvent{
-			Task: &Task{ID: 2, ProjectID: 1, Done: true},
-			Doer: &user.User{ID: 1},
-		}, &UpdateTaskInSavedFilterViews{})
+		events.TestListener(t, &TicketUpdatedEvent{
+			Ticket: &Ticket{ID: 2, ProjectID: 1, Done: true},
+			Doer:   &user.User{ID: 1},
+		}, &UpdateTicketInSavedFilterViews{})
 
-		db.AssertExists(t, "task_buckets", map[string]interface{}{"task_id": 2, "project_view_id": view.ID, "bucket_id": doneBucket.ID}, false)
+		db.AssertExists(t, "ticket_buckets", map[string]interface{}{"ticket_id": 2, "project_view_id": view.ID, "bucket_id": doneBucket.ID}, false)
 	})
 
-	t.Run("undone task moves out of done bucket", func(t *testing.T) {
+	t.Run("undone ticket moves out of done bucket", func(t *testing.T) {
 		view, defaultBucket, _ := setup(t, 1, true)
 
-		events.TestListener(t, &TaskUpdatedEvent{
-			Task: &Task{ID: 1, ProjectID: 1, Done: false},
-			Doer: &user.User{ID: 1},
-		}, &UpdateTaskInSavedFilterViews{})
+		events.TestListener(t, &TicketUpdatedEvent{
+			Ticket: &Ticket{ID: 1, ProjectID: 1, Done: false},
+			Doer:   &user.User{ID: 1},
+		}, &UpdateTicketInSavedFilterViews{})
 
-		db.AssertExists(t, "task_buckets", map[string]interface{}{"task_id": 1, "project_view_id": view.ID, "bucket_id": defaultBucket.ID}, false)
+		db.AssertExists(t, "ticket_buckets", map[string]interface{}{"ticket_id": 1, "project_view_id": view.ID, "bucket_id": defaultBucket.ID}, false)
 	})
 }
 
@@ -912,51 +912,51 @@ func webhookDeliveriesByID(t *testing.T) map[int64]*WebhookDeliveryEvent {
 	return delivered
 }
 
-func TestWebhookListener_RoutesByStoredTaskProject(t *testing.T) {
+func TestWebhookListener_RoutesByStoredTicketProject(t *testing.T) {
 	db.LoadAndAssertFixtures(t)
 	events.ClearDispatchedEvents()
 
-	// Task 13 lives in project 2, which user 1 can't read.
-	forged := &TaskUpdatedEvent{
-		Task: &Task{ID: 13, ProjectID: 1},
-		Doer: &user.User{ID: 1},
+	// Ticket 13 lives in project 2, which user 1 can't read.
+	forged := &TicketUpdatedEvent{
+		Ticket: &Ticket{ID: 13, ProjectID: 1},
+		Doer:   &user.User{ID: 1},
 	}
-	events.TestListener(t, forged, &WebhookListener{EventName: "task.updated"})
+	events.TestListener(t, forged, &WebhookListener{EventName: "ticket.updated"})
 
 	delivered := webhookDeliveriesByID(t)
 	assert.NotContains(t, delivered, int64(1))
 	assert.Contains(t, delivered, int64(5), "project 2's own webhook should get the event")
 }
 
-func TestWebhookListener_TaskPayloadUsesCreatorAccess(t *testing.T) {
+func TestWebhookListener_TicketPayloadUsesCreatorAccess(t *testing.T) {
 	db.LoadAndAssertFixtures(t)
 	s := db.NewSession()
 	defer s.Close()
 
-	// User 15 reads project 1 but not project 10 (related task 19); user 1 reads both.
+	// User 15 reads project 1 but not project 10 (related ticket 19); user 1 reads both.
 	_, err := s.Insert(&ProjectUser{UserID: 15, ProjectID: 1, Permission: PermissionRead})
 	require.NoError(t, err)
 	readerHook := &Webhook{
 		TargetURL:   "https://example.com/reader",
-		Events:      []string{"task.updated"},
+		Events:      []string{"ticket.updated"},
 		ProjectID:   1,
 		CreatedByID: 15,
 	}
 	_, err = s.Insert(readerHook)
 	require.NoError(t, err)
-	_, err = s.Insert(&TaskRelation{TaskID: 1, OtherTaskID: 19, RelationKind: RelationKindRelated, CreatedByID: 1})
+	_, err = s.Insert(&TicketRelation{TicketID: 1, OtherTicketID: 19, RelationKind: RelationKindRelated, CreatedByID: 1})
 	require.NoError(t, err)
 	require.NoError(t, s.Commit())
 
 	events.ClearDispatchedEvents()
-	events.TestListener(t, &TaskUpdatedEvent{Task: &Task{ID: 1, ProjectID: 1}, Doer: &user.User{ID: 1}}, &WebhookListener{EventName: "task.updated"})
+	events.TestListener(t, &TicketUpdatedEvent{Ticket: &Ticket{ID: 1, ProjectID: 1}, Doer: &user.User{ID: 1}}, &WebhookListener{EventName: "ticket.updated"})
 
 	relatedIDs := func(d *WebhookDeliveryEvent) []int64 {
 		require.NotNil(t, d)
-		task, ok := d.Payload.Data.(map[string]interface{})["task"].(Task)
-		require.True(t, ok, "task should be reloaded")
+		ticket, ok := d.Payload.Data.(map[string]interface{})["ticket"].(Ticket)
+		require.True(t, ok, "ticket should be reloaded")
 		ids := []int64{}
-		for _, related := range task.RelatedTasks[RelationKindRelated] {
+		for _, related := range ticket.RelatedTickets[RelationKindRelated] {
 			ids = append(ids, related.ID)
 		}
 		return ids
@@ -967,14 +967,14 @@ func TestWebhookListener_TaskPayloadUsesCreatorAccess(t *testing.T) {
 	assert.NotContains(t, relatedIDs(delivered[readerHook.ID]), int64(19))
 }
 
-func TestWebhookListener_DeliversTaskDeletedForTrashedTask(t *testing.T) {
+func TestWebhookListener_DeliversTicketDeletedForTrashedTicket(t *testing.T) {
 	db.LoadAndAssertFixtures(t)
 	s := db.NewSession()
 	defer s.Close()
 
 	hook := &Webhook{
 		TargetURL:   "https://example.com/deleted",
-		Events:      []string{"task.deleted"},
+		Events:      []string{"ticket.deleted"},
 		ProjectID:   1,
 		CreatedByID: 1,
 	}
@@ -983,34 +983,34 @@ func TestWebhookListener_DeliversTaskDeletedForTrashedTask(t *testing.T) {
 	require.NoError(t, s.Commit())
 
 	doer := &user.User{ID: 1}
-	trashTaskForTest(t, 1, doer)
+	trashTicketForTest(t, 1, doer)
 
 	events.ClearDispatchedEvents()
-	events.TestListener(t, &TaskDeletedEvent{
-		Task: &Task{
+	events.TestListener(t, &TicketDeletedEvent{
+		Ticket: &Ticket{
 			ID:        1,
 			ProjectID: 1,
-			Title:     "task #1",
+			Title:     "ticket #1",
 		},
 		Doer: doer,
-	}, &WebhookListener{EventName: "task.deleted"})
+	}, &WebhookListener{EventName: "ticket.deleted"})
 
 	delivered := webhookDeliveriesByID(t)
 	require.Contains(t, delivered, hook.ID)
-	task, ok := delivered[hook.ID].Payload.Data.(map[string]interface{})["task"].(map[string]interface{})
-	require.True(t, ok, "task should be the event's copy")
-	assert.Equal(t, "task #1", task["title"])
+	ticket, ok := delivered[hook.ID].Payload.Data.(map[string]interface{})["ticket"].(map[string]interface{})
+	require.True(t, ok, "ticket should be the event's copy")
+	assert.Equal(t, "ticket #1", ticket["title"])
 }
 
-func TestWebhookListener_DeliversTaskPurged(t *testing.T) {
-	// Task 51 in project 1 is in the fixture trash, deleted long enough ago for the cron.
+func TestWebhookListener_DeliversTicketPurged(t *testing.T) {
+	// Ticket 51 in project 1 is in the fixture trash, deleted long enough ago for the cron.
 	deliverPurge := func(t *testing.T, purge func(t *testing.T)) map[string]interface{} {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
 		defer s.Close()
 		hook := &Webhook{
 			TargetURL:   "https://example.com/purged",
-			Events:      []string{"task.purged"},
+			Events:      []string{"ticket.purged"},
 			ProjectID:   1,
 			CreatedByID: 1,
 		}
@@ -1020,19 +1020,19 @@ func TestWebhookListener_DeliversTaskPurged(t *testing.T) {
 
 		events.ClearDispatchedEvents()
 		purge(t)
-		purged := events.GetDispatchedEvents((&TaskPurgedEvent{}).Name())
+		purged := events.GetDispatchedEvents((&TicketPurgedEvent{}).Name())
 		require.Len(t, purged, 1)
 
 		events.ClearDispatchedEvents()
-		events.TestListener(t, purged[0], &WebhookListener{EventName: "task.purged"})
+		events.TestListener(t, purged[0], &WebhookListener{EventName: "ticket.purged"})
 
 		delivered := webhookDeliveriesByID(t)
 		require.Contains(t, delivered, hook.ID)
 		data, ok := delivered[hook.ID].Payload.Data.(map[string]interface{})
 		require.True(t, ok)
-		task, ok := data["task"].(map[string]interface{})
-		require.True(t, ok, "task should be the event's copy")
-		assert.InDelta(t, 51, task["id"], 0)
+		ticket, ok := data["ticket"].(map[string]interface{})
+		require.True(t, ok, "ticket should be the event's copy")
+		assert.InDelta(t, 51, ticket["id"], 0)
 		return data
 	}
 
@@ -1047,7 +1047,7 @@ func TestWebhookListener_DeliversTaskPurged(t *testing.T) {
 	t.Run("purged by the retention cron", func(t *testing.T) {
 		data := deliverPurge(t, func(t *testing.T) {
 			files.InitTestFileFixtures(t)
-			deleteExpiredTasks(time.Now())
+			deleteExpiredTickets(time.Now())
 		})
 		assert.Nil(t, data["doer"])
 	})

@@ -9,7 +9,7 @@ vi.mock('@/client/generated', () => sdk)
 
 const subscription = {
 	id: 3,
-	entity: 'task',
+	entity: 'ticket',
 	entity_id: 1,
 } as const
 
@@ -19,9 +19,9 @@ beforeEach(() => {
 
 it('creates a subscription and returns its data', async () => {
 	sdk.subscriptionsCreate.mockResolvedValue({data: subscription})
-	await expect(setSubscription('task', 1, true)).resolves.toEqual(subscription)
+	await expect(setSubscription('ticket', 1, true)).resolves.toEqual(subscription)
 	expect(sdk.subscriptionsCreate).toHaveBeenCalledWith({path: {
-		entity: 'task',
+		entity: 'ticket',
 		entityID: 1,
 	}})
 	expect(sdk.subscriptionsDelete).not.toHaveBeenCalled()

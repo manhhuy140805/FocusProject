@@ -149,7 +149,7 @@ func parseWebhookPayload(t *testing.T, d webhookDelivery) map[string]interface{}
 	return payload
 }
 
-func TestUserWebhookTaskOverdueE2E(t *testing.T) {
+func TestUserWebhookTicketOverdueE2E(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
@@ -160,13 +160,13 @@ func TestUserWebhookTaskOverdueE2E(t *testing.T) {
 	defer capture.Close()
 
 	resetWebhooks(t)
-	insertUserWebhook(t, testuser1.ID, capture.URL(), []string{"task.overdue"})
+	insertUserWebhook(t, testuser1.ID, capture.URL(), []string{"ticket.overdue"})
 
-	// Dispatch a TaskOverdueEvent directly — this simulates the overdue cron job
-	err = events.Dispatch(&models.TaskOverdueEvent{
-		Task: &models.Task{
+	// Dispatch a TicketOverdueEvent directly — this simulates the overdue cron job
+	err = events.Dispatch(&models.TicketOverdueEvent{
+		Ticket: &models.Ticket{
 			ID:        1,
-			Title:     "Overdue task",
+			Title:     "Overdue ticket",
 			ProjectID: 1,
 		},
 		User:    &testuser1,
@@ -177,15 +177,15 @@ func TestUserWebhookTaskOverdueE2E(t *testing.T) {
 	delivery := capture.waitForPayload(t)
 	payload := parseWebhookPayload(t, delivery)
 
-	assert.Equal(t, "task.overdue", payload["event_name"])
+	assert.Equal(t, "ticket.overdue", payload["event_name"])
 	data, ok := payload["data"].(map[string]interface{})
 	require.True(t, ok, "payload.data should be a map")
-	task, ok := data["task"].(map[string]interface{})
-	require.True(t, ok, "payload.data.task should be a map")
-	assert.Equal(t, "Overdue task", task["title"])
+	ticket, ok := data["ticket"].(map[string]interface{})
+	require.True(t, ok, "payload.data.ticket should be a map")
+	assert.Equal(t, "Overdue ticket", ticket["title"])
 }
 
-func TestUserWebhookTaskReminderFiredE2E(t *testing.T) {
+func TestUserWebhookTicketReminderFiredE2E(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
@@ -196,13 +196,13 @@ func TestUserWebhookTaskReminderFiredE2E(t *testing.T) {
 	defer capture.Close()
 
 	resetWebhooks(t)
-	insertUserWebhook(t, testuser1.ID, capture.URL(), []string{"task.reminder.fired"})
+	insertUserWebhook(t, testuser1.ID, capture.URL(), []string{"ticket.reminder.fired"})
 
-	// Dispatch a TaskReminderFiredEvent directly — simulates the reminder cron job
-	err = events.Dispatch(&models.TaskReminderFiredEvent{
-		Task: &models.Task{
+	// Dispatch a TicketReminderFiredEvent directly — simulates the reminder cron job
+	err = events.Dispatch(&models.TicketReminderFiredEvent{
+		Ticket: &models.Ticket{
 			ID:        1,
-			Title:     "Reminder task",
+			Title:     "Reminder ticket",
 			ProjectID: 1,
 		},
 		User:    &testuser1,
@@ -213,12 +213,12 @@ func TestUserWebhookTaskReminderFiredE2E(t *testing.T) {
 	delivery := capture.waitForPayload(t)
 	payload := parseWebhookPayload(t, delivery)
 
-	assert.Equal(t, "task.reminder.fired", payload["event_name"])
+	assert.Equal(t, "ticket.reminder.fired", payload["event_name"])
 	data, ok := payload["data"].(map[string]interface{})
 	require.True(t, ok, "payload.data should be a map")
-	task, ok := data["task"].(map[string]interface{})
-	require.True(t, ok, "payload.data.task should be a map")
-	assert.Equal(t, "Reminder task", task["title"])
+	ticket, ok := data["ticket"].(map[string]interface{})
+	require.True(t, ok, "payload.data.ticket should be a map")
+	assert.Equal(t, "Reminder ticket", ticket["title"])
 }
 
 func TestUserWebhookDoesNotFireForOtherUsers(t *testing.T) {
@@ -233,11 +233,11 @@ func TestUserWebhookDoesNotFireForOtherUsers(t *testing.T) {
 
 	resetWebhooks(t)
 	// Create a user-level webhook for user 2
-	insertUserWebhook(t, 2, capture.URL(), []string{"task.overdue"})
+	insertUserWebhook(t, 2, capture.URL(), []string{"ticket.overdue"})
 
 	// Dispatch an overdue event for user 1 — user 2's webhook should NOT fire
-	err = events.Dispatch(&models.TaskOverdueEvent{
-		Task: &models.Task{
+	err = events.Dispatch(&models.TicketOverdueEvent{
+		Ticket: &models.Ticket{
 			ID:        1,
 			Title:     "Overdue for user 1",
 			ProjectID: 1,
@@ -264,14 +264,14 @@ func TestUserWebhookAndProjectWebhookBothFire(t *testing.T) {
 
 	resetWebhooks(t)
 
-	// User-level webhook for user 1 listening to task.overdue
-	insertUserWebhook(t, testuser1.ID, userCapture.URL(), []string{"task.overdue"})
+	// User-level webhook for user 1 listening to ticket.overdue
+	insertUserWebhook(t, testuser1.ID, userCapture.URL(), []string{"ticket.overdue"})
 
-	// Project-level webhook for project 1 listening to task.overdue
+	// Project-level webhook for project 1 listening to ticket.overdue
 	s := db.NewSession()
 	_, err = s.Insert(&models.Webhook{
 		TargetURL:   projectCapture.URL(),
-		Events:      []string{"task.overdue"},
+		Events:      []string{"ticket.overdue"},
 		ProjectID:   1,
 		CreatedByID: 1,
 	})
@@ -280,8 +280,8 @@ func TestUserWebhookAndProjectWebhookBothFire(t *testing.T) {
 	s.Close()
 
 	// Dispatch overdue event — both project-level and user-level webhooks should fire
-	err = events.Dispatch(&models.TaskOverdueEvent{
-		Task: &models.Task{
+	err = events.Dispatch(&models.TicketOverdueEvent{
+		Ticket: &models.Ticket{
 			ID:        1,
 			Title:     "Both webhooks overdue",
 			ProjectID: 1,
@@ -294,11 +294,11 @@ func TestUserWebhookAndProjectWebhookBothFire(t *testing.T) {
 	// Both should receive the payload
 	projectDelivery := projectCapture.waitForPayload(t)
 	projectPayload := parseWebhookPayload(t, projectDelivery)
-	assert.Equal(t, "task.overdue", projectPayload["event_name"])
+	assert.Equal(t, "ticket.overdue", projectPayload["event_name"])
 
 	userDelivery := userCapture.waitForPayload(t)
 	userPayload := parseWebhookPayload(t, userDelivery)
-	assert.Equal(t, "task.overdue", userPayload["event_name"])
+	assert.Equal(t, "ticket.overdue", userPayload["event_name"])
 }
 
 func TestUserWebhookHMACSigning(t *testing.T) {
@@ -313,10 +313,10 @@ func TestUserWebhookHMACSigning(t *testing.T) {
 
 	resetWebhooks(t)
 	secret := "test-hmac-secret-for-user-webhook"
-	insertUserWebhookWithSecret(t, testuser1.ID, capture.URL(), []string{"task.overdue"}, secret)
+	insertUserWebhookWithSecret(t, testuser1.ID, capture.URL(), []string{"ticket.overdue"}, secret)
 
-	err = events.Dispatch(&models.TaskOverdueEvent{
-		Task: &models.Task{
+	err = events.Dispatch(&models.TicketOverdueEvent{
+		Ticket: &models.Ticket{
 			ID:        1,
 			Title:     "HMAC overdue",
 			ProjectID: 1,
@@ -350,11 +350,11 @@ func TestUserWebhookOnlyMatchesSubscribedEvents(t *testing.T) {
 	defer capture.Close()
 
 	resetWebhooks(t)
-	// Subscribe only to task.reminder.fired — task.overdue should NOT trigger it
-	insertUserWebhook(t, testuser1.ID, capture.URL(), []string{"task.reminder.fired"})
+	// Subscribe only to ticket.reminder.fired — ticket.overdue should NOT trigger it
+	insertUserWebhook(t, testuser1.ID, capture.URL(), []string{"ticket.reminder.fired"})
 
-	err = events.Dispatch(&models.TaskOverdueEvent{
-		Task: &models.Task{
+	err = events.Dispatch(&models.TicketOverdueEvent{
+		Ticket: &models.Ticket{
 			ID:        1,
 			Title:     "Wrong event",
 			ProjectID: 1,
@@ -378,13 +378,13 @@ func TestUserWebhookDoesNotFireForProjectEvents(t *testing.T) {
 	defer capture.Close()
 
 	resetWebhooks(t)
-	// User-level webhook subscribed to task.updated (a non-user-directed event)
-	insertUserWebhook(t, testuser1.ID, capture.URL(), []string{"task.updated"})
+	// User-level webhook subscribed to ticket.updated (a non-user-directed event)
+	insertUserWebhook(t, testuser1.ID, capture.URL(), []string{"ticket.updated"})
 
-	// Update task via the web handler — user-level webhooks should NOT fire
-	// for project-scoped events like task.updated
+	// Update ticket via the web handler — user-level webhooks should NOT fire
+	// for project-scoped events like ticket.updated
 	_, err = testUpdateWithUser(e, t, &testuser1,
-		map[string]string{"projecttask": "1"},
+		map[string]string{"projectticket": "1"},
 		`{"title":"Should not trigger user webhook"}`,
 	)
 	require.NoError(t, err)
@@ -392,7 +392,7 @@ func TestUserWebhookDoesNotFireForProjectEvents(t *testing.T) {
 	capture.assertNoPayload(t, 3*time.Second)
 }
 
-func TestUserWebhookTasksOverdueBatchE2E(t *testing.T) {
+func TestUserWebhookTicketsOverdueBatchE2E(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
@@ -403,11 +403,11 @@ func TestUserWebhookTasksOverdueBatchE2E(t *testing.T) {
 	defer capture.Close()
 
 	resetWebhooks(t)
-	insertUserWebhook(t, testuser1.ID, capture.URL(), []string{"tasks.overdue"})
+	insertUserWebhook(t, testuser1.ID, capture.URL(), []string{"tickets.overdue"})
 
-	// Dispatch a batch TasksOverdueEvent
-	err = events.Dispatch(&models.TasksOverdueEvent{
-		Tasks: []*models.Task{
+	// Dispatch a batch TicketsOverdueEvent
+	err = events.Dispatch(&models.TicketsOverdueEvent{
+		Tickets: []*models.Ticket{
 			{ID: 1, Title: "Overdue 1", ProjectID: 1},
 			{ID: 2, Title: "Overdue 2", ProjectID: 1},
 		},
@@ -421,10 +421,10 @@ func TestUserWebhookTasksOverdueBatchE2E(t *testing.T) {
 	delivery := capture.waitForPayload(t)
 	payload := parseWebhookPayload(t, delivery)
 
-	assert.Equal(t, "tasks.overdue", payload["event_name"])
+	assert.Equal(t, "tickets.overdue", payload["event_name"])
 	data, ok := payload["data"].(map[string]interface{})
 	require.True(t, ok, "payload.data should be a map")
-	tasks, ok := data["tasks"].([]interface{})
-	require.True(t, ok, "payload.data.tasks should be an array")
-	assert.Len(t, tasks, 2)
+	tickets, ok := data["tickets"].([]interface{})
+	require.True(t, ok, "payload.data.tickets should be an array")
+	assert.Len(t, tickets, 2)
 }

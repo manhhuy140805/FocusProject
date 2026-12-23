@@ -15,66 +15,66 @@ describe('parseScopesFromQuery', () => {
 	})
 
 	it('parses a single scope', () => {
-		expect(parseScopesFromQuery('tasks:read')).toEqual({
-			tasks: ['read'],
+		expect(parseScopesFromQuery('tickets:read')).toEqual({
+			tickets: ['read'],
 		})
 	})
 
 	it('parses multiple scopes in the same group', () => {
-		expect(parseScopesFromQuery('tasks:read,tasks:write')).toEqual({
-			tasks: ['read', 'write'],
+		expect(parseScopesFromQuery('tickets:read,tickets:write')).toEqual({
+			tickets: ['read', 'write'],
 		})
 	})
 
 	it('parses scopes across different groups', () => {
-		expect(parseScopesFromQuery('tasks:read,projects:write,labels:read')).toEqual({
-			tasks: ['read'],
+		expect(parseScopesFromQuery('tickets:read,projects:write,labels:read')).toEqual({
+			tickets: ['read'],
 			projects: ['write'],
 			labels: ['read'],
 		})
 	})
 
 	it('handles whitespace around commas', () => {
-		expect(parseScopesFromQuery('tasks:read , projects:write')).toEqual({
-			tasks: ['read'],
+		expect(parseScopesFromQuery('tickets:read , projects:write')).toEqual({
+			tickets: ['read'],
 			projects: ['write'],
 		})
 	})
 
 	it('handles whitespace around colons', () => {
-		expect(parseScopesFromQuery('tasks : read')).toEqual({
-			tasks: ['read'],
+		expect(parseScopesFromQuery('tickets : read')).toEqual({
+			tickets: ['read'],
 		})
 	})
 
 	it('ignores malformed entries without colons', () => {
-		expect(parseScopesFromQuery('tasks:read,invalidentry,projects:write')).toEqual({
-			tasks: ['read'],
+		expect(parseScopesFromQuery('tickets:read,invalidentry,projects:write')).toEqual({
+			tickets: ['read'],
 			projects: ['write'],
 		})
 	})
 
 	it('ignores entries with empty group', () => {
-		expect(parseScopesFromQuery(':read,tasks:write')).toEqual({
-			tasks: ['write'],
+		expect(parseScopesFromQuery(':read,tickets:write')).toEqual({
+			tickets: ['write'],
 		})
 	})
 
 	it('ignores entries with empty permission', () => {
-		expect(parseScopesFromQuery('tasks:,projects:write')).toEqual({
+		expect(parseScopesFromQuery('tickets:,projects:write')).toEqual({
 			projects: ['write'],
 		})
 	})
 
 	it('handles trailing commas', () => {
-		expect(parseScopesFromQuery('tasks:read,')).toEqual({
-			tasks: ['read'],
+		expect(parseScopesFromQuery('tickets:read,')).toEqual({
+			tickets: ['read'],
 		})
 	})
 
 	it('handles leading commas', () => {
-		expect(parseScopesFromQuery(',tasks:read')).toEqual({
-			tasks: ['read'],
+		expect(parseScopesFromQuery(',tickets:read')).toEqual({
+			tickets: ['read'],
 		})
 	})
 })

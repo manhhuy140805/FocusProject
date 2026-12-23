@@ -30,10 +30,10 @@ import (
 )
 
 const (
-	feedsTokenUser13Valid  = "tk_feeds_access_token_user_0013_feed0013"    // owner_id 13, feeds scope
-	caldavOnlyToken        = "tk_caldav_api_token_test_00000000aabbccdd"   // owner_id 15, caldav scope only
-	expiredTasksToken      = "tk_a5e6f92ddbad68f49ee2c63e52174db0235008c8" // expired
-	tasksScopedTokenOwner1 = "tk_2eef46f40ebab3304919ab2e7e39993f75f29d2e" // owner_id 1, no feeds scope
+	feedsTokenUser13Valid    = "tk_feeds_access_token_user_0013_feed0013"    // owner_id 13, feeds scope
+	caldavOnlyToken          = "tk_caldav_api_token_test_00000000aabbccdd"   // owner_id 15, caldav scope only
+	expiredTicketsToken      = "tk_a5e6f92ddbad68f49ee2c63e52174db0235008c8" // expired
+	ticketsScopedTokenOwner1 = "tk_2eef46f40ebab3304919ab2e7e39993f75f29d2e" // owner_id 1, no feeds scope
 )
 
 func newContext() *echo.Context {
@@ -82,7 +82,7 @@ func TestBasicAuth(t *testing.T) {
 
 	t.Run("rejects token without feeds scope", func(t *testing.T) {
 		c := newContext()
-		ok, err := BasicAuth(c, "user1", tasksScopedTokenOwner1)
+		ok, err := BasicAuth(c, "user1", ticketsScopedTokenOwner1)
 		require.NoError(t, err)
 		assert.False(t, ok)
 	})
@@ -96,7 +96,7 @@ func TestBasicAuth(t *testing.T) {
 
 	t.Run("rejects expired token", func(t *testing.T) {
 		c := newContext()
-		ok, err := BasicAuth(c, "user1", expiredTasksToken)
+		ok, err := BasicAuth(c, "user1", expiredTicketsToken)
 		require.NoError(t, err)
 		assert.False(t, ok)
 	})

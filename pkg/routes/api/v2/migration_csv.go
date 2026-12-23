@@ -83,7 +83,7 @@ func RegisterMigrationCSVRoutes(api huma.API) {
 	Register(api, withUploadLimits(huma.Operation{
 		OperationID:   "migration-csv-preview",
 		Summary:       "Preview a CSV import",
-		Description:   "Returns the first few tasks that would be imported from the uploaded CSV file with the given config, without importing anything. Read-only.",
+		Description:   "Returns the first few tickets that would be imported from the uploaded CSV file with the given config, without importing anything. Read-only.",
 		Method:        http.MethodPost,
 		Path:          "/migration/csv/preview",
 		DefaultStatus: http.StatusOK,
@@ -93,7 +93,7 @@ func RegisterMigrationCSVRoutes(api huma.API) {
 	Register(api, withUploadLimits(huma.Operation{
 		OperationID: "migration-csv-migrate",
 		Summary:     "Import a CSV file",
-		Description: "Imports the tasks from the uploaded CSV file into Vikunja using the given config. The import runs in the background: the response only confirms it started. Poll the status endpoint for completion; the user is notified by mail when it finishes or fails.",
+		Description: "Imports the tickets from the uploaded CSV file into Vikunja using the given config. The import runs in the background: the response only confirms it started. Poll the status endpoint for completion; the user is notified by mail when it finishes or fails.",
 		Method:      http.MethodPost,
 		Path:        "/migration/csv/migrate",
 		// POST runs an import rather than creating a REST resource, so it

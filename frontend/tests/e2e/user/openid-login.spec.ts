@@ -17,9 +17,9 @@ test.describe('OpenID Login', () => {
 		await expect(page).toHaveURL(/\//)
 		await expect(page.locator('main.app-content .content h1')).toContainText('test')
 		// New users intentionally start without any default project, so the
-		// home page renders no "Current Tasks" section (Home.vue gates
-		// ShowTasks behind projectList.hasProjects).
-		await expect(page.locator('.show-tasks')).toHaveCount(0)
+		// home page renders no "Current Tickets" section (Home.vue gates
+		// ShowTickets behind projectList.hasProjects).
+		await expect(page.locator('.show-tickets')).toHaveCount(0)
 	})
 
 })

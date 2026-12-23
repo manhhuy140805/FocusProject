@@ -150,8 +150,8 @@
 				"discoverableByEmail": "Giv andre brugere mulighed for at tilføje mig som medlem af teams eller projekter, når de søger efter min fulde e-mailadresse",
 				"playSoundWhenDone": "Afspil en lyd, når du markerer opgaver som udført",
 				"allowIconChanges": "Vis særlige logoer på bestemte tidspunkter",
-				"alwaysShowBucketTaskCount": "Vis altid antallet af opgaver i Kanban kolonner",
-				"defaultTaskRelationType": "Standardtype for opgaverelation",
+				"alwaysShowBucketTicketCount": "Vis altid antallet af opgaver i Kanban kolonner",
+				"defaultTicketRelationType": "Standardtype for opgaverelation",
 				"weekStart": "Ugen starter på en",
 				"weekStartSunday": "Søndag",
 				"weekStartMonday": "Mandag",
@@ -164,7 +164,7 @@
 				"defaultProject": "Standardprojekt",
 				"defaultView": "Standardvisning",
 				"timezone": "Tidszone",
-				"overdueTasksRemindersTime": "Forfaldne opgaver påmindelse e-mail tidspunkt",
+				"overdueTicketsRemindersTime": "Forfaldne opgaver påmindelse e-mail tidspunkt",
 				"quickAddDefaultReminders": "Standardpåmindelser ved hurtig tilføjelse",
 				"quickAddDefaultRemindersDescription": "Disse påmindelser tilføjes automatisk til alle opgaver, der oprettes via hurtigtilføjelse, og som har en forfaldsdato.",
 				"quickAddDefaultRemindersHint": "Tilføj en eller flere påmindelser i forhold til opgavens forfaldsdato. Lad feltet være tomt for at deaktivere funktionen.",
@@ -193,7 +193,7 @@
 			},
 			"sections": {
 				"personalInformation": "Personlig information",
-				"taskAndNotifications": "Projekter og opgaver",
+				"ticketAndNotifications": "Projekter og opgaver",
 				"privacy": "Privatliv",
 				"localization": "Oversættelse",
 				"appearance": "Udseende og adfærd",
@@ -288,7 +288,7 @@
 				"expired": "Dette token er udløbet {ago}.",
 				"presets": {
 					"title": "Hurtige forudindstillinger",
-					"tasks": "Opgavehåndtering",
+					"tickets": "Opgavehåndtering",
 					"projects": "Projektstyring",
 					"fullAccess": "Fuld adgang"
 				},
@@ -380,7 +380,7 @@
 		"shared": "Delte Projekter",
 		"noDescriptionAvailable": "Der findes ingen projektbeskrivelse.",
 		"inboxTitle": "Indbakke",
-		"myOpenTasksFilterTitle": "Min åbne opgaver",
+		"myOpenTicketsFilterTitle": "Min åbne opgaver",
 		"favorite": "Marker dette projekt som favorit",
 		"unfavorite": "Fjern dette projekt fra favoritterne",
 		"openSettingsMenu": "Åbn menuen med projektindstillinger",
@@ -482,8 +482,8 @@
 			"add": "Tilføj",
 			"addPlaceholder": "Opret en opgave…",
 			"empty": "Dette projekt er i øjeblikket tomt.",
-			"newTaskCta": "Opret en opgave.",
-			"editTask": "Rediger Opgave",
+			"newTicketCta": "Opret en opgave.",
+			"editTicket": "Rediger Opgave",
 			"sort": "Sorter"
 		},
 		"gantt": {
@@ -494,21 +494,21 @@
 			"day": "Dag",
 			"hour": "Time",
 			"chartLabel": "Projekt Gantt diagram",
-			"taskBarsForRow": "Opgavebjælker for række {rowId}",
-			"taskBarLabel": "Opgave: {task}. Fra {startDate} til {endDate}. {dateType}. Klik for at redigere, træk for at flytte.",
+			"ticketBarsForRow": "Opgavebjælker for række {rowId}",
+			"ticketBarLabel": "Opgave: {ticket}. Fra {startDate} til {endDate}. {dateType}. Klik for at redigere, træk for at flytte.",
 			"scheduledDates": "Planlagte datoer",
 			"estimatedDates": "Estimerede datoer",
-			"resizeStartDate": "Ændr startdatoen for opgave {task}",
-			"resizeEndDate": "Ændr slutdatoen for opgave {task}",
+			"resizeStartDate": "Ændr startdatoen for opgave {ticket}",
+			"resizeEndDate": "Ændr slutdatoen for opgave {ticket}",
 			"timelineHeader": "Overskrift til tidslinje med måneder og dage",
 			"monthLabel": "Måned: {month}",
 			"dayLabel": "Dag: {date}, {weekday}",
 			"dayLabelToday": "I dag: {date}, {weekday}",
-			"taskAriaLabel": "Opgave: {task}",
-			"taskAriaLabelById": "Opgave {id}",
+			"ticketAriaLabel": "Opgave: {ticket}",
+			"ticketAriaLabelById": "Opgave {id}",
 			"partialDatesStart": "Kun startdato (varighed ubestemt)",
 			"partialDatesEnd": "Kun slutdato (åben varighed)",
-			"expandGroup": "Udvid gruppe: {task}"
+			"expandGroup": "Udvid gruppe: {ticket}"
 		},
 		"table": {
 			"title": "Tabel",
@@ -525,8 +525,8 @@
 			"defaultBucketHint": "Når du opretter opgaver uden at angive en kolonne, føjes de til denne kolonne.",
 			"defaultBucketSavedSuccess": "Standardkolonnen er blevet gemt.",
 			"deleteLast": "Du kan ikke fjerne den sidste kolonne.",
-			"addTaskPlaceholder": "Indtast titlen på den nye opgave…",
-			"addTask": "Opret en opgave",
+			"addTicketPlaceholder": "Indtast titlen på den nye opgave…",
+			"addTicket": "Opret en opgave",
 			"addBucket": "Opret en kolonne",
 			"addBucketPlaceholder": "Indtast titlen på den nye kolonne…",
 			"deleteHeaderBucket": "Slet kolonnen",
@@ -779,7 +779,7 @@
 			"horizontalRuleTooltip": "Opdel en sektion.",
 			"text": "Tekst",
 			"textTooltip": "Du skal bare begynde at skrive med almindelig tekst.",
-			"taskList": "Opgaveliste",
+			"ticketList": "Opgaveliste",
 			"undo": "Fortryd",
 			"redo": "Gentag",
 			"placeholder": "Skriv noget tekst, eller tryk på '/' for at se flere muligheder…",
@@ -840,7 +840,7 @@
 			}
 		}
 	},
-	"task": {
+	"ticket": {
 		"new": "Opret en opgave",
 		"createSuccess": "Opgaven blev oprettet.",
 		"bulkCreateUnexpectedResponse": "Serveren returnerede et uventet antal af oprettede opgaver.",
@@ -859,7 +859,7 @@
 			"overdue": "Vis forfaldne opgaver",
 			"fromuntil": "Opgaver fra {from} indtil {until}",
 			"select": "Vælg et datointerval",
-			"noTasks": "Intet at gøre — Hav en dejlig dag!",
+			"noTickets": "Intet at gøre — Hav en dejlig dag!",
 			"filterByLabel": "Filtrering efter etiket {label}",
 			"clearLabelFilter": "Ryd filter for etiketter",
 			"savedFilterIgnored": "Det gemte filter for startsiden anvendes ikke, når du viser opgaver efter etiket."
@@ -888,9 +888,9 @@
 			"belongsToProject": "Denne opgave hører til projektet '{project}'",
 			"back": "Tilbage til projektet",
 			"due": "Forfalder {at}",
-			"closeTaskDetail": "Luk opgavedetaljer",
+			"closeTicketDetail": "Luk opgavedetaljer",
 			"title": "Opgavedetaljer",
-			"markAsDone": "Marker '{task}' som udført",
+			"markAsDone": "Marker '{ticket}' som udført",
 			"scrollToBottom": "Rul ned til bunden",
 			"actions": {
 				"timeTracking": "Sporingstid",
@@ -912,7 +912,7 @@
 			"percentDone": "Fremskridt",
 			"priority": "Prioritet",
 			"project": "Projekt",
-			"relatedTasks": "Relaterede Opgaver",
+			"relatedTickets": "Relaterede Opgaver",
 			"reminders": "Påmindelser",
 			"repeat": "Gentag",
 			"comment": "{count} kommentar | {count} kommentarer",
@@ -925,14 +925,14 @@
 		"subscription": {
 			"subscribedProject": "Du er i øjeblikket tilmeldt dette projekt og vil modtage besked, når der sker ændringer.",
 			"notSubscribedProject": "Du følger ikke dette projekt og modtager derfor ikke besked om ændringer.",
-			"subscribedTask": "Du abonnerer på denne opgave og vil modtage notifikationer om ændringer.",
-			"notSubscribedTask": "Du abonnerer ikke på denne opgave og modtager ikke notifikationer om ændringer.",
+			"subscribedTicket": "Du abonnerer på denne opgave og vil modtage notifikationer om ændringer.",
+			"notSubscribedTicket": "Du abonnerer ikke på denne opgave og modtager ikke notifikationer om ændringer.",
 			"subscribe": "Abonner",
 			"unsubscribe": "Afmeld",
 			"subscribeSuccessProject": "Du er nu tilmeldt dette projekt",
 			"unsubscribeSuccessProject": "Du er nu afmeldt dette projekt",
-			"subscribeSuccessTask": "Du abonnerer nu på denne opgave",
-			"unsubscribeSuccessTask": "Du er nu afmeldt denne opgave"
+			"subscribeSuccessTicket": "Du abonnerer nu på denne opgave",
+			"unsubscribeSuccessTicket": "Du er nu afmeldt denne opgave"
 		},
 		"attachment": {
 			"title": "Vedhæftede filer",
@@ -1006,10 +1006,10 @@
 			"delete": "Slet Opgaverelation",
 			"deleteText1": "Er du sikker på, at du vil slette denne opgaverelation?",
 			"select": "Vælg en relationstype",
-			"taskRequired": "Vælg venligst en opgave eller indtast en ny opgavetitel.",
+			"ticketRequired": "Vælg venligst en opgave eller indtast en ny opgavetitel.",
 			"kinds": {
-				"subtask": "Underopgave | Underopgaver",
-				"parenttask": "Forældreopgave | ForældreOpgaver",
+				"subticket": "Underopgave | Underopgaver",
+				"parentticket": "Forældreopgave | ForældreOpgaver",
 				"related": "Relateret Opgave | Relaterede Opgaver",
 				"duplicateof": "Duplikat af | Duplikater af",
 				"duplicates": "Duplikat | Duplikater",
@@ -1103,7 +1103,7 @@
 		"toggleMenu": "Slå Menuen Til/Fra",
 		"quickSearch": "Åbn søgnings- og hurtighandling-bjælken",
 		"then": "så",
-		"task": {
+		"ticket": {
 			"title": "Opgaveside",
 			"done": "Markér opgave udført / ikke-udført",
 			"assign": "Tildel denne opgave til en bruger",
@@ -1132,11 +1132,11 @@
 			"navigateUp": "Fremhæv forrige opgave"
 		},
 		"gantt": {
-			"moveTaskLeft": "Flyt opgaven til en tidligere dato",
-			"expandTaskLeft": "Flyt opgavens startdato frem",
-			"expandTaskRight": "Udskyd opgavens slutdato",
-			"shrinkTaskLeft": "Reducer opgaven fra startdatoen",
-			"shrinkTaskRight": "Reducer opgaven fra slutdatoen"
+			"moveTicketLeft": "Flyt opgaven til en tidligere dato",
+			"expandTicketLeft": "Flyt opgavens startdato frem",
+			"expandTicketRight": "Udskyd opgavens slutdato",
+			"shrinkTicketLeft": "Reducer opgaven fra startdatoen",
+			"shrinkTicketRight": "Reducer opgaven fra slutdatoen"
 		}
 	},
 	"menu": {
@@ -1172,12 +1172,12 @@
 	"quickActions": {
 		"commands": "Kommandoer",
 		"placeholder": "Indtast en kommando eller søg…",
-		"tasks": "Opgaver",
+		"tickets": "Opgaver",
 		"teams": "Hold",
-		"newTask": "Indtast titlen på den nye opgave…",
+		"newTicket": "Indtast titlen på den nye opgave…",
 		"newTeam": "Indtast navnet på det nye hold…",
 		"cmds": {
-			"newTask": "Ny Opgave",
+			"newTicket": "Ny Opgave",
 			"newTeam": "Nyt hold"
 		}
 	},

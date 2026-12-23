@@ -87,7 +87,7 @@ func TestHumaAdminOverview(t *testing.T) {
 		body := res.Body.String()
 		assert.Contains(t, body, `"users"`)
 		assert.Contains(t, body, `"projects"`)
-		assert.Contains(t, body, `"tasks"`)
+		assert.Contains(t, body, `"tickets"`)
 		assert.Contains(t, body, `"shares"`)
 		assert.Contains(t, body, `"license"`)
 		assert.Contains(t, body, `"licensed":true`)

@@ -24,7 +24,7 @@ import (
 func TestPermissionsForBot_DropsUnknownGroups(t *testing.T) {
 	// Server only exposes a subset of what we ask for.
 	server := map[string]RouteGroup{
-		"tasks": {
+		"tickets": {
 			"read_one": {},
 			"read_all": {},
 			"create":   {},
@@ -39,10 +39,10 @@ func TestPermissionsForBot_DropsUnknownGroups(t *testing.T) {
 	}
 	got := PermissionsForBot(server)
 
-	if _, ok := got["tasks"]; !ok {
-		t.Fatalf("expected tasks group in result")
+	if _, ok := got["tickets"]; !ok {
+		t.Fatalf("expected tickets group in result")
 	}
-	for _, a := range got["tasks"] {
+	for _, a := range got["tickets"] {
 		if a == "delete" {
 			t.Errorf("delete should have been dropped")
 		}
@@ -65,22 +65,22 @@ func TestPermissionsForBot_EmptyWhenServerIsEmpty(t *testing.T) {
 	}
 }
 
-// Pins current (create/update/tasks_update) and legacy (post/put/tasks_put) bucket keys.
+// Pins current (create/update/tickets_update) and legacy (post/put/tickets_put) bucket keys.
 func TestPermissionsForBot_ProjectsBucketScopes(t *testing.T) {
 	server := map[string]RouteGroup{
 		"projects": {
-			"read_one":                   {},
-			"read_all":                   {},
-			"tasks_by-index":             {},
-			"views_buckets":              {}, // list buckets
-			"views_buckets_post":         {}, // create bucket
-			"views_buckets_put":          {}, // update bucket
-			"views_buckets_delete":       {}, // delete bucket
-			"views_buckets_tasks":        {}, // buckets-with-tasks list
-			"views_buckets_tasks_put":    {}, // legacy move
-			"views_buckets_create":       {},
-			"views_buckets_update":       {},
-			"views_buckets_tasks_update": {}, // move
+			"read_one":                     {},
+			"read_all":                     {},
+			"tickets_by-index":             {},
+			"views_buckets":                {}, // list buckets
+			"views_buckets_post":           {}, // create bucket
+			"views_buckets_put":            {}, // update bucket
+			"views_buckets_delete":         {}, // delete bucket
+			"views_buckets_tickets":        {}, // buckets-with-tickets list
+			"views_buckets_tickets_put":    {}, // legacy move
+			"views_buckets_create":         {},
+			"views_buckets_update":         {},
+			"views_buckets_tickets_update": {}, // move
 		},
 	}
 	got := PermissionsForBot(server)
@@ -89,10 +89,10 @@ func TestPermissionsForBot_ProjectsBucketScopes(t *testing.T) {
 		t.Fatalf("expected projects group in result")
 	}
 	want := []string{
-		"read_one", "read_all", "tasks_by-index",
+		"read_one", "read_all", "tickets_by-index",
 		"views_buckets", "views_buckets_post", "views_buckets_put",
-		"views_buckets_delete", "views_buckets_tasks", "views_buckets_tasks_put",
-		"views_buckets_create", "views_buckets_update", "views_buckets_tasks_update",
+		"views_buckets_delete", "views_buckets_tickets", "views_buckets_tickets_put",
+		"views_buckets_create", "views_buckets_update", "views_buckets_tickets_update",
 	}
 	for _, w := range want {
 		if !slices.Contains(projects, w) {

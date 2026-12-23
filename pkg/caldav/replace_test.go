@@ -25,10 +25,10 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestParseTaskFromVTODOUnreadableProperties(t *testing.T) {
+func TestParseTicketFromVTODOUnreadableProperties(t *testing.T) {
 	parse := func(t *testing.T, lines string) unreadableProperties {
 		t.Helper()
-		todo, err := ParseTaskFromVTODO("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//test//EN\r\nBEGIN:VTODO\r\nUID:uid\r\nSUMMARY:Title\r\n" + lines + "END:VTODO\r\nEND:VCALENDAR\r\n")
+		todo, err := ParseTicketFromVTODO("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//test//EN\r\nBEGIN:VTODO\r\nUID:uid\r\nSUMMARY:Title\r\n" + lines + "END:VTODO\r\nEND:VCALENDAR\r\n")
 		require.NoError(t, err)
 		return todo.unreadable
 	}
@@ -78,10 +78,10 @@ func TestParseTaskFromVTODOUnreadableProperties(t *testing.T) {
 }
 
 func TestOwnedRelations(t *testing.T) {
-	t.Run("CHILD lines replace the subtasks", func(t *testing.T) {
-		parsed := &models.Task{
-			RelatedTasks: models.RelatedTaskMap{
-				models.RelationKindSubtask: {
+	t.Run("CHILD lines replace the subtickets", func(t *testing.T) {
+		parsed := &models.Ticket{
+			RelatedTickets: models.RelatedTicketMap{
+				models.RelationKindSubticket: {
 					{UID: "child-1"},
 					{UID: "child-2"},
 				},
@@ -89,8 +89,8 @@ func TestOwnedRelations(t *testing.T) {
 		}
 
 		assert.Equal(t, map[models.RelationKind][]string{
-			models.RelationKindParenttask: {},
-			models.RelationKindSubtask: {
+			models.RelationKindParentticket: {},
+			models.RelationKindSubticket: {
 				"child-1",
 				"child-2",
 			},
@@ -98,16 +98,16 @@ func TestOwnedRelations(t *testing.T) {
 	})
 
 	t.Run("PARENT lines replace the parent", func(t *testing.T) {
-		parsed := &models.Task{
-			RelatedTasks: models.RelatedTaskMap{
-				models.RelationKindParenttask: {
+		parsed := &models.Ticket{
+			RelatedTickets: models.RelatedTicketMap{
+				models.RelationKindParentticket: {
 					{UID: "parent"},
 				},
 			},
 		}
 
 		assert.Equal(t, map[models.RelationKind][]string{
-			models.RelationKindParenttask: {"parent"},
+			models.RelationKindParentticket: {"parent"},
 		}, ownedRelations(parsed))
 	})
 }

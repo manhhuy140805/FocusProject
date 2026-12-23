@@ -190,7 +190,7 @@ func TestHumaUserUpdateSettings(t *testing.T) {
 
 	t.Run("Normal", func(t *testing.T) {
 		rec := humaRequest(t, e, http.MethodPut, "/api/v2/user/settings/general",
-			`{"name":"New Name","week_start":1,"overdue_tasks_reminders_time":"10:00","timezone":"Europe/Berlin"}`, token, "")
+			`{"name":"New Name","week_start":1,"overdue_tickets_reminders_time":"10:00","timezone":"Europe/Berlin"}`, token, "")
 		require.Equal(t, http.StatusOK, rec.Code, "body: %s", rec.Body.String())
 		assert.Contains(t, rec.Body.String(), "The settings were updated successfully.")
 
@@ -201,7 +201,7 @@ func TestHumaUserUpdateSettings(t *testing.T) {
 	})
 	t.Run("Frontend settings round-trip as arbitrary JSON", func(t *testing.T) {
 		rec := humaRequest(t, e, http.MethodPut, "/api/v2/user/settings/general",
-			`{"overdue_tasks_reminders_time":"09:00","frontend_settings":{"color_schema":"dark","nested":{"a":1}}}`, token, "")
+			`{"overdue_tickets_reminders_time":"09:00","frontend_settings":{"color_schema":"dark","nested":{"a":1}}}`, token, "")
 		require.Equal(t, http.StatusOK, rec.Code, "body: %s", rec.Body.String())
 
 		show := humaRequest(t, e, http.MethodGet, "/api/v2/user", "", token, "")
@@ -217,7 +217,7 @@ func TestHumaUserUpdateSettings(t *testing.T) {
 	t.Run("Invalid week_start", func(t *testing.T) {
 		// week_start carries valid:"range(0|6)"; out of range maps to 422.
 		rec := humaRequest(t, e, http.MethodPut, "/api/v2/user/settings/general",
-			`{"week_start":9,"overdue_tasks_reminders_time":"09:00"}`, token, "")
+			`{"week_start":9,"overdue_tickets_reminders_time":"09:00"}`, token, "")
 		assert.Equal(t, http.StatusUnprocessableEntity, rec.Code, "body: %s", rec.Body.String())
 	})
 }
@@ -240,7 +240,7 @@ func TestHumaUserSettings_Patch(t *testing.T) {
 	rec := humaRequest(t, e, http.MethodPut, path, `{
 		"name":"Before Patch",
 		"week_start":1,
-		"overdue_tasks_reminders_time":"10:00",
+		"overdue_tickets_reminders_time":"10:00",
 		"timezone":"Europe/Berlin",
 		"frontend_settings":{"sidebar_width":300,"color_schema":"dark"}
 	}`, token, "")
@@ -250,7 +250,7 @@ func TestHumaUserSettings_Patch(t *testing.T) {
 		settings := readSettings(t)
 		assert.Equal(t, "Before Patch", settings["name"])
 		assert.InDelta(t, 1, settings["week_start"], 0)
-		assert.Equal(t, "10:00", settings["overdue_tasks_reminders_time"])
+		assert.Equal(t, "10:00", settings["overdue_tickets_reminders_time"])
 		assert.Equal(t, "Europe/Berlin", settings["timezone"])
 		assert.Equal(t, map[string]any{
 			"sidebar_width": float64(300),
@@ -264,7 +264,7 @@ func TestHumaUserSettings_Patch(t *testing.T) {
 		settings := readSettings(t)
 		assert.Equal(t, "Patched", settings["name"])
 		assert.InDelta(t, 1, settings["week_start"], 0)
-		assert.Equal(t, "10:00", settings["overdue_tasks_reminders_time"])
+		assert.Equal(t, "10:00", settings["overdue_tickets_reminders_time"])
 		assert.Equal(t, "Europe/Berlin", settings["timezone"])
 		assert.Equal(t, map[string]any{
 			"sidebar_width": float64(300),

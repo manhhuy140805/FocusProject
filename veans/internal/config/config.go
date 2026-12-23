@@ -48,7 +48,7 @@ type Config struct {
 	Bot               Bot     `yaml:"bot"`
 
 	// FrontendURL can differ from Server when the API sits behind another
-	// origin. Empty in configs written before it existed; TaskURL falls back.
+	// origin. Empty in configs written before it existed; TicketURL falls back.
 	FrontendURL string `yaml:"frontend_url,omitempty"`
 
 	// HTTPTimeout overrides the default 30s HTTP client timeout when
@@ -78,29 +78,29 @@ type Bot struct {
 // Path returns the absolute path the config was loaded from (or written to).
 func (c *Config) Path() string { return c.path }
 
-// FormatTaskID renders a numeric task index in the project's preferred form:
+// FormatTicketID renders a numeric ticket index in the project's preferred form:
 // PROJ-NN if the project has an identifier, #NN otherwise.
-func (c *Config) FormatTaskID(index int64) string {
+func (c *Config) FormatTicketID(index int64) string {
 	if c.ProjectIdentifier != "" {
 		return fmt.Sprintf("%s-%d", c.ProjectIdentifier, index)
 	}
 	return fmt.Sprintf("#%d", index)
 }
 
-// TaskURL is the web UI link to a task. The frontend renders it as a task
+// TicketURL is the web UI link to a ticket. The frontend renders it as a ticket
 // pill when it appears as an anchor whose text equals its href.
-func (c *Config) TaskURL(id int64) string {
+func (c *Config) TicketURL(id int64) string {
 	base := c.FrontendURL
 	if base == "" {
 		base = c.Server
 	}
-	return strings.TrimRight(base, "/") + "/tasks/" + strconv.FormatInt(id, 10)
+	return strings.TrimRight(base, "/") + "/tickets/" + strconv.FormatInt(id, 10)
 }
 
 // AttachmentURL is the image src the web editor recognizes and loads with the
 // viewer's auth; the raw endpoint needs auth, so any other form renders broken.
-func (c *Config) AttachmentURL(taskID, attachmentID int64) string {
-	return fmt.Sprintf("%s/api/v2/tasks/%d/attachments/%d", strings.TrimRight(c.Server, "/"), taskID, attachmentID)
+func (c *Config) AttachmentURL(ticketID, attachmentID int64) string {
+	return fmt.Sprintf("%s/api/v2/tickets/%d/attachments/%d", strings.TrimRight(c.Server, "/"), ticketID, attachmentID)
 }
 
 // Find walks upward from cwd looking for .veans.yml. Returns ErrNotFound if

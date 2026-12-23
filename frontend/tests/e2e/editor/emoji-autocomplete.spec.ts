@@ -1,6 +1,6 @@
 import {test, expect} from '../../support/fixtures'
 import {ProjectFactory} from '../../factories/project'
-import {TaskFactory} from '../../factories/task'
+import {TicketFactory} from '../../factories/ticket'
 import {BucketFactory} from '../../factories/bucket'
 import {createDefaultViews} from '../project/prepareProjects'
 
@@ -16,21 +16,21 @@ test.describe('Emoji Autocomplete', () => {
 	})
 
 	test('Inserts the unicode glyph when selecting from the popup', async ({authenticatedPage: page}) => {
-		const tasks = await TaskFactory.create(1, {
+		const tickets = await TicketFactory.create(1, {
 			id: 1,
 			project_id: projectId,
 			description: 'x',
 			index: 1,
 		})
 
-		await page.goto(`/tasks/${tasks[0].id}`)
+		await page.goto(`/tickets/${tickets[0].id}`)
 		await page.waitForLoadState('networkidle')
 
-		const editButton = page.locator('.task-view .details.content.description .tiptap button.done-edit').filter({hasText: 'Edit'})
+		const editButton = page.locator('.ticket-view .details.content.description .tiptap button.done-edit').filter({hasText: 'Edit'})
 		await expect(editButton).toBeVisible({timeout: 10000})
 		await editButton.click()
 
-		const editor = page.locator('.task-view .details.content.description [contenteditable="true"]').first()
+		const editor = page.locator('.ticket-view .details.content.description [contenteditable="true"]').first()
 		await expect(editor).toBeVisible({timeout: 10000})
 		await editor.click()
 		await page.keyboard.press('ControlOrMeta+a')
@@ -57,21 +57,21 @@ test.describe('Emoji Autocomplete', () => {
 	})
 
 	test('Does not open the popup when ":" follows a non-whitespace char', async ({authenticatedPage: page}) => {
-		const tasks = await TaskFactory.create(1, {
+		const tickets = await TicketFactory.create(1, {
 			id: 2,
 			project_id: projectId,
 			description: 'x',
 			index: 1,
 		})
 
-		await page.goto(`/tasks/${tasks[0].id}`)
+		await page.goto(`/tickets/${tickets[0].id}`)
 		await page.waitForLoadState('networkidle')
 
-		const editButton = page.locator('.task-view .details.content.description .tiptap button.done-edit').filter({hasText: 'Edit'})
+		const editButton = page.locator('.ticket-view .details.content.description .tiptap button.done-edit').filter({hasText: 'Edit'})
 		await expect(editButton).toBeVisible({timeout: 10000})
 		await editButton.click()
 
-		const editor = page.locator('.task-view .details.content.description [contenteditable="true"]').first()
+		const editor = page.locator('.ticket-view .details.content.description [contenteditable="true"]').first()
 		await expect(editor).toBeVisible({timeout: 10000})
 		await editor.click()
 		await page.keyboard.press('ControlOrMeta+a')

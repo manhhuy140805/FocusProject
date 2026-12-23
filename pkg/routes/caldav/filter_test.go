@@ -118,7 +118,7 @@ func TestParseFilterRejects(t *testing.T) {
 }
 
 func TestFilterMatches(t *testing.T) {
-	task := &models.Task{
+	ticket := &models.Ticket{
 		UID:      "uid-filter-test",
 		Title:    "Buy Milk",
 		DueDate:  day(12),
@@ -212,15 +212,15 @@ func TestFilterMatches(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			filter, err := parseFilterBody(t, tc.filter)
 			require.NoError(t, err)
-			resource := &taskResource{task: task}
+			resource := &ticketResource{ticket: ticket}
 			assert.Equal(t, tc.matches, filter.matches(resource), resource.content())
 		})
 	}
 
-	t.Run("the task is only rendered for a prop-filter", func(t *testing.T) {
+	t.Run("the ticket is only rendered for a prop-filter", func(t *testing.T) {
 		filter, err := parseFilterBody(t, inTodo(`<C:time-range start="20260311T000000Z"/>`))
 		require.NoError(t, err)
-		resource := &taskResource{task: task}
+		resource := &ticketResource{ticket: ticket}
 		assert.True(t, filter.matches(resource))
 		assert.Nil(t, resource.rendered)
 	})

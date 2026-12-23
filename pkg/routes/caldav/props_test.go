@@ -39,27 +39,27 @@ func TestOwnerThatNoLongerExists(t *testing.T) {
 	_, found := resolveProp(testCtx, collection.dav().props, propOwner)
 	assert.False(t, found)
 
-	task := &taskResource{
-		href: "/dav/projects/36/uid.ics",
-		task: &models.Task{UID: "uid"},
+	ticket := &ticketResource{
+		href:   "/dav/projects/36/uid.ics",
+		ticket: &models.Ticket{UID: "uid"},
 	}
-	_, found = resolveProp(testCtx, task.dav().props, propOwner)
+	_, found = resolveProp(testCtx, ticket.dav().props, propOwner)
 	assert.False(t, found)
 }
 
-func TestTaskContentIsRenderedOnce(t *testing.T) {
-	task := &models.Task{
+func TestTicketContentIsRenderedOnce(t *testing.T) {
+	ticket := &models.Ticket{
 		UID:   "uid-rendered-once",
 		Title: "first",
 	}
-	r := &taskResource{task: task}
+	r := &ticketResource{ticket: ticket}
 
 	content, found := resolveProp(testCtx, r.dav().props, propCalendarData)
 	require.True(t, found)
 	require.Contains(t, string(content.(textValue)), "SUMMARY:first")
 
 	// A second render would pick up the new title.
-	task.Title = "second"
+	ticket.Title = "second"
 	again, _ := resolveProp(testCtx, r.dav().props, propCalendarData)
 	assert.Equal(t, content, again)
 	length, _ := resolveProp(testCtx, r.dav().props, propGetContentLength)
@@ -75,10 +75,10 @@ func writtenValue(t *testing.T, v propValue) string {
 	return sb.String()
 }
 
-func TestPropnameDoesNotRenderTasks(t *testing.T) {
-	r := &taskResource{
-		href: "/t.ics",
-		task: &models.Task{UID: "uid"},
+func TestPropnameDoesNotRenderTickets(t *testing.T) {
+	r := &ticketResource{
+		href:   "/t.ics",
+		ticket: &models.Ticket{UID: "uid"},
 	}
 
 	answer := r.dav().answer(testCtx, propNameRequest{})
@@ -92,12 +92,12 @@ func TestAllpropIncludeAnswersEachPropertyOnce(t *testing.T) {
 		Space: "urn:example",
 		Local: "x",
 	}
-	r := (&taskResource{
+	r := (&ticketResource{
 		href: "/t.ics",
-		task: &models.Task{
+		ticket: &models.Ticket{
 			ID:      40,
 			UID:     "uid",
-			Title:   "Task",
+			Title:   "Ticket",
 			Updated: time.Date(2024, 6, 15, 21, 30, 0, 0, time.UTC),
 		},
 	}).dav().answer(testCtx, allPropRequest{include: []xml.Name{

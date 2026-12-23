@@ -99,7 +99,7 @@ func pointerSliceErrors(body reflect.Value) []string {
 			if el.IsNil() {
 				continue
 			}
-			// "tasks[1]." matches how Huma locates its own array-element errors.
+			// "tickets[1]." matches how Huma locates its own array-element errors.
 			fields = append(fields, structErrors(el.Interface(), name+"["+strconv.Itoa(j)+"].")...)
 		}
 	}

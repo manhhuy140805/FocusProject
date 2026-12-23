@@ -173,11 +173,11 @@
 							{{ detailTarget.subject }}
 						</dd>
 					</template>
-					<dt>{{ $t('task.attributes.created') }}</dt>
+					<dt>{{ $t('ticket.attributes.created') }}</dt>
 					<dd>
 						<TimeDisplay :date="detailTarget.created" />
 					</dd>
-					<dt>{{ $t('task.attributes.updated') }}</dt>
+					<dt>{{ $t('ticket.attributes.updated') }}</dt>
 					<dd>
 						<TimeDisplay :date="detailTarget.updated" />
 					</dd>

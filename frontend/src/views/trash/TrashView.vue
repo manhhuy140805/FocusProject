@@ -24,11 +24,11 @@
 					{{ $t('trash.tabs.archivedProjects') }}
 				</RouterLink>
 				<RouterLink
-					:to="{name: 'trash.tasks'}"
+					:to="{name: 'trash.tickets'}"
 					class="trash-tab"
-					:class="{'is-active': route.name === 'trash.tasks'}"
+					:class="{'is-active': route.name === 'trash.tickets'}"
 				>
-					{{ $t('trash.tabs.trashedTasks') }}
+					{{ $t('trash.tabs.trashedTickets') }}
 				</RouterLink>
 				<RouterLink
 					:to="{name: 'trash.projects'}"

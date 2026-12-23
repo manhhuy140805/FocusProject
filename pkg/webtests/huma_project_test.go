@@ -148,8 +148,8 @@ func TestHumaProject(t *testing.T) {
 			// Owner is echoed as the full user object, like v1.
 			assert.Contains(t, rec.Body.String(), `"owner":{"id":1,"name":"","username":"user1",`)
 			assert.NotContains(t, rec.Body.String(), `"owner":{"id":2,"name":"","username":"user2",`)
-			// Tasks are never embedded on a plain project read.
-			assert.NotContains(t, rec.Body.String(), `"tasks":`)
+			// Tickets are never embedded on a plain project read.
+			assert.NotContains(t, rec.Body.String(), `"tickets":`)
 			// max_permission is always present and carries the caller's real
 			// permission (never a bare 0/null). User1 owns Test1 → admin (2).
 			// Decoded rather than substring-matched so a regression to 0 or null
@@ -248,8 +248,8 @@ func TestHumaProject(t *testing.T) {
 			assert.Contains(t, rec.Body.String(), `"description":""`)
 			// The creating user becomes the owner.
 			assert.Contains(t, rec.Body.String(), `"owner":{"id":1`)
-			// Tasks are not embedded in the create response.
-			assert.NotContains(t, rec.Body.String(), `"tasks":`)
+			// Tickets are not embedded in the create response.
+			assert.NotContains(t, rec.Body.String(), `"tickets":`)
 			// Create doesn't compute the caller's permission; null over a
 			// misleading 0 (read) for the owner. Computed on a subsequent read.
 			assert.Contains(t, rec.Body.String(), `"max_permission":null`)
@@ -262,7 +262,7 @@ func TestHumaProject(t *testing.T) {
 			assert.Contains(t, rec.Body.String(), `"title":"Lorem"`)
 			assert.Contains(t, rec.Body.String(), `"description":"Ipsum"`)
 			assert.Contains(t, rec.Body.String(), `"owner":{"id":1`)
-			assert.NotContains(t, rec.Body.String(), `"tasks":`)
+			assert.NotContains(t, rec.Body.String(), `"tickets":`)
 		})
 		t.Run("Nonexisting parent project", func(t *testing.T) {
 			testHandler := handlerFor(&testuser1)
@@ -311,7 +311,7 @@ func TestHumaProject(t *testing.T) {
 				assert.Contains(t, rec.Body.String(), `"title":"Lorem"`)
 				assert.Contains(t, rec.Body.String(), `"description":""`)
 				assert.Contains(t, rec.Body.String(), `"owner":{"id":1`)
-				assert.NotContains(t, rec.Body.String(), `"tasks":`)
+				assert.NotContains(t, rec.Body.String(), `"tickets":`)
 			})
 			t.Run("Shared Via Parent Project Team admin", func(t *testing.T) {
 				testHandler := handlerFor(&testuser1)
@@ -321,7 +321,7 @@ func TestHumaProject(t *testing.T) {
 				assert.Contains(t, rec.Body.String(), `"title":"Lorem"`)
 				assert.Contains(t, rec.Body.String(), `"description":""`)
 				assert.Contains(t, rec.Body.String(), `"owner":{"id":1`)
-				assert.NotContains(t, rec.Body.String(), `"tasks":`)
+				assert.NotContains(t, rec.Body.String(), `"tickets":`)
 			})
 
 			t.Run("Shared Via Parent Project User readonly", func(t *testing.T) {
@@ -339,7 +339,7 @@ func TestHumaProject(t *testing.T) {
 				assert.Contains(t, rec.Body.String(), `"title":"Lorem"`)
 				assert.Contains(t, rec.Body.String(), `"description":""`)
 				assert.Contains(t, rec.Body.String(), `"owner":{"id":1`)
-				assert.NotContains(t, rec.Body.String(), `"tasks":`)
+				assert.NotContains(t, rec.Body.String(), `"tickets":`)
 			})
 			t.Run("Shared Via Parent Project User admin", func(t *testing.T) {
 				testHandler := handlerFor(&testuser1)
@@ -349,7 +349,7 @@ func TestHumaProject(t *testing.T) {
 				assert.Contains(t, rec.Body.String(), `"title":"Lorem"`)
 				assert.Contains(t, rec.Body.String(), `"description":""`)
 				assert.Contains(t, rec.Body.String(), `"owner":{"id":1`)
-				assert.NotContains(t, rec.Body.String(), `"tasks":`)
+				assert.NotContains(t, rec.Body.String(), `"tickets":`)
 			})
 		})
 	})

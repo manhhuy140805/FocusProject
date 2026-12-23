@@ -45,7 +45,7 @@ The releases aim at the api and frontend versions which is why there are missing
 * *(deps)* Update dependency electron to v26.3.0 (#176)
 * *(deps)* Update dependency electron to v27 (#177)
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * *(ci)* Debug
 
@@ -79,7 +79,7 @@ The releases aim at the api and frontend versions which is why there are missing
 * *(deps)* Update dependency electron-builder to v24 (#157)
 * *(deps)* Update dependency connect-history-api-fallback to v2 (#103)
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * Remove sponsor ([c02c5d0](c02c5d009ffcef7984c2feebf7df4f25444b24e1))
 
@@ -136,7 +136,7 @@ The releases aim at the api and frontend versions which is why there are missing
 
 * Add sponsor to readme (relm) ([5b4d5c7](5b4d5c784b4ea447ea928c8c9ee83a58b51f10f4))
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * Disable mac builds ([0563fb2](0563fb2ee5ae16357cdd9463be33ca3f3977c596))
 
@@ -193,7 +193,7 @@ The releases aim at the api and frontend versions which is why there are missing
 * *(deps)* Update dependency electron to v20 (#109)
 * *(deps)* Update dependency electron to v20.0.1 (#110)
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * *(ci)* Use latest s3 plugin
 * *(ci)* Sign drone config

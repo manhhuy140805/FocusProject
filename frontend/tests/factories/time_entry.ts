@@ -19,7 +19,7 @@ export class TimeEntryFactory extends Factory {
 		return {
 			id: '{increment}',
 			user_id: 1,
-			task_id: 0,
+			ticket_id: 0,
 			project_id: 0,
 			// Completed by default (end set), within today so the default filter shows it.
 			start_time: now,

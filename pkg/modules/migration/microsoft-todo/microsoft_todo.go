@@ -35,7 +35,7 @@ import (
 	"code.vikunja.io/api/pkg/utils"
 )
 
-const apiScopes = `tasks.read tasks.read.shared`
+const apiScopes = `tickets.read tickets.read.shared`
 
 // var, not const, so tests can point it at a local server
 var apiPrefix = `https://graph.microsoft.com/v1.0/me/todo/`
@@ -57,7 +57,7 @@ type apiTokenResponse struct {
 	AccessToken  string `json:"access_token"`
 }
 
-type task struct {
+type ticket struct {
 	OdataEtag            string            `json:"@odata.etag"`
 	Importance           string            `json:"importance"`
 	IsReminderOn         bool              `json:"isReminderOn"`
@@ -89,7 +89,7 @@ type pattern struct {
 	FirstDayOfWeek string   `json:"firstDayOfWeek"`
 	Index          string   `json:"index"`
 }
-type taskRange struct {
+type ticketRange struct {
 	Type                string `json:"type"`
 	StartDate           string `json:"startDate"`
 	EndDate             string `json:"endDate"`
@@ -97,24 +97,24 @@ type taskRange struct {
 	NumberOfOccurrences int    `json:"numberOfOccurrences"`
 }
 type recurrence struct {
-	Pattern *pattern   `json:"pattern"`
-	Range   *taskRange `json:"range"`
+	Pattern *pattern     `json:"pattern"`
+	Range   *ticketRange `json:"range"`
 }
 
-type tasksResponse struct {
-	OdataContext string  `json:"@odata.context"`
-	Nextlink     string  `json:"@odata.nextLink"`
-	Value        []*task `json:"value"`
+type ticketsResponse struct {
+	OdataContext string    `json:"@odata.context"`
+	Nextlink     string    `json:"@odata.nextLink"`
+	Value        []*ticket `json:"value"`
 }
 
 type project struct {
-	ID                   string  `json:"id"`
-	OdataEtag            string  `json:"@odata.etag"`
-	DisplayName          string  `json:"displayName"`
-	IsOwner              bool    `json:"isOwner"`
-	IsShared             bool    `json:"isShared"`
-	WellknownProjectName string  `json:"wellknownProjectName"`
-	Tasks                []*task `json:"-"` // This field does not exist in the api, we're just using it to return a structure with everything at once
+	ID                   string    `json:"id"`
+	OdataEtag            string    `json:"@odata.etag"`
+	DisplayName          string    `json:"displayName"`
+	IsOwner              bool      `json:"isOwner"`
+	IsShared             bool      `json:"isShared"`
+	WellknownProjectName string    `json:"wellknownProjectName"`
+	Tickets              []*ticket `json:"-"` // This field does not exist in the api, we're just using it to return a structure with everything at once
 }
 
 type projectsResponse struct {
@@ -246,21 +246,21 @@ func getMicrosoftTodoData(token string) (microsoftTodoData []*project, err error
 
 	for _, project := range projects.Value {
 		link := "lists/" + project.ID + "/tasks"
-		project.Tasks = []*task{}
+		project.Tickets = []*ticket{}
 
-		// Microsoft's Graph API has pagination, so we're going through all pages to get all tasks
+		// Microsoft's Graph API has pagination, so we're going through all pages to get all tickets
 		for {
-			tr := &tasksResponse{}
+			tr := &ticketsResponse{}
 
 			err = makeAuthenticatedGetRequest(token, link, tr)
 			if err != nil {
-				log.Errorf("[Microsoft Todo Migration] Could not get tasks for project %s: %s", project.ID, err)
+				log.Errorf("[Microsoft Todo Migration] Could not get tickets for project %s: %s", project.ID, err)
 				return
 			}
 
-			log.Debugf("[Microsoft Todo Migration] Got %d tasks for project %s", len(tr.Value), project.ID)
+			log.Debugf("[Microsoft Todo Migration] Got %d tickets for project %s", len(tr.Value), project.ID)
 
-			project.Tasks = append(project.Tasks, tr.Value...)
+			project.Tickets = append(project.Tickets, tr.Value...)
 			itemCount += int64(len(tr.Value))
 			if err = migration.CheckItemCount(itemCount); err != nil {
 				return
@@ -276,17 +276,17 @@ func getMicrosoftTodoData(token string) (microsoftTodoData []*project, err error
 		microsoftTodoData = append(microsoftTodoData, project)
 	}
 
-	log.Debugf("[Microsoft Todo Migration] Got all tasks for %d projects", len(projects.Value))
+	log.Debugf("[Microsoft Todo Migration] Got all tickets for %d projects", len(projects.Value))
 
 	return
 }
 
-func convertMicrosoftTodoData(todoData []*project) (vikunjsStructure []*models.ProjectWithTasksAndBuckets, err error) {
+func convertMicrosoftTodoData(todoData []*project) (vikunjsStructure []*models.ProjectWithTicketsAndBuckets, err error) {
 
 	var pseudoParentID int64 = 1
 
 	// One project with all child projects
-	vikunjsStructure = []*models.ProjectWithTasksAndBuckets{
+	vikunjsStructure = []*models.ProjectWithTicketsAndBuckets{
 		{
 			Project: models.Project{
 				ID:    pseudoParentID,
@@ -302,7 +302,7 @@ func convertMicrosoftTodoData(todoData []*project) (vikunjsStructure []*models.P
 		log.Debugf("[Microsoft Todo Migration] Converting project %s", l.ID)
 
 		// Projects only with title
-		project := &models.ProjectWithTasksAndBuckets{
+		project := &models.ProjectWithTicketsAndBuckets{
 			Project: models.Project{
 				Title:           l.DisplayName,
 				ID:              int64(index+1) + pseudoParentID,
@@ -310,21 +310,21 @@ func convertMicrosoftTodoData(todoData []*project) (vikunjsStructure []*models.P
 			},
 		}
 
-		log.Debugf("[Microsoft Todo Migration] Converting %d tasks", len(l.Tasks))
+		log.Debugf("[Microsoft Todo Migration] Converting %d tickets", len(l.Tickets))
 
-		for _, t := range l.Tasks {
+		for _, t := range l.Tickets {
 
-			log.Debugf("[Microsoft Todo Migration] Converting task %s", t.ID)
+			log.Debugf("[Microsoft Todo Migration] Converting ticket %s", t.ID)
 
-			task := &models.Task{
+			ticket := &models.Ticket{
 				Title: t.Title,
 				Done:  t.Status == "completed",
 			}
 
 			// Done Status
-			if task.Done {
-				log.Debugf("[Microsoft Todo Migration] Converting done at for task %s", t.ID)
-				task.DoneAt, err = t.CompletedDateTime.toTime()
+			if ticket.Done {
+				log.Debugf("[Microsoft Todo Migration] Converting done at for ticket %s", t.ID)
+				ticket.DoneAt, err = t.CompletedDateTime.toTime()
 				if err != nil {
 					return
 				}
@@ -332,62 +332,62 @@ func convertMicrosoftTodoData(todoData []*project) (vikunjsStructure []*models.P
 
 			// Description
 			if t.Body != nil && t.Body.ContentType == "text" {
-				task.Description = t.Body.Content
+				ticket.Description = t.Body.Content
 			}
 
 			// Priority
 			switch t.Importance {
 			case "low":
-				task.Priority = 1
+				ticket.Priority = 1
 			case "normal":
-				task.Priority = 2
+				ticket.Priority = 2
 			case "high":
-				task.Priority = 3
+				ticket.Priority = 3
 			default:
-				task.Priority = 0
+				ticket.Priority = 0
 			}
 
 			// Reminders
 			if t.ReminderDateTime != nil {
-				log.Debugf("[Microsoft Todo Migration] Converting reminder for task %s", t.ID)
+				log.Debugf("[Microsoft Todo Migration] Converting reminder for ticket %s", t.ID)
 				reminder, err := t.ReminderDateTime.toTime()
 				if err != nil {
 					return nil, err
 				}
 
-				task.Reminders = []*models.TaskReminder{
+				ticket.Reminders = []*models.TicketReminder{
 					{Reminder: reminder},
 				}
 			}
 
 			// Due Date
 			if t.DueDateTime != nil {
-				log.Debugf("[Microsoft Todo Migration] Converting due date for task %s", t.ID)
+				log.Debugf("[Microsoft Todo Migration] Converting due date for ticket %s", t.ID)
 				dueDate, err := t.DueDateTime.toTime()
 				if err != nil {
 					return nil, err
 				}
 
-				task.DueDate = dueDate
+				ticket.DueDate = dueDate
 			}
 
 			// Repeating
 			if t.Recurrence != nil && t.Recurrence.Pattern != nil {
-				log.Debugf("[Microsoft Todo Migration] Converting recurring pattern for task %s", t.ID)
+				log.Debugf("[Microsoft Todo Migration] Converting recurring pattern for ticket %s", t.ID)
 				switch t.Recurrence.Pattern.Type {
 				case "daily":
-					task.RepeatAfter = t.Recurrence.Pattern.Interval * 60 * 60 * 24
+					ticket.RepeatAfter = t.Recurrence.Pattern.Interval * 60 * 60 * 24
 				case "weekly":
-					task.RepeatAfter = t.Recurrence.Pattern.Interval * 60 * 60 * 24 * 7
+					ticket.RepeatAfter = t.Recurrence.Pattern.Interval * 60 * 60 * 24 * 7
 				case "monthly":
-					task.RepeatAfter = t.Recurrence.Pattern.Interval * 60 * 60 * 24 * 30
+					ticket.RepeatAfter = t.Recurrence.Pattern.Interval * 60 * 60 * 24 * 30
 				case "yearly":
-					task.RepeatAfter = t.Recurrence.Pattern.Interval * 60 * 60 * 24 * 365
+					ticket.RepeatAfter = t.Recurrence.Pattern.Interval * 60 * 60 * 24 * 365
 				}
 			}
 
-			project.Tasks = append(project.Tasks, &models.TaskWithComments{Task: *task})
-			log.Debugf("[Microsoft Todo Migration] Done converted %d tasks", len(l.Tasks))
+			project.Tickets = append(project.Tickets, &models.TicketWithComments{Ticket: *ticket})
+			log.Debugf("[Microsoft Todo Migration] Done converted %d tickets", len(l.Tickets))
 		}
 
 		vikunjsStructure = append(vikunjsStructure, project)
@@ -397,9 +397,9 @@ func convertMicrosoftTodoData(todoData []*project) (vikunjsStructure []*models.P
 	return
 }
 
-// Migrate gets all tasks from Microsoft Todo for a user and puts them into vikunja
-// @Summary Migrate all projects, tasks etc. from Microsoft Todo
-// @Description Migrates all tasklinsts, tasks, notes and reminders from Microsoft Todo to Vikunja.
+// Migrate gets all tickets from Microsoft Todo for a user and puts them into vikunja
+// @Summary Migrate all projects, tickets etc. from Microsoft Todo
+// @Description Migrates all ticketlinsts, tickets, notes and reminders from Microsoft Todo to Vikunja.
 // @tags migration
 // @Accept json
 // @Produce json

@@ -462,7 +462,7 @@ $modal-width: 1024px;
 }
 
 // scrolling-content
-// used e.g. for <TaskDetailViewModal>
+// used e.g. for <TicketDetailViewModal>
 .scrolling .modal-content {
 	inline-size: 100%;
 	margin: $modal-margin auto;

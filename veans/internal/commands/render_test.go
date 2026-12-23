@@ -30,11 +30,11 @@ func renderRuntime() *runtime {
 	return &runtime{cfg: &config.Config{Server: "https://v.example", FrontendURL: "https://v.example/"}}
 }
 
-func taskWithRelated() *client.Task {
-	return &client.Task{
+func ticketWithRelated() *client.Ticket {
+	return &client.Ticket{
 		ID: 1, Title: "t", Identifier: "SF-1", Description: "<p>own</p>",
-		RelatedTasks: map[string][]*client.Task{
-			"parenttask": {{ID: 2, Identifier: "SF-2", Description: "<p>huge</p>"}},
+		RelatedTickets: map[string][]*client.Ticket{
+			"parentticket": {{ID: 2, Identifier: "SF-2", Description: "<p>huge</p>"}},
 		},
 	}
 }
@@ -55,45 +55,45 @@ func TestParseFields(t *testing.T) {
 	}
 }
 
-func TestPrintTask_FieldsKeepOrderAndNullForAbsent(t *testing.T) {
+func TestPrintTicket_FieldsKeepOrderAndNullForAbsent(t *testing.T) {
 	var buf bytes.Buffer
 	fs, _ := parseFields("url,identifier,due_date")
-	if err := renderRuntime().printTask(&buf, fs, taskWithRelated()); err != nil {
+	if err := renderRuntime().printTicket(&buf, fs, ticketWithRelated()); err != nil {
 		t.Fatal(err)
 	}
-	want := `{"url":"https://v.example/tasks/1","identifier":"SF-1","due_date":null}`
+	want := `{"url":"https://v.example/tickets/1","identifier":"SF-1","due_date":null}`
 	if got := strings.TrimSpace(buf.String()); got != want {
 		t.Fatalf("got  %s\nwant %s", got, want)
 	}
 }
 
-// Without --fields the task prints whole, except nested related-task
+// Without --fields the ticket prints whole, except nested related-ticket
 // descriptions, whose URL must not be the first "url" in the output either.
-func TestPrintTask_DefaultStripsNestedDescriptions(t *testing.T) {
+func TestPrintTicket_DefaultStripsNestedDescriptions(t *testing.T) {
 	var buf bytes.Buffer
-	if err := renderRuntime().printTask(&buf, nil, taskWithRelated()); err != nil {
+	if err := renderRuntime().printTicket(&buf, nil, ticketWithRelated()); err != nil {
 		t.Fatal(err)
 	}
-	var got client.Task
+	var got client.Ticket
 	if err := json.Unmarshal(buf.Bytes(), &got); err != nil {
 		t.Fatal(err)
 	}
 	if got.Description != "<p>own</p>" {
 		t.Errorf("top-level description changed: %q", got.Description)
 	}
-	parent := got.RelatedTasks["parenttask"][0]
-	if parent.Description != "" || parent.URL != "https://v.example/tasks/2" {
-		t.Errorf("nested task: description=%q url=%q", parent.Description, parent.URL)
+	parent := got.RelatedTickets["parentticket"][0]
+	if parent.Description != "" || parent.URL != "https://v.example/tickets/2" {
+		t.Errorf("nested ticket: description=%q url=%q", parent.Description, parent.URL)
 	}
 	if strings.Contains(buf.String(), "huge") {
 		t.Errorf("nested description leaked: %s", buf.String())
 	}
 }
 
-func TestPrintTasks_FieldsAndEmpty(t *testing.T) {
+func TestPrintTickets_FieldsAndEmpty(t *testing.T) {
 	rt := renderRuntime()
 	var buf bytes.Buffer
-	if err := rt.printTasks(&buf, nil, nil); err != nil {
+	if err := rt.printTickets(&buf, nil, nil); err != nil {
 		t.Fatal(err)
 	}
 	if got := strings.TrimSpace(buf.String()); got != "[]" {
@@ -101,7 +101,7 @@ func TestPrintTasks_FieldsAndEmpty(t *testing.T) {
 	}
 	buf.Reset()
 	fs, _ := parseFields("identifier")
-	if err := rt.printTasks(&buf, fs, []*client.Task{taskWithRelated()}); err != nil {
+	if err := rt.printTickets(&buf, fs, []*client.Ticket{ticketWithRelated()}); err != nil {
 		t.Fatal(err)
 	}
 	if got := strings.TrimSpace(buf.String()); got != `[{"identifier":"SF-1"}]` {

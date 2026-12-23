@@ -74,19 +74,19 @@ func hydrateNotification(dbn *notifications.DatabaseNotification) (notifications
 // they can be reloaded. New notification types carrying a user belong here.
 func notificationUsers(n notifications.Notification) []*user.User {
 	switch n := n.(type) {
-	case *TaskCommentNotification:
+	case *TicketCommentNotification:
 		return []*user.User{n.Doer}
-	case *TaskAssignedNotification:
+	case *TicketAssignedNotification:
 		return []*user.User{n.Doer, n.Assignee}
-	case *TaskDeletedNotification:
+	case *TicketDeletedNotification:
 		return []*user.User{n.Doer}
-	case *TaskCreatedNotification:
+	case *TicketCreatedNotification:
 		return []*user.User{n.Doer}
 	case *ProjectCreatedNotification:
 		return []*user.User{n.Doer}
 	case *TeamMemberAddedNotification:
 		return []*user.User{n.Doer, n.Member}
-	case *UserMentionedInTaskNotification:
+	case *UserMentionedInTicketNotification:
 		return []*user.User{n.Doer}
 	default:
 		return nil

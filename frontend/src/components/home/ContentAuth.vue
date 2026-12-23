@@ -44,11 +44,11 @@
 				/>
 
 				<QuickActions />
-				<CreateTaskModal
-					:enabled="baseStore.createTaskActive"
-					:default-title="baseStore.createTaskPrefill?.title ?? ''"
-					:default-description="createTaskPrefillDescription"
-					@close="baseStore.setCreateTaskActive(false)"
+				<CreateTicketModal
+					:enabled="baseStore.createTicketActive"
+					:default-title="baseStore.createTicketPrefill?.title ?? ''"
+					:default-description="createTicketPrefillDescription"
+					@close="baseStore.setCreateTicketActive(false)"
 				/>
 
 				<RouterView v-slot="{ Component }">
@@ -78,7 +78,7 @@ import {useRoute, useRouter} from 'vue-router'
 import {SHORTCUTS} from '@/constants/shortcuts'
 import Navigation from '@/components/home/Navigation.vue'
 import QuickActions from '@/components/quick-actions/QuickActions.vue'
-import CreateTaskModal from '@/components/tasks/CreateTaskModal.vue'
+import CreateTicketModal from '@/components/tickets/CreateTicketModal.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 
 import {useBaseStore} from '@/stores/base'
@@ -103,14 +103,14 @@ const shellSidebarWidth = computed(() =>
 	!isMobile.value && sidebarCollapsed.value ? 'var(--sidebar-collapsed-width)' : sidebarWidthStyle.value,
 )
 
-const isFullBleedRoute = computed(() => route.name === 'task.detail')
+const isFullBleedRoute = computed(() => route.name === 'ticket.detail')
 
 const baseStore = useBaseStore()
 const background = computed(() => baseStore.background)
 const blurHash = computed(() => baseStore.blurHash)
 const menuActive = computed(() => baseStore.menuActive)
-const createTaskPrefillDescription = computed(() => {
-	const prefill = baseStore.createTaskPrefill
+const createTicketPrefillDescription = computed(() => {
+	const prefill = baseStore.createTicketPrefill
 	return prefill !== null && (prefill.url !== '' || prefill.description !== '')
 		? quickAddPrefillDescription(prefill)
 		: ''
@@ -133,7 +133,7 @@ watch(() => route.name as string, (routeName) => {
 				'home',
 				'teams.index',
 				'teams.edit',
-				'tasks.range',
+				'tickets.range',
 				'labels.index',
 				'migrate.start',
 				'projects.index',
@@ -153,16 +153,16 @@ useServerCacheEvents()
 const {connect} = useWebSocket()
 connect()
 
-// Listen for task creation from the quick-entry window
-const taskUpdateChannel = new BroadcastChannel('vikunja-task-updates')
-taskUpdateChannel.onmessage = (event) => {
-	if (event.data?.type === 'task-created-open' && event.data?.taskId) {
-		router.push({name: 'task.detail', params: {id: event.data.taskId}})
+// Listen for ticket creation from the quick-entry window
+const ticketUpdateChannel = new BroadcastChannel('vikunja-ticket-updates')
+ticketUpdateChannel.onmessage = (event) => {
+	if (event.data?.type === 'ticket-created-open' && event.data?.ticketId) {
+		router.push({name: 'ticket.detail', params: {id: event.data.ticketId}})
 	}
 }
 
 onBeforeUnmount(() => {
-	taskUpdateChannel.close()
+	ticketUpdateChannel.close()
 })
 </script>
 

@@ -121,7 +121,7 @@
 import {computed, ref, onUnmounted, watch} from 'vue'
 import {useProjects} from '@/composables/useProjects'
 import {useCurrentProject} from '@/composables/useCurrentProject'
-import {useTaskDragState} from '@/composables/useTaskDragState'
+import {useTicketDragState} from '@/composables/useTicketDragState'
 import {useDelayedLoading} from '@/composables/useDelayedLoading'
 import {useStorage} from '@vueuse/core'
 
@@ -130,7 +130,7 @@ import type {ProjectResponse} from '@/client/queries/projects'
 import BaseButton from '@/components/base/BaseButton.vue'
 import ColorBubble from '@/components/misc/ColorBubble.vue'
 import ProjectSettingsDropdown from '@/components/project/ProjectSettingsDropdown.vue'
-import {getHexColor} from '@/helpers/task'
+import {getHexColor} from '@/helpers/ticket'
 import {getProjectTitle} from '@/helpers/getProjectTitle'
 import ProjectsNavigation from '@/components/home/ProjectsNavigation.vue'
 import {PERMISSIONS} from '@/constants/permissions'
@@ -151,12 +151,12 @@ const props = defineProps<{
 
 const showLoading = useDelayedLoading(() => props.isLoading)
 
-const {draggedTask} = useTaskDragState()
+const {draggedTicket} = useTicketDragState()
 const isHoveredDuringDrag = ref(false)
 
 // Track mouse position during drag to detect hover (mouseenter doesn't fire during drag)
 function handleMouseMove(e: MouseEvent) {
-	if (!draggedTask.value) {
+	if (!draggedTicket.value) {
 		isHoveredDuringDrag.value = false
 		return
 	}
@@ -175,10 +175,10 @@ function handleMouseMove(e: MouseEvent) {
 	isHoveredDuringDrag.value = isOverThisProject
 }
 
-// Only add the listener when a task is being dragged
+// Only add the listener when a ticket is being dragged
 // Use capture phase to receive events before Sortable.js can prevent them
-watch(draggedTask, task => {
-	if (task) {
+watch(draggedTicket, ticket => {
+	if (ticket) {
 		document.addEventListener('mousemove', handleMouseMove, true)
 		document.addEventListener('dragover', handleMouseMove, true)
 	} else {
@@ -193,9 +193,9 @@ onUnmounted(() => {
 	document.removeEventListener('dragover', handleMouseMove, true)
 })
 
-// Show drop target highlight when a task is being dragged and this project is hovered
+// Show drop target highlight when a ticket is being dragged and this project is hovered
 const isDropTarget = computed(() => {
-	if (!draggedTask.value || !isHoveredDuringDrag.value) {
+	if (!draggedTicket.value || !isHoveredDuringDrag.value) {
 		return false
 	}
 	// Highlight any valid project (not a pseudo project, has write permission)

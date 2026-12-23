@@ -40,8 +40,8 @@ func collectionHref(projectID int64) string {
 }
 
 // WebDAV requires every Depth: 1 child to live under the collection's own URI.
-func taskURL(collectionProjectID int64, task *models.Task) string {
-	return collectionHref(collectionProjectID) + `/` + encodeURIPathSegment(task.UID) + `.ics`
+func ticketURL(collectionProjectID int64, ticket *models.Ticket) string {
+	return collectionHref(collectionProjectID) + `/` + encodeURIPathSegment(ticket.UID) + `.ics`
 }
 
 // & too, which url.PathEscape leaves alone: clients compare the hrefs they stored byte for byte.

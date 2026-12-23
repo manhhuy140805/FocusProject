@@ -54,7 +54,7 @@ func CommonMarkToHTML(md []byte) (string, error) {
 	return buf.String(), nil
 }
 
-// MarkdownToHTML converts GFM Markdown to canonical rich-text HTML, rewriting task
+// MarkdownToHTML converts GFM Markdown to canonical rich-text HTML, rewriting ticket
 // lists into TipTap's <ul data-type="taskList"> form. Mentions are left as literal
 // "@username" — see MarkdownToHTMLWithMentions to resolve them.
 func MarkdownToHTML(md string) (string, error) {
@@ -85,7 +85,7 @@ func markdownToHTML(md string, s *xorm.Session, viewer web.Auth) (string, error)
 	}
 
 	for _, n := range nodes {
-		convertTaskListItems(n)
+		convertTicketListItems(n)
 	}
 
 	if s != nil {

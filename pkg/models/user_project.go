@@ -167,16 +167,16 @@ func getUserIDsWithProjectAccessFiltered(s *xorm.Session, projectID int64, teamF
 	return uids, nil
 }
 
-func getProjectAccessForTasks(s *xorm.Session, tasks []*Task) (accessByProject map[int64]map[int64]bool, userIDs []int64, err error) {
+func getProjectAccessForTickets(s *xorm.Session, tickets []*Ticket) (accessByProject map[int64]map[int64]bool, userIDs []int64, err error) {
 	accessByProject = map[int64]map[int64]bool{}
 	seen := map[int64]bool{}
-	for _, task := range tasks {
-		if _, done := accessByProject[task.ProjectID]; done {
+	for _, ticket := range tickets {
+		if _, done := accessByProject[ticket.ProjectID]; done {
 			continue
 		}
 		access := map[int64]bool{}
-		accessByProject[task.ProjectID] = access
-		uids, err := getUserIDsWithProjectAccess(s, task.ProjectID)
+		accessByProject[ticket.ProjectID] = access
+		uids, err := getUserIDsWithProjectAccess(s, ticket.ProjectID)
 		if err != nil {
 			if IsErrProjectDoesNotExist(err) {
 				continue

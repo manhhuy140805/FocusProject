@@ -32,11 +32,11 @@ func init() {
 
 var repairOrphanPositionsCmd = &cobra.Command{
 	Use:   "orphan-positions",
-	Short: "Remove orphaned task position records for deleted tasks or views",
-	Long: `Removes all task position records that reference tasks or project views
+	Short: "Remove orphaned ticket position records for deleted tickets or views",
+	Long: `Removes all ticket position records that reference tickets or project views
 which no longer exist in the database.
 
-This can happen when tasks or views are deleted but their position records
+This can happen when tickets or views are deleted but their position records
 are not fully cleaned up.
 
 Use --dry-run to preview what would be deleted without making changes.`,
@@ -53,28 +53,28 @@ Use --dry-run to preview what would be deleted without making changes.`,
 			log.Infof("Running in dry-run mode - no changes will be made")
 		}
 
-		count, err := models.DeleteOrphanedTaskPositions(s, dryRun)
+		count, err := models.DeleteOrphanedTicketPositions(s, dryRun)
 		if err != nil {
-			log.Errorf("Could not delete orphaned task positions: %s", err)
+			log.Errorf("Could not delete orphaned ticket positions: %s", err)
 			return
 		}
 
 		if !dryRun {
 			if err := s.Commit(); err != nil {
-				log.Errorf("Could not commit orphaned task position deletion: %s", err)
+				log.Errorf("Could not commit orphaned ticket position deletion: %s", err)
 				return
 			}
 		}
 
 		if count == 0 {
-			log.Infof("No orphaned task positions found.")
+			log.Infof("No orphaned ticket positions found.")
 			return
 		}
 
 		if dryRun {
-			log.Infof("Would delete %d orphaned task positions.", count)
+			log.Infof("Would delete %d orphaned ticket positions.", count)
 		} else {
-			log.Infof("Successfully deleted %d orphaned task positions.", count)
+			log.Infof("Successfully deleted %d orphaned ticket positions.", count)
 		}
 	},
 }

@@ -45,14 +45,14 @@ func (e *errProjectDoesNotExist) HTTPError() web.HTTPError {
 	return web.HTTPError{HTTPCode: http.StatusNotFound, Code: 3001, Message: "This project does not exist."}
 }
 
-type errTaskDoesNotExist struct{}
+type errTicketDoesNotExist struct{}
 
-func (e *errTaskDoesNotExist) Error() string {
-	return "task does not exist"
+func (e *errTicketDoesNotExist) Error() string {
+	return "ticket does not exist"
 }
 
-func (e *errTaskDoesNotExist) HTTPError() web.HTTPError {
-	return web.HTTPError{HTTPCode: http.StatusNotFound, Code: 4001, Message: "This task does not exist."}
+func (e *errTicketDoesNotExist) HTTPError() web.HTTPError {
+	return web.HTTPError{HTTPCode: http.StatusNotFound, Code: 4001, Message: "This ticket does not exist."}
 }
 
 func TestFingerprintDomainError(t *testing.T) {
@@ -68,7 +68,7 @@ func TestFingerprintDomainError(t *testing.T) {
 	t.Run("different domain errors do not group together", func(t *testing.T) {
 		assert.NotEqual(t,
 			Fingerprint(&errProjectDoesNotExist{ID: 42}),
-			Fingerprint(&errTaskDoesNotExist{}),
+			Fingerprint(&errTicketDoesNotExist{}),
 		)
 	})
 	t.Run("the id is not part of the fingerprint", func(t *testing.T) {
@@ -81,7 +81,7 @@ func TestFingerprintDomainError(t *testing.T) {
 
 func TestFingerprintDriverError(t *testing.T) {
 	t.Run("postgres deadlock groups by sqlstate", func(t *testing.T) {
-		err := fmt.Errorf("could not update task: %w", &pq.Error{
+		err := fmt.Errorf("could not update ticket: %w", &pq.Error{
 			Code:    "40P01",
 			Message: "deadlock detected",
 		})
@@ -93,11 +93,11 @@ func TestFingerprintDriverError(t *testing.T) {
 		assert.NotEqual(t, Fingerprint(deadlock), Fingerprint(duplicate))
 	})
 	t.Run("the same mysql error on different columns groups together", func(t *testing.T) {
-		permission := fmt.Errorf("could not read tasks: %w", &mysql.MySQLError{
+		permission := fmt.Errorf("could not read tickets: %w", &mysql.MySQLError{
 			Number:  1054,
 			Message: "Unknown column 'tp.permission' in 'field list'",
 		})
-		right := fmt.Errorf("could not read tasks: %w", &mysql.MySQLError{
+		right := fmt.Errorf("could not read tickets: %w", &mysql.MySQLError{
 			Number:  1054,
 			Message: "Unknown column 'lu.right' in 'where clause'",
 		})
@@ -110,7 +110,7 @@ func TestFingerprintDriverError(t *testing.T) {
 		assert.NotEqual(t, Fingerprint(unknownColumn), Fingerprint(deadlock))
 	})
 	t.Run("sqlite groups by code", func(t *testing.T) {
-		err := fmt.Errorf("could not save task: %w", sqlite3.Error{
+		err := fmt.Errorf("could not save ticket: %w", sqlite3.Error{
 			Code:         sqlite3.ErrConstraint,
 			ExtendedCode: sqlite3.ErrConstraintUnique,
 		})
@@ -194,10 +194,10 @@ func TestApply(t *testing.T) {
 	t.Run("keeps an explicit fingerprint", func(t *testing.T) {
 		err := errors.New("failed to handle message")
 		event := applied(t, func(scope *sentry.Scope) {
-			ApplyFingerprint(scope, err, "message_handle_failed", "task.created", Normalize("task 42 does not exist"))
+			ApplyFingerprint(scope, err, "message_handle_failed", "ticket.created", Normalize("ticket 42 does not exist"))
 		})
 
-		assert.Equal(t, []string{"message_handle_failed", "task.created", "task ? does not exist"}, event.Fingerprint)
+		assert.Equal(t, []string{"message_handle_failed", "ticket.created", "ticket ? does not exist"}, event.Fingerprint)
 		assert.Equal(t, "*errors.errorString", event.Tags["error.type"])
 	})
 	t.Run("falls back to the sentry default without a fingerprint", func(t *testing.T) {

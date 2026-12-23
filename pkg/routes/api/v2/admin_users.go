@@ -88,7 +88,7 @@ func RegisterAdminUserRoutes(api huma.API) {
 	Register(api, huma.Operation{
 		OperationID: "admin-overview",
 		Summary:     "Admin overview",
-		Description: "Returns per-instance counts (users, projects, tasks, teams, shares) plus the current license snapshot. Restricted to instance admins on a licensed instance; unlicensed or non-admin callers get a 404, making the endpoint indistinguishable from one that is not registered.",
+		Description: "Returns per-instance counts (users, projects, tickets, teams, shares) plus the current license snapshot. Restricted to instance admins on a licensed instance; unlicensed or non-admin callers get a 404, making the endpoint indistinguishable from one that is not registered.",
 		Method:      http.MethodGet,
 		Path:        "/admin/overview",
 		Tags:        tags,

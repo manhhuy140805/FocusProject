@@ -93,7 +93,7 @@
 				"defaultProject": "Privzeti projekt",
 				"defaultView": "Privzeti pogled",
 				"timezone": "Časovni pas",
-				"overdueTasksRemindersTime": "Ura e-poštnega opomnika za zapadla naloge",
+				"overdueTicketsRemindersTime": "Ura e-poštnega opomnika za zapadla naloge",
 				"filterUsedOnOverview": "Shranjen filter, ki bo uporabljen na strani s pregledom"
 			},
 			"totp": {
@@ -297,8 +297,8 @@
 			"add": "Dodaj",
 			"addPlaceholder": "Dodaj nalogo…",
 			"empty": "Projekt je trenutno prazen.",
-			"newTaskCta": "Ustvari nalogo.",
-			"editTask": "Uredi nalogo"
+			"newTicketCta": "Ustvari nalogo.",
+			"editTicket": "Uredi nalogo"
 		},
 		"gantt": {
 			"title": "Gantt",
@@ -323,9 +323,9 @@
 			"defaultBucketHint": "Naloge ustvarjene brez določenega vedra bodo dodana v to vedro.",
 			"defaultBucketSavedSuccess": "Privzeto vedro je bilo uspešno shranjeno.",
 			"deleteLast": "Zadnjega vedra ne morete odstraniti.",
-			"addTaskPlaceholder": "Vnesite nov naslov naloge…",
-			"addTask": "Dodaj nalogo",
-			"addAnotherTask": "Dodaj še eno nalogo",
+			"addTicketPlaceholder": "Vnesite nov naslov naloge…",
+			"addTicket": "Dodaj nalogo",
+			"addAnotherTicket": "Dodaj še eno nalogo",
 			"addBucket": "Ustvari vedro",
 			"addBucketPlaceholder": "Vnesi nov naslov vedra…",
 			"deleteHeaderBucket": "Izbriši vedro",
@@ -572,8 +572,8 @@
 			"horizontalRuleTooltip": "Razdeli sekcijo.",
 			"text": "Besedilo",
 			"textTooltip": "Začnite tipkati z navadnim besedilom.",
-			"taskList": "Seznam nalog",
-			"taskListTooltip": "Seznam nalog s to-do seznamom.",
+			"ticketList": "Seznam nalog",
+			"ticketListTooltip": "Seznam nalog s to-do seznamom.",
 			"undo": "Razveljavi",
 			"redo": "Obnovi",
 			"placeholder": "Začni tipkati besedilo ali pritisni '/', da vidiš več možnosti…",
@@ -674,7 +674,7 @@
 			}
 		}
 	},
-	"task": {
+	"ticket": {
 		"new": "Ustvari opravilo",
 		"createSuccess": "Naloga je bila uspešno ustvarjena.",
 		"addReminder": "Dodaj nov opomnik…",
@@ -688,7 +688,7 @@
 			"overdue": "Prikaži naloge čez rok",
 			"fromuntil": "Naloge od {from} do {until}",
 			"select": "Izberi časovno obdobje",
-			"noTasks": "Nič nimam za naredit — Lep dan še naprej!"
+			"noTickets": "Nič nimam za naredit — Lep dan še naprej!"
 		},
 		"detail": {
 			"chooseDueDate": "Klikni tukaj, če želiš nastaviti rok",
@@ -720,7 +720,7 @@
 			"labels": "Oznake",
 			"percentDone": "Napredek",
 			"priority": "Prioriteta",
-			"relatedTasks": "Povezane naloge",
+			"relatedTickets": "Povezane naloge",
 			"reminders": "Opomniki",
 			"repeat": "Ponovi",
 			"startDate": "Začetni datum",
@@ -731,14 +731,14 @@
 		"subscription": {
 			"subscribedProject": "Trenutno ste naročeni na ta projekt in boste prejemali obvestila o spremembah.",
 			"notSubscribedProject": "Niste naročeni na ta projekt in ne boste prejemali obvestil o spremembah.",
-			"subscribedTask": "Trenutno ste naročeni na to nalogo in boste prejemali obvestila o spremembah.",
-			"notSubscribedTask": "Niste naročeni na to nalogo in ne boste prejemali obvestil o spremembah.",
+			"subscribedTicket": "Trenutno ste naročeni na to nalogo in boste prejemali obvestila o spremembah.",
+			"notSubscribedTicket": "Niste naročeni na to nalogo in ne boste prejemali obvestil o spremembah.",
 			"subscribe": "Naroči se",
 			"unsubscribe": "Odjavi se",
 			"subscribeSuccessProject": "Na ta projekt ste sedaj naročeni",
 			"unsubscribeSuccessProject": "Odjavili ste se od tega projekta",
-			"subscribeSuccessTask": "Na to nalogo ste sedaj naročeni",
-			"unsubscribeSuccessTask": "Od te naloge ste se sedaj odjavili"
+			"subscribeSuccessTicket": "Na to nalogo ste sedaj naročeni",
+			"unsubscribeSuccessTicket": "Od te naloge ste se sedaj odjavili"
 		},
 		"attachment": {
 			"title": "Priloge",
@@ -813,10 +813,10 @@
 			"delete": "Izbriši povezavo nalog",
 			"deleteText1": "Ali ste prepričani, da želite izbrisati to povezavo nalog?",
 			"select": "Izberite vrsto razmerja",
-			"taskRequired": "Izberi nalogo ali vnesi nov naslov naloge.",
+			"ticketRequired": "Izberi nalogo ali vnesi nov naslov naloge.",
 			"kinds": {
-				"subtask": "Podnaloga | Podnaloge",
-				"parenttask": "Nadrejena naloga | Nadrejene naloge",
+				"subticket": "Podnaloga | Podnaloge",
+				"parentticket": "Nadrejena naloga | Nadrejene naloge",
 				"related": "Povezana naloga | Povezane naloge",
 				"duplicateof": "Dvojnik od | Dvojniki od",
 				"duplicates": "Dvojnik | Dvojniki",
@@ -934,7 +934,7 @@
 		"toggleMenu": "Preklopi meni",
 		"quickSearch": "Odpri vrstico za iskanje/hitra dejanja",
 		"then": "potem",
-		"task": {
+		"ticket": {
 			"title": "Stran nalog",
 			"done": "Označi nalogo opravljeno/nedokončano",
 			"assign": "Dodeli to nalogo uporabniku",
@@ -1003,17 +1003,17 @@
 	"quickActions": {
 		"commands": "Ukazi",
 		"placeholder": "Začni tipkati ukaz ali poišči…",
-		"tasks": "Naloge",
+		"tickets": "Naloge",
 		"projects": "Projekti",
 		"teams": "Ekipe",
 		"labels": "Oznake",
 		"newProject": "Vnesite naslov novega projekta…",
-		"newTask": "Vnesite naslov nove naloge…",
+		"newTicket": "Vnesite naslov nove naloge…",
 		"newTeam": "Vnesite ime nove ekipe…",
-		"createTask": "Ustvari nalogo v trenutnem projektu ({title})",
+		"createTicket": "Ustvari nalogo v trenutnem projektu ({title})",
 		"createProject": "Ustvari projekt",
 		"cmds": {
-			"newTask": "Nova naloga",
+			"newTicket": "Nova naloga",
 			"newProject": "Nov projekt",
 			"newTeam": "Nova ekipa"
 		}

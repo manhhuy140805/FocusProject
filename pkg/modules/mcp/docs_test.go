@@ -102,7 +102,7 @@ func TestErrorText_FilterErrorPointsToFilterSyntax(t *testing.T) {
 		body string
 		hint bool
 	}{
-		"filter error": {fmt.Sprintf(`{"title":"Bad Request","detail":"invalid filter","code":%d}`, models.ErrCodeInvalidTaskFilterValue), true},
+		"filter error": {fmt.Sprintf(`{"title":"Bad Request","detail":"invalid filter","code":%d}`, models.ErrCodeInvalidTicketFilterValue), true},
 		"other error":  {`{"title":"Bad Request","detail":"nope","code":1}`, false},
 	} {
 		t.Run(name, func(t *testing.T) {

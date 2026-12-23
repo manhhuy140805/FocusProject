@@ -57,12 +57,12 @@ func TestOutgoingEventSerialization(t *testing.T) {
 func TestOutgoingErrorSerialization(t *testing.T) {
 	msg := OutgoingMessage{
 		Error: "forbidden",
-		Event: "project.tasks",
+		Event: "project.tickets",
 	}
 	data, err := json.Marshal(msg)
 	require.NoError(t, err)
 	assert.Contains(t, string(data), `"error":"forbidden"`)
-	assert.Contains(t, string(data), `"event":"project.tasks"`)
+	assert.Contains(t, string(data), `"event":"project.tickets"`)
 }
 
 func TestOutgoingAuthSuccessSerialization(t *testing.T) {

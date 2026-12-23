@@ -1,6 +1,6 @@
 import {computed, toValue, type MaybeRefOrGetter} from 'vue'
 import {useQuery} from '@tanstack/vue-query'
-import {tasksQuery} from '@/client/queries/tasks'
+import {ticketsQuery} from '@/client/queries/tickets'
 import {useAuthStore} from '@/stores/auth'
 
 export const DASHBOARD_METRIC_FILTERS = {
@@ -20,7 +20,7 @@ function useMetricCountQuery(
 	timezone: MaybeRefOrGetter<string | undefined>,
 ) {
 	return useQuery(computed(() => ({
-		...tasksQuery({
+		...ticketsQuery({
 			project: null,
 			params: {
 				filter,
@@ -35,7 +35,7 @@ function useMetricCountQuery(
 }
 
 /**
- * Fetches lightweight dashboard task counts (`per_page: 1`) from `GET /api/v2/tasks`
+ * Fetches lightweight dashboard ticket counts (`per_page: 1`) from `GET /api/v2/tickets`
  * using `total` in the paginated response without sweeping all pages.
  */
 export function useDashboardMetrics(options: UseDashboardMetricsOptions = {}) {

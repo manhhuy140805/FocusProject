@@ -155,8 +155,8 @@
 				"discoverableByEmail": "他のユーザーがメールアドレスで検索したときチームやプロジェクトのメンバーとして追加できるようにする",
 				"playSoundWhenDone": "タスクを完了したとき音を鳴らす",
 				"allowIconChanges": "特定の期間中に特別なロゴを表示",
-				"alwaysShowBucketTaskCount": "バケットのタスク数を常に表示",
-				"defaultTaskRelationType": "デフォルトのタスクの関係タイプ",
+				"alwaysShowBucketTicketCount": "バケットのタスク数を常に表示",
+				"defaultTicketRelationType": "デフォルトのタスクの関係タイプ",
 				"weekStart": "週の始まり",
 				"weekStartSunday": "日曜日",
 				"weekStartMonday": "月曜日",
@@ -169,7 +169,7 @@
 				"defaultProject": "デフォルトのプロジェクト",
 				"defaultView": "デフォルトのビュー",
 				"timezone": "タイムゾーン",
-				"overdueTasksRemindersTime": "期限切れタスクのリマインダー送信時間",
+				"overdueTicketsRemindersTime": "期限切れタスクのリマインダー送信時間",
 				"quickAddDefaultReminders": "クイック追加のデフォルトリマインダー",
 				"quickAddDefaultRemindersDescription": "期限日を持つクイック追加マジックで作成されたすべてのタスクに、これらのリマインダーが自動的に追加されます。",
 				"quickAddDefaultRemindersHint": "タスクの期限日を基準としたリマインダーを1つ以上追加してください。空にすると無効化されます。",
@@ -195,7 +195,7 @@
 			},
 			"sections": {
 				"personalInformation": "あなたの情報",
-				"taskAndNotifications": "プロジェクトとタスク",
+				"ticketAndNotifications": "プロジェクトとタスク",
 				"privacy": "プライバシー設定",
 				"localization": "ローカライズ",
 				"appearance": "外観と動作",
@@ -298,7 +298,7 @@
 				"presets": {
 					"title": "クイックプリセット",
 					"readOnly": "読み取り専用",
-					"tasks": "タスク管理",
+					"tickets": "タスク管理",
 					"projects": "プロジェクト管理",
 					"fullAccess": "フルアクセス"
 				},
@@ -474,8 +474,8 @@
 			"add": "追加",
 			"addPlaceholder": "タスクを追加…",
 			"empty": "このプロジェクトにはタスクが存在しません。",
-			"newTaskCta": "タスクを作成してください。",
-			"editTask": "タスクの編集",
+			"newTicketCta": "タスクを作成してください。",
+			"editTicket": "タスクの編集",
 			"sort": "並べ替え"
 		},
 		"gantt": {
@@ -486,24 +486,24 @@
 			"day": "日",
 			"hour": "時間",
 			"chartLabel": "プロジェクトガントチャート",
-			"taskBarsForRow": "行 {rowId} のタスクバー",
-			"taskBarLabel": "タスク: {task}。{startDate} から {endDate} まで。{dateType}。クリックして編集、ドラッグして移動。",
+			"ticketBarsForRow": "行 {rowId} のタスクバー",
+			"ticketBarLabel": "タスク: {ticket}。{startDate} から {endDate} まで。{dateType}。クリックして編集、ドラッグして移動。",
 			"scheduledDates": "予定日",
 			"estimatedDates": "推定日",
-			"resizeStartDate": "タスク「{task}」の開始日を変更",
-			"resizeEndDate": "タスク「{task}」の終了日を変更",
+			"resizeStartDate": "タスク「{ticket}」の開始日を変更",
+			"resizeEndDate": "タスク「{ticket}」の終了日を変更",
 			"timelineHeader": "月と日付のタイムラインのヘッダー",
 			"monthsRow": "月の行",
 			"daysRow": "日の行",
 			"monthLabel": "月: {month}",
 			"dayLabel": "日: {date} ({weekday})",
 			"dayLabelToday": "今日: {date} ({weekday})",
-			"taskAriaLabel": "タスク: {task}",
-			"taskAriaLabelById": "タスク {id}",
+			"ticketAriaLabel": "タスク: {ticket}",
+			"ticketAriaLabelById": "タスク {id}",
 			"partialDatesStart": "開始日のみ (終了未定)",
 			"partialDatesEnd": "終了日のみ (開始未定)",
-			"expandGroup": "グループを展開: {task}",
-			"collapseGroup": "グループを折りたたむ: {task}",
+			"expandGroup": "グループを展開: {ticket}",
+			"collapseGroup": "グループを折りたたむ: {ticket}",
 			"toggleRelationArrows": "関連の矢印を切り替え"
 		},
 		"table": {
@@ -521,9 +521,9 @@
 			"defaultBucketHint": "バケットを指定せずにタスクを作成すると、このバケットに自動的に追加されます。",
 			"defaultBucketSavedSuccess": "デフォルトのバケットは正常に保存されました。",
 			"deleteLast": "最後のバケットを削除することはできません。",
-			"addTaskPlaceholder": "新しいタスク名を入力…",
-			"addTask": "タスクの追加",
-			"addAnotherTask": "他のタスクを追加",
+			"addTicketPlaceholder": "新しいタスク名を入力…",
+			"addTicket": "タスクの追加",
+			"addAnotherTicket": "他のタスクを追加",
 			"addBucket": "バケットの作成",
 			"addBucketPlaceholder": "新しいバケット名を入力…",
 			"deleteHeaderBucket": "バケットの削除",
@@ -837,8 +837,8 @@
 			"horizontalRuleTooltip": "セクションを分割",
 			"text": "テキスト",
 			"textTooltip": "プレーンテキストで入力開始",
-			"taskList": "タスクリスト",
-			"taskListTooltip": "Todoリストでタスクを追跡",
+			"ticketList": "タスクリスト",
+			"ticketListTooltip": "Todoリストでタスクを追跡",
 			"undo": "元に戻す",
 			"redo": "やり直す",
 			"placeholder": "テキストを入力するか、/ でオプションを表示…",
@@ -943,7 +943,7 @@
 			}
 		}
 	},
-	"task": {
+	"ticket": {
 		"new": "タスクの作成",
 		"createSuccess": "タスクは正常に作成されました。",
 		"addReminder": "リマイダーを作成…",
@@ -960,7 +960,7 @@
 			"overdue": "期限切れタスクを表示",
 			"fromuntil": "{from} 〜 {until} までのタスク",
 			"select": "期間の選択",
-			"noTasks": "タスクはありません — よい一日を！",
+			"noTickets": "タスクはありません — よい一日を！",
 			"filterByLabel": "ラベル {label} での絞り込み",
 			"clearLabelFilter": "ラベルでの絞り込みの解除",
 			"savedFilterIgnored": "ラベルごとのタスク表示中は、保存されたホーム画面のフィルターは適用されません。"
@@ -982,9 +982,9 @@
 			"belongsToProject": "このタスクはプロジェクト「{project}」に含まれています。",
 			"back": "プロジェクトに戻る",
 			"due": "期限: {at}",
-			"closeTaskDetail": "タスク詳細を閉じる",
+			"closeTicketDetail": "タスク詳細を閉じる",
 			"title": "タスクの詳細",
-			"markAsDone": "「{task}」を完了にする",
+			"markAsDone": "「{ticket}」を完了にする",
 			"scrollToBottom": "一番下まで移動",
 			"actions": {
 				"moveProject": "移動",
@@ -1005,7 +1005,7 @@
 			"percentDone": "進捗状況",
 			"priority": "優先度",
 			"project": "プロジェクト",
-			"relatedTasks": "関連タスク",
+			"relatedTickets": "関連タスク",
 			"reminders": "リマインダー",
 			"repeat": "繰り返し間隔",
 			"comment": "{count} 件",
@@ -1018,14 +1018,14 @@
 		"subscription": {
 			"subscribedProject": "現在このプロジェクトを購読しており、変更通知が届きます。",
 			"notSubscribedProject": "このプロジェクトを購読していないため、変更通知は届きません。",
-			"subscribedTask": "現在このタスクを購読しており、変更通知が届きます。",
-			"notSubscribedTask": "このタスクを購読していないため、変更通知は届きません。",
+			"subscribedTicket": "現在このタスクを購読しており、変更通知が届きます。",
+			"notSubscribedTicket": "このタスクを購読していないため、変更通知は届きません。",
 			"subscribe": "購読",
 			"unsubscribe": "購読解除",
 			"subscribeSuccessProject": "プロジェクトを購読しています",
 			"unsubscribeSuccessProject": "プロジェクトの購読を解除しました",
-			"subscribeSuccessTask": "このタスクを購読しています",
-			"unsubscribeSuccessTask": "このタスクの購読を解除しました"
+			"subscribeSuccessTicket": "このタスクを購読しています",
+			"unsubscribeSuccessTicket": "このタスクの購読を解除しました"
 		},
 		"attachment": {
 			"title": "添付ファイル",
@@ -1108,10 +1108,10 @@
 			"delete": "関連タスクの削除",
 			"deleteText1": "この関連タスクを削除して本当によろしいですか？",
 			"select": "関連の種類を選択してください",
-			"taskRequired": "タスクを選択するか、新しいタスク名を入力してください。",
+			"ticketRequired": "タスクを選択するか、新しいタスク名を入力してください。",
 			"kinds": {
-				"subtask": "サブタスク",
-				"parenttask": "親タスク",
+				"subticket": "サブタスク",
+				"parentticket": "親タスク",
 				"related": "関連タスク",
 				"duplicateof": "重複元",
 				"duplicates": "重複",
@@ -1231,7 +1231,7 @@
 		"toggleMenu": "メニューの表示/非表示",
 		"quickSearch": "検索・クイックアクションバーを開く",
 		"then": " ",
-		"task": {
+		"ticket": {
 			"title": "タスク",
 			"done": "タスクの完了/取り消し",
 			"assign": "タスクに担当者を割り当てる",
@@ -1276,12 +1276,12 @@
 		},
 		"gantt": {
 			"title": "ガントチャート",
-			"moveTaskLeft": "タスクを早める",
-			"moveTaskRight": "タスクを遅らせる",
-			"expandTaskLeft": "タスク開始日を早める",
-			"expandTaskRight": "タスク終了日を遅らせる",
-			"shrinkTaskLeft": "タスク開始日を遅らせる",
-			"shrinkTaskRight": "タスク終了日を早める"
+			"moveTicketLeft": "タスクを早める",
+			"moveTicketRight": "タスクを遅らせる",
+			"expandTicketLeft": "タスク開始日を早める",
+			"expandTicketRight": "タスク終了日を遅らせる",
+			"shrinkTicketLeft": "タスク開始日を遅らせる",
+			"shrinkTicketRight": "タスク終了日を早める"
 		}
 	},
 	"menu": {
@@ -1323,17 +1323,17 @@
 		"notLoggedIn": "まずVikunja本体のウィンドウにログインしてください。",
 		"commands": "コマンド",
 		"placeholder": "コマンドまたはキーワードを入力…",
-		"tasks": "タスク",
+		"tickets": "タスク",
 		"projects": "プロジェクト",
 		"teams": "チーム",
 		"labels": "ラベル",
 		"newProject": "新しいプロジェクト名を入力…",
-		"newTask": "新しいタスク名を入力…",
+		"newTicket": "新しいタスク名を入力…",
 		"newTeam": "新しいチーム名を入力…",
-		"createTask": "現在のプロジェクト ({title}) にタスクを作成",
+		"createTicket": "現在のプロジェクト ({title}) にタスクを作成",
 		"createProject": "プロジェクトを作成",
 		"cmds": {
-			"newTask": "新しいタスクの作成",
+			"newTicket": "新しいタスクの作成",
 			"newProject": "新しいプロジェクトの作成",
 			"newTeam": "新しいチームの作成"
 		}
@@ -1453,7 +1453,7 @@
 		"title": "管理",
 		"labels": {
 			"users": "ユーザー",
-			"tasks": "タスク"
+			"tickets": "タスク"
 		},
 		"overview": {
 			"shares": "共有",

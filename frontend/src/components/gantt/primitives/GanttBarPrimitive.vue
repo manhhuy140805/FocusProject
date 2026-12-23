@@ -66,8 +66,8 @@ const ariaNow = computed(() => props.model.start.valueOf())
 const ariaValueText = computed(() => `${props.model.start.toLocaleString()} – ${props.model.end.toLocaleString()}`)
 const ariaLabel = computed(() =>
 	props.model.meta?.label
-		? t('project.gantt.taskAriaLabel', { task: props.model.meta.label })
-		: t('project.gantt.taskAriaLabelById', { id: props.model.id }),
+		? t('project.gantt.ticketAriaLabel', { ticket: props.model.meta.label })
+		: t('project.gantt.ticketAriaLabelById', { id: props.model.id }),
 )
 const dataState = computed(() =>
 	[

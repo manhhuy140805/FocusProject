@@ -35,7 +35,7 @@ type SavedFilter struct {
 	// The unique numeric id of this saved filter
 	ID int64 `xorm:"autoincr not null unique pk" json:"id" param:"filter" readOnly:"true" doc:"The unique, numeric id of this saved filter."`
 	// The actual filters this filter contains
-	Filters *TaskCollection `xorm:"JSON not null" json:"filters" valid:"required" doc:"The task filter query and collection options this saved filter wraps."`
+	Filters *TicketCollection `xorm:"JSON not null" json:"filters" valid:"required" doc:"The ticket filter query and collection options this saved filter wraps."`
 	// The title of the filter.
 	Title string `xorm:"varchar(250) not null" json:"title" valid:"required,runelength(1|250)" minLength:"1" maxLength:"250" doc:"The title of the filter."`
 	// The description of the filter
@@ -62,8 +62,8 @@ func (sf *SavedFilter) TableName() string {
 	return "saved_filters"
 }
 
-func (sf *SavedFilter) getTaskCollection() *TaskCollection {
-	// We're resetting the projectID to return tasks from all projects
+func (sf *SavedFilter) getTicketCollection() *TicketCollection {
+	// We're resetting the projectID to return tickets from all projects
 	sf.Filters.ProjectID = 0
 	return sf.Filters
 }
@@ -128,7 +128,7 @@ func (sf *SavedFilter) ToProject() *Project {
 // @Failure 500 {object} models.Message "Internal error"
 // @Router /filters [put]
 func (sf *SavedFilter) Create(s *xorm.Session, auth web.Auth) (err error) {
-	_, err = getTaskFiltersFromFilterString(sf.Filters.Filter, sf.Filters.FilterTimezone)
+	_, err = getTicketFiltersFromFilterString(sf.Filters.Filter, sf.Filters.FilterTimezone)
 	if err != nil {
 		return
 	}
@@ -208,7 +208,7 @@ func (sf *SavedFilter) Update(s *xorm.Session, _ web.Auth) error {
 		sf.Filters = origFilter.Filters
 	}
 
-	_, err = getTaskFiltersFromFilterString(sf.Filters.Filter, sf.Filters.FilterTimezone)
+	_, err = getTicketFiltersFromFilterString(sf.Filters.Filter, sf.Filters.FilterTimezone)
 	if err != nil {
 		return err
 	}
@@ -226,7 +226,7 @@ func (sf *SavedFilter) Update(s *xorm.Session, _ web.Auth) error {
 		return err
 	}
 
-	// Add all tasks which are not already in a bucket to the default bucket
+	// Add all tickets which are not already in a bucket to the default bucket
 	kanbanFilterViews := []*ProjectView{}
 	err = s.Where(
 		"project_id = ? and view_kind = ? and bucket_configuration_mode = ?",
@@ -245,11 +245,11 @@ func (sf *SavedFilter) Update(s *xorm.Session, _ web.Auth) error {
 	}
 
 	for _, view := range kanbanFilterViews {
-		taskIDs, err := filteredTasksWithoutBucketInView(s, view.ID, sf)
+		ticketIDs, err := filteredTicketsWithoutBucketInView(s, view.ID, sf)
 		if err != nil {
 			return err
 		}
-		if len(taskIDs) == 0 {
+		if len(ticketIDs) == 0 {
 			continue
 		}
 
@@ -258,12 +258,12 @@ func (sf *SavedFilter) Update(s *xorm.Session, _ web.Auth) error {
 			return err
 		}
 
-		if err = insertTaskBuckets(s, view.ID, bucketID, taskIDs); err != nil {
+		if err = insertTicketBuckets(s, view.ID, bucketID, ticketIDs); err != nil {
 			return err
 		}
 
-		// New tasks have no position in this view yet
-		if err = RecalculateTaskPositions(s, view, &user.User{ID: sf.OwnerID}); err != nil {
+		// New tickets have no position in this view yet
+		if err = RecalculateTicketPositions(s, view, &user.User{ID: sf.OwnerID}); err != nil {
 			return err
 		}
 	}
@@ -338,18 +338,18 @@ func dropFiltersWithInactiveOwners(s *xorm.Session, filters map[int64]*SavedFilt
 	return timezoneByOwner, nil
 }
 
-func parseFilterCond(filter, timezone string, includeNulls bool) (cond builder.Cond, joinTaskBuckets bool, err error) {
-	parsedFilters, err := getTaskFiltersFromFilterString(filter, timezone)
+func parseFilterCond(filter, timezone string, includeNulls bool) (cond builder.Cond, joinTicketBuckets bool, err error) {
+	parsedFilters, err := getTicketFiltersFromFilterString(filter, timezone)
 	if err != nil {
 		return nil, false, err
 	}
 
 	// convertFiltersToDBFilterCond rewrites the field names in place, so this has
 	// to be answered before it runs.
-	joinTaskBuckets = hasBucketIDInParsedFilter(parsedFilters)
+	joinTicketBuckets = hasBucketIDInParsedFilter(parsedFilters)
 
 	cond, err = convertFiltersToDBFilterCond(parsedFilters, includeNulls)
-	return cond, joinTaskBuckets, err
+	return cond, joinTicketBuckets, err
 }
 
 type filterView struct {
@@ -357,16 +357,16 @@ type filterView struct {
 	filter *SavedFilter
 }
 
-type viewTask struct {
-	viewID int64
-	taskID int64
+type viewTicket struct {
+	viewID   int64
+	ticketID int64
 }
 
-// Existing bucket and position rows are preloaded so the per-task loop issues no
+// Existing bucket and position rows are preloaded so the per-ticket loop issues no
 // existence queries; default bucket ids are memoized on first use.
 type filterViewState struct {
-	bucketIDs        map[viewTask]int64
-	hasPosition      map[viewTask]bool
+	bucketIDs        map[viewTicket]int64
+	hasPosition      map[viewTicket]bool
 	defaultBucketIDs map[int64]int64
 }
 
@@ -384,21 +384,21 @@ func (state *filterViewState) defaultBucketID(s *xorm.Session, view *ProjectView
 	return bucketID, nil
 }
 
-func preloadFilterViewState(s *xorm.Session, viewsByTask map[int64][]filterView) (state *filterViewState, err error) {
+func preloadFilterViewState(s *xorm.Session, viewsByTicket map[int64][]filterView) (state *filterViewState, err error) {
 	state = &filterViewState{
-		bucketIDs:        map[viewTask]int64{},
-		hasPosition:      map[viewTask]bool{},
+		bucketIDs:        map[viewTicket]int64{},
+		hasPosition:      map[viewTicket]bool{},
 		defaultBucketIDs: map[int64]int64{},
 	}
 
-	taskIDs := make([]int64, 0, len(viewsByTask))
+	ticketIDs := make([]int64, 0, len(viewsByTicket))
 	viewIDs := []int64{}
 	seenViews := map[int64]bool{}
-	for taskID, views := range viewsByTask {
+	for ticketID, views := range viewsByTicket {
 		if len(views) == 0 {
 			continue
 		}
-		taskIDs = append(taskIDs, taskID)
+		ticketIDs = append(ticketIDs, ticketID)
 		for _, fv := range views {
 			if !seenViews[fv.view.ID] {
 				seenViews[fv.view.ID] = true
@@ -406,41 +406,41 @@ func preloadFilterViewState(s *xorm.Session, viewsByTask map[int64][]filterView)
 			}
 		}
 	}
-	if len(taskIDs) == 0 || len(viewIDs) == 0 {
+	if len(ticketIDs) == 0 || len(viewIDs) == 0 {
 		return state, nil
 	}
 
 	cond := builder.And(
-		builder.In("task_id", taskIDs),
+		builder.In("ticket_id", ticketIDs),
 		builder.In("project_view_id", viewIDs),
 	)
 
-	taskBuckets := []*TaskBucket{}
-	err = s.Where(cond).Find(&taskBuckets)
+	ticketBuckets := []*TicketBucket{}
+	err = s.Where(cond).Find(&ticketBuckets)
 	if err != nil {
 		return nil, err
 	}
-	for _, tb := range taskBuckets {
-		state.bucketIDs[viewTask{viewID: tb.ProjectViewID, taskID: tb.TaskID}] = tb.BucketID
+	for _, tb := range ticketBuckets {
+		state.bucketIDs[viewTicket{viewID: tb.ProjectViewID, ticketID: tb.TicketID}] = tb.BucketID
 	}
 
-	taskPositions := []*TaskPosition{}
-	err = s.Where(cond).Find(&taskPositions)
+	ticketPositions := []*TicketPosition{}
+	err = s.Where(cond).Find(&ticketPositions)
 	if err != nil {
 		return nil, err
 	}
-	for _, tp := range taskPositions {
-		state.hasPosition[viewTask{viewID: tp.ProjectViewID, taskID: tp.TaskID}] = true
+	for _, tp := range ticketPositions {
+		state.hasPosition[viewTicket{viewID: tp.ProjectViewID, ticketID: tp.TicketID}] = true
 	}
 
 	return state, nil
 }
 
-func addTaskToFilterView(s *xorm.Session, filter *SavedFilter, view *ProjectView, task *Task, state *filterViewState) (taskBucket *TaskBucket, taskPosition *TaskPosition, err error) {
-	currentBucketID, hasBucket := state.bucketIDs[viewTask{viewID: view.ID, taskID: task.ID}]
+func addTicketToFilterView(s *xorm.Session, filter *SavedFilter, view *ProjectView, ticket *Ticket, state *filterViewState) (ticketBucket *TicketBucket, ticketPosition *TicketPosition, err error) {
+	currentBucketID, hasBucket := state.bucketIDs[viewTicket{viewID: view.ID, ticketID: ticket.ID}]
 	var bucketID int64
 	switch {
-	case task.Done && view.DoneBucketID != 0:
+	case ticket.Done && view.DoneBucketID != 0:
 		bucketID = view.DoneBucketID
 	case !hasBucket || (view.DoneBucketID != 0 && currentBucketID == view.DoneBucketID):
 		bucketID, err = state.defaultBucketID(s, view)
@@ -450,15 +450,15 @@ func addTaskToFilterView(s *xorm.Session, filter *SavedFilter, view *ProjectView
 	}
 
 	if bucketID != 0 && bucketID != currentBucketID {
-		taskBucket = &TaskBucket{
+		ticketBucket = &TicketBucket{
 			BucketID:      bucketID,
-			TaskID:        task.ID,
+			TicketID:      ticket.ID,
 			ProjectViewID: view.ID,
 		}
 	}
 
-	if !state.hasPosition[viewTask{viewID: view.ID, taskID: task.ID}] {
-		taskPosition, err = calculateNewPositionForTask(s, &user.User{ID: filter.OwnerID}, task, view)
+	if !state.hasPosition[viewTicket{viewID: view.ID, ticketID: ticket.ID}] {
+		ticketPosition, err = calculateNewPositionForTicket(s, &user.User{ID: filter.OwnerID}, ticket, view)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -516,8 +516,8 @@ func getKanbanFilterViewsForFilters(s *xorm.Session, filters map[int64]*SavedFil
 	return views, nil
 }
 
-func matchTasksToFilterViews(s *xorm.Session, tasks []*Task, filters map[int64]*SavedFilter, views []*ProjectView, accessByProject map[int64]map[int64]bool, timezoneByOwner map[int64]string) (viewsByTask map[int64][]filterView, err error) {
-	viewsByTask = map[int64][]filterView{}
+func matchTicketsToFilterViews(s *xorm.Session, tickets []*Ticket, filters map[int64]*SavedFilter, views []*ProjectView, accessByProject map[int64]map[int64]bool, timezoneByOwner map[int64]string) (viewsByTicket map[int64][]filterView, err error) {
+	viewsByTicket = map[int64][]filterView{}
 
 	filterIDs := []int64{}
 	viewsByFilter := map[int64][]*ProjectView{}
@@ -531,24 +531,24 @@ func matchTasksToFilterViews(s *xorm.Session, tasks []*Task, filters map[int64]*
 
 	for _, filterID := range filterIDs {
 		filter := filters[filterID]
-		matched, err := matchTasksToViewsOfFilter(s, tasks, filter, viewsByFilter[filterID], accessByProject, timezoneByOwner[filter.OwnerID])
+		matched, err := matchTicketsToViewsOfFilter(s, tickets, filter, viewsByFilter[filterID], accessByProject, timezoneByOwner[filter.OwnerID])
 		if err != nil {
 			return nil, err
 		}
-		for taskID, matchedViews := range matched {
-			viewsByTask[taskID] = append(viewsByTask[taskID], matchedViews...)
+		for ticketID, matchedViews := range matched {
+			viewsByTicket[ticketID] = append(viewsByTicket[ticketID], matchedViews...)
 		}
 	}
 
-	return viewsByTask, nil
+	return viewsByTicket, nil
 }
 
-func matchTasksToViewsOfFilter(s *xorm.Session, tasks []*Task, filter *SavedFilter, views []*ProjectView, accessByProject map[int64]map[int64]bool, fallbackTimezone string) (viewsByTask map[int64][]filterView, err error) {
-	viewsByTask = map[int64][]filterView{}
+func matchTicketsToViewsOfFilter(s *xorm.Session, tickets []*Ticket, filter *SavedFilter, views []*ProjectView, accessByProject map[int64]map[int64]bool, fallbackTimezone string) (viewsByTicket map[int64][]filterView, err error) {
+	viewsByTicket = map[int64][]filterView{}
 
 	if filter.Filters == nil {
 		log.Warningf("Skipping filter %d, it has no filters", filter.ID)
-		return viewsByTask, nil
+		return viewsByTicket, nil
 	}
 
 	timezone := filter.Filters.FilterTimezone
@@ -556,84 +556,84 @@ func matchTasksToViewsOfFilter(s *xorm.Session, tasks []*Task, filter *SavedFilt
 		timezone = fallbackTimezone
 	}
 
-	cond, joinTaskBuckets, err := parseFilterCond(filter.Filters.Filter, timezone, filter.Filters.FilterIncludeNulls)
+	cond, joinTicketBuckets, err := parseFilterCond(filter.Filters.Filter, timezone, filter.Filters.FilterIncludeNulls)
 	if err != nil {
 		if !IsErrInvalidFilter(err) {
 			return nil, err
 		}
 		log.Warningf("Skipping filter %d, it cannot be parsed: %v", filter.ID, err)
-		return viewsByTask, nil
+		return viewsByTicket, nil
 	}
 
 	candidateIDs := []int64{}
-	for _, task := range tasks {
-		if accessByProject[task.ProjectID][filter.OwnerID] {
-			candidateIDs = append(candidateIDs, task.ID)
+	for _, ticket := range tickets {
+		if accessByProject[ticket.ProjectID][filter.OwnerID] {
+			candidateIDs = append(candidateIDs, ticket.ID)
 		}
 	}
 	if len(candidateIDs) == 0 {
-		return viewsByTask, nil
+		return viewsByTicket, nil
 	}
 
-	matchCond := builder.And(cond, builder.In("tasks.id", candidateIDs))
+	matchCond := builder.And(cond, builder.In("tickets.id", candidateIDs))
 
-	// A filter on bucket_id resolves against task_buckets, which only has meaning per view.
-	if joinTaskBuckets {
+	// A filter on bucket_id resolves against ticket_buckets, which only has meaning per view.
+	if joinTicketBuckets {
 		for _, view := range views {
-			matchingIDs, err := taskIDsMatchingInView(s, view.ID, matchCond)
+			matchingIDs, err := ticketIDsMatchingInView(s, view.ID, matchCond)
 			if err != nil {
 				return nil, err
 			}
 			for _, id := range matchingIDs {
-				viewsByTask[id] = append(viewsByTask[id], filterView{view: view, filter: filter})
+				viewsByTicket[id] = append(viewsByTicket[id], filterView{view: view, filter: filter})
 			}
 		}
-		return viewsByTask, nil
+		return viewsByTicket, nil
 	}
 
-	matchingIDs, err := taskIDsMatching(s, matchCond)
+	matchingIDs, err := ticketIDsMatching(s, matchCond)
 	if err != nil {
 		return nil, err
 	}
 	for _, id := range matchingIDs {
 		for _, view := range views {
-			viewsByTask[id] = append(viewsByTask[id], filterView{view: view, filter: filter})
+			viewsByTicket[id] = append(viewsByTicket[id], filterView{view: view, filter: filter})
 		}
 	}
 
-	return viewsByTask, nil
+	return viewsByTicket, nil
 }
 
-// Insert per task so a mid-loop recalculation sees earlier members' rows.
-func addTaskToFilterViews(s *xorm.Session, task *Task, views []filterView, state *filterViewState) (err error) {
-	taskPositions := []*TaskPosition{}
+// Insert per ticket so a mid-loop recalculation sees earlier members' rows.
+func addTicketToFilterViews(s *xorm.Session, ticket *Ticket, views []filterView, state *filterViewState) (err error) {
+	ticketPositions := []*TicketPosition{}
 
 	for _, fv := range views {
-		taskBucket, taskPosition, err := addTaskToFilterView(s, fv.filter, fv.view, task, state)
+		ticketBucket, ticketPosition, err := addTicketToFilterView(s, fv.filter, fv.view, ticket, state)
 		if err != nil {
 			return err
 		}
 
-		if taskBucket != nil {
-			if err := taskBucket.upsert(s); err != nil {
+		if ticketBucket != nil {
+			if err := ticketBucket.upsert(s); err != nil {
 				return err
 			}
 		}
-		if taskPosition != nil {
-			taskPositions = append(taskPositions, taskPosition)
+		if ticketPosition != nil {
+			ticketPositions = append(ticketPositions, ticketPosition)
 		}
 	}
 
-	if len(taskPositions) == 0 {
+	if len(ticketPositions) == 0 {
 		return nil
 	}
 
-	// The cron writes the same (task_id, project_view_id) key every minute, so skip rows it already created.
-	return bulkInsertTaskPositions(s, taskPositions, false)
+	// The cron writes the same (ticket_id, project_view_id) key every minute, so skip rows it already created.
+	return bulkInsertTicketPositions(s, ticketPositions, false)
 }
 
-func RegisterAddTaskToFilterViewCron() {
-	const logPrefix = "[Add Task To Filter View Cron] "
+func RegisterAddTicketToFilterViewCron() {
+	const logPrefix = "[Add Ticket To Filter View Cron] "
 
 	err := cron.Schedule("* * * * *", func() {
 		s := db.NewSession()
@@ -674,78 +674,78 @@ func RegisterAddTaskToFilterViewCron() {
 
 		log.Debugf("%sFound %d kanban filter views with dates", logPrefix, len(kanbanFilterViews))
 
-		filterTasksCache := make(map[int64][]*Task)
-		filterTaskIDsCache := make(map[int64]map[int64]struct{})
-		newTaskBuckets := []*TaskBucket{}
-		newTaskPositions := []*TaskPosition{}
+		filterTicketsCache := make(map[int64][]*Ticket)
+		filterTicketIDsCache := make(map[int64]map[int64]struct{})
+		newTicketBuckets := []*TicketBucket{}
+		newTicketPositions := []*TicketPosition{}
 
 		viewsToRecalc := map[int64]struct {
 			view    *ProjectView
 			ownerID int64
 		}{}
-		staleTaskIDsByView := map[int64][]int64{}
+		staleTicketIDsByView := map[int64][]int64{}
 		staleViews := []*ProjectView{}
 		for _, view := range kanbanFilterViews {
 			filterID := GetSavedFilterIDFromProjectID(view.ProjectID)
 			filter := filters[filterID]
 
 			// currently saved
-			tasks, has := filterTasksCache[filterID]
+			tickets, has := filterTicketsCache[filterID]
 			if !has {
-				tc := &TaskCollection{
+				tc := &TicketCollection{
 					ProjectID: view.ProjectID,
 				}
-				resultTasks, _, _, err := tc.ReadAll(s, &user.User{ID: filter.OwnerID}, "", 1, -1)
+				resultTickets, _, _, err := tc.ReadAll(s, &user.User{ID: filter.OwnerID}, "", 1, -1)
 				if err != nil {
-					log.Errorf("%sError fetching tasks for filter %d: %s", logPrefix, filterID, err)
+					log.Errorf("%sError fetching tickets for filter %d: %s", logPrefix, filterID, err)
 					continue
 				}
-				tasks = resultTasks.([]*Task)
-				filterTasksCache[filterID] = tasks
-				filterTaskIDsCache[filterID] = taskIDSet(tasks)
+				tickets = resultTickets.([]*Ticket)
+				filterTicketsCache[filterID] = tickets
+				filterTicketIDsCache[filterID] = ticketIDSet(tickets)
 			}
 
-			// Get saved tasks in task_buckets and task_positions
-			savedTaskBuckets := []*TaskBucket{}
-			err = s.Where("project_view_id = ?", view.ID).Find(&savedTaskBuckets)
+			// Get saved tickets in ticket_buckets and ticket_positions
+			savedTicketBuckets := []*TicketBucket{}
+			err = s.Where("project_view_id = ?", view.ID).Find(&savedTicketBuckets)
 			if err != nil {
-				log.Errorf("%sError fetching saved task buckets: %s", logPrefix, err)
+				log.Errorf("%sError fetching saved ticket buckets: %s", logPrefix, err)
 				continue
 			}
-			savedTaskBucketMap := make(map[int64]*TaskBucket)
-			for _, tb := range savedTaskBuckets {
-				savedTaskBucketMap[tb.TaskID] = tb
+			savedTicketBucketMap := make(map[int64]*TicketBucket)
+			for _, tb := range savedTicketBuckets {
+				savedTicketBucketMap[tb.TicketID] = tb
 			}
 
-			savedTaskPositions := []*TaskPosition{}
-			err = s.Where("project_view_id = ?", view.ID).Find(&savedTaskPositions)
+			savedTicketPositions := []*TicketPosition{}
+			err = s.Where("project_view_id = ?", view.ID).Find(&savedTicketPositions)
 			if err != nil {
-				log.Errorf("%sError fetching saved task positions: %s", logPrefix, err)
+				log.Errorf("%sError fetching saved ticket positions: %s", logPrefix, err)
 				continue
 			}
-			savedTaskPositionMap := make(map[int64]*TaskPosition)
-			for _, tp := range savedTaskPositions {
-				savedTaskPositionMap[tp.TaskID] = tp
+			savedTicketPositionMap := make(map[int64]*TicketPosition)
+			for _, tp := range savedTicketPositions {
+				savedTicketPositionMap[tp.TicketID] = tp
 			}
 
-			// Collect new tasks to task_buckets and task_positions
-			for _, task := range tasks {
-				if _, exists := savedTaskBucketMap[task.ID]; !exists {
+			// Collect new tickets to ticket_buckets and ticket_positions
+			for _, ticket := range tickets {
+				if _, exists := savedTicketBucketMap[ticket.ID]; !exists {
 					view.DefaultBucketID, err = getDefaultBucketID(s, view)
 					if err != nil {
 						log.Errorf("%sError fetching default bucket for view %d: %s", logPrefix, view.ID, err)
 						continue
 					}
-					tb := &TaskBucket{
-						TaskID:        task.ID,
+					tb := &TicketBucket{
+						TicketID:      ticket.ID,
 						ProjectViewID: view.ID,
 						BucketID:      view.DefaultBucketID,
 					}
-					newTaskBuckets = append(newTaskBuckets, tb)
+					newTicketBuckets = append(newTicketBuckets, tb)
 				}
-				if _, exists := savedTaskPositionMap[task.ID]; !exists {
-					// Mark view for recalculation - RecalculateTaskPositions will create
-					// positions for all tasks including new ones
+				if _, exists := savedTicketPositionMap[ticket.ID]; !exists {
+					// Mark view for recalculation - RecalculateTicketPositions will create
+					// positions for all tickets including new ones
 					if _, ok := viewsToRecalc[view.ID]; !ok {
 						viewsToRecalc[view.ID] = struct {
 							view    *ProjectView
@@ -755,9 +755,9 @@ func RegisterAddTaskToFilterViewCron() {
 				}
 			}
 
-			// Remove tasks that should not be there
-			if staleIDs := staleFilterTaskIDs(savedTaskBucketMap, filterTaskIDsCache[filterID]); len(staleIDs) > 0 {
-				staleTaskIDsByView[view.ID] = staleIDs
+			// Remove tickets that should not be there
+			if staleIDs := staleFilterTicketIDs(savedTicketBucketMap, filterTicketIDsCache[filterID]); len(staleIDs) > 0 {
+				staleTicketIDsByView[view.ID] = staleIDs
 				staleViews = append(staleViews, view)
 			}
 		}
@@ -774,15 +774,15 @@ func RegisterAddTaskToFilterViewCron() {
 			}
 		}
 
-		for viewID, staleIDs := range staleTaskIDsByView {
-			deleteStaleFilterTasks(s, logPrefix, viewID, staleIDs)
+		for viewID, staleIDs := range staleTicketIDsByView {
+			deleteStaleFilterTickets(s, logPrefix, viewID, staleIDs)
 		}
 
-		upsertRelatedTaskProperties(s, logPrefix, newTaskBuckets, newTaskPositions)
+		upsertRelatedTicketProperties(s, logPrefix, newTicketBuckets, newTicketPositions)
 
 		for _, data := range viewsToRecalc {
-			if err := RecalculateTaskPositions(s, data.view, &user.User{ID: data.ownerID}); err != nil {
-				log.Errorf("%sError recalculating task positions for view %d: %s", logPrefix, data.view.ID, err)
+			if err := RecalculateTicketPositions(s, data.view, &user.User{ID: data.ownerID}); err != nil {
+				log.Errorf("%sError recalculating ticket positions for view %d: %s", logPrefix, data.view.ID, err)
 			}
 		}
 
@@ -791,58 +791,58 @@ func RegisterAddTaskToFilterViewCron() {
 		}
 	})
 	if err != nil {
-		log.Fatalf("Could register add task to filter view cron: %s", err)
+		log.Fatalf("Could register add ticket to filter view cron: %s", err)
 	}
 }
 
-func upsertRelatedTaskProperties(s *xorm.Session, logPrefix string, newTaskBuckets []*TaskBucket, newTaskPositions []*TaskPosition) {
+func upsertRelatedTicketProperties(s *xorm.Session, logPrefix string, newTicketBuckets []*TicketBucket, newTicketPositions []*TicketPosition) {
 	var err error
-	if len(newTaskBuckets) > 0 {
-		_, err = s.Insert(newTaskBuckets)
+	if len(newTicketBuckets) > 0 {
+		_, err = s.Insert(newTicketBuckets)
 		if err != nil {
-			log.Errorf("%sError inserting task buckets: %s", logPrefix, err)
+			log.Errorf("%sError inserting ticket buckets: %s", logPrefix, err)
 		}
 	}
-	if len(newTaskPositions) > 0 {
-		_, err = s.Insert(newTaskPositions)
+	if len(newTicketPositions) > 0 {
+		_, err = s.Insert(newTicketPositions)
 		if err != nil {
-			log.Errorf("%sError inserting task positions: %s", logPrefix, err)
+			log.Errorf("%sError inserting ticket positions: %s", logPrefix, err)
 		}
 	}
 }
 
-func taskIDSet(tasks []*Task) map[int64]struct{} {
-	ids := make(map[int64]struct{}, len(tasks))
-	for _, task := range tasks {
-		ids[task.ID] = struct{}{}
+func ticketIDSet(tickets []*Ticket) map[int64]struct{} {
+	ids := make(map[int64]struct{}, len(tickets))
+	for _, ticket := range tickets {
+		ids[ticket.ID] = struct{}{}
 	}
 	return ids
 }
 
-func staleFilterTaskIDs(savedTaskBucketMap map[int64]*TaskBucket, matchingTaskIDs map[int64]struct{}) (taskIDs []int64) {
-	for taskID := range savedTaskBucketMap {
-		if _, matches := matchingTaskIDs[taskID]; !matches {
-			taskIDs = append(taskIDs, taskID)
+func staleFilterTicketIDs(savedTicketBucketMap map[int64]*TicketBucket, matchingTicketIDs map[int64]struct{}) (ticketIDs []int64) {
+	for ticketID := range savedTicketBucketMap {
+		if _, matches := matchingTicketIDs[ticketID]; !matches {
+			ticketIDs = append(ticketIDs, ticketID)
 		}
 	}
-	return taskIDs
+	return ticketIDs
 }
 
-func deleteStaleFilterTasks(s *xorm.Session, logPrefix string, viewID int64, taskIDs []int64) {
-	if len(taskIDs) == 0 {
+func deleteStaleFilterTickets(s *xorm.Session, logPrefix string, viewID int64, ticketIDs []int64) {
+	if len(ticketIDs) == 0 {
 		return
 	}
 
 	_, err := s.Where(builder.Eq{"project_view_id": viewID}).
-		And(builder.In("task_id", taskIDs)).
-		Delete(&TaskBucket{})
+		And(builder.In("ticket_id", ticketIDs)).
+		Delete(&TicketBucket{})
 	if err != nil {
-		log.Errorf("%sError deleting task buckets: %s", logPrefix, err)
+		log.Errorf("%sError deleting ticket buckets: %s", logPrefix, err)
 	}
 	_, err = s.Where(builder.Eq{"project_view_id": viewID}).
-		And(builder.In("task_id", taskIDs)).
-		Delete(&TaskPosition{})
+		And(builder.In("ticket_id", ticketIDs)).
+		Delete(&TicketPosition{})
 	if err != nil {
-		log.Errorf("%sError deleting task positions: %s", logPrefix, err)
+		log.Errorf("%sError deleting ticket positions: %s", logPrefix, err)
 	}
 }

@@ -29,16 +29,16 @@ import (
 	"code.vikunja.io/veans/internal/output"
 )
 
-// TestRunCreate_PartialFailureNamesCreatedTask reproduces a bot token without
-// the bucket-move scope: the task exists, so the error must name it and the
+// TestRunCreate_PartialFailureNamesCreatedTicket reproduces a bot token without
+// the bucket-move scope: the ticket exists, so the error must name it and the
 // steps that already succeeded.
-func TestRunCreate_PartialFailureNamesCreatedTask(t *testing.T) {
+func TestRunCreate_PartialFailureNamesCreatedTicket(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		switch {
-		case r.Method == http.MethodPost && r.URL.Path == "/api/v2/projects/7/tasks":
+		case r.Method == http.MethodPost && r.URL.Path == "/api/v2/projects/7/tickets":
 			_ = json.NewEncoder(w).Encode(map[string]any{"id": 50, "index": 5})
-		case r.Method == http.MethodPut && r.URL.Path == "/api/v2/projects/7/views/1/buckets/11/tasks":
+		case r.Method == http.MethodPut && r.URL.Path == "/api/v2/projects/7/views/1/buckets/11/tickets":
 			w.WriteHeader(http.StatusUnauthorized)
 			_ = json.NewEncoder(w).Encode(map[string]any{
 				"code": 11, "message": "missing, malformed, expired or otherwise invalid token provided",
@@ -61,10 +61,10 @@ func TestRunCreate_PartialFailureNamesCreatedTask(t *testing.T) {
 	if oe.Code != output.CodeAuth {
 		t.Errorf("code = %s, want %s", oe.Code, output.CodeAuth)
 	}
-	if oe.Task != "SF-5" || oe.Failed != "set bucket" || !reflect.DeepEqual(oe.Completed, []string{"create"}) {
-		t.Errorf("task=%q failed=%q completed=%v", oe.Task, oe.Failed, oe.Completed)
+	if oe.Ticket != "SF-5" || oe.Failed != "set bucket" || !reflect.DeepEqual(oe.Completed, []string{"create"}) {
+		t.Errorf("ticket=%q failed=%q completed=%v", oe.Ticket, oe.Failed, oe.Completed)
 	}
 	if !strings.Contains(oe.Message, "SF-5") || !strings.Contains(oe.Message, "veans login") {
-		t.Errorf("message should name the task and the fix: %s", oe.Message)
+		t.Errorf("message should name the ticket and the fix: %s", oe.Message)
 	}
 }

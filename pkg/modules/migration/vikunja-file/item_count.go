@@ -42,7 +42,7 @@ const unknownElementBytes = 1 << 10
 var unmarshalerType = reflect.TypeFor[json.Unmarshaler]()
 
 func checkDataItemCount(data []byte) error {
-	return checkDecodeBudget(data, reflect.TypeFor[[]*models.ProjectWithTasksAndBuckets](), "data")
+	return checkDecodeBudget(data, reflect.TypeFor[[]*models.ProjectWithTicketsAndBuckets](), "data")
 }
 
 func checkFilterItemCount(data []byte) error {

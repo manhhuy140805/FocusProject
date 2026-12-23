@@ -4,15 +4,15 @@ import {getItemsFromPrefix, getLabelsFromPrefix, getProjectFromPrefix} from './p
 import {getPriority} from './priorityParser'
 import {getRepeats} from './repeatParser'
 import {cleanupItemText, cleanupResult} from './textCleanup'
-import type {ParsedTaskText} from './types'
+import type {ParsedTicketText} from './types'
 
 /**
- * Parses task text for dates, assignees, labels, projects, priorities and returns an object with all found intents.
+ * Parses ticket text for dates, assignees, labels, projects, priorities and returns an object with all found intents.
  *
  * @param text
  */
-export const parseTaskText = (text: string, prefixesMode: PrefixMode = PrefixMode.Default, now: Date = new Date()): ParsedTaskText => {
-	const result: ParsedTaskText = {
+export const parseTicketText = (text: string, prefixesMode: PrefixMode = PrefixMode.Default, now: Date = new Date()): ParsedTicketText => {
+	const result: ParsedTicketText = {
 		text: text,
 		date: null,
 		labels: [],

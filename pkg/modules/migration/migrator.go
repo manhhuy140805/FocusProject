@@ -32,8 +32,8 @@ type MigratorName interface {
 // Migrator is the basic migrator interface which is shared among all migrators
 type Migrator interface {
 	MigratorName
-	// Migrate is the interface used to migrate a user's tasks from another platform to vikunja.
-	// The user object is the user who's tasks will be migrated.
+	// Migrate is the interface used to migrate a user's tickets from another platform to vikunja.
+	// The user object is the user who's tickets will be migrated.
 	Migrate(user *user.User) error
 }
 
@@ -54,8 +54,8 @@ type CredentialsChecker interface {
 // FileMigrator handles importing Vikunja data from a file. The implementation of it determines the format.
 type FileMigrator interface {
 	MigratorName
-	// Migrate is the interface used to migrate a user's tasks, project and other things from a file to vikunja.
-	// The user object is the user who's tasks will be migrated.
+	// Migrate is the interface used to migrate a user's tickets, project and other things from a file to vikunja.
+	// The user object is the user who's tickets will be migrated.
 	Migrate(user *user.User, file io.ReaderAt, size int64) error
 }
 

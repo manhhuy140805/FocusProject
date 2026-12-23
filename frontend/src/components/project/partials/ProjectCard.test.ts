@@ -19,8 +19,8 @@ const sdk = vi.hoisted(() => ({
 		},
 	})),
 	projectsUpdate: vi.fn(async () => ({data: {}})),
-	tasksList: vi.fn(),
-	projectTasksList: vi.fn(),
+	ticketsList: vi.fn(),
+	projectTicketsList: vi.fn(),
 	projectUsersList: vi.fn(),
 	usersAvatarGet: vi.fn(async () => ({data: ''})),
 }))
@@ -140,8 +140,8 @@ describe('ProjectCard', () => {
 		expect(card.findAll('.project-view-pill')).toHaveLength(2)
 		expect(card.find('.project-card__cover').attributes('style')).toContain('#3b82f6')
 		expect(card.find('.project-card__badge').attributes('style')).toContain('#3b82f6')
-		expect(sdk.tasksList).not.toHaveBeenCalled()
-		expect(sdk.projectTasksList).not.toHaveBeenCalled()
+		expect(sdk.ticketsList).not.toHaveBeenCalled()
+		expect(sdk.projectTicketsList).not.toHaveBeenCalled()
 		expect(sdk.projectUsersList).not.toHaveBeenCalled()
 	})
 

@@ -19,10 +19,10 @@
 				<thead>
 					<tr>
 						<th v-if="!hideLabelColumn">
-							{{ $t('task.attributes.project') }}
+							{{ $t('ticket.attributes.project') }}
 						</th>
 						<th v-if="!hideLabelColumn">
-							{{ $t('timeTracking.form.task') }}
+							{{ $t('timeTracking.form.ticket') }}
 						</th>
 						<th>{{ $t('misc.user') }}</th>
 						<th>{{ $t('timeTracking.commentLabel') }}</th>
@@ -64,10 +64,10 @@
 						</td>
 						<td v-if="!hideLabelColumn">
 							<RouterLink
-								v-if="row.entry.task_id > 0 && !row.entry.in_trash"
-								:to="{ name: 'task.detail', params: { id: row.entry.task_id } }"
+								v-if="row.entry.ticket_id > 0 && !row.entry.in_trash"
+								:to="{ name: 'ticket.detail', params: { id: row.entry.ticket_id } }"
 							>
-								{{ row.taskIdentifier }}{{ row.taskTitle ? ` - ${row.taskTitle}` : '' }}
+								{{ row.ticketIdentifier }}{{ row.ticketTitle ? ` - ${row.ticketTitle}` : '' }}
 							</RouterLink>
 							<span
 								v-else-if="row.entry.in_trash"
@@ -156,8 +156,8 @@ import type {TimeEntryResponse as ITimeEntry} from '@/client/queries/timeEntries
 
 const props = withDefaults(defineProps<{
 	entries: ITimeEntry[]
-	// Drop the project + task columns when every entry belongs to the same task
-	// (e.g. the task-detail page).
+	// Drop the project + ticket columns when every entry belongs to the same ticket
+	// (e.g. the ticket-detail page).
 	hideLabelColumn?: boolean
 	// Wrap the table in a Card box; set false to render it inline (no card background).
 	card?: boolean
@@ -196,8 +196,8 @@ function entrySeconds(entry: ITimeEntry): number | null {
 }
 
 const rows = computed(() => props.entries.map(entry => {
-	const task = entry.task
-	const projectId = task?.project_id ?? (entry.project_id > 0 ? entry.project_id : 0)
+	const ticket = entry.ticket
+	const projectId = ticket?.project_id ?? (entry.project_id > 0 ? entry.project_id : 0)
 	const project = projectId > 0 ? projectList.projects[projectId] : undefined
 	const ancestors = project ? projectList.getAncestors(project) : []
 
@@ -205,8 +205,8 @@ const rows = computed(() => props.entries.map(entry => {
 		entry,
 		// Full ancestor chain (root → leaf), each link-able.
 		projectChain: ancestors.map(p => ({id: p.id, title: getProjectTitle(p)})),
-		taskIdentifier: task ? (task.identifier || `#${task.index}`) : (entry.task_id > 0 ? `#${entry.task_id}` : ''),
-		taskTitle: task?.title ?? '',
+		ticketIdentifier: ticket ? (ticket.identifier || `#${ticket.index}`) : (entry.ticket_id > 0 ? `#${entry.ticket_id}` : ''),
+		ticketTitle: ticket?.title ?? '',
 		seconds: entrySeconds(entry),
 	}
 }))

@@ -15,7 +15,7 @@ import type {
 	TimeEntryWritable,
 	User,
 } from '@/client/generated'
-import {normalizeTask, type TaskResponse} from './tasks'
+import {normalizeTicket, type TicketResponse} from './tickets'
 import {contextMutationOptions} from './contextMutation'
 import {
 	toPaginated,
@@ -23,18 +23,18 @@ import {
 	type Paginated,
 } from './pagination'
 import {
-	invalidateTaskMembership,
-	mapTaskEverywhere,
-} from './taskCache'
+	invalidateTicketMembership,
+	mapTicketEverywhere,
+} from './ticketCache'
 
-export type TimeEntryResponse = Omit<TimeEntry, 'id' | 'user' | 'task' | 'task_id' | 'project_id' | 'comment'> &
-	Required<Pick<TimeEntry, 'id' | 'task_id' | 'project_id' | 'comment'>> &
-	{user: User & Required<Pick<User, 'id'>>, task?: TaskResponse}
+export type TimeEntryResponse = Omit<TimeEntry, 'id' | 'user' | 'ticket' | 'ticket_id' | 'project_id' | 'comment'> &
+	Required<Pick<TimeEntry, 'id' | 'ticket_id' | 'project_id' | 'comment'>> &
+	{user: User & Required<Pick<User, 'id'>>, ticket?: TicketResponse}
 
 export type TimeEntryPage = Paginated<TimeEntryResponse>
 
-export function isPrivateEntry(entry: Pick<TimeEntryResponse, 'task_id' | 'project_id'>): boolean {
-	return entry.task_id === 0 && entry.project_id === 0
+export function isPrivateEntry(entry: Pick<TimeEntryResponse, 'ticket_id' | 'project_id'>): boolean {
+	return entry.ticket_id === 0 && entry.project_id === 0
 }
 
 export function normalizeTimeEntry(entry: TimeEntry): TimeEntryResponse {
@@ -42,8 +42,8 @@ export function normalizeTimeEntry(entry: TimeEntry): TimeEntryResponse {
 		...entry,
 		id: entry.id ?? 0,
 		user: {...entry.user, id: entry.user?.id ?? 0},
-		task: entry.task ? normalizeTask(entry.task) : undefined,
-		task_id: entry.task_id ?? 0,
+		ticket: entry.ticket ? normalizeTicket(entry.ticket) : undefined,
+		ticket_id: entry.ticket_id ?? 0,
 		project_id: entry.project_id ?? 0,
 		comment: entry.comment ?? '',
 	}
@@ -127,20 +127,20 @@ export function removeTimeEntry(client: QueryClient, id: number) {
 	)
 }
 
-function bumpTaskEntryCount(client: QueryClient, taskId: number, delta: number) {
-	if (taskId <= 0) return
-	mapTaskEverywhere(client, taskId, task => ({
-		...task,
-		time_entries_count: task.time_entries_count === undefined
+function bumpTicketEntryCount(client: QueryClient, ticketId: number, delta: number) {
+	if (ticketId <= 0) return
+	mapTicketEverywhere(client, ticketId, ticket => ({
+		...ticket,
+		time_entries_count: ticket.time_entries_count === undefined
 			? undefined
-			: Math.max(0, task.time_entries_count + delta),
+			: Math.max(0, ticket.time_entries_count + delta),
 	}))
 }
 
-function settle(client: QueryClient, taskId?: number) {
+function settle(client: QueryClient, ticketId?: number) {
 	return Promise.all([
 		client.invalidateQueries({queryKey: timeEntryKeys.all}),
-		invalidateTaskMembership(client, taskId === 0 ? undefined : taskId),
+		invalidateTicketMembership(client, ticketId === 0 ? undefined : ticketId),
 	])
 }
 
@@ -149,21 +149,21 @@ export function createTimeEntryMutationOptions() {
 		mutationFn: async (body: TimeEntryWritable) => (await timeEntriesCreate({body})).data,
 		onSuccess: (entry, _input, client) => {
 			patchTimeEntry(client, entry)
-			bumpTaskEntryCount(client, entry.task_id ?? 0, 1)
+			bumpTicketEntryCount(client, entry.ticket_id ?? 0, 1)
 		},
-		onSettled: (input, client) => settle(client, input.task_id),
+		onSettled: (input, client) => settle(client, input.ticket_id),
 	})
 }
 
 export type UpdateTimeEntryInput = TimeEntryWritable & Required<Pick<TimeEntry, 'id'>>
 
-export function cachedTaskIdOf(client: QueryClient, id: number): number | undefined {
+export function cachedTicketIdOf(client: QueryClient, id: number): number | undefined {
 	for (const [, page] of client.getQueriesData<TimeEntryPage>({queryKey: timeEntryKeys.lists})) {
 		const cached = page?.items.find(entry => entry.id === id)
-		if (cached) return cached.task_id
+		if (cached) return cached.ticket_id
 	}
 	for (const [, timer] of client.getQueriesData<TimeEntryResponse | null>({queryKey: timeEntryKeys.activeTimers})) {
-		if (timer?.id === id) return timer.task_id
+		if (timer?.id === id) return timer.ticket_id
 	}
 	return undefined
 }
@@ -179,14 +179,14 @@ export function updateTimeEntryMutationOptions() {
 				body,
 			})).data,
 		onSuccess: (entry, {id}, client) => {
-			const previousTaskId = cachedTaskIdOf(client, id)
+			const previousTicketId = cachedTicketIdOf(client, id)
 			patchTimeEntry(client, entry)
-			const taskId = entry.task_id ?? 0
-			if (previousTaskId === undefined || previousTaskId === taskId) return
-			bumpTaskEntryCount(client, previousTaskId, -1)
-			bumpTaskEntryCount(client, taskId, 1)
+			const ticketId = entry.ticket_id ?? 0
+			if (previousTicketId === undefined || previousTicketId === ticketId) return
+			bumpTicketEntryCount(client, previousTicketId, -1)
+			bumpTicketEntryCount(client, ticketId, 1)
 		},
-		onSettled: (input, client) => settle(client, input.task_id),
+		onSettled: (input, client) => settle(client, input.ticket_id),
 	})
 }
 
@@ -194,25 +194,25 @@ export function stopTimerMutationOptions() {
 	return contextMutationOptions({
 		mutationFn: async () => (await timeEntriesTimerStop()).data,
 		onSuccess: (entry, _input, client) => patchTimeEntry(client, entry),
-		// Stopping changes no task-derived data (the entry was already counted at create); settle() would also mark every task list/board stale.
+		// Stopping changes no ticket-derived data (the entry was already counted at create); settle() would also mark every ticket list/board stale.
 		onSettled: (_input, client) => client.invalidateQueries({queryKey: timeEntryKeys.all}),
 	})
 }
 
-// task_id is 0 for entries booked straight onto a project; those have no task count to adjust.
+// ticket_id is 0 for entries booked straight onto a project; those have no ticket count to adjust.
 export type DeleteTimeEntryInput = {
 	id: number
-	taskId: number
+	ticketId: number
 }
 
 export function deleteTimeEntryMutationOptions() {
 	return contextMutationOptions({
 		mutationFn: async ({id}: DeleteTimeEntryInput) => { await timeEntriesDelete({path: {id}}) },
-		onSuccess: (_data, {id, taskId}, client) => {
+		onSuccess: (_data, {id, ticketId}, client) => {
 			removeTimeEntry(client, id)
-			bumpTaskEntryCount(client, taskId, -1)
+			bumpTicketEntryCount(client, ticketId, -1)
 		},
-		onSettled: ({taskId}, client) => settle(client, taskId),
+		onSettled: ({ticketId}, client) => settle(client, ticketId),
 	})
 }
 

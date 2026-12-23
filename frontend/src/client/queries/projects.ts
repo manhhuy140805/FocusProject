@@ -22,7 +22,7 @@ import {i18n} from '@/i18n'
 import {contextMutationOptions} from './contextMutation'
 import {fetchAllPages} from './fetchAllPages'
 import {setSubscription} from './subscriptionRequests'
-import {taskKeys} from './tasks'
+import {ticketKeys} from './tickets'
 import {isProjectInTrashError} from './trashErrors'
 
 export type ProjectResponse = Omit<Project,
@@ -410,13 +410,13 @@ export function setProjectSubscriptionMutationOptions() {
 			return Promise.all([
 				client.invalidateQueries({queryKey: projectKeys.list(), refetchType: 'none'}),
 				...ids.map(id => client.invalidateQueries({queryKey: projectKeys.detail(id)})),
-				// Tasks inherit the project subscription.
-				client.invalidateQueries({queryKey: taskKeys.details}),
+				// Tickets inherit the project subscription.
+				client.invalidateQueries({queryKey: ticketKeys.details}),
 			])
 		},
 		successMessage: (_subscription, {subscribed}) => i18n.global.t(subscribed
-			? 'task.subscription.subscribeSuccessProject'
-			: 'task.subscription.unsubscribeSuccessProject'),
+			? 'ticket.subscription.subscribeSuccessProject'
+			: 'ticket.subscription.unsubscribeSuccessProject'),
 		toastError,
 	})
 }

@@ -36,7 +36,7 @@ describe('MigrationCSV', () => {
 					{column_index: 0, column_name: 'Title', attribute: 'title'},
 					{column_index: 1, column_name: 'Tags', attribute: 'labels'},
 				],
-				preview_rows: [['Task', 'a,b']],
+				preview_rows: [['Ticket', 'a,b']],
 			},
 		})
 		sdk.migrationCsvPreview.mockReset()
@@ -50,12 +50,12 @@ describe('MigrationCSV', () => {
 	it('shows a rejected preview and clears it once a preview succeeds', async () => {
 		sdk.migrationCsvPreview
 			.mockRejectedValueOnce({status: 400, code: 14042, i18n_params: {row: '3', max: '100'}, detail: 'too many labels'})
-			.mockResolvedValueOnce({data: {tasks: [], total_rows: 1}})
+			.mockResolvedValueOnce({data: {tickets: [], total_rows: 1}})
 
 		wrapper = mount(MigrationCSV, {
 			global: {
 				plugins: [i18n, [VueQueryPlugin, {queryClient}]],
-				stubs: {SingleTaskInProject: true},
+				stubs: {SingleTicketInProject: true},
 			},
 		})
 

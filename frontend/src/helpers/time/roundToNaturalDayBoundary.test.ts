@@ -28,13 +28,13 @@ describe('roundToNaturalDayBoundary', () => {
 		expect(diff).toBe(1)
 	})
 
-	it('gives same-day tasks ending before noon a width of one day', () => {
+	it('gives same-day tickets ending before noon a width of one day', () => {
 		const start = new Date('2024-01-01T08:00:00')
 		const end = new Date('2024-01-01T10:00:00')
 		expect(getNaturalDayCount(start, end)).toBe(1)
 	})
 
-	it('gives tasks with identical start and end at midnight a width of one day', () => {
+	it('gives tickets with identical start and end at midnight a width of one day', () => {
 		const date = new Date('2024-01-01T00:00:00')
 		expect(getNaturalDayCount(date, date)).toBe(1)
 	})

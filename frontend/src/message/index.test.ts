@@ -61,18 +61,18 @@ describe('getErrorText', () => {
 	it('interpolates i18n_params into the translated error message', () => {
 		const text = getErrorText({
 			code: 14002,
-			message: 'The permission frobnicate of group tasks is invalid.',
-			i18n_params: {permission: 'frobnicate', group: 'tasks'},
+			message: 'The permission frobnicate of group tickets is invalid.',
+			i18n_params: {permission: 'frobnicate', group: 'tickets'},
 		})
 
 		expect(text).toContain('frobnicate')
-		expect(text).toContain('tasks')
+		expect(text).toContain('tickets')
 	})
 
 	it('falls back to empty placeholders when i18n_params is missing, without crashing', () => {
 		const text = getErrorText({
 			code: 14002,
-			message: 'The permission frobnicate of group tasks is invalid.',
+			message: 'The permission frobnicate of group tickets is invalid.',
 		})
 
 		expect(text).not.toContain('{permission}')

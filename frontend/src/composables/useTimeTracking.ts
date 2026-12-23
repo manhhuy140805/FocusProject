@@ -39,7 +39,7 @@ export function useElapsed(startTime: MaybeRefOrGetter<string | null | undefined
 
 export type UseTimeEntriesOptions = {
 	enabled?: MaybeRefOrGetter<boolean>
-	// Only for consumers whose filter stays inside one scope; a per-task list would show another task's entries.
+	// Only for consumers whose filter stays inside one scope; a per-ticket list would show another ticket's entries.
 	keepPrevious?: boolean
 	page?: MaybeRefOrGetter<number>
 }

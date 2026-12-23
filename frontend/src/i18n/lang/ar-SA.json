@@ -76,7 +76,7 @@
 				"weekStartSunday": "الأحد",
 				"weekStartMonday": "الإثنين",
 				"language": "اللّغة",
-				"overdueTasksRemindersTime": "وقت تذكير للمهام المتأخرة بالبريد الإلكتروني",
+				"overdueTicketsRemindersTime": "وقت تذكير للمهام المتأخرة بالبريد الإلكتروني",
 				"filterUsedOnOverview": "الفلتر المحفوظ والمستخدم في صفحة العرض العام"
 			},
 			"totp": {
@@ -269,7 +269,7 @@
 			"title": "القائمة",
 			"add": "إضافة",
 			"empty": "هذا المشروع فارغ حاليا.",
-			"editTask": "تعديل المهمة"
+			"editTicket": "تعديل المهمة"
 		},
 		"gantt": {
 			"title": "مخطط Gantt",
@@ -294,9 +294,9 @@
 			"defaultBucketHint": "عند إنشاء مهام دون تحديد حافظة، سيتم إضافتها إلى هذه الحافظة.",
 			"defaultBucketSavedSuccess": "تم حفظ الحافظة الافتراضية بنجاح.",
 			"deleteLast": "لا يمكنك حذف الحافظة الأخيرة.",
-			"addTaskPlaceholder": "أدخل عنوان المهمة الجديدة…",
-			"addTask": "إضافة مهمة",
-			"addAnotherTask": "إضافة مهمة أخرى",
+			"addTicketPlaceholder": "أدخل عنوان المهمة الجديدة…",
+			"addTicket": "إضافة مهمة",
+			"addAnotherTicket": "إضافة مهمة أخرى",
 			"addBucketPlaceholder": "أدخل عنوان الحافظة الجديدة…",
 			"deleteHeaderBucket": "حذف الحافظة",
 			"deleteBucketText1": "هل أنت متأكد من رغبتك في حذف هذه الحافظة؟",
@@ -494,7 +494,7 @@
 			}
 		}
 	},
-	"task": {
+	"ticket": {
 		"createSuccess": "تم إنشاء المهمة بنجاح.",
 		"doneSuccess": "تم بنجاح وضع علامة مكتملة على المهمة.",
 		"undoneSuccess": "تم بنجاح إلغاء وضع علامة مكتملة على المهمة.",
@@ -506,7 +506,7 @@
 			"overdue": "عرض المهام المتأخرة",
 			"fromuntil": "المهام من {from} حتى {until}",
 			"select": "حدد نطاق التاريخ",
-			"noTasks": "لا توجد لديك مهام – نتمنى لك يوماً سعيداً!"
+			"noTickets": "لا توجد لديك مهام – نتمنى لك يوماً سعيداً!"
 		},
 		"detail": {
 			"chooseDueDate": "انقر هنا لتعيين تاريخ الاستحقاق",
@@ -538,7 +538,7 @@
 			"labels": "التسميات",
 			"percentDone": "مستوى التقدُّم",
 			"priority": "الأولوية",
-			"relatedTasks": "المهام المرتبطة",
+			"relatedTickets": "المهام المرتبطة",
 			"reminders": "التذكيرات",
 			"repeat": "تكرار",
 			"startDate": "تاريخ البدء",
@@ -548,14 +548,14 @@
 		"subscription": {
 			"subscribedProject": "أنت مشترك حاليا في هذا المشروع وسوف تتلقى إشعارات للتغييرات.",
 			"notSubscribedProject": "أنت غير مشترك في هذا المشروع ولن تتلقى إشعارات للتغييرات.",
-			"subscribedTask": "أنت مشترك حاليا في هذه المهمة وسوف تتلقى إشعارات للتغييرات.",
-			"notSubscribedTask": "أنت غير مشترك في هذه المهمة ولن تتلقى إشعارات للتغييرات.",
+			"subscribedTicket": "أنت مشترك حاليا في هذه المهمة وسوف تتلقى إشعارات للتغييرات.",
+			"notSubscribedTicket": "أنت غير مشترك في هذه المهمة ولن تتلقى إشعارات للتغييرات.",
 			"subscribe": "إشترِك",
 			"unsubscribe": "إلغاء الاشتراك",
 			"subscribeSuccessProject": "أنت الآن مشترك في هذا المشروع",
 			"unsubscribeSuccessProject": "أنت الآن غير مشترك في هذا المشروع",
-			"subscribeSuccessTask": "أنت الآن مشترك في هذه المهمة",
-			"unsubscribeSuccessTask": "أنت الآن غير مشترك في هذه المهمة"
+			"subscribeSuccessTicket": "أنت الآن مشترك في هذه المهمة",
+			"unsubscribeSuccessTicket": "أنت الآن غير مشترك في هذه المهمة"
 		},
 		"attachment": {
 			"title": "الملفات المرفقة",
@@ -622,10 +622,10 @@
 			"delete": "حذف علاقة المهمة",
 			"deleteText1": "هل أنت متأكد من رغبتك بحذف علاقة المهمة هذه؟",
 			"select": "اختر نوع العلاقة",
-			"taskRequired": "الرجاء تحديد مهمة أو أدخل عنوان جديد للمهمة.",
+			"ticketRequired": "الرجاء تحديد مهمة أو أدخل عنوان جديد للمهمة.",
 			"kinds": {
-				"subtask": "المهمة الفرعية | المهام الفرعية",
-				"parenttask": "المهمة الرئيسة | المهام الرئيسة",
+				"subticket": "المهمة الفرعية | المهام الفرعية",
+				"parentticket": "المهمة الرئيسة | المهام الرئيسة",
 				"related": "المهمة ذات العلاقة | المهام ذات العلاقة",
 				"duplicateof": "نسخة مكررة لـ | نسخ مكررة لـ",
 				"duplicates": "نسخة مكررة | نسخ مكررة",
@@ -738,7 +738,7 @@
 		"toggleMenu": "تبديل القائمة",
 		"quickSearch": "فتح شريط البحث/الإجراء السريع",
 		"then": "ثم",
-		"task": {
+		"ticket": {
 			"title": "صفحة المهمة",
 			"done": "وضع علامة مكتمل / غير مكتمل على المهمة",
 			"assign": "إسناد هذه المهمة إلى مستخدم",
@@ -801,17 +801,17 @@
 	"quickActions": {
 		"commands": "اﻷوامر",
 		"placeholder": "اكتب الأمر أو البحث…",
-		"tasks": "المهام",
+		"tickets": "المهام",
 		"projects": "المشاريع",
 		"teams": "الفِرَق",
 		"labels": "التسميات",
 		"newProject": "أدخل عنوان المشروع الجديد…",
-		"newTask": "أدخل عنوان المهمة الجديدة…",
+		"newTicket": "أدخل عنوان المهمة الجديدة…",
 		"newTeam": "أدخل اسم الفريق الجديد…",
-		"createTask": "أنشئ مهمة في المشروع الحالي ({title})",
+		"createTicket": "أنشئ مهمة في المشروع الحالي ({title})",
 		"createProject": "إنشاء مشروع",
 		"cmds": {
-			"newTask": "مهمة جديدة",
+			"newTicket": "مهمة جديدة",
 			"newProject": "مشروع جديد",
 			"newTeam": "فريق جديد"
 		}

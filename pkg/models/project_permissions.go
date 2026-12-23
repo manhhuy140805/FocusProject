@@ -28,7 +28,7 @@ import (
 // CanWrite return whether the user can write on that project or not
 func (p *Project) CanWrite(s *xorm.Session, a web.Auth) (bool, error) {
 
-	// Favorites and saved filters aggregate tasks from real projects, they have no row of their own to write to.
+	// Favorites and saved filters aggregate tickets from real projects, they have no row of their own to write to.
 	if p.ID < 1 {
 		return false, nil
 	}
@@ -244,7 +244,7 @@ func (p *Project) CanUpdate(s *xorm.Session, a web.Auth) (canUpdate bool, err er
 	//
 	// The reparent Admin gate for GHSA-2vq4-854f-5c72 / CVE-2026-35595
 	// lives in UpdateProject, not here: CanUpdate is reused by
-	// permission-check-only callers (buckets, webhooks, task ops) that
+	// permission-check-only callers (buckets, webhooks, ticket ops) that
 	// pass stub &Project{ID: ...} values with ParentProjectID=0 and never
 	// commit a reparent, which would spuriously trip the gate.
 	// Only a real new parent (> 0) needs a write check here; detach-to-root

@@ -105,20 +105,20 @@ func TestKaneoFetch(t *testing.T) {
 	require.Len(t, ws, 2)
 	require.Len(t, ws[0].Projects, 2)
 	p := ws[0].Projects[0]
-	require.Len(t, p.Tasks, 10)
+	require.Len(t, p.Tickets, 10)
 	require.Len(t, p.Relations, 3)
 	require.Len(t, p.Columns, 4)
-	for _, task := range p.Tasks {
-		switch task.Title {
+	for _, ticket := range p.Tickets {
+		switch ticket.Title {
 		case "daily 3":
-			require.Greater(t, len(task.Description), 64<<10)
-		case "Parent task":
-			require.Len(t, task.ExternalLinks, 1)
-			require.Len(t, task.Labels, 1)
-			require.Len(t, task.Comments, 1)
-			require.Len(t, task.Fields, 1)
-		case "UI upload task":
-			require.Len(t, task.Comments, 2)
+			require.Greater(t, len(ticket.Description), 64<<10)
+		case "Parent ticket":
+			require.Len(t, ticket.ExternalLinks, 1)
+			require.Len(t, ticket.Labels, 1)
+			require.Len(t, ticket.Comments, 1)
+			require.Len(t, ticket.Fields, 1)
+		case "UI upload ticket":
+			require.Len(t, ticket.Comments, 2)
 		}
 	}
 }
@@ -145,8 +145,8 @@ func TestKaneoBoardPagination(t *testing.T) {
 	p := project{ID: "test"}
 	require.NoError(t, fetchBoard(t.Context(), testClient(t, srv), &p))
 	require.Equal(t, []string{"1/1", "1/2", "1/3", "2/1"}, calls)
-	require.Len(t, p.Tasks, 1)
-	require.Len(t, p.Tasks[0].Labels, 2)
-	require.Len(t, p.Tasks[0].ExternalLinks, 1)
+	require.Len(t, p.Tickets, 1)
+	require.Len(t, p.Tickets[0].Labels, 2)
+	require.Len(t, p.Tickets[0].ExternalLinks, 1)
 	require.Len(t, p.Columns, 2)
 }

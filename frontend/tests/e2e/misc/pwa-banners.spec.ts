@@ -1,7 +1,7 @@
 import type {Page} from '@playwright/test'
 import {test, expect} from '../../support/fixtures'
 import {UserFactory} from '../../factories/user'
-import {TaskFactory} from '../../factories/task'
+import {TicketFactory} from '../../factories/ticket'
 import {createProjects} from '../project/prepareProjects'
 import {TEST_PASSWORD} from '../../support/constants'
 
@@ -79,14 +79,14 @@ test.describe('PWA banners on desktop', () => {
 async function showToastWithUpdateBanner(page: Page) {
 	const [user] = await UserFactory.create(1)
 	await createProjects(1)
-	await TaskFactory.create(1, {project_id: 1})
+	await TicketFactory.create(1, {project_id: 1})
 	await page.locator('input[id=username]').fill(user.username)
 	await page.locator('input[id=password]').fill(TEST_PASSWORD)
 	await page.locator('.button').filter({hasText: 'Login'}).click()
 	await expect(page).toHaveURL('/')
 
 	await page.goto('/projects/1/1')
-	await expect(page.locator('.tasks .task')).toBeVisible()
+	await expect(page.locator('.tickets .ticket')).toBeVisible()
 	await page.evaluate(() => document.dispatchEvent(new CustomEvent('swUpdated', {detail: {waiting: null}})))
-	await page.locator('.tasks .task .fancy-checkbox').first().click()
+	await page.locator('.tickets .ticket .fancy-checkbox').first().click()
 }

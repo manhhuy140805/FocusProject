@@ -17,16 +17,16 @@ import {
 	type CommentPage,
 } from './comments'
 import {
-	normalizeTask,
-	taskKeys,
-	type TaskResponse,
-} from './tasks'
+	normalizeTicket,
+	ticketKeys,
+	type TicketResponse,
+} from './tickets'
 
 const sdk = vi.hoisted(() => ({
-	taskCommentsList: vi.fn(),
-	taskCommentsCreate: vi.fn(),
-	taskCommentsDelete: vi.fn(),
-	taskCommentsUpdate: vi.fn(),
+	ticketCommentsList: vi.fn(),
+	ticketCommentsCreate: vi.fn(),
+	ticketCommentsDelete: vi.fn(),
+	ticketCommentsUpdate: vi.fn(),
 }))
 vi.mock('@/client/generated', () => sdk)
 vi.mock('@/message', () => ({
@@ -40,8 +40,8 @@ beforeEach(() => {
 	client = new QueryClient({defaultOptions: {queries: {retry: false}}})
 })
 
-it('requests the selected task, order and page', async () => {
-	sdk.taskCommentsList.mockResolvedValue({data: {
+it('requests the selected ticket, order and page', async () => {
+	sdk.ticketCommentsList.mockResolvedValue({data: {
 		items: [{id: 4}],
 		page: 2,
 		total: 4,
@@ -60,8 +60,8 @@ it('requests the selected task, order and page', async () => {
 		total: 4,
 		total_pages: 2,
 	})
-	expect(sdk.taskCommentsList).toHaveBeenCalledWith({
-		path: {task: 1},
+	expect(sdk.ticketCommentsList).toHaveBeenCalledWith({
+		path: {ticket: 1},
 		query: {
 			order_by: 'desc',
 			page: 2,
@@ -70,7 +70,7 @@ it('requests the selected task, order and page', async () => {
 	})
 })
 
-it('keeps the previous page as placeholder for the same task only', () => {
+it('keeps the previous page as placeholder for the same ticket only', () => {
 	const previousData: CommentPage = {
 		items: [{
 			id: 1,
@@ -92,7 +92,7 @@ it('keeps the previous page as placeholder for the same task only', () => {
 	expect(placeholderData(undefined, undefined)).toBeUndefined()
 })
 
-it('decrements every cached page total and only expanded task counts', async () => {
+it('decrements every cached page total and only expanded ticket counts', async () => {
 	for (const page of [1, 2]) client.setQueryData(commentKeys.page(1, 'asc', page), {
 		items: [{id: page}],
 		total: 2,
@@ -100,14 +100,14 @@ it('decrements every cached page total and only expanded task counts', async () 
 		per_page: 1,
 		page,
 	})
-	client.setQueryData(taskKeys.detail(1), normalizeTask({
+	client.setQueryData(ticketKeys.detail(1), normalizeTicket({
 		id: 1,
 		comment_count: 2,
 	}))
-	client.setQueryData(taskKeys.detail(1, ['reactions']), normalizeTask({id: 1}))
-	sdk.taskCommentsDelete.mockResolvedValue({data: undefined})
+	client.setQueryData(ticketKeys.detail(1, ['reactions']), normalizeTicket({id: 1}))
+	sdk.ticketCommentsDelete.mockResolvedValue({data: undefined})
 	await client.getMutationCache().build(client, deleteCommentMutationOptions()).execute({
-		taskId: 1,
+		ticketId: 1,
 		id: 2,
 	})
 	expect(client.getQueryData(commentKeys.page(1, 'asc', 1))).toEqual({
@@ -124,8 +124,8 @@ it('decrements every cached page total and only expanded task counts', async () 
 		per_page: 1,
 		page: 2,
 	})
-	expect(client.getQueryData(taskKeys.detail(1))).toMatchObject({comment_count: 1})
-	expect(client.getQueryData<TaskResponse>(taskKeys.detail(1, ['reactions']))?.comment_count).toBeUndefined()
+	expect(client.getQueryData(ticketKeys.detail(1))).toMatchObject({comment_count: 1})
+	expect(client.getQueryData<TicketResponse>(ticketKeys.detail(1, ['reactions']))?.comment_count).toBeUndefined()
 })
 
 it('keeps author, dates and reactions the update response drops', async () => {
@@ -143,7 +143,7 @@ it('keeps author, dates and reactions the update response drops', async () => {
 		per_page: 50,
 		page: 1,
 	})
-	sdk.taskCommentsUpdate.mockResolvedValue({data: {
+	sdk.ticketCommentsUpdate.mockResolvedValue({data: {
 		id: 2,
 		comment: 'after',
 		author: null,
@@ -152,7 +152,7 @@ it('keeps author, dates and reactions the update response drops', async () => {
 		updated: '0001-01-01T00:00:00Z',
 	}})
 	await client.getMutationCache().build(client, updateCommentMutationOptions()).execute({
-		taskId: 1,
+		ticketId: 1,
 		id: 2,
 		comment: 'after',
 	})
@@ -188,12 +188,12 @@ it('prepends onto a full first desc page and drops the last item', async () => {
 		per_page: 2,
 		page: 1,
 	})
-	sdk.taskCommentsCreate.mockResolvedValue({data: {
+	sdk.ticketCommentsCreate.mockResolvedValue({data: {
 		id: 3,
 		comment: 'newest',
 	}})
 	await client.getMutationCache().build(client, createCommentMutationOptions()).execute({
-		taskId: 1,
+		ticketId: 1,
 		comment: 'newest',
 	})
 	expect(client.getQueryData(commentKeys.page(1, 'desc', 1))).toEqual({
@@ -228,12 +228,12 @@ it('appends onto the last asc page', async () => {
 		per_page: 50,
 		page: 2,
 	})
-	sdk.taskCommentsCreate.mockResolvedValue({data: {
+	sdk.ticketCommentsCreate.mockResolvedValue({data: {
 		id: 100,
 		comment: 'newest',
 	}})
 	await client.getMutationCache().build(client, createCommentMutationOptions()).execute({
-		taskId: 1,
+		ticketId: 1,
 		comment: 'newest',
 	})
 	expect(client.getQueryData(commentKeys.page(1, 'asc', 2))).toEqual({
@@ -270,12 +270,12 @@ it('stales a mounted page after create without refetching over the insert', asyn
 		queryFn,
 	}).subscribe(() => {})
 	await vi.waitFor(() => expect(queryFn).toHaveBeenCalledTimes(1))
-	sdk.taskCommentsCreate.mockResolvedValue({data: {
+	sdk.ticketCommentsCreate.mockResolvedValue({data: {
 		id: 3,
 		comment: 'newest',
 	}})
 	await client.getMutationCache().build(client, createCommentMutationOptions()).execute({
-		taskId: 1,
+		ticketId: 1,
 		comment: 'newest',
 	})
 	expect(client.getQueryData<CommentPage>(key)?.items).toEqual([{
@@ -300,12 +300,12 @@ it('bumps totals without touching items on a non-last asc page', async () => {
 		per_page: 50,
 		page: 1,
 	})
-	sdk.taskCommentsCreate.mockResolvedValue({data: {
+	sdk.ticketCommentsCreate.mockResolvedValue({data: {
 		id: 52,
 		comment: 'newest',
 	}})
 	await client.getMutationCache().build(client, createCommentMutationOptions()).execute({
-		taskId: 1,
+		ticketId: 1,
 		comment: 'newest',
 	})
 	expect(client.getQueryData(commentKeys.page(1, 'asc', 1))).toEqual({

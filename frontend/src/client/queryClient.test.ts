@@ -104,7 +104,7 @@ describe('queryClient', () => {
 			},
 		})
 
-		await expect(failingQuery(['trashed-task-comments'], cause)).rejects.toBe(cause)
+		await expect(failingQuery(['trashed-ticket-comments'], cause)).rejects.toBe(cause)
 
 		expect(error).toHaveBeenCalledExactlyOnceWith(cause)
 	})

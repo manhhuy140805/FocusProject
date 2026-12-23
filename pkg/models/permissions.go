@@ -30,7 +30,7 @@ const (
 	PermissionUnknown = -1
 	// Can read projects in a
 	PermissionRead Permission = iota - 1
-	// Can write in a like projects and tasks. Cannot create new projects.
+	// Can write in a like projects and tickets. Cannot create new projects.
 	PermissionWrite
 	// Can manage a project, can do everything
 	PermissionAdmin

@@ -36,7 +36,7 @@ import (
 	"xorm.io/xorm"
 )
 
-// Project represents a project of tasks
+// Project represents a project of tickets
 type Project struct {
 	// The unique, numeric id of this project.
 	ID int64 `xorm:"bigint autoincr not null unique pk" json:"id" param:"project" readOnly:"true" doc:"The unique, numeric id of this project."`
@@ -44,8 +44,8 @@ type Project struct {
 	Title string `xorm:"varchar(250) not null" json:"title" valid:"required,runelength(1|250)" minLength:"1" maxLength:"250" doc:"The title of the project. You'll see this in the overview."`
 	// The description of the project.
 	Description string `xorm:"longtext null" json:"description" doc:"The description of the project."`
-	// The project short identifier, unique among the projects its creator can access. Used to build task identifiers.
-	Identifier string `xorm:"varchar(10) null" json:"identifier" valid:"runelength(0|10)" minLength:"0" maxLength:"10" doc:"The project short identifier, unique among the projects its creator can access. Used to build task identifiers (e.g. PROJ-123)."`
+	// The project short identifier, unique among the projects its creator can access. Used to build ticket identifiers.
+	Identifier string `xorm:"varchar(10) null" json:"identifier" valid:"runelength(0|10)" minLength:"0" maxLength:"10" doc:"The project short identifier, unique among the projects its creator can access. Used to build ticket identifiers (e.g. PROJ-123)."`
 	// The hex color of this project
 	HexColor string `xorm:"varchar(6) null" json:"hex_color" valid:"hexcolor" maxLength:"7" doc:"The hex color of this project, without the leading #."`
 
@@ -73,8 +73,8 @@ type Project struct {
 	// Will only returned when retreiving one project.
 	Subscription *Subscription `xorm:"-" json:"subscription,omitempty" readOnly:"true" doc:"The requesting user's subscription status for this project. Read-only here; use the subscription endpoints to change it. Only returned when retrieving a single project."`
 
-	// The position this project has when querying all projects. See the tasks.position property on how to use this.
-	Position float64 `xorm:"double null" json:"position" doc:"The position of this project when listing all projects. See the tasks.position property for how positions work."`
+	// The position this project has when querying all projects. See the tickets.position property on how to use this.
+	Position float64 `xorm:"double null" json:"position" doc:"The position of this project when listing all projects. See the tickets.position property for how positions work."`
 
 	Views []*ProjectView `xorm:"-" json:"views" readOnly:"true" doc:"The views configured for this project. Managed through the project view endpoints."`
 
@@ -102,17 +102,17 @@ type ProjectExpandable string
 
 const ProjectExpandableRights = `permissions`
 
-type ProjectWithTasksAndBuckets struct {
+type ProjectWithTicketsAndBuckets struct {
 	Project
-	ChildProjects []*ProjectWithTasksAndBuckets `xorm:"-" json:"child_projects"`
+	ChildProjects []*ProjectWithTicketsAndBuckets `xorm:"-" json:"child_projects"`
 
-	// An array of tasks which belong to the project.
-	Tasks []*TaskWithComments `xorm:"-" json:"tasks"`
+	// An array of tickets which belong to the project.
+	Tickets []*TicketWithComments `xorm:"-" json:"tickets"`
 	// Only used for migration.
-	Buckets          []*Bucket       `xorm:"-" json:"buckets"`
-	TaskBuckets      []*TaskBucket   `xorm:"-" json:"task_buckets"`
-	Positions        []*TaskPosition `xorm:"-" json:"positions"`
-	BackgroundFileID int64           `xorm:"null" json:"background_file_id"`
+	Buckets          []*Bucket         `xorm:"-" json:"buckets"`
+	TicketBuckets    []*TicketBucket   `xorm:"-" json:"ticket_buckets"`
+	Positions        []*TicketPosition `xorm:"-" json:"positions"`
+	BackgroundFileID int64             `xorm:"null" json:"background_file_id"`
 }
 
 // TableName returns a better name for the projects table
@@ -166,11 +166,11 @@ func IsPseudoProjectID(projectID int64) bool {
 	return projectID == FavoritesPseudoProjectID || GetSavedFilterIDFromProjectID(projectID) > 0
 }
 
-// FavoritesPseudoProject holds all tasks marked as favorites
+// FavoritesPseudoProject holds all tickets marked as favorites
 var FavoritesPseudoProject = Project{
 	ID:              FavoritesPseudoProjectID,
 	Title:           "Favorites",
-	Description:     "This project has all tasks marked as favorites.",
+	Description:     "This project has all tickets marked as favorites.",
 	IsFavorite:      true,
 	Position:        -1,
 	ParentProjectID: noParentProjectID(),
@@ -182,7 +182,7 @@ var FavoritesPseudoProject = Project{
 			Title:     "List",
 			ViewKind:  ProjectViewKindList,
 			Position:  100,
-			Filter:    &TaskCollection{Filter: "done = false"},
+			Filter:    &TicketCollection{Filter: "done = false"},
 		},
 		{
 			ID:        -2,
@@ -509,7 +509,7 @@ func (p *Project) memoCopy() *Project {
 	return &copied
 }
 
-// GetProjectSimpleByID gets a project with only the basic items, aka no tasks or user objects. Returns an error if the project does not exist.
+// GetProjectSimpleByID gets a project with only the basic items, aka no tickets or user objects. Returns an error if the project does not exist.
 func GetProjectSimpleByID(s *xorm.Session, projectID int64) (project *Project, err error) {
 	if projectID < 1 {
 		return nil, ErrProjectDoesNotExist{ID: projectID}
@@ -570,19 +570,19 @@ func getProjectSimple(s *xorm.Session, cond builder.Cond) (project *Project, exi
 	return
 }
 
-// GetProjectSimpleByTaskID gets a project by a task id
-// Deliberately resolves soft-deleted tasks too: event listeners and hard-delete
+// GetProjectSimpleByTicketID gets a project by a ticket id
+// Deliberately resolves soft-deleted tickets too: event listeners and hard-delete
 // paths still need the project after a soft delete, and access is already
-// enforced earlier via GetTaskSimple. Same for the ByTaskIDs variants below.
-func GetProjectSimpleByTaskID(s *xorm.Session, taskID int64) (l *Project, err error) {
+// enforced earlier via GetTicketSimple. Same for the ByTicketIDs variants below.
+func GetProjectSimpleByTicketID(s *xorm.Session, ticketID int64) (l *Project, err error) {
 	// We need to re-init our project object, because otherwise xorm creates a "where for every item in that project object,
 	// leading to not finding anything if the id is good, but for example the title is different.
 	var project Project
 	exists, err := s.
 		Select("projects.*").
 		Table(Project{}).
-		Join("INNER", "tasks", "projects.id = tasks.project_id").
-		Where("tasks.id = ?", taskID).
+		Join("INNER", "tickets", "projects.id = tickets.project_id").
+		Where("tickets.id = ?", ticketID).
 		Get(&project)
 	if err != nil {
 		return
@@ -595,24 +595,24 @@ func GetProjectSimpleByTaskID(s *xorm.Session, taskID int64) (l *Project, err er
 	return &project, nil
 }
 
-// GetProjectsMapSimpleByTaskIDs gets a list of projects by a task ids
-func GetProjectsMapSimpleByTaskIDs(s *xorm.Session, taskIDs []int64) (ps map[int64]*Project, err error) {
+// GetProjectsMapSimpleByTicketIDs gets a list of projects by a ticket ids
+func GetProjectsMapSimpleByTicketIDs(s *xorm.Session, ticketIDs []int64) (ps map[int64]*Project, err error) {
 	ps = make(map[int64]*Project)
 	err = s.
 		Select("projects.*").
 		Table(Project{}).
-		Join("INNER", "tasks", "projects.id = tasks.project_id").
-		In("tasks.id", taskIDs).
+		Join("INNER", "tickets", "projects.id = tickets.project_id").
+		In("tickets.id", ticketIDs).
 		Find(&ps)
 	return
 }
 
-func GetProjectsSimpleByTaskIDs(s *xorm.Session, taskIDs []int64) (ps []*Project, err error) {
+func GetProjectsSimpleByTicketIDs(s *xorm.Session, ticketIDs []int64) (ps []*Project, err error) {
 	err = s.
 		Select("projects.*").
 		Table(Project{}).
-		Join("INNER", "tasks", "projects.id = tasks.project_id").
-		In("tasks.id", taskIDs).
+		Join("INNER", "tickets", "projects.id = tickets.project_id").
+		In("tickets.id", ticketIDs).
 		Find(&ps)
 	return
 }
@@ -700,7 +700,7 @@ func getAllProjectsForUser(s *xorm.Session, userID int64, opts *projectOptions) 
 	return projects, totalCount, nil
 }
 
-// Gets the projects with their children without any tasks
+// Gets the projects with their children without any tickets
 func getRawProjectsForUser(s *xorm.Session, opts *projectOptions) (projects []*Project, resultCount int, totalItems int64, err error) {
 	fullUser, err := user.GetUserByID(s, opts.user.ID)
 	if err != nil {
@@ -715,7 +715,7 @@ func getRawProjectsForUser(s *xorm.Session, opts *projectOptions) (projects []*P
 	favoriteCount, err := s.
 		Where(builder.And(
 			builder.Eq{"user_id": opts.user.ID},
-			builder.Eq{"kind": FavoriteKindTask},
+			builder.Eq{"kind": FavoriteKindTicket},
 		)).
 		Count(&Favorite{})
 	if err != nil {
@@ -737,8 +737,8 @@ func getRawProjectsForUser(s *xorm.Session, opts *projectOptions) (projects []*P
 
 func CreateDefaultSavedFiltersForUser(s *xorm.Session, u *user.User) error {
 	sf := &SavedFilter{
-		Title:   "My Open Tasks",
-		Filters: &TaskCollection{Filter: fmt.Sprintf("done = false && assignees = %s", u.Username)},
+		Title:   "My Open Tickets",
+		Filters: &TicketCollection{Filter: fmt.Sprintf("done = false && assignees = %s", u.Username)},
 	}
 
 	return sf.Create(s, u)
@@ -763,7 +763,7 @@ func getSavedFilterProjects(s *xorm.Session, doer *user.User, search string) (sa
 	return
 }
 
-// addProjectDetails adds owner user objects and project tasks to all projects in the slice
+// addProjectDetails adds owner user objects and project tickets to all projects in the slice
 func addProjectDetails(s *xorm.Session, projects []*Project, a web.Auth) (err error) {
 	if len(projects) == 0 {
 		return
@@ -1121,7 +1121,7 @@ func CreateProject(s *xorm.Session, project *Project, auth web.Auth, createBackl
 	if err != nil {
 		return
 	}
-	_, err = s.Insert(&ProjectTaskCounter{ProjectID: project.ID})
+	_, err = s.Insert(&ProjectTicketCounter{ProjectID: project.ID})
 	if err != nil {
 		return
 	}
@@ -1451,7 +1451,7 @@ func recalculateProjectPositions(s *xorm.Session, a web.Auth, parentProjectID, p
 
 // Update implements the update method of CRUDable
 // @Summary Updates a project
-// @Description Updates a project. This does not include adding a task (see below).
+// @Description Updates a project. This does not include adding a ticket (see below).
 // @tags project
 // @Accept json
 // @Produce json
@@ -1491,14 +1491,14 @@ func updateProjectLastUpdated(s *xorm.Session, project *Project) error {
 	return err
 }
 
-func updateProjectByTaskID(s *xorm.Session, taskID int64) (err error) {
-	// need to get the task to update the project last updated timestamp
-	task, err := GetTaskByIDSimple(s, taskID)
+func updateProjectByTicketID(s *xorm.Session, ticketID int64) (err error) {
+	// need to get the ticket to update the project last updated timestamp
+	ticket, err := GetTicketByIDSimple(s, ticketID)
 	if err != nil {
 		return err
 	}
 
-	return updateProjectLastUpdated(s, &Project{ID: task.ProjectID})
+	return updateProjectLastUpdated(s, &Project{ID: ticket.ProjectID})
 }
 
 // Create implements the create method of CRUDable

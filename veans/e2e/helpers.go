@@ -267,14 +267,14 @@ func (h *Harness) FindKanbanView(t *testing.T, projectID int64) *client.ProjectV
 	return nil
 }
 
-// GetTask fetches a task by ID for verification.
-func (h *Harness) GetTask(t *testing.T, id int64) *client.Task {
+// GetTicket fetches a ticket by ID for verification.
+func (h *Harness) GetTicket(t *testing.T, id int64) *client.Ticket {
 	t.Helper()
-	task, err := h.AdminClient.GetTask(t.Context(), id)
+	ticket, err := h.AdminClient.GetTicket(t.Context(), id)
 	if err != nil {
-		t.Fatalf("get task %d: %v", id, err)
+		t.Fatalf("get ticket %d: %v", id, err)
 	}
-	return task
+	return ticket
 }
 
 func buildOrLocate() (string, error) {

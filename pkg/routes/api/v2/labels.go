@@ -28,11 +28,11 @@ import (
 	"github.com/danielgtaylor/huma/v2/conditional"
 )
 
-// Element type is *models.LabelWithTaskID because that's what
-// models.Label.ReadAll returns; TaskID is json:"-", so the wire shape
+// Element type is *models.LabelWithTicketID because that's what
+// models.Label.ReadAll returns; TicketID is json:"-", so the wire shape
 // matches plain Label.
 type labelListBody struct {
-	Body Paginated[*models.LabelWithTaskID]
+	Body Paginated[*models.LabelWithTicketID]
 }
 
 // RegisterLabelRoutes wires Label CRUD onto the Huma API.
@@ -42,7 +42,7 @@ func RegisterLabelRoutes(api huma.API) {
 	Register(api, huma.Operation{
 		OperationID: "labels-list",
 		Summary:     "List labels",
-		Description: "Returns the labels visible to the authenticated user — their own plus any used on tasks they can access. Not a global list.",
+		Description: "Returns the labels visible to the authenticated user — their own plus any used on tickets they can access. Not a global list.",
 		Method:      http.MethodGet,
 		Path:        "/labels",
 		Tags:        tags,
@@ -99,9 +99,9 @@ func labelsList(ctx context.Context, in *struct {
 	if err != nil {
 		return nil, translateDomainError(err)
 	}
-	items, ok := result.([]*models.LabelWithTaskID)
+	items, ok := result.([]*models.LabelWithTicketID)
 	if !ok {
-		return nil, fmt.Errorf("labels.ReadAll returned unexpected type %T (expected []*models.LabelWithTaskID)", result)
+		return nil, fmt.Errorf("labels.ReadAll returned unexpected type %T (expected []*models.LabelWithTicketID)", result)
 	}
 	for _, l := range items {
 		convertToMarkdown(ctx, &l.Description)

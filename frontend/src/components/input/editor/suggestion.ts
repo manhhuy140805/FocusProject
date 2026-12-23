@@ -93,8 +93,8 @@ export default function suggestionSetup(t: TranslateFunction) {
 					},
 				},
 				{
-					title: t('input.editor.taskList'),
-					description: t('input.editor.taskListTooltip'),
+					title: t('input.editor.ticketList'),
+					description: t('input.editor.ticketListTooltip'),
 					icon: 'fa-list-check',
 					command: ({editor, range}: {editor: Editor, range: Range}) => {
 						editor

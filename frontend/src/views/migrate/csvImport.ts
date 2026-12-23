@@ -8,7 +8,7 @@ export type CsvImportDraft = {
 	mapping: ColumnMapping[],
 }
 
-export const TASK_ATTRIBUTES: NonNullable<ColumnMapping['attribute']>[] = [
+export const TICKET_ATTRIBUTES: NonNullable<ColumnMapping['attribute']>[] = [
 	'title',
 	'description',
 	'due_date',

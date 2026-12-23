@@ -114,11 +114,11 @@ type doneItem struct {
 	Content       string    `json:"content"`
 	ID            string    `json:"id"`
 	ProjectID     string    `json:"project_id"`
-	TaskID        string    `json:"task_id"`
+	TicketID      string    `json:"task_id"`
 }
 
-// paginatedCompletedTasks is the response structure for the v1 API completed tasks endpoint
-type paginatedCompletedTasks struct {
+// paginatedCompletedTickets is the response structure for the v1 API completed tickets endpoint
+type paginatedCompletedTickets struct {
 	Items      []*doneItem         `json:"items"`
 	Projects   map[string]*project `json:"projects"`
 	NextCursor string              `json:"next_cursor"`
@@ -288,7 +288,7 @@ var (
 // parseTodoistRepeat translates Todoist's recurrence into a repeat interval in seconds.
 // Todoist exposes recurrence only as free text (e.g. "every 3 weeks"), so we parse the
 // common, unambiguous interval phrases. Patterns we can't represent (specific weekdays,
-// days of the month, non-English strings) return 0, leaving the task non-repeating. Only
+// days of the month, non-English strings) return 0, leaving the ticket non-repeating. Only
 // the cadence is kept - the due date already anchors the actual day and time.
 func parseTodoistRepeat(due *dueDate) int64 {
 	if due == nil || !due.IsRecurring {
@@ -312,7 +312,7 @@ func parseTodoistRepeat(due *dueDate) int64 {
 
 	matches := todoistRepeatRegex.FindStringSubmatch(s)
 	if matches == nil {
-		log.Debugf("[Todoist Migration] Could not parse recurrence %q, leaving task non-repeating", due.String)
+		log.Debugf("[Todoist Migration] Could not parse recurrence %q, leaving ticket non-repeating", due.String)
 		return 0
 	}
 
@@ -340,11 +340,11 @@ func isDownloadableURL(rawURL string) bool {
 	return (u.Scheme == "http" || u.Scheme == "https") && u.Host != ""
 }
 
-func convertTodoistToVikunja(sync *sync, doneItems map[string]*doneItem, spool *migration.SpooledFiles) (fullVikunjaHierachie []*models.ProjectWithTasksAndBuckets, err error) {
+func convertTodoistToVikunja(sync *sync, doneItems map[string]*doneItem, spool *migration.SpooledFiles) (fullVikunjaHierachie []*models.ProjectWithTicketsAndBuckets, err error) {
 
 	var pseudoParentID int64 = 1
 
-	parent := &models.ProjectWithTasksAndBuckets{
+	parent := &models.ProjectWithTicketsAndBuckets{
 		Project: models.Project{
 			ID:    pseudoParentID,
 			Title: "Migrated from todoist",
@@ -353,10 +353,10 @@ func convertTodoistToVikunja(sync *sync, doneItems map[string]*doneItem, spool *
 	fullVikunjaHierachie = append(fullVikunjaHierachie, parent)
 
 	// A map for all vikunja lists with the project id they're coming from as key
-	lists := make(map[string]*models.ProjectWithTasksAndBuckets, len(sync.Projects))
+	lists := make(map[string]*models.ProjectWithTicketsAndBuckets, len(sync.Projects))
 
-	// A map for all vikunja tasks with the todoist task id as key to find them easily and add more data
-	tasks := make(map[string]*models.TaskWithComments, len(sync.Items))
+	// A map for all vikunja tickets with the todoist ticket id as key to find them easily and add more data
+	tickets := make(map[string]*models.TicketWithComments, len(sync.Items))
 
 	// A map for all vikunja labels with the todoist id as key to find them easier
 	labels := make(map[string]*models.Label, len(sync.Labels))
@@ -364,7 +364,7 @@ func convertTodoistToVikunja(sync *sync, doneItems map[string]*doneItem, spool *
 	sections := make(map[string]int64)
 
 	for index, p := range sync.Projects {
-		project := &models.ProjectWithTasksAndBuckets{
+		project := &models.ProjectWithTicketsAndBuckets{
 			Project: models.Project{
 				ID:              int64(index+1) + pseudoParentID,
 				ParentProjectID: &pseudoParentID,
@@ -412,8 +412,8 @@ func convertTodoistToVikunja(sync *sync, doneItems map[string]*doneItem, spool *
 			continue
 		}
 
-		task := &models.TaskWithComments{
-			Task: models.Task{
+		ticket := &models.TicketWithComments{
+			Ticket: models.Ticket{
 				Title:       i.Content,
 				Description: i.Description,
 				Created:     i.DateAdded.In(config.GetTimeZone()),
@@ -422,21 +422,21 @@ func convertTodoistToVikunja(sync *sync, doneItems map[string]*doneItem, spool *
 			},
 		}
 
-		// Only try to parse the task done at date if the task is actually done
+		// Only try to parse the ticket done at date if the ticket is actually done
 		// Sometimes weired things happen if we try to parse nil dates.
-		if task.Done {
-			task.DoneAt = i.DateCompleted.In(config.GetTimeZone())
+		if ticket.Done {
+			ticket.DoneAt = i.DateCompleted.In(config.GetTimeZone())
 		}
 
 		done, has := doneItems[i.ID]
 		if has {
-			task.Done = true
-			task.DoneAt = done.CompletedDate.In(config.GetTimeZone())
+			ticket.Done = true
+			ticket.DoneAt = done.CompletedDate.In(config.GetTimeZone())
 		}
 
 		// Todoist priorities only range from 1 (lowest) and max 4 (highest), so we need to make slight adjustments
 		if i.Priority > 1 {
-			task.Priority = i.Priority
+			ticket.Priority = i.Priority
 		}
 
 		// Put the due date together
@@ -445,75 +445,75 @@ func convertTodoistToVikunja(sync *sync, doneItems map[string]*doneItem, spool *
 			if err != nil {
 				return nil, err
 			}
-			task.DueDate = dueDate.In(config.GetTimeZone())
-			task.RepeatAfter = parseTodoistRepeat(i.Due)
+			ticket.DueDate = dueDate.In(config.GetTimeZone())
+			ticket.RepeatAfter = parseTodoistRepeat(i.Due)
 		}
 
 		// Put all labels together from earlier
 		for _, lName := range i.Labels {
-			task.Labels = append(task.Labels, labels[lName])
+			ticket.Labels = append(ticket.Labels, labels[lName])
 		}
 
-		tasks[i.ID] = task
+		tickets[i.ID] = ticket
 
 		if _, exists := lists[i.ProjectID]; !exists {
 			log.Debugf("[Todoist Migration] Tried to put item %s in project %s but the project does not exist", i.ID, i.ProjectID)
 			continue
 		}
 
-		lists[i.ProjectID].Tasks = append(lists[i.ProjectID].Tasks, task)
+		lists[i.ProjectID].Tickets = append(lists[i.ProjectID].Tickets, ticket)
 	}
 
-	// If the parenId of a task is not 0, create a task relation
-	// We're looping again here to make sure we have seen all tasks before and have them in our map
+	// If the parenId of a ticket is not 0, create a ticket relation
+	// We're looping again here to make sure we have seen all tickets before and have them in our map
 	for _, i := range sync.Items {
 		if i.ParentID == "" {
 			continue
 		}
 
-		if _, exists := tasks[i.ParentID]; !exists {
-			log.Debugf("[Todoist Migration] Could not find task %s in tasks map while trying to resolve subtasks for task %s", i.ParentID, i.ID)
+		if _, exists := tickets[i.ParentID]; !exists {
+			log.Debugf("[Todoist Migration] Could not find ticket %s in tickets map while trying to resolve subtickets for ticket %s", i.ParentID, i.ID)
 			continue
 		}
 
 		// Prevent all those nil errors
-		if tasks[i.ParentID].RelatedTasks == nil {
-			tasks[i.ParentID].RelatedTasks = make(models.RelatedTaskMap)
+		if tickets[i.ParentID].RelatedTickets == nil {
+			tickets[i.ParentID].RelatedTickets = make(models.RelatedTicketMap)
 		}
 
-		if _, exists := tasks[i.ID]; !exists {
-			log.Debugf("[Todoist Migration] Could not find task %s in tasks map while trying to add it as subtask", i.ID)
+		if _, exists := tickets[i.ID]; !exists {
+			log.Debugf("[Todoist Migration] Could not find ticket %s in tickets map while trying to add it as subticket", i.ID)
 			continue
 		}
 
-		tasks[i.ParentID].RelatedTasks[models.RelationKindSubtask] = append(tasks[i.ParentID].RelatedTasks[models.RelationKindSubtask], &tasks[i.ID].Task)
+		tickets[i.ParentID].RelatedTickets[models.RelationKindSubticket] = append(tickets[i.ParentID].RelatedTickets[models.RelationKindSubticket], &tickets[i.ID].Ticket)
 
-		// Remove the task from the top level structure, otherwise it is added twice
+		// Remove the ticket from the top level structure, otherwise it is added twice
 	outer:
 		for _, list := range lists {
-			for in, t := range list.Tasks {
-				if t == tasks[i.ID] {
-					list.Tasks = append(list.Tasks[:in], list.Tasks[in+1:]...)
+			for in, t := range list.Tickets {
+				if t == tickets[i.ID] {
+					list.Tickets = append(list.Tickets[:in], list.Tickets[in+1:]...)
 					break outer
 				}
 			}
 		}
-		delete(tasks, i.ID)
+		delete(tickets, i.ID)
 	}
 
-	// Task Notes -> Task Descriptions
+	// Ticket Notes -> Ticket Descriptions
 	// FIXME: Should be comments
 	hc := utils.NewSSRFSafeHTTPClient()
 	for _, n := range sync.Notes {
-		if _, exists := tasks[n.ItemID]; !exists {
-			log.Debugf("[Todoist Migration] Could not find task %s for note %s", n.ItemID, n.ID)
+		if _, exists := tickets[n.ItemID]; !exists {
+			log.Debugf("[Todoist Migration] Could not find ticket %s for note %s", n.ItemID, n.ID)
 			continue
 		}
 
-		if tasks[n.ItemID].Description != "" {
-			tasks[n.ItemID].Description += "\n"
+		if tickets[n.ItemID].Description != "" {
+			tickets[n.ItemID].Description += "\n"
 		}
-		tasks[n.ItemID].Description += n.Content
+		tickets[n.ItemID].Description += n.Content
 
 		if n.FileAttachment == nil {
 			continue
@@ -538,7 +538,7 @@ func convertTodoistToVikunja(sync *sync, doneItems map[string]*doneItem, spool *
 				log.Errorf("[Todoist Migration] Could not download attachment of note %s from %s, skipping it. Error was: %s", n.ID, n.FileAttachment.FileURL, err)
 				continue
 			}
-			tasks[n.ItemID].Attachments = append(tasks[n.ItemID].Attachments, attachment)
+			tickets[n.ItemID].Attachments = append(tickets[n.ItemID].Attachments, attachment)
 		}
 	}
 
@@ -557,8 +557,8 @@ func convertTodoistToVikunja(sync *sync, doneItems map[string]*doneItem, spool *
 			continue
 		}
 
-		if _, exists := tasks[r.ItemID]; !exists {
-			log.Debugf("Could not find task %s for reminder %s while trying to resolve reminders", r.ItemID, r.ID)
+		if _, exists := tickets[r.ItemID]; !exists {
+			log.Debugf("Could not find ticket %s for reminder %s while trying to resolve reminders", r.ItemID, r.ID)
 			continue
 		}
 
@@ -567,7 +567,7 @@ func convertTodoistToVikunja(sync *sync, doneItems map[string]*doneItem, spool *
 			return nil, err
 		}
 
-		tasks[r.ItemID].Reminders = append(tasks[r.ItemID].Reminders, &models.TaskReminder{
+		tickets[r.ItemID].Reminders = append(tickets[r.ItemID].Reminders, &models.TicketReminder{
 			Reminder: date.In(config.GetTimeZone()),
 		},
 		)
@@ -601,9 +601,9 @@ func getAccessTokenFromAuthToken(authToken string) (accessToken string, err erro
 	return token.AccessToken, err
 }
 
-// Migrate gets all tasks from todoist for a user and puts them into vikunja
-// @Summary Migrate all lists, tasks etc. from todoist
-// @Description Migrates all projects, tasks, notes, reminders, subtasks and files from todoist to vikunja.
+// Migrate gets all tickets from todoist for a user and puts them into vikunja
+// @Summary Migrate all lists, tickets etc. from todoist
+// @Description Migrates all projects, tickets, notes, reminders, subtickets and files from todoist to vikunja.
 // @tags migration
 // @Accept json
 // @Produce json
@@ -658,7 +658,7 @@ func (m *Migration) Migrate(u *user.User) (err error) {
 
 	log.Debugf("[Todoist Migration] Getting done items for user %d", u.ID)
 
-	// Get all done tasks and projects using cursor-based pagination
+	// Get all done tickets and projects using cursor-based pagination
 	var cursor string
 	doneItems := make(map[string]*doneItem)
 	iteration := 0
@@ -674,7 +674,7 @@ func (m *Migration) Migrate(u *user.User) (err error) {
 			return
 		}
 
-		completedSyncResponse := &paginatedCompletedTasks{}
+		completedSyncResponse := &paginatedCompletedTickets{}
 		err = migration.DecodeJSONLimited(resp.Body, completedSyncResponse, migration.MaxResponseBytes)
 		resp.Body.Close()
 		if err != nil {
@@ -687,25 +687,25 @@ func (m *Migration) Migrate(u *user.User) (err error) {
 
 		for _, i := range completedSyncResponse.Items {
 
-			// Don't try to fetch task details from deleted projects (that will fail anyway)
+			// Don't try to fetch ticket details from deleted projects (that will fail anyway)
 			_, hasProject := completedSyncResponse.Projects[i.ProjectID]
 			if hasProject && completedSyncResponse.Projects[i.ProjectID].IsDeleted {
-				log.Debugf("[Todoist Migration] Not fetching task details from task %s because its project (%s) is deleted already.", i.TaskID, i.ProjectID)
+				log.Debugf("[Todoist Migration] Not fetching ticket details from ticket %s because its project (%s) is deleted already.", i.TicketID, i.ProjectID)
 				continue
 			}
 
-			if _, has := doneItems[i.TaskID]; has {
+			if _, has := doneItems[i.TicketID]; has {
 				// Only set the newest completion date
 				continue
 			}
-			doneItems[i.TaskID] = i
+			doneItems[i.TicketID] = i
 			itemCount++
 			if err = migration.CheckItemCount(itemCount); err != nil {
 				return
 			}
 
 			// need to get done item data using v1 API
-			resp, err = migration.DoGetWithHeaders(apiPrefix+"tasks/"+i.TaskID, bearerHeader)
+			resp, err = migration.DoGetWithHeaders(apiPrefix+"tasks/"+i.TicketID, bearerHeader)
 			if err != nil {
 				return
 			}
@@ -716,18 +716,18 @@ func (m *Migration) Migrate(u *user.User) (err error) {
 				buf := bytes.Buffer{}
 				_, _ = buf.ReadFrom(resp.Body)
 				resp.Body.Close()
-				log.Debugf("[Todoist Migration] Could not retrieve task details for task %s: %s", i.TaskID, buf.String())
+				log.Debugf("[Todoist Migration] Could not retrieve ticket details for ticket %s: %s", i.TicketID, buf.String())
 				continue
 			}
 
-			// The v1 API returns the task directly, not wrapped
+			// The v1 API returns the ticket directly, not wrapped
 			doneI := &item{}
 			err = migration.DecodeJSONLimited(resp.Body, doneI, migration.MaxResponseBytes)
 			resp.Body.Close()
 			if err != nil {
 				return
 			}
-			log.Debugf("[Todoist Migration] Retrieved full task data for done task %s", i.TaskID)
+			log.Debugf("[Todoist Migration] Retrieved full ticket data for done ticket %s", i.TicketID)
 			syncResponse.Items = append(syncResponse.Items, doneI)
 		}
 
@@ -737,7 +737,7 @@ func (m *Migration) Migrate(u *user.User) (err error) {
 		}
 		cursor = completedSyncResponse.NextCursor
 		iteration++
-		log.Debugf("[Todoist Migration] User %d has more than %d done tasks or projects, looping to get more; iteration %d", u.ID, paginationLimit, iteration)
+		log.Debugf("[Todoist Migration] User %d has more than %d done tickets or projects, looping to get more; iteration %d", u.ID, paginationLimit, iteration)
 	}
 
 	log.Debugf("[Todoist Migration] Got %d done items for user %d", len(doneItems), u.ID)

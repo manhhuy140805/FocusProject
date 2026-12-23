@@ -39,15 +39,15 @@ func TestMain(m *testing.M) {
 	os.Exit(code)
 }
 
-func TestParseTaskFromVTODO(t *testing.T) {
+func TestParseTicketFromVTODO(t *testing.T) {
 	type args struct {
 		content string
 	}
 	tests := []struct {
-		name      string
-		args      args
-		wantVTask *models.Task
-		wantErr   bool
+		name        string
+		args        args
+		wantVTicket *models.Ticket
+		wantErr     bool
 	}{
 		{
 			name: "normal",
@@ -65,7 +65,7 @@ LAST-MODIFIED:00010101T000000
 END:VTODO
 END:VCALENDAR`,
 			},
-			wantVTask: &models.Task{
+			wantVTicket: &models.Ticket{
 				Title:       "Todo #1",
 				UID:         "randomuid",
 				Description: "Lorem Ipsum",
@@ -89,7 +89,7 @@ LAST-MODIFIED:00010101T000000
 END:VTODO
 END:VCALENDAR`,
 			},
-			wantVTask: &models.Task{
+			wantVTicket: &models.Ticket{
 				Title:       "Todo #1",
 				UID:         "randomuid",
 				Description: "Lorem Ipsum",
@@ -114,7 +114,7 @@ LAST-MODIFIED:00010101T000000
 END:VTODO
 END:VCALENDAR`,
 			},
-			wantVTask: &models.Task{
+			wantVTicket: &models.Ticket{
 				Title:       "Todo #1",
 				UID:         "randomuid",
 				Description: "Lorem Ipsum",
@@ -145,7 +145,7 @@ CATEGORIES:this-week
 END:VTODO
 END:VCALENDAR`,
 			},
-			wantVTask: &models.Task{
+			wantVTicket: &models.Ticket{
 				Title: "Todo #1",
 				UID:   "randomuid",
 				Labels: []*models.Label{
@@ -172,7 +172,7 @@ CATEGORIES:this-week
 END:VTODO
 END:VCALENDAR`,
 			},
-			wantVTask: &models.Task{
+			wantVTicket: &models.Ticket{
 				Title: "Todo #1",
 				UID:   "randomuid",
 				Labels: []*models.Label{
@@ -197,7 +197,7 @@ CATEGORIES: cat1 , cat2
 END:VTODO
 END:VCALENDAR`,
 			},
-			wantVTask: &models.Task{
+			wantVTicket: &models.Ticket{
 				Title: "Todo #1",
 				UID:   "randomuid",
 				Labels: []*models.Label{
@@ -222,7 +222,7 @@ CATEGORIES:
 END:VTODO
 END:VCALENDAR`,
 			},
-			wantVTask: &models.Task{
+			wantVTicket: &models.Ticket{
 				Title:   "Todo #1",
 				UID:     "randomuid",
 				Labels:  []*models.Label{},
@@ -248,11 +248,11 @@ END:VALARM
 END:VTODO
 END:VCALENDAR`,
 			},
-			wantVTask: &models.Task{
+			wantVTicket: &models.Ticket{
 				Title:       "Todo #1",
 				UID:         "randomuid",
 				Description: "Lorem Ipsum",
-				Reminders: []*models.TaskReminder{
+				Reminders: []*models.TicketReminder{
 					{
 						Reminder: time.Date(2018, 12, 1, 1, 12, 10, 0, config.GetTimeZone()),
 					},
@@ -297,13 +297,13 @@ END:VALARM
 END:VTODO
 END:VCALENDAR`,
 			},
-			wantVTask: &models.Task{
+			wantVTicket: &models.Ticket{
 				Title:       "Todo #1",
 				UID:         "randomuid",
 				Description: "Lorem Ipsum",
 				StartDate:   time.Date(2023, 2, 28, 17, 0, 0, 0, config.GetTimeZone()),
 				DueDate:     time.Date(2023, 3, 4, 15, 0, 0, 0, config.GetTimeZone()),
-				Reminders: []*models.TaskReminder{
+				Reminders: []*models.TicketReminder{
 					{
 						RelativeTo:     models.ReminderRelationStartDate,
 						RelativePeriod: 0,
@@ -344,7 +344,7 @@ DTEND:20230301T170000Z
 END:VTODO
 END:VCALENDAR`,
 			},
-			wantVTask: &models.Task{
+			wantVTicket: &models.Ticket{
 				Title:     "Todo #1",
 				UID:       "randomuid",
 				StartDate: time.Date(2023, 2, 28, 17, 0, 0, 0, config.GetTimeZone()),
@@ -373,13 +373,13 @@ END:VALARM
 END:VTODO
 END:VCALENDAR`,
 			},
-			wantVTask: &models.Task{
+			wantVTicket: &models.Ticket{
 				Title:     "Todo #1",
 				UID:       "randomuid",
 				StartDate: time.Date(2023, 2, 28, 17, 0, 0, 0, config.GetTimeZone()),
 				EndDate:   time.Date(2023, 3, 1, 17, 0, 0, 0, config.GetTimeZone()),
 				DueDate:   time.Date(2023, 3, 4, 15, 0, 0, 0, config.GetTimeZone()),
-				Reminders: []*models.TaskReminder{
+				Reminders: []*models.TicketReminder{
 					{
 						RelativeTo:     models.ReminderRelationDueDate,
 						RelativePeriod: -3600,
@@ -408,12 +408,12 @@ END:VALARM
 END:VTODO
 END:VCALENDAR`,
 			},
-			wantVTask: &models.Task{
+			wantVTicket: &models.Ticket{
 				Title:     "Todo #1",
 				UID:       "randomuid",
 				StartDate: time.Date(2023, 2, 28, 17, 0, 0, 0, config.GetTimeZone()),
 				EndDate:   time.Date(2023, 3, 1, 17, 0, 0, 0, config.GetTimeZone()),
-				Reminders: []*models.TaskReminder{
+				Reminders: []*models.TicketReminder{
 					{
 						RelativeTo:     models.ReminderRelationEndDate,
 						RelativePeriod: -3600,
@@ -438,7 +438,7 @@ DURATION:PT120H0M0S
 END:VTODO
 END:VCALENDAR`,
 			},
-			wantVTask: &models.Task{
+			wantVTicket: &models.Ticket{
 				Title:     "Todo #1",
 				UID:       "randomuid",
 				StartDate: time.Date(2023, 2, 28, 17, 0, 0, 0, config.GetTimeZone()),
@@ -462,7 +462,7 @@ DURATION:PT0S
 END:VTODO
 END:VCALENDAR`,
 			},
-			wantVTask: &models.Task{
+			wantVTicket: &models.Ticket{
 				Title:     "Todo #1",
 				UID:       "randomuid",
 				StartDate: time.Date(2023, 2, 28, 17, 0, 0, 0, config.GetTimeZone()),
@@ -485,7 +485,7 @@ DTEND:garbage
 END:VTODO
 END:VCALENDAR`,
 			},
-			wantVTask: &models.Task{
+			wantVTicket: &models.Ticket{
 				Title:     "Todo #1",
 				UID:       "randomuid",
 				StartDate: time.Date(2023, 2, 28, 17, 0, 0, 0, config.GetTimeZone()),
@@ -502,20 +502,20 @@ PRODID:-//RandomProdID which is not random//EN
 BEGIN:VTODO
 UID:randomuid
 DTSTAMP:20181201T011204
-SUMMARY:SubTask #1
+SUMMARY:SubTicket #1
 DESCRIPTION:Lorem Ipsum
 LAST-MODIFIED:00010101T000000
 RELATED-TO;RELTYPE=PARENT:randomuid_parent
 END:VTODO
 END:VCALENDAR`,
 			},
-			wantVTask: &models.Task{
-				Title:       "SubTask #1",
+			wantVTicket: &models.Ticket{
+				Title:       "SubTicket #1",
 				UID:         "randomuid",
 				Description: "Lorem Ipsum",
 				Updated:     time.Unix(1543626724, 0).In(config.GetTimeZone()),
-				RelatedTasks: map[models.RelationKind][]*models.Task{
-					models.RelationKindParenttask: {
+				RelatedTickets: map[models.RelationKind][]*models.Ticket{
+					models.RelationKindParentticket: {
 						{
 							UID: "randomuid_parent",
 						},
@@ -524,7 +524,7 @@ END:VCALENDAR`,
 			},
 		},
 		{
-			name: "With subtask",
+			name: "With subticket",
 			args: args{content: `BEGIN:VCALENDAR
 VERSION:2.0
 X-PUBLISHED-TTL:PT4H
@@ -540,13 +540,13 @@ RELATED-TO;RELTYPE=CHILD:randomuid_child
 END:VTODO
 END:VCALENDAR`,
 			},
-			wantVTask: &models.Task{
+			wantVTicket: &models.Ticket{
 				Title:       "Parent",
 				UID:         "randomuid",
 				Description: "Lorem Ipsum",
 				Updated:     time.Unix(1543626724, 0).In(config.GetTimeZone()),
-				RelatedTasks: map[models.RelationKind][]*models.Task{
-					models.RelationKindSubtask: {
+				RelatedTickets: map[models.RelationKind][]*models.Ticket{
+					models.RelationKindSubticket: {
 						{
 							UID: "randomuid_child",
 						},
@@ -569,7 +569,7 @@ COMPLETED:20230301T150000Z
 END:VTODO
 END:VCALENDAR`,
 			},
-			wantVTask: &models.Task{
+			wantVTicket: &models.Ticket{
 				Title:   "Todo #1",
 				UID:     "randomuid",
 				Done:    true,
@@ -593,7 +593,7 @@ COMPLETED:20230301T150000Z
 END:VTODO
 END:VCALENDAR`,
 			},
-			wantVTask: &models.Task{
+			wantVTicket: &models.Ticket{
 				Title:   "Todo #1",
 				UID:     "randomuid",
 				Done:    false,
@@ -602,16 +602,16 @@ END:VCALENDAR`,
 			},
 		},
 		{
-			name: "example task from tasks.org app",
+			name: "example ticket from tickets.org app",
 			args: args{content: `BEGIN:VCALENDAR
 VERSION:2.0
-PRODID:+//IDN tasks.org//android-130102//EN
+PRODID:+//IDN tickets.org//android-130102//EN
 BEGIN:VTODO
 DTSTAMP:20230402T074158Z
 UID:4290517349243274514
 CREATED:20230402T060451Z
 LAST-MODIFIED:20230402T074154Z
-SUMMARY:Test with tasks.org
+SUMMARY:Test with tickets.org
 PRIORITY:9
 CATEGORIES:Vikunja
 X-APPLE-SORT-ORDER:697384109
@@ -620,12 +620,12 @@ DTSTART;TZID=Europe/Berlin:20230401T090000
 BEGIN:VALARM
 TRIGGER;RELATED=END:PT0S
 ACTION:DISPLAY
-DESCRIPTION:Default Tasks.org description
+DESCRIPTION:Default Tickets.org description
 END:VALARM
 BEGIN:VALARM
 TRIGGER;VALUE=DATE-TIME:20230402T100000Z
 ACTION:DISPLAY
-DESCRIPTION:Default Tasks.org description
+DESCRIPTION:Default Tickets.org description
 END:VALARM
 END:VTODO
 BEGIN:VTIMEZONE
@@ -648,10 +648,10 @@ END:STANDARD
 END:VTIMEZONE
 END:VCALENDAR`,
 			},
-			wantVTask: &models.Task{
+			wantVTicket: &models.Ticket{
 				Updated:  time.Date(2023, 4, 2, 7, 41, 58, 0, config.GetTimeZone()),
 				UID:      "4290517349243274514",
-				Title:    "Test with tasks.org",
+				Title:    "Test with tickets.org",
 				Priority: 1,
 				Labels: []*models.Label{
 					{
@@ -660,7 +660,7 @@ END:VCALENDAR`,
 				},
 				DueDate:   time.Date(2023, 4, 2, 15, 0, 1, 0, config.GetTimeZone()),
 				StartDate: time.Date(2023, 4, 1, 7, 0, 0, 0, config.GetTimeZone()),
-				Reminders: []*models.TaskReminder{
+				Reminders: []*models.TicketReminder{
 					{
 						RelativeTo:     models.ReminderRelationDueDate,
 						RelativePeriod: 0,
@@ -683,7 +683,7 @@ X-APPLE-CALENDAR-COLOR:#affffeFF
 END:VTODO
 END:VCALENDAR`,
 			},
-			wantVTask: &models.Task{
+			wantVTicket: &models.Ticket{
 				HexColor: "affffe",
 			},
 		},
@@ -699,7 +699,7 @@ X-APPLE-CALENDAR-COLOR:mediumslateblue
 END:VTODO
 END:VCALENDAR`,
 			},
-			wantVTask: &models.Task{
+			wantVTicket: &models.Ticket{
 				HexColor: "7b68ee",
 			},
 		},
@@ -715,7 +715,7 @@ X-OUTLOOK-COLOR:#affffeFF
 END:VTODO
 END:VCALENDAR`,
 			},
-			wantVTask: &models.Task{
+			wantVTicket: &models.Ticket{
 				HexColor: "affffe",
 			},
 		},
@@ -731,7 +731,7 @@ X-OUTLOOK-COLOR:mediumslateblue
 END:VTODO
 END:VCALENDAR`,
 			},
-			wantVTask: &models.Task{
+			wantVTicket: &models.Ticket{
 				HexColor: "7b68ee",
 			},
 		},
@@ -747,7 +747,7 @@ X-FUNAMBOL-COLOR:#affffeFF
 END:VTODO
 END:VCALENDAR`,
 			},
-			wantVTask: &models.Task{
+			wantVTicket: &models.Ticket{
 				HexColor: "affffe",
 			},
 		},
@@ -763,7 +763,7 @@ X-FUNAMBOL-COLOR:mediumslateblue
 END:VTODO
 END:VCALENDAR`,
 			},
-			wantVTask: &models.Task{
+			wantVTicket: &models.Ticket{
 				HexColor: "7b68ee",
 			},
 		},
@@ -779,7 +779,7 @@ COLOR:#affffeFF
 END:VTODO
 END:VCALENDAR`,
 			},
-			wantVTask: &models.Task{
+			wantVTicket: &models.Ticket{
 				HexColor: "affffe",
 			},
 		},
@@ -795,7 +795,7 @@ COLOR:mediumslateblue
 END:VTODO
 END:VCALENDAR`,
 			},
-			wantVTask: &models.Task{
+			wantVTicket: &models.Ticket{
 				HexColor: "7b68ee",
 			},
 		},
@@ -811,7 +811,7 @@ COLOR:
 END:VTODO
 END:VCALENDAR`,
 			},
-			wantVTask: &models.Task{
+			wantVTicket: &models.Ticket{
 				HexColor: "",
 			},
 		},
@@ -827,7 +827,7 @@ COLOR:notacolorname
 END:VTODO
 END:VCALENDAR`,
 			},
-			wantVTask: &models.Task{
+			wantVTicket: &models.Ticket{
 				HexColor: "",
 			},
 		},
@@ -846,7 +846,7 @@ DUE:garbage
 END:VTODO
 END:VCALENDAR`,
 			},
-			wantVTask: &models.Task{
+			wantVTicket: &models.Ticket{
 				Title:   "Todo #1",
 				UID:     "randomuid",
 				Updated: time.Unix(1543626724, 0).In(config.GetTimeZone()),
@@ -855,26 +855,26 @@ END:VCALENDAR`,
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := ParseTaskFromVTODO(tt.args.content)
+			got, err := ParseTicketFromVTODO(tt.args.content)
 			if (err != nil) != tt.wantErr {
-				t.Errorf("ParseTaskFromVTODO() error = %v, wantErr %v", err, tt.wantErr)
+				t.Errorf("ParseTicketFromVTODO() error = %v, wantErr %v", err, tt.wantErr)
 				return
 			}
-			var gotTask *models.Task
+			var gotTicket *models.Ticket
 			if got != nil {
-				gotTask = got.Task
+				gotTicket = got.Ticket
 			}
-			if diff, equal := messagediff.PrettyDiff(gotTask, tt.wantVTask); !equal {
-				t.Errorf("ParseTaskFromVTODO()\n gotVTask = %v\n want %v\n diff = %s", gotTask, tt.wantVTask, diff)
+			if diff, equal := messagediff.PrettyDiff(gotTicket, tt.wantVTicket); !equal {
+				t.Errorf("ParseTicketFromVTODO()\n gotVTicket = %v\n want %v\n diff = %s", gotTicket, tt.wantVTicket, diff)
 			}
 		})
 	}
 }
 
-func TestGetCaldavTodosForTasks(t *testing.T) {
+func TestGetCaldavTodosForTickets(t *testing.T) {
 	type args struct {
-		list  *models.ProjectWithTasksAndBuckets
-		tasks []*models.TaskWithComments
+		list    *models.ProjectWithTicketsAndBuckets
+		tickets []*models.TicketWithComments
 	}
 	tests := []struct {
 		name       string
@@ -882,17 +882,17 @@ func TestGetCaldavTodosForTasks(t *testing.T) {
 		wantCaldav string
 	}{
 		{
-			name: "Format single Task as CalDAV",
+			name: "Format single Ticket as CalDAV",
 			args: args{
-				list: &models.ProjectWithTasksAndBuckets{
+				list: &models.ProjectWithTicketsAndBuckets{
 					Project: models.Project{
 						Title: "List title",
 					},
 				},
-				tasks: []*models.TaskWithComments{
+				tickets: []*models.TicketWithComments{
 					{
-						Task: models.Task{
-							Title:       "Task 1",
+						Ticket: models.Ticket{
+							Title:       "Ticket 1",
 							UID:         "randomuid",
 							Description: "Description",
 							Priority:    3,
@@ -914,7 +914,7 @@ func TestGetCaldavTodosForTasks(t *testing.T) {
 									Title: "label2",
 								},
 							},
-							Reminders: []*models.TaskReminder{
+							Reminders: []*models.TicketReminder{
 								{
 									Reminder: time.Unix(1543626730, 0).In(config.GetTimeZone()),
 								},
@@ -936,7 +936,7 @@ PRODID:-//Vikunja Todo App//EN
 BEGIN:VTODO
 UID:randomuid
 DTSTAMP:20181201T011205Z
-SUMMARY:Task 1
+SUMMARY:Ticket 1
 DTSTART:20181201T011203Z
 DTEND:20181201T011204Z
 DESCRIPTION:Description
@@ -951,28 +951,28 @@ LAST-MODIFIED:20181201T011205Z
 BEGIN:VALARM
 TRIGGER;VALUE=DATE-TIME:20181201T011210Z
 ACTION:DISPLAY
-DESCRIPTION:Task 1
+DESCRIPTION:Ticket 1
 END:VALARM
 BEGIN:VALARM
 TRIGGER;RELATED=END:-PT1H0M0S
 ACTION:DISPLAY
-DESCRIPTION:Task 1
+DESCRIPTION:Ticket 1
 END:VALARM
 END:VTODO
 END:VCALENDAR`,
 		},
 		{
-			name: "Reopened repeating task with DoneAt set is not completed",
+			name: "Reopened repeating ticket with DoneAt set is not completed",
 			args: args{
-				list: &models.ProjectWithTasksAndBuckets{
+				list: &models.ProjectWithTicketsAndBuckets{
 					Project: models.Project{
 						Title: "List title",
 					},
 				},
-				tasks: []*models.TaskWithComments{
+				tickets: []*models.TicketWithComments{
 					{
-						Task: models.Task{
-							Title:       "Task 1",
+						Ticket: models.Ticket{
+							Title:       "Ticket 1",
 							UID:         "randomuid",
 							Done:        false,
 							DoneAt:      time.Unix(1543626726, 0).In(config.GetTimeZone()),
@@ -992,7 +992,7 @@ PRODID:-//Vikunja Todo App//EN
 BEGIN:VTODO
 UID:randomuid
 DTSTAMP:20181201T011205Z
-SUMMARY:Task 1
+SUMMARY:Ticket 1
 STATUS:NEEDS-ACTION
 DUE:20181201T011202Z
 CREATED:20181201T011201Z
@@ -1002,35 +1002,35 @@ END:VTODO
 END:VCALENDAR`,
 		},
 		{
-			name: "Format Task with Related Tasks as CalDAV",
+			name: "Format Ticket with Related Tickets as CalDAV",
 			args: args{
-				list: &models.ProjectWithTasksAndBuckets{
+				list: &models.ProjectWithTicketsAndBuckets{
 					Project: models.Project{
 						Title: "List title",
 					},
 				},
-				tasks: []*models.TaskWithComments{
+				tickets: []*models.TicketWithComments{
 					{
-						Task: models.Task{
-							Title:       "Parent Task",
+						Ticket: models.Ticket{
+							Title:       "Parent Ticket",
 							UID:         "randomuid_parent",
-							Description: "A parent task",
+							Description: "A parent ticket",
 							Priority:    3,
 							Created:     time.Unix(1543626721, 0).In(config.GetTimeZone()),
 							Updated:     time.Unix(1543626725, 0).In(config.GetTimeZone()),
-							RelatedTasks: map[models.RelationKind][]*models.Task{
-								models.RelationKindSubtask: {
+							RelatedTickets: map[models.RelationKind][]*models.Ticket{
+								models.RelationKindSubticket: {
 									{
-										Title:       "Subtask 1",
+										Title:       "Subticket 1",
 										UID:         "randomuid_child_1",
-										Description: "The first child task",
+										Description: "The first child ticket",
 										Created:     time.Unix(1543626724, 0).In(config.GetTimeZone()),
 										Updated:     time.Unix(1543626724, 0).In(config.GetTimeZone()),
 									},
 									{
-										Title:       "Subtask 2",
+										Title:       "Subticket 2",
 										UID:         "randomuid_child_2",
-										Description: "The second child task",
+										Description: "The second child ticket",
 										Created:     time.Unix(1543626724, 0).In(config.GetTimeZone()),
 										Updated:     time.Unix(1543626724, 0).In(config.GetTimeZone()),
 									},
@@ -1039,18 +1039,18 @@ END:VCALENDAR`,
 						},
 					},
 					{
-						Task: models.Task{
-							Title:       "Subtask 1",
+						Ticket: models.Ticket{
+							Title:       "Subticket 1",
 							UID:         "randomuid_child_1",
-							Description: "The first child task",
+							Description: "The first child ticket",
 							Created:     time.Unix(1543626724, 0).In(config.GetTimeZone()),
 							Updated:     time.Unix(1543626724, 0).In(config.GetTimeZone()),
-							RelatedTasks: map[models.RelationKind][]*models.Task{
-								models.RelationKindParenttask: {
+							RelatedTickets: map[models.RelationKind][]*models.Ticket{
+								models.RelationKindParentticket: {
 									{
-										Title:       "Parent task",
+										Title:       "Parent ticket",
 										UID:         "randomuid_parent",
-										Description: "A parent task",
+										Description: "A parent ticket",
 										Priority:    3,
 										Created:     time.Unix(1543626721, 0).In(config.GetTimeZone()),
 										Updated:     time.Unix(1543626725, 0).In(config.GetTimeZone()),
@@ -1060,18 +1060,18 @@ END:VCALENDAR`,
 						},
 					},
 					{
-						Task: models.Task{
-							Title:       "Subtask 2",
+						Ticket: models.Ticket{
+							Title:       "Subticket 2",
 							UID:         "randomuid_child_2",
-							Description: "The second child task",
+							Description: "The second child ticket",
 							Created:     time.Unix(1543626724, 0).In(config.GetTimeZone()),
 							Updated:     time.Unix(1543626724, 0).In(config.GetTimeZone()),
-							RelatedTasks: map[models.RelationKind][]*models.Task{
-								models.RelationKindParenttask: {
+							RelatedTickets: map[models.RelationKind][]*models.Ticket{
+								models.RelationKindParentticket: {
 									{
-										Title:       "Parent task",
+										Title:       "Parent ticket",
 										UID:         "randomuid_parent",
-										Description: "A parent task",
+										Description: "A parent ticket",
 										Priority:    3,
 										Created:     time.Unix(1543626721, 0).In(config.GetTimeZone()),
 										Updated:     time.Unix(1543626725, 0).In(config.GetTimeZone()),
@@ -1090,8 +1090,8 @@ PRODID:-//Vikunja Todo App//EN
 BEGIN:VTODO
 UID:randomuid_parent
 DTSTAMP:20181201T011205Z
-SUMMARY:Parent Task
-DESCRIPTION:A parent task
+SUMMARY:Parent Ticket
+DESCRIPTION:A parent ticket
 STATUS:NEEDS-ACTION
 CREATED:20181201T011201Z
 PRIORITY:3
@@ -1102,8 +1102,8 @@ END:VTODO
 BEGIN:VTODO
 UID:randomuid_child_1
 DTSTAMP:20181201T011204Z
-SUMMARY:Subtask 1
-DESCRIPTION:The first child task
+SUMMARY:Subticket 1
+DESCRIPTION:The first child ticket
 STATUS:NEEDS-ACTION
 CREATED:20181201T011204Z
 LAST-MODIFIED:20181201T011204Z
@@ -1112,8 +1112,8 @@ END:VTODO
 BEGIN:VTODO
 UID:randomuid_child_2
 DTSTAMP:20181201T011204Z
-SUMMARY:Subtask 2
-DESCRIPTION:The second child task
+SUMMARY:Subticket 2
+DESCRIPTION:The second child ticket
 STATUS:NEEDS-ACTION
 CREATED:20181201T011204Z
 LAST-MODIFIED:20181201T011204Z
@@ -1124,9 +1124,9 @@ END:VCALENDAR`,
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := GetCaldavTodosForTasks(tt.args.list, tt.args.tasks)
+			got := GetCaldavTodosForTickets(tt.args.list, tt.args.tickets)
 			if diff, equal := messagediff.PrettyDiff(got, tt.wantCaldav); !equal {
-				t.Errorf("GetCaldavTodosForTasks() gotVTask = %v, want %v, diff = %s", got, tt.wantCaldav, diff)
+				t.Errorf("GetCaldavTodosForTickets() gotVTicket = %v, want %v, diff = %s", got, tt.wantCaldav, diff)
 			}
 		})
 	}
@@ -1199,13 +1199,13 @@ func TestCaldavTimeToTimestamp_NonUTCServerTimezone(t *testing.T) {
 	}
 }
 
-func TestParseTaskFromVTODO_UTCAlarmNonUTCServerTimezone(t *testing.T) {
+func TestParseTicketFromVTODO_UTCAlarmNonUTCServerTimezone(t *testing.T) {
 	config.InitDefaultConfig()
 	orig := config.ServiceTimeZone.GetString()
 	config.ServiceTimeZone.Set("Europe/Berlin")
 	defer config.ServiceTimeZone.Set(orig)
 
-	task, err := ParseTaskFromVTODO(`BEGIN:VCALENDAR
+	ticket, err := ParseTicketFromVTODO(`BEGIN:VCALENDAR
 VERSION:2.0
 PRODID:-//RandomProdID which is not random//EN
 BEGIN:VTODO
@@ -1224,18 +1224,18 @@ END:VCALENDAR`)
 	}
 
 	want := time.Date(2026, 9, 14, 5, 0, 0, 0, time.UTC)
-	if !task.DueDate.Equal(want) {
-		t.Errorf("DueDate = %v, want %v", task.DueDate, want)
+	if !ticket.DueDate.Equal(want) {
+		t.Errorf("DueDate = %v, want %v", ticket.DueDate, want)
 	}
-	if len(task.Reminders) != 1 {
-		t.Fatalf("got %d reminders, want 1", len(task.Reminders))
+	if len(ticket.Reminders) != 1 {
+		t.Fatalf("got %d reminders, want 1", len(ticket.Reminders))
 	}
-	if !task.Reminders[0].Reminder.Equal(want) {
-		t.Errorf("Reminder = %v, want %v", task.Reminders[0].Reminder, want)
+	if !ticket.Reminders[0].Reminder.Equal(want) {
+		t.Errorf("Reminder = %v, want %v", ticket.Reminders[0].Reminder, want)
 	}
 }
 
-func TestParseTaskFromVTODORefusesAnUnqueryableUID(t *testing.T) {
+func TestParseTicketFromVTODORefusesAnUnqueryableUID(t *testing.T) {
 	tests := map[string]string{
 		"UID with NUL":             "UID:a\x00b\r\n",
 		"UID with invalid UTF-8":   "UID:a\xffb\r\n",
@@ -1244,9 +1244,9 @@ func TestParseTaskFromVTODORefusesAnUnqueryableUID(t *testing.T) {
 	}
 	for name, uidLines := range tests {
 		t.Run(name, func(t *testing.T) {
-			_, err := ParseTaskFromVTODO("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Test//EN\r\nBEGIN:VTODO\r\n" +
+			_, err := ParseTicketFromVTODO("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Test//EN\r\nBEGIN:VTODO\r\n" +
 				uidLines +
-				"SUMMARY:Task\r\nEND:VTODO\r\nEND:VCALENDAR\r\n")
+				"SUMMARY:Ticket\r\nEND:VTODO\r\nEND:VCALENDAR\r\n")
 			assert.ErrorIs(t, err, errUnqueryableUID)
 		})
 	}

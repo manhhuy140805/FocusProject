@@ -187,12 +187,12 @@ func init() {
 	}
 }
 
-func GetCaldavTodosForTasks(project *models.ProjectWithTasksAndBuckets, projectTasks []*models.TaskWithComments) string {
+func GetCaldavTodosForTickets(project *models.ProjectWithTicketsAndBuckets, projectTickets []*models.TicketWithComments) string {
 
 	// Make caldav todos from Vikunja todos
 	var caldavtodos []*Todo
-	for _, t := range projectTasks {
-		caldavtodos = append(caldavtodos, taskTodo(&t.Task))
+	for _, t := range projectTickets {
+		caldavtodos = append(caldavtodos, ticketTodo(&t.Ticket))
 	}
 
 	caldavConfig := &Config{
@@ -203,7 +203,7 @@ func GetCaldavTodosForTasks(project *models.ProjectWithTasksAndBuckets, projectT
 	return ParseTodos(caldavConfig, caldavtodos)
 }
 
-func taskTodo(t *models.Task) *Todo {
+func ticketTodo(t *models.Ticket) *Todo {
 	duration := t.EndDate.Sub(t.StartDate)
 	var categories []string
 	for _, label := range t.Labels {
@@ -219,8 +219,8 @@ func taskTodo(t *models.Task) *Todo {
 	}
 
 	var relations []Relation
-	for reltype, tasks := range t.RelatedTasks {
-		for _, r := range tasks {
+	for reltype, tickets := range t.RelatedTickets {
+		for _, r := range tickets {
 			relations = append(relations, Relation{
 				Type: reltype,
 				UID:  r.UID,
@@ -273,7 +273,7 @@ func getHexColorFromCaldavColor(caldavColor string) string {
 }
 
 type ParsedTodo struct {
-	*models.Task
+	*models.Ticket
 	// Owned properties whose value the parser cannot read; a PUT keeps them.
 	unreadable unreadableProperties
 }
@@ -294,10 +294,10 @@ func queryableUID(uid string) bool {
 	return utf8.ValidString(uid) && !strings.ContainsRune(uid, 0)
 }
 
-// ParseTaskFromVTODO reads the first VTODO of a VCALENDAR.
+// ParseTicketFromVTODO reads the first VTODO of a VCALENDAR.
 //
 //nolint:gocyclo
-func ParseTaskFromVTODO(content string) (todo *ParsedTodo, err error) {
+func ParseTicketFromVTODO(content string) (todo *ParsedTodo, err error) {
 	if err = CheckVCalendarLimits(content); err != nil {
 		return nil, err
 	}
@@ -320,13 +320,13 @@ func ParseTaskFromVTODO(content string) (todo *ParsedTodo, err error) {
 		return nil, errors.New("VTODO element not found")
 	}
 	// We put the vTodo details in a map to be able to handle them more easily
-	task := make(map[string]ics.IANAProperty)
+	ticket := make(map[string]ics.IANAProperty)
 
 	var relations []ics.IANAProperty
 	var categoryProps []ics.IANAProperty
 	var color string
 	for _, c := range vTodo.UnknownPropertiesIANAProperties() {
-		task[c.IANAToken] = c
+		ticket[c.IANAToken] = c
 		if strings.HasPrefix(c.IANAToken, "RELATED-TO") {
 			relations = append(relations, c)
 		}
@@ -348,21 +348,21 @@ func ParseTaskFromVTODO(content string) (todo *ParsedTodo, err error) {
 	}
 
 	// Get UID and SUMMARY (log warning if missing, but don't fail for backwards compatibility)
-	uid, hasUID := task["UID"]
+	uid, hasUID := ticket["UID"]
 	if !hasUID {
 		log.Warningf("[CALDAV] VTODO missing UID field")
 	}
 
-	summary, hasSummary := task["SUMMARY"]
+	summary, hasSummary := ticket["SUMMARY"]
 	if !hasSummary {
 		log.Warningf("[CALDAV] VTODO missing SUMMARY field")
 	}
 
 	// Parse the priority
 	var priority int64
-	_, hasPriority := task["PRIORITY"]
+	_, hasPriority := ticket["PRIORITY"]
 	if hasPriority {
-		priorityParsed, err := strconv.ParseInt(task["PRIORITY"].Value, 10, 64)
+		priorityParsed, err := strconv.ParseInt(ticket["PRIORITY"].Value, 10, 64)
 		if err != nil {
 			log.Errorf("[CALDAV] Failed to parse PRIORITY: %v", err)
 			return nil, err
@@ -372,7 +372,7 @@ func ParseTaskFromVTODO(content string) (todo *ParsedTodo, err error) {
 	}
 
 	description := ""
-	descProp, hasDescription := task["DESCRIPTION"]
+	descProp, hasDescription := ticket["DESCRIPTION"]
 	if hasDescription {
 		description = strings.ReplaceAll(descProp.Value, "\\,", ",")
 		description = strings.ReplaceAll(description, "\\n", "\n")
@@ -415,38 +415,38 @@ func ParseTaskFromVTODO(content string) (todo *ParsedTodo, err error) {
 		titleValue = summary.Value
 	}
 
-	dtStartProp, hasDTStart := task["DTSTART"]
+	dtStartProp, hasDTStart := ticket["DTSTART"]
 	startDate := caldavTimeToTimestamp(dtStartProp)
 
-	dueProp, hasDue := task["DUE"]
+	dueProp, hasDue := ticket["DUE"]
 	dueDate := caldavTimeToTimestamp(dueProp)
 
 	// time.ParseDuration can't read RFC 5545 durations like PT120H0M0S, hence ParseISO8601Duration.
-	dtEndProp, hasDTEnd := task["DTEND"]
-	_, hasDuration := task["DURATION"]
+	dtEndProp, hasDTEnd := ticket["DTEND"]
+	_, hasDuration := ticket["DURATION"]
 	var endDate time.Time
 	switch {
 	case hasDTEnd:
 		endDate = caldavTimeToTimestamp(dtEndProp)
 	case hasDuration && hasDTStart && !startDate.IsZero():
-		if d := utils.ParseISO8601Duration(task["DURATION"].Value); d > 0 {
+		if d := utils.ParseISO8601Duration(ticket["DURATION"].Value); d > 0 {
 			endDate = startDate.Add(d)
 		}
 	}
 
 	hexColor := getHexColorFromCaldavColor(color)
 
-	vTask := &models.Task{
+	vTicket := &models.Ticket{
 		UID:         uidValue,
 		Title:       titleValue,
 		Description: description,
 		Priority:    priority,
 		Labels:      labels,
 		DueDate:     dueDate,
-		Updated:     caldavTimeToTimestamp(task["DTSTAMP"]),
+		Updated:     caldavTimeToTimestamp(ticket["DTSTAMP"]),
 		StartDate:   startDate,
 		EndDate:     endDate,
-		DoneAt:      caldavTimeToTimestamp(task["COMPLETED"]),
+		DoneAt:      caldavTimeToTimestamp(ticket["COMPLETED"]),
 		HexColor:    hexColor,
 	}
 
@@ -466,40 +466,40 @@ func ParseTaskFromVTODO(content string) (todo *ParsedTodo, err error) {
 		var relationKind models.RelationKind
 		switch relTypeStr {
 		case "PARENT":
-			relationKind = models.RelationKindParenttask
+			relationKind = models.RelationKindParentticket
 		case "CHILD":
-			relationKind = models.RelationKindSubtask
+			relationKind = models.RelationKindSubticket
 		default:
-			relationKind = models.RelationKindParenttask
+			relationKind = models.RelationKindParentticket
 		}
 
-		if vTask.RelatedTasks == nil {
-			vTask.RelatedTasks = make(map[models.RelationKind][]*models.Task)
+		if vTicket.RelatedTickets == nil {
+			vTicket.RelatedTickets = make(map[models.RelationKind][]*models.Ticket)
 		}
 
-		vTask.RelatedTasks[relationKind] = append(vTask.RelatedTasks[relationKind], &models.Task{
+		vTicket.RelatedTickets[relationKind] = append(vTicket.RelatedTickets[relationKind], &models.Ticket{
 			UID: c.Value,
 		})
 	}
 
-	_, hasCompleted := task["COMPLETED"]
+	_, hasCompleted := ticket["COMPLETED"]
 
 	// RFC 5545: COMPLETED alone implies done; explicit STATUS always wins.
 	if hasCompleted {
-		vTask.Done = true
+		vTicket.Done = true
 	}
-	if status, ok := task["STATUS"]; ok {
-		vTask.Done = status.Value == "COMPLETED"
+	if status, ok := ticket["STATUS"]; ok {
+		vTicket.Done = status.Value == "COMPLETED"
 	}
 
 	for _, vAlarm := range vTodo.SubComponents() {
 		if vAlarm, ok := vAlarm.(*ics.VAlarm); ok {
-			vTask = parseVAlarm(vAlarm, vTask)
+			vTicket = parseVAlarm(vAlarm, vTicket)
 		}
 	}
 
 	return &ParsedTodo{
-		Task: vTask,
+		Ticket: vTicket,
 		unreadable: unreadableProperties{
 			due:   unreadableDate(dueProp, hasDue, dueDate),
 			start: unreadableDate(dtStartProp, hasDTStart, startDate),
@@ -509,7 +509,7 @@ func ParseTaskFromVTODO(content string) (todo *ParsedTodo, err error) {
 	}, nil
 }
 
-func parseVAlarm(vAlarm *ics.VAlarm, vTask *models.Task) *models.Task {
+func parseVAlarm(vAlarm *ics.VAlarm, vTicket *models.Ticket) *models.Ticket {
 	for _, property := range vAlarm.UnknownPropertiesIANAProperties() {
 		if property.IANAToken != "TRIGGER" {
 			continue
@@ -517,7 +517,7 @@ func parseVAlarm(vAlarm *ics.VAlarm, vTask *models.Task) *models.Task {
 
 		if contains(property.ICalParameters["VALUE"], "DATE-TIME") {
 			// Example: TRIGGER;VALUE=DATE-TIME:20181201T011210Z
-			vTask.Reminders = append(vTask.Reminders, &models.TaskReminder{
+			vTicket.Reminders = append(vTicket.Reminders, &models.TicketReminder{
 				Reminder: caldavTimeToTimestamp(property),
 			})
 			continue
@@ -529,10 +529,10 @@ func parseVAlarm(vAlarm *ics.VAlarm, vTask *models.Task) *models.Task {
 			// Example: TRIGGER;RELATED=END:-P2D
 			// We emit due- and end-relative reminders both as RELATED=END, so prefer due_date to keep ours round-tripping.
 			relativeTo := models.ReminderRelationEndDate
-			if !vTask.DueDate.IsZero() || vTask.EndDate.IsZero() {
+			if !vTicket.DueDate.IsZero() || vTicket.EndDate.IsZero() {
 				relativeTo = models.ReminderRelationDueDate
 			}
-			vTask.Reminders = append(vTask.Reminders, &models.TaskReminder{
+			vTicket.Reminders = append(vTicket.Reminders, &models.TicketReminder{
 				RelativePeriod: int64(duration.Seconds()),
 				RelativeTo:     relativeTo})
 			continue
@@ -540,11 +540,11 @@ func parseVAlarm(vAlarm *ics.VAlarm, vTask *models.Task) *models.Task {
 
 		// Example: TRIGGER;RELATED=START:-P2D
 		// Example: TRIGGER:-PT60M
-		vTask.Reminders = append(vTask.Reminders, &models.TaskReminder{
+		vTicket.Reminders = append(vTicket.Reminders, &models.TicketReminder{
 			RelativePeriod: int64(duration.Seconds()),
 			RelativeTo:     models.ReminderRelationStartDate})
 	}
-	return vTask
+	return vTicket
 }
 
 func contains(array []string, str string) bool {

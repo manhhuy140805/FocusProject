@@ -122,7 +122,7 @@
 								@change="updatePreview"
 							>
 								<option
-									v-for="attr in TASK_ATTRIBUTES"
+									v-for="attr in TICKET_ATTRIBUTES"
 									:key="attr"
 									:value="attr"
 								>
@@ -142,14 +142,14 @@
 				<h3>{{ $t('migrate.csv.preview') }}</h3>
 				<p>{{ $t('migrate.csv.previewDescription', {count: previewResult.total_rows}) }}</p>
 
-				<div class="preview-tasks">
+				<div class="preview-tickets">
 					<div
-						v-for="(task, index) in previewTasks"
+						v-for="(ticket, index) in previewTickets"
 						:key="index"
 						@click.capture.prevent.stop
 					>
-						<SingleTaskInProject
-							:the-task="task"
+						<SingleTicketInProject
+							:the-ticket="ticket"
 							disabled
 							:can-mark-as-done="false"
 						/>
@@ -210,10 +210,10 @@ import {computed, nextTick, ref, watch} from 'vue'
 import {useI18n} from 'vue-i18n'
 
 import Message from '@/components/misc/Message.vue'
-import SingleTaskInProject from '@/components/tasks/partials/SingleTaskInProject.vue'
-import {createTaskDraft} from '@/helpers/task'
+import SingleTicketInProject from '@/components/tickets/partials/SingleTicketInProject.vue'
+import {createTicketDraft} from '@/helpers/ticket'
 
-import {TASK_ATTRIBUTES, SUPPORTED_DELIMITERS, SUPPORTED_DATE_FORMATS, type CsvImportDraft} from './csvImport'
+import {TICKET_ATTRIBUTES, SUPPORTED_DELIMITERS, SUPPORTED_DATE_FORMATS, type CsvImportDraft} from './csvImport'
 import {useDetectCsvMutation, usePreviewCsvMutation, useStartMigrationMutation} from '@/client/queries/migration'
 
 import {isRequestContextAbort} from '@/client/requestContext'
@@ -260,9 +260,9 @@ const config = ref<CsvImportDraft>({
 	mapping: [],
 })
 
-const previewTasks = computed(() => {
+const previewTickets = computed(() => {
 	if (!previewResult.value) return []
-	return (previewResult.value.tasks ?? []).map((pt, i) => createTaskDraft({
+	return (previewResult.value.tickets ?? []).map((pt, i) => createTicketDraft({
 		id: -(i + 1),
 		title: pt.title || t('migrate.csv.untitled'),
 		description: pt.description || '',
@@ -481,7 +481,7 @@ function resetToUpload() {
 	}
 }
 
-.preview-tasks {
+.preview-tickets {
 	margin-block-start: var(--space-4);
 }
 

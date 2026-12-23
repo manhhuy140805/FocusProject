@@ -33,16 +33,16 @@ func TestFilterComplexityLimits(t *testing.T) {
 		return strings.Repeat("(", depth) + "done = true" + strings.Repeat(")", depth)
 	}
 
-	t.Run("task filter: depth 100 passes", func(t *testing.T) {
-		filters, err := getTaskFiltersFromFilterString(parens(100), "UTC")
+	t.Run("ticket filter: depth 100 passes", func(t *testing.T) {
+		filters, err := getTicketFiltersFromFilterString(parens(100), "UTC")
 		require.NoError(t, err)
 		require.Len(t, filters, 1)
 	})
 
-	t.Run("task filter: depth 101 is rejected with a small byte size", func(t *testing.T) {
+	t.Run("ticket filter: depth 101 is rejected with a small byte size", func(t *testing.T) {
 		filter := parens(101)
 		require.Less(t, len(filter), 4096, "the depth check must reject independently of the byte cap")
-		_, err := getTaskFiltersFromFilterString(filter, "UTC")
+		_, err := getTicketFiltersFromFilterString(filter, "UTC")
 		require.Error(t, err)
 		var tooComplex *ErrFilterTooComplex
 		require.ErrorAs(t, err, &tooComplex)
@@ -56,14 +56,14 @@ func TestFilterComplexityLimits(t *testing.T) {
 	})
 
 	t.Run("time entry filter: normal nested control works", func(t *testing.T) {
-		cond, err := timeEntryFilterCond("(task_id = 1 && start_time = 1544500000) || task_id = 2", "UTC")
+		cond, err := timeEntryFilterCond("(ticket_id = 1 && start_time = 1544500000) || ticket_id = 2", "UTC")
 		require.NoError(t, err)
 		require.NotNil(t, cond)
 	})
 
 	t.Run("oversized input is rejected without being echoed", func(t *testing.T) {
 		filter := strings.Repeat("done = false && ", 1300) // ~20 KiB
-		_, err := getTaskFiltersFromFilterString(filter, "UTC")
+		_, err := getTicketFiltersFromFilterString(filter, "UTC")
 		require.Error(t, err)
 		var tooComplex *ErrFilterTooComplex
 		require.ErrorAs(t, err, &tooComplex)
@@ -80,7 +80,7 @@ func TestFilterComplexityLimits(t *testing.T) {
 			return filter
 		}
 
-		_, err := getTaskFiltersFromFilterString(oversized("project not in 1"), "UTC")
+		_, err := getTicketFiltersFromFilterString(oversized("project not in 1"), "UTC")
 		require.Error(t, err)
 		assert.True(t, IsErrFilterTooComplex(err))
 
@@ -94,7 +94,7 @@ func TestFilterComplexityLimits(t *testing.T) {
 		require.Less(t, len(filter), maxFilterBytes)
 		require.Greater(t, len(preprocessFilterString(filter)), maxFilterBytes)
 
-		_, err := getTaskFiltersFromFilterString(filter, "UTC")
+		_, err := getTicketFiltersFromFilterString(filter, "UTC")
 		require.Error(t, err)
 		assert.True(t, IsErrFilterTooComplex(err))
 
@@ -105,19 +105,19 @@ func TestFilterComplexityLimits(t *testing.T) {
 
 	t.Run("parens inside quotes do not count toward depth", func(t *testing.T) {
 		quoted := "'" + strings.Repeat("(", 200) + "'"
-		filters, err := getTaskFiltersFromFilterString("title = "+quoted+" && done = false", "UTC")
+		filters, err := getTicketFiltersFromFilterString("title = "+quoted+" && done = false", "UTC")
 		require.NoError(t, err)
 		require.Len(t, filters, 2)
 	})
 
 	t.Run("escaped quotes keep the quoted run intact", func(t *testing.T) {
-		_, err := getTaskFiltersFromFilterString("title = 'a \\'' "+strings.Repeat("( ", 150)+"done = false"+strings.Repeat(" )", 150), "UTC")
+		_, err := getTicketFiltersFromFilterString("title = 'a \\'' "+strings.Repeat("( ", 150)+"done = false"+strings.Repeat(" )", 150), "UTC")
 		require.Error(t, err)
 		assert.True(t, IsErrFilterTooComplex(err), "depth after a correctly terminated escaped-quote run must still be tracked")
 	})
 
 	t.Run("quotes inside comments do not hide nesting", func(t *testing.T) {
-		_, err := getTaskFiltersFromFilterString("// '\n"+parens(150)+"\n// '", "UTC")
+		_, err := getTicketFiltersFromFilterString("// '\n"+parens(150)+"\n// '", "UTC")
 		require.Error(t, err)
 		var tooComplex *ErrFilterTooComplex
 		require.ErrorAs(t, err, &tooComplex)
@@ -125,7 +125,7 @@ func TestFilterComplexityLimits(t *testing.T) {
 	})
 
 	t.Run("unmatched closing parenthesis is rejected", func(t *testing.T) {
-		_, err := getTaskFiltersFromFilterString("done = true)", "UTC")
+		_, err := getTicketFiltersFromFilterString("done = true)", "UTC")
 		require.Error(t, err)
 		assert.True(t, IsErrInvalidFilterExpression(err))
 	})
@@ -134,11 +134,11 @@ func TestFilterComplexityLimits(t *testing.T) {
 func TestErrFilterTooComplexHTTPErrorCode(t *testing.T) {
 	httpErr := (&ErrFilterTooComplex{Reason: "test"}).HTTPError()
 	assert.Equal(t, 4033, httpErr.Code)
-	assert.NotEqual(t, ErrCodeInvalidTaskRepeatInterval, httpErr.Code)
+	assert.NotEqual(t, ErrCodeInvalidTicketRepeatInterval, httpErr.Code)
 }
 
 func TestIsErrInvalidFilterMatchesParseErrors(t *testing.T) {
-	_, err := getTaskFiltersFromFilterString("done = true &&", "UTC")
+	_, err := getTicketFiltersFromFilterString("done = true &&", "UTC")
 	require.Error(t, err)
 	assert.True(t, IsErrInvalidFilterExpression(err), "the checker must match what the parse paths actually return")
 	assert.True(t, IsErrInvalidFilter(err))
@@ -147,7 +147,7 @@ func TestIsErrInvalidFilterMatchesParseErrors(t *testing.T) {
 	assert.True(t, IsErrInvalidFilter(&ErrFilterTooComplex{Reason: "test"}))
 }
 
-func TestMatchTasksToViewsOfFilterSkipsUnparsableFilter(t *testing.T) {
+func TestMatchTicketsToViewsOfFilterSkipsUnparsableFilter(t *testing.T) {
 	db.LoadAndAssertFixtures(t)
 	s := db.NewSession()
 	defer s.Close()
@@ -155,13 +155,13 @@ func TestMatchTasksToViewsOfFilterSkipsUnparsableFilter(t *testing.T) {
 	filter := &SavedFilter{
 		ID:      1,
 		OwnerID: 1,
-		Filters: &TaskCollection{Filter: "done = "},
+		Filters: &TicketCollection{Filter: "done = "},
 	}
 	view := &ProjectView{ID: 999}
-	task := &Task{ID: 1, ProjectID: 1}
+	ticket := &Ticket{ID: 1, ProjectID: 1}
 	accessByProject := map[int64]map[int64]bool{1: {1: true}}
 
-	matched, err := matchTasksToViewsOfFilter(s, []*Task{task}, filter, []*ProjectView{view}, accessByProject, "UTC")
+	matched, err := matchTicketsToViewsOfFilter(s, []*Ticket{ticket}, filter, []*ProjectView{view}, accessByProject, "UTC")
 	require.NoError(t, err, "an unparsable saved filter must be skipped, not fail the fetch")
 	assert.Empty(t, matched)
 }

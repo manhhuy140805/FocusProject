@@ -39,9 +39,9 @@ func answerSyncCollection(ctx propContext, u *user.User, calendar caldavpkg.Cale
 	for _, resource := range memberResources(projectID, changes.Calendar.Owner, changes.Changed) {
 		ms.responses = append(ms.responses, resource.dav().answer(ctx, props))
 	}
-	for _, task := range changes.Deleted {
+	for _, ticket := range changes.Deleted {
 		ms.responses = append(ms.responses, statusResponse{
-			href:   taskURL(projectID, task),
+			href:   ticketURL(projectID, ticket),
 			status: http.StatusNotFound,
 		})
 	}

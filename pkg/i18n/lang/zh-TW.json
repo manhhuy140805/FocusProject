@@ -70,7 +70,7 @@
 				}
 			}
 		},
-		"task": {
+		"ticket": {
 			"reminder": {
 				"subject": "「%[1]s」(%[2]s) 提醒",
 				"message": "任務「%[1]s」(%[2]s) 提醒。"
@@ -159,7 +159,7 @@
 			"have_nice_day": "祝您有美好的一天！",
 			"copy_url": "如果上方按鈕無法使用，請將以下網址複製到瀏覽器的網址列中：",
 			"actions": {
-				"open_task": "在 Vikunja 中開啟任務",
+				"open_ticket": "在 Vikunja 中開啟任務",
 				"open_vikunja": "開啟 Vikunja",
 				"open_project": "開啟專案",
 				"open_team": "開啟團隊",
@@ -173,7 +173,7 @@
 				"left_comment": "%[1]s 留下了一則評論",
 				"mentioned_you_comment": "%[1]s 在評論中提及了您",
 				"mentioned_you": "%[1]s 提及了您",
-				"mentioned_you_new_task": "%[1]s 在新任務中提及了您"
+				"mentioned_you_new_ticket": "%[1]s 在新任務中提及了您"
 			}
 		}
 	},

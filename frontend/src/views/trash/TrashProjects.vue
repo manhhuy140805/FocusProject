@@ -169,7 +169,7 @@ import {
 } from '@/client/queries/trash'
 import {useDeletedLabel} from '@/composables/useDeletedLabel'
 import {useTrashList} from '@/composables/useTrashList'
-import {getHexColor} from '@/helpers/task'
+import {getHexColor} from '@/helpers/ticket'
 import {formatDateLong} from '@/helpers/time/formatDate'
 
 const deletedLabel = useDeletedLabel({

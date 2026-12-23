@@ -129,9 +129,9 @@ it('creates through the scoped operation and stales every page of only that scop
 })
 it('reads the available events from the operation matching the scope', async () => {
 	const client = new QueryClient()
-	sdk.webhooksEventsList.mockResolvedValue({data: ['task.created']})
+	sdk.webhooksEventsList.mockResolvedValue({data: ['ticket.created']})
 	sdk.userWebhooksEvents.mockResolvedValue({data: undefined})
-	expect(await client.fetchQuery(webhookEventsQuery('project'))).toEqual(['task.created'])
+	expect(await client.fetchQuery(webhookEventsQuery('project'))).toEqual(['ticket.created'])
 	expect(await client.fetchQuery(webhookEventsQuery('user'))).toEqual([])
 	expect(sdk.webhooksEventsList).toHaveBeenCalledWith({signal: expect.anything()})
 	expect(sdk.userWebhooksEvents).toHaveBeenCalledWith({signal: expect.anything()})

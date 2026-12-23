@@ -10,11 +10,11 @@ import Popup from '@/components/misc/Popup.vue'
 import {useAuthStore} from '@/stores/auth'
 
 type ReactionSubject = {
-	entityKind: 'tasks',
-	taskId?: never,
+	entityKind: 'tickets',
+	ticketId?: never,
 } | {
 	entityKind: 'comments',
-	taskId: number,
+	ticketId: number,
 }
 
 const props = withDefaults(defineProps<ReactionSubject & {
@@ -42,14 +42,14 @@ async function setReaction(value: string, remove: boolean) {
 	const input: ReactionInput = props.entityKind === 'comments'
 		? {
 			kind: 'comments',
-			taskId: props.taskId,
+			ticketId: props.ticketId,
 			id: props.entityId,
 			value,
 			remove,
 			user,
 		}
 		: {
-			kind: 'tasks',
+			kind: 'tickets',
 			id: props.entityId,
 			value,
 			remove,

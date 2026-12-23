@@ -27,66 +27,66 @@ func TestIsReady(t *testing.T) {
 	const viewID int64 = 7
 
 	cases := []struct {
-		name string
-		task *client.Task
-		want bool
+		name   string
+		ticket *client.Ticket
+		want   bool
 	}{
 		{
 			name: "in todo, no relations -> ready",
-			task: &client.Task{
+			ticket: &client.Ticket{
 				ID:      1,
 				Buckets: []*client.Bucket{{ID: todoBucket, ProjectViewID: viewID}},
 			},
 			want: true,
 		},
 		{
-			name: "subtask with only parenttask + blocking -> ready",
-			task: &client.Task{
+			name: "subticket with only parentticket + blocking -> ready",
+			ticket: &client.Ticket{
 				ID:      2,
 				Buckets: []*client.Bucket{{ID: todoBucket, ProjectViewID: viewID}},
-				RelatedTasks: map[string][]*client.Task{
-					"parenttask": {{ID: 1, Done: false}},
-					"blocking":   {{ID: 3, Done: false}},
+				RelatedTickets: map[string][]*client.Ticket{
+					"parentticket": {{ID: 1, Done: false}},
+					"blocking":     {{ID: 3, Done: false}},
 				},
 			},
 			want: true,
 		},
 		{
-			name: "blocked by incomplete task -> not ready",
-			task: &client.Task{
+			name: "blocked by incomplete ticket -> not ready",
+			ticket: &client.Ticket{
 				ID:      3,
 				Buckets: []*client.Bucket{{ID: todoBucket, ProjectViewID: viewID}},
-				RelatedTasks: map[string][]*client.Task{
+				RelatedTickets: map[string][]*client.Ticket{
 					"blocked": {{ID: 2, Done: false}},
 				},
 			},
 			want: false,
 		},
 		{
-			name: "blocked by completed task -> ready",
-			task: &client.Task{
+			name: "blocked by completed ticket -> ready",
+			ticket: &client.Ticket{
 				ID:      3,
 				Buckets: []*client.Bucket{{ID: todoBucket, ProjectViewID: viewID}},
-				RelatedTasks: map[string][]*client.Task{
+				RelatedTickets: map[string][]*client.Ticket{
 					"blocked": {{ID: 2, Done: true}},
 				},
 			},
 			want: true,
 		},
 		{
-			name: "blocked by scrapped task -> ready",
-			task: &client.Task{
+			name: "blocked by scrapped ticket -> ready",
+			ticket: &client.Ticket{
 				ID:      3,
 				Buckets: []*client.Bucket{{ID: todoBucket, ProjectViewID: viewID}},
-				RelatedTasks: map[string][]*client.Task{
+				RelatedTickets: map[string][]*client.Ticket{
 					"blocked": {{ID: 99, Done: false}},
 				},
 			},
 			want: true,
 		},
 		{
-			name: "done task -> not ready",
-			task: &client.Task{
+			name: "done ticket -> not ready",
+			ticket: &client.Ticket{
 				ID:      4,
 				Done:    true,
 				Buckets: []*client.Bucket{{ID: todoBucket, ProjectViewID: viewID}},
@@ -95,7 +95,7 @@ func TestIsReady(t *testing.T) {
 		},
 		{
 			name: "in another bucket -> not ready",
-			task: &client.Task{
+			ticket: &client.Ticket{
 				ID:      5,
 				Buckets: []*client.Bucket{{ID: 99, ProjectViewID: viewID}},
 			},
@@ -103,10 +103,10 @@ func TestIsReady(t *testing.T) {
 		},
 		{
 			name: "blocked by mix of done and incomplete -> not ready",
-			task: &client.Task{
+			ticket: &client.Ticket{
 				ID:      6,
 				Buckets: []*client.Bucket{{ID: todoBucket, ProjectViewID: viewID}},
-				RelatedTasks: map[string][]*client.Task{
+				RelatedTickets: map[string][]*client.Ticket{
 					"blocked": {{ID: 7, Done: true}, {ID: 8, Done: false}},
 				},
 			},
@@ -115,49 +115,49 @@ func TestIsReady(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := isReady(tc.task, todoBucket, viewID, map[int64]bool{99: true}); got != tc.want {
+			if got := isReady(tc.ticket, todoBucket, viewID, map[int64]bool{99: true}); got != tc.want {
 				t.Fatalf("isReady = %v, want %v", got, tc.want)
 			}
 		})
 	}
 }
 
-// TestIsReady_SubtaskWithBlockedSibling pins the scenario from the bug
-// report: two tasks share a parent; one has no "blocked" entry and is
+// TestIsReady_SubticketWithBlockedSibling pins the scenario from the bug
+// report: two tickets share a parent; one has no "blocked" entry and is
 // ready; the other is blocked by the first and is not ready. Once the
 // first completes, the second becomes ready.
-func TestIsReady_SubtaskWithBlockedSibling(t *testing.T) {
+func TestIsReady_SubticketWithBlockedSibling(t *testing.T) {
 	const todoBucket int64 = 11
 	const viewID int64 = 7
 	bucket := []*client.Bucket{{ID: todoBucket, ProjectViewID: viewID}}
 
-	// Task #2: subtask of #1, blocks #3. No "blocked" relations of its own.
-	taskTwo := &client.Task{
+	// Ticket #2: subticket of #1, blocks #3. No "blocked" relations of its own.
+	ticketTwo := &client.Ticket{
 		ID: 2, Done: false, Buckets: bucket,
-		RelatedTasks: map[string][]*client.Task{
-			"parenttask": {{ID: 1, Done: false}},
-			"blocking":   {{ID: 3, Done: false}},
+		RelatedTickets: map[string][]*client.Ticket{
+			"parentticket": {{ID: 1, Done: false}},
+			"blocking":     {{ID: 3, Done: false}},
 		},
 	}
-	// Task #3: subtask of #1, blocked by #2.
-	taskThree := &client.Task{
+	// Ticket #3: subticket of #1, blocked by #2.
+	ticketThree := &client.Ticket{
 		ID: 3, Done: false, Buckets: bucket,
-		RelatedTasks: map[string][]*client.Task{
-			"parenttask": {{ID: 1, Done: false}},
-			"blocked":    {{ID: 2, Done: false}},
+		RelatedTickets: map[string][]*client.Ticket{
+			"parentticket": {{ID: 1, Done: false}},
+			"blocked":      {{ID: 2, Done: false}},
 		},
 	}
 
-	if !isReady(taskTwo, todoBucket, viewID, nil) {
-		t.Fatal("task #2 should be ready (no incomplete blockers)")
+	if !isReady(ticketTwo, todoBucket, viewID, nil) {
+		t.Fatal("ticket #2 should be ready (no incomplete blockers)")
 	}
-	if isReady(taskThree, todoBucket, viewID, nil) {
-		t.Fatal("task #3 should not be ready (blocked by incomplete #2)")
+	if isReady(ticketThree, todoBucket, viewID, nil) {
+		t.Fatal("ticket #3 should not be ready (blocked by incomplete #2)")
 	}
 
 	// Now complete #2 and reflect that in #3's relation snapshot.
-	taskThree.RelatedTasks["blocked"][0].Done = true
-	if !isReady(taskThree, todoBucket, viewID, nil) {
-		t.Fatal("task #3 should be ready once #2 is done")
+	ticketThree.RelatedTickets["blocked"][0].Done = true
+	if !isReady(ticketThree, todoBucket, viewID, nil) {
+		t.Fatal("ticket #3 should be ready once #2 is done")
 	}
 }

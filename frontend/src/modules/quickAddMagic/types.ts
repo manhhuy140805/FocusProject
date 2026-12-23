@@ -5,7 +5,7 @@ export interface repeatParsedResult {
 	repeats: IRepeatAfter | null,
 }
 
-export interface ParsedTaskText {
+export interface ParsedTicketText {
 	text: string,
 	date: Date | null,
 	labels: string[],

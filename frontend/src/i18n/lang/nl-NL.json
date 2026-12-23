@@ -149,8 +149,8 @@
 				"discoverableByEmail": "Andere gebruikers toestaan mij als lid toe te voegen aan teams of projecten door mijn volledige e-mail te zoeken",
 				"playSoundWhenDone": "Een geluid afspelen wanneer taken als voltooid gemarkeerd worden",
 				"allowIconChanges": "Toon speciale logo's op bepaalde momenten",
-				"alwaysShowBucketTaskCount": "Toon altijd aantal taken bij Kanban categorieën",
-				"defaultTaskRelationType": "Standaard taak relatietype",
+				"alwaysShowBucketTicketCount": "Toon altijd aantal taken bij Kanban categorieën",
+				"defaultTicketRelationType": "Standaard taak relatietype",
 				"weekStart": "Week begint op",
 				"weekStartSunday": "Zondag",
 				"weekStartMonday": "Maandag",
@@ -163,7 +163,7 @@
 				"defaultProject": "Standaardproject",
 				"defaultView": "Standaardweergave",
 				"timezone": "Tijdzone",
-				"overdueTasksRemindersTime": "Tijdstip herinneringsmail voor achterstallige taken",
+				"overdueTicketsRemindersTime": "Tijdstip herinneringsmail voor achterstallige taken",
 				"quickAddDefaultReminders": "Standaardherinneringen voor Snel Toevoegen",
 				"quickAddDefaultRemindersDescription": "Deze herinneringen worden automatisch toegevoegd aan elke taak die is gemaakt via Magisch Snel Toevoegen met een vervaldatum.",
 				"quickAddDefaultRemindersHint": "Voeg herinnering(en) toe ten opzichte van de vervaldatum van de taak. Laat leeg om uit te schakelen.",
@@ -190,7 +190,7 @@
 			},
 			"sections": {
 				"personalInformation": "Persoonlijke gegevens",
-				"taskAndNotifications": "Projecten & taken",
+				"ticketAndNotifications": "Projecten & taken",
 				"privacy": "Privacy",
 				"localization": "Lokalisatie",
 				"appearance": "Uiterlijk & gedrag",
@@ -288,7 +288,7 @@
 				"presets": {
 					"title": "Snelle voorkeursinstellingen",
 					"readOnly": "Alleen-lezen",
-					"tasks": "Taakbeheer",
+					"tickets": "Taakbeheer",
 					"projects": "Projectmanagement",
 					"fullAccess": "Volledige toegang"
 				},
@@ -364,7 +364,7 @@
 		"shared": "Gedeelde projecten",
 		"noDescriptionAvailable": "Geen projectbeschrijving beschikbaar.",
 		"inboxTitle": "Inbox",
-		"myOpenTasksFilterTitle": "Mijn open taken",
+		"myOpenTicketsFilterTitle": "Mijn open taken",
 		"favorite": "Project toevoegen aan favorieten",
 		"unfavorite": "Project verwijderen uit favorieten",
 		"openSettingsMenu": "Open projectinstellingenmenu",
@@ -474,8 +474,8 @@
 			"add": "Toevoegen",
 			"addPlaceholder": "Taak toevoegen…",
 			"empty": "Dit project is momenteel leeg.",
-			"newTaskCta": "Taak aanmaken.",
-			"editTask": "Taak bewerken",
+			"newTicketCta": "Taak aanmaken.",
+			"editTicket": "Taak bewerken",
 			"sort": "Sorteren"
 		},
 		"gantt": {
@@ -486,24 +486,24 @@
 			"day": "Dag",
 			"hour": "Uur",
 			"chartLabel": "Project Gantt-diagram",
-			"taskBarsForRow": "Taakbalken voor rij {rowId}",
-			"taskBarLabel": "Taak: {task}. Van {startDate} tot {endDate}. {dateType}. Klik om te bewerken, sleep om te verplaatsen.",
+			"ticketBarsForRow": "Taakbalken voor rij {rowId}",
+			"ticketBarLabel": "Taak: {ticket}. Van {startDate} tot {endDate}. {dateType}. Klik om te bewerken, sleep om te verplaatsen.",
 			"scheduledDates": "Geplande datums",
 			"estimatedDates": "Geschatte datums",
-			"resizeStartDate": "Grootte van startdatum wijzigen voor taak {task}",
-			"resizeEndDate": "Grootte van einddatum wijzigen voor taak {task}",
+			"resizeStartDate": "Grootte van startdatum wijzigen voor taak {ticket}",
+			"resizeEndDate": "Grootte van einddatum wijzigen voor taak {ticket}",
 			"timelineHeader": "Tijdlijn kop met maanden en dagen",
 			"monthsRow": "Rij met maanden",
 			"daysRow": "Rij met dagen",
 			"monthLabel": "Maand: {month}",
 			"dayLabel": "Dag: {date}, {weekday}",
 			"dayLabelToday": "Vandaag: {date}, {weekday}",
-			"taskAriaLabel": "Taak: {task}",
-			"taskAriaLabelById": "Taak {id}",
+			"ticketAriaLabel": "Taak: {ticket}",
+			"ticketAriaLabelById": "Taak {id}",
 			"partialDatesStart": "Alleen startdatum (open-einde)",
 			"partialDatesEnd": "Alleen einddatum (open-einde)",
-			"expandGroup": "Groep uitklappen: {task}",
-			"collapseGroup": "Groep inklappen: {task}",
+			"expandGroup": "Groep uitklappen: {ticket}",
+			"collapseGroup": "Groep inklappen: {ticket}",
 			"toggleRelationArrows": "Relatiepijlen wisselen"
 		},
 		"table": {
@@ -522,9 +522,9 @@
 			"defaultBucketHint": "Bij het maken van taken zonder een categorie op te geven, worden ze aan deze categorie toegevoegd.",
 			"defaultBucketSavedSuccess": "Standaardcategorie succesvol opgeslagen.",
 			"deleteLast": "Je kunt de laatste categorie niet verwijderen.",
-			"addTaskPlaceholder": "Voer de nieuwe taaktitel in…",
-			"addTask": "Taak toevoegen",
-			"addAnotherTask": "Nog een taak toevoegen",
+			"addTicketPlaceholder": "Voer de nieuwe taaktitel in…",
+			"addTicket": "Taak toevoegen",
+			"addAnotherTicket": "Nog een taak toevoegen",
 			"addBucket": "Maak een categorie",
 			"addBucketPlaceholder": "Voer de nieuwe categorietitel in…",
 			"deleteHeaderBucket": "Categorie verwijderen",
@@ -864,8 +864,8 @@
 			"horizontalRuleTooltip": "Een sectie verdelen.",
 			"text": "Tekst",
 			"textTooltip": "Begin met typen van platte tekst.",
-			"taskList": "Takenlijst",
-			"taskListTooltip": "Volg taken met een to-do-lijst.",
+			"ticketList": "Takenlijst",
+			"ticketListTooltip": "Volg taken met een to-do-lijst.",
 			"undo": "Herstel",
 			"redo": "Herhalen",
 			"placeholder": "Begin met typen of druk op '/' voor meer opties…",
@@ -972,7 +972,7 @@
 			}
 		}
 	},
-	"task": {
+	"ticket": {
 		"new": "Taak aanmaken",
 		"createSuccess": "De taak is succesvol aangemaakt.",
 		"bulkCreateUnexpectedResponse": "De server meldde een onverwacht aantal aangemaakte taken.",
@@ -991,7 +991,7 @@
 			"overdue": "Toon achterstallige taken",
 			"fromuntil": "Taken van {from} tot {until}",
 			"select": "Selecteer datumbereik",
-			"noTasks": "Niets te doen - fijne dag!",
+			"noTickets": "Niets te doen - fijne dag!",
 			"filterByLabel": "Gefilterd op label {label}",
 			"clearLabelFilter": "Wis labelfilter",
 			"savedFilterIgnored": "Je opgeslagen startpagina-filter wordt niet toegepast als je taken bekijkt per label."
@@ -1020,9 +1020,9 @@
 			"belongsToProject": "Deze taak hoort bij project '{project}'",
 			"back": "Terug naar project",
 			"due": "Vervalt {at}",
-			"closeTaskDetail": "Sluit taakdetails",
+			"closeTicketDetail": "Sluit taakdetails",
 			"title": "Taakdetails",
-			"markAsDone": "Markeer '{task}' als gereed",
+			"markAsDone": "Markeer '{ticket}' als gereed",
 			"scrollToBottom": "Scroll naar beneden",
 			"actions": {
 				"timeTracking": "Tijd registreren",
@@ -1044,7 +1044,7 @@
 			"percentDone": "Voortgang",
 			"priority": "Prioriteit",
 			"project": "Project",
-			"relatedTasks": "Verwante Taken",
+			"relatedTickets": "Verwante Taken",
 			"reminders": "Herinneringen",
 			"repeat": "Herhalen",
 			"comment": "{count} reactie | {count} reacties",
@@ -1058,14 +1058,14 @@
 		"subscription": {
 			"subscribedProject": "Je bent momenteel geabonneerd op dit project en ontvangt meldingen bij wijzigingen.",
 			"notSubscribedProject": "Je bent niet geabonneerd op dit project en ontvangt geen meldingen bij wijzigingen.",
-			"subscribedTask": "Je bent momenteel geabonneerd op deze taak en ontvangt meldingen bij wijzigingen.",
-			"notSubscribedTask": "Je bent niet geabonneerd op deze taak en ontvangt geen meldingen bij wijzigingen.",
+			"subscribedTicket": "Je bent momenteel geabonneerd op deze taak en ontvangt meldingen bij wijzigingen.",
+			"notSubscribedTicket": "Je bent niet geabonneerd op deze taak en ontvangt geen meldingen bij wijzigingen.",
 			"subscribe": "Abonneren",
 			"unsubscribe": "Afmelden",
 			"subscribeSuccessProject": "Je bent nu geabonneerd op dit project",
 			"unsubscribeSuccessProject": "Je bent nu uitgeschreven voor dit project",
-			"subscribeSuccessTask": "Je bent nu geabonneerd op deze taak",
-			"unsubscribeSuccessTask": "Je bent nu uitgeschreven voor deze taak"
+			"subscribeSuccessTicket": "Je bent nu geabonneerd op deze taak",
+			"unsubscribeSuccessTicket": "Je bent nu uitgeschreven voor deze taak"
 		},
 		"attachment": {
 			"title": "Bijlagen",
@@ -1151,10 +1151,10 @@
 			"delete": "Taak relatie verwijderen",
 			"deleteText1": "Weet je zeker dat je deze taakrelatie wilt verwijderen?",
 			"select": "Selecteer een relatietype",
-			"taskRequired": "Selecteer een taak of voer een nieuwe taaktitel in.",
+			"ticketRequired": "Selecteer een taak of voer een nieuwe taaktitel in.",
 			"kinds": {
-				"subtask": "Subtaak | Subtaken",
-				"parenttask": "Bovenliggende taak | Bovenliggende taken",
+				"subticket": "Subtaak | Subtaken",
+				"parentticket": "Bovenliggende taak | Bovenliggende taken",
 				"related": "Gerelateerde taak | Gerelateerde taken",
 				"duplicateof": "Duplicaat van | Duplicaten van",
 				"duplicates": "Duplicaten | Duplicaten",
@@ -1277,7 +1277,7 @@
 		"toggleMenu": "Menu in-/uitschakelen",
 		"quickSearch": "Open de zoek-/snelle actiebalk",
 		"then": "vervolgens",
-		"task": {
+		"ticket": {
 			"title": "Taakpagina",
 			"done": "Markeer taak voltooid/onvoltooid",
 			"assign": "Deze taak toewijzen aan een gebruiker",
@@ -1322,12 +1322,12 @@
 		},
 		"gantt": {
 			"title": "Gannt diagram",
-			"moveTaskLeft": "Verplaats taak naar eerdere datum",
-			"moveTaskRight": "Verplaats taak naar latere datum",
-			"expandTaskLeft": "Uitbreiden taak startdatum eerder",
-			"expandTaskRight": "Uitbreiden taak einddatum later",
-			"shrinkTaskLeft": "Verklein taak vanaf startdatum",
-			"shrinkTaskRight": "Verklein taak vanaf einddatum"
+			"moveTicketLeft": "Verplaats taak naar eerdere datum",
+			"moveTicketRight": "Verplaats taak naar latere datum",
+			"expandTicketLeft": "Uitbreiden taak startdatum eerder",
+			"expandTicketRight": "Uitbreiden taak einddatum later",
+			"shrinkTicketLeft": "Verklein taak vanaf startdatum",
+			"shrinkTicketRight": "Verklein taak vanaf einddatum"
 		}
 	},
 	"menu": {
@@ -1370,18 +1370,18 @@
 		"notLoggedIn": "Log eerst in op het Vikunja hoofdscherm.",
 		"commands": "Opdrachten",
 		"placeholder": "Typ een opdracht of zoek…",
-		"tasks": "Taken",
+		"tickets": "Taken",
 		"projects": "Projecten",
 		"teams": "Teams",
 		"labels": "Labels",
 		"newProject": "Voer de titel in van het nieuwe project…",
-		"newTask": "Voer de titel van de nieuwe taak in…",
+		"newTicket": "Voer de titel van de nieuwe taak in…",
 		"newTeam": "Voer de naam van het nieuwe team in…",
-		"createTask": "Maak een taak in het huidige project ({title})",
+		"createTicket": "Maak een taak in het huidige project ({title})",
 		"createProject": "Project aanmaken",
 		"results": "Geen resultaten | {count} resultaat | {count} resultaten",
 		"cmds": {
-			"newTask": "Nieuwe taak",
+			"newTicket": "Nieuwe taak",
 			"newProject": "Nieuw project",
 			"newTeam": "Nieuw team"
 		}
@@ -1501,8 +1501,8 @@
 		"logTime": "Tijd loggen",
 		"editEntry": "Invoer bewerken",
 		"form": {
-			"task": "Taak",
-			"taskSearch": "Zoek een taak…",
+			"ticket": "Taak",
+			"ticketSearch": "Zoek een taak…",
 			"commentPlaceholder": "Waar heb je aan gewerkt?",
 			"save": "Invoer opslaan",
 			"startTimer": "Timer starten",
@@ -1510,7 +1510,7 @@
 			"smartFill": "Invullen met vorige invoer"
 		},
 		"list": {
-			"emptyTask": "Nog geen tijd geregistreerd voor deze taak.",
+			"emptyTicket": "Nog geen tijd geregistreerd voor deze taak.",
 			"emptyFiltered": "Geen tijd bijgehouden voor de geselecteerde filters.",
 			"total": "Totaal",
 			"time": "Tijd",
@@ -1535,7 +1535,7 @@
 		"title": "Beheer",
 		"labels": {
 			"users": "Gebruikers",
-			"tasks": "Taken"
+			"tickets": "Taken"
 		},
 		"overview": {
 			"shares": "Deelbare koppelingen",

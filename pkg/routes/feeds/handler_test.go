@@ -61,14 +61,14 @@ func TestNotificationsAtomFeed(t *testing.T) {
 		assert.Contains(t, doc.Title, "User 1", "feed title should include the user's name")
 	})
 
-	t.Run("renders task assigned notification", func(t *testing.T) {
+	t.Run("renders ticket assigned notification", func(t *testing.T) {
 		s := db.NewSession()
 		defer s.Close()
 
 		u := &user.User{ID: 1, Name: "User 1", Username: "user1", Language: "en"}
-		n := &models.TaskAssignedNotification{
+		n := &models.TicketAssignedNotification{
 			Doer:     &user.User{ID: 2, Username: "user2"},
-			Task:     &models.Task{ID: 1, Title: "Assigned task"},
+			Ticket:   &models.Ticket{ID: 1, Title: "Assigned ticket"},
 			Assignee: u,
 			Target:   u,
 		}
@@ -83,7 +83,7 @@ func TestNotificationsAtomFeed(t *testing.T) {
 
 		atom, err := BuildNotificationsAtomFeed(s, u)
 		require.NoError(t, err)
-		assert.Contains(t, atom, "You have been assigned to &#34;Assigned task&#34;")
+		assert.Contains(t, atom, "You have been assigned to &#34;Assigned ticket&#34;")
 	})
 
 	t.Run("returns 401 when context has no authenticated user", func(t *testing.T) {

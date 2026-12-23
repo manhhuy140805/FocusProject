@@ -69,15 +69,15 @@ useTitle(() => t('project.delete.title', {project: project?.value?.title}))
 
 const trashNotice = computed(() => {
 	const subProjects = count.value?.sub_projects ?? 0
-	const tasks = t('project.delete.tasks', count.value?.tasks ?? 0)
+	const tickets = t('project.delete.tickets', count.value?.tickets ?? 0)
 	return subProjects > 0
 		? t('project.delete.toTrashWithSubProjects', {
 			subProjects: t('project.delete.subProjects', subProjects),
-			tasks,
+			tickets,
 			days: TRASH_RETENTION_DAYS,
 		})
 		: t('project.delete.toTrash', {
-			tasks,
+			tickets,
 			days: TRASH_RETENTION_DAYS,
 		})
 })
@@ -101,7 +101,7 @@ async function deleteProject() {
 	}
 	await router.push({name: 'home'})
 	success({message: t('project.delete.success')}, [{
-		title: t('task.undo'),
+		title: t('ticket.undo'),
 		callback: () => restoreMutation.mutate(id),
 	}], {takeFocus: true})
 }

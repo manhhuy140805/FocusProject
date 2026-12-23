@@ -1,5 +1,5 @@
 - id: 1
-  entity_type: 3 # Task
+  entity_type: 3 # Ticket
   entity_id: 2
   user_id: 1
   created: 2021-02-01 15:13:12
@@ -9,7 +9,7 @@
   user_id: 6
   created: 2021-02-01 15:13:12
 - id: 4
-  entity_type: 3 # Task
+  entity_type: 3 # Ticket
   entity_id: 22 # belongs to project 13
   user_id: 6
   created: 2021-02-01 15:13:12
@@ -19,7 +19,7 @@
   user_id: 6
   created: 2021-02-01 15:13:12
 - id: 7
-  entity_type: 3 # Task
+  entity_type: 3 # Ticket
   entity_id: 26
   user_id: 6
   created: 2021-02-01 15:13:12
@@ -29,7 +29,7 @@
   user_id: 6
   created: 2021-02-01 15:13:12
 - id: 9
-  entity_type: 3 # Task
+  entity_type: 3 # Ticket
   entity_id: 18
   user_id: 6
   created: 2021-02-01 15:13:12
@@ -38,44 +38,44 @@
   entity_id: 9
   user_id: 6
   created: 2021-02-01 15:13:12
-# Subscription on the soft-deleted task 51 for the negative CTE test
+# Subscription on the soft-deleted ticket 51 for the negative CTE test
 - id: 11
-  entity_type: 3 # Task
+  entity_type: 3 # Ticket
   entity_id: 51
   user_id: 1
   created: 2021-02-01 15:13:12
 - id: 12
-  entity_type: 3 # Task
+  entity_type: 3 # Ticket
   entity_id: 5
   user_id: 1
   created: 2021-02-01 15:13:12
 - id: 13
-  entity_type: 3 # Task
+  entity_type: 3 # Ticket
   entity_id: 6
   user_id: 1
   created: 2021-02-01 15:13:12
 - id: 14
-  entity_type: 3 # Task
+  entity_type: 3 # Ticket
   entity_id: 27
   user_id: 1
   created: 2021-02-01 15:13:12
 - id: 15
-  entity_type: 3 # Task
+  entity_type: 3 # Ticket
   entity_id: 30
   user_id: 1
   created: 2021-02-01 15:13:12
 - id: 16
-  entity_type: 3 # Task
+  entity_type: 3 # Ticket
   entity_id: 30
   user_id: 2
   created: 2021-02-01 15:13:12
 - id: 17
-  entity_type: 3 # Task
+  entity_type: 3 # Ticket
   entity_id: 35
   user_id: 2
   created: 2021-02-01 15:13:12
 - id: 18
-  entity_type: 3 # Task
+  entity_type: 3 # Ticket
   entity_id: 36
   user_id: 2
   created: 2021-02-01 15:13:12

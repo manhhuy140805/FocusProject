@@ -59,14 +59,14 @@ var (
 	collectionReport           = handle(resolveCollection, reportCollection)
 	collectionMethodNotAllowed = handle(resolveCollection, methodNotAllowed)
 
-	taskOptions          = handle(resolveTask, serveOptions)
-	taskGet              = handle(resolveTask, getTask)
-	taskPut              = handle(resolveTask, putTask)
-	taskDelete           = handle(resolveTask, deleteTask)
-	taskPropfind         = handle(resolveTask, propfindTask)
-	taskPropPatch        = handle(resolveTask, propPatchTask)
-	taskReport           = handle(resolveTask, reportTask)
-	taskMethodNotAllowed = handle(resolveTask, methodNotAllowed)
+	ticketOptions          = handle(resolveTicket, serveOptions)
+	ticketGet              = handle(resolveTicket, getTicket)
+	ticketPut              = handle(resolveTicket, putTicket)
+	ticketDelete           = handle(resolveTicket, deleteTicket)
+	ticketPropfind         = handle(resolveTicket, propfindTicket)
+	ticketPropPatch        = handle(resolveTicket, propPatchTicket)
+	ticketReport           = handle(resolveTicket, reportTicket)
+	ticketMethodNotAllowed = handle(resolveTicket, methodNotAllowed)
 )
 
 func handle[T target](resolve func(*echo.Context, *user.User) (T, error), serve func(*echo.Context, *user.User, T) error) echo.HandlerFunc {
@@ -96,7 +96,7 @@ func readBody(c *echo.Context, u *user.User, t target, limit int) ([]byte, error
 }
 
 // A missing object answers 404 whatever the body holds.
-func readObjectBody(c *echo.Context, u *user.User, t taskTarget, limit int) (*taskResource, []byte, error) {
+func readObjectBody(c *echo.Context, u *user.User, t ticketTarget, limit int) (*ticketResource, []byte, error) {
 	object, err := objectResource(u, t)
 	if err != nil {
 		return nil, nil, err

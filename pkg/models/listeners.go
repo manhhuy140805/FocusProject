@@ -38,55 +38,55 @@ import (
 
 // RegisterListeners registers all event listeners
 func RegisterListeners() {
-	events.RegisterListener((&TaskCommentCreatedEvent{}).Name(), &SendTaskCommentNotification{})
-	events.RegisterListener((&TaskAssigneeCreatedEvent{}).Name(), &SendTaskAssignedNotification{})
-	events.RegisterListener((&TaskCreatedEvent{}).Name(), &SendTaskCreatedNotification{})
-	events.RegisterListener((&TaskDeletedEvent{}).Name(), &SendTaskDeletedNotification{})
+	events.RegisterListener((&TicketCommentCreatedEvent{}).Name(), &SendTicketCommentNotification{})
+	events.RegisterListener((&TicketAssigneeCreatedEvent{}).Name(), &SendTicketAssignedNotification{})
+	events.RegisterListener((&TicketCreatedEvent{}).Name(), &SendTicketCreatedNotification{})
+	events.RegisterListener((&TicketDeletedEvent{}).Name(), &SendTicketDeletedNotification{})
 	events.RegisterListener((&ProjectCreatedEvent{}).Name(), &SendProjectCreatedNotification{})
 	events.RegisterListener((&TeamMemberAddedEvent{}).Name(), &SendTeamMemberAddedNotification{})
-	events.RegisterListener((&TaskCommentUpdatedEvent{}).Name(), &HandleTaskCommentEditMentions{})
-	events.RegisterListener((&TaskCreatedEvent{}).Name(), &HandleTaskCreateMentions{})
-	events.RegisterListener((&TaskUpdatedEvent{}).Name(), &HandleTaskUpdatedMentions{})
+	events.RegisterListener((&TicketCommentUpdatedEvent{}).Name(), &HandleTicketCommentEditMentions{})
+	events.RegisterListener((&TicketCreatedEvent{}).Name(), &HandleTicketCreateMentions{})
+	events.RegisterListener((&TicketUpdatedEvent{}).Name(), &HandleTicketUpdatedMentions{})
 	events.RegisterListener((&UserDataExportRequestedEvent{}).Name(), &HandleUserDataExport{})
-	events.RegisterListener((&TaskCommentCreatedEvent{}).Name(), &HandleTaskUpdateLastUpdated{})
-	events.RegisterListener((&TaskCommentUpdatedEvent{}).Name(), &HandleTaskUpdateLastUpdated{})
-	events.RegisterListener((&TaskCommentDeletedEvent{}).Name(), &HandleTaskUpdateLastUpdated{})
-	events.RegisterListener((&TaskAssigneeCreatedEvent{}).Name(), &HandleTaskUpdateLastUpdated{})
-	events.RegisterListener((&TaskAssigneeDeletedEvent{}).Name(), &HandleTaskUpdateLastUpdated{})
-	events.RegisterListener((&TaskAttachmentCreatedEvent{}).Name(), &HandleTaskUpdateLastUpdated{})
-	events.RegisterListener((&TaskAttachmentDeletedEvent{}).Name(), &HandleTaskUpdateLastUpdated{})
-	events.RegisterListener((&TaskRelationCreatedEvent{}).Name(), &HandleTaskUpdateLastUpdated{})
-	events.RegisterListener((&TaskRelationDeletedEvent{}).Name(), &HandleTaskUpdateLastUpdated{})
-	events.RegisterListener((&TasksBatchCreatedEvent{}).Name(), &UpdateTasksBatchInSavedFilterViews{})
-	events.RegisterListener((&TaskUpdatedEvent{}).Name(), &UpdateTaskInSavedFilterViews{})
-	// Same payload shape as TaskUpdatedEvent
-	events.RegisterListener((&TaskRestoredEvent{}).Name(), &UpdateTaskInSavedFilterViews{})
-	events.RegisterListener((&TaskCommentCreatedEvent{}).Name(), &MarkTaskUnreadOnComment{})
+	events.RegisterListener((&TicketCommentCreatedEvent{}).Name(), &HandleTicketUpdateLastUpdated{})
+	events.RegisterListener((&TicketCommentUpdatedEvent{}).Name(), &HandleTicketUpdateLastUpdated{})
+	events.RegisterListener((&TicketCommentDeletedEvent{}).Name(), &HandleTicketUpdateLastUpdated{})
+	events.RegisterListener((&TicketAssigneeCreatedEvent{}).Name(), &HandleTicketUpdateLastUpdated{})
+	events.RegisterListener((&TicketAssigneeDeletedEvent{}).Name(), &HandleTicketUpdateLastUpdated{})
+	events.RegisterListener((&TicketAttachmentCreatedEvent{}).Name(), &HandleTicketUpdateLastUpdated{})
+	events.RegisterListener((&TicketAttachmentDeletedEvent{}).Name(), &HandleTicketUpdateLastUpdated{})
+	events.RegisterListener((&TicketRelationCreatedEvent{}).Name(), &HandleTicketUpdateLastUpdated{})
+	events.RegisterListener((&TicketRelationDeletedEvent{}).Name(), &HandleTicketUpdateLastUpdated{})
+	events.RegisterListener((&TicketsBatchCreatedEvent{}).Name(), &UpdateTicketsBatchInSavedFilterViews{})
+	events.RegisterListener((&TicketUpdatedEvent{}).Name(), &UpdateTicketInSavedFilterViews{})
+	// Same payload shape as TicketUpdatedEvent
+	events.RegisterListener((&TicketRestoredEvent{}).Name(), &UpdateTicketInSavedFilterViews{})
+	events.RegisterListener((&TicketCommentCreatedEvent{}).Name(), &MarkTicketUnreadOnComment{})
 	events.RegisterListener((&user.AccountLockedEvent{}).Name(), &RevokeSessionsOnAccountLock{})
 	if config.WebhooksEnabled.GetBool() {
-		RegisterEventForWebhook(&TaskCreatedEvent{})
-		RegisterEventForWebhook(&TaskUpdatedEvent{})
-		RegisterEventForWebhook(&TaskDeletedEvent{})
-		RegisterEventForWebhook(&TaskRestoredEvent{})
-		RegisterEventForWebhook(&TaskPurgedEvent{})
-		RegisterEventForWebhook(&TaskAssigneeCreatedEvent{})
-		RegisterEventForWebhook(&TaskAssigneeDeletedEvent{})
-		RegisterEventForWebhook(&TaskCommentCreatedEvent{})
-		RegisterEventForWebhook(&TaskCommentUpdatedEvent{})
-		RegisterEventForWebhook(&TaskCommentDeletedEvent{})
-		RegisterEventForWebhook(&TaskAttachmentCreatedEvent{})
-		RegisterEventForWebhook(&TaskAttachmentDeletedEvent{})
-		RegisterEventForWebhook(&TaskRelationCreatedEvent{})
-		RegisterEventForWebhook(&TaskRelationDeletedEvent{})
+		RegisterEventForWebhook(&TicketCreatedEvent{})
+		RegisterEventForWebhook(&TicketUpdatedEvent{})
+		RegisterEventForWebhook(&TicketDeletedEvent{})
+		RegisterEventForWebhook(&TicketRestoredEvent{})
+		RegisterEventForWebhook(&TicketPurgedEvent{})
+		RegisterEventForWebhook(&TicketAssigneeCreatedEvent{})
+		RegisterEventForWebhook(&TicketAssigneeDeletedEvent{})
+		RegisterEventForWebhook(&TicketCommentCreatedEvent{})
+		RegisterEventForWebhook(&TicketCommentUpdatedEvent{})
+		RegisterEventForWebhook(&TicketCommentDeletedEvent{})
+		RegisterEventForWebhook(&TicketAttachmentCreatedEvent{})
+		RegisterEventForWebhook(&TicketAttachmentDeletedEvent{})
+		RegisterEventForWebhook(&TicketRelationCreatedEvent{})
+		RegisterEventForWebhook(&TicketRelationDeletedEvent{})
 		RegisterEventForWebhook(&ProjectUpdatedEvent{})
 		RegisterEventForWebhook(&ProjectDeletedEvent{})
 		RegisterEventForWebhook(&ProjectRestoredEvent{})
 		RegisterEventForWebhook(&ProjectPurgedEvent{})
 		RegisterEventForWebhook(&ProjectSharedWithUserEvent{})
 		RegisterEventForWebhook(&ProjectSharedWithTeamEvent{})
-		RegisterUserDirectedEventForWebhook(&TaskReminderFiredEvent{})
-		RegisterUserDirectedEventForWebhook(&TaskOverdueEvent{})
-		RegisterUserDirectedEventForWebhook(&TasksOverdueEvent{})
+		RegisterUserDirectedEventForWebhook(&TicketReminderFiredEvent{})
+		RegisterUserDirectedEventForWebhook(&TicketOverdueEvent{})
+		RegisterUserDirectedEventForWebhook(&TicketsOverdueEvent{})
 
 		// Internal delivery listener — one message per webhook with its own retry lifecycle
 		events.RegisterListener((&WebhookDeliveryEvent{}).Name(), &WebhookDeliveryListener{})
@@ -170,118 +170,118 @@ func registerEventsForAuditLogging() {
 		}
 	})
 
-	// Tasks
-	audit.RegisterEventForAudit(func(e *TaskCreatedEvent) *audit.Entry {
+	// Tickets
+	audit.RegisterEventForAudit(func(e *TicketCreatedEvent) *audit.Entry {
 		return &audit.Entry{
-			Action: audit.ActionTaskCreated,
+			Action: audit.ActionTicketCreated,
 			Actor:  auditActorFromUser(e.Doer),
-			Target: audit.TaskTarget(e.Task.ID),
+			Target: audit.TicketTarget(e.Ticket.ID),
 		}
 	})
-	audit.RegisterEventForAudit(func(e *TaskUpdatedEvent) *audit.Entry {
+	audit.RegisterEventForAudit(func(e *TicketUpdatedEvent) *audit.Entry {
 		return &audit.Entry{
-			Action: audit.ActionTaskUpdated,
+			Action: audit.ActionTicketUpdated,
 			Actor:  auditActorFromUser(e.Doer),
-			Target: audit.TaskTarget(e.Task.ID),
+			Target: audit.TicketTarget(e.Ticket.ID),
 		}
 	})
-	audit.RegisterEventForAudit(func(e *TaskDeletedEvent) *audit.Entry {
+	audit.RegisterEventForAudit(func(e *TicketDeletedEvent) *audit.Entry {
 		return &audit.Entry{
-			Action: audit.ActionTaskDeleted,
+			Action: audit.ActionTicketDeleted,
 			Actor:  auditActorFromUser(e.Doer),
-			Target: audit.TaskTarget(e.Task.ID),
+			Target: audit.TicketTarget(e.Ticket.ID),
 		}
 	})
-	audit.RegisterEventForAudit(func(e *TaskRestoredEvent) *audit.Entry {
+	audit.RegisterEventForAudit(func(e *TicketRestoredEvent) *audit.Entry {
 		return &audit.Entry{
-			Action: audit.ActionTaskRestored,
+			Action: audit.ActionTicketRestored,
 			Actor:  auditActorFromUser(e.Doer),
-			Target: audit.TaskTarget(e.Task.ID),
+			Target: audit.TicketTarget(e.Ticket.ID),
 		}
 	})
-	audit.RegisterEventForAudit(func(e *TaskPurgedEvent) *audit.Entry {
+	audit.RegisterEventForAudit(func(e *TicketPurgedEvent) *audit.Entry {
 		return &audit.Entry{
-			Action:   audit.ActionTaskPurged,
+			Action:   audit.ActionTicketPurged,
 			Actor:    auditActorFromUser(e.Doer),
-			Target:   audit.TaskTarget(e.Task.ID),
-			Metadata: map[string]any{"project_id": e.Task.ProjectID},
+			Target:   audit.TicketTarget(e.Ticket.ID),
+			Metadata: map[string]any{"project_id": e.Ticket.ProjectID},
 		}
 	})
-	audit.RegisterEventForAudit(func(e *TaskAssigneeCreatedEvent) *audit.Entry {
+	audit.RegisterEventForAudit(func(e *TicketAssigneeCreatedEvent) *audit.Entry {
 		return &audit.Entry{
-			Action:   audit.ActionTaskAssigneeAdded,
+			Action:   audit.ActionTicketAssigneeAdded,
 			Actor:    auditActorFromUser(e.Doer),
-			Target:   audit.TaskTarget(e.Task.ID),
+			Target:   audit.TicketTarget(e.Ticket.ID),
 			Metadata: map[string]any{"assignee_id": e.Assignee.ID},
 		}
 	})
-	audit.RegisterEventForAudit(func(e *TaskAssigneeDeletedEvent) *audit.Entry {
+	audit.RegisterEventForAudit(func(e *TicketAssigneeDeletedEvent) *audit.Entry {
 		return &audit.Entry{
-			Action:   audit.ActionTaskAssigneeRemoved,
+			Action:   audit.ActionTicketAssigneeRemoved,
 			Actor:    auditActorFromUser(e.Doer),
-			Target:   audit.TaskTarget(e.Task.ID),
+			Target:   audit.TicketTarget(e.Ticket.ID),
 			Metadata: map[string]any{"assignee_id": e.Assignee.ID},
 		}
 	})
-	audit.RegisterEventForAudit(func(e *TaskCommentCreatedEvent) *audit.Entry {
+	audit.RegisterEventForAudit(func(e *TicketCommentCreatedEvent) *audit.Entry {
 		return &audit.Entry{
-			Action:   audit.ActionTaskCommentCreated,
+			Action:   audit.ActionTicketCommentCreated,
 			Actor:    auditActorFromUser(e.Doer),
-			Target:   audit.TaskTarget(e.Task.ID),
+			Target:   audit.TicketTarget(e.Ticket.ID),
 			Metadata: map[string]any{"comment_id": e.Comment.ID},
 		}
 	})
-	audit.RegisterEventForAudit(func(e *TaskCommentUpdatedEvent) *audit.Entry {
+	audit.RegisterEventForAudit(func(e *TicketCommentUpdatedEvent) *audit.Entry {
 		return &audit.Entry{
-			Action:   audit.ActionTaskCommentUpdated,
+			Action:   audit.ActionTicketCommentUpdated,
 			Actor:    auditActorFromUser(e.Doer),
-			Target:   audit.TaskTarget(e.Task.ID),
+			Target:   audit.TicketTarget(e.Ticket.ID),
 			Metadata: map[string]any{"comment_id": e.Comment.ID},
 		}
 	})
-	audit.RegisterEventForAudit(func(e *TaskCommentDeletedEvent) *audit.Entry {
+	audit.RegisterEventForAudit(func(e *TicketCommentDeletedEvent) *audit.Entry {
 		return &audit.Entry{
-			Action:   audit.ActionTaskCommentDeleted,
+			Action:   audit.ActionTicketCommentDeleted,
 			Actor:    auditActorFromUser(e.Doer),
-			Target:   audit.TaskTarget(e.Task.ID),
+			Target:   audit.TicketTarget(e.Ticket.ID),
 			Metadata: map[string]any{"comment_id": e.Comment.ID},
 		}
 	})
-	audit.RegisterEventForAudit(func(e *TaskAttachmentCreatedEvent) *audit.Entry {
+	audit.RegisterEventForAudit(func(e *TicketAttachmentCreatedEvent) *audit.Entry {
 		return &audit.Entry{
-			Action:   audit.ActionTaskAttachmentCreated,
+			Action:   audit.ActionTicketAttachmentCreated,
 			Actor:    auditActorFromUser(e.Doer),
-			Target:   audit.TaskTarget(e.Task.ID),
+			Target:   audit.TicketTarget(e.Ticket.ID),
 			Metadata: map[string]any{"attachment_id": e.Attachment.ID},
 		}
 	})
-	audit.RegisterEventForAudit(func(e *TaskAttachmentDeletedEvent) *audit.Entry {
+	audit.RegisterEventForAudit(func(e *TicketAttachmentDeletedEvent) *audit.Entry {
 		return &audit.Entry{
-			Action:   audit.ActionTaskAttachmentDeleted,
+			Action:   audit.ActionTicketAttachmentDeleted,
 			Actor:    auditActorFromUser(e.Doer),
-			Target:   audit.TaskTarget(e.Task.ID),
+			Target:   audit.TicketTarget(e.Ticket.ID),
 			Metadata: map[string]any{"attachment_id": e.Attachment.ID},
 		}
 	})
-	audit.RegisterEventForAudit(func(e *TaskRelationCreatedEvent) *audit.Entry {
+	audit.RegisterEventForAudit(func(e *TicketRelationCreatedEvent) *audit.Entry {
 		return &audit.Entry{
-			Action: audit.ActionTaskRelationCreated,
+			Action: audit.ActionTicketRelationCreated,
 			Actor:  auditActorFromUser(e.Doer),
-			Target: audit.TaskTarget(e.Task.ID),
+			Target: audit.TicketTarget(e.Ticket.ID),
 			Metadata: map[string]any{
-				"other_task_id": e.Relation.OtherTaskID,
-				"relation_kind": e.Relation.RelationKind,
+				"other_ticket_id": e.Relation.OtherTicketID,
+				"relation_kind":   e.Relation.RelationKind,
 			},
 		}
 	})
-	audit.RegisterEventForAudit(func(e *TaskRelationDeletedEvent) *audit.Entry {
+	audit.RegisterEventForAudit(func(e *TicketRelationDeletedEvent) *audit.Entry {
 		return &audit.Entry{
-			Action: audit.ActionTaskRelationDeleted,
+			Action: audit.ActionTicketRelationDeleted,
 			Actor:  auditActorFromUser(e.Doer),
-			Target: audit.TaskTarget(e.Task.ID),
+			Target: audit.TicketTarget(e.Ticket.ID),
 			Metadata: map[string]any{
-				"other_task_id": e.Relation.OtherTaskID,
-				"relation_kind": e.Relation.RelationKind,
+				"other_ticket_id": e.Relation.OtherTicketID,
+				"relation_kind":   e.Relation.RelationKind,
 			},
 		}
 	})
@@ -484,25 +484,25 @@ func registerEventsForAuditLogging() {
 }
 
 //////
-// Task Events
+// Ticket Events
 
-// ensureTaskIdentifier fills in the identifier the simple task getters behind
+// ensureTicketIdentifier fills in the identifier the simple ticket getters behind
 // event payloads leave empty.
-func ensureTaskIdentifier(s *xorm.Session, task *Task) error {
-	if task == nil || task.Identifier != "" {
+func ensureTicketIdentifier(s *xorm.Session, ticket *Ticket) error {
+	if ticket == nil || ticket.Identifier != "" {
 		return nil
 	}
 
-	project, err := GetProjectSimpleByID(s, task.ProjectID)
+	project, err := GetProjectSimpleByID(s, ticket.ProjectID)
 	if err != nil {
 		return err
 	}
 
-	task.setIdentifier(project)
+	ticket.setIdentifier(project)
 	return nil
 }
 
-func notifyMentionedUsers(sess *xorm.Session, task *Task, text string, n notifications.NotificationWithSubject) (users map[int64]*user.User, err error) {
+func notifyMentionedUsers(sess *xorm.Session, ticket *Ticket, text string, n notifications.NotificationWithSubject) (users map[int64]*user.User, err error) {
 	users, err = FindMentionedUsersInText(sess, text)
 	if err != nil {
 		return
@@ -516,7 +516,7 @@ func notifyMentionedUsers(sess *xorm.Session, task *Task, text string, n notific
 
 	var notified int
 	for _, u := range users {
-		can, _, err := (&Task{ID: task.ID}).CanRead(sess, u)
+		can, _, err := (&Ticket{ID: ticket.ID}).CanRead(sess, u)
 		if err != nil {
 			return users, err
 		}
@@ -547,18 +547,18 @@ func notifyMentionedUsers(sess *xorm.Session, task *Task, text string, n notific
 	return
 }
 
-// SendTaskCommentNotification  represents a listener
-type SendTaskCommentNotification struct {
+// SendTicketCommentNotification  represents a listener
+type SendTicketCommentNotification struct {
 }
 
-// Name defines the name for the SendTaskCommentNotification listener
-func (s *SendTaskCommentNotification) Name() string {
-	return "task.comment.notification.send"
+// Name defines the name for the SendTicketCommentNotification listener
+func (s *SendTicketCommentNotification) Name() string {
+	return "ticket.comment.notification.send"
 }
 
-// Handle is executed when the event SendTaskCommentNotification listens on is fired
-func (s *SendTaskCommentNotification) Handle(msg *message.Message) (err error) {
-	event := &TaskCommentCreatedEvent{}
+// Handle is executed when the event SendTicketCommentNotification listens on is fired
+func (s *SendTicketCommentNotification) Handle(msg *message.Message) (err error) {
+	event := &TicketCommentCreatedEvent{}
 	err = json.Unmarshal(msg.Payload, event)
 	if err != nil {
 		return err
@@ -567,21 +567,21 @@ func (s *SendTaskCommentNotification) Handle(msg *message.Message) (err error) {
 	sess := db.NewSession()
 	defer sess.Close()
 
-	project, err := GetProjectSimpleByID(sess, event.Task.ProjectID)
+	project, err := GetProjectSimpleByID(sess, event.Ticket.ProjectID)
 	if err != nil {
 		return err
 	}
 
-	event.Task.setIdentifier(project)
+	event.Ticket.setIdentifier(project)
 
-	n := &TaskCommentNotification{
+	n := &TicketCommentNotification{
 		Doer:      event.Doer,
-		Task:      event.Task,
+		Ticket:    event.Ticket,
 		Comment:   event.Comment,
 		Mentioned: true,
 		Project:   project,
 	}
-	mentionedUsers, err := notifyMentionedUsers(sess, event.Task, event.Comment.Comment, n)
+	mentionedUsers, err := notifyMentionedUsers(sess, event.Ticket, event.Comment.Comment, n)
 	if err != nil {
 		return err
 	}
@@ -589,7 +589,7 @@ func (s *SendTaskCommentNotification) Handle(msg *message.Message) (err error) {
 	// Authors of comments quoted via <blockquote data-comment-id="…"> are
 	// treated as implicit mentions, sharing the same notification, dedup,
 	// permission and subscription logic.
-	quotedAuthors, err := findQuotedCommentAuthors(sess, event.Task.ID, event.Doer.ID, event.Comment.Comment)
+	quotedAuthors, err := findQuotedCommentAuthors(sess, event.Ticket.ID, event.Doer.ID, event.Comment.Comment)
 	if err != nil {
 		return err
 	}
@@ -598,7 +598,7 @@ func (s *SendTaskCommentNotification) Handle(msg *message.Message) (err error) {
 			continue
 		}
 
-		can, _, err := (&Task{ID: event.Task.ID}).CanRead(sess, u)
+		can, _, err := (&Ticket{ID: event.Ticket.ID}).CanRead(sess, u)
 		if err != nil {
 			return err
 		}
@@ -625,12 +625,12 @@ func (s *SendTaskCommentNotification) Handle(msg *message.Message) (err error) {
 		mentionedUsers[u.ID] = u
 	}
 
-	subscribers, err := GetSubscriptionsForEntity(sess, SubscriptionEntityTask, event.Task.ID)
+	subscribers, err := GetSubscriptionsForEntity(sess, SubscriptionEntityTicket, event.Ticket.ID)
 	if err != nil {
 		return err
 	}
 
-	log.Debugf("Sending task comment notifications to %d subscribers for task %d", len(subscribers), event.Task.ID)
+	log.Debugf("Sending ticket comment notifications to %d subscribers for ticket %d", len(subscribers), event.Ticket.ID)
 
 	for _, subscriber := range subscribers {
 		if subscriber.UserID == event.Doer.ID {
@@ -641,9 +641,9 @@ func (s *SendTaskCommentNotification) Handle(msg *message.Message) (err error) {
 			continue
 		}
 
-		n := &TaskCommentNotification{
+		n := &TicketCommentNotification{
 			Doer:    event.Doer,
-			Task:    event.Task,
+			Ticket:  event.Ticket,
 			Comment: event.Comment,
 			Project: project,
 		}
@@ -659,63 +659,63 @@ func (s *SendTaskCommentNotification) Handle(msg *message.Message) (err error) {
 	return sess.Commit()
 }
 
-// HandleTaskCommentEditMentions  represents a listener
-type HandleTaskCommentEditMentions struct {
+// HandleTicketCommentEditMentions  represents a listener
+type HandleTicketCommentEditMentions struct {
 }
 
-// Name defines the name for the HandleTaskCommentEditMentions listener
-func (s *HandleTaskCommentEditMentions) Name() string {
-	return "handle.task.comment.edit.mentions"
+// Name defines the name for the HandleTicketCommentEditMentions listener
+func (s *HandleTicketCommentEditMentions) Name() string {
+	return "handle.ticket.comment.edit.mentions"
 }
 
-// Handle is executed when the event HandleTaskCommentEditMentions listens on is fired
-func (s *HandleTaskCommentEditMentions) Handle(msg *message.Message) (err error) {
-	event := &TaskCommentUpdatedEvent{}
+// Handle is executed when the event HandleTicketCommentEditMentions listens on is fired
+func (s *HandleTicketCommentEditMentions) Handle(msg *message.Message) (err error) {
+	event := &TicketCommentUpdatedEvent{}
 	err = json.Unmarshal(msg.Payload, event)
 	if err != nil {
 		return err
 	}
 
-	if event.Task == nil || event.Comment == nil {
+	if event.Ticket == nil || event.Comment == nil {
 		return nil
 	}
 
 	sess := db.NewSession()
 	defer sess.Close()
 
-	project, err := GetProjectSimpleByID(sess, event.Task.ProjectID)
+	project, err := GetProjectSimpleByID(sess, event.Ticket.ProjectID)
 	if err != nil {
 		return err
 	}
 
-	event.Task.setIdentifier(project)
+	event.Ticket.setIdentifier(project)
 
-	n := &TaskCommentNotification{
+	n := &TicketCommentNotification{
 		Doer:      event.Doer,
-		Task:      event.Task,
+		Ticket:    event.Ticket,
 		Comment:   event.Comment,
 		Mentioned: true,
 		Project:   project,
 	}
-	_, err = notifyMentionedUsers(sess, event.Task, event.Comment.Comment, n)
+	_, err = notifyMentionedUsers(sess, event.Ticket, event.Comment.Comment, n)
 	if err != nil {
 		return err
 	}
 	return sess.Commit()
 }
 
-// SendTaskAssignedNotification  represents a listener
-type SendTaskAssignedNotification struct {
+// SendTicketAssignedNotification  represents a listener
+type SendTicketAssignedNotification struct {
 }
 
-// Name defines the name for the SendTaskAssignedNotification listener
-func (s *SendTaskAssignedNotification) Name() string {
-	return "task.assigned.notification.send"
+// Name defines the name for the SendTicketAssignedNotification listener
+func (s *SendTicketAssignedNotification) Name() string {
+	return "ticket.assigned.notification.send"
 }
 
-// Handle is executed when the event SendTaskAssignedNotification listens on is fired
-func (s *SendTaskAssignedNotification) Handle(msg *message.Message) (err error) {
-	event := &TaskAssigneeCreatedEvent{}
+// Handle is executed when the event SendTicketAssignedNotification listens on is fired
+func (s *SendTicketAssignedNotification) Handle(msg *message.Message) (err error) {
+	event := &TicketAssigneeCreatedEvent{}
 	err = json.Unmarshal(msg.Payload, event)
 	if err != nil {
 		return err
@@ -724,24 +724,24 @@ func (s *SendTaskAssignedNotification) Handle(msg *message.Message) (err error) 
 	sess := db.NewSession()
 	defer sess.Close()
 
-	subscribers, err := GetSubscriptionsForEntity(sess, SubscriptionEntityTask, event.Task.ID)
+	subscribers, err := GetSubscriptionsForEntity(sess, SubscriptionEntityTicket, event.Ticket.ID)
 	if err != nil {
 		return err
 	}
 
-	log.Debugf("Sending task assigned notifications to %d subscribers for task %d", len(subscribers), event.Task.ID)
+	log.Debugf("Sending ticket assigned notifications to %d subscribers for ticket %d", len(subscribers), event.Ticket.ID)
 
-	task, err := GetTaskByIDSimple(sess, event.Task.ID)
+	ticket, err := GetTicketByIDSimple(sess, event.Ticket.ID)
 	if err != nil {
 		return err
 	}
 
-	project, err := GetProjectSimpleByID(sess, task.ProjectID)
+	project, err := GetProjectSimpleByID(sess, ticket.ProjectID)
 	if err != nil {
 		return err
 	}
 
-	task.setIdentifier(project)
+	ticket.setIdentifier(project)
 
 	notifiedUsers := make(map[int64]bool)
 
@@ -751,13 +751,13 @@ func (s *SendTaskAssignedNotification) Handle(msg *message.Message) (err error) 
 		}
 
 		if notifiedUsers[subscriber.UserID] {
-			// Users may be subscribed to the task and the project itself, which leads to double notifications
+			// Users may be subscribed to the ticket and the project itself, which leads to double notifications
 			continue
 		}
 
-		n := &TaskAssignedNotification{
+		n := &TicketAssignedNotification{
 			Doer:     event.Doer,
-			Task:     &task,
+			Ticket:   &ticket,
 			Assignee: event.Assignee,
 			Target:   subscriber.User,
 			Project:  project,
@@ -774,48 +774,48 @@ func (s *SendTaskAssignedNotification) Handle(msg *message.Message) (err error) 
 	return sess.Commit()
 }
 
-// SendTaskCreatedNotification  represents a listener
-type SendTaskCreatedNotification struct {
+// SendTicketCreatedNotification  represents a listener
+type SendTicketCreatedNotification struct {
 }
 
-// Name defines the name for the SendTaskCreatedNotification listener
-func (s *SendTaskCreatedNotification) Name() string {
-	return "task.created.notification.send"
+// Name defines the name for the SendTicketCreatedNotification listener
+func (s *SendTicketCreatedNotification) Name() string {
+	return "ticket.created.notification.send"
 }
 
-// Handle is executed when the event SendTaskCreatedNotification listens on is fired
-func (s *SendTaskCreatedNotification) Handle(msg *message.Message) (err error) {
-	event := &TaskCreatedEvent{}
+// Handle is executed when the event SendTicketCreatedNotification listens on is fired
+func (s *SendTicketCreatedNotification) Handle(msg *message.Message) (err error) {
+	event := &TicketCreatedEvent{}
 	err = json.Unmarshal(msg.Payload, event)
 	if err != nil {
 		return err
 	}
 
-	if event.Task == nil {
+	if event.Ticket == nil {
 		return nil
 	}
 
 	sess := db.NewSession()
 	defer sess.Close()
 
-	project, err := GetProjectSimpleByID(sess, event.Task.ProjectID)
+	project, err := GetProjectSimpleByID(sess, event.Ticket.ProjectID)
 	if err != nil {
 		return err
 	}
 
-	event.Task.setIdentifier(project)
+	event.Ticket.setIdentifier(project)
 
-	// A task can only be subscribed to through its project at this point, but going
-	// through the task resolves the whole project hierarchy for us.
-	subscribers, err := GetSubscriptionsForEntity(sess, SubscriptionEntityTask, event.Task.ID)
+	// A ticket can only be subscribed to through its project at this point, but going
+	// through the ticket resolves the whole project hierarchy for us.
+	subscribers, err := GetSubscriptionsForEntity(sess, SubscriptionEntityTicket, event.Ticket.ID)
 	if err != nil {
 		return err
 	}
 
-	log.Debugf("Sending task created notifications to %d subscribers for task %d", len(subscribers), event.Task.ID)
+	log.Debugf("Sending ticket created notifications to %d subscribers for ticket %d", len(subscribers), event.Ticket.ID)
 
-	// HandleTaskCreateMentions notifies these separately for the same event
-	mentioned, err := FindMentionedUsersInText(sess, event.Task.Description)
+	// HandleTicketCreateMentions notifies these separately for the same event
+	mentioned, err := FindMentionedUsersInText(sess, event.Ticket.Description)
 	if err != nil {
 		return err
 	}
@@ -835,9 +835,9 @@ func (s *SendTaskCreatedNotification) Handle(msg *message.Message) (err error) {
 			continue
 		}
 
-		n := &TaskCreatedNotification{
+		n := &TicketCreatedNotification{
 			Doer:    event.Doer,
-			Task:    event.Task,
+			Ticket:  event.Ticket,
 			Project: project,
 		}
 		err = notifications.Notify(subscriber.User, n, sess)
@@ -854,18 +854,18 @@ func (s *SendTaskCreatedNotification) Handle(msg *message.Message) (err error) {
 	return sess.Commit()
 }
 
-// SendTaskDeletedNotification  represents a listener
-type SendTaskDeletedNotification struct {
+// SendTicketDeletedNotification  represents a listener
+type SendTicketDeletedNotification struct {
 }
 
-// Name defines the name for the SendTaskDeletedNotification listener
-func (s *SendTaskDeletedNotification) Name() string {
-	return "task.deleted.notification.send"
+// Name defines the name for the SendTicketDeletedNotification listener
+func (s *SendTicketDeletedNotification) Name() string {
+	return "ticket.deleted.notification.send"
 }
 
-// Handle is executed when the event SendTaskDeletedNotification listens on is fired
-func (s *SendTaskDeletedNotification) Handle(msg *message.Message) (err error) {
-	event := &TaskDeletedEvent{}
+// Handle is executed when the event SendTicketDeletedNotification listens on is fired
+func (s *SendTicketDeletedNotification) Handle(msg *message.Message) (err error) {
+	event := &TicketDeletedEvent{}
 	err = json.Unmarshal(msg.Payload, event)
 	if err != nil {
 		return err
@@ -874,25 +874,25 @@ func (s *SendTaskDeletedNotification) Handle(msg *message.Message) (err error) {
 	sess := db.NewSession()
 	defer sess.Close()
 
-	subscribers, err := GetSubscriptionsForDeletedTask(sess, event.Task)
+	subscribers, err := GetSubscriptionsForDeletedTicket(sess, event.Ticket)
 	if err != nil {
 		return err
 	}
 
-	if err := ensureTaskIdentifier(sess, event.Task); err != nil {
+	if err := ensureTicketIdentifier(sess, event.Ticket); err != nil {
 		return err
 	}
 
-	log.Debugf("Sending task deleted notifications to %d subscribers for task %d", len(subscribers), event.Task.ID)
+	log.Debugf("Sending ticket deleted notifications to %d subscribers for ticket %d", len(subscribers), event.Ticket.ID)
 
 	for _, subscriber := range subscribers {
 		if subscriber.UserID == event.Doer.ID {
 			continue
 		}
 
-		n := &TaskDeletedNotification{
-			Doer: event.Doer,
-			Task: event.Task,
+		n := &TicketDeletedNotification{
+			Doer:   event.Doer,
+			Ticket: event.Ticket,
 		}
 		err = notifications.Notify(subscriber.User, n, sess)
 		if err != nil {
@@ -904,160 +904,160 @@ func (s *SendTaskDeletedNotification) Handle(msg *message.Message) (err error) {
 	return sess.Commit()
 }
 
-// HandleTaskCreateMentions  represents a listener
-type HandleTaskCreateMentions struct {
+// HandleTicketCreateMentions  represents a listener
+type HandleTicketCreateMentions struct {
 }
 
-// Name defines the name for the HandleTaskCreateMentions listener
-func (s *HandleTaskCreateMentions) Name() string {
-	return "task.created.mentions"
+// Name defines the name for the HandleTicketCreateMentions listener
+func (s *HandleTicketCreateMentions) Name() string {
+	return "ticket.created.mentions"
 }
 
-// Handle is executed when the event HandleTaskCreateMentions listens on is fired
-func (s *HandleTaskCreateMentions) Handle(msg *message.Message) (err error) {
-	event := &TaskCreatedEvent{}
+// Handle is executed when the event HandleTicketCreateMentions listens on is fired
+func (s *HandleTicketCreateMentions) Handle(msg *message.Message) (err error) {
+	event := &TicketCreatedEvent{}
 	err = json.Unmarshal(msg.Payload, event)
 	if err != nil {
 		return err
 	}
 
-	if event.Task == nil {
+	if event.Ticket == nil {
 		return nil
 	}
 
 	sess := db.NewSession()
 	defer sess.Close()
 
-	project, err := GetProjectSimpleByID(sess, event.Task.ProjectID)
+	project, err := GetProjectSimpleByID(sess, event.Ticket.ProjectID)
 	if err != nil {
 		return err
 	}
 
-	event.Task.setIdentifier(project)
+	event.Ticket.setIdentifier(project)
 
-	n := &UserMentionedInTaskNotification{
-		Task:    event.Task,
+	n := &UserMentionedInTicketNotification{
+		Ticket:  event.Ticket,
 		Doer:    event.Doer,
 		IsNew:   true,
 		Project: project,
 	}
-	_, err = notifyMentionedUsers(sess, event.Task, event.Task.Description, n)
+	_, err = notifyMentionedUsers(sess, event.Ticket, event.Ticket.Description, n)
 	if err != nil {
 		return err
 	}
 	return sess.Commit()
 }
 
-// HandleTaskUpdatedMentions  represents a listener
-type HandleTaskUpdatedMentions struct {
+// HandleTicketUpdatedMentions  represents a listener
+type HandleTicketUpdatedMentions struct {
 }
 
-// Name defines the name for the HandleTaskUpdatedMentions listener
-func (s *HandleTaskUpdatedMentions) Name() string {
-	return "task.updated.mentions"
+// Name defines the name for the HandleTicketUpdatedMentions listener
+func (s *HandleTicketUpdatedMentions) Name() string {
+	return "ticket.updated.mentions"
 }
 
-// Handle is executed when the event HandleTaskUpdatedMentions listens on is fired
-func (s *HandleTaskUpdatedMentions) Handle(msg *message.Message) (err error) {
-	event := &TaskUpdatedEvent{}
+// Handle is executed when the event HandleTicketUpdatedMentions listens on is fired
+func (s *HandleTicketUpdatedMentions) Handle(msg *message.Message) (err error) {
+	event := &TicketUpdatedEvent{}
 	err = json.Unmarshal(msg.Payload, event)
 	if err != nil {
 		return err
 	}
 
-	if event.Task == nil {
+	if event.Ticket == nil {
 		return nil
 	}
 
 	sess := db.NewSession()
 	defer sess.Close()
 
-	project, err := GetProjectSimpleByID(sess, event.Task.ProjectID)
+	project, err := GetProjectSimpleByID(sess, event.Ticket.ProjectID)
 	if err != nil {
 		return err
 	}
 
-	event.Task.setIdentifier(project)
+	event.Ticket.setIdentifier(project)
 
-	n := &UserMentionedInTaskNotification{
-		Task:    event.Task,
+	n := &UserMentionedInTicketNotification{
+		Ticket:  event.Ticket,
 		Doer:    event.Doer,
 		IsNew:   false,
 		Project: project,
 	}
 
-	_, err = notifyMentionedUsers(sess, event.Task, event.Task.Description, n)
+	_, err = notifyMentionedUsers(sess, event.Ticket, event.Ticket.Description, n)
 	if err != nil {
 		return err
 	}
 	return sess.Commit()
 }
 
-// HandleTaskUpdateLastUpdated  represents a listener
-type HandleTaskUpdateLastUpdated struct {
+// HandleTicketUpdateLastUpdated  represents a listener
+type HandleTicketUpdateLastUpdated struct {
 }
 
-// Name defines the name for the HandleTaskUpdateLastUpdated listener
-func (s *HandleTaskUpdateLastUpdated) Name() string {
-	return "handle.task.update.last.updated"
+// Name defines the name for the HandleTicketUpdateLastUpdated listener
+func (s *HandleTicketUpdateLastUpdated) Name() string {
+	return "handle.ticket.update.last.updated"
 }
 
-// Handle is executed when the event HandleTaskUpdateLastUpdated listens on is fired
-func (s *HandleTaskUpdateLastUpdated) Handle(msg *message.Message) (err error) {
-	// Using a map here allows us to plug this listener to all kinds of task events
+// Handle is executed when the event HandleTicketUpdateLastUpdated listens on is fired
+func (s *HandleTicketUpdateLastUpdated) Handle(msg *message.Message) (err error) {
+	// Using a map here allows us to plug this listener to all kinds of ticket events
 	event := map[string]interface{}{}
 	err = json.Unmarshal(msg.Payload, &event)
 	if err != nil {
 		return err
 	}
 
-	task, is := event["task"].(map[string]interface{})
+	ticket, is := event["ticket"].(map[string]interface{})
 	if !is {
-		log.Errorf("Event payload does not contain task")
+		log.Errorf("Event payload does not contain ticket")
 		return
 	}
 
-	taskID, is := task["id"]
+	ticketID, is := ticket["id"]
 	if !is {
-		log.Errorf("Event payload does not contain a valid task ID")
+		log.Errorf("Event payload does not contain a valid ticket ID")
 		return
 	}
 
-	var taskIDInt int64
-	switch v := taskID.(type) {
+	var ticketIDInt int64
+	switch v := ticketID.(type) {
 	case int64:
-		taskIDInt = v
+		ticketIDInt = v
 	case int:
-		taskIDInt = int64(v)
+		ticketIDInt = int64(v)
 	case int32:
-		taskIDInt = int64(v)
+		ticketIDInt = int64(v)
 	case float64:
-		taskIDInt = int64(v)
+		ticketIDInt = int64(v)
 	case float32:
-		taskIDInt = int64(v)
+		ticketIDInt = int64(v)
 	default:
-		log.Errorf("Event payload does not contain a valid task ID")
+		log.Errorf("Event payload does not contain a valid ticket ID")
 		return
 	}
 
 	sess := db.NewSession()
 	defer sess.Close()
 
-	err = updateTaskLastUpdated(sess, &Task{ID: taskIDInt})
+	err = updateTicketLastUpdated(sess, &Ticket{ID: ticketIDInt})
 	if err != nil {
 		return err
 	}
 
 	// Also bump the project so the CalDAV ctag advances on changes to
-	// task sub-entities (relations, comments, attachments, assignees).
-	fullTask, err := GetTaskByIDSimple(sess, taskIDInt)
+	// ticket sub-entities (relations, comments, attachments, assignees).
+	fullTicket, err := GetTicketByIDSimple(sess, ticketIDInt)
 	if err != nil {
-		if IsErrTaskDoesNotExist(err) {
+		if IsErrTicketDoesNotExist(err) {
 			return sess.Commit()
 		}
 		return err
 	}
-	err = updateProjectLastUpdated(sess, &Project{ID: fullTask.ProjectID})
+	err = updateProjectLastUpdated(sess, &Project{ID: fullTicket.ProjectID})
 	if err != nil {
 		return err
 	}
@@ -1065,83 +1065,83 @@ func (s *HandleTaskUpdateLastUpdated) Handle(msg *message.Message) (err error) {
 	return sess.Commit()
 }
 
-// UpdateTaskInSavedFilterViews  represents a listener
-type UpdateTaskInSavedFilterViews struct {
+// UpdateTicketInSavedFilterViews  represents a listener
+type UpdateTicketInSavedFilterViews struct {
 }
 
-// Name defines the name for the UpdateTaskInSavedFilterViews listener
-func (l *UpdateTaskInSavedFilterViews) Name() string {
-	return "task.set.saved.filter.views"
+// Name defines the name for the UpdateTicketInSavedFilterViews listener
+func (l *UpdateTicketInSavedFilterViews) Name() string {
+	return "ticket.set.saved.filter.views"
 }
 
-// Handle is executed when the event UpdateTaskInSavedFilterViews listens on is fired
-func (l *UpdateTaskInSavedFilterViews) Handle(msg *message.Message) (err error) {
-	event := &TaskUpdatedEvent{}
+// Handle is executed when the event UpdateTicketInSavedFilterViews listens on is fired
+func (l *UpdateTicketInSavedFilterViews) Handle(msg *message.Message) (err error) {
+	event := &TicketUpdatedEvent{}
 	err = json.Unmarshal(msg.Payload, event)
 	if err != nil {
 		return err
 	}
 
-	if event.Task == nil {
+	if event.Ticket == nil {
 		return nil
 	}
 
-	return updateTasksInSavedFilterViews([]*Task{event.Task})
+	return updateTicketsInSavedFilterViews([]*Ticket{event.Ticket})
 }
 
-// UpdateTasksBatchInSavedFilterViews handles a whole creation batch in one pass, loading the saved filters only once.
-type UpdateTasksBatchInSavedFilterViews struct {
+// UpdateTicketsBatchInSavedFilterViews handles a whole creation batch in one pass, loading the saved filters only once.
+type UpdateTicketsBatchInSavedFilterViews struct {
 }
 
-// Name defines the name for the UpdateTasksBatchInSavedFilterViews listener
-func (l *UpdateTasksBatchInSavedFilterViews) Name() string {
-	return "tasks.batch.set.saved.filter.views"
+// Name defines the name for the UpdateTicketsBatchInSavedFilterViews listener
+func (l *UpdateTicketsBatchInSavedFilterViews) Name() string {
+	return "tickets.batch.set.saved.filter.views"
 }
 
-// Handle is executed when the event UpdateTasksBatchInSavedFilterViews listens on is fired
-func (l *UpdateTasksBatchInSavedFilterViews) Handle(msg *message.Message) (err error) {
-	event := &TasksBatchCreatedEvent{}
+// Handle is executed when the event UpdateTicketsBatchInSavedFilterViews listens on is fired
+func (l *UpdateTicketsBatchInSavedFilterViews) Handle(msg *message.Message) (err error) {
+	event := &TicketsBatchCreatedEvent{}
 	err = json.Unmarshal(msg.Payload, event)
 	if err != nil {
 		return err
 	}
 
-	if len(event.Tasks) == 0 {
+	if len(event.Tickets) == 0 {
 		return nil
 	}
 
-	return updateTasksInSavedFilterViews(event.Tasks)
+	return updateTicketsInSavedFilterViews(event.Tickets)
 }
 
-// Only filters of users who can see the task's project can contain it; evaluating the rest is the O(users) cost this avoids.
-func updateTasksInSavedFilterViews(tasks []*Task) (err error) {
+// Only filters of users who can see the ticket's project can contain it; evaluating the rest is the O(users) cost this avoids.
+func updateTicketsInSavedFilterViews(tickets []*Ticket) (err error) {
 	s := db.NewSession()
 	defer s.Close()
 
-	var tasksMissingProjectID []int64
-	for _, task := range tasks {
-		if task.ProjectID == 0 {
-			tasksMissingProjectID = append(tasksMissingProjectID, task.ID)
+	var ticketsMissingProjectID []int64
+	for _, ticket := range tickets {
+		if ticket.ProjectID == 0 {
+			ticketsMissingProjectID = append(ticketsMissingProjectID, ticket.ID)
 		}
 	}
-	if len(tasksMissingProjectID) > 0 {
-		loaded := []*Task{}
-		err = s.In("id", tasksMissingProjectID).Cols("id", "project_id").Find(&loaded)
+	if len(ticketsMissingProjectID) > 0 {
+		loaded := []*Ticket{}
+		err = s.In("id", ticketsMissingProjectID).Cols("id", "project_id").Find(&loaded)
 		if err != nil {
 			return err
 		}
-		projectIDByTaskID := make(map[int64]int64, len(loaded))
+		projectIDByTicketID := make(map[int64]int64, len(loaded))
 		for _, t := range loaded {
-			projectIDByTaskID[t.ID] = t.ProjectID
+			projectIDByTicketID[t.ID] = t.ProjectID
 		}
-		for _, task := range tasks {
-			if pid, has := projectIDByTaskID[task.ID]; has {
-				task.ProjectID = pid
+		for _, ticket := range tickets {
+			if pid, has := projectIDByTicketID[ticket.ID]; has {
+				ticket.ProjectID = pid
 			}
 		}
 	}
 
-	accessByProject, userIDs, err := getProjectAccessForTasks(s, tasks)
+	accessByProject, userIDs, err := getProjectAccessForTickets(s, tickets)
 	if err != nil || len(userIDs) == 0 {
 		return err
 	}
@@ -1156,24 +1156,24 @@ func updateTasksInSavedFilterViews(tasks []*Task) (err error) {
 		return err
 	}
 
-	viewsByTask, err := matchTasksToFilterViews(s, tasks, filters, kanbanFilterViews, accessByProject, timezoneByOwner)
+	viewsByTicket, err := matchTicketsToFilterViews(s, tickets, filters, kanbanFilterViews, accessByProject, timezoneByOwner)
 	if err != nil {
 		return err
 	}
 
-	state, err := preloadFilterViewState(s, viewsByTask)
+	state, err := preloadFilterViewState(s, viewsByTicket)
 	if err != nil {
 		return err
 	}
 
-	// Locked once here: per-task locking inside the loop gives no global order.
+	// Locked once here: per-ticket locking inside the loop gives no global order.
 	err = lockViewsForPositionUpdate(s, kanbanFilterViews)
 	if err != nil {
 		return fmt.Errorf("could not lock kanban filter views: %w", err)
 	}
 
-	for _, task := range tasks {
-		err = addTaskToFilterViews(s, task, viewsByTask[task.ID], state)
+	for _, ticket := range tickets {
+		err = addTicketToFilterViews(s, ticket, viewsByTicket[ticket.ID], state)
 		if err != nil {
 			return err
 		}
@@ -1298,7 +1298,7 @@ func (wdl *WebhookDeliveryListener) Handle(msg *message.Message) error {
 	if err := webhook.sendWebhookPayload(evt.Payload); err != nil {
 		// A target that is down or rejects the payload is the user's to fix, so
 		// don't report it — but still retry and eventually poison the message.
-		msg.Metadata.Set(events.MetadataSkipErrorReporting, "true")
+		msg.Metadata.Set(events.MetadaticketipErrorReporting, "true")
 		return err
 	}
 
@@ -1343,8 +1343,8 @@ func getIDAsInt64(id interface{}) int64 {
 }
 
 func getProjectIDFromAnyEvent(eventPayload map[string]interface{}) int64 {
-	if task, has := eventPayload["task"]; has {
-		t := task.(map[string]interface{})
+	if ticket, has := eventPayload["ticket"]; has {
+		t := ticket.(map[string]interface{})
 		if projectID, has := t["project_id"]; has {
 			return getIDAsInt64(projectID)
 		}
@@ -1407,22 +1407,22 @@ func reloadDoerInEvent(s *xorm.Session, event map[string]interface{}) (doerID in
 	return doerID, nil
 }
 
-func getTaskIDFromEvent(event map[string]interface{}) int64 {
-	t, ok := event["task"].(map[string]interface{})
+func getTicketIDFromEvent(event map[string]interface{}) int64 {
+	t, ok := event["ticket"].(map[string]interface{})
 	if !ok {
 		return 0
 	}
 	return getIDAsInt64(t["id"])
 }
 
-// The payload's project_id is not trusted for routing; a stored task's project wins.
+// The payload's project_id is not trusted for routing; a stored ticket's project wins.
 func getProjectIDForEvent(s *xorm.Session, event map[string]interface{}) (int64, error) {
-	if id := getTaskIDFromEvent(event); id > 0 {
-		t, err := GetTaskByIDSimple(s, id)
+	if id := getTicketIDFromEvent(event); id > 0 {
+		t, err := GetTicketByIDSimple(s, id)
 		if err == nil {
 			return t.ProjectID, nil
 		}
-		if !IsErrTaskDoesNotExist(err) {
+		if !IsErrTicketDoesNotExist(err) {
 			return 0, err
 		}
 	}
@@ -1430,33 +1430,33 @@ func getProjectIDForEvent(s *xorm.Session, event map[string]interface{}) (int64,
 }
 
 // Loads as the webhook creator since ReadOne never checks what relations, buckets and the subscription expose.
-func reloadTaskInEvent(s *xorm.Session, event map[string]interface{}, creatorID int64) (canRead bool, err error) {
-	id := getTaskIDFromEvent(event)
+func reloadTicketInEvent(s *xorm.Session, event map[string]interface{}, creatorID int64) (canRead bool, err error) {
+	id := getTicketIDFromEvent(event)
 	if id <= 0 {
 		return true, nil
 	}
 
 	creator := &user.User{ID: creatorID}
-	fullTask := Task{
+	fullTicket := Ticket{
 		ID: id,
-		Expand: []TaskCollectionExpandable{
-			TaskCollectionExpandBuckets,
+		Expand: []TicketCollectionExpandable{
+			TicketCollectionExpandBuckets,
 		},
 	}
-	canRead, _, err = fullTask.CanRead(s, creator)
-	if IsErrTaskDoesNotExist(err) || IsErrTaskIsInTrash(err) {
-		// Already gone (task.deleted), keep the event's copy.
+	canRead, _, err = fullTicket.CanRead(s, creator)
+	if IsErrTicketDoesNotExist(err) || IsErrTicketIsInTrash(err) {
+		// Already gone (ticket.deleted), keep the event's copy.
 		return true, nil
 	}
 	if err != nil || !canRead {
 		return false, err
 	}
 
-	err = fullTask.ReadOne(s, creator)
+	err = fullTicket.ReadOne(s, creator)
 	if err != nil {
 		return false, err
 	}
-	event["task"] = fullTask
+	event["ticket"] = fullTicket
 	return true, nil
 }
 
@@ -1758,11 +1758,11 @@ func (wl *WebhookListener) Handle(msg *message.Message) (err error) {
 			perWebhookEvent[k] = v
 		}
 
-		// Doer-less events (reminders, overdue) carry a server-built task and were never reloaded.
+		// Doer-less events (reminders, overdue) carry a server-built ticket and were never reloaded.
 		if doerID != 0 {
-			canRead, err := reloadTaskInEvent(s, perWebhookEvent, webhook.CreatedByID)
+			canRead, err := reloadTicketInEvent(s, perWebhookEvent, webhook.CreatedByID)
 			if err != nil {
-				log.Errorf("Could not load task for webhook %d: %s", webhook.ID, err)
+				log.Errorf("Could not load ticket for webhook %d: %s", webhook.ID, err)
 				continue
 			}
 			if !canRead {
@@ -1877,15 +1877,15 @@ func (s *HandleUserDataExport) Handle(msg *message.Message) (err error) {
 	return nil
 }
 
-type MarkTaskUnreadOnComment struct {
+type MarkTicketUnreadOnComment struct {
 }
 
-func (s *MarkTaskUnreadOnComment) Name() string {
-	return "task.comment.mark.unread"
+func (s *MarkTicketUnreadOnComment) Name() string {
+	return "ticket.comment.mark.unread"
 }
 
-func (s *MarkTaskUnreadOnComment) Handle(msg *message.Message) (err error) {
-	event := &TaskCommentCreatedEvent{}
+func (s *MarkTicketUnreadOnComment) Handle(msg *message.Message) (err error) {
+	event := &TicketCommentCreatedEvent{}
 	err = json.Unmarshal(msg.Payload, event)
 	if err != nil {
 		return err
@@ -1894,7 +1894,7 @@ func (s *MarkTaskUnreadOnComment) Handle(msg *message.Message) (err error) {
 	sess := db.NewSession()
 	defer sess.Close()
 
-	project, err := GetProjectSimpleByID(sess, event.Task.ProjectID)
+	project, err := GetProjectSimpleByID(sess, event.Ticket.ProjectID)
 	if err != nil {
 		_ = sess.Rollback()
 		return err
@@ -1906,10 +1906,10 @@ func (s *MarkTaskUnreadOnComment) Handle(msg *message.Message) (err error) {
 		return err
 	}
 
-	// Get existing unread statuses for this task
-	existingUnreadStatuses := []*TaskUnreadStatus{}
+	// Get existing unread statuses for this ticket
+	existingUnreadStatuses := []*TicketUnreadStatus{}
 	err = sess.
-		Where("task_id = ?", event.Task.ID).
+		Where("ticket_id = ?", event.Ticket.ID).
 		Find(&existingUnreadStatuses)
 	if err != nil {
 		_ = sess.Rollback()
@@ -1923,15 +1923,15 @@ func (s *MarkTaskUnreadOnComment) Handle(msg *message.Message) (err error) {
 	}
 
 	// Build list of new unread statuses
-	unreadStatuses := []*TaskUnreadStatus{}
+	unreadStatuses := []*TicketUnreadStatus{}
 	for _, u := range users {
 		// Skip the comment author and users who already have unread status
 		if u.ID == event.Doer.ID || existingUserIDs[u.ID] {
 			continue
 		}
-		unreadStatuses = append(unreadStatuses, &TaskUnreadStatus{
-			TaskID: event.Task.ID,
-			UserID: u.ID,
+		unreadStatuses = append(unreadStatuses, &TicketUnreadStatus{
+			TicketID: event.Ticket.ID,
+			UserID:   u.ID,
 		})
 	}
 

@@ -41,8 +41,8 @@ import (
 // FileProvider opens attachment and background bytes lazily.
 // Readers must be seekable; the second return value is their size in bytes.
 type FileProvider interface {
-	OpenAttachment(attachment *models.TaskAttachment) (io.ReadSeekCloser, int64, error)
-	OpenBackground(project *models.ProjectWithTasksAndBuckets) (io.ReadSeekCloser, int64, error)
+	OpenAttachment(attachment *models.TicketAttachment) (io.ReadSeekCloser, int64, error)
+	OpenBackground(project *models.ProjectWithTicketsAndBuckets) (io.ReadSeekCloser, int64, error)
 }
 
 type backgroundFileStorageCounter interface {
@@ -50,17 +50,17 @@ type backgroundFileStorageCounter interface {
 }
 
 // InsertFromStructure takes a fully nested Vikunja data structure and a user and then creates everything for this user
-// (Projects, tasks, etc. Even attachments and relations.)
-func InsertFromStructure(str []*models.ProjectWithTasksAndBuckets, u *user.User) (err error) {
+// (Projects, tickets, etc. Even attachments and relations.)
+func InsertFromStructure(str []*models.ProjectWithTicketsAndBuckets, u *user.User) (err error) {
 	return insertFromStructureWithFileProvider(str, u, nil)
 }
 
 // InsertFromStructureWithFileProvider imports lazily opened attachment and background bytes.
-func InsertFromStructureWithFileProvider(str []*models.ProjectWithTasksAndBuckets, u *user.User, provider FileProvider) (err error) {
+func InsertFromStructureWithFileProvider(str []*models.ProjectWithTicketsAndBuckets, u *user.User, provider FileProvider) (err error) {
 	return insertFromStructureWithFileProvider(str, u, provider)
 }
 
-func insertFromStructureWithFileProvider(str []*models.ProjectWithTasksAndBuckets, u *user.User, provider FileProvider) (err error) {
+func insertFromStructureWithFileProvider(str []*models.ProjectWithTicketsAndBuckets, u *user.User, provider FileProvider) (err error) {
 	if err := CheckItemLimit(str); err != nil {
 		return err
 	}
@@ -120,7 +120,7 @@ func cleanupCreatedFiles(fileIDs []int64) {
 	}
 }
 
-func insertFromStructure(s *xorm.Session, str []*models.ProjectWithTasksAndBuckets, user *user.User, provider FileProvider, createdFiles *[]int64) (err error) {
+func insertFromStructure(s *xorm.Session, str []*models.ProjectWithTicketsAndBuckets, user *user.User, provider FileProvider, createdFiles *[]int64) (err error) {
 
 	log.Infof("[creating structure] Creating %d projects for user %d", len(str), user.ID)
 
@@ -136,7 +136,7 @@ func insertFromStructure(s *xorm.Session, str []*models.ProjectWithTasksAndBucke
 	}
 
 	archivedProjects := []int64{}
-	imported := &importedTasks{byOldID: make(map[int64]*models.Task)}
+	imported := &importedTickets{byOldID: make(map[int64]*models.Ticket)}
 
 	childRelations := make(map[int64][]int64)          // old id is the key, slice of old children ids
 	projectsByOldID := make(map[int64]*models.Project) // old id is the key
@@ -211,55 +211,55 @@ func insertFromStructure(s *xorm.Session, str []*models.ProjectWithTasksAndBucke
 		}
 	}
 
-	log.Infof("[creating structure] Done inserting new task structure")
+	log.Infof("[creating structure] Done inserting new ticket structure")
 
 	return nil
 }
 
-// seedMissingTaskPositions numbers the tasks of an export that carries no order
-// information at all. A task without a position is inserted in front of the lowest one
+// seedMissingTicketPositions numbers the tickets of an export that carries no order
+// information at all. A ticket without a position is inserted in front of the lowest one
 // by halving it, which hits the minimum spacing every few dozen inserts and then
 // recalculates every position in the view - O(n²) for a large import (#3297).
 // Seeding also keeps the order the export was written in.
-func seedMissingTaskPositions(tasks []*models.TaskWithComments) {
-	for _, t := range tasks {
+func seedMissingTicketPositions(tickets []*models.TicketWithComments) {
+	for _, t := range tickets {
 		if t.Position != 0 {
 			return
 		}
 	}
 
-	for i, t := range tasks {
+	for i, t := range tickets {
 		t.Position = float64(i+1) * math.Pow(2, 16)
 	}
 }
 
-// importedTasks collects the tasks of all projects, so relations can point across projects.
-type importedTasks struct {
-	all     []*models.Task
-	byOldID map[int64]*models.Task
-	// References without a title to tasks of other projects, resolved once every project exists.
+// importedTickets collects the tickets of all projects, so relations can point across projects.
+type importedTickets struct {
+	all     []*models.Ticket
+	byOldID map[int64]*models.Ticket
+	// References without a title to tickets of other projects, resolved once every project exists.
 	pending []pendingRelation
 }
 
 type pendingRelation struct {
-	task     *models.Task
+	ticket   *models.Ticket
 	kind     models.RelationKind
 	oldOther int64
 }
 
-func (imp *importedTasks) createRelations(s *xorm.Session, user *user.User) error {
+func (imp *importedTickets) createRelations(s *xorm.Session, user *user.User) error {
 	for _, p := range imp.pending {
 		other, has := imp.byOldID[p.oldOther]
 		if !has {
-			log.Debugf("[creating structure] Could not find related task with old id %d", p.oldOther)
+			log.Debugf("[creating structure] Could not find related ticket with old id %d", p.oldOther)
 			continue
 		}
-		p.task.RelatedTasks[p.kind] = append(p.task.RelatedTasks[p.kind], other)
+		p.ticket.RelatedTickets[p.kind] = append(p.ticket.RelatedTickets[p.kind], other)
 	}
-	return models.CreateTaskRelationsForImport(s, imp.all, user)
+	return models.CreateTicketRelationsForImport(s, imp.all, user)
 }
 
-func createProject(s *xorm.Session, project *models.ProjectWithTasksAndBuckets, archivedProjectIDs *[]int64, labels map[string]*models.Label, user *user.User, provider FileProvider, createdFiles *[]int64, imported *importedTasks) (err error) {
+func createProject(s *xorm.Session, project *models.ProjectWithTicketsAndBuckets, archivedProjectIDs *[]int64, labels map[string]*models.Label, user *user.User, provider FileProvider, createdFiles *[]int64, imported *importedTickets) (err error) {
 	err = createProjectWithEverything(s, project, archivedProjectIDs, labels, user, provider, createdFiles, imported)
 	if err != nil {
 		return err
@@ -270,10 +270,10 @@ func createProject(s *xorm.Session, project *models.ProjectWithTasksAndBuckets, 
 	return
 }
 
-func createProjectWithEverything(s *xorm.Session, project *models.ProjectWithTasksAndBuckets, archivedProjects *[]int64, labels map[string]*models.Label, user *user.User, provider FileProvider, createdFiles *[]int64, imported *importedTasks) (err error) {
-	// The tasks and bucket slices are going to be reset during the creation of the project, so we rescue it here
+func createProjectWithEverything(s *xorm.Session, project *models.ProjectWithTicketsAndBuckets, archivedProjects *[]int64, labels map[string]*models.Label, user *user.User, provider FileProvider, createdFiles *[]int64, imported *importedTickets) (err error) {
+	// The tickets and bucket slices are going to be reset during the creation of the project, so we rescue it here
 	// to be able to still loop over them aftere the project was created.
-	tasks := project.Tasks
+	tickets := project.Tickets
 	originalBuckets := project.Buckets
 	originalBackgroundInformation := project.BackgroundInformation
 	needsDefaultBucket := false
@@ -454,37 +454,37 @@ func createProjectWithEverything(s *xorm.Session, project *models.ProjectWithTas
 
 	}
 
-	log.Debugf("[creating structure] Creating %d tasks", len(tasks))
+	log.Debugf("[creating structure] Creating %d tickets", len(tickets))
 
-	// Moving a done task into an imported bucket flips it back to open (it left the view's done bucket); restore after the loop in bulk.
+	// Moving a done ticket into an imported bucket flips it back to open (it left the view's done bucket); restore after the loop in bulk.
 	now := time.Now()
-	taskIDsByDoneAt := make(map[time.Time][]int64)
+	ticketIDsByDoneAt := make(map[time.Time][]int64)
 
-	setBucketOrDefault := func(task *models.Task) (err error) {
-		var bucketID = task.BucketID
+	setBucketOrDefault := func(ticket *models.Ticket) (err error) {
+		var bucketID = ticket.BucketID
 		bucket, exists := bucketsByOldID[bucketID]
 		if exists {
 			bucketID = bucket.ID
-			tb := &models.TaskBucket{
-				TaskID:        task.ID,
+			tb := &models.TicketBucket{
+				TicketID:      ticket.ID,
 				BucketID:      bucketID,
-				ProjectID:     task.ProjectID,
+				ProjectID:     ticket.ProjectID,
 				ProjectViewID: bucket.ProjectViewID,
 			}
 			err = tb.Update(s, user)
 			if err != nil {
-				log.Debugf("[creating structure] Error while updating task bucket %d for task %d: %s", bucketID, task.ID, err.Error())
+				log.Debugf("[creating structure] Error while updating ticket bucket %d for ticket %d: %s", bucketID, ticket.ID, err.Error())
 				return
 			}
-			if task.Done {
-				doneAt := task.DoneAt
+			if ticket.Done {
+				doneAt := ticket.DoneAt
 				if doneAt.IsZero() {
 					doneAt = now
 				}
-				taskIDsByDoneAt[doneAt] = append(taskIDsByDoneAt[doneAt], task.ID)
+				ticketIDsByDoneAt[doneAt] = append(ticketIDsByDoneAt[doneAt], ticket.ID)
 			}
 		} else if bucketID > 0 {
-			log.Debugf("[creating structure] No bucket created for original bucket id %d", task.BucketID)
+			log.Debugf("[creating structure] No bucket created for original bucket id %d", ticket.BucketID)
 			bucketID = 0
 		}
 		if !exists || bucketID == 0 {
@@ -494,41 +494,41 @@ func createProjectWithEverything(s *xorm.Session, project *models.ProjectWithTas
 		return
 	}
 
-	seedMissingTaskPositions(tasks)
+	seedMissingTicketPositions(tickets)
 
-	type initialTask struct {
-		task     *models.Task
-		comments []*models.TaskComment
+	type initialTicket struct {
+		ticket   *models.Ticket
+		comments []*models.TicketComment
 		bucketID int64
 	}
-	initialTasks := make([]initialTask, 0, len(tasks))
+	initialTickets := make([]initialTicket, 0, len(tickets))
 	// Duplicate old ids resolve to the first queued struct.
-	canonicalByOldID := make(map[int64]*models.Task, len(tasks))
-	queue := func(task *models.Task, comments []*models.TaskComment) {
-		initialTasks = append(initialTasks, initialTask{
-			task:     task,
+	canonicalByOldID := make(map[int64]*models.Ticket, len(tickets))
+	queue := func(ticket *models.Ticket, comments []*models.TicketComment) {
+		initialTickets = append(initialTickets, initialTicket{
+			ticket:   ticket,
 			comments: comments,
-			bucketID: task.BucketID,
+			bucketID: ticket.BucketID,
 		})
-		if task.ID != 0 {
-			if _, exists := canonicalByOldID[task.ID]; !exists {
-				canonicalByOldID[task.ID] = task
+		if ticket.ID != 0 {
+			if _, exists := canonicalByOldID[ticket.ID]; !exists {
+				canonicalByOldID[ticket.ID] = ticket
 			}
 		}
 	}
-	for _, t := range tasks {
+	for _, t := range tickets {
 		if t == nil || t.Title == "" {
 			continue
 		}
-		queue(&t.Task, t.Comments)
+		queue(&t.Ticket, t.Comments)
 		if _, exists := imported.byOldID[t.ID]; t.ID != 0 && !exists {
-			imported.byOldID[t.ID] = &t.Task
+			imported.byOldID[t.ID] = &t.Ticket
 		}
 	}
-	for i := 0; i < len(initialTasks); i++ {
-		for kind, relatedTasks := range initialTasks[i].task.RelatedTasks {
-			kept := make([]*models.Task, 0, len(relatedTasks))
-			for _, related := range relatedTasks {
+	for i := 0; i < len(initialTickets); i++ {
+		for kind, relatedTickets := range initialTickets[i].ticket.RelatedTickets {
+			kept := make([]*models.Ticket, 0, len(relatedTickets))
+			for _, related := range relatedTickets {
 				if related == nil {
 					continue
 				}
@@ -539,33 +539,33 @@ func createProjectWithEverything(s *xorm.Session, project *models.ProjectWithTas
 				}
 				if related.Title == "" {
 					if related.ID != 0 {
-						imported.pending = append(imported.pending, pendingRelation{task: initialTasks[i].task, kind: kind, oldOther: related.ID})
+						imported.pending = append(imported.pending, pendingRelation{ticket: initialTickets[i].ticket, kind: kind, oldOther: related.ID})
 					}
 					continue
 				}
 				queue(related, nil)
 				kept = append(kept, related)
 			}
-			initialTasks[i].task.RelatedTasks[kind] = kept
+			initialTickets[i].ticket.RelatedTickets[kind] = kept
 		}
 	}
 
-	tasksToCreate := make([]*models.Task, 0, len(initialTasks))
-	for _, state := range initialTasks {
-		state.task.ProjectID = project.ID
-		state.task.BucketID = 0
-		state.task.Assignees = remapAssignees(state.task.Assignees, user)
-		tasksToCreate = append(tasksToCreate, state.task)
+	ticketsToCreate := make([]*models.Ticket, 0, len(initialTickets))
+	for _, state := range initialTickets {
+		state.ticket.ProjectID = project.ID
+		state.ticket.BucketID = 0
+		state.ticket.Assignees = remapAssignees(state.ticket.Assignees, user)
+		ticketsToCreate = append(ticketsToCreate, state.ticket)
 	}
-	err = models.CreateTasksForImport(s, project.ID, tasksToCreate, user)
+	err = models.CreateTicketsForImport(s, project.ID, ticketsToCreate, user)
 	if err != nil {
 		return err
 	}
 
-	imported.all = append(imported.all, tasksToCreate...)
+	imported.all = append(imported.all, ticketsToCreate...)
 
-	for _, state := range initialTasks {
-		t := state.task
+	for _, state := range initialTickets {
+		t := state.ticket
 		t.BucketID = state.bucketID
 
 		err = setBucketOrDefault(t)
@@ -573,9 +573,9 @@ func createProjectWithEverything(s *xorm.Session, project *models.ProjectWithTas
 			return
 		}
 
-		log.Debugf("[creating structure] Created task %d", t.ID)
+		log.Debugf("[creating structure] Created ticket %d", t.ID)
 
-		// Create all attachments for each task
+		// Create all attachments for each ticket
 		if len(t.Attachments) > 0 {
 			log.Debugf("[creating structure] Creating %d attachments", len(t.Attachments))
 		}
@@ -592,14 +592,14 @@ func createProjectWithEverything(s *xorm.Session, project *models.ProjectWithTas
 			if len(a.File.FileContent) > 0 {
 				oldID := a.ID
 				a.ID = 0
-				a.TaskID = t.ID
+				a.TicketID = t.ID
 				// Import metadata is attacker-controlled and can forge a
 				// small size to bypass the file size limit (GHSA-qh78-rvg3-cv54).
 				actualSize := uint64(len(a.File.FileContent))
 				a.File.Size = actualSize
 				err = a.NewAttachment(s, bytes.NewReader(a.File.FileContent), a.File.Name, actualSize, user)
 				if err != nil {
-					if models.IsErrTaskAttachmentIsTooLarge(err) {
+					if models.IsErrTicketAttachmentIsTooLarge(err) {
 						log.Warningf("[creating structure] Attachment %s is too large (%d bytes), skipping: %v", a.File.Name, actualSize, err)
 						continue
 					}
@@ -639,20 +639,20 @@ func createProjectWithEverything(s *xorm.Session, project *models.ProjectWithTas
 				lb = label
 			}
 
-			lt := &models.LabelTask{
-				LabelID: lb.ID,
-				TaskID:  t.ID,
+			lt := &models.LabelTicket{
+				LabelID:  lb.ID,
+				TicketID: t.ID,
 			}
 			err = lt.Create(s, user)
-			if err != nil && !models.IsErrLabelIsAlreadyOnTask(err) {
+			if err != nil && !models.IsErrLabelIsAlreadyOnTicket(err) {
 				return err
 			}
-			log.Debugf("[creating structure] Associated task %d with label %d", t.ID, lb.ID)
+			log.Debugf("[creating structure] Associated ticket %d with label %d", t.ID, lb.ID)
 		}
 
 		// Comments
 		for _, comment := range state.comments {
-			comment.TaskID = t.ID
+			comment.TicketID = t.ID
 			comment.ID = 0
 			err = comment.CreateWithTimestamps(s, user)
 			if err != nil {
@@ -662,14 +662,14 @@ func createProjectWithEverything(s *xorm.Session, project *models.ProjectWithTas
 		}
 	}
 
-	for doneAt, taskIDs := range taskIDsByDoneAt {
-		_, err = s.In("id", taskIDs).Cols("done", "done_at").Update(&models.Task{Done: true, DoneAt: doneAt})
+	for doneAt, ticketIDs := range ticketIDsByDoneAt {
+		_, err = s.In("id", ticketIDs).Cols("done", "done_at").Update(&models.Ticket{Done: true, DoneAt: doneAt})
 		if err != nil {
 			return
 		}
 	}
 
-	// All tasks brought their own bucket with them, therefore the newly created default buckets are just extra space.
+	// All tickets brought their own bucket with them, therefore the newly created default buckets are just extra space.
 	// Delete all default-created buckets ("To-Do", "Doing", "Done") that were auto-generated.
 	if !needsDefaultBucket {
 		b := &models.Bucket{ProjectID: project.ID}
@@ -705,27 +705,27 @@ func createProjectWithEverything(s *xorm.Session, project *models.ProjectWithTas
 	}
 
 	if len(viewsByOldIDs) > 0 {
-		newPositions := []*models.TaskPosition{}
-		positionTaskIDs := make([]int64, 0, len(project.Positions))
+		newPositions := []*models.TicketPosition{}
+		positionTicketIDs := make([]int64, 0, len(project.Positions))
 		for _, pos := range project.Positions {
 			if pos == nil {
 				continue
 			}
-			_, hasTask := canonicalByOldID[pos.TaskID]
+			_, hasTicket := canonicalByOldID[pos.TicketID]
 			_, hasView := viewsByOldIDs[pos.ProjectViewID]
-			if !hasTask || !hasView {
+			if !hasTicket || !hasView {
 				continue
 			}
-			newPositions = append(newPositions, &models.TaskPosition{
-				TaskID:        canonicalByOldID[pos.TaskID].ID,
+			newPositions = append(newPositions, &models.TicketPosition{
+				TicketID:      canonicalByOldID[pos.TicketID].ID,
 				ProjectViewID: viewsByOldIDs[pos.ProjectViewID].ID,
 				Position:      pos.Position,
 			})
-			positionTaskIDs = append(positionTaskIDs, canonicalByOldID[pos.TaskID].ID)
+			positionTicketIDs = append(positionTicketIDs, canonicalByOldID[pos.TicketID].ID)
 		}
 
 		if len(newPositions) > 0 {
-			_, err = s.In("task_id", positionTaskIDs).Delete(&models.TaskPosition{})
+			_, err = s.In("ticket_id", positionTicketIDs).Delete(&models.TicketPosition{})
 			if err != nil {
 				return
 			}
@@ -735,45 +735,45 @@ func createProjectWithEverything(s *xorm.Session, project *models.ProjectWithTas
 			}
 		}
 
-		newTaskBuckets := make([]*models.TaskBucket, 0, len(project.TaskBuckets))
-		bucketTaskIDs := make([]int64, 0, len(project.TaskBuckets))
-		for _, tb := range project.TaskBuckets {
+		newTicketBuckets := make([]*models.TicketBucket, 0, len(project.TicketBuckets))
+		bucketTicketIDs := make([]int64, 0, len(project.TicketBuckets))
+		for _, tb := range project.TicketBuckets {
 			if tb == nil {
 				continue
 			}
-			_, hasTask := canonicalByOldID[tb.TaskID]
+			_, hasTicket := canonicalByOldID[tb.TicketID]
 			_, hasBucket := bucketsByOldID[tb.BucketID]
-			if !hasTask || !hasBucket {
+			if !hasTicket || !hasBucket {
 				continue
 			}
-			newTaskBuckets = append(newTaskBuckets, &models.TaskBucket{
-				TaskID:        canonicalByOldID[tb.TaskID].ID,
+			newTicketBuckets = append(newTicketBuckets, &models.TicketBucket{
+				TicketID:      canonicalByOldID[tb.TicketID].ID,
 				BucketID:      bucketsByOldID[tb.BucketID].ID,
 				ProjectViewID: bucketsByOldID[tb.BucketID].ProjectViewID,
 			})
-			bucketTaskIDs = append(bucketTaskIDs, canonicalByOldID[tb.TaskID].ID)
+			bucketTicketIDs = append(bucketTicketIDs, canonicalByOldID[tb.TicketID].ID)
 		}
 
-		if len(newTaskBuckets) > 0 {
-			_, err = s.In("task_id", bucketTaskIDs).Delete(&models.TaskBucket{})
+		if len(newTicketBuckets) > 0 {
+			_, err = s.In("ticket_id", bucketTicketIDs).Delete(&models.TicketBucket{})
 			if err != nil {
 				return
 			}
-			_, err = s.Insert(newTaskBuckets)
+			_, err = s.Insert(newTicketBuckets)
 			if err != nil {
 				return
 			}
 		}
 	}
 
-	project.Tasks = tasks
+	project.Tickets = tickets
 	project.Buckets = originalBuckets
 
 	return nil
 }
 
 // Oversized provider files retain the preloaded path's skip behavior.
-func createAttachmentFromProvider(s *xorm.Session, t *models.Task, a *models.TaskAttachment, user *user.User, provider FileProvider, createdFiles *[]int64) (err error) {
+func createAttachmentFromProvider(s *xorm.Session, t *models.Ticket, a *models.TicketAttachment, user *user.User, provider FileProvider, createdFiles *[]int64) (err error) {
 	oldID := a.ID
 
 	content, size, err := provider.OpenAttachment(a)
@@ -792,12 +792,12 @@ func createAttachmentFromProvider(s *xorm.Session, t *models.Task, a *models.Tas
 	}()
 
 	a.ID = 0
-	a.TaskID = t.ID
+	a.TicketID = t.ID
 	// Import metadata can forge a smaller size than the stream (GHSA-qh78-rvg3-cv54).
 	a.File.Size = uint64(size) //nolint:gosec // size is bounded by the import budget
 	err = a.NewAttachment(s, content, a.File.Name, uint64(size), user)
 	if err != nil {
-		if models.IsErrTaskAttachmentIsTooLarge(err) {
+		if models.IsErrTicketAttachmentIsTooLarge(err) {
 			log.Warningf("[creating structure] Attachment %s is too large (%d bytes), skipping: %v", a.File.Name, size, err)
 			return nil
 		}

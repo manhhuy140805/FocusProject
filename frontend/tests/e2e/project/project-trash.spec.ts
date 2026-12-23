@@ -2,7 +2,7 @@ import {test, expect} from '../../support/fixtures'
 import type {APIRequestContext} from '@playwright/test'
 
 import {ProjectFactory} from '../../factories/project'
-import {TaskFactory} from '../../factories/task'
+import {TicketFactory} from '../../factories/ticket'
 import {TimeEntryFactory} from '../../factories/time_entry'
 import {LicenseFactory} from '../../factories/license'
 import {UserFactory} from '../../factories/user'
@@ -23,7 +23,7 @@ async function trashProject(apiContext: APIRequestContext, userToken: string, id
 test.describe('Project trash', () => {
 	test.beforeEach(async () => {
 		await createProjects(1)
-		await TaskFactory.truncate()
+		await TicketFactory.truncate()
 	})
 
 	test('deleting a project moves it to the trash and undo restores it', async ({
@@ -31,12 +31,12 @@ test.describe('Project trash', () => {
 		apiContext,
 		userToken,
 	}) => {
-		await TaskFactory.create(2, {project_id: 1}, false)
+		await TicketFactory.create(2, {project_id: 1}, false)
 		await page.goto('/projects/1/settings/delete')
 
 		const dialog = page.getByRole('dialog', {name: 'Delete this project'})
 		await expect(dialog.locator('[data-cy="projectDeleteNotice"]')).toContainText(
-			'Moves this project and 2 tasks to the trash. They are deleted permanently after 30 days.',
+			'Moves this project and 2 tickets to the trash. They are deleted permanently after 30 days.',
 		)
 		await dialog.getByRole('button', {name: 'Do it!'}).click()
 
@@ -59,7 +59,7 @@ test.describe('Project trash', () => {
 
 			const dialog = page.getByRole('dialog', {name: 'Delete this project'})
 			await expect(dialog.locator('[data-cy="projectDeleteNotice"]')).toContainText(
-				'Moves this project, 1 sub-project and no tasks to the trash. They are deleted permanently after 30 days.',
+				'Moves this project, 1 sub-project and no tickets to the trash. They are deleted permanently after 30 days.',
 			)
 			await expect(dialog.locator('[data-cy="projectDeleteTimeEntries"]')).toContainText(
 				'2 time entries from 1 person will be kept but detached from the project after 30 days.',
@@ -161,7 +161,7 @@ test.describe('Project trash', () => {
 		userToken,
 	}) => {
 		await trashProject(apiContext, userToken, 1)
-		// The table view: the list view autofocuses its add-task input
+		// The table view: the list view autofocuses its add-ticket input
 		await page.goto('/projects/1/3')
 
 		const notice = page.locator('[data-cy="projectInTrashNotice"]')

@@ -61,7 +61,7 @@ without breaking sessions in unrelated repos.
    email, can't log in interactively).
 5. Shares the project with the bot at read+write.
 6. Mints a long-lived API token for the bot via `PUT /tokens` with
-   `owner_id`, scoped to the discovered route groups (tasks, comments,
+   `owner_id`, scoped to the discovered route groups (tickets, comments,
    labels, relations, assignees, etc.) the server actually exposes.
 7. Stores the token in your OS keychain (or
    `~/.config/veans/credentials.yml` if no keychain is available).
@@ -77,7 +77,7 @@ without affecting your own session.
 veans init                     OAuth/login → create bot → mint token → write .veans.yml
 veans prime                    emit system prompt for agents (silent if no .veans.yml)
 veans list                     filtered list (--ready, --mine, --branch, --filter, --status); emits JSON
-veans show <id>                view a task (JSON)
+veans show <id>                view a ticket (JSON)
 veans create "title"           --description, --label, --status, --priority, --parent, --blocked-by, --attach
 veans update <id>              --status, --title, --priority, --label-add/remove,
                                --description, --description-replace-old/new, --description-append,
@@ -88,7 +88,7 @@ veans login                    re-mint the bot's token (rotation)
 veans version
 ```
 
-Task IDs accept `PROJ-NN` (when the project has an identifier), `#NN`
+Ticket IDs accept `PROJ-NN` (when the project has an identifier), `#NN`
 (when it doesn't), or a bare integer.
 
 ## `.veans.yml`
@@ -100,7 +100,7 @@ identifiers and bot username are for human-readable output.
 server: https://vikunja.example.com
 frontend_url: https://vikunja.example.com/  # from /info; backfilled if missing
 project_id: 42
-project_identifier: PROJ        # may be "" — task IDs render as #NN then
+project_identifier: PROJ        # may be "" — ticket IDs render as #NN then
 view_id: 7
 buckets:
   todo: 11
@@ -180,7 +180,7 @@ through to its file backend.
 | `completed`   | Done           | true      | humans / merge hook only                 |
 | `scrapped`    | Scrapped       | true      | the agent, with `--reason`               |
 
-The agent never moves tasks to `completed` itself — it parks them in
+The agent never moves tickets to `completed` itself — it parks them in
 `In Review` and a human (or the future merge hook) closes them once the
 PR lands.
 
@@ -191,5 +191,5 @@ PR lands.
 - Project-scoped API tokens — Vikunja doesn't ship them yet. The
   credential schema's `scope` field is forward-compatible for when it does.
 - Auto-installing hook snippets. We print them; you paste them.
-- Merge-hook GitHub Action that auto-closes tasks on PR merge — separate
+- Merge-hook GitHub Action that auto-closes tickets on PR merge — separate
   repo, future work.

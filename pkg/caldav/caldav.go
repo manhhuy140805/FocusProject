@@ -67,7 +67,7 @@ type Todo struct {
 	DueDate     time.Time
 	Duration    time.Duration
 	RepeatAfter int64
-	RepeatMode  models.TaskRepeatMode
+	RepeatMode  models.TicketRepeatMode
 	Alarms      []Alarm
 
 	Created time.Time
@@ -84,8 +84,8 @@ type TodoDates struct {
 	Repeats   bool
 }
 
-func TaskDates(t *models.Task) TodoDates {
-	return todoDates(taskTodo(t))
+func TicketDates(t *models.Ticket) TodoDates {
+	return todoDates(ticketTodo(t))
 }
 
 func todoDates(t *Todo) TodoDates {
@@ -100,9 +100,9 @@ func todoDates(t *Todo) TodoDates {
 		End:     rendered(t.End),
 		Due:     rendered(t.DueDate),
 		Created: rendered(t.Created),
-		Repeats: t.RepeatAfter > 0 || t.RepeatMode == models.TaskRepeatModeMonth,
+		Repeats: t.RepeatAfter > 0 || t.RepeatMode == models.TicketRepeatModeMonth,
 	}
-	// A reopened repeating task keeps done_at; a COMPLETED would have clients complete it again.
+	// A reopened repeating ticket keeps done_at; a COMPLETED would have clients complete it again.
 	if t.Done {
 		dates.Completed = rendered(t.Completed)
 	}
@@ -272,7 +272,7 @@ DTEND:` + makeCalDavTimeFromTimeStamp(dates.End))
 			// return an error) rather than drop the description.
 			description, err := richtext.HTMLToMarkdown(t.Description)
 			if err != nil {
-				log.Errorf("[CALDAV] Failed to convert description to markdown for task %q: %v", t.UID, err)
+				log.Errorf("[CALDAV] Failed to convert description to markdown for ticket %q: %v", t.UID, err)
 				description = t.Description
 			}
 			if description != "" {
@@ -312,7 +312,7 @@ PRIORITY:` + strconv.Itoa(mapPriorityToCaldav(t.Priority)))
 		}
 
 		if dates.Repeats {
-			if t.RepeatMode == models.TaskRepeatModeMonth {
+			if t.RepeatMode == models.TicketRepeatModeMonth {
 				b.WriteString(`
 RRULE:FREQ=MONTHLY;BYMONTHDAY=` + t.DueDate.Format("02")) // Day of the month
 			} else {
@@ -345,10 +345,10 @@ END:VCALENDAR`) // Need a line break
 	return b.String()
 }
 
-func writeAlarms(b *strings.Builder, alarms []Alarm, taskDescription string) {
-	escapedTaskDescription := escapeICalText(taskDescription)
+func writeAlarms(b *strings.Builder, alarms []Alarm, ticketDescription string) {
+	escapedTicketDescription := escapeICalText(ticketDescription)
 	for _, a := range alarms {
-		description := escapedTaskDescription
+		description := escapedTicketDescription
 		if a.Description != "" {
 			description = escapeICalText(a.Description)
 		}
@@ -378,10 +378,10 @@ END:VALARM`)
 func writeRelations(b *strings.Builder, relations []Relation) {
 	for _, r := range relations {
 		switch r.Type {
-		case models.RelationKindParenttask:
+		case models.RelationKindParentticket:
 			b.WriteString(`
 RELATED-TO;RELTYPE=PARENT:`)
-		case models.RelationKindSubtask:
+		case models.RelationKindSubticket:
 			b.WriteString(`
 RELATED-TO;RELTYPE=CHILD:`)
 		case models.RelationKindUnknown,

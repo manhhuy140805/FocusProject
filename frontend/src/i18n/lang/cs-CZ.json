@@ -89,8 +89,8 @@
 				"discoverableByEmail": "Umožnit ostatním uživatelům, aby mě přidali jako člena do týmů nebo projektů, když hledají můj úplný e-mail",
 				"playSoundWhenDone": "Přehrát zvuk při označení úkolů jako hotovo",
 				"allowIconChanges": "Zobrazit speciální loga v určitých časech",
-				"alwaysShowBucketTaskCount": "Vždy zobrazit počet úkolů ve sloupcích Kanbanu",
-				"defaultTaskRelationType": "Výchozí typ vztahu úkolů",
+				"alwaysShowBucketTicketCount": "Vždy zobrazit počet úkolů ve sloupcích Kanbanu",
+				"defaultTicketRelationType": "Výchozí typ vztahu úkolů",
 				"weekStart": "První den týdne",
 				"weekStartSunday": "Neděle",
 				"weekStartMonday": "Pondělí",
@@ -98,7 +98,7 @@
 				"defaultProject": "Výchozí projekt",
 				"defaultView": "Výchozí zobrazení",
 				"timezone": "Časové pásmo",
-				"overdueTasksRemindersTime": "Čas odeslání emailu o zpožděných úkolech",
+				"overdueTicketsRemindersTime": "Čas odeslání emailu o zpožděných úkolech",
 				"filterUsedOnOverview": "Uložený filtr použitý na stránce přehledu",
 				"minimumPriority": "Minimální viditelná priorita úkolu",
 				"dateDisplay": "Formát zobrazení data",
@@ -120,7 +120,7 @@
 			},
 			"sections": {
 				"personalInformation": "Osobní údaje",
-				"taskAndNotifications": "Projekty a úkoly",
+				"ticketAndNotifications": "Projekty a úkoly",
 				"privacy": "Ochrana soukromí",
 				"localization": "Lokalizace",
 				"appearance": "Vzhled a chování"
@@ -365,8 +365,8 @@
 			"add": "Přidat",
 			"addPlaceholder": "Přidat úkol…",
 			"empty": "Tento projekt je zatím prázdný.",
-			"newTaskCta": "Vytvořit nový úkol.",
-			"editTask": "Upravit úkol"
+			"newTicketCta": "Vytvořit nový úkol.",
+			"editTicket": "Upravit úkol"
 		},
 		"gantt": {
 			"title": "Gantt",
@@ -376,24 +376,24 @@
 			"day": "Den",
 			"hour": "Hodina",
 			"chartLabel": "Projektový Ganttův diagram",
-			"taskBarsForRow": "Chlívky pro řádek {rowId}",
-			"taskBarLabel": "Úkol: {task}. Od {startDate} do {endDate}. {dateType}. Klikněte pro úpravu, přetáhněte pro přesun.",
+			"ticketBarsForRow": "Chlívky pro řádek {rowId}",
+			"ticketBarLabel": "Úkol: {ticket}. Od {startDate} do {endDate}. {dateType}. Klikněte pro úpravu, přetáhněte pro přesun.",
 			"scheduledDates": "Plánovaná data",
 			"estimatedDates": "Předpokládaná data",
-			"resizeStartDate": "Změňte počáteční datum pro {task}",
-			"resizeEndDate": "Změňte koncové datum pro {task}",
+			"resizeStartDate": "Změňte počáteční datum pro {ticket}",
+			"resizeEndDate": "Změňte koncové datum pro {ticket}",
 			"timelineHeader": "Hlavička časového plánu s měsíci a dny",
 			"monthsRow": "Řádek měsíců",
 			"daysRow": "Řádek dnů",
 			"monthLabel": "Měsíc: {month}",
 			"dayLabel": "Den: {date}, {weekday}",
 			"dayLabelToday": "Dnes: {date}, {weekday}",
-			"taskAriaLabel": "Úkol: {task}",
-			"taskAriaLabelById": "Úkol {id}",
+			"ticketAriaLabel": "Úkol: {ticket}",
+			"ticketAriaLabelById": "Úkol {id}",
 			"partialDatesStart": "Pouze datum zahájení (otevřený konec)",
 			"partialDatesEnd": "Pouze datum konce (otevřený konec)",
-			"expandGroup": "Rozbalit skupinu: {task}",
-			"collapseGroup": "Sbalit skupinu: {task}",
+			"expandGroup": "Rozbalit skupinu: {ticket}",
+			"collapseGroup": "Sbalit skupinu: {ticket}",
 			"toggleRelationArrows": "Přepnout šipky relací"
 		},
 		"table": {
@@ -411,9 +411,9 @@
 			"defaultBucketHint": "Při vytváření úkolů bez uvedení sloupce, budou přidány do tohoto sloupce.",
 			"defaultBucketSavedSuccess": "Výchozí sloupec byl úspěšně uložen.",
 			"deleteLast": "Nelze odstranit poslední sloupec.",
-			"addTaskPlaceholder": "Zadejte nový název úkolu…",
-			"addTask": "Přidat úkol",
-			"addAnotherTask": "Přidat další úkol",
+			"addTicketPlaceholder": "Zadejte nový název úkolu…",
+			"addTicket": "Přidat úkol",
+			"addAnotherTicket": "Přidat další úkol",
 			"addBucket": "Vytvořit nový sloupec",
 			"addBucketPlaceholder": "Zadejte název nového sloupce…",
 			"deleteHeaderBucket": "Smazat sloupec",
@@ -672,8 +672,8 @@
 			"horizontalRuleTooltip": "Rozdělit sekci.",
 			"text": "Text",
 			"textTooltip": "Stačí začít psát prostý text.",
-			"taskList": "Seznam úkolů",
-			"taskListTooltip": "Sledovat úkoly se seznamem úkolů.",
+			"ticketList": "Seznam úkolů",
+			"ticketListTooltip": "Sledovat úkoly se seznamem úkolů.",
 			"undo": "Vrátit zpět",
 			"redo": "Opakovat akci",
 			"placeholder": "Zadejte nějaký text nebo stiskněte '/' pro zobrazení více možností…",
@@ -774,7 +774,7 @@
 			}
 		}
 	},
-	"task": {
+	"ticket": {
 		"new": "Vytvořit úkol",
 		"createSuccess": "Úkol byl úspěšně vytvořen.",
 		"addReminder": "Přidat připomínku…",
@@ -790,7 +790,7 @@
 			"overdue": "Zobrazit zpožděné úkoly",
 			"fromuntil": "Úkoly od {from} do {until}",
 			"select": "Vyberte rozsah dat",
-			"noTasks": "Nic na práci - užij si pěkný den!",
+			"noTickets": "Nic na práci - užij si pěkný den!",
 			"filterByLabel": "Filtrování podle štítku {label}",
 			"clearLabelFilter": "Vymazat filtr štítků"
 		},
@@ -829,7 +829,7 @@
 			"percentDone": "Průběh",
 			"priority": "Priorita",
 			"project": "Projekt",
-			"relatedTasks": "Související úkoly",
+			"relatedTickets": "Související úkoly",
 			"reminders": "Připomínky",
 			"repeat": "Opakovat",
 			"comment": "{count} komentář | {count} komentáře",
@@ -842,14 +842,14 @@
 		"subscription": {
 			"subscribedProject": "Nyní jste přihlášeni k odběru tohoto projektu a budete dostávat oznámení o změnách.",
 			"notSubscribedProject": "Nejste přihlášeni k tomuto projektu a nebudete dostávat oznámení o změnách.",
-			"subscribedTask": "Nyní jste přihlášeni k odběru tohoto úkolu a budete dostávat oznámení o změnách.",
-			"notSubscribedTask": "Nejste přihlášeni k odběru tohoto úkolu, takže nebudete dostávat upozornění na změny.",
+			"subscribedTicket": "Nyní jste přihlášeni k odběru tohoto úkolu a budete dostávat oznámení o změnách.",
+			"notSubscribedTicket": "Nejste přihlášeni k odběru tohoto úkolu, takže nebudete dostávat upozornění na změny.",
 			"subscribe": "Odebírat",
 			"unsubscribe": "Odhlásit odběr",
 			"subscribeSuccessProject": "Nyní jste přihlášeni k odběru tohoto projektu",
 			"unsubscribeSuccessProject": "Nyní jste odhlášeni od odběru tohoto projektu",
-			"subscribeSuccessTask": "Nyní jste přihlášeni k tomuto úkolu",
-			"unsubscribeSuccessTask": "Nyní jste odhlášeni od tohoto úkolu"
+			"subscribeSuccessTicket": "Nyní jste přihlášeni k tomuto úkolu",
+			"unsubscribeSuccessTicket": "Nyní jste odhlášeni od tohoto úkolu"
 		},
 		"attachment": {
 			"title": "Přílohy",
@@ -929,10 +929,10 @@
 			"delete": "Odstranit vztah k úloze",
 			"deleteText1": "Jste si jisti, že chcete odstranit tento vztah úkolu?",
 			"select": "Vyberte typ vztahu",
-			"taskRequired": "Vyberte úkol nebo zadejte název nového úkolu.",
+			"ticketRequired": "Vyberte úkol nebo zadejte název nového úkolu.",
 			"kinds": {
-				"subtask": "Podúkol | Podúkoly",
-				"parenttask": "Nadřazený úkol | Nadřazené úkoly",
+				"subticket": "Podúkol | Podúkoly",
+				"parentticket": "Nadřazený úkol | Nadřazené úkoly",
 				"related": "Související úkol | Související úkoly",
 				"duplicateof": "Duplikát | Duplikáty",
 				"duplicates": "Duplikát | Duplikáty",
@@ -1051,7 +1051,7 @@
 		"toggleMenu": "Přepnout nabídku",
 		"quickSearch": "Otevřít vyhledávání / panel rychlých akcí",
 		"then": "potom",
-		"task": {
+		"ticket": {
 			"title": "Stránka úkolů",
 			"done": "Označit úkol za hotový / rozpracovaný",
 			"assign": "Přiřadit tento úkol uživateli",
@@ -1096,12 +1096,12 @@
 		},
 		"gantt": {
 			"title": "Ganttův diagram",
-			"moveTaskLeft": "Přesunout úkol na dřívější datum",
-			"moveTaskRight": "Přesunout úkol na pozdější datum",
-			"expandTaskLeft": "Posuň počáteční datum na dříve",
-			"expandTaskRight": "Posuň koncové datum na později",
-			"shrinkTaskLeft": "Posuň počáteční datum na později",
-			"shrinkTaskRight": "Posuň koncové datum na dříve"
+			"moveTicketLeft": "Přesunout úkol na dřívější datum",
+			"moveTicketRight": "Přesunout úkol na pozdější datum",
+			"expandTicketLeft": "Posuň počáteční datum na dříve",
+			"expandTicketRight": "Posuň koncové datum na později",
+			"shrinkTicketLeft": "Posuň počáteční datum na později",
+			"shrinkTicketRight": "Posuň koncové datum na dříve"
 		}
 	},
 	"menu": {
@@ -1141,17 +1141,17 @@
 	"quickActions": {
 		"commands": "Příkazy",
 		"placeholder": "Napište příkaz nebo vyhledávání…",
-		"tasks": "Úkoly",
+		"tickets": "Úkoly",
 		"projects": "Projekty",
 		"teams": "Týmy",
 		"labels": "Štítky",
 		"newProject": "Zadejte název nového projektu…",
-		"newTask": "Zadejte název nového úkolu…",
+		"newTicket": "Zadejte název nového úkolu…",
 		"newTeam": "Zadejte název nového týmu…",
-		"createTask": "Vytvořit úkol v aktuálním projektu ({title})",
+		"createTicket": "Vytvořit úkol v aktuálním projektu ({title})",
 		"createProject": "Vytvořit projekt",
 		"cmds": {
-			"newTask": "Nový úkol",
+			"newTicket": "Nový úkol",
 			"newProject": "Nový projekt",
 			"newTeam": "Nový tým"
 		}

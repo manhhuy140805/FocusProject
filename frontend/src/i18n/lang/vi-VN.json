@@ -93,7 +93,7 @@
 				"defaultProject": "Dự án mặc định",
 				"defaultView": "Chế độ xem mặc định",
 				"timezone": "Múi giờ",
-				"overdueTasksRemindersTime": "Thời gian gửi email lời nhắc cho các tác vụ quá hạn",
+				"overdueTicketsRemindersTime": "Thời gian gửi email lời nhắc cho các tác vụ quá hạn",
 				"externalUserNameChange": "Tên của bạn được đồng bộ qua phương thức đăng nhập bạn chọn({provider}). Để thay đổi, vui lòng cập nhật tại trang của nhà cung cấp dịch vụ."
 			},
 			"totp": {
@@ -302,8 +302,8 @@
 			"add": "Thêm",
 			"addPlaceholder": "Thêm đầu việc…",
 			"empty": "Dự án này hiện đang trống.",
-			"newTaskCta": "Tạo đầu việc.",
-			"editTask": "Chỉnh sửa đầu việc"
+			"newTicketCta": "Tạo đầu việc.",
+			"editTicket": "Chỉnh sửa đầu việc"
 		},
 		"gantt": {
 			"title": "Biểu đồ Gantt",
@@ -328,9 +328,9 @@
 			"defaultBucketHint": "Khi tạo tác vụ mới mà không xác định cột, các tác vụ sẽ được thêm ở cột này.",
 			"defaultBucketSavedSuccess": "Cột mặc định đã được lưu thành công.",
 			"deleteLast": "Bạn không thể gỡ bỏ cột cuối cùng.",
-			"addTaskPlaceholder": "Nhập tên tác vụ mới…",
-			"addTask": "Thêm một tác vụ",
-			"addAnotherTask": "Thêm tác vụ khác",
+			"addTicketPlaceholder": "Nhập tên tác vụ mới…",
+			"addTicket": "Thêm một tác vụ",
+			"addAnotherTicket": "Thêm tác vụ khác",
 			"addBucket": "Tạo một cột",
 			"addBucketPlaceholder": "Nhập tên cột mới…",
 			"deleteHeaderBucket": "Xóa cột",
@@ -577,8 +577,8 @@
 			"horizontalRuleTooltip": "Chia nhỏ một phần.",
 			"text": "Văn bản",
 			"textTooltip": "Bắt đầu nhập với văn bản thuần.",
-			"taskList": "Danh sách tác vụ",
-			"taskListTooltip": "Theo dõi tác vụ với danh sách việc cần làm.",
+			"ticketList": "Danh sách tác vụ",
+			"ticketListTooltip": "Theo dõi tác vụ với danh sách việc cần làm.",
 			"undo": "Hoàn tác",
 			"redo": "Làm lại",
 			"placeholder": "Gõ một vài chữ hoặc gõ '/' để hiển thị thêm lựa chọn…",
@@ -679,7 +679,7 @@
 			}
 		}
 	},
-	"task": {
+	"ticket": {
 		"new": "Tạo một tác vụ",
 		"createSuccess": "Công việc đã được tạo thành công.",
 		"addReminder": "Thêm một nhắc nhở…",
@@ -693,7 +693,7 @@
 			"overdue": "Hiển thị công việc quá hạn",
 			"fromuntil": "Công việc từ {from} cho đến {until}",
 			"select": "Chọn khoảng ngày",
-			"noTasks": "Hôm nay thảnh thơi — Hãy tận hưởng ngày tuyệt vời!"
+			"noTickets": "Hôm nay thảnh thơi — Hãy tận hưởng ngày tuyệt vời!"
 		},
 		"detail": {
 			"chooseDueDate": "Bấm vào đây để đặt ngày đến hạn",
@@ -725,7 +725,7 @@
 			"labels": "Nhãn",
 			"percentDone": "Tiến độ",
 			"priority": "Mức độ ưu tiên",
-			"relatedTasks": "Công việc liên quan",
+			"relatedTickets": "Công việc liên quan",
 			"reminders": "Nhắc nhở",
 			"repeat": "Lặp lại",
 			"startDate": "Ngày bắt đầu",
@@ -736,14 +736,14 @@
 		"subscription": {
 			"subscribedProject": "Bạn hiện đã đăng kí theo dõi dự án này và sẽ nhận được thông báo về các thay đổi của dự án.",
 			"notSubscribedProject": "Bạn chưa đăng kí theo dõi dự án này và sẽ không nhận được thông báo cho các thay đổi của dự án.",
-			"subscribedTask": "Bạn hiện đã đăng kí tác vụ này và sẽ nhận được thông báo cho các thay đổi của nó.",
-			"notSubscribedTask": "Bạn chưa đăng kí tác vụ này và sẽ không nhận được thông báo cho các thay đổi của nó.",
+			"subscribedTicket": "Bạn hiện đã đăng kí tác vụ này và sẽ nhận được thông báo cho các thay đổi của nó.",
+			"notSubscribedTicket": "Bạn chưa đăng kí tác vụ này và sẽ không nhận được thông báo cho các thay đổi của nó.",
 			"subscribe": "Theo dõi",
 			"unsubscribe": "Bỏ theo dõi",
 			"subscribeSuccessProject": "Bạn hiện đã theo dõi dự án này",
 			"unsubscribeSuccessProject": "Bạn hiện đã bỏ theo dõi dự án này",
-			"subscribeSuccessTask": "Bạn hiện đã theo dõi tác vụ này",
-			"unsubscribeSuccessTask": "Bạn hiện đã bỏ theo dõi tác vụ này"
+			"subscribeSuccessTicket": "Bạn hiện đã theo dõi tác vụ này",
+			"unsubscribeSuccessTicket": "Bạn hiện đã bỏ theo dõi tác vụ này"
 		},
 		"attachment": {
 			"title": "Tệp đính kèm",
@@ -818,10 +818,10 @@
 			"delete": "Xóa công việc liên quan",
 			"deleteText1": "Bạn có chắc muốn xóa công việc liên quan này không?",
 			"select": "Chọn kiểu liên kết",
-			"taskRequired": "Vui lòng chọn một công việc hoặc nhập tên công việc mới.",
+			"ticketRequired": "Vui lòng chọn một công việc hoặc nhập tên công việc mới.",
 			"kinds": {
-				"subtask": "Công việc con | Công việc con",
-				"parenttask": "Công việc gốc | Công việc gốc",
+				"subticket": "Công việc con | Công việc con",
+				"parentticket": "Công việc gốc | Công việc gốc",
 				"related": "Công việc liên quan | Các công việc liên quan",
 				"duplicateof": "Bản sao của | Các bản sao của",
 				"duplicates": "Bản sao | Bản sao",
@@ -939,7 +939,7 @@
 		"toggleMenu": "Bật/tắt Menu",
 		"quickSearch": "Mở thanh tìm kiếm/thao tác nhanh",
 		"then": "sau đó",
-		"task": {
+		"ticket": {
 			"title": "Trang công việc",
 			"done": "Đánh dấu công việc hoàn thành / chưa xong",
 			"assign": "Chỉ định công việc cho một người",
@@ -1008,17 +1008,17 @@
 	"quickActions": {
 		"commands": "Các lệnh",
 		"placeholder": "Gõ một lệnh hoặc tìm kiếm…",
-		"tasks": "Tác vụ",
+		"tickets": "Tác vụ",
 		"projects": "Dự án",
 		"teams": "Team",
 		"labels": "Nhãn",
 		"newProject": "Nhập tên cho dự án mới…",
-		"newTask": "Đặt tên cho tác vụ mới…",
+		"newTicket": "Đặt tên cho tác vụ mới…",
 		"newTeam": "Đặt tên cho đội nhóm mới…",
-		"createTask": "Tạo một tác vụ trong dự án hiện tại ({title})",
+		"createTicket": "Tạo một tác vụ trong dự án hiện tại ({title})",
 		"createProject": "Tạo một dự án",
 		"cmds": {
-			"newTask": "Tác vụ mới",
+			"newTicket": "Tác vụ mới",
 			"newProject": "Dự án mới",
 			"newTeam": "Team mới"
 		}

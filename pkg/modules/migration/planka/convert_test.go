@@ -53,11 +53,11 @@ func TestConvertDuplicateIDs(t *testing.T) {
 				{ID: "c1", Name: "Card 1", ListID: "l1"},
 				{ID: "c2", Name: "Card 2", ListID: "l1"},
 			},
-			TaskLists: []plankaTaskList{
+			TicketLists: []plankaTicketList{
 				{ID: "tl1", Name: "Checklist", CardID: "c1"},
 				{ID: "tl1", Name: "Checklist", CardID: "c1"},
 			},
-			Tasks: []plankaTask{{ID: "t1", Name: "Check item", TaskListID: "tl1"}},
+			Tickets: []plankaTicket{{ID: "t1", Name: "Check item", TicketListID: "tl1"}},
 		},
 	}
 
@@ -67,10 +67,10 @@ func TestConvertDuplicateIDs(t *testing.T) {
 
 	project := projects[1]
 	assert.Len(t, project.Buckets, 1)
-	require.Len(t, project.Tasks, 2)
-	assert.Equal(t, "Card 1", project.Tasks[0].Title)
-	assert.Equal(t, "Card 2", project.Tasks[1].Title)
-	assert.Equal(t, 1, strings.Count(project.Tasks[0].Description, "Check item"))
+	require.Len(t, project.Tickets, 2)
+	assert.Equal(t, "Card 1", project.Tickets[0].Title)
+	assert.Equal(t, "Card 2", project.Tickets[1].Title)
+	assert.Equal(t, 1, strings.Count(project.Tickets[0].Description, "Check item"))
 }
 
 func TestConvertItemLimit(t *testing.T) {
@@ -115,10 +115,10 @@ func TestConvertTruncatesReferencedNames(t *testing.T) {
 
 	projects, err := convertPlankaToVikunja(data, nil)
 	require.NoError(t, err)
-	task := projects[1].Tasks[0]
+	ticket := projects[1].Tickets[0]
 
-	assert.Contains(t, task.Description, "<td>"+strings.Repeat("a", 1024)+"</td>")
-	assert.NotContains(t, task.Description, strings.Repeat("a", 1025))
-	require.Len(t, task.Comments, 1)
-	assert.Equal(t, "<p><em>"+strings.Repeat("é", 512)+"</em>:</p>\n<p>hello</p>", task.Comments[0].Comment)
+	assert.Contains(t, ticket.Description, "<td>"+strings.Repeat("a", 1024)+"</td>")
+	assert.NotContains(t, ticket.Description, strings.Repeat("a", 1025))
+	require.Len(t, ticket.Comments, 1)
+	assert.Equal(t, "<p><em>"+strings.Repeat("é", 512)+"</em>:</p>\n<p>hello</p>", ticket.Comments[0].Comment)
 }

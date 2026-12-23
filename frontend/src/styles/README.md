@@ -36,8 +36,8 @@ styles/
 │   └── logical-spacing.scss Margin/padding utilities using logical properties
 │
 └── components/             Global styling that couldn't (yet) be scoped to a .vue file
-    ├── task.scss           Styles for .task-view on the public share page
-    ├── tasks.scss          Legacy .tasks tree — flagged for untangling
+    ├── ticket.scss           Styles for .ticket-view on the public share page
+    ├── tickets.scss          Legacy .tickets tree — flagged for untangling
     ├── labels.scss         .labels-list styles
     └── tooltip.scss        v-popper tooltip theme
 ```

@@ -2,7 +2,7 @@ import {test, expect} from '../../support/fixtures'
 import type {CDPSession} from '@playwright/test'
 
 import {ProjectFactory} from '../../factories/project'
-import {TaskFactory} from '../../factories/task'
+import {TicketFactory} from '../../factories/ticket'
 import {createDefaultViews} from '../project/prepareProjects'
 
 // Android keyboards keep the current word in an IME composition and report every key as 229.
@@ -17,12 +17,12 @@ async function composeText(cdp: CDPSession, text: string) {
 test.describe('Quick actions with an IME keyboard', () => {
 	test.use({viewport: {width: 412, height: 915}, hasTouch: true})
 
-	test('Opens the tapped task while the search word is still being composed', async ({authenticatedPage: page}) => {
+	test('Opens the tapped ticket while the search word is still being composed', async ({authenticatedPage: page}) => {
 		const [project] = await ProjectFactory.create(1)
 		await createDefaultViews(project.id)
-		await TaskFactory.create(8, {
+		await TicketFactory.create(8, {
 			project_id: project.id,
-			title: i => i <= 4 ? `Other task ${i}` : `Milk task ${i}`,
+			title: i => i <= 4 ? `Other ticket ${i}` : `Milk ticket ${i}`,
 		})
 
 		await page.goto('/')
@@ -34,15 +34,15 @@ test.describe('Quick actions with an IME keyboard', () => {
 		const cdp = await page.context().newCDPSession(page)
 		await composeText(cdp, 'milk')
 
-		const tasks = page.locator('.quick-actions .result-item-button').filter({hasText: 'Milk task'})
-		await expect(tasks).toHaveCount(4)
+		const tickets = page.locator('.quick-actions .result-item-button').filter({hasText: 'Milk ticket'})
+		await expect(tickets).toHaveCount(4)
 		await expect(page.locator('.quick-actions .result-item-button')).toHaveCount(4)
 
-		const box = await tasks.nth(1).boundingBox()
+		const box = await tickets.nth(1).boundingBox()
 		await page.touchscreen.tap(box!.x + box!.width / 2, box!.y + box!.height / 2)
 
-		// The tapped task opens at its canonical per-project ticket code
-		// (/tasks/<project>-<index>); the legacy numeric form redirects there.
-		await expect(page).toHaveURL(/\/tasks\/(\w+-)?6$/)
+		// The tapped ticket opens at its canonical per-project ticket code
+		// (/tickets/<project>-<index>); the legacy numeric form redirects there.
+		await expect(page).toHaveURL(/\/tickets\/(\w+-)?6$/)
 	})
 })

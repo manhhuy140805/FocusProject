@@ -47,8 +47,8 @@ func TestMain(m *testing.M) {
 
 // One event type per test so each topic has exactly the listeners the test registered.
 type pipelineEvent struct {
-	TaskID int64 `json:"task_id"`
-	DoerID int64 `json:"doer_id"`
+	TicketID int64 `json:"ticket_id"`
+	DoerID   int64 `json:"doer_id"`
 }
 
 func (e *pipelineEvent) Name() string { return "test.audit.pipeline" }
@@ -91,27 +91,27 @@ func registerTestEvents() {
 	registerTestEventsOnce.Do(func() {
 		audit.RegisterEventForAudit(func(e *pipelineEvent) *audit.Entry {
 			return &audit.Entry{
-				Action: "task.created",
+				Action: "ticket.created",
 				Actor:  audit.UserActor(e.DoerID),
-				Target: audit.TaskTarget(e.TaskID),
+				Target: audit.TicketTarget(e.TicketID),
 			}
 		})
 		events.RegisterListener((&pipelineEvent{}).Name(), other)
 
 		audit.RegisterEventForAudit(func(e *licenseGateEvent) *audit.Entry {
 			return &audit.Entry{
-				Action:   "task.created",
+				Action:   "ticket.created",
 				Actor:    audit.SystemActor(),
-				Target:   audit.TaskTarget(1),
+				Target:   audit.TicketTarget(1),
 				Metadata: map[string]any{"marker": e.Marker},
 			}
 		})
 
 		audit.RegisterEventForAudit(func(e *rotationEvent) *audit.Entry {
 			return &audit.Entry{
-				Action:   "task.created",
+				Action:   "ticket.created",
 				Actor:    audit.SystemActor(),
-				Target:   audit.TaskTarget(1),
+				Target:   audit.TicketTarget(1),
 				Metadata: map[string]any{"filler": e.Filler},
 			}
 		})
@@ -166,7 +166,7 @@ func TestAuditPipeline(t *testing.T) {
 		UserAgent: "test-agent/1.0",
 		RequestID: "req-123",
 	})
-	require.NoError(t, events.DispatchWithContext(ctx, &pipelineEvent{TaskID: 99, DoerID: 7}))
+	require.NoError(t, events.DispatchWithContext(ctx, &pipelineEvent{TicketID: 99, DoerID: 7}))
 
 	waitForLines(t, logfile)
 	select {
@@ -183,9 +183,9 @@ func TestAuditPipeline(t *testing.T) {
 	require.NoError(t, json.Unmarshal([]byte(lines[0]), &entry))
 	assert.NotEmpty(t, entry.EventID)
 	assert.False(t, entry.Timestamp.IsZero())
-	assert.Equal(t, "task.created", entry.Action)
+	assert.Equal(t, "ticket.created", entry.Action)
 	assert.Equal(t, audit.UserActor(7), entry.Actor)
-	assert.Equal(t, audit.TaskTarget(99), entry.Target)
+	assert.Equal(t, audit.TicketTarget(99), entry.Target)
 	assert.Equal(t, audit.OutcomeSuccess, entry.Outcome)
 	assert.Equal(t, "192.0.2.42", entry.Source.IP)
 	assert.Equal(t, "test-agent/1.0", entry.Source.UserAgent)
@@ -249,6 +249,6 @@ func TestAuditRotation(t *testing.T) {
 
 func TestWriteAuditEventNotInitialized(t *testing.T) {
 	audit.Close()
-	err := audit.WriteAuditEvent(&audit.Entry{Action: "task.created"})
+	err := audit.WriteAuditEvent(&audit.Entry{Action: "ticket.created"})
 	require.Error(t, err)
 }

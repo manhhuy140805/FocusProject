@@ -52,11 +52,11 @@ var findActionSpec = mustResolveSpec(toolFindAction, &jsonschema.Schema{
 	Properties: map[string]*jsonschema.Schema{
 		"action": {
 			Type:        "string",
-			Description: "Return the full input schema for this action (e.g. task_labels_create).",
+			Description: "Return the full input schema for this action (e.g. ticket_labels_create).",
 		},
 		"resource": {
 			Type:        "string",
-			Description: "Return full schemas for actions under this prefix (e.g. task_labels, tasks_relations, project_views, teams). Must match an action name prefix exactly.",
+			Description: "Return full schemas for actions under this prefix (e.g. ticket_labels, tickets_relations, project_views, teams). Must match an action name prefix exactly.",
 		},
 	},
 	AdditionalProperties: falseSchema(),
@@ -66,7 +66,7 @@ var doActionSpec = mustResolveSpec(toolDoAction, &jsonschema.Schema{
 	Properties: map[string]*jsonschema.Schema{
 		"action": {
 			Type:        "string",
-			Description: "The action returned by find_action (e.g. task_labels_create).",
+			Description: "The action returned by find_action (e.g. ticket_labels_create).",
 		},
 		"arguments": {
 			Type:        "object",

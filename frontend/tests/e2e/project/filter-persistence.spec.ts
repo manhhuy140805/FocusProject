@@ -1,5 +1,5 @@
 import {test, expect} from '../../support/fixtures'
-import {TaskFactory} from '../../factories/task'
+import {TicketFactory} from '../../factories/ticket'
 import {createProjects} from './prepareProjects'
 
 async function openFilterPopup(page) {
@@ -17,10 +17,10 @@ async function openAndSetFilters(page, filter = 'done = true') {
 test.describe('Filter Persistence Across Views', () => {
 	test.beforeEach(async ({authenticatedPage: page}) => {
 		await createProjects()
-		await TaskFactory.create(5, {
+		await TicketFactory.create(5, {
 			id: '{increment}',
 			project_id: 1,
-			title: 'Test Task {increment}',
+			title: 'Test Ticket {increment}',
 		})
 		await page.goto('/projects/1/1')
 	})
@@ -59,43 +59,43 @@ test.describe('Filter Persistence Across Views', () => {
 		await expect(page).toHaveURL(/filter=/)
 	})
 
-	test('should only show a task without a due date when include nulls is ticked', async ({authenticatedPage: page}) => {
-		await TaskFactory.create(1, {
+	test('should only show a ticket without a due date when include nulls is ticked', async ({authenticatedPage: page}) => {
+		await TicketFactory.create(1, {
 			id: 1,
 			project_id: 1,
-			title: 'Overdue Task',
+			title: 'Overdue Ticket',
 			due_date: new Date(Date.now() - 86_400_000).toISOString(),
 		})
-		await TaskFactory.create(1, {
+		await TicketFactory.create(1, {
 			id: 2,
 			project_id: 1,
-			title: 'No Due Date Task',
+			title: 'No Due Date Ticket',
 		}, false)
 
 		await page.goto('/projects/1/1')
-		await expect(page.locator('.tasks')).toContainText('No Due Date Task')
+		await expect(page.locator('.tickets')).toContainText('No Due Date Ticket')
 
 		await openAndSetFilters(page, 'due_date < now')
 
-		await expect(page.locator('.tasks')).toContainText('Overdue Task')
-		await expect(page.locator('.tasks')).not.toContainText('No Due Date Task')
+		await expect(page.locator('.tickets')).toContainText('Overdue Ticket')
+		await expect(page.locator('.tickets')).not.toContainText('No Due Date Ticket')
 
 		const requestWithNulls = page.waitForRequest(request => {
 			const url = new URL(request.url())
-			return url.pathname.endsWith('/projects/1/views/1/tasks') &&
+			return url.pathname.endsWith('/projects/1/views/1/tickets') &&
 				url.searchParams.get('filter_include_nulls') === 'true'
 		})
 
 		await openFilterPopup(page)
-		const includeNulls = page.locator('.filter-popup .fancy-checkbox').filter({hasText: 'Include Tasks which'})
+		const includeNulls = page.locator('.filter-popup .fancy-checkbox').filter({hasText: 'Include Tickets which'})
 		// The checkbox stretches across the flex column, so its centre misses the label.
 		await includeNulls.locator('label').click()
 		await expect(includeNulls.locator('input[type=checkbox]')).toBeChecked()
 		await page.locator('.filter-popup button').filter({hasText: 'Show results'}).click()
 		await requestWithNulls
 
-		await expect(page.locator('.tasks')).toContainText('No Due Date Task')
-		await expect(page.locator('.tasks')).toContainText('Overdue Task')
+		await expect(page.locator('.tickets')).toContainText('No Due Date Ticket')
+		await expect(page.locator('.tickets')).toContainText('Overdue Ticket')
 	})
 
 	test('should handle URL sharing with filters', async ({authenticatedPage: page}) => {

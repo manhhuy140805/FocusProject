@@ -1,11 +1,11 @@
 import {test, expect} from '../../support/fixtures'
 import {LabelFactory} from '../../factories/labels'
-import {LabelTaskFactory} from '../../factories/label_task'
+import {LabelTicketFactory} from '../../factories/label_ticket'
 import {BucketFactory} from '../../factories/bucket'
 import {LinkShareFactory} from '../../factories/link_sharing'
-import {TaskBucketFactory} from '../../factories/task_buckets'
-import {TaskFactory} from '../../factories/task'
-import {TaskReminderFactory} from '../../factories/task_reminders'
+import {TicketBucketFactory} from '../../factories/ticket_buckets'
+import {TicketFactory} from '../../factories/ticket'
+import {TicketReminderFactory} from '../../factories/ticket_reminders'
 import {UserFactory} from '../../factories/user'
 import {createProjects} from '../project/prepareProjects'
 import {login, setupApiUrl} from '../../support/authenticateUser'
@@ -14,7 +14,7 @@ import {TEST_PASSWORD, TEST_PASSWORD_HASH} from '../../support/constants'
 async function prepareLinkShare() {
 	await UserFactory.create()
 	const projects = await createProjects()
-	const tasks = await TaskFactory.create(10, {
+	const tickets = await TicketFactory.create(10, {
 		project_id: projects[0].id,
 	})
 	const linkShares = await LinkShareFactory.create(1, {
@@ -25,7 +25,7 @@ async function prepareLinkShare() {
 	return {
 		share: linkShares[0],
 		project: projects[0],
-		tasks,
+		tickets,
 	}
 }
 
@@ -82,45 +82,45 @@ test.describe('Link shares', () => {
 	})
 
 	test('Can view a link share', async ({page, apiContext}) => {
-		const {share, project, tasks} = await prepareLinkShare()
+		const {share, project, tickets} = await prepareLinkShare()
 
 		await page.goto(`/share/${share.hash}/auth`)
 
 		await expect(page.locator('h1.title')).toContainText(project.title)
-		await expect(page.locator('input.input[placeholder="Add a task…"]')).not.toBeVisible()
-		await expect(page.locator('.tasks')).toContainText(tasks[0].title)
+		await expect(page.locator('input.input[placeholder="Add a ticket…"]')).not.toBeVisible()
+		await expect(page.locator('.tickets')).toContainText(tickets[0].title)
 
 		await expect(page).toHaveURL(`/projects/${project.id}/1#share-auth-token=${share.hash}`)
 	})
 
 	test('Should work when directly viewing a project with share hash present', async ({page, apiContext}) => {
-		const {share, project, tasks} = await prepareLinkShare()
+		const {share, project, tickets} = await prepareLinkShare()
 
 		await page.goto(`/projects/${project.id}/1#share-auth-token=${share.hash}`)
 
 		await expect(page.locator('h1.title')).toContainText(project.title)
-		await expect(page.locator('input.input[placeholder="Add a task…"]')).not.toBeVisible()
-		await expect(page.locator('.tasks')).toContainText(tasks[0].title)
+		await expect(page.locator('input.input[placeholder="Add a ticket…"]')).not.toBeVisible()
+		await expect(page.locator('.tickets')).toContainText(tickets[0].title)
 	})
 
-	test('Should work when directly viewing a task with share hash present', async ({page, apiContext}) => {
-		const {share, project, tasks} = await prepareLinkShare()
+	test('Should work when directly viewing a ticket with share hash present', async ({page, apiContext}) => {
+		const {share, project, tickets} = await prepareLinkShare()
 
-		await page.goto(`/tasks/${tasks[0].id}#share-auth-token=${share.hash}`)
+		await page.goto(`/tickets/${tickets[0].id}#share-auth-token=${share.hash}`)
 
-		await expect(page.locator('h1.title.input')).toContainText(tasks[0].title)
+		await expect(page.locator('h1.title.input')).toContainText(tickets[0].title)
 	})
 
-	test('Shows a read-only task detail view to a link share without edit controls', async ({page}) => {
-		const {share, tasks} = await prepareLinkShare()
-		await TaskReminderFactory.create(1, {task_id: tasks[0].id})
+	test('Shows a read-only ticket detail view to a link share without edit controls', async ({page}) => {
+		const {share, tickets} = await prepareLinkShare()
+		await TicketReminderFactory.create(1, {ticket_id: tickets[0].id})
 
-		await page.goto(`/tasks/${tasks[0].id}#share-auth-token=${share.hash}`)
+		await page.goto(`/tickets/${tickets[0].id}#share-auth-token=${share.hash}`)
 
-		const reminders = page.locator('.task-view .property-reminders')
+		const reminders = page.locator('.ticket-view .property-reminders')
 		await expect(reminders).toBeVisible()
-		await expect(page.locator('.task-view .sidebar-toolbar')).toHaveCount(0)
-		await expect(page.locator('.task-view .property-priority')).toHaveCount(0)
+		await expect(page.locator('.ticket-view .sidebar-toolbar')).toHaveCount(0)
+		await expect(page.locator('.ticket-view .property-priority')).toHaveCount(0)
 		await expect(reminders.getByRole('button', {name: 'Add a reminder…'})).toHaveCount(0)
 
 		const reminderTrigger = reminders.locator('.reminder-detail > .simple-button')
@@ -149,7 +149,7 @@ test.describe('Link shares', () => {
 
 		const [linkShareOwner] = await UserFactory.create(1, {id: 1})
 		const projects = await createProjects()
-		const tasks = await TaskFactory.create(10, {
+		const tickets = await TicketFactory.create(10, {
 			project_id: projects[0].id,
 		})
 		const [share] = await LinkShareFactory.create(1, {
@@ -171,7 +171,7 @@ test.describe('Link shares', () => {
 		// Should successfully land on the shared project view instead of
 		// bouncing back to /share/:hash/auth forever.
 		await expect(page.locator('h1.title')).toContainText(project.title)
-		await expect(page.locator('.tasks')).toContainText(tasks[0].title)
+		await expect(page.locator('.tickets')).toContainText(tickets[0].title)
 		await expect(page).toHaveURL(`/projects/${project.id}/1#share-auth-token=${share.hash}`)
 	})
 })
@@ -214,7 +214,7 @@ test.describe('Link share: password protection', () => {
 	test('password-protected share accepts correct password', async ({page}) => {
 		await UserFactory.create(1)
 		const projects = await createProjects()
-		const tasks = await TaskFactory.create(3, {
+		const tickets = await TicketFactory.create(3, {
 			project_id: projects[0].id,
 		})
 		const [share] = await LinkShareFactory.create(1, {
@@ -233,16 +233,16 @@ test.describe('Link share: password protection', () => {
 		await page.locator('.button').filter({hasText: 'Login'}).click()
 
 		await expect(page.locator('h1.title')).toContainText(projects[0].title)
-		await expect(page.locator('.tasks')).toContainText(tasks[0].title)
+		await expect(page.locator('.tickets')).toContainText(tickets[0].title)
 		await expect(page).toHaveURL(`/projects/${projects[0].id}/1#share-auth-token=${share.hash}`)
 	})
 })
 
 test.describe('Link share: permission tiers', () => {
-	test('READ link share hides add-task', async ({page}) => {
+	test('READ link share hides add-ticket', async ({page}) => {
 		await UserFactory.create(1)
 		const projects = await createProjects()
-		await TaskFactory.create(3, {
+		await TicketFactory.create(3, {
 			project_id: projects[0].id,
 		})
 		const [share] = await LinkShareFactory.create(1, {
@@ -257,13 +257,13 @@ test.describe('Link share: permission tiers', () => {
 		await expect(page.locator('h1.title')).toContainText(projects[0].title)
 		await expect(page).toHaveURL(`/projects/${projects[0].id}/1#share-auth-token=${share.hash}`)
 
-		await expect(page.locator('.input[placeholder="Add a task…"]')).toHaveCount(0)
+		await expect(page.locator('.input[placeholder="Add a ticket…"]')).toHaveCount(0)
 	})
 
-	test('READ_WRITE link share shows add-task', async ({page}) => {
+	test('READ_WRITE link share shows add-ticket', async ({page}) => {
 		await UserFactory.create(1)
 		const projects = await createProjects()
-		await TaskFactory.create(3, {
+		await TicketFactory.create(3, {
 			project_id: projects[0].id,
 		})
 		const [share] = await LinkShareFactory.create(1, {
@@ -276,15 +276,15 @@ test.describe('Link share: permission tiers', () => {
 		await expect(page.locator('h1.title')).toContainText(projects[0].title)
 		await expect(page).toHaveURL(`/projects/${projects[0].id}/1#share-auth-token=${share.hash}`)
 
-		await expect(page.locator('.input[placeholder="Add a task…"]')).toBeVisible()
+		await expect(page.locator('.input[placeholder="Add a ticket…"]')).toBeVisible()
 	})
 })
 
 test.describe('Link share: quick add magic labels', () => {
-	test('creates the task and shows an error when a label cannot be created', async ({page}) => {
+	test('creates the ticket and shows an error when a label cannot be created', async ({page}) => {
 		await UserFactory.create(1)
 		const projects = await createProjects()
-		await TaskFactory.create(1, {
+		await TicketFactory.create(1, {
 			project_id: projects[0].id,
 		})
 		const [share] = await LinkShareFactory.create(1, {
@@ -295,13 +295,13 @@ test.describe('Link share: quick add magic labels', () => {
 		await page.goto(`/share/${share.hash}/auth`)
 		await expect(page.locator('h1.title')).toContainText(projects[0].title)
 
-		const addTaskInput = page.locator('.input[placeholder="Add a task…"]')
-		await addTaskInput.fill('New task via share *unknownlabel')
-		await addTaskInput.press('Enter')
+		const addTicketInput = page.locator('.input[placeholder="Add a ticket…"]')
+		await addTicketInput.fill('New ticket via share *unknownlabel')
+		await addTicketInput.press('Enter')
 
-		// Link shares may not create labels: the label is skipped with an error, the task is still created.
+		// Link shares may not create labels: the label is skipped with an error, the ticket is still created.
 		await expect(page.locator('.global-notification')).toContainText('could not be created')
-		await expect(page.locator('.tasks')).toContainText('New task via share')
+		await expect(page.locator('.tickets')).toContainText('New ticket via share')
 	})
 })
 
@@ -318,12 +318,12 @@ test.describe('Link share: Kanban margins', () => {
 		const buckets = await BucketFactory.create(1, {
 			project_view_id: kanbanView.id,
 		})
-		const tasks = await TaskFactory.create(2, {
+		const tickets = await TicketFactory.create(2, {
 			project_id: projects[0].id,
 		})
-		for (const task of tasks) {
-			await TaskBucketFactory.create(1, {
-				task_id: task.id,
+		for (const ticket of tickets) {
+			await TicketBucketFactory.create(1, {
+				ticket_id: ticket.id,
 				bucket_id: buckets[0].id,
 				project_view_id: kanbanView.id,
 			}, false)
@@ -337,7 +337,7 @@ test.describe('Link share: Kanban margins', () => {
 
 		const bucketContainer = page.locator('ul.kanban-bucket-container')
 		await expect(bucketContainer).toBeVisible()
-		await expect(page.locator('.task-item')).toHaveCount(2)
+		await expect(page.locator('.ticket-item')).toHaveCount(2)
 
 		const margins = await page.evaluate(() => {
 			const marginOf = (el: Element | null) => {
@@ -353,13 +353,13 @@ test.describe('Link share: Kanban margins', () => {
 
 			return {
 				bucketContainer: marginOf(document.querySelector('ul.kanban-bucket-container')),
-				taskList: marginOf(document.querySelector('.bucket ul.tasks')),
-				secondTask: marginOf(document.querySelectorAll('.bucket .task-item')[1] ?? null),
+				ticketList: marginOf(document.querySelector('.bucket ul.tickets')),
+				secondTicket: marginOf(document.querySelectorAll('.bucket .ticket-item')[1] ?? null),
 			}
 		})
 
 		expect(margins.bucketContainer).toEqual({top: '0px', start: '0px'})
-		expect(margins.taskList).toEqual({top: '0px', start: '0px'})
-		expect(margins.secondTask).toEqual({top: '0px', start: '0px'})
+		expect(margins.ticketList).toEqual({top: '0px', start: '0px'})
+		expect(margins.secondTicket).toEqual({top: '0px', start: '0px'})
 	})
 })

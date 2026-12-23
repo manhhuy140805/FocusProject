@@ -31,7 +31,7 @@ type ShareCounts struct {
 type Overview struct {
 	Users    int64        `json:"users" readOnly:"true" doc:"Total number of user accounts."`
 	Projects int64        `json:"projects" readOnly:"true" doc:"Total number of projects."`
-	Tasks    int64        `json:"tasks" readOnly:"true" doc:"Total number of tasks."`
+	Tickets  int64        `json:"tickets" readOnly:"true" doc:"Total number of tickets."`
 	Teams    int64        `json:"teams" readOnly:"true" doc:"Total number of teams."`
 	Shares   ShareCounts  `json:"shares" readOnly:"true" doc:"Aggregate share counts."`
 	License  license.Info `json:"license" readOnly:"true" doc:"Snapshot of the instance license state."`
@@ -47,7 +47,7 @@ func BuildOverview(s *xorm.Session) (*Overview, error) {
 	if err != nil {
 		return nil, err
 	}
-	tasks, err := s.Count(&Task{})
+	tickets, err := s.Count(&Ticket{})
 	if err != nil {
 		return nil, err
 	}
@@ -71,7 +71,7 @@ func BuildOverview(s *xorm.Session) (*Overview, error) {
 	return &Overview{
 		Users:    users,
 		Projects: projects,
-		Tasks:    tasks,
+		Tickets:  tickets,
 		Teams:    teams,
 		Shares: ShareCounts{
 			LinkShares: linkShares,

@@ -101,7 +101,7 @@ func defaultGate(p *auth.StdPrompter) *trust.Gate {
 }
 
 // backfillFrontendURL migrates configs written before frontend_url existed.
-// Best-effort: on failure TaskURL falls back to Server and the next run retries.
+// Best-effort: on failure TicketURL falls back to Server and the next run retries.
 func (r *runtime) backfillFrontendURL(ctx context.Context) {
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
@@ -113,69 +113,69 @@ func (r *runtime) backfillFrontendURL(ctx context.Context) {
 	_ = r.cfg.Save()
 }
 
-// addTaskIDFlag registers --id and returns the Args validator that requires
+// addTicketIDFlag registers --id and returns the Args validator that requires
 // exactly one of the positional ref and --id.
-func addTaskIDFlag(cmd *cobra.Command, id *int64) cobra.PositionalArgs {
+func addTicketIDFlag(cmd *cobra.Command, id *int64) cobra.PositionalArgs {
 	cmd.Flags().Int64Var(id, "id", 0,
-		"numeric task id (as in veans api paths and relations) instead of PROJ-NN / #NN / NN")
+		"numeric ticket id (as in veans api paths and relations) instead of PROJ-NN / #NN / NN")
 	return func(cmd *cobra.Command, args []string) error {
 		hasID := cmd.Flags().Changed("id")
 		switch {
 		case hasID && len(args) > 0:
-			return output.New(output.CodeValidation, "pass a task reference or --id, not both")
+			return output.New(output.CodeValidation, "pass a ticket reference or --id, not both")
 		case !hasID && len(args) != 1:
-			return output.New(output.CodeValidation, "expected one task reference (PROJ-NN, #NN, NN) or --id <task id>")
+			return output.New(output.CodeValidation, "expected one ticket reference (PROJ-NN, #NN, NN) or --id <ticket id>")
 		case hasID && *id <= 0:
-			return output.New(output.CodeValidation, "--id must be a positive task id")
+			return output.New(output.CodeValidation, "--id must be a positive ticket id")
 		}
 		return nil
 	}
 }
 
-// taskID resolves the command's task from its positional ref or --id. A task
+// ticketID resolves the command's ticket from its positional ref or --id. A ticket
 // from another project is rejected, like a PROJ-NN with the wrong prefix.
-func (r *runtime) taskID(ctx context.Context, args []string, id int64) (int64, error) {
+func (r *runtime) ticketID(ctx context.Context, args []string, id int64) (int64, error) {
 	if len(args) > 0 {
-		return r.resolveTaskID(ctx, args[0])
+		return r.resolveTicketID(ctx, args[0])
 	}
-	t, err := r.client.GetTask(ctx, id)
+	t, err := r.client.GetTicket(ctx, id)
 	if err != nil {
 		return 0, err
 	}
 	if t.ProjectID != r.cfg.ProjectID {
 		return 0, output.New(output.CodeValidation,
-			"task %d belongs to project %d, but this repo's .veans.yml uses project %d",
+			"ticket %d belongs to project %d, but this repo's .veans.yml uses project %d",
 			id, t.ProjectID, r.cfg.ProjectID)
 	}
 	return id, nil
 }
 
-// resolveTaskID accepts PROJ-NN, #NN, or a bare integer and returns the
-// numeric task ID. The project identifier from .veans.yml is used to verify
+// resolveTicketID accepts PROJ-NN, #NN, or a bare integer and returns the
+// numeric ticket ID. The project identifier from .veans.yml is used to verify
 // the prefix matches; mismatches error out so an agent can't accidentally
-// poke a task in the wrong project.
-func (r *runtime) resolveTaskID(ctx context.Context, raw string) (int64, error) {
+// poke a ticket in the wrong project.
+func (r *runtime) resolveTicketID(ctx context.Context, raw string) (int64, error) {
 	raw = strings.TrimSpace(raw)
 	if raw == "" {
-		return 0, output.New(output.CodeValidation, "empty task ID")
+		return 0, output.New(output.CodeValidation, "empty ticket ID")
 	}
 
 	// #NN form
 	if strings.HasPrefix(raw, "#") {
 		n, err := strconv.ParseInt(raw[1:], 10, 64)
 		if err != nil {
-			return 0, output.Wrap(output.CodeValidation, err, "invalid task ID %q", raw)
+			return 0, output.Wrap(output.CodeValidation, err, "invalid ticket ID %q", raw)
 		}
 		return r.lookupByIndex(ctx, n)
 	}
 
-	// Bare integer — treat as task index in the configured project.
+	// Bare integer — treat as ticket index in the configured project.
 	if n, err := strconv.ParseInt(raw, 10, 64); err == nil {
 		id, err := r.lookupByIndex(ctx, n)
 		var oe *output.Error
 		if errors.As(err, &oe) && oe.Code == output.CodeNotFound {
 			return 0, output.Wrap(output.CodeNotFound, err,
-				"%s (a bare number is read as the project index, not the numeric task id; show, update and claim take the task id via --id %d)",
+				"%s (a bare number is read as the project index, not the numeric ticket id; show, update and claim take the ticket id via --id %d)",
 				oe.Message, n)
 		}
 		return id, err
@@ -188,35 +188,35 @@ func (r *runtime) resolveTaskID(ctx context.Context, raw string) (int64, error) 
 		num := raw[idx+1:]
 		if r.cfg.ProjectIdentifier != "" && !strings.EqualFold(prefix, r.cfg.ProjectIdentifier) {
 			return 0, output.New(output.CodeValidation,
-				"task %q has identifier %q, but this repo's .veans.yml uses %q",
+				"ticket %q has identifier %q, but this repo's .veans.yml uses %q",
 				raw, prefix, r.cfg.ProjectIdentifier)
 		}
 		n, err := strconv.ParseInt(num, 10, 64)
 		if err != nil {
-			return 0, output.Wrap(output.CodeValidation, err, "invalid task ID %q", raw)
+			return 0, output.Wrap(output.CodeValidation, err, "invalid ticket ID %q", raw)
 		}
 		return r.lookupByIndex(ctx, n)
 	}
 
-	return 0, output.New(output.CodeValidation, "invalid task ID %q (expected PROJ-NN, #NN, or NN)", raw)
+	return 0, output.New(output.CodeValidation, "invalid ticket ID %q (expected PROJ-NN, #NN, or NN)", raw)
 }
 
-// lookupByIndex resolves a 1-based per-project task index (the NN in
-// PROJ-NN / #NN) to a numeric task ID by listing the project's tasks and
+// lookupByIndex resolves a 1-based per-project ticket index (the NN in
+// PROJ-NN / #NN) to a numeric ticket ID by listing the project's tickets and
 // matching on Index. The cost is one paged GET; we tolerate it because
 // resolving by index without a dedicated endpoint is the only stable path.
 func (r *runtime) lookupByIndex(ctx context.Context, index int64) (int64, error) {
-	tasks, err := r.client.ListProjectTasks(ctx, r.cfg.ProjectID, &client.TaskListOptions{
+	tickets, err := r.client.ListProjectTickets(ctx, r.cfg.ProjectID, &client.TicketListOptions{
 		Filter: fmt.Sprintf("index = %d", index),
 	})
 	if err != nil {
 		return 0, err
 	}
-	for _, t := range tasks {
+	for _, t := range tickets {
 		if t.Index == index {
 			return t.ID, nil
 		}
 	}
-	return 0, output.New(output.CodeNotFound, "task %s not found in project %d",
-		r.cfg.FormatTaskID(index), r.cfg.ProjectID)
+	return 0, output.New(output.CodeNotFound, "ticket %s not found in project %d",
+		r.cfg.FormatTicketID(index), r.cfg.ProjectID)
 }

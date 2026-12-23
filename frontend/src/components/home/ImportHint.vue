@@ -2,16 +2,16 @@
 import {computed} from 'vue'
 import {useConfigStore} from '@/stores/config'
 import {useBaseStore} from '@/stores/base'
-import {useTasks} from '@/composables/useTasks'
+import {useTickets} from '@/composables/useTickets'
 const configStore = useConfigStore()
 const baseStore = useBaseStore()
 const migratorsEnabled = computed(() => configStore.available_migrators?.length > 0)
-const query = useTasks({params: {per_page: 1}}, {enabled: () => migratorsEnabled.value && !baseStore.hasTasks})
+const query = useTickets({params: {per_page: 1}}, {enabled: () => migratorsEnabled.value && !baseStore.hasTickets})
 const loading = query.isFetching
 const show = computed(() => migratorsEnabled.value
-	&& !baseStore.hasTasks
+	&& !baseStore.hasTickets
 	&& query.isSuccess.value
-	&& query.tasks.value.length === 0)
+	&& query.tickets.value.length === 0)
 </script>
 
 <template>

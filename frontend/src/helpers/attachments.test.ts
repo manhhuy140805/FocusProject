@@ -19,8 +19,8 @@ const requestContext = vi.hoisted(() => ({
 }))
 
 vi.mock('@/client/generated', () => ({
-	taskAttachmentsDownload: getBlobUrl,
-	taskAttachmentsPreview: getPreview,
+	ticketAttachmentsDownload: getBlobUrl,
+	ticketAttachmentsPreview: getPreview,
 }))
 vi.mock('@/message', () => ({
 	error: vi.fn(),
@@ -37,7 +37,7 @@ vi.mock(import('@/helpers/apiUrl'), async importOriginal => ({
 	getApiBaseUrl: () => requestContext.apiBaseUrl,
 }))
 
-const attachment = {task_id: 5, id: 9}
+const attachment = {ticket_id: 5, id: 9}
 
 beforeEach(() => {
 	vi.useRealTimers()
@@ -196,7 +196,7 @@ describe('fetchAttachmentBlob', () => {
 		expect(getPreview).toHaveBeenCalledTimes(2)
 		expect(getPreview).toHaveBeenNthCalledWith(1, expect.objectContaining({
 			path: {
-				task: 5,
+				ticket: 5,
 				attachment: 9,
 			},
 			query: {size: 'md'},
@@ -208,8 +208,8 @@ describe('fetchAttachmentBlob', () => {
 		getBlobUrl.mockResolvedValueOnce({data: new Blob(['nine'])})
 			.mockResolvedValueOnce({data: new Blob(['ten'])})
 
-		expect(await (await fetchAttachmentBlob({task_id: 5, id: 9})).text()).toBe('nine')
-		expect(await (await fetchAttachmentBlob({task_id: 5, id: 10})).text()).toBe('ten')
+		expect(await (await fetchAttachmentBlob({ticket_id: 5, id: 9})).text()).toBe('nine')
+		expect(await (await fetchAttachmentBlob({ticket_id: 5, id: 10})).text()).toBe('ten')
 
 		expect(getBlobUrl).toHaveBeenCalledTimes(2)
 	})
@@ -243,6 +243,6 @@ describe('releaseAttachmentUrl', () => {
 describe('generateAttachmentUrl', () => {
 	it('points at the attachment under the configured API base', () => {
 		requestContext.apiBaseUrl = 'https://x/prefix/api/v2'
-		expect(generateAttachmentUrl(5, 9)).toBe('https://x/prefix/api/v2/tasks/5/attachments/9')
+		expect(generateAttachmentUrl(5, 9)).toBe('https://x/prefix/api/v2/tickets/5/attachments/9')
 	})
 })

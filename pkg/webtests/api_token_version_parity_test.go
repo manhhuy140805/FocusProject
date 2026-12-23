@@ -104,12 +104,12 @@ func TestAPITokenPermissionVersionParity(t *testing.T) {
 			{http.MethodDelete, "/api/v1/projects/:project/views/:view/buckets/:bucket"},
 			{http.MethodDelete, "/api/v2/projects/:project/views/:view/buckets/:bucket"},
 		}},
-		{"projects", "views_buckets_tasks_update", []tokenRoute{
-			{http.MethodPost, "/api/v1/projects/:project/views/:view/buckets/:bucket/tasks"},
-			{http.MethodPut, "/api/v2/projects/:project/views/:view/buckets/:bucket/tasks"},
+		{"projects", "views_buckets_tickets_update", []tokenRoute{
+			{http.MethodPost, "/api/v1/projects/:project/views/:view/buckets/:bucket/tickets"},
+			{http.MethodPut, "/api/v2/projects/:project/views/:view/buckets/:bucket/tickets"},
 		}},
-		{"projects", "views_buckets_tasks", []tokenRoute{
-			{http.MethodGet, "/api/v2/projects/:project/views/:view/buckets/tasks"},
+		{"projects", "views_buckets_tickets", []tokenRoute{
+			{http.MethodGet, "/api/v2/projects/:project/views/:view/buckets/tickets"},
 		}},
 		{"reactions", "delete", []tokenRoute{
 			{http.MethodPost, "/api/v1/:entitykind/:entityid/reactions/delete"},
@@ -141,8 +141,8 @@ func TestAPITokenPermissionVersionParity(t *testing.T) {
 	t.Run("every permission covers one resource and at most one route per version", func(t *testing.T) {
 		for group, perms := range models.GetAPITokenRoutes() {
 			for perm := range perms {
-				// Two list endpoints share tasks.read_all by design.
-				if group == "tasks" && perm == "read_all" {
+				// Two list endpoints share tickets.read_all by design.
+				if group == "tickets" && perm == "read_all" {
 					continue
 				}
 				got := authorized(group, perm)

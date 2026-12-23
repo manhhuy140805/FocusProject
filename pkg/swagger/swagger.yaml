@@ -64,7 +64,7 @@ definitions:
   csv.ColumnMapping:
     properties:
       attribute:
-        $ref: '#/definitions/csv.TaskAttribute'
+        $ref: '#/definitions/csv.TicketAttribute'
       column_index:
         type: integer
       column_name:
@@ -95,14 +95,14 @@ definitions:
     type: object
   csv.PreviewResult:
     properties:
-      tasks:
+      tickets:
         items:
-          $ref: '#/definitions/csv.PreviewTask'
+          $ref: '#/definitions/csv.PreviewTicket'
         type: array
       total_rows:
         type: integer
     type: object
-  csv.PreviewTask:
+  csv.PreviewTicket:
     properties:
       description:
         type: string
@@ -125,7 +125,7 @@ definitions:
       title:
         type: string
     type: object
-  csv.TaskAttribute:
+  csv.TicketAttribute:
     enum:
     - title
     - description
@@ -254,8 +254,8 @@ definitions:
         - $ref: '#/definitions/models.APIPermissions'
         description: The permissions this token has. Possible values are available
           via the /routes endpoint and consist of the keys of the list from that endpoint.
-          For example, if the token should be able to read all tasks as well as update
-          existing tasks, you should add `{"tasks":["read_all","update"]}`.
+          For example, if the token should be able to read all tickets as well as
+          update existing tickets, you should add `{"tickets":["read_all","update"]}`.
       title:
         description: A human-readable name for this token
         minLength: 1
@@ -271,7 +271,7 @@ definitions:
   models.Bucket:
     properties:
       count:
-        description: The number of tasks currently in this bucket
+        description: The number of tickets currently in this bucket
         type: integer
       created:
         description: A timestamp when this bucket was created. You cannot change this
@@ -284,27 +284,27 @@ definitions:
       hex_color:
         description: |-
           The bucket color as a hex string without the leading '#'. Used to tint
-          the bucket in the kanban view and the status control in the task detail.
+          the bucket in the kanban view and the status control in the ticket detail.
         maxLength: 7
         type: string
       id:
         description: The unique, numeric id of this bucket.
         type: integer
       limit:
-        description: How many tasks can be at the same time on this board max
+        description: How many tickets can be at the same time on this board max
         minimum: 0
         type: integer
       position:
         description: The position this bucket has when querying all buckets. See the
-          tasks.position property on how to use this.
+          tickets.position property on how to use this.
         type: number
       project_view_id:
         description: The project view this bucket belongs to.
         type: integer
-      tasks:
-        description: All tasks which belong to this bucket.
+      tickets:
+        description: All tickets which belong to this bucket.
         items:
-          $ref: '#/definitions/models.Task'
+          $ref: '#/definitions/models.Ticket'
         type: array
       title:
         description: The title of this bucket.
@@ -323,22 +323,22 @@ definitions:
           $ref: '#/definitions/user.User'
         type: array
     type: object
-  models.BulkTask:
+  models.BulkTicket:
     properties:
       fields:
         items:
           type: string
         type: array
-      task_ids:
+      ticket_ids:
         items:
           type: integer
         type: array
-      tasks:
+      tickets:
         items:
-          $ref: '#/definitions/models.Task'
+          $ref: '#/definitions/models.Ticket'
         type: array
       values:
-        $ref: '#/definitions/models.Task'
+        $ref: '#/definitions/models.Ticket'
     type: object
   models.CreateUserBody:
     properties:
@@ -419,7 +419,7 @@ definitions:
         description: The unique, numeric id of this label.
         type: integer
       title:
-        description: The title of the label. You'll see this one on tasks associated
+        description: The title of the label. You'll see this one on tickets associated
           with it.
         maxLength: 250
         minLength: 1
@@ -429,17 +429,17 @@ definitions:
           this value.
         type: string
     type: object
-  models.LabelTask:
+  models.LabelTicket:
     properties:
       created:
-        description: A timestamp when this task was created. You cannot change this
+        description: A timestamp when this ticket was created. You cannot change this
           value.
         type: string
       label_id:
-        description: The label id you want to associate with a task.
+        description: The label id you want to associate with a ticket.
         type: integer
     type: object
-  models.LabelTaskBulk:
+  models.LabelTicketBulk:
     properties:
       labels:
         description: All labels you want to update at once.
@@ -504,9 +504,9 @@ definitions:
         type: integer
       shares:
         $ref: '#/definitions/models.ShareCounts'
-      tasks:
-        type: integer
       teams:
+        type: integer
+      tickets:
         type: integer
       users:
         type: integer
@@ -557,7 +557,7 @@ definitions:
         type: integer
       identifier:
         description: The project short identifier, unique among the projects its creator
-          can access. Used to build task identifiers.
+          can access. Used to build ticket identifiers.
         maxLength: 10
         minLength: 0
         type: string
@@ -581,7 +581,7 @@ definitions:
         type: integer
       position:
         description: The position this project has when querying all projects. See
-          the tasks.position property on how to use this.
+          the tickets.position property on how to use this.
         type: number
       subscription:
         allOf:
@@ -650,7 +650,7 @@ definitions:
         type: array
       bucket_configuration_mode:
         description: The bucket configuration mode. Can be `none`, `manual` or `filter`.
-          `manual` allows to move tasks between buckets as you normally would. `filter`
+          `manual` allows to move tickets between buckets as you normally would. `filter`
           creates buckets based on a filter for each bucket.
         enum:
         - none
@@ -662,17 +662,17 @@ definitions:
           this value.
         type: string
       default_bucket_id:
-        description: The ID of the bucket where new tasks without a bucket are added
+        description: The ID of the bucket where new tickets without a bucket are added
           to. By default, this is the leftmost bucket in a view.
         type: integer
       done_bucket_id:
-        description: If tasks are moved to the done bucket, they are marked as done.
+        description: If tickets are moved to the done bucket, they are marked as done.
           If they are marked as done individually, they are moved into the done bucket.
         type: integer
       filter:
         allOf:
-        - $ref: '#/definitions/models.TaskCollection'
-        description: The filter query to match tasks by. Check out https://vikunja.io/docs/filters
+        - $ref: '#/definitions/models.TicketCollection'
+        description: The filter query to match tickets by. Check out https://vikunja.io/docs/filters
           for a full explanation.
       id:
         description: The unique numeric id of this view
@@ -705,7 +705,7 @@ definitions:
   models.ProjectViewBucketConfiguration:
     properties:
       filter:
-        $ref: '#/definitions/models.TaskCollection'
+        $ref: '#/definitions/models.TicketCollection'
       title:
         type: string
     type: object
@@ -731,17 +731,17 @@ definitions:
         $ref: '#/definitions/user.User'
       type: array
     type: object
-  models.RelatedTaskMap:
+  models.RelatedTicketMap:
     additionalProperties:
       items:
-        $ref: '#/definitions/models.Task'
+        $ref: '#/definitions/models.Ticket'
       type: array
     type: object
   models.RelationKind:
     enum:
     - unknown
-    - subtask
-    - parenttask
+    - subticket
+    - parentticket
     - related
     - duplicateof
     - duplicates
@@ -754,8 +754,8 @@ definitions:
     type: string
     x-enum-varnames:
     - RelationKindUnknown
-    - RelationKindSubtask
-    - RelationKindParenttask
+    - RelationKindSubticket
+    - RelationKindParentticket
     - RelationKindRelated
     - RelationKindDuplicateOf
     - RelationKindDuplicates
@@ -793,7 +793,7 @@ definitions:
         type: string
       filters:
         allOf:
-        - $ref: '#/definitions/models.TaskCollection'
+        - $ref: '#/definitions/models.TicketCollection'
         description: The actual filters this filter contains
       id:
         description: The unique numeric id of this saved filter
@@ -848,338 +848,6 @@ definitions:
         type: integer
       id:
         description: The numeric ID of the subscription
-        type: integer
-    type: object
-  models.Task:
-    properties:
-      assignees:
-        description: An array of users who are assigned to this task
-        items:
-          $ref: '#/definitions/user.User'
-        type: array
-      attachments:
-        description: All attachments this task has. This property is read-onlym, you
-          must use the separate endpoint to add attachments to a task.
-        items:
-          $ref: '#/definitions/models.TaskAttachment'
-        type: array
-      bucket_id:
-        description: |-
-          The bucket id. Will only be populated when the task is accessed via a view with buckets.
-          Can be used to move a task between buckets. In that case, the new bucket must be in the same view as the old one.
-        type: integer
-      buckets:
-        description: All buckets across all views this task is part of. Only present
-          when fetching tasks with the `expand` parameter set to `buckets`.
-        items:
-          $ref: '#/definitions/models.Bucket'
-        type: array
-      comment_count:
-        description: Comment count of this task. Only present when fetching tasks
-          with the `expand` parameter set to `comment_count`.
-        type: integer
-      comments:
-        description: All comments of this task. Only present when fetching tasks with
-          the `expand` parameter set to `comments`.
-        items:
-          $ref: '#/definitions/models.TaskComment'
-        type: array
-      cover_image_attachment_id:
-        description: If this task has a cover image, the field will return the id
-          of the attachment that is the cover image.
-        type: integer
-      created:
-        description: A timestamp when this task was created. You cannot change this
-          value.
-        type: string
-      created_by:
-        allOf:
-        - $ref: '#/definitions/user.User'
-        description: The user who initially created the task.
-      deleted_at:
-        description: |-
-          A timestamp when this task was deleted. Soft-deleted tasks are kept for 30 days before they are removed permanently.
-          omitzero keeps the field out of the JSON of regular tasks — it only ever appears on soft-deleted ones (the later trash listing).
-        type: string
-      deleted_by:
-        allOf:
-        - $ref: '#/definitions/user.User'
-        description: Null for tasks soft-deleted before this was tracked.
-      description:
-        description: The task description.
-        type: string
-      done:
-        description: Whether a task is done or not.
-        type: boolean
-      done_at:
-        description: The time when a task was marked as done. This field is system-controlled
-          and cannot be set via API.
-        type: string
-      due_date:
-        description: The time when the task is due.
-        type: string
-      end_date:
-        description: When this task ends.
-        type: string
-      hex_color:
-        description: The task color in hex
-        maxLength: 7
-        type: string
-      id:
-        description: The unique, numeric id of this task.
-        type: integer
-      identifier:
-        description: The task identifier, based on the project identifier and the
-          task's index
-        type: string
-      index:
-        description: The task index, calculated per project
-        type: integer
-      is_favorite:
-        description: True if a task is a favorite task. Favorite tasks show up in
-          a separate "Important" project. This value depends on the user making the
-          call to the api.
-        type: boolean
-      is_unread:
-        type: boolean
-      labels:
-        description: An array of labels which are associated with this task. This
-          property is read-only, you must use the separate endpoint to add labels
-          to a task.
-        items:
-          $ref: '#/definitions/models.Label'
-        type: array
-      percent_done:
-        description: Determines how far a task is left from being done
-        type: number
-      position:
-        description: |-
-          The position of the task - any task project can be sorted as usual by this parameter.
-          When accessing tasks via views with buckets, this is primarily used to sort them based on a range.
-          Positions are always saved per view. They will automatically be set if you request the tasks through a view
-          endpoint, otherwise they will always be 0. To update them, take a look at the Task Position endpoint.
-        type: number
-      positions:
-        items:
-          $ref: '#/definitions/models.TaskPosition'
-        type: array
-      priority:
-        description: The task priority. Can be anything you want, it is possible to
-          sort by this later.
-        type: integer
-      project_id:
-        description: |-
-          The project this task belongs to.
-          Must precede done/due_date: xorm orders composite index columns by struct field order.
-        type: integer
-      reactions:
-        allOf:
-        - $ref: '#/definitions/models.ReactionMap'
-        description: Reactions on that task.
-      related_tasks:
-        allOf:
-        - $ref: '#/definitions/models.RelatedTaskMap'
-        description: All related tasks, grouped by their relation kind
-      reminders:
-        description: An array of reminders that are associated with this task.
-        items:
-          $ref: '#/definitions/models.TaskReminder'
-        type: array
-      repeat_after:
-        description: An amount in seconds this task repeats itself. If this is set,
-          when marking the task as done, it will mark itself as "undone" and then
-          increase all remindes and the due date by its amount.
-        type: integer
-      repeat_mode:
-        allOf:
-        - $ref: '#/definitions/models.TaskRepeatMode'
-        description: 'Can have three possible values which will trigger when the task
-          is marked as done: 0 = repeats after the amount specified in repeat_after,
-          1 = repeats all dates each months (ignoring repeat_after), 3 = repeats from
-          the current date rather than the last set date.'
-      start_date:
-        description: When this task starts.
-        type: string
-      subscription:
-        allOf:
-        - $ref: '#/definitions/models.Subscription'
-        description: |-
-          The subscription status for the user reading this task. You can only read this property, use the subscription endpoints to modify it.
-          Will only returned when retrieving one task.
-      time_entries_count:
-        description: Time entry count of this task. Only present when fetching tasks
-          with the `expand` parameter set to `time_entries_count`.
-        type: integer
-      title:
-        description: The task text. This is what you'll see in the project.
-        minLength: 1
-        type: string
-      updated:
-        description: A timestamp when this task was last updated. You cannot change
-          this value.
-        type: string
-    type: object
-  models.TaskAssginee:
-    properties:
-      created:
-        type: string
-      user_id:
-        type: integer
-    type: object
-  models.TaskAttachment:
-    properties:
-      created:
-        type: string
-      created_by:
-        $ref: '#/definitions/user.User'
-      file:
-        $ref: '#/definitions/files.File'
-      id:
-        type: integer
-      task_id:
-        type: integer
-    type: object
-  models.TaskBucket:
-    properties:
-      bucket:
-        $ref: '#/definitions/models.Bucket'
-      bucket_id:
-        type: integer
-      project_view_id:
-        description: |-
-          The view this bucket belongs to. Combined with TaskID this forms a
-          unique index.
-        type: integer
-      task:
-        $ref: '#/definitions/models.Task'
-      task_id:
-        description: |-
-          The task which belongs to the bucket. Together with ProjectViewID
-          this field is part of a unique index to prevent duplicates.
-        type: integer
-    type: object
-  models.TaskCollection:
-    properties:
-      filter:
-        description: The filter query to match tasks by. Check out https://vikunja.io/docs/filters
-          for a full explanation.
-        type: string
-      filter_include_nulls:
-        description: If set to true, the result will also include null values
-        type: boolean
-      include_subprojects:
-        type: boolean
-      order_by:
-        description: The query parameter to order the items by. This can be either
-          asc or desc, with asc being the default.
-        items:
-          type: string
-        type: array
-      s:
-        type: string
-      sort_by:
-        description: The query parameter to sort by. This is for ex. done, priority,
-          etc.
-        items:
-          type: string
-        type: array
-    type: object
-  models.TaskComment:
-    properties:
-      author:
-        $ref: '#/definitions/user.User'
-      comment:
-        type: string
-      created:
-        type: string
-      id:
-        type: integer
-      reactions:
-        $ref: '#/definitions/models.ReactionMap'
-      updated:
-        type: string
-    type: object
-  models.TaskDuplicate:
-    properties:
-      duplicated_task:
-        allOf:
-        - $ref: '#/definitions/models.Task'
-        description: The duplicated task
-    type: object
-  models.TaskPosition:
-    properties:
-      position:
-        description: |-
-          The position of the task - any task project can be sorted as usual by this parameter.
-          When accessing tasks via kanban buckets, this is primarily used to sort them based on a range
-          We're using a float64 here to make it possible to put any task within any two other tasks (by changing the number).
-          You would calculate the new position between two tasks with something like task3.position = (task2.position - task1.position) / 2.
-          A 64-Bit float leaves plenty of room to initially give tasks a position with 2^16 difference to the previous task
-          which also leaves a lot of room for rearranging and sorting later.
-          Positions are always saved per view. They will automatically be set if you request the tasks through a view
-          endpoint, otherwise they will always be 0. To update them, take a look at the Task Position endpoint.
-        type: number
-      project_view_id:
-        description: The project view this task is related to
-        type: integer
-      task_id:
-        description: The ID of the task this position is for
-        type: integer
-    type: object
-  models.TaskRelation:
-    properties:
-      created:
-        description: A timestamp when this label was created. You cannot change this
-          value.
-        type: string
-      created_by:
-        allOf:
-        - $ref: '#/definitions/user.User'
-        description: The user who created this relation
-      other_task_id:
-        description: The ID of the other task, the task which is being related.
-        type: integer
-      relation_kind:
-        allOf:
-        - $ref: '#/definitions/models.RelationKind'
-        description: |-
-          The kind of the relation.
-          The enum list must stay in sync with RelationKind.isValid() (RelationKindUnknown excluded); the v2 delete route param repeats it.
-      task_id:
-        description: The ID of the "base" task, the task which has a relation to another.
-        type: integer
-    type: object
-  models.TaskReminder:
-    properties:
-      relative_period:
-        description: 'A period in seconds relative to another date argument. Negative
-          values mean the reminder triggers before the date. Default: 0, tiggers when
-          RelativeTo is due.'
-        type: integer
-      relative_to:
-        allOf:
-        - $ref: '#/definitions/models.ReminderRelation'
-        description: The name of the date field to which the relative period refers
-          to.
-      reminder:
-        description: The absolute time when the user wants to be reminded of the task.
-        type: string
-    type: object
-  models.TaskRepeatMode:
-    enum:
-    - 0
-    - 1
-    - 2
-    type: integer
-    x-enum-varnames:
-    - TaskRepeatModeDefault
-    - TaskRepeatModeMonth
-    - TaskRepeatModeFromCurrentDate
-  models.TaskUnreadStatus:
-    properties:
-      taskID:
-        type: integer
-      userID:
         type: integer
     type: object
   models.Team:
@@ -1280,7 +948,7 @@ definitions:
           A non-zero value means this user is a bot and cannot authenticate via password.
         type: integer
       created:
-        description: A timestamp when this task was created. You cannot change this
+        description: A timestamp when this ticket was created. You cannot change this
           value.
         type: string
       email:
@@ -1294,7 +962,7 @@ definitions:
         description: The full name of the user.
         type: string
       updated:
-        description: A timestamp when this task was last updated. You cannot change
+        description: A timestamp when this ticket was last updated. You cannot change
           this value.
         type: string
       username:
@@ -1344,6 +1012,339 @@ definitions:
           this value.
         type: string
     type: object
+  models.Ticket:
+    properties:
+      assignees:
+        description: An array of users who are assigned to this ticket
+        items:
+          $ref: '#/definitions/user.User'
+        type: array
+      attachments:
+        description: All attachments this ticket has. This property is read-onlym,
+          you must use the separate endpoint to add attachments to a ticket.
+        items:
+          $ref: '#/definitions/models.TicketAttachment'
+        type: array
+      bucket_id:
+        description: |-
+          The bucket id. Will only be populated when the ticket is accessed via a view with buckets.
+          Can be used to move a ticket between buckets. In that case, the new bucket must be in the same view as the old one.
+        type: integer
+      buckets:
+        description: All buckets across all views this ticket is part of. Only present
+          when fetching tickets with the `expand` parameter set to `buckets`.
+        items:
+          $ref: '#/definitions/models.Bucket'
+        type: array
+      comment_count:
+        description: Comment count of this ticket. Only present when fetching tickets
+          with the `expand` parameter set to `comment_count`.
+        type: integer
+      comments:
+        description: All comments of this ticket. Only present when fetching tickets
+          with the `expand` parameter set to `comments`.
+        items:
+          $ref: '#/definitions/models.TicketComment'
+        type: array
+      cover_image_attachment_id:
+        description: If this ticket has a cover image, the field will return the id
+          of the attachment that is the cover image.
+        type: integer
+      created:
+        description: A timestamp when this ticket was created. You cannot change this
+          value.
+        type: string
+      created_by:
+        allOf:
+        - $ref: '#/definitions/user.User'
+        description: The user who initially created the ticket.
+      deleted_at:
+        description: |-
+          A timestamp when this ticket was deleted. Soft-deleted tickets are kept for 30 days before they are removed permanently.
+          omitzero keeps the field out of the JSON of regular tickets — it only ever appears on soft-deleted ones (the later trash listing).
+        type: string
+      deleted_by:
+        allOf:
+        - $ref: '#/definitions/user.User'
+        description: Null for tickets soft-deleted before this was tracked.
+      description:
+        description: The ticket description.
+        type: string
+      done:
+        description: Whether a ticket is done or not.
+        type: boolean
+      done_at:
+        description: The time when a ticket was marked as done. This field is system-controlled
+          and cannot be set via API.
+        type: string
+      due_date:
+        description: The time when the ticket is due.
+        type: string
+      end_date:
+        description: When this ticket ends.
+        type: string
+      hex_color:
+        description: The ticket color in hex
+        maxLength: 7
+        type: string
+      id:
+        description: The unique, numeric id of this ticket.
+        type: integer
+      identifier:
+        description: The ticket identifier, based on the project identifier and the
+          ticket's index
+        type: string
+      index:
+        description: The ticket index, calculated per project
+        type: integer
+      is_favorite:
+        description: True if a ticket is a favorite ticket. Favorite tickets show
+          up in a separate "Important" project. This value depends on the user making
+          the call to the api.
+        type: boolean
+      is_unread:
+        type: boolean
+      labels:
+        description: An array of labels which are associated with this ticket. This
+          property is read-only, you must use the separate endpoint to add labels
+          to a ticket.
+        items:
+          $ref: '#/definitions/models.Label'
+        type: array
+      percent_done:
+        description: Determines how far a ticket is left from being done
+        type: number
+      position:
+        description: |-
+          The position of the ticket - any ticket project can be sorted as usual by this parameter.
+          When accessing tickets via views with buckets, this is primarily used to sort them based on a range.
+          Positions are always saved per view. They will automatically be set if you request the tickets through a view
+          endpoint, otherwise they will always be 0. To update them, take a look at the Ticket Position endpoint.
+        type: number
+      positions:
+        items:
+          $ref: '#/definitions/models.TicketPosition'
+        type: array
+      priority:
+        description: The ticket priority. Can be anything you want, it is possible
+          to sort by this later.
+        type: integer
+      project_id:
+        description: |-
+          The project this ticket belongs to.
+          Must precede done/due_date: xorm orders composite index columns by struct field order.
+        type: integer
+      reactions:
+        allOf:
+        - $ref: '#/definitions/models.ReactionMap'
+        description: Reactions on that ticket.
+      related_tickets:
+        allOf:
+        - $ref: '#/definitions/models.RelatedTicketMap'
+        description: All related tickets, grouped by their relation kind
+      reminders:
+        description: An array of reminders that are associated with this ticket.
+        items:
+          $ref: '#/definitions/models.TicketReminder'
+        type: array
+      repeat_after:
+        description: An amount in seconds this ticket repeats itself. If this is set,
+          when marking the ticket as done, it will mark itself as "undone" and then
+          increase all remindes and the due date by its amount.
+        type: integer
+      repeat_mode:
+        allOf:
+        - $ref: '#/definitions/models.TicketRepeatMode'
+        description: 'Can have three possible values which will trigger when the ticket
+          is marked as done: 0 = repeats after the amount specified in repeat_after,
+          1 = repeats all dates each months (ignoring repeat_after), 3 = repeats from
+          the current date rather than the last set date.'
+      start_date:
+        description: When this ticket starts.
+        type: string
+      subscription:
+        allOf:
+        - $ref: '#/definitions/models.Subscription'
+        description: |-
+          The subscription status for the user reading this ticket. You can only read this property, use the subscription endpoints to modify it.
+          Will only returned when retrieving one ticket.
+      time_entries_count:
+        description: Time entry count of this ticket. Only present when fetching tickets
+          with the `expand` parameter set to `time_entries_count`.
+        type: integer
+      title:
+        description: The ticket text. This is what you'll see in the project.
+        minLength: 1
+        type: string
+      updated:
+        description: A timestamp when this ticket was last updated. You cannot change
+          this value.
+        type: string
+    type: object
+  models.TicketAssginee:
+    properties:
+      created:
+        type: string
+      user_id:
+        type: integer
+    type: object
+  models.TicketAttachment:
+    properties:
+      created:
+        type: string
+      created_by:
+        $ref: '#/definitions/user.User'
+      file:
+        $ref: '#/definitions/files.File'
+      id:
+        type: integer
+      ticket_id:
+        type: integer
+    type: object
+  models.TicketBucket:
+    properties:
+      bucket:
+        $ref: '#/definitions/models.Bucket'
+      bucket_id:
+        type: integer
+      project_view_id:
+        description: |-
+          The view this bucket belongs to. Combined with TicketID this forms a
+          unique index.
+        type: integer
+      ticket:
+        $ref: '#/definitions/models.Ticket'
+      ticket_id:
+        description: |-
+          The ticket which belongs to the bucket. Together with ProjectViewID
+          this field is part of a unique index to prevent duplicates.
+        type: integer
+    type: object
+  models.TicketCollection:
+    properties:
+      filter:
+        description: The filter query to match tickets by. Check out https://vikunja.io/docs/filters
+          for a full explanation.
+        type: string
+      filter_include_nulls:
+        description: If set to true, the result will also include null values
+        type: boolean
+      include_subprojects:
+        type: boolean
+      order_by:
+        description: The query parameter to order the items by. This can be either
+          asc or desc, with asc being the default.
+        items:
+          type: string
+        type: array
+      s:
+        type: string
+      sort_by:
+        description: The query parameter to sort by. This is for ex. done, priority,
+          etc.
+        items:
+          type: string
+        type: array
+    type: object
+  models.TicketComment:
+    properties:
+      author:
+        $ref: '#/definitions/user.User'
+      comment:
+        type: string
+      created:
+        type: string
+      id:
+        type: integer
+      reactions:
+        $ref: '#/definitions/models.ReactionMap'
+      updated:
+        type: string
+    type: object
+  models.TicketDuplicate:
+    properties:
+      duplicated_ticket:
+        allOf:
+        - $ref: '#/definitions/models.Ticket'
+        description: The duplicated ticket
+    type: object
+  models.TicketPosition:
+    properties:
+      position:
+        description: |-
+          The position of the ticket - any ticket project can be sorted as usual by this parameter.
+          When accessing tickets via kanban buckets, this is primarily used to sort them based on a range
+          We're using a float64 here to make it possible to put any ticket within any two other tickets (by changing the number).
+          You would calculate the new position between two tickets with something like ticket3.position = (ticket2.position - ticket1.position) / 2.
+          A 64-Bit float leaves plenty of room to initially give tickets a position with 2^16 difference to the previous ticket
+          which also leaves a lot of room for rearranging and sorting later.
+          Positions are always saved per view. They will automatically be set if you request the tickets through a view
+          endpoint, otherwise they will always be 0. To update them, take a look at the Ticket Position endpoint.
+        type: number
+      project_view_id:
+        description: The project view this ticket is related to
+        type: integer
+      ticket_id:
+        description: The ID of the ticket this position is for
+        type: integer
+    type: object
+  models.TicketRelation:
+    properties:
+      created:
+        description: A timestamp when this label was created. You cannot change this
+          value.
+        type: string
+      created_by:
+        allOf:
+        - $ref: '#/definitions/user.User'
+        description: The user who created this relation
+      other_ticket_id:
+        description: The ID of the other ticket, the ticket which is being related.
+        type: integer
+      relation_kind:
+        allOf:
+        - $ref: '#/definitions/models.RelationKind'
+        description: |-
+          The kind of the relation.
+          The enum list must stay in sync with RelationKind.isValid() (RelationKindUnknown excluded); the v2 delete route param repeats it.
+      ticket_id:
+        description: The ID of the "base" ticket, the ticket which has a relation
+          to another.
+        type: integer
+    type: object
+  models.TicketReminder:
+    properties:
+      relative_period:
+        description: 'A period in seconds relative to another date argument. Negative
+          values mean the reminder triggers before the date. Default: 0, tiggers when
+          RelativeTo is due.'
+        type: integer
+      relative_to:
+        allOf:
+        - $ref: '#/definitions/models.ReminderRelation'
+        description: The name of the date field to which the relative period refers
+          to.
+      reminder:
+        description: The absolute time when the user wants to be reminded of the ticket.
+        type: string
+    type: object
+  models.TicketRepeatMode:
+    enum:
+    - 0
+    - 1
+    - 2
+    type: integer
+    x-enum-varnames:
+    - TicketRepeatModeDefault
+    - TicketRepeatModeMonth
+    - TicketRepeatModeFromCurrentDate
+  models.TicketUnreadStatus:
+    properties:
+      ticketID:
+        type: integer
+      userID:
+        type: integer
+    type: object
   models.UserExportStatus:
     properties:
       created:
@@ -1374,9 +1375,9 @@ definitions:
         type: string
       name:
         type: string
-      overdue_tasks_reminders_enabled:
+      overdue_tickets_reminders_enabled:
         type: boolean
-      overdue_tasks_reminders_time:
+      overdue_tickets_reminders_time:
         type: string
       timezone:
         type: string
@@ -1397,7 +1398,7 @@ definitions:
           A non-zero value means this user is a bot and cannot authenticate via password.
         type: integer
       created:
-        description: A timestamp when this task was created. You cannot change this
+        description: A timestamp when this ticket was created. You cannot change this
           value.
         type: string
       email:
@@ -1413,7 +1414,7 @@ definitions:
       permission:
         $ref: '#/definitions/models.Permission'
       updated:
-        description: A timestamp when this task was last updated. You cannot change
+        description: A timestamp when this ticket was last updated. You cannot change
           this value.
         type: string
       username:
@@ -1564,7 +1565,7 @@ definitions:
           A non-zero value means this user is a bot and cannot authenticate via password.
         type: integer
       created:
-        description: A timestamp when this task was created. You cannot change this
+        description: A timestamp when this ticket was created. You cannot change this
           value.
         type: string
       email:
@@ -1586,7 +1587,7 @@ definitions:
       subject:
         type: string
       updated:
-        description: A timestamp when this task was last updated. You cannot change
+        description: A timestamp when this ticket was last updated. You cannot change
           this value.
         type: string
       username:
@@ -1687,9 +1688,9 @@ definitions:
         type: string
       public_teams_enabled:
         type: boolean
-      task_attachments_enabled:
+      ticket_attachments_enabled:
         type: boolean
-      task_comments_enabled:
+      ticket_comments_enabled:
         type: boolean
       totp_enabled:
         type: boolean
@@ -1807,7 +1808,7 @@ definitions:
           A non-zero value means this user is a bot and cannot authenticate via password.
         type: integer
       created:
-        description: A timestamp when this task was created. You cannot change this
+        description: A timestamp when this ticket was created. You cannot change this
           value.
         type: string
       email:
@@ -1821,7 +1822,7 @@ definitions:
         description: The full name of the user.
         type: string
       updated:
-        description: A timestamp when this task was last updated. You cannot change
+        description: A timestamp when this ticket was last updated. You cannot change
           this value.
         type: string
       username:
@@ -1920,7 +1921,7 @@ definitions:
           A non-zero value means this user is a bot and cannot authenticate via password.
         type: integer
       created:
-        description: A timestamp when this task was created. You cannot change this
+        description: A timestamp when this ticket was created. You cannot change this
           value.
         type: string
       deletion_scheduled_at:
@@ -1944,7 +1945,7 @@ definitions:
       settings:
         $ref: '#/definitions/models.UserGeneralSettings'
       updated:
-        description: A timestamp when this task was last updated. You cannot change
+        description: A timestamp when this ticket was last updated. You cannot change
           this value.
         type: string
       username:
@@ -1978,7 +1979,7 @@ info:
     * `x-pagination-total-pages`: The total number of available pages for this request
     * `x-pagination-result-count`: The number of items returned for this request.
     # Permissions
-    All endpoints which return a single item (project, task, etc.) - no array - will also return a `x-max-permission` header with the max permission the user has on this item as an int where `0` is `Read Only`, `1` is `Read & Write` and `2` is `Admin`.
+    All endpoints which return a single item (project, ticket, etc.) - no array - will also return a `x-max-permission` header with the max permission the user has on this item as an int where `0` is `Read Only`, `1` is `Read & Write` and `2` is `Admin`.
     This can be used to show or hide ui elements based on the permissions the user has.
     # Errors
     All errors have an error code and a human-readable error message in addition to the http status code. You should always check for the status code in the response, not only the http status code.
@@ -1988,7 +1989,7 @@ info:
 
     **API Token:** You can create scoped API tokens for your user and use the token to make authenticated requests in the context of that user. The token must be provided via an `Authorization: Bearer <token>` header, similar to jwt auth. See the documentation for the `api` group to manage token creation and revocation.
 
-    **BasicAuth:** Only used when requesting tasks via CalDAV.
+    **BasicAuth:** Only used when requesting tickets via CalDAV.
     <!-- ReDoc-Inject: <security-definitions> -->
   license:
     name: AGPL-3.0-or-later
@@ -2006,8 +2007,8 @@ paths:
         name: id
         required: true
         type: integer
-      - description: The kind of the entity. Can be either `tasks` or `comments` for
-          task comments
+      - description: The kind of the entity. Can be either `tickets` or `comments`
+          for ticket comments
         in: path
         name: kind
         required: true
@@ -2033,7 +2034,7 @@ paths:
       - JWTKeyAuth: []
       summary: Get all reactions for an entity
       tags:
-      - task
+      - ticket
     put:
       consumes:
       - application/json
@@ -2045,8 +2046,8 @@ paths:
         name: id
         required: true
         type: integer
-      - description: The kind of the entity. Can be either `tasks` or `comments` for
-          task comments
+      - description: The kind of the entity. Can be either `tickets` or `comments`
+          for ticket comments
         in: path
         name: kind
         required: true
@@ -2076,7 +2077,7 @@ paths:
       - JWTKeyAuth: []
       summary: Add a reaction to an entity
       tags:
-      - task
+      - ticket
   /{kind}/{id}/reactions/delete:
     post:
       consumes:
@@ -2088,8 +2089,8 @@ paths:
         name: id
         required: true
         type: integer
-      - description: The kind of the entity. Can be either `tasks` or `comments` for
-          task comments
+      - description: The kind of the entity. Can be either `tickets` or `comments`
+          for ticket comments
         in: path
         name: kind
         required: true
@@ -2119,7 +2120,7 @@ paths:
       - JWTKeyAuth: []
       summary: Removes the user's reaction
       tags:
-      - task
+      - ticket
   /{username}/avatar:
     get:
       description: Returns the user avatar as image.
@@ -2691,7 +2692,7 @@ paths:
       consumes:
       - application/json
       description: Returns all labels which are either created by the user or associated
-        with a task the user has at least read-access to.
+        with a ticket the user has at least read-access to.
       parameters:
       - description: The page number. Used for pagination. If not provided, the first
           page of results is returned.
@@ -2941,7 +2942,8 @@ paths:
     put:
       consumes:
       - multipart/form-data
-      description: Imports tasks from a CSV file into Vikunja with the provided configuration.
+      description: Imports tickets from a CSV file into Vikunja with the provided
+        configuration.
       parameters:
       - description: The CSV file to import
         in: formData
@@ -2977,7 +2979,7 @@ paths:
     put:
       consumes:
       - multipart/form-data
-      description: Generates a preview of the first 5 tasks that would be imported
+      description: Generates a preview of the first 5 tickets that would be imported
         with the given configuration.
       parameters:
       - description: The CSV file to preview
@@ -2994,7 +2996,7 @@ paths:
       - application/json
       responses:
         "200":
-          description: Preview of tasks to import
+          description: Preview of tickets to import
           schema:
             $ref: '#/definitions/csv.PreviewResult'
         "400":
@@ -3053,7 +3055,7 @@ paths:
     post:
       consumes:
       - application/json
-      description: Migrates all tasklinsts, tasks, notes and reminders from Microsoft
+      description: Migrates all ticketlinsts, tickets, notes and reminders from Microsoft
         Todo to Vikunja.
       parameters:
       - description: The auth token previously obtained from the auth url. See the
@@ -3076,7 +3078,7 @@ paths:
             $ref: '#/definitions/models.Message'
       security:
       - JWTKeyAuth: []
-      summary: Migrate all projects, tasks etc. from Microsoft Todo
+      summary: Migrate all projects, tickets etc. from Microsoft Todo
       tags:
       - migration
   /migration/microsoft-todo/status:
@@ -3104,8 +3106,8 @@ paths:
     put:
       consumes:
       - application/x-www-form-urlencoded
-      description: Imports all projects, tasks, notes, reminders, subtasks and files
-        from a TickTick backup export into Vikunja.
+      description: Imports all projects, tickets, notes, reminders, subtickets and
+        files from a TickTick backup export into Vikunja.
       parameters:
       - description: The TickTick backup csv file.
         in: formData
@@ -3125,7 +3127,7 @@ paths:
             $ref: '#/definitions/models.Message'
       security:
       - JWTKeyAuth: []
-      summary: Import all projects, tasks etc. from a TickTick backup export
+      summary: Import all projects, tickets etc. from a TickTick backup export
       tags:
       - migration
   /migration/ticktick/status:
@@ -3173,8 +3175,8 @@ paths:
     post:
       consumes:
       - application/json
-      description: Migrates all projects, tasks, notes, reminders, subtasks and files
-        from todoist to vikunja.
+      description: Migrates all projects, tickets, notes, reminders, subtickets and
+        files from todoist to vikunja.
       parameters:
       - description: The auth code previously obtained from the auth url. See the
           docs for /migration/todoist/auth.
@@ -3196,7 +3198,7 @@ paths:
             $ref: '#/definitions/models.Message'
       security:
       - JWTKeyAuth: []
-      summary: Migrate all lists, tasks etc. from todoist
+      summary: Migrate all lists, tickets etc. from todoist
       tags:
       - migration
   /migration/todoist/status:
@@ -3244,8 +3246,8 @@ paths:
     post:
       consumes:
       - application/json
-      description: Migrates all projects, tasks, notes, reminders, subtasks and files
-        from trello to vikunja.
+      description: Migrates all projects, tickets, notes, reminders, subtickets and
+        files from trello to vikunja.
       parameters:
       - description: The auth token previously obtained from the auth url. See the
           docs for /migration/trello/auth.
@@ -3267,7 +3269,7 @@ paths:
             $ref: '#/definitions/models.Message'
       security:
       - JWTKeyAuth: []
-      summary: Migrate all projects, tasks etc. from trello
+      summary: Migrate all projects, tickets etc. from trello
       tags:
       - migration
   /migration/trello/status:
@@ -3295,8 +3297,8 @@ paths:
     post:
       consumes:
       - application/x-www-form-urlencoded
-      description: Imports all projects, tasks, notes, reminders, subtasks and files
-        from a Vikunjda data export into Vikunja.
+      description: Imports all projects, tickets, notes, reminders, subtickets and
+        files from a Vikunjda data export into Vikunja.
       parameters:
       - description: The Vikunja export zip file.
         in: formData
@@ -3316,7 +3318,7 @@ paths:
             $ref: '#/definitions/models.Message'
       security:
       - JWTKeyAuth: []
-      summary: Import all projects, tasks etc. from a Vikunja data export
+      summary: Import all projects, tickets etc. from a Vikunja data export
       tags:
       - migration
   /migration/vikunja-file/status:
@@ -3344,7 +3346,7 @@ paths:
     put:
       consumes:
       - application/x-www-form-urlencoded
-      description: Imports all projects, tasks, labels, checklists, comments, and
+      description: Imports all projects, tickets, labels, checklists, comments, and
         attachments from a WeKan board JSON export into Vikunja.
       parameters:
       - description: The WeKan board JSON export file.
@@ -3365,7 +3367,7 @@ paths:
             $ref: '#/definitions/models.Message'
       security:
       - JWTKeyAuth: []
-      summary: Import all projects, tasks etc. from a WeKan board export
+      summary: Import all projects, tickets etc. from a WeKan board export
       tags:
       - migration
   /migration/wekan/status:
@@ -3739,7 +3741,7 @@ paths:
     post:
       consumes:
       - application/json
-      description: Updates a project. This does not include adding a task (see below).
+      description: Updates a project. This does not include adding a ticket (see below).
       parameters:
       - description: Project ID
         in: path
@@ -3975,47 +3977,6 @@ paths:
       summary: Get users
       tags:
       - project
-  /projects/{id}/tasks:
-    put:
-      consumes:
-      - application/json
-      description: Inserts a task into a project.
-      parameters:
-      - description: Project ID
-        in: path
-        name: id
-        required: true
-        type: integer
-      - description: The task object
-        in: body
-        name: task
-        required: true
-        schema:
-          $ref: '#/definitions/models.Task'
-      produces:
-      - application/json
-      responses:
-        "201":
-          description: The created task object.
-          schema:
-            $ref: '#/definitions/models.Task'
-        "400":
-          description: Invalid task object provided.
-          schema:
-            $ref: '#/definitions/web.HTTPError'
-        "403":
-          description: The user does not have access to the project
-          schema:
-            $ref: '#/definitions/web.HTTPError'
-        "500":
-          description: Internal error
-          schema:
-            $ref: '#/definitions/models.Message'
-      security:
-      - JWTKeyAuth: []
-      summary: Create a task
-      tags:
-      - task
   /projects/{id}/teams:
     get:
       consumes:
@@ -4107,6 +4068,47 @@ paths:
       summary: Add a team to a project
       tags:
       - sharing
+  /projects/{id}/tickets:
+    put:
+      consumes:
+      - application/json
+      description: Inserts a ticket into a project.
+      parameters:
+      - description: Project ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: The ticket object
+        in: body
+        name: ticket
+        required: true
+        schema:
+          $ref: '#/definitions/models.Ticket'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: The created ticket object.
+          schema:
+            $ref: '#/definitions/models.Ticket'
+        "400":
+          description: Invalid ticket object provided.
+          schema:
+            $ref: '#/definitions/web.HTTPError'
+        "403":
+          description: The user does not have access to the project
+          schema:
+            $ref: '#/definitions/web.HTTPError'
+        "500":
+          description: Internal error
+          schema:
+            $ref: '#/definitions/models.Message'
+      security:
+      - JWTKeyAuth: []
+      summary: Create a ticket
+      tags:
+      - ticket
   /projects/{id}/users:
     get:
       consumes:
@@ -4204,7 +4206,7 @@ paths:
       - application/json
       description: Returns all kanban buckets which belong to that project. Buckets
         are always sorted by their `position` in ascending order. To get all buckets
-        with their tasks, use the tasks endpoint with a kanban view.
+        with their tickets, use the tickets endpoint with a kanban view.
       parameters:
       - description: Project ID
         in: path
@@ -4279,13 +4281,13 @@ paths:
       summary: Create a new bucket
       tags:
       - project
-  /projects/{id}/views/{view}/tasks:
+  /projects/{id}/views/{view}/tickets:
     get:
       consumes:
       - application/json
-      description: Returns all tasks for the selected project. When the requested
-        view is a kanban view, a list of buckets containing the tasks will be returned.
-        Otherwise, a list of tasks will be returned.
+      description: Returns all tickets for the selected project. When the requested
+        view is a kanban view, a list of buckets containing the tickets will be returned.
+        Otherwise, a list of tickets will be returned.
       parameters:
       - description: The project ID.
         in: path
@@ -4297,9 +4299,9 @@ paths:
         name: view
         required: true
         type: integer
-      - description: If true, also returns tasks from all descendant subprojects the
-          user can access. Their position in this view is stored separately from the
-          one in their own project's views.
+      - description: If true, also returns tickets from all descendant subprojects
+          the user can access. Their position in this view is stored separately from
+          the one in their own project's views.
         in: query
         name: include_subprojects
         type: boolean
@@ -4313,12 +4315,12 @@ paths:
         in: query
         name: per_page
         type: integer
-      - description: Search tasks by task text.
+      - description: Search tickets by ticket text.
         in: query
         name: s
         type: string
       - description: The sorting parameter. You can pass this multiple times to get
-          the tasks ordered by multiple different parametes, along with `order_by`.
+          the tickets ordered by multiple different parametes, along with `order_by`.
           Possible values to sort by are `id`, `title`, `description`, `done`, `done_at`,
           `due_date`, `created_by_id`, `project_id`, `repeat_after`, `priority`, `start_date`,
           `end_date`, `hex_color`, `percent_done`, `uid`, `created`, `updated`, `relevance`.
@@ -4332,7 +4334,7 @@ paths:
         in: query
         name: order_by
         type: string
-      - description: The filter query to match tasks by. Check out https://vikunja.io/docs/filters
+      - description: The filter query to match tickets by. Check out https://vikunja.io/docs/filters
           for a full explanation of the feature.
         in: query
         name: filter
@@ -4348,14 +4350,15 @@ paths:
         in: query
         name: filter_include_nulls
         type: string
-      - description: If set to `subtasks`, Vikunja will fetch only tasks which do
-          not have subtasks and then in a second step, will fetch all of these subtasks.
-          This may result in more tasks than the pagination limit being returned,
-          but all subtasks will be present in the response. If set to `buckets`, the
-          buckets of each task will be present in the response. If set to `reactions`,
-          the reactions of each task will be present in the response. If set to `comments`,
-          the first 50 comments of each task will be present in the response. You
-          can set this multiple times with different values.
+      - description: If set to `subtickets`, Vikunja will fetch only tickets which
+          do not have subtickets and then in a second step, will fetch all of these
+          subtickets. This may result in more tickets than the pagination limit being
+          returned, but all subtickets will be present in the response. If set to
+          `buckets`, the buckets of each ticket will be present in the response. If
+          set to `reactions`, the reactions of each ticket will be present in the
+          response. If set to `comments`, the first 50 comments of each ticket will
+          be present in the response. You can set this multiple times with different
+          values.
         in: query
         name: expand
         type: string
@@ -4363,10 +4366,10 @@ paths:
       - application/json
       responses:
         "200":
-          description: The tasks
+          description: The tickets
           schema:
             items:
-              $ref: '#/definitions/models.Task'
+              $ref: '#/definitions/models.Ticket'
             type: array
         "500":
           description: Internal error
@@ -4374,9 +4377,9 @@ paths:
             $ref: '#/definitions/models.Message'
       security:
       - JWTKeyAuth: []
-      summary: Get tasks in a project
+      summary: Get tickets in a project
       tags:
-      - task
+      - ticket
   /projects/{id}/webhooks:
     get:
       consumes:
@@ -4693,33 +4696,33 @@ paths:
       summary: Get one link shares for a project
       tags:
       - sharing
-  /projects/{project}/tasks/by-index/{index}:
+  /projects/{project}/tickets/by-index/{index}:
     get:
       consumes:
       - application/json
-      description: Returns a single task identified by its per-project index. Useful
-        when resolving human-readable references like "PROJ-42" to a canonical task
+      description: Returns a single ticket identified by its per-project index. Useful
+        when resolving human-readable references like "PROJ-42" to a canonical ticket
         object. The `project` path parameter accepts either a numeric project id or
         the project's identifier (e.g. "PROJ"); values consisting solely of digits
-        are always interpreted as ids. Note that task indexes are reassigned when
-        a task is moved between projects, so long-lived references should use the
-        returned task id instead.
+        are always interpreted as ids. Note that ticket indexes are reassigned when
+        a ticket is moved between projects, so long-lived references should use the
+        returned ticket id instead.
       parameters:
       - description: The project id or the project's identifier
         in: path
         name: project
         required: true
         type: string
-      - description: The task's per-project index
+      - description: The ticket's per-project index
         in: path
         name: index
         required: true
         type: integer
-      - description: If set to `subtasks`, Vikunja will fetch only tasks which do
-          not have subtasks and then in a second step, will fetch all of these subtasks.
-          This may result in more tasks than the pagination limit being returned,
-          but all subtasks will be present in the response. You can only set this
-          to `subtasks`.
+      - description: If set to `subtickets`, Vikunja will fetch only tickets which
+          do not have subtickets and then in a second step, will fetch all of these
+          subtickets. This may result in more tickets than the pagination limit being
+          returned, but all subtickets will be present in the response. You can only
+          set this to `subtickets`.
         in: query
         name: expand
         type: string
@@ -4727,19 +4730,19 @@ paths:
       - application/json
       responses:
         "200":
-          description: The task
+          description: The ticket
           schema:
-            $ref: '#/definitions/models.Task'
+            $ref: '#/definitions/models.Ticket'
         "400":
           description: Invalid project ID or index
           schema:
             $ref: '#/definitions/web.HTTPError'
         "403":
-          description: The user does not have access to the task
+          description: The user does not have access to the ticket
           schema:
             $ref: '#/definitions/web.HTTPError'
         "404":
-          description: Task not found
+          description: Ticket not found
           schema:
             $ref: '#/definitions/models.Message'
         "500":
@@ -4748,9 +4751,9 @@ paths:
             $ref: '#/definitions/models.Message'
       security:
       - JWTKeyAuth: []
-      summary: Get one task by its per-project index
+      summary: Get one ticket by its per-project index
       tags:
-      - task
+      - ticket
   /projects/{project}/views:
     get:
       consumes:
@@ -4928,11 +4931,11 @@ paths:
       summary: Updates a project view
       tags:
       - project
-  /projects/{project}/views/{view}/buckets/{bucket}/tasks:
+  /projects/{project}/views/{view}/buckets/{bucket}/tickets:
     post:
       consumes:
       - application/json
-      description: Updates a task in a bucket
+      description: Updates a ticket in a bucket
       parameters:
       - description: Project ID
         in: path
@@ -4949,21 +4952,21 @@ paths:
         name: bucket
         required: true
         type: integer
-      - description: The id of the task you want to move into the bucket.
+      - description: The id of the ticket you want to move into the bucket.
         in: body
-        name: taskBucket
+        name: ticketBucket
         required: true
         schema:
-          $ref: '#/definitions/models.TaskBucket'
+          $ref: '#/definitions/models.TicketBucket'
       produces:
       - application/json
       responses:
         "200":
-          description: The updated task bucket.
+          description: The updated ticket bucket.
           schema:
-            $ref: '#/definitions/models.TaskBucket'
+            $ref: '#/definitions/models.TicketBucket'
         "400":
-          description: Invalid task bucket object provided.
+          description: Invalid ticket bucket object provided.
           schema:
             $ref: '#/definitions/web.HTTPError'
         "500":
@@ -4972,14 +4975,14 @@ paths:
             $ref: '#/definitions/models.Message'
       security:
       - JWTKeyAuth: []
-      summary: Update a task bucket
+      summary: Update a ticket bucket
       tags:
-      - task
+      - ticket
   /projects/{projectID}/duplicate:
     put:
       consumes:
       - application/json
-      description: Copies the project, tasks, files, kanban data, assignees, comments,
+      description: Copies the project, tickets, files, kanban data, assignees, comments,
         attachments, labels, relations and backgrounds from one project to a new one.
         User/team permissions and link shares are only copied when duplicate_shares
         is set to true. The user needs read access in the project and write access
@@ -5194,8 +5197,8 @@ paths:
     delete:
       consumes:
       - application/json
-      description: Deletes an existing kanban bucket and dissociates all of its task.
-        It does not delete any tasks. You cannot delete the last bucket on a project.
+      description: Deletes an existing kanban bucket and dissociates all of its ticket.
+        It does not delete any tickets. You cannot delete the last bucket on a project.
       parameters:
       - description: Project Id
         in: path
@@ -5374,7 +5377,7 @@ paths:
         is inherited from a parent project, an opt-out is stored for this entity instead.
       parameters:
       - description: The entity the user subscribed to. Can be either `project` or
-          `task`.
+          `ticket`.
         in: path
         name: entity
         required: true
@@ -5414,7 +5417,7 @@ paths:
       description: Subscribes the current user to an entity.
       parameters:
       - description: The entity the user subscribes to. Can be either `project` or
-          `task`.
+          `ticket`.
         in: path
         name: entity
         required: true
@@ -5448,1131 +5451,6 @@ paths:
       summary: Subscribes the current user to an entity.
       tags:
       - subscriptions
-  /tasks:
-    get:
-      consumes:
-      - application/json
-      description: Returns all tasks on any project the user has access to.
-      parameters:
-      - description: The page number. Used for pagination. If not provided, the first
-          page of results is returned.
-        in: query
-        name: page
-        type: integer
-      - description: The maximum number of items per page. Note this parameter is
-          limited by the configured maximum of items per page.
-        in: query
-        name: per_page
-        type: integer
-      - description: Search tasks by task text.
-        in: query
-        name: s
-        type: string
-      - description: The sorting parameter. You can pass this multiple times to get
-          the tasks ordered by multiple different parametes, along with `order_by`.
-          Possible values to sort by are `id`, `title`, `description`, `done`, `done_at`,
-          `due_date`, `created_by_id`, `project_id`, `repeat_after`, `priority`, `start_date`,
-          `end_date`, `hex_color`, `percent_done`, `uid`, `created`, `updated`, `relevance`.
-          `relevance` sorts by search relevance (most relevant first, requires `s`;
-          ignored when the database cannot score the query). Default is `id`.
-        in: query
-        name: sort_by
-        type: string
-      - description: The ordering parameter. Possible values to order by are `asc`
-          or `desc`. Default is `asc`.
-        in: query
-        name: order_by
-        type: string
-      - description: The filter query to match tasks by. Check out https://vikunja.io/docs/filters
-          for a full explanation of the feature.
-        in: query
-        name: filter
-        type: string
-      - description: 'The time zone which should be used for date match (statements
-          like '
-        in: query
-        name: filter_timezone
-        type: string
-      - description: If set to true the result will include filtered fields whose
-          value is set to `null`. Available values are `true` or `false`. Defaults
-          to `false`.
-        in: query
-        name: filter_include_nulls
-        type: string
-      - description: If set to `subtasks`, Vikunja will fetch only tasks which do
-          not have subtasks and then in a second step, will fetch all of these subtasks.
-          This may result in more tasks than the pagination limit being returned,
-          but all subtasks will be present in the response. If set to `buckets`, the
-          buckets of each task will be present in the response. If set to `reactions`,
-          the reactions of each task will be present in the response. If set to `comments`,
-          the first 50 comments of each task will be present in the response. You
-          can set this multiple times with different values.
-        in: query
-        name: expand
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: The tasks
-          schema:
-            items:
-              $ref: '#/definitions/models.Task'
-            type: array
-        "500":
-          description: Internal error
-          schema:
-            $ref: '#/definitions/models.Message'
-      security:
-      - JWTKeyAuth: []
-      summary: Get tasks
-      tags:
-      - task
-  /tasks/{id}:
-    delete:
-      description: Deletes a task from a project. This does not mean "mark it done".
-      parameters:
-      - description: Task ID
-        in: path
-        name: id
-        required: true
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: The created task object.
-          schema:
-            $ref: '#/definitions/models.Message'
-        "400":
-          description: Invalid task ID provided.
-          schema:
-            $ref: '#/definitions/web.HTTPError'
-        "403":
-          description: The user does not have access to the project
-          schema:
-            $ref: '#/definitions/web.HTTPError'
-        "500":
-          description: Internal error
-          schema:
-            $ref: '#/definitions/models.Message'
-      security:
-      - JWTKeyAuth: []
-      summary: Delete a task
-      tags:
-      - task
-    get:
-      consumes:
-      - application/json
-      description: Returns one task by its ID
-      parameters:
-      - description: The task ID
-        in: path
-        name: id
-        required: true
-        type: integer
-      - description: If set to `subtasks`, Vikunja will fetch only tasks which do
-          not have subtasks and then in a second step, will fetch all of these subtasks.
-          This may result in more tasks than the pagination limit being returned,
-          but all subtasks will be present in the response. If set to `buckets`, the
-          buckets of each task will be present in the response. If set to `reactions`,
-          the reactions of each task will be present in the response. If set to `comments`,
-          the first 50 comments of each task will be present in the response. You
-          can set this multiple times with different values.
-        in: query
-        name: expand
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: The task
-          schema:
-            $ref: '#/definitions/models.Task'
-        "404":
-          description: Task not found
-          schema:
-            $ref: '#/definitions/models.Message'
-        "500":
-          description: Internal error
-          schema:
-            $ref: '#/definitions/models.Message'
-      security:
-      - JWTKeyAuth: []
-      summary: Get one task
-      tags:
-      - task
-    post:
-      consumes:
-      - application/json
-      description: Updates a task. This includes marking it as done. Assignees you
-        pass will be updated, see their individual endpoints for more details on how
-        this is done. To update labels, see the description of the endpoint.
-      parameters:
-      - description: The Task ID
-        in: path
-        name: id
-        required: true
-        type: integer
-      - description: The task object
-        in: body
-        name: task
-        required: true
-        schema:
-          $ref: '#/definitions/models.Task'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: The updated task object.
-          schema:
-            $ref: '#/definitions/models.Task'
-        "400":
-          description: Invalid task object provided.
-          schema:
-            $ref: '#/definitions/web.HTTPError'
-        "403":
-          description: The user does not have access to the task (aka its project)
-          schema:
-            $ref: '#/definitions/web.HTTPError'
-        "500":
-          description: Internal error
-          schema:
-            $ref: '#/definitions/models.Message'
-      security:
-      - JWTKeyAuth: []
-      summary: Update a task
-      tags:
-      - task
-  /tasks/{id}/attachments:
-    get:
-      consumes:
-      - application/json
-      description: Get all task attachments for one task.
-      parameters:
-      - description: Task ID
-        in: path
-        name: id
-        required: true
-        type: integer
-      - description: The page number. Used for pagination. If not provided, the first
-          page of results is returned.
-        in: query
-        name: page
-        type: integer
-      - description: The maximum number of items per page. Note this parameter is
-          limited by the configured maximum of items per page.
-        in: query
-        name: per_page
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: All attachments for this task
-          schema:
-            items:
-              $ref: '#/definitions/models.TaskAttachment'
-            type: array
-        "403":
-          description: No access to this task.
-          schema:
-            $ref: '#/definitions/models.Message'
-        "404":
-          description: The task does not exist.
-          schema:
-            $ref: '#/definitions/models.Message'
-        "500":
-          description: Internal error
-          schema:
-            $ref: '#/definitions/models.Message'
-      security:
-      - JWTKeyAuth: []
-      summary: Get  all attachments for one task.
-      tags:
-      - task
-    put:
-      consumes:
-      - multipart/form-data
-      description: Upload a task attachment. You can pass multiple files with the
-        files form param.
-      parameters:
-      - description: Task ID
-        in: path
-        name: id
-        required: true
-        type: integer
-      - description: The file, as multipart form file. You can pass multiple.
-        in: formData
-        name: files
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: Attachments were uploaded successfully.
-          schema:
-            $ref: '#/definitions/models.Message'
-        "403":
-          description: No access to the task.
-          schema:
-            $ref: '#/definitions/models.Message'
-        "404":
-          description: The task does not exist.
-          schema:
-            $ref: '#/definitions/models.Message'
-        "500":
-          description: Internal error
-          schema:
-            $ref: '#/definitions/models.Message'
-      security:
-      - JWTKeyAuth: []
-      summary: Upload a task attachment
-      tags:
-      - task
-  /tasks/{id}/attachments/{attachmentID}:
-    delete:
-      consumes:
-      - application/json
-      description: Delete an attachment.
-      parameters:
-      - description: Task ID
-        in: path
-        name: id
-        required: true
-        type: integer
-      - description: Attachment ID
-        in: path
-        name: attachmentID
-        required: true
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: The attachment was deleted successfully.
-          schema:
-            $ref: '#/definitions/models.Message'
-        "403":
-          description: No access to this task.
-          schema:
-            $ref: '#/definitions/models.Message'
-        "404":
-          description: The task does not exist.
-          schema:
-            $ref: '#/definitions/models.Message'
-        "500":
-          description: Internal error
-          schema:
-            $ref: '#/definitions/models.Message'
-      security:
-      - JWTKeyAuth: []
-      summary: Delete an attachment
-      tags:
-      - task
-    get:
-      description: Get one attachment for download. **Returns json on error.**
-      parameters:
-      - description: Task ID
-        in: path
-        name: id
-        required: true
-        type: integer
-      - description: Attachment ID
-        in: path
-        name: attachmentID
-        required: true
-        type: integer
-      - description: 'The size of the preview image. Can be sm = 100px, md = 200px,
-          lg = 400px or xl = 800px. If provided, a preview image is returned instead
-          of the attachment: a JPEG, or a PNG when the image has transparency.'
-        in: query
-        name: preview_size
-        type: string
-      produces:
-      - application/octet-stream
-      responses:
-        "200":
-          description: The attachment file, or its preview when preview_size is provided.
-          schema:
-            type: file
-        "403":
-          description: No access to this task.
-          schema:
-            $ref: '#/definitions/models.Message'
-        "404":
-          description: The task does not exist.
-          schema:
-            $ref: '#/definitions/models.Message'
-        "422":
-          description: preview_size is invalid (code 4039), or the attachment has
-            no preview (code 4038).
-          schema:
-            $ref: '#/definitions/models.Message'
-        "500":
-          description: Internal error
-          schema:
-            $ref: '#/definitions/models.Message'
-        "503":
-          description: Too many previews are being generated, try again later.
-          schema:
-            $ref: '#/definitions/models.Message'
-      security:
-      - JWTKeyAuth: []
-      summary: Get one attachment.
-      tags:
-      - task
-  /tasks/{id}/position:
-    post:
-      consumes:
-      - application/json
-      description: Updates a task position.
-      parameters:
-      - description: Task ID
-        in: path
-        name: id
-        required: true
-        type: integer
-      - description: The task position with updated values you want to change.
-        in: body
-        name: view
-        required: true
-        schema:
-          $ref: '#/definitions/models.TaskPosition'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: The updated task position.
-          schema:
-            $ref: '#/definitions/models.TaskPosition'
-        "400":
-          description: Invalid task position object provided.
-          schema:
-            $ref: '#/definitions/web.HTTPError'
-        "500":
-          description: Internal error
-          schema:
-            $ref: '#/definitions/models.Message'
-      security:
-      - JWTKeyAuth: []
-      summary: Updates a task position
-      tags:
-      - task
-  /tasks/{projecttask}/read:
-    post:
-      consumes:
-      - application/json
-      description: Marks a task as read for the current user by removing the unread
-        status entry.
-      parameters:
-      - description: Task ID
-        in: path
-        name: projecttask
-        required: true
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: The task unread status object.
-          schema:
-            $ref: '#/definitions/models.TaskUnreadStatus'
-        "403":
-          description: The user does not have access to the task
-          schema:
-            $ref: '#/definitions/web.HTTPError'
-        "500":
-          description: Internal error
-          schema:
-            $ref: '#/definitions/models.Message'
-      security:
-      - JWTKeyAuth: []
-      summary: Mark a task as read
-      tags:
-      - task
-  /tasks/{task}/labels:
-    get:
-      consumes:
-      - application/json
-      description: Returns all labels which are assicociated with a given task.
-      parameters:
-      - description: Task ID
-        in: path
-        name: task
-        required: true
-        type: integer
-      - description: The page number. Used for pagination. If not provided, the first
-          page of results is returned.
-        in: query
-        name: page
-        type: integer
-      - description: The maximum number of items per page. Note this parameter is
-          limited by the configured maximum of items per page.
-        in: query
-        name: per_page
-        type: integer
-      - description: Search labels by label text.
-        in: query
-        name: s
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: The labels
-          schema:
-            items:
-              $ref: '#/definitions/models.Label'
-            type: array
-        "500":
-          description: Internal error
-          schema:
-            $ref: '#/definitions/models.Message'
-      security:
-      - JWTKeyAuth: []
-      summary: Get all labels on a task
-      tags:
-      - labels
-    put:
-      consumes:
-      - application/json
-      description: Add a label to a task. The user needs to have write-access to the
-        project to be able do this.
-      parameters:
-      - description: Task ID
-        in: path
-        name: task
-        required: true
-        type: integer
-      - description: The label object
-        in: body
-        name: label
-        required: true
-        schema:
-          $ref: '#/definitions/models.LabelTask'
-      produces:
-      - application/json
-      responses:
-        "201":
-          description: The created label relation object.
-          schema:
-            $ref: '#/definitions/models.LabelTask'
-        "400":
-          description: Invalid label object provided.
-          schema:
-            $ref: '#/definitions/web.HTTPError'
-        "403":
-          description: Not allowed to add the label.
-          schema:
-            $ref: '#/definitions/web.HTTPError'
-        "404":
-          description: The label does not exist.
-          schema:
-            $ref: '#/definitions/web.HTTPError'
-        "500":
-          description: Internal error
-          schema:
-            $ref: '#/definitions/models.Message'
-      security:
-      - JWTKeyAuth: []
-      summary: Add a label to a task
-      tags:
-      - labels
-  /tasks/{task}/labels/{label}:
-    delete:
-      consumes:
-      - application/json
-      description: Remove a label from a task. The user needs to have write-access
-        to the project to be able do this.
-      parameters:
-      - description: Task ID
-        in: path
-        name: task
-        required: true
-        type: integer
-      - description: Label ID
-        in: path
-        name: label
-        required: true
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: The label was successfully removed.
-          schema:
-            $ref: '#/definitions/models.Message'
-        "403":
-          description: Not allowed to remove the label.
-          schema:
-            $ref: '#/definitions/web.HTTPError'
-        "404":
-          description: Label not found.
-          schema:
-            $ref: '#/definitions/web.HTTPError'
-        "500":
-          description: Internal error
-          schema:
-            $ref: '#/definitions/models.Message'
-      security:
-      - JWTKeyAuth: []
-      summary: Remove a label from a task
-      tags:
-      - labels
-  /tasks/{taskID}/assignees:
-    get:
-      consumes:
-      - application/json
-      description: Returns an array with all assignees for this task.
-      parameters:
-      - description: The page number. Used for pagination. If not provided, the first
-          page of results is returned.
-        in: query
-        name: page
-        type: integer
-      - description: The maximum number of items per page. Note this parameter is
-          limited by the configured maximum of items per page.
-        in: query
-        name: per_page
-        type: integer
-      - description: Search assignees by their username.
-        in: query
-        name: s
-        type: string
-      - description: Task ID
-        in: path
-        name: taskID
-        required: true
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: The assignees
-          schema:
-            items:
-              $ref: '#/definitions/user.User'
-            type: array
-        "500":
-          description: Internal error
-          schema:
-            $ref: '#/definitions/models.Message'
-      security:
-      - JWTKeyAuth: []
-      summary: Get all assignees for a task
-      tags:
-      - assignees
-    put:
-      consumes:
-      - application/json
-      description: Adds a new assignee to a task. The assignee needs to have access
-        to the project, the doer must be able to edit this task.
-      parameters:
-      - description: The assingee object
-        in: body
-        name: assignee
-        required: true
-        schema:
-          $ref: '#/definitions/models.TaskAssginee'
-      - description: Task ID
-        in: path
-        name: taskID
-        required: true
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "201":
-          description: The created assingee object.
-          schema:
-            $ref: '#/definitions/models.TaskAssginee'
-        "400":
-          description: Invalid assignee object provided.
-          schema:
-            $ref: '#/definitions/web.HTTPError'
-        "500":
-          description: Internal error
-          schema:
-            $ref: '#/definitions/models.Message'
-      security:
-      - JWTKeyAuth: []
-      summary: Add a new assignee to a task
-      tags:
-      - assignees
-  /tasks/{taskID}/assignees/{userID}:
-    delete:
-      consumes:
-      - application/json
-      description: Un-assign a user from a task.
-      parameters:
-      - description: Task ID
-        in: path
-        name: taskID
-        required: true
-        type: integer
-      - description: Assignee user ID
-        in: path
-        name: userID
-        required: true
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: The assignee was successfully deleted.
-          schema:
-            $ref: '#/definitions/models.Message'
-        "403":
-          description: Not allowed to delete the assignee.
-          schema:
-            $ref: '#/definitions/web.HTTPError'
-        "500":
-          description: Internal error
-          schema:
-            $ref: '#/definitions/models.Message'
-      security:
-      - JWTKeyAuth: []
-      summary: Delete an assignee
-      tags:
-      - assignees
-  /tasks/{taskID}/assignees/bulk:
-    post:
-      consumes:
-      - application/json
-      description: Adds multiple new assignees to a task. The assignee needs to have
-        access to the project, the doer must be able to edit this task. Every user
-        not in the project will be unassigned from the task, pass an empty array to
-        unassign everyone.
-      parameters:
-      - description: The array of assignees
-        in: body
-        name: assignee
-        required: true
-        schema:
-          $ref: '#/definitions/models.BulkAssignees'
-      - description: Task ID
-        in: path
-        name: taskID
-        required: true
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "201":
-          description: The created assingees object.
-          schema:
-            $ref: '#/definitions/models.TaskAssginee'
-        "400":
-          description: Invalid assignee object provided.
-          schema:
-            $ref: '#/definitions/web.HTTPError'
-        "500":
-          description: Internal error
-          schema:
-            $ref: '#/definitions/models.Message'
-      security:
-      - JWTKeyAuth: []
-      summary: Add multiple new assignees to a task
-      tags:
-      - assignees
-  /tasks/{taskID}/comments:
-    get:
-      consumes:
-      - application/json
-      description: Get all task comments. The user doing this need to have at least
-        read access to the task.
-      parameters:
-      - description: Task ID
-        in: path
-        name: taskID
-        required: true
-        type: integer
-      - description: Sort order. Can be 'asc' for ascending or 'desc' for descending.
-          Defaults to 'asc'.
-        in: query
-        name: order_by
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: The array with all task comments
-          schema:
-            items:
-              $ref: '#/definitions/models.TaskComment'
-            type: array
-        "500":
-          description: Internal error
-          schema:
-            $ref: '#/definitions/models.Message'
-      security:
-      - JWTKeyAuth: []
-      summary: Get all task comments
-      tags:
-      - task
-    put:
-      consumes:
-      - application/json
-      description: Create a new task comment. The user doing this need to have at
-        least write access to the task this comment should belong to.
-      parameters:
-      - description: The task comment object
-        in: body
-        name: relation
-        required: true
-        schema:
-          $ref: '#/definitions/models.TaskComment'
-      - description: Task ID
-        in: path
-        name: taskID
-        required: true
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "201":
-          description: The created task comment object.
-          schema:
-            $ref: '#/definitions/models.TaskComment'
-        "400":
-          description: Invalid task comment object provided.
-          schema:
-            $ref: '#/definitions/web.HTTPError'
-        "500":
-          description: Internal error
-          schema:
-            $ref: '#/definitions/models.Message'
-      security:
-      - JWTKeyAuth: []
-      summary: Create a new task comment
-      tags:
-      - task
-  /tasks/{taskID}/comments/{commentID}:
-    delete:
-      consumes:
-      - application/json
-      description: Remove a task comment. The user doing this need to have at least
-        write access to the task this comment belongs to.
-      parameters:
-      - description: Task ID
-        in: path
-        name: taskID
-        required: true
-        type: integer
-      - description: Comment ID
-        in: path
-        name: commentID
-        required: true
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: The task comment was successfully deleted.
-          schema:
-            $ref: '#/definitions/models.Message'
-        "400":
-          description: Invalid task comment object provided.
-          schema:
-            $ref: '#/definitions/web.HTTPError'
-        "404":
-          description: The task comment was not found.
-          schema:
-            $ref: '#/definitions/web.HTTPError'
-        "500":
-          description: Internal error
-          schema:
-            $ref: '#/definitions/models.Message'
-      security:
-      - JWTKeyAuth: []
-      summary: Remove a task comment
-      tags:
-      - task
-    get:
-      consumes:
-      - application/json
-      description: Get a task comment. The user doing this need to have at least read
-        access to the task this comment belongs to.
-      parameters:
-      - description: Task ID
-        in: path
-        name: taskID
-        required: true
-        type: integer
-      - description: Comment ID
-        in: path
-        name: commentID
-        required: true
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: The task comment object.
-          schema:
-            $ref: '#/definitions/models.TaskComment'
-        "400":
-          description: Invalid task comment object provided.
-          schema:
-            $ref: '#/definitions/web.HTTPError'
-        "404":
-          description: The task comment was not found.
-          schema:
-            $ref: '#/definitions/web.HTTPError'
-        "500":
-          description: Internal error
-          schema:
-            $ref: '#/definitions/models.Message'
-      security:
-      - JWTKeyAuth: []
-      summary: Get a task comment
-      tags:
-      - task
-    post:
-      consumes:
-      - application/json
-      description: Update an existing task comment. The user doing this need to have
-        at least write access to the task this comment belongs to.
-      parameters:
-      - description: Task ID
-        in: path
-        name: taskID
-        required: true
-        type: integer
-      - description: Comment ID
-        in: path
-        name: commentID
-        required: true
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: The updated task comment object.
-          schema:
-            $ref: '#/definitions/models.TaskComment'
-        "400":
-          description: Invalid task comment object provided.
-          schema:
-            $ref: '#/definitions/web.HTTPError'
-        "404":
-          description: The task comment was not found.
-          schema:
-            $ref: '#/definitions/web.HTTPError'
-        "500":
-          description: Internal error
-          schema:
-            $ref: '#/definitions/models.Message'
-      security:
-      - JWTKeyAuth: []
-      summary: Update an existing task comment
-      tags:
-      - task
-  /tasks/{taskID}/duplicate:
-    put:
-      consumes:
-      - application/json
-      description: Copies a task with all its properties (labels, assignees, attachments,
-        reminders) into the same project. Creates a "copied from" relation between
-        the new and original task.
-      parameters:
-      - description: The task ID to duplicate
-        in: path
-        name: taskID
-        required: true
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "201":
-          description: The duplicated task.
-          schema:
-            $ref: '#/definitions/models.TaskDuplicate'
-        "403":
-          description: The user does not have access to the task.
-          schema:
-            $ref: '#/definitions/web.HTTPError'
-        "500":
-          description: Internal error
-          schema:
-            $ref: '#/definitions/models.Message'
-      security:
-      - JWTKeyAuth: []
-      summary: Duplicate a task
-      tags:
-      - task
-  /tasks/{taskID}/labels/bulk:
-    post:
-      consumes:
-      - application/json
-      description: Updates all labels on a task. Every label which is not passed but
-        exists on the task will be deleted. Every label which does not exist on the
-        task will be added. All labels which are passed and already exist on the task
-        won't be touched.
-      parameters:
-      - description: The array of labels
-        in: body
-        name: label
-        required: true
-        schema:
-          $ref: '#/definitions/models.LabelTaskBulk'
-      - description: Task ID
-        in: path
-        name: taskID
-        required: true
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "201":
-          description: The updated labels object.
-          schema:
-            $ref: '#/definitions/models.LabelTaskBulk'
-        "400":
-          description: Invalid label object provided.
-          schema:
-            $ref: '#/definitions/web.HTTPError'
-        "500":
-          description: Internal error
-          schema:
-            $ref: '#/definitions/models.Message'
-      security:
-      - JWTKeyAuth: []
-      summary: Update all labels on a task.
-      tags:
-      - labels
-  /tasks/{taskID}/relations:
-    put:
-      consumes:
-      - application/json
-      description: Creates a new relation between two tasks. The user needs to have
-        update permissions on the base task and at least read permissions on the other
-        task. Both tasks do not need to be on the same project. Take a look at the
-        docs for available task relation kinds.
-      parameters:
-      - description: The relation object
-        in: body
-        name: relation
-        required: true
-        schema:
-          $ref: '#/definitions/models.TaskRelation'
-      - description: Task ID
-        in: path
-        name: taskID
-        required: true
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "201":
-          description: The created task relation object.
-          schema:
-            $ref: '#/definitions/models.TaskRelation'
-        "400":
-          description: Invalid task relation object provided.
-          schema:
-            $ref: '#/definitions/web.HTTPError'
-        "500":
-          description: Internal error
-          schema:
-            $ref: '#/definitions/models.Message'
-      security:
-      - JWTKeyAuth: []
-      summary: Create a new relation between two tasks
-      tags:
-      - task
-  /tasks/{taskID}/relations/{relationKind}/{otherTaskID}:
-    delete:
-      consumes:
-      - application/json
-      parameters:
-      - description: The relation object
-        in: body
-        name: relation
-        required: true
-        schema:
-          $ref: '#/definitions/models.TaskRelation'
-      - description: Task ID
-        in: path
-        name: taskID
-        required: true
-        type: integer
-      - description: The kind of the relation. See the TaskRelation type for more
-          info.
-        in: path
-        name: relationKind
-        required: true
-        type: string
-      - description: The id of the other task.
-        in: path
-        name: otherTaskID
-        required: true
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: The task relation was successfully deleted.
-          schema:
-            $ref: '#/definitions/models.Message'
-        "400":
-          description: Invalid task relation object provided.
-          schema:
-            $ref: '#/definitions/web.HTTPError'
-        "404":
-          description: The task relation was not found.
-          schema:
-            $ref: '#/definitions/web.HTTPError'
-        "500":
-          description: Internal error
-          schema:
-            $ref: '#/definitions/models.Message'
-      security:
-      - JWTKeyAuth: []
-      summary: Remove a task relation
-      tags:
-      - task
-  /tasks/bulk:
-    post:
-      consumes:
-      - application/json
-      description: Updates multiple tasks atomically. All provided tasks must be writable
-        by the user.
-      parameters:
-      - description: Bulk task update payload
-        in: body
-        name: bulkTask
-        required: true
-        schema:
-          $ref: '#/definitions/models.BulkTask'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: Updated tasks
-          schema:
-            items:
-              $ref: '#/definitions/models.Task'
-            type: array
-        "400":
-          description: Invalid request
-          schema:
-            $ref: '#/definitions/web.HTTPError'
-        "403":
-          description: The user does not have access to the tasks
-          schema:
-            $ref: '#/definitions/web.HTTPError'
-        "500":
-          description: Internal error
-          schema:
-            $ref: '#/definitions/models.Message'
-      security:
-      - JWTKeyAuth: []
-      summary: Update multiple tasks
-      tags:
-      - task
   /teams:
     get:
       consumes:
@@ -6895,6 +5773,1133 @@ paths:
       summary: Truncate all tables
       tags:
       - testing
+  /tickets:
+    get:
+      consumes:
+      - application/json
+      description: Returns all tickets on any project the user has access to.
+      parameters:
+      - description: The page number. Used for pagination. If not provided, the first
+          page of results is returned.
+        in: query
+        name: page
+        type: integer
+      - description: The maximum number of items per page. Note this parameter is
+          limited by the configured maximum of items per page.
+        in: query
+        name: per_page
+        type: integer
+      - description: Search tickets by ticket text.
+        in: query
+        name: s
+        type: string
+      - description: The sorting parameter. You can pass this multiple times to get
+          the tickets ordered by multiple different parametes, along with `order_by`.
+          Possible values to sort by are `id`, `title`, `description`, `done`, `done_at`,
+          `due_date`, `created_by_id`, `project_id`, `repeat_after`, `priority`, `start_date`,
+          `end_date`, `hex_color`, `percent_done`, `uid`, `created`, `updated`, `relevance`.
+          `relevance` sorts by search relevance (most relevant first, requires `s`;
+          ignored when the database cannot score the query). Default is `id`.
+        in: query
+        name: sort_by
+        type: string
+      - description: The ordering parameter. Possible values to order by are `asc`
+          or `desc`. Default is `asc`.
+        in: query
+        name: order_by
+        type: string
+      - description: The filter query to match tickets by. Check out https://vikunja.io/docs/filters
+          for a full explanation of the feature.
+        in: query
+        name: filter
+        type: string
+      - description: 'The time zone which should be used for date match (statements
+          like '
+        in: query
+        name: filter_timezone
+        type: string
+      - description: If set to true the result will include filtered fields whose
+          value is set to `null`. Available values are `true` or `false`. Defaults
+          to `false`.
+        in: query
+        name: filter_include_nulls
+        type: string
+      - description: If set to `subtickets`, Vikunja will fetch only tickets which
+          do not have subtickets and then in a second step, will fetch all of these
+          subtickets. This may result in more tickets than the pagination limit being
+          returned, but all subtickets will be present in the response. If set to
+          `buckets`, the buckets of each ticket will be present in the response. If
+          set to `reactions`, the reactions of each ticket will be present in the
+          response. If set to `comments`, the first 50 comments of each ticket will
+          be present in the response. You can set this multiple times with different
+          values.
+        in: query
+        name: expand
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: The tickets
+          schema:
+            items:
+              $ref: '#/definitions/models.Ticket'
+            type: array
+        "500":
+          description: Internal error
+          schema:
+            $ref: '#/definitions/models.Message'
+      security:
+      - JWTKeyAuth: []
+      summary: Get tickets
+      tags:
+      - ticket
+  /tickets/{id}:
+    delete:
+      description: Deletes a ticket from a project. This does not mean "mark it done".
+      parameters:
+      - description: Ticket ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: The created ticket object.
+          schema:
+            $ref: '#/definitions/models.Message'
+        "400":
+          description: Invalid ticket ID provided.
+          schema:
+            $ref: '#/definitions/web.HTTPError'
+        "403":
+          description: The user does not have access to the project
+          schema:
+            $ref: '#/definitions/web.HTTPError'
+        "500":
+          description: Internal error
+          schema:
+            $ref: '#/definitions/models.Message'
+      security:
+      - JWTKeyAuth: []
+      summary: Delete a ticket
+      tags:
+      - ticket
+    get:
+      consumes:
+      - application/json
+      description: Returns one ticket by its ID
+      parameters:
+      - description: The ticket ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: If set to `subtickets`, Vikunja will fetch only tickets which
+          do not have subtickets and then in a second step, will fetch all of these
+          subtickets. This may result in more tickets than the pagination limit being
+          returned, but all subtickets will be present in the response. If set to
+          `buckets`, the buckets of each ticket will be present in the response. If
+          set to `reactions`, the reactions of each ticket will be present in the
+          response. If set to `comments`, the first 50 comments of each ticket will
+          be present in the response. You can set this multiple times with different
+          values.
+        in: query
+        name: expand
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: The ticket
+          schema:
+            $ref: '#/definitions/models.Ticket'
+        "404":
+          description: Ticket not found
+          schema:
+            $ref: '#/definitions/models.Message'
+        "500":
+          description: Internal error
+          schema:
+            $ref: '#/definitions/models.Message'
+      security:
+      - JWTKeyAuth: []
+      summary: Get one ticket
+      tags:
+      - ticket
+    post:
+      consumes:
+      - application/json
+      description: Updates a ticket. This includes marking it as done. Assignees you
+        pass will be updated, see their individual endpoints for more details on how
+        this is done. To update labels, see the description of the endpoint.
+      parameters:
+      - description: The Ticket ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: The ticket object
+        in: body
+        name: ticket
+        required: true
+        schema:
+          $ref: '#/definitions/models.Ticket'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: The updated ticket object.
+          schema:
+            $ref: '#/definitions/models.Ticket'
+        "400":
+          description: Invalid ticket object provided.
+          schema:
+            $ref: '#/definitions/web.HTTPError'
+        "403":
+          description: The user does not have access to the ticket (aka its project)
+          schema:
+            $ref: '#/definitions/web.HTTPError'
+        "500":
+          description: Internal error
+          schema:
+            $ref: '#/definitions/models.Message'
+      security:
+      - JWTKeyAuth: []
+      summary: Update a ticket
+      tags:
+      - ticket
+  /tickets/{id}/attachments:
+    get:
+      consumes:
+      - application/json
+      description: Get all ticket attachments for one ticket.
+      parameters:
+      - description: Ticket ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: The page number. Used for pagination. If not provided, the first
+          page of results is returned.
+        in: query
+        name: page
+        type: integer
+      - description: The maximum number of items per page. Note this parameter is
+          limited by the configured maximum of items per page.
+        in: query
+        name: per_page
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: All attachments for this ticket
+          schema:
+            items:
+              $ref: '#/definitions/models.TicketAttachment'
+            type: array
+        "403":
+          description: No access to this ticket.
+          schema:
+            $ref: '#/definitions/models.Message'
+        "404":
+          description: The ticket does not exist.
+          schema:
+            $ref: '#/definitions/models.Message'
+        "500":
+          description: Internal error
+          schema:
+            $ref: '#/definitions/models.Message'
+      security:
+      - JWTKeyAuth: []
+      summary: Get  all attachments for one ticket.
+      tags:
+      - ticket
+    put:
+      consumes:
+      - multipart/form-data
+      description: Upload a ticket attachment. You can pass multiple files with the
+        files form param.
+      parameters:
+      - description: Ticket ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: The file, as multipart form file. You can pass multiple.
+        in: formData
+        name: files
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Attachments were uploaded successfully.
+          schema:
+            $ref: '#/definitions/models.Message'
+        "403":
+          description: No access to the ticket.
+          schema:
+            $ref: '#/definitions/models.Message'
+        "404":
+          description: The ticket does not exist.
+          schema:
+            $ref: '#/definitions/models.Message'
+        "500":
+          description: Internal error
+          schema:
+            $ref: '#/definitions/models.Message'
+      security:
+      - JWTKeyAuth: []
+      summary: Upload a ticket attachment
+      tags:
+      - ticket
+  /tickets/{id}/attachments/{attachmentID}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete an attachment.
+      parameters:
+      - description: Ticket ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Attachment ID
+        in: path
+        name: attachmentID
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: The attachment was deleted successfully.
+          schema:
+            $ref: '#/definitions/models.Message'
+        "403":
+          description: No access to this ticket.
+          schema:
+            $ref: '#/definitions/models.Message'
+        "404":
+          description: The ticket does not exist.
+          schema:
+            $ref: '#/definitions/models.Message'
+        "500":
+          description: Internal error
+          schema:
+            $ref: '#/definitions/models.Message'
+      security:
+      - JWTKeyAuth: []
+      summary: Delete an attachment
+      tags:
+      - ticket
+    get:
+      description: Get one attachment for download. **Returns json on error.**
+      parameters:
+      - description: Ticket ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Attachment ID
+        in: path
+        name: attachmentID
+        required: true
+        type: integer
+      - description: 'The size of the preview image. Can be sm = 100px, md = 200px,
+          lg = 400px or xl = 800px. If provided, a preview image is returned instead
+          of the attachment: a JPEG, or a PNG when the image has transparency.'
+        in: query
+        name: preview_size
+        type: string
+      produces:
+      - application/octet-stream
+      responses:
+        "200":
+          description: The attachment file, or its preview when preview_size is provided.
+          schema:
+            type: file
+        "403":
+          description: No access to this ticket.
+          schema:
+            $ref: '#/definitions/models.Message'
+        "404":
+          description: The ticket does not exist.
+          schema:
+            $ref: '#/definitions/models.Message'
+        "422":
+          description: preview_size is invalid (code 4039), or the attachment has
+            no preview (code 4038).
+          schema:
+            $ref: '#/definitions/models.Message'
+        "500":
+          description: Internal error
+          schema:
+            $ref: '#/definitions/models.Message'
+        "503":
+          description: Too many previews are being generated, try again later.
+          schema:
+            $ref: '#/definitions/models.Message'
+      security:
+      - JWTKeyAuth: []
+      summary: Get one attachment.
+      tags:
+      - ticket
+  /tickets/{id}/position:
+    post:
+      consumes:
+      - application/json
+      description: Updates a ticket position.
+      parameters:
+      - description: Ticket ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: The ticket position with updated values you want to change.
+        in: body
+        name: view
+        required: true
+        schema:
+          $ref: '#/definitions/models.TicketPosition'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: The updated ticket position.
+          schema:
+            $ref: '#/definitions/models.TicketPosition'
+        "400":
+          description: Invalid ticket position object provided.
+          schema:
+            $ref: '#/definitions/web.HTTPError'
+        "500":
+          description: Internal error
+          schema:
+            $ref: '#/definitions/models.Message'
+      security:
+      - JWTKeyAuth: []
+      summary: Updates a ticket position
+      tags:
+      - ticket
+  /tickets/{projectticket}/read:
+    post:
+      consumes:
+      - application/json
+      description: Marks a ticket as read for the current user by removing the unread
+        status entry.
+      parameters:
+      - description: Ticket ID
+        in: path
+        name: projectticket
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: The ticket unread status object.
+          schema:
+            $ref: '#/definitions/models.TicketUnreadStatus'
+        "403":
+          description: The user does not have access to the ticket
+          schema:
+            $ref: '#/definitions/web.HTTPError'
+        "500":
+          description: Internal error
+          schema:
+            $ref: '#/definitions/models.Message'
+      security:
+      - JWTKeyAuth: []
+      summary: Mark a ticket as read
+      tags:
+      - ticket
+  /tickets/{ticket}/labels:
+    get:
+      consumes:
+      - application/json
+      description: Returns all labels which are assicociated with a given ticket.
+      parameters:
+      - description: Ticket ID
+        in: path
+        name: ticket
+        required: true
+        type: integer
+      - description: The page number. Used for pagination. If not provided, the first
+          page of results is returned.
+        in: query
+        name: page
+        type: integer
+      - description: The maximum number of items per page. Note this parameter is
+          limited by the configured maximum of items per page.
+        in: query
+        name: per_page
+        type: integer
+      - description: Search labels by label text.
+        in: query
+        name: s
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: The labels
+          schema:
+            items:
+              $ref: '#/definitions/models.Label'
+            type: array
+        "500":
+          description: Internal error
+          schema:
+            $ref: '#/definitions/models.Message'
+      security:
+      - JWTKeyAuth: []
+      summary: Get all labels on a ticket
+      tags:
+      - labels
+    put:
+      consumes:
+      - application/json
+      description: Add a label to a ticket. The user needs to have write-access to
+        the project to be able do this.
+      parameters:
+      - description: Ticket ID
+        in: path
+        name: ticket
+        required: true
+        type: integer
+      - description: The label object
+        in: body
+        name: label
+        required: true
+        schema:
+          $ref: '#/definitions/models.LabelTicket'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: The created label relation object.
+          schema:
+            $ref: '#/definitions/models.LabelTicket'
+        "400":
+          description: Invalid label object provided.
+          schema:
+            $ref: '#/definitions/web.HTTPError'
+        "403":
+          description: Not allowed to add the label.
+          schema:
+            $ref: '#/definitions/web.HTTPError'
+        "404":
+          description: The label does not exist.
+          schema:
+            $ref: '#/definitions/web.HTTPError'
+        "500":
+          description: Internal error
+          schema:
+            $ref: '#/definitions/models.Message'
+      security:
+      - JWTKeyAuth: []
+      summary: Add a label to a ticket
+      tags:
+      - labels
+  /tickets/{ticket}/labels/{label}:
+    delete:
+      consumes:
+      - application/json
+      description: Remove a label from a ticket. The user needs to have write-access
+        to the project to be able do this.
+      parameters:
+      - description: Ticket ID
+        in: path
+        name: ticket
+        required: true
+        type: integer
+      - description: Label ID
+        in: path
+        name: label
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: The label was successfully removed.
+          schema:
+            $ref: '#/definitions/models.Message'
+        "403":
+          description: Not allowed to remove the label.
+          schema:
+            $ref: '#/definitions/web.HTTPError'
+        "404":
+          description: Label not found.
+          schema:
+            $ref: '#/definitions/web.HTTPError'
+        "500":
+          description: Internal error
+          schema:
+            $ref: '#/definitions/models.Message'
+      security:
+      - JWTKeyAuth: []
+      summary: Remove a label from a ticket
+      tags:
+      - labels
+  /tickets/{ticketID}/assignees:
+    get:
+      consumes:
+      - application/json
+      description: Returns an array with all assignees for this ticket.
+      parameters:
+      - description: The page number. Used for pagination. If not provided, the first
+          page of results is returned.
+        in: query
+        name: page
+        type: integer
+      - description: The maximum number of items per page. Note this parameter is
+          limited by the configured maximum of items per page.
+        in: query
+        name: per_page
+        type: integer
+      - description: Search assignees by their username.
+        in: query
+        name: s
+        type: string
+      - description: Ticket ID
+        in: path
+        name: ticketID
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: The assignees
+          schema:
+            items:
+              $ref: '#/definitions/user.User'
+            type: array
+        "500":
+          description: Internal error
+          schema:
+            $ref: '#/definitions/models.Message'
+      security:
+      - JWTKeyAuth: []
+      summary: Get all assignees for a ticket
+      tags:
+      - assignees
+    put:
+      consumes:
+      - application/json
+      description: Adds a new assignee to a ticket. The assignee needs to have access
+        to the project, the doer must be able to edit this ticket.
+      parameters:
+      - description: The assingee object
+        in: body
+        name: assignee
+        required: true
+        schema:
+          $ref: '#/definitions/models.TicketAssginee'
+      - description: Ticket ID
+        in: path
+        name: ticketID
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: The created assingee object.
+          schema:
+            $ref: '#/definitions/models.TicketAssginee'
+        "400":
+          description: Invalid assignee object provided.
+          schema:
+            $ref: '#/definitions/web.HTTPError'
+        "500":
+          description: Internal error
+          schema:
+            $ref: '#/definitions/models.Message'
+      security:
+      - JWTKeyAuth: []
+      summary: Add a new assignee to a ticket
+      tags:
+      - assignees
+  /tickets/{ticketID}/assignees/{userID}:
+    delete:
+      consumes:
+      - application/json
+      description: Un-assign a user from a ticket.
+      parameters:
+      - description: Ticket ID
+        in: path
+        name: ticketID
+        required: true
+        type: integer
+      - description: Assignee user ID
+        in: path
+        name: userID
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: The assignee was successfully deleted.
+          schema:
+            $ref: '#/definitions/models.Message'
+        "403":
+          description: Not allowed to delete the assignee.
+          schema:
+            $ref: '#/definitions/web.HTTPError'
+        "500":
+          description: Internal error
+          schema:
+            $ref: '#/definitions/models.Message'
+      security:
+      - JWTKeyAuth: []
+      summary: Delete an assignee
+      tags:
+      - assignees
+  /tickets/{ticketID}/assignees/bulk:
+    post:
+      consumes:
+      - application/json
+      description: Adds multiple new assignees to a ticket. The assignee needs to
+        have access to the project, the doer must be able to edit this ticket. Every
+        user not in the project will be unassigned from the ticket, pass an empty
+        array to unassign everyone.
+      parameters:
+      - description: The array of assignees
+        in: body
+        name: assignee
+        required: true
+        schema:
+          $ref: '#/definitions/models.BulkAssignees'
+      - description: Ticket ID
+        in: path
+        name: ticketID
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: The created assingees object.
+          schema:
+            $ref: '#/definitions/models.TicketAssginee'
+        "400":
+          description: Invalid assignee object provided.
+          schema:
+            $ref: '#/definitions/web.HTTPError'
+        "500":
+          description: Internal error
+          schema:
+            $ref: '#/definitions/models.Message'
+      security:
+      - JWTKeyAuth: []
+      summary: Add multiple new assignees to a ticket
+      tags:
+      - assignees
+  /tickets/{ticketID}/comments:
+    get:
+      consumes:
+      - application/json
+      description: Get all ticket comments. The user doing this need to have at least
+        read access to the ticket.
+      parameters:
+      - description: Ticket ID
+        in: path
+        name: ticketID
+        required: true
+        type: integer
+      - description: Sort order. Can be 'asc' for ascending or 'desc' for descending.
+          Defaults to 'asc'.
+        in: query
+        name: order_by
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: The array with all ticket comments
+          schema:
+            items:
+              $ref: '#/definitions/models.TicketComment'
+            type: array
+        "500":
+          description: Internal error
+          schema:
+            $ref: '#/definitions/models.Message'
+      security:
+      - JWTKeyAuth: []
+      summary: Get all ticket comments
+      tags:
+      - ticket
+    put:
+      consumes:
+      - application/json
+      description: Create a new ticket comment. The user doing this need to have at
+        least write access to the ticket this comment should belong to.
+      parameters:
+      - description: The ticket comment object
+        in: body
+        name: relation
+        required: true
+        schema:
+          $ref: '#/definitions/models.TicketComment'
+      - description: Ticket ID
+        in: path
+        name: ticketID
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: The created ticket comment object.
+          schema:
+            $ref: '#/definitions/models.TicketComment'
+        "400":
+          description: Invalid ticket comment object provided.
+          schema:
+            $ref: '#/definitions/web.HTTPError'
+        "500":
+          description: Internal error
+          schema:
+            $ref: '#/definitions/models.Message'
+      security:
+      - JWTKeyAuth: []
+      summary: Create a new ticket comment
+      tags:
+      - ticket
+  /tickets/{ticketID}/comments/{commentID}:
+    delete:
+      consumes:
+      - application/json
+      description: Remove a ticket comment. The user doing this need to have at least
+        write access to the ticket this comment belongs to.
+      parameters:
+      - description: Ticket ID
+        in: path
+        name: ticketID
+        required: true
+        type: integer
+      - description: Comment ID
+        in: path
+        name: commentID
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: The ticket comment was successfully deleted.
+          schema:
+            $ref: '#/definitions/models.Message'
+        "400":
+          description: Invalid ticket comment object provided.
+          schema:
+            $ref: '#/definitions/web.HTTPError'
+        "404":
+          description: The ticket comment was not found.
+          schema:
+            $ref: '#/definitions/web.HTTPError'
+        "500":
+          description: Internal error
+          schema:
+            $ref: '#/definitions/models.Message'
+      security:
+      - JWTKeyAuth: []
+      summary: Remove a ticket comment
+      tags:
+      - ticket
+    get:
+      consumes:
+      - application/json
+      description: Get a ticket comment. The user doing this need to have at least
+        read access to the ticket this comment belongs to.
+      parameters:
+      - description: Ticket ID
+        in: path
+        name: ticketID
+        required: true
+        type: integer
+      - description: Comment ID
+        in: path
+        name: commentID
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: The ticket comment object.
+          schema:
+            $ref: '#/definitions/models.TicketComment'
+        "400":
+          description: Invalid ticket comment object provided.
+          schema:
+            $ref: '#/definitions/web.HTTPError'
+        "404":
+          description: The ticket comment was not found.
+          schema:
+            $ref: '#/definitions/web.HTTPError'
+        "500":
+          description: Internal error
+          schema:
+            $ref: '#/definitions/models.Message'
+      security:
+      - JWTKeyAuth: []
+      summary: Get a ticket comment
+      tags:
+      - ticket
+    post:
+      consumes:
+      - application/json
+      description: Update an existing ticket comment. The user doing this need to
+        have at least write access to the ticket this comment belongs to.
+      parameters:
+      - description: Ticket ID
+        in: path
+        name: ticketID
+        required: true
+        type: integer
+      - description: Comment ID
+        in: path
+        name: commentID
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: The updated ticket comment object.
+          schema:
+            $ref: '#/definitions/models.TicketComment'
+        "400":
+          description: Invalid ticket comment object provided.
+          schema:
+            $ref: '#/definitions/web.HTTPError'
+        "404":
+          description: The ticket comment was not found.
+          schema:
+            $ref: '#/definitions/web.HTTPError'
+        "500":
+          description: Internal error
+          schema:
+            $ref: '#/definitions/models.Message'
+      security:
+      - JWTKeyAuth: []
+      summary: Update an existing ticket comment
+      tags:
+      - ticket
+  /tickets/{ticketID}/duplicate:
+    put:
+      consumes:
+      - application/json
+      description: Copies a ticket with all its properties (labels, assignees, attachments,
+        reminders) into the same project. Creates a "copied from" relation between
+        the new and original ticket.
+      parameters:
+      - description: The ticket ID to duplicate
+        in: path
+        name: ticketID
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: The duplicated ticket.
+          schema:
+            $ref: '#/definitions/models.TicketDuplicate'
+        "403":
+          description: The user does not have access to the ticket.
+          schema:
+            $ref: '#/definitions/web.HTTPError'
+        "500":
+          description: Internal error
+          schema:
+            $ref: '#/definitions/models.Message'
+      security:
+      - JWTKeyAuth: []
+      summary: Duplicate a ticket
+      tags:
+      - ticket
+  /tickets/{ticketID}/labels/bulk:
+    post:
+      consumes:
+      - application/json
+      description: Updates all labels on a ticket. Every label which is not passed
+        but exists on the ticket will be deleted. Every label which does not exist
+        on the ticket will be added. All labels which are passed and already exist
+        on the ticket won't be touched.
+      parameters:
+      - description: The array of labels
+        in: body
+        name: label
+        required: true
+        schema:
+          $ref: '#/definitions/models.LabelTicketBulk'
+      - description: Ticket ID
+        in: path
+        name: ticketID
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: The updated labels object.
+          schema:
+            $ref: '#/definitions/models.LabelTicketBulk'
+        "400":
+          description: Invalid label object provided.
+          schema:
+            $ref: '#/definitions/web.HTTPError'
+        "500":
+          description: Internal error
+          schema:
+            $ref: '#/definitions/models.Message'
+      security:
+      - JWTKeyAuth: []
+      summary: Update all labels on a ticket.
+      tags:
+      - labels
+  /tickets/{ticketID}/relations:
+    put:
+      consumes:
+      - application/json
+      description: Creates a new relation between two tickets. The user needs to have
+        update permissions on the base ticket and at least read permissions on the
+        other ticket. Both tickets do not need to be on the same project. Take a look
+        at the docs for available ticket relation kinds.
+      parameters:
+      - description: The relation object
+        in: body
+        name: relation
+        required: true
+        schema:
+          $ref: '#/definitions/models.TicketRelation'
+      - description: Ticket ID
+        in: path
+        name: ticketID
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: The created ticket relation object.
+          schema:
+            $ref: '#/definitions/models.TicketRelation'
+        "400":
+          description: Invalid ticket relation object provided.
+          schema:
+            $ref: '#/definitions/web.HTTPError'
+        "500":
+          description: Internal error
+          schema:
+            $ref: '#/definitions/models.Message'
+      security:
+      - JWTKeyAuth: []
+      summary: Create a new relation between two tickets
+      tags:
+      - ticket
+  /tickets/{ticketID}/relations/{relationKind}/{otherTicketID}:
+    delete:
+      consumes:
+      - application/json
+      parameters:
+      - description: The relation object
+        in: body
+        name: relation
+        required: true
+        schema:
+          $ref: '#/definitions/models.TicketRelation'
+      - description: Ticket ID
+        in: path
+        name: ticketID
+        required: true
+        type: integer
+      - description: The kind of the relation. See the TicketRelation type for more
+          info.
+        in: path
+        name: relationKind
+        required: true
+        type: string
+      - description: The id of the other ticket.
+        in: path
+        name: otherTicketID
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: The ticket relation was successfully deleted.
+          schema:
+            $ref: '#/definitions/models.Message'
+        "400":
+          description: Invalid ticket relation object provided.
+          schema:
+            $ref: '#/definitions/web.HTTPError'
+        "404":
+          description: The ticket relation was not found.
+          schema:
+            $ref: '#/definitions/web.HTTPError'
+        "500":
+          description: Internal error
+          schema:
+            $ref: '#/definitions/models.Message'
+      security:
+      - JWTKeyAuth: []
+      summary: Remove a ticket relation
+      tags:
+      - ticket
+  /tickets/bulk:
+    post:
+      consumes:
+      - application/json
+      description: Updates multiple tickets atomically. All provided tickets must
+        be writable by the user.
+      parameters:
+      - description: Bulk ticket update payload
+        in: body
+        name: bulkTicket
+        required: true
+        schema:
+          $ref: '#/definitions/models.BulkTicket'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Updated tickets
+          schema:
+            items:
+              $ref: '#/definitions/models.Ticket'
+            type: array
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/web.HTTPError'
+        "403":
+          description: The user does not have access to the tickets
+          schema:
+            $ref: '#/definitions/web.HTTPError'
+        "500":
+          description: Internal error
+          schema:
+            $ref: '#/definitions/models.Message'
+      security:
+      - JWTKeyAuth: []
+      summary: Update multiple tickets
+      tags:
+      - ticket
   /tokens:
     get:
       consumes:

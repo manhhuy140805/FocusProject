@@ -1,6 +1,6 @@
 import {readFile} from 'node:fs/promises'
 import {test, expect} from '../../support/fixtures'
-import {TaskFactory} from '../../factories/task'
+import {TicketFactory} from '../../factories/ticket'
 import {ProjectFactory} from '../../factories/project'
 import {createProjects} from './prepareProjects'
 
@@ -35,7 +35,7 @@ test.describe('Projects', () => {
 		const loadBucketsPromise = page.waitForResponse(response =>
 			response.url().includes(`/projects/${projectId}/`) &&
 			response.url().includes('/views/') &&
-			response.url().includes('/tasks'),
+			response.url().includes('/tickets'),
 		)
 
 		await page.goto(`/projects/${projectId}/${kanbanViewId}`)
@@ -49,7 +49,7 @@ test.describe('Projects', () => {
 	test('Should rename the project in all places', async ({authenticatedPage: page}) => {
 		const projectId = projects[0].id
 		const listViewId = projects[0].views[0].id
-		await TaskFactory.create(5, {
+		await TicketFactory.create(5, {
 			id: '{increment}',
 			project_id: projectId,
 		})
@@ -144,7 +144,7 @@ test.describe('Projects', () => {
 		await page.getByRole('button', {name: /do it/i}).click()
 
 		await expect(page.locator('.global-notification')).toContainText('Success')
-		await expect(page.locator('main.app-content')).toContainText('This project is archived. It is not possible to create new or edit tasks for it.')
+		await expect(page.locator('main.app-content')).toContainText('This project is archived. It is not possible to create new or edit tickets for it.')
 	})
 
 	test('Should upload and remove a project background without stale previews', async ({authenticatedPage: page}) => {

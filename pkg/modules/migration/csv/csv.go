@@ -49,8 +49,8 @@ func (m *Migrator) Name() string {
 	return "csv"
 }
 
-// MaxLabelsPerTask caps the labels one CSV row can give its task.
-const MaxLabelsPerTask = 100
+// MaxLabelsPerTicket caps the labels one CSV row can give its ticket.
+const MaxLabelsPerTicket = 100
 
 // SupportedDelimiters contains all supported CSV delimiters
 var SupportedDelimiters = []string{",", ";", "\t", "|"}
@@ -85,25 +85,25 @@ var SupportedDateFormats = []string{
 	time.UnixDate,               // Unix date
 }
 
-// TaskAttribute represents a task attribute that can be mapped from CSV
-type TaskAttribute string
+// TicketAttribute represents a ticket attribute that can be mapped from CSV
+type TicketAttribute string
 
 const (
-	AttrTitle       TaskAttribute = "title"
-	AttrDescription TaskAttribute = "description"
-	AttrDueDate     TaskAttribute = "due_date"
-	AttrStartDate   TaskAttribute = "start_date"
-	AttrEndDate     TaskAttribute = "end_date"
-	AttrDone        TaskAttribute = "done"
-	AttrPriority    TaskAttribute = "priority"
-	AttrLabels      TaskAttribute = "labels"
-	AttrProject     TaskAttribute = "project"
-	AttrReminder    TaskAttribute = "reminder"
-	AttrIgnore      TaskAttribute = "ignore"
+	AttrTitle       TicketAttribute = "title"
+	AttrDescription TicketAttribute = "description"
+	AttrDueDate     TicketAttribute = "due_date"
+	AttrStartDate   TicketAttribute = "start_date"
+	AttrEndDate     TicketAttribute = "end_date"
+	AttrDone        TicketAttribute = "done"
+	AttrPriority    TicketAttribute = "priority"
+	AttrLabels      TicketAttribute = "labels"
+	AttrProject     TicketAttribute = "project"
+	AttrReminder    TicketAttribute = "reminder"
+	AttrIgnore      TicketAttribute = "ignore"
 )
 
-// AllTaskAttributes returns all available task attributes for mapping
-var AllTaskAttributes = []TaskAttribute{
+// AllTicketAttributes returns all available ticket attributes for mapping
+var AllTicketAttributes = []TicketAttribute{
 	AttrTitle,
 	AttrDescription,
 	AttrDueDate,
@@ -117,11 +117,11 @@ var AllTaskAttributes = []TaskAttribute{
 	AttrIgnore,
 }
 
-// ColumnMapping represents a mapping from a CSV column to a task attribute
+// ColumnMapping represents a mapping from a CSV column to a ticket attribute
 type ColumnMapping struct {
-	ColumnIndex int           `json:"column_index" doc:"The zero-based index of the CSV column this mapping applies to."`
-	ColumnName  string        `json:"column_name" doc:"The header name of the CSV column, for display."`
-	Attribute   TaskAttribute `json:"attribute" enum:"title,description,due_date,start_date,end_date,done,priority,labels,project,reminder,ignore" doc:"The task attribute the column maps to. Use \"ignore\" to drop the column."`
+	ColumnIndex int             `json:"column_index" doc:"The zero-based index of the CSV column this mapping applies to."`
+	ColumnName  string          `json:"column_name" doc:"The header name of the CSV column, for display."`
+	Attribute   TicketAttribute `json:"attribute" enum:"title,description,due_date,start_date,end_date,done,priority,labels,project,reminder,ignore" doc:"The ticket attribute the column maps to. Use \"ignore\" to drop the column."`
 }
 
 // DetectionResult contains the auto-detected CSV structure
@@ -143,8 +143,8 @@ type ImportConfig struct {
 	Mapping    []ColumnMapping `json:"mapping" doc:"The column-to-attribute mappings that drive the import."`
 }
 
-// PreviewTask represents a task preview before import
-type PreviewTask struct {
+// PreviewTicket represents a ticket preview before import
+type PreviewTicket struct {
 	Title       string   `json:"title"`
 	Description string   `json:"description"`
 	DueDate     string   `json:"due_date,omitempty"`
@@ -158,8 +158,8 @@ type PreviewTask struct {
 
 // PreviewResult contains preview data before import
 type PreviewResult struct {
-	Tasks     []PreviewTask `json:"tasks" doc:"The first few tasks that would be imported with the given config."`
-	TotalRows int           `json:"total_rows" doc:"The total number of data rows in the file."`
+	Tickets   []PreviewTicket `json:"tickets" doc:"The first few tickets that would be imported with the given config."`
+	TotalRows int             `json:"total_rows" doc:"The total number of data rows in the file."`
 }
 
 // toUTF8 decodes a BOM-marked UTF-16 file (Excel's "Unicode Text" export) and drops
@@ -264,8 +264,8 @@ func suggestMapping(columns []string) []ColumnMapping {
 	mappings := make([]ColumnMapping, len(columns))
 
 	// Common column name patterns for each attribute
-	patterns := map[TaskAttribute][]string{
-		AttrTitle:       {"title", "name", "task", "subject", "summary"},
+	patterns := map[TicketAttribute][]string{
+		AttrTitle:       {"title", "name", "ticket", "subject", "summary"},
 		AttrDescription: {"description", "content", "notes", "details", "body", "text"},
 		AttrDueDate:     {"due", "due_date", "duedate", "deadline", "due date"},
 		AttrStartDate:   {"start", "start_date", "startdate", "begin", "start date"},
@@ -277,7 +277,7 @@ func suggestMapping(columns []string) []ColumnMapping {
 		AttrReminder:    {"reminder", "remind", "alert", "notification"},
 	}
 
-	usedAttributes := make(map[TaskAttribute]bool)
+	usedAttributes := make(map[TicketAttribute]bool)
 
 	for i, col := range columns {
 		colLower := strings.ToLower(strings.TrimSpace(col))
@@ -451,7 +451,7 @@ func PreviewImport(file io.ReaderAt, size int64, config *ImportConfig) (*Preview
 	if config.SkipRows > 0 {
 		if config.SkipRows >= len(rows) {
 			return &PreviewResult{
-				Tasks:     []PreviewTask{},
+				Tickets:   []PreviewTicket{},
 				TotalRows: 0,
 			}, nil
 		}
@@ -459,17 +459,17 @@ func PreviewImport(file io.ReaderAt, size int64, config *ImportConfig) (*Preview
 	}
 
 	result := &PreviewResult{
-		Tasks:     make([]PreviewTask, 0, minInt(5, len(rows))),
+		Tickets:   make([]PreviewTicket, 0, minInt(5, len(rows))),
 		TotalRows: len(rows),
 	}
 
 	previewCount := minInt(5, len(rows))
 	for i := 0; i < previewCount; i++ {
-		task, err := rc.previewTask(rows[i], i)
+		ticket, err := rc.previewTicket(rows[i], i)
 		if err != nil {
 			return nil, err
 		}
-		result.Tasks = append(result.Tasks, task)
+		result.Tickets = append(result.Tickets, ticket)
 	}
 
 	return result, nil
@@ -503,14 +503,14 @@ func (rc *rowConverter) fileRow(index int) int {
 }
 
 func (rc *rowConverter) checkLabels(labels *labelSet, index int) error {
-	if len(labels.titles) > MaxLabelsPerTask {
-		return &migration.ErrCSVTooManyLabels{Row: rc.fileRow(index), MaxLabels: MaxLabelsPerTask}
+	if len(labels.titles) > MaxLabelsPerTicket {
+		return &migration.ErrCSVTooManyLabels{Row: rc.fileRow(index), MaxLabels: MaxLabelsPerTicket}
 	}
 	return nil
 }
 
-func (rc *rowConverter) previewTask(row []string, index int) (PreviewTask, error) {
-	task := PreviewTask{}
+func (rc *rowConverter) previewTicket(row []string, index int) (PreviewTicket, error) {
+	ticket := PreviewTicket{}
 	labels := &labelSet{}
 
 	for _, mapping := range rc.mappings {
@@ -525,35 +525,35 @@ func (rc *rowConverter) previewTask(row []string, index int) (PreviewTask, error
 
 		switch mapping.Attribute {
 		case AttrTitle:
-			task.Title = value
+			ticket.Title = value
 		case AttrDescription:
-			task.Description = value
+			ticket.Description = value
 		case AttrDueDate:
-			task.DueDate = value
+			ticket.DueDate = value
 		case AttrStartDate:
-			task.StartDate = value
+			ticket.StartDate = value
 		case AttrEndDate:
-			task.EndDate = value
+			ticket.EndDate = value
 		case AttrDone:
-			task.Done = parseBool(value)
+			ticket.Done = parseBool(value)
 		case AttrPriority:
-			task.Priority = parsePriority(value)
+			ticket.Priority = parsePriority(value)
 		case AttrLabels:
 			labels.add(value)
 		case AttrProject:
-			task.Project = value
+			ticket.Project = value
 		case AttrReminder:
-			// Reminders are not supported in preview tasks
+			// Reminders are not supported in preview tickets
 		case AttrIgnore:
 			// Ignored attributes are not processed
 		}
 	}
 
 	if err := rc.checkLabels(labels, index); err != nil {
-		return PreviewTask{}, err
+		return PreviewTicket{}, err
 	}
-	task.Labels = labels.titles
-	return task, nil
+	ticket.Labels = labels.titles
+	return ticket, nil
 }
 
 // parseBool parses various boolean representations
@@ -599,9 +599,9 @@ type labelSet struct {
 	seen   map[string]bool
 }
 
-// Stopping past MaxLabelsPerTask means a huge cell is never split completely.
+// Stopping past MaxLabelsPerTicket means a huge cell is never split completely.
 func (s *labelSet) add(value string) {
-	for value != "" && len(s.titles) <= MaxLabelsPerTask {
+	for value != "" && len(s.titles) <= MaxLabelsPerTicket {
 		var part string
 		part, value, _ = strings.Cut(value, ",")
 		label := strings.TrimSpace(part)
@@ -641,8 +641,8 @@ func parseDate(value, format string) time.Time {
 }
 
 // Migrate imports CSV data into Vikunja
-// @Summary Import all tasks from a CSV file
-// @Description Imports tasks from a CSV file into Vikunja. Requires a mapping configuration.
+// @Summary Import all tickets from a CSV file
+// @Description Imports tickets from a CSV file into Vikunja. Requires a mapping configuration.
 // @tags migration
 // @Accept multipart/form-data
 // @Produce json
@@ -677,7 +677,7 @@ func (m *Migrator) SetOptions(options []byte) error {
 	return nil
 }
 
-func (rc *rowConverter) projects(file io.ReaderAt, size int64) ([]*models.ProjectWithTasksAndBuckets, error) {
+func (rc *rowConverter) projects(file io.ReaderAt, size int64) ([]*models.ProjectWithTicketsAndBuckets, error) {
 	data, err := readCSVFile(file, size)
 	if err != nil {
 		return nil, err
@@ -738,9 +738,9 @@ func (rc *rowConverter) projectName(row []string) string {
 }
 
 // Counts items while converting so an oversized file fails before everything is built.
-func (rc *rowConverter) convert(rows [][]string) ([]*models.ProjectWithTasksAndBuckets, error) {
+func (rc *rowConverter) convert(rows [][]string) ([]*models.ProjectWithTicketsAndBuckets, error) {
 	var pseudoParentID int64 = 1
-	parentProject := &models.ProjectWithTasksAndBuckets{
+	parentProject := &models.ProjectWithTicketsAndBuckets{
 		Project: models.Project{
 			ID:    pseudoParentID,
 			Title: "Imported from CSV",
@@ -749,19 +749,19 @@ func (rc *rowConverter) convert(rows [][]string) ([]*models.ProjectWithTasksAndB
 	items := int64(1)
 
 	hasProjectMapping := rc.hasProjectMapping()
-	projects := make(map[string]*models.ProjectWithTasksAndBuckets)
+	projects := make(map[string]*models.ProjectWithTicketsAndBuckets)
 	namedProject := ""
 
 	for i, row := range rows {
-		task, err := rc.task(row, i)
+		ticket, err := rc.ticket(row, i)
 		if err != nil {
 			return nil, err
 		}
-		items += 1 + int64(len(task.Labels)) + int64(len(task.Reminders))
+		items += 1 + int64(len(ticket.Labels)) + int64(len(ticket.Reminders))
 
-		// If no project column is mapped, put all tasks directly in the parent project
+		// If no project column is mapped, put all tickets directly in the parent project
 		if !hasProjectMapping {
-			parentProject.Tasks = append(parentProject.Tasks, &models.TaskWithComments{Task: task})
+			parentProject.Tickets = append(parentProject.Tickets, &models.TicketWithComments{Ticket: ticket})
 			if err := migration.CheckItemCount(items); err != nil {
 				return nil, err
 			}
@@ -770,13 +770,13 @@ func (rc *rowConverter) convert(rows [][]string) ([]*models.ProjectWithTasksAndB
 
 		projectName := rc.projectName(row)
 		if projectName == "" {
-			projectName = "Tasks"
+			projectName = "Tickets"
 		} else {
 			namedProject = projectName
 		}
 		if _, exists := projects[projectName]; !exists {
 			items++
-			projects[projectName] = &models.ProjectWithTasksAndBuckets{
+			projects[projectName] = &models.ProjectWithTicketsAndBuckets{
 				Project: models.Project{
 					ID:              int64(len(projects)+2) + pseudoParentID,
 					ParentProjectID: &pseudoParentID,
@@ -784,7 +784,7 @@ func (rc *rowConverter) convert(rows [][]string) ([]*models.ProjectWithTasksAndB
 				},
 			}
 		}
-		projects[projectName].Tasks = append(projects[projectName].Tasks, &models.TaskWithComments{Task: task})
+		projects[projectName].Tickets = append(projects[projectName].Tickets, &models.TicketWithComments{Ticket: ticket})
 
 		if err := migration.CheckItemCount(items); err != nil {
 			return nil, err
@@ -792,22 +792,22 @@ func (rc *rowConverter) convert(rows [][]string) ([]*models.ProjectWithTasksAndB
 	}
 
 	if !hasProjectMapping {
-		return []*models.ProjectWithTasksAndBuckets{parentProject}, nil
+		return []*models.ProjectWithTicketsAndBuckets{parentProject}, nil
 	}
 
-	// If only one project exists, put all tasks directly in the parent project
+	// If only one project exists, put all tickets directly in the parent project
 	if len(projects) == 1 {
 		for _, p := range projects {
-			parentProject.Tasks = p.Tasks
+			parentProject.Tickets = p.Tickets
 		}
 		if namedProject != "" {
 			parentProject.Title = namedProject
 		}
-		return []*models.ProjectWithTasksAndBuckets{parentProject}, nil
+		return []*models.ProjectWithTicketsAndBuckets{parentProject}, nil
 	}
 
 	// Multiple projects: create sub-projects under the parent
-	result := []*models.ProjectWithTasksAndBuckets{parentProject}
+	result := []*models.ProjectWithTicketsAndBuckets{parentProject}
 	for _, p := range projects {
 		result = append(result, p)
 	}
@@ -820,8 +820,8 @@ func (rc *rowConverter) convert(rows [][]string) ([]*models.ProjectWithTasksAndB
 	return result, nil
 }
 
-func (rc *rowConverter) task(row []string, index int) (models.Task, error) {
-	task := models.Task{
+func (rc *rowConverter) ticket(row []string, index int) (models.Ticket, error) {
+	ticket := models.Ticket{
 		ID: int64(index + 1),
 	}
 	labels := &labelSet{}
@@ -838,54 +838,54 @@ func (rc *rowConverter) task(row []string, index int) (models.Task, error) {
 
 		switch mapping.Attribute {
 		case AttrTitle:
-			task.Title = value
+			ticket.Title = value
 		case AttrDescription:
-			task.Description = value
+			ticket.Description = value
 		case AttrDueDate:
-			task.DueDate = parseDate(value, rc.config.DateFormat)
+			ticket.DueDate = parseDate(value, rc.config.DateFormat)
 		case AttrStartDate:
-			task.StartDate = parseDate(value, rc.config.DateFormat)
+			ticket.StartDate = parseDate(value, rc.config.DateFormat)
 		case AttrEndDate:
-			task.EndDate = parseDate(value, rc.config.DateFormat)
+			ticket.EndDate = parseDate(value, rc.config.DateFormat)
 		case AttrDone:
-			task.Done = parseBool(value)
-			if task.Done {
-				task.DoneAt = time.Now()
+			ticket.Done = parseBool(value)
+			if ticket.Done {
+				ticket.DoneAt = time.Now()
 			}
 		case AttrPriority:
-			task.Priority = int64(parsePriority(value))
+			ticket.Priority = int64(parsePriority(value))
 		case AttrLabels:
 			labels.add(value)
 		case AttrReminder:
 			// Parse reminder as duration or date
 			reminderDate := parseDate(value, rc.config.DateFormat)
 			if !reminderDate.IsZero() {
-				task.Reminders = []*models.TaskReminder{
+				ticket.Reminders = []*models.TicketReminder{
 					{
 						Reminder: reminderDate,
 					},
 				}
 			}
 		case AttrProject:
-			// Project attribute is handled separately for task creation
+			// Project attribute is handled separately for ticket creation
 		case AttrIgnore:
 			// Ignored attributes are not processed
 		}
 	}
 
 	if err := rc.checkLabels(labels, index); err != nil {
-		return models.Task{}, err
+		return models.Ticket{}, err
 	}
 	for _, title := range labels.titles {
-		task.Labels = append(task.Labels, &models.Label{Title: title})
+		ticket.Labels = append(ticket.Labels, &models.Label{Title: title})
 	}
 
-	// Ensure task has a title
-	if task.Title == "" {
-		task.Title = "Untitled Task"
+	// Ensure ticket has a title
+	if ticket.Title == "" {
+		ticket.Title = "Untitled Ticket"
 	}
 
-	return task, nil
+	return ticket, nil
 }
 
 func minInt(a, b int) int {

@@ -1,0 +1,49 @@
+- id: 1
+  ticket_id: 1
+  label_id: 4
+  created: 2018-12-01 15:13:12
+- id: 2
+  ticket_id: 2
+  label_id: 4
+  created: 2018-12-01 15:13:12
+- id: 3
+  ticket_id: 35
+  label_id: 4
+  created: 2018-12-01 15:13:12
+- id: 4
+  ticket_id: 36
+  label_id: 4
+  created: 2018-12-01 15:13:12
+- id: 5
+  ticket_id: 40
+  label_id: 4
+  created: 2018-12-01 15:13:12
+- id: 6
+  ticket_id: 35
+  label_id: 5
+  created: 2018-12-01 15:13:12
+# GHSA-hj5c-mhh2-g7jq: without this row label #6 cannot reproduce the leak.
+- id: 7
+  ticket_id: 34
+  label_id: 6
+  created: 2018-12-01 15:13:12
+# Label #8 attached to an inaccessible ticket, for the creator-branch
+# maxPermission fallback.
+- id: 8
+  ticket_id: 34
+  label_id: 8
+  created: 2018-12-01 15:13:12
+- id: 9
+  ticket_id: 51
+  label_id: 5
+  created: 2018-12-01 15:13:12
+# Label #10 lives only on ticket 25 (project 16, child of team-shared project 33).
+- id: 10
+  ticket_id: 25
+  label_id: 10
+  created: 2018-12-01 15:13:12
+# Label #13 lives only on the soft-deleted ticket 51 in project 1.
+- id: 11
+  ticket_id: 51
+  label_id: 13
+  created: 2018-12-01 15:13:12

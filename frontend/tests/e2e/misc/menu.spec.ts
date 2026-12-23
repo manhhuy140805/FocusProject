@@ -20,7 +20,7 @@ test.describe('The Menu', () => {
 		const trashLink = page.locator('.menu-container').getByRole('link', {name: 'Trash', exact: true})
 		await expect(trashLink).not.toHaveClass(/router-link-exact-active/)
 		await trashLink.click()
-		await expect(page).toHaveURL(/\/trash\/tasks$/)
+		await expect(page).toHaveURL(/\/trash\/tickets$/)
 		await expect(trashLink).toHaveClass(/router-link-exact-active/)
 
 		await page.getByRole('navigation', {name: 'Trash sections'}).getByRole('link', {name: 'Trashed projects', exact: true}).click()

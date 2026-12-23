@@ -107,7 +107,7 @@ import {useDateDisplay} from '@/composables/useDateDisplay'
 import {useTimeFormat} from '@/composables/useTimeFormat'
 import {useUpdateProjectMutation} from '@/client/queries/projects'
 import {PERMISSIONS} from '@/constants/permissions'
-import {getHexColor} from '@/helpers/task'
+import {getHexColor} from '@/helpers/ticket'
 import {formatDateLong, formatDisplayDateFormat} from '@/helpers/time/formatDate'
 
 import type {ProjectResponse} from '@/client/queries/projects'

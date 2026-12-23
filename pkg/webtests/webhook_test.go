@@ -57,17 +57,17 @@ func TestWebhook(t *testing.T) {
 	})
 	// Project routes must never reach user-level webhooks, which token scopes exclude.
 	t.Run("Project route ignores user_id from body", func(t *testing.T) {
-		models.RegisterEventForWebhook(&models.TaskUpdatedEvent{})
+		models.RegisterEventForWebhook(&models.TicketUpdatedEvent{})
 		rec, err := testHandler.testCreateWithUser(nil, map[string]string{"project": "1"},
-			`{"target_url":"https://example.com/body-user","events":["task.updated"],"user_id":1}`)
+			`{"target_url":"https://example.com/body-user","events":["ticket.updated"],"user_id":1}`)
 		require.NoError(t, err)
 		assert.Contains(t, rec.Body.String(), `"project_id":1`)
 		assert.Contains(t, rec.Body.String(), `"user_id":0`)
 	})
 	t.Run("Project 0 cannot create a user webhook", func(t *testing.T) {
-		models.RegisterUserDirectedEventForWebhook(&models.TaskReminderFiredEvent{})
+		models.RegisterUserDirectedEventForWebhook(&models.TicketReminderFiredEvent{})
 		_, err := testHandler.testCreateWithUser(nil, map[string]string{"project": "0"},
-			`{"target_url":"https://example.com/pwned","events":["task.reminder.fired"],"user_id":1,"project_id":0}`)
+			`{"target_url":"https://example.com/pwned","events":["ticket.reminder.fired"],"user_id":1,"project_id":0}`)
 		require.Error(t, err)
 		db.AssertMissing(t, "webhooks", map[string]interface{}{"target_url": "https://example.com/pwned"})
 	})

@@ -24,18 +24,26 @@ import (
 	"xorm.io/xorm"
 )
 
-func (n *ReminderDueNotification) ProjectID() int64 { return notificationProjectID(n.Task, n.Project) }
+func (n *ReminderDueNotification) ProjectID() int64 {
+	return notificationProjectID(n.Ticket, n.Project)
+}
 
-func (n *TaskCommentNotification) ProjectID() int64 { return notificationProjectID(n.Task, n.Project) }
+func (n *TicketCommentNotification) ProjectID() int64 {
+	return notificationProjectID(n.Ticket, n.Project)
+}
 
-func (n *TaskAssignedNotification) ProjectID() int64 { return notificationProjectID(n.Task, n.Project) }
+func (n *TicketAssignedNotification) ProjectID() int64 {
+	return notificationProjectID(n.Ticket, n.Project)
+}
 
-func (n *TaskDeletedNotification) ProjectID() int64 { return notificationProjectID(n.Task, nil) }
+func (n *TicketDeletedNotification) ProjectID() int64 { return notificationProjectID(n.Ticket, nil) }
 
-func (n *TaskCreatedNotification) ProjectID() int64 { return notificationProjectID(n.Task, n.Project) }
+func (n *TicketCreatedNotification) ProjectID() int64 {
+	return notificationProjectID(n.Ticket, n.Project)
+}
 
-func (n *UserMentionedInTaskNotification) ProjectID() int64 {
-	return notificationProjectID(n.Task, n.Project)
+func (n *UserMentionedInTicketNotification) ProjectID() int64 {
+	return notificationProjectID(n.Ticket, n.Project)
 }
 
 func (n *ProjectCreatedNotification) ProjectID() int64 { return notificationProjectID(nil, n.Project) }
@@ -46,7 +54,7 @@ func (n *APITokenExpiringWeekNotification) ProjectID() int64 { return 0 }
 
 func (n *APITokenExpiringDayNotification) ProjectID() int64 { return 0 }
 
-func notificationProjectID(t *Task, p *Project) int64 {
+func notificationProjectID(t *Ticket, p *Project) int64 {
 	if p != nil && p.ID > 0 {
 		return p.ID
 	}

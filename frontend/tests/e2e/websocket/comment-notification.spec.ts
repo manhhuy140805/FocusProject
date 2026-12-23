@@ -3,7 +3,7 @@ import {openWs, waitForMessage, authenticateWs, subscribeWs, closeWs} from '../.
 import {UserFactory} from '../../factories/user'
 import {ProjectFactory} from '../../factories/project'
 import {ProjectViewFactory} from '../../factories/project_view'
-import {TaskFactory} from '../../factories/task'
+import {TicketFactory} from '../../factories/ticket'
 import {UserProjectFactory} from '../../factories/users_project'
 import {TEST_PASSWORD} from '../../support/constants'
 import type {APIRequestContext} from '@playwright/test'
@@ -17,7 +17,7 @@ async function loginRaw(apiContext: APIRequestContext, user: {username: string})
 
 test.describe('WebSocket Comment Notifications', () => {
 
-	test('receives notification when mentioned in a task comment', async ({apiContext, userToken, currentUser}) => {
+	test('receives notification when mentioned in a ticket comment', async ({apiContext, userToken, currentUser}) => {
 		const ws = await openWs()
 		try {
 			await authenticateWs(ws, userToken)
@@ -27,17 +27,17 @@ test.describe('WebSocket Comment Notifications', () => {
 			const [commenter] = await UserFactory.create(1, {id: 100}, false)
 			const {token: commenterToken} = await loginRaw(apiContext, commenter)
 
-			// Seed a project owned by the commenter with a task
+			// Seed a project owned by the commenter with a ticket
 			await ProjectFactory.create(1, {id: 100, owner_id: 100}, false)
 			await ProjectViewFactory.create(1, {id: 100, project_id: 100}, false)
-			await TaskFactory.create(1, {id: 100, project_id: 100, created_by_id: 100}, false)
+			await TicketFactory.create(1, {id: 100, project_id: 100, created_by_id: 100}, false)
 
 			// Share the project with currentUser so the mention access check passes
 			await UserProjectFactory.create(1, {id: 100, project_id: 100, user_id: 1}, false)
 
 			// Commenter posts a comment mentioning currentUser
 			const commentBody = `<p>Hey <mention-user data-id="${currentUser.username}">@${currentUser.username}</mention-user> check this out</p>`
-			const commentResponse = await apiContext.put('tasks/100/comments', {
+			const commentResponse = await apiContext.put('tickets/100/comments', {
 				data: {comment: commentBody},
 				headers: {Authorization: `Bearer ${commenterToken}`},
 			})

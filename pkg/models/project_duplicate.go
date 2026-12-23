@@ -65,7 +65,7 @@ func (pd *ProjectDuplicate) CanCreate(s *xorm.Session, a web.Auth) (canCreate bo
 
 // Create duplicates a project
 // @Summary Duplicate an existing project
-// @Description Copies the project, tasks, files, kanban data, assignees, comments, attachments, labels, relations and backgrounds from one project to a new one. User/team permissions and link shares are only copied when duplicate_shares is set to true. The user needs read access in the project and write access in the parent of the new project.
+// @Description Copies the project, tickets, files, kanban data, assignees, comments, attachments, labels, relations and backgrounds from one project to a new one. User/team permissions and link shares are only copied when duplicate_shares is set to true. The user needs read access in the project and write access in the parent of the new project.
 // @tags project
 // @Accept json
 // @Produce json
@@ -104,14 +104,14 @@ func (pd *ProjectDuplicate) Create(s *xorm.Session, doer web.Auth) (err error) {
 
 	log.Debugf("Duplicated project %d into new project %d", pd.ProjectID, pd.Project.ID)
 
-	newTaskIDs, err := duplicateTasks(s, doer, pd)
+	newTicketIDs, err := duplicateTickets(s, doer, pd)
 	if err != nil {
 		return
 	}
 
-	log.Debugf("Duplicated all tasks from project %d into %d", pd.ProjectID, pd.Project.ID)
+	log.Debugf("Duplicated all tickets from project %d into %d", pd.ProjectID, pd.Project.ID)
 
-	err = duplicateViews(s, pd, doer, newTaskIDs)
+	err = duplicateViews(s, pd, doer, newTicketIDs)
 	if err != nil {
 		return
 	}
@@ -188,7 +188,7 @@ func (pd *ProjectDuplicate) Create(s *xorm.Session, doer web.Auth) (err error) {
 	return
 }
 
-func duplicateViews(s *xorm.Session, pd *ProjectDuplicate, doer web.Auth, taskMap map[int64]int64) (err error) {
+func duplicateViews(s *xorm.Session, pd *ProjectDuplicate, doer web.Auth, ticketMap map[int64]int64) (err error) {
 	// Duplicate Views
 	views := make(map[int64]*ProjectView)
 	err = s.Where("project_id = ?", pd.ProjectID).Find(&views)
@@ -225,7 +225,7 @@ func duplicateViews(s *xorm.Session, pd *ProjectDuplicate, doer web.Auth, taskMa
 	}
 
 	// Old bucket ID as key, new id as value
-	// Used to map the newly created tasks to their new buckets
+	// Used to map the newly created tickets to their new buckets
 	bucketMap := make(map[int64]int64)
 
 	oldBucketIDs := []int64{}
@@ -258,45 +258,45 @@ func duplicateViews(s *xorm.Session, pd *ProjectDuplicate, doer web.Auth, taskMa
 		}
 	}
 
-	oldTaskBuckets := []*TaskBucket{}
-	err = s.In("bucket_id", oldBucketIDs).Find(&oldTaskBuckets)
+	oldTicketBuckets := []*TicketBucket{}
+	err = s.In("bucket_id", oldBucketIDs).Find(&oldTicketBuckets)
 	if err != nil {
 		return err
 	}
 
-	taskBuckets := []*TaskBucket{}
-	for _, tb := range oldTaskBuckets {
-		taskBuckets = append(taskBuckets, &TaskBucket{
+	ticketBuckets := []*TicketBucket{}
+	for _, tb := range oldTicketBuckets {
+		ticketBuckets = append(ticketBuckets, &TicketBucket{
 			BucketID:      bucketMap[tb.BucketID],
-			TaskID:        taskMap[tb.TaskID],
+			TicketID:      ticketMap[tb.TicketID],
 			ProjectViewID: viewMap[tb.ProjectViewID],
 		})
 	}
 
-	if len(taskBuckets) > 0 {
-		_, err = s.Insert(&taskBuckets)
+	if len(ticketBuckets) > 0 {
+		_, err = s.Insert(&ticketBuckets)
 		if err != nil {
 			return err
 		}
 	}
 
-	oldTaskPositions := []*TaskPosition{}
-	err = s.In("project_view_id", oldViewIDs).Find(&oldTaskPositions)
+	oldTicketPositions := []*TicketPosition{}
+	err = s.In("project_view_id", oldViewIDs).Find(&oldTicketPositions)
 	if err != nil {
 		return
 	}
 
-	taskPositions := []*TaskPosition{}
-	for _, tp := range oldTaskPositions {
-		taskPositions = append(taskPositions, &TaskPosition{
+	ticketPositions := []*TicketPosition{}
+	for _, tp := range oldTicketPositions {
+		ticketPositions = append(ticketPositions, &TicketPosition{
 			ProjectViewID: viewMap[tp.ProjectViewID],
-			TaskID:        taskMap[tp.TaskID],
+			TicketID:      ticketMap[tp.TicketID],
 			Position:      tp.Position,
 		})
 	}
 
-	if len(taskPositions) > 0 {
-		_, err = s.Insert(&taskPositions)
+	if len(ticketPositions) > 0 {
+		_, err = s.Insert(&ticketPositions)
 	}
 	return
 }
@@ -355,42 +355,42 @@ func duplicateProjectBackground(s *xorm.Session, pd *ProjectDuplicate, sourceFil
 	return nil
 }
 
-func duplicateTasks(s *xorm.Session, doer web.Auth, ld *ProjectDuplicate) (newTaskIDs map[int64]int64, err error) {
-	// Get all tasks + all task details
-	tasks, _, _, err := getTasksForProjects(s, []*Project{{ID: ld.ProjectID}}, doer, &taskSearchOptions{}, nil)
+func duplicateTickets(s *xorm.Session, doer web.Auth, ld *ProjectDuplicate) (newTicketIDs map[int64]int64, err error) {
+	// Get all tickets + all ticket details
+	tickets, _, _, err := getTicketsForProjects(s, []*Project{{ID: ld.ProjectID}}, doer, &ticketSearchOptions{}, nil)
 	if err != nil {
 		return nil, err
 	}
 
-	if len(tasks) == 0 {
+	if len(tickets) == 0 {
 		return
 	}
 
-	// This map contains the old task id as key and the new duplicated task id as value.
-	// It is used to map old task items to new ones.
-	newTaskIDs = make(map[int64]int64, len(tasks))
-	oldTaskIDs := make([]int64, 0, len(tasks))
-	for _, t := range tasks {
-		oldTaskIDs = append(oldTaskIDs, t.ID)
+	// This map contains the old ticket id as key and the new duplicated ticket id as value.
+	// It is used to map old ticket items to new ones.
+	newTicketIDs = make(map[int64]int64, len(tickets))
+	oldTicketIDs := make([]int64, 0, len(tickets))
+	for _, t := range tickets {
+		oldTicketIDs = append(oldTicketIDs, t.ID)
 		t.ID = 0
 		t.ProjectID = ld.Project.ID
 		t.UID = ""
 	}
 
-	err = createTasks(s, ld.Project.ID, tasks, doer, false, false, true)
+	err = createTickets(s, ld.Project.ID, tickets, doer, false, false, true)
 	if err != nil {
 		return nil, err
 	}
-	for i, t := range tasks {
-		newTaskIDs[oldTaskIDs[i]] = t.ID
+	for i, t := range tickets {
+		newTicketIDs[oldTicketIDs[i]] = t.ID
 	}
 
-	log.Debugf("Duplicated all tasks from project %d into %d", ld.ProjectID, ld.Project.ID)
+	log.Debugf("Duplicated all tickets from project %d into %d", ld.ProjectID, ld.Project.ID)
 
 	// Save all attachments
 	// We also duplicate all underlying files since they could be modified in one project which would result in
 	// file changes in the other project which is not something we want.
-	attachments, err := getTaskAttachmentsByTaskIDs(s, oldTaskIDs)
+	attachments, err := getTicketAttachmentsByTicketIDs(s, oldTicketIDs)
 	if err != nil {
 		return nil, err
 	}
@@ -399,9 +399,9 @@ func duplicateTasks(s *xorm.Session, doer web.Auth, ld *ProjectDuplicate) (newTa
 		oldAttachmentID := attachment.ID
 		attachment.ID = 0
 		var exists bool
-		attachment.TaskID, exists = newTaskIDs[attachment.TaskID]
+		attachment.TicketID, exists = newTicketIDs[attachment.TicketID]
 		if !exists {
-			log.Debugf("Error duplicating attachment %d from old task %d to new task: Old task <-> new task does not seem to exist.", oldAttachmentID, attachment.TaskID)
+			log.Debugf("Error duplicating attachment %d from old ticket %d to new ticket: Old ticket <-> new ticket does not seem to exist.", oldAttachmentID, attachment.TicketID)
 			continue
 		}
 		attachment.File = &files.File{ID: attachment.FileID}
@@ -434,16 +434,16 @@ func duplicateTasks(s *xorm.Session, doer web.Auth, ld *ProjectDuplicate) (newTa
 
 	log.Debugf("Duplicated all attachments from project %d into %d", ld.ProjectID, ld.Project.ID)
 
-	// Copy label tasks (not the labels)
-	labelTasks := []*LabelTask{}
-	err = s.In("task_id", oldTaskIDs).Find(&labelTasks)
+	// Copy label tickets (not the labels)
+	labelTickets := []*LabelTicket{}
+	err = s.In("ticket_id", oldTicketIDs).Find(&labelTickets)
 	if err != nil {
 		return
 	}
 
-	for _, lt := range labelTasks {
+	for _, lt := range labelTickets {
 		lt.ID = 0
-		lt.TaskID = newTaskIDs[lt.TaskID]
+		lt.TicketID = newTicketIDs[lt.TicketID]
 		if _, err := s.Insert(lt); err != nil {
 			return nil, err
 		}
@@ -452,15 +452,15 @@ func duplicateTasks(s *xorm.Session, doer web.Auth, ld *ProjectDuplicate) (newTa
 	log.Debugf("Duplicated all labels from project %d into %d", ld.ProjectID, ld.Project.ID)
 
 	// Assignees
-	// Only copy those assignees who have access to the task
-	assignees := []*TaskAssginee{}
-	err = s.In("task_id", oldTaskIDs).Find(&assignees)
+	// Only copy those assignees who have access to the ticket
+	assignees := []*TicketAssginee{}
+	err = s.In("ticket_id", oldTicketIDs).Find(&assignees)
 	if err != nil {
 		return
 	}
 	for _, a := range assignees {
-		t := &Task{
-			ID:        newTaskIDs[a.TaskID],
+		t := &Ticket{
+			ID:        newTicketIDs[a.TicketID],
 			ProjectID: ld.Project.ID,
 		}
 		if err := t.addNewAssigneeByID(s, a.UserID, ld.Project, doer); err != nil {
@@ -474,14 +474,14 @@ func duplicateTasks(s *xorm.Session, doer web.Auth, ld *ProjectDuplicate) (newTa
 	log.Debugf("Duplicated all assignees from project %d into %d", ld.ProjectID, ld.Project.ID)
 
 	// Comments
-	comments := []*TaskComment{}
-	err = s.In("task_id", oldTaskIDs).Find(&comments)
+	comments := []*TicketComment{}
+	err = s.In("ticket_id", oldTicketIDs).Find(&comments)
 	if err != nil {
 		return
 	}
 	for _, c := range comments {
 		c.ID = 0
-		c.TaskID = newTaskIDs[c.TaskID]
+		c.TicketID = newTicketIDs[c.TicketID]
 		if _, err := s.Insert(c); err != nil {
 			return nil, err
 		}
@@ -490,27 +490,27 @@ func duplicateTasks(s *xorm.Session, doer web.Auth, ld *ProjectDuplicate) (newTa
 	log.Debugf("Duplicated all comments from project %d into %d", ld.ProjectID, ld.Project.ID)
 
 	// Relations in that project
-	// Low-Effort: Only copy those relations which are between tasks in the same project
+	// Low-Effort: Only copy those relations which are between tickets in the same project
 	// because we can do that without a lot of hassle
-	relations := []*TaskRelation{}
-	err = s.In("task_id", oldTaskIDs).Find(&relations)
+	relations := []*TicketRelation{}
+	err = s.In("ticket_id", oldTicketIDs).Find(&relations)
 	if err != nil {
 		return
 	}
 	for _, r := range relations {
-		otherTaskID, exists := newTaskIDs[r.OtherTaskID]
+		otherTicketID, exists := newTicketIDs[r.OtherTicketID]
 		if !exists {
 			continue
 		}
 		r.ID = 0
-		r.OtherTaskID = otherTaskID
-		r.TaskID = newTaskIDs[r.TaskID]
+		r.OtherTicketID = otherTicketID
+		r.TicketID = newTicketIDs[r.TicketID]
 		if _, err := s.Insert(r); err != nil {
 			return nil, err
 		}
 	}
 
-	log.Debugf("Duplicated all task relations from project %d into %d", ld.ProjectID, ld.Project.ID)
+	log.Debugf("Duplicated all ticket relations from project %d into %d", ld.ProjectID, ld.Project.ID)
 
 	return
 }

@@ -59,7 +59,7 @@ describe('copying as plain text', () => {
 		expect(copyText('<ul><li><p>a</p><ul><li><p>b</p></li></ul></li></ul>')).toBe('- a\n  - b')
 	})
 
-	it('marks task items', () => {
+	it('marks ticket items', () => {
 		expect(copyText('<ul data-type="taskList"><li data-type="taskItem" data-checked="true"><p>done</p></li><li data-type="taskItem" data-checked="false"><p>todo</p></li></ul>'))
 			.toBe('- [x] done\n- [ ] todo')
 	})

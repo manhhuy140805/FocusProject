@@ -6,23 +6,23 @@
 		@submit.prevent="saveEntry"
 	>
 		<div
-			v-if="taskId === undefined"
+			v-if="ticketId === undefined"
 			class="field-columns"
 		>
 			<div class="field">
-				<label class="label">{{ $t('task.attributes.project') }}</label>
+				<label class="label">{{ $t('ticket.attributes.project') }}</label>
 				<ProjectSearch v-model="selectedProject" />
 			</div>
 
 			<div class="field">
-				<label class="label">{{ $t('timeTracking.form.task') }}</label>
+				<label class="label">{{ $t('timeTracking.form.ticket') }}</label>
 				<Multiselect
-					v-model="selectedTask"
-					:placeholder="$t('timeTracking.form.taskSearch')"
-					:loading="taskQuery.isFetching.value"
-					:search-results="foundTasks"
+					v-model="selectedTicket"
+					:placeholder="$t('timeTracking.form.ticketSearch')"
+					:loading="ticketQuery.isFetching.value"
+					:search-results="foundTickets"
 					label="title"
-					@search="findTasks"
+					@search="findTickets"
 				>
 					<template #searchResult="{option}">
 						{{ option.title }}
@@ -128,9 +128,9 @@ import {ref, computed, watch, nextTick} from 'vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import Multiselect from '@/components/input/Multiselect.vue'
 import Datepicker from '@/components/input/Datepicker.vue'
-import ProjectSearch from '@/components/tasks/partials/ProjectSearch.vue'
+import ProjectSearch from '@/components/tickets/partials/ProjectSearch.vue'
 
-import {useTasks} from '@/composables/useTasks'
+import {useTickets} from '@/composables/useTickets'
 import {smartFillStart} from '@/helpers/time/smartFillStart'
 import {formatDayTime} from '@/helpers/time/formatTimeRange'
 import {useTimeEntries, useTimeTracking} from '@/composables/useTimeTracking'
@@ -143,18 +143,18 @@ import {useAuthStore} from '@/stores/auth'
 import {useProjects} from '@/composables/useProjects'
 
 import type {ProjectResponse} from '@/client/queries/projects'
-import type {TaskResponse} from '@/client/queries/tasks'
+import type {TicketResponse} from '@/client/queries/tickets'
 import type {TimeEntryResponse as ITimeEntry} from '@/client/queries/timeEntries'
 
 const props = withDefaults(defineProps<{
-	// When set, the entry is locked to this task and the project/task pickers are hidden.
-	taskId?: number
+	// When set, the entry is locked to this ticket and the project/ticket pickers are hidden.
+	ticketId?: number
 	// When set, the form edits this entry (Update + Cancel) instead of creating.
 	entry?: ITimeEntry | null
 	// Entries the smart-clock looks at to continue from the last one's end.
 	recentEntries?: ITimeEntry[]
 }>(), {
-	taskId: undefined,
+	ticketId: undefined,
 	entry: undefined,
 	recentEntries: () => [],
 })
@@ -175,7 +175,7 @@ const isEditing = computed(() => props.entry != null)
 
 const formEl = ref<HTMLFormElement | null>(null)
 const selectedProject = ref<ProjectResponse | null>(null)
-const selectedTask = ref<TaskResponse | null>(null)
+const selectedTicket = ref<TicketResponse | null>(null)
 const start = ref<{date: Date | null, chosen: boolean}>({
 	date: new Date(),
 	chosen: false,
@@ -217,29 +217,29 @@ const comment = ref('')
 const isSaving = ref(false)
 
 // Mutually exclusive so applyTarget never picks a stale target.
-watch(selectedTask, task => {
-	if (task !== null) {
+watch(selectedTicket, ticket => {
+	if (ticket !== null) {
 		selectedProject.value = null
 	}
 })
 watch(selectedProject, project => {
 	if (project !== null) {
-		selectedTask.value = null
+		selectedTicket.value = null
 	}
 })
 
-const taskSearch = ref('')
-const taskQuery = useTasks(
-	() => ({project: selectedProject.value?.id, params: {q: taskSearch.value, sort_by: ['done']}}),
-	{enabled: () => taskSearch.value !== ''},
+const ticketSearch = ref('')
+const ticketQuery = useTickets(
+	() => ({project: selectedProject.value?.id, params: {q: ticketSearch.value, sort_by: ['done']}}),
+	{enabled: () => ticketSearch.value !== ''},
 )
-const foundTasks = taskQuery.tasks
-function findTasks(query: string) { taskSearch.value = query }
+const foundTickets = ticketQuery.tickets
+function findTickets(query: string) { ticketSearch.value = query }
 
 // False until the edited entry's container is in the pickers; a failed lookup must not read as "detach".
 const containerLoaded = ref(false)
-const showPrivateHint = computed(() => props.taskId === undefined
-	&& selectedTask.value === null
+const showPrivateHint = computed(() => props.ticketId === undefined
+	&& selectedTicket.value === null
 	&& selectedProject.value === null
 	&& (!isEditing.value || containerLoaded.value))
 
@@ -253,10 +253,10 @@ function smartFill() {
 }
 
 function applyTarget(payload: TimeEntryWritable) {
-	if (props.taskId !== undefined) {
-		payload.task_id = props.taskId
-	} else if (selectedTask.value !== null) {
-		payload.task_id = selectedTask.value.id
+	if (props.ticketId !== undefined) {
+		payload.ticket_id = props.ticketId
+	} else if (selectedTicket.value !== null) {
+		payload.ticket_id = selectedTicket.value.id
 	} else if (selectedProject.value !== null) {
 		payload.project_id = selectedProject.value.id
 	}
@@ -277,7 +277,7 @@ function buildPayload(includeEnd: boolean): TimeEntryWritable {
 }
 
 function reset() {
-	selectedTask.value = null
+	selectedTicket.value = null
 	selectedProject.value = null
 	comment.value = ''
 	start.value = {
@@ -303,19 +303,19 @@ watch(() => props.entry, async (entry, _previous, onCleanup) => {
 	await nextTick()
 	if (!active) return
 	formEl.value?.scrollIntoView({behavior: 'smooth', block: 'center'})
-	if (props.taskId !== undefined) {
+	if (props.ticketId !== undefined) {
 		return
 	}
-	if (entry.task_id > 0) {
+	if (entry.ticket_id > 0) {
 		selectedProject.value = null
-		selectedTask.value = entry.task ?? null
-		containerLoaded.value = selectedTask.value !== null
+		selectedTicket.value = entry.ticket ?? null
+		containerLoaded.value = selectedTicket.value !== null
 	} else if (entry.project_id > 0) {
-		selectedTask.value = null
+		selectedTicket.value = null
 		selectedProject.value = projectList.projects[entry.project_id] ?? null
 		containerLoaded.value = selectedProject.value !== null
 	} else {
-		selectedTask.value = null
+		selectedTicket.value = null
 		selectedProject.value = null
 		containerLoaded.value = true
 	}
@@ -323,24 +323,24 @@ watch(() => props.entry, async (entry, _previous, onCleanup) => {
 
 // Omitting both keys keeps the server-side container; sending 0 for both detaches it.
 function applyContainerChange(payload: UpdateTimeEntryInput, entry: ITimeEntry) {
-	if (props.taskId !== undefined) {
+	if (props.ticketId !== undefined) {
 		return
 	}
-	const taskId = selectedTask.value?.id ?? 0
+	const ticketId = selectedTicket.value?.id ?? 0
 	const projectId = selectedProject.value?.id ?? 0
-	const unchanged = taskId === entry.task_id && projectId === entry.project_id
-	if (unchanged || (!containerLoaded.value && taskId === 0 && projectId === 0)) {
+	const unchanged = ticketId === entry.ticket_id && projectId === entry.project_id
+	if (unchanged || (!containerLoaded.value && ticketId === 0 && projectId === 0)) {
 		return
 	}
-	payload.task_id = taskId
+	payload.ticket_id = ticketId
 	payload.project_id = projectId
 }
 
 function draftIdentity() {
 	return JSON.stringify([
 		props.entry?.id,
-		props.taskId,
-		selectedTask.value?.id,
+		props.ticketId,
+		selectedTicket.value?.id,
 		selectedProject.value?.id,
 		from.value,
 		to.value,

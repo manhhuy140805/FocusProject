@@ -30,8 +30,8 @@ import (
 type Label struct {
 	// The unique, numeric id of this label.
 	ID int64 `xorm:"bigint autoincr not null unique pk" json:"id" param:"label" readOnly:"true" doc:"The unique, numeric id of this label."`
-	// The title of the label. You'll see this one on tasks associated with it.
-	Title string `xorm:"varchar(250) not null" json:"title" valid:"runelength(1|250)" minLength:"1" maxLength:"250" doc:"The title of the label. You'll see this one on tasks associated with it."`
+	// The title of the label. You'll see this one on tickets associated with it.
+	Title string `xorm:"varchar(250) not null" json:"title" valid:"runelength(1|250)" minLength:"1" maxLength:"250" doc:"The title of the label. You'll see this one on tickets associated with it."`
 	// The label description.
 	Description string `xorm:"longtext null" json:"description" doc:"The label description."`
 	// The color this label has in hex format.
@@ -132,7 +132,7 @@ func (l *Label) Update(s *xorm.Session, a web.Auth) (err error) {
 // @Router /labels/{id} [delete]
 func (l *Label) Delete(s *xorm.Session, _ web.Auth) (err error) {
 	// No FK cascade in the schema, so the associations must go explicitly.
-	_, err = s.Where("label_id = ?", l.ID).Delete(&LabelTask{})
+	_, err = s.Where("label_id = ?", l.ID).Delete(&LabelTicket{})
 	if err != nil {
 		return err
 	}
@@ -143,7 +143,7 @@ func (l *Label) Delete(s *xorm.Session, _ web.Auth) (err error) {
 
 // ReadAll gets all labels a user can use
 // @Summary Get all labels a user has access to
-// @Description Returns all labels which are either created by the user or associated with a task the user has at least read-access to.
+// @Description Returns all labels which are either created by the user or associated with a ticket the user has at least read-access to.
 // @tags labels
 // @Accept json
 // @Produce json

@@ -29,7 +29,7 @@
       {"id": "3", "cardId": "2003", "labelId": "502"}
     ],
     "taskLists": [
-      {"id": "4000", "position": 65536, "name": "Steps <1>", "showOnFrontOfCard": true, "hideCompletedTasks": false, "cardId": "2003"}
+      {"id": "4000", "position": 65536, "name": "Steps <1>", "showOnFrontOfCard": true, "hideCompletedTickets": false, "cardId": "2003"}
     ],
     "tasks": [
       {"id": "4100", "position": 131072, "name": "second step", "isCompleted": false, "taskListId": "4000", "linkedCardId": null, "assigneeUserId": null},

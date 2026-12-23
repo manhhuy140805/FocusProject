@@ -231,8 +231,8 @@ func TestProjectView(t *testing.T) {
 			assert.Equal(t, http.StatusUnprocessableEntity, getHTTPErrorCode(err))
 		})
 		t.Run("Invalid filter", func(t *testing.T) {
-			// createProjectView validates Filter.Filter via getTaskFiltersFromFilterString;
-			// "foo = value" references an unknown task field → ErrInvalidTaskField (400).
+			// createProjectView validates Filter.Filter via getTicketFiltersFromFilterString;
+			// "foo = value" references an unknown ticket field → ErrInvalidTicketField (400).
 			_, err := owned.testCreateWithUser(nil, nil, `{"title":"Bad filter","view_kind":"list","filter":{"filter":"foo = value"}}`)
 			require.Error(t, err)
 			assert.Equal(t, http.StatusBadRequest, getHTTPErrorCode(err))

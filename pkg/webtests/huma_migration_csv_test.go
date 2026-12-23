@@ -32,8 +32,8 @@ import (
 )
 
 const csvTestFile = `Title,Description,Done,Priority
-Task 1,Description 1,true,high
-Task 2,Description 2,false,low`
+Ticket 1,Description 1,true,high
+Ticket 2,Description 2,false,low`
 
 const csvTestConfig = `{"delimiter":",","quote_char":"\"","date_format":"2006-01-02","mapping":[` +
 	`{"column_index":0,"column_name":"Title","attribute":"title"},` +
@@ -60,12 +60,12 @@ func TestHumaMigrationCSV(t *testing.T) {
 		assert.Contains(t, rec.Body.String(), "Title")
 	})
 
-	t.Run("preview returns tasks without importing", func(t *testing.T) {
+	t.Run("preview returns tickets without importing", func(t *testing.T) {
 		body, contentType := multipartImportBody(t, "import.csv", []byte(csvTestFile), map[string]string{"config": csvTestConfig})
 		rec := migrationUploadRequest(t, e, "/api/v2/migration/csv/preview", body, contentType, token)
 		require.Equal(t, http.StatusOK, rec.Code, "body: %s", rec.Body.String())
-		assert.Contains(t, rec.Body.String(), `"tasks"`)
-		assert.Contains(t, rec.Body.String(), "Task 1")
+		assert.Contains(t, rec.Body.String(), `"tickets"`)
+		assert.Contains(t, rec.Body.String(), "Ticket 1")
 	})
 
 	t.Run("migrate queues the import", func(t *testing.T) {
@@ -159,7 +159,7 @@ func TestHumaMigrationCSV_RowLimit(t *testing.T) {
 	var sb strings.Builder
 	sb.WriteString("Title,Description\n")
 	for i := 0; i < 11; i++ {
-		sb.WriteString("Task,Description\n")
+		sb.WriteString("Ticket,Description\n")
 	}
 	oversized := sb.String()
 
@@ -171,8 +171,8 @@ func TestHumaMigrationCSV_RowLimit(t *testing.T) {
 	notifications.AssertSent(t, &migrationHandler.MigrationFailedNotification{})
 	notifications.AssertNotSent(t, &migrationHandler.MigrationDoneNotification{})
 	assertClaimReleased(t, status)
-	db.AssertMissing(t, "tasks", map[string]interface{}{
-		"title":         "Task",
+	db.AssertMissing(t, "tickets", map[string]interface{}{
+		"title":         "Ticket",
 		"created_by_id": testuser1.ID,
 	})
 

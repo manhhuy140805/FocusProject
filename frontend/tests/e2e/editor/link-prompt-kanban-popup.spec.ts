@@ -2,15 +2,15 @@ import {test, expect} from '../../support/fixtures'
 import {ProjectFactory} from '../../factories/project'
 import {ProjectViewFactory} from '../../factories/project_view'
 import {BucketFactory} from '../../factories/bucket'
-import {TaskFactory} from '../../factories/task'
-import {TaskBucketFactory} from '../../factories/task_buckets'
+import {TicketFactory} from '../../factories/ticket'
+import {TicketBucketFactory} from '../../factories/ticket_buckets'
 
 // Regression coverage for #2940: the link prompt used to be painted behind and
 // unfocusable through the focus trap of the native <dialog> that rendered the
-// Kanban task popup, making "set link" a no-op. The task detail now opens as a
+// Kanban ticket popup, making "set link" a no-op. The ticket detail now opens as a
 // dedicated page without a dialog, but the flow from a Kanban card into the
 // description editor must still work.
-test.describe('Editor link prompt in the task page opened from Kanban', () => {
+test.describe('Editor link prompt in the ticket page opened from Kanban', () => {
 	test('creates a link in the description', async ({authenticatedPage: page}) => {
 		const projects = await ProjectFactory.create(1)
 		const views = await ProjectViewFactory.create(1, {
@@ -22,13 +22,13 @@ test.describe('Editor link prompt in the task page opened from Kanban', () => {
 		const buckets = await BucketFactory.create(1, {
 			project_view_id: views[0].id,
 		})
-		const tasks = await TaskFactory.create(1, {
+		const tickets = await TicketFactory.create(1, {
 			project_id: projects[0].id,
 			description: 'link me',
 			index: 1,
 		})
-		await TaskBucketFactory.create(1, {
-			task_id: tasks[0].id,
+		await TicketBucketFactory.create(1, {
+			ticket_id: tickets[0].id,
 			bucket_id: buckets[0].id,
 			project_view_id: views[0].id,
 		})
@@ -39,10 +39,10 @@ test.describe('Editor link prompt in the task page opened from Kanban', () => {
 		await page.setViewportSize({width: 1920, height: 1080})
 		await page.goto(`/projects/${projects[0].id}/${views[0].id}`)
 
-		const card = page.locator('.kanban .bucket .tasks .task').filter({hasText: tasks[0].title})
+		const card = page.locator('.kanban .bucket .tickets .ticket').filter({hasText: tickets[0].title})
 		await expect(card).toBeVisible()
 		await card.click()
-		await expect(page).toHaveURL(new RegExp(`/tasks/${tasks[0].id}`))
+		await expect(page).toHaveURL(new RegExp(`/tickets/${tickets[0].id}`))
 
 		const description = page.locator('.details.content.description')
 		const editButton = description.locator('.tiptap button.done-edit').filter({hasText: 'Edit'})
@@ -66,7 +66,7 @@ test.describe('Editor link prompt in the task page opened from Kanban', () => {
 		await expect(link).toHaveText('link me')
 	})
 
-	test('Escape cancels the link prompt and stays on the task page', async ({authenticatedPage: page}) => {
+	test('Escape cancels the link prompt and stays on the ticket page', async ({authenticatedPage: page}) => {
 		const projects = await ProjectFactory.create(1)
 		const views = await ProjectViewFactory.create(1, {
 			id: 1,
@@ -77,23 +77,23 @@ test.describe('Editor link prompt in the task page opened from Kanban', () => {
 		const buckets = await BucketFactory.create(1, {
 			project_view_id: views[0].id,
 		})
-		const tasks = await TaskFactory.create(1, {
+		const tickets = await TicketFactory.create(1, {
 			project_id: projects[0].id,
 			description: 'link me',
 			index: 1,
 		})
-		await TaskBucketFactory.create(1, {
-			task_id: tasks[0].id,
+		await TicketBucketFactory.create(1, {
+			ticket_id: tickets[0].id,
 			bucket_id: buckets[0].id,
 			project_view_id: views[0].id,
 		})
 
 		await page.goto(`/projects/${projects[0].id}/${views[0].id}`)
 
-		const card = page.locator('.kanban .bucket .tasks .task').filter({hasText: tasks[0].title})
+		const card = page.locator('.kanban .bucket .tickets .ticket').filter({hasText: tickets[0].title})
 		await expect(card).toBeVisible()
 		await card.click()
-		await expect(page).toHaveURL(new RegExp(`/tasks/${tasks[0].id}`))
+		await expect(page).toHaveURL(new RegExp(`/tickets/${tickets[0].id}`))
 
 		const description = page.locator('.details.content.description')
 		const editButton = description.locator('.tiptap button.done-edit').filter({hasText: 'Edit'})
@@ -111,9 +111,9 @@ test.describe('Editor link prompt in the task page opened from Kanban', () => {
 		await expect(urlInput).toBeVisible()
 		await urlInput.press('Escape')
 
-		// The prompt is gone, and the task page stays open.
+		// The prompt is gone, and the ticket page stays open.
 		await expect(urlInput).toBeHidden()
-		await expect(page.locator('.task-view')).toBeVisible()
-		await expect(page).toHaveURL(new RegExp(`/tasks/${tasks[0].id}`))
+		await expect(page.locator('.ticket-view')).toBeVisible()
+		await expect(page).toHaveURL(new RegExp(`/tickets/${tickets[0].id}`))
 	})
 })

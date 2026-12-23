@@ -35,7 +35,7 @@ type accessLossFixture struct {
 	member   *user.User
 	parent   *Project
 	child    *Project
-	task     *Task
+	ticket   *Ticket
 	webhookP int64
 	webhookC int64
 }
@@ -58,11 +58,11 @@ func setupAccessLoss(t *testing.T) *accessLossFixture {
 	f.child = &Project{Title: "access loss child", ParentProjectID: &parentID}
 	require.NoError(t, f.child.Create(s, f.owner))
 
-	f.task = &Task{Title: "access loss", ProjectID: f.child.ID}
-	require.NoError(t, f.task.Create(s, f.owner))
-	_, err := s.Insert(&TaskAssginee{TaskID: f.task.ID, UserID: f.member.ID})
+	f.ticket = &Ticket{Title: "access loss", ProjectID: f.child.ID}
+	require.NoError(t, f.ticket.Create(s, f.owner))
+	_, err := s.Insert(&TicketAssginee{TicketID: f.ticket.ID, UserID: f.member.ID})
 	require.NoError(t, err)
-	_, err = s.Insert(&Subscription{EntityType: SubscriptionEntityTask, EntityID: f.task.ID, UserID: f.member.ID})
+	_, err = s.Insert(&Subscription{EntityType: SubscriptionEntityTicket, EntityID: f.ticket.ID, UserID: f.member.ID})
 	require.NoError(t, err)
 	_, err = s.Insert(&Subscription{EntityType: SubscriptionEntityProject, EntityID: f.parent.ID, UserID: f.member.ID})
 	require.NoError(t, err)
@@ -70,7 +70,7 @@ func setupAccessLoss(t *testing.T) *accessLossFixture {
 	insertWebhook := func(projectID int64) int64 {
 		w := &Webhook{
 			TargetURL:   "https://example.com/access-loss",
-			Events:      []string{"task.updated"},
+			Events:      []string{"ticket.updated"},
 			ProjectID:   projectID,
 			CreatedByID: f.member.ID,
 		}
@@ -109,8 +109,8 @@ func (f *accessLossFixture) assertCleanedUp(t *testing.T) {
 	require.NoError(t, f.s.Commit())
 	db.AssertMissing(t, "webhooks", map[string]interface{}{"id": f.webhookP})
 	db.AssertMissing(t, "webhooks", map[string]interface{}{"id": f.webhookC})
-	db.AssertMissing(t, "task_assignees", map[string]interface{}{"task_id": f.task.ID, "user_id": f.member.ID})
-	db.AssertMissing(t, "subscriptions", map[string]interface{}{"entity_type": SubscriptionEntityTask, "entity_id": f.task.ID, "user_id": f.member.ID})
+	db.AssertMissing(t, "ticket_assignees", map[string]interface{}{"ticket_id": f.ticket.ID, "user_id": f.member.ID})
+	db.AssertMissing(t, "subscriptions", map[string]interface{}{"entity_type": SubscriptionEntityTicket, "entity_id": f.ticket.ID, "user_id": f.member.ID})
 	db.AssertMissing(t, "subscriptions", map[string]interface{}{"entity_type": SubscriptionEntityProject, "entity_id": f.parent.ID, "user_id": f.member.ID})
 }
 
@@ -144,7 +144,7 @@ func TestProjectAccessLossCleanup(t *testing.T) {
 		require.NoError(t, (&ProjectUser{ProjectID: f.parent.ID, Username: other.Username, Permission: PermissionRead}).Create(f.s, f.owner))
 		othersWebhook := &Webhook{
 			TargetURL:   "https://example.com/access-loss",
-			Events:      []string{"task.updated"},
+			Events:      []string{"ticket.updated"},
 			ProjectID:   f.child.ID,
 			CreatedByID: other.ID,
 		}
@@ -247,19 +247,19 @@ func TestProjectAccessLossCleanup(t *testing.T) {
 		_, err := s.Insert(&TeamProject{TeamID: 9, ProjectID: orphanProjectID, Permission: PermissionRead})
 		require.NoError(t, err)
 
-		task := &Task{
+		ticket := &Ticket{
 			Title:       "orphan cleanup",
 			ProjectID:   orphanProjectID,
 			CreatedByID: 7,
 			Index:       5,
 		}
-		_, err = s.Insert(task)
+		_, err = s.Insert(ticket)
 		require.NoError(t, err)
 
-		_, err = s.Insert(&TaskAssginee{TaskID: task.ID, UserID: 2})
+		_, err = s.Insert(&TicketAssginee{TicketID: ticket.ID, UserID: 2})
 		require.NoError(t, err)
 
-		_, err = s.Insert(&Subscription{EntityType: SubscriptionEntityTask, EntityID: task.ID, UserID: 2})
+		_, err = s.Insert(&Subscription{EntityType: SubscriptionEntityTicket, EntityID: ticket.ID, UserID: 2})
 		require.NoError(t, err)
 
 		_, err = s.Insert(&Subscription{EntityType: SubscriptionEntityProject, EntityID: orphanProjectID, UserID: 2})
@@ -278,8 +278,8 @@ func TestProjectAccessLossCleanup(t *testing.T) {
 		err = cleanupAfterProjectAccessLoss(s, 2, projectIDs)
 		require.NoError(t, err)
 
-		db.AssertMissing(t, "task_assignees", map[string]interface{}{"task_id": task.ID, "user_id": 2})
-		db.AssertMissing(t, "subscriptions", map[string]interface{}{"entity_type": SubscriptionEntityTask, "entity_id": task.ID, "user_id": 2})
+		db.AssertMissing(t, "ticket_assignees", map[string]interface{}{"ticket_id": ticket.ID, "user_id": 2})
+		db.AssertMissing(t, "subscriptions", map[string]interface{}{"entity_type": SubscriptionEntityTicket, "entity_id": ticket.ID, "user_id": 2})
 		db.AssertMissing(t, "subscriptions", map[string]interface{}{"entity_type": SubscriptionEntityProject, "entity_id": orphanProjectID, "user_id": 2})
 	})
 	t.Run("deleting the user deletes their webhooks on foreign projects", func(t *testing.T) {
@@ -310,7 +310,7 @@ func TestWebhookListener_SkipsCreatorWithoutAccess(t *testing.T) {
 	// A move drops access without triggering the cleanup.
 	_, err := f.s.Insert(&Webhook{
 		TargetURL:   "https://example.com/owner",
-		Events:      []string{"task.updated"},
+		Events:      []string{"ticket.updated"},
 		ProjectID:   f.child.ID,
 		CreatedByID: f.owner.ID,
 	})
@@ -321,7 +321,7 @@ func TestWebhookListener_SkipsCreatorWithoutAccess(t *testing.T) {
 	require.NoError(t, f.s.Commit())
 
 	events.ClearDispatchedEvents()
-	events.TestListener(t, &TaskUpdatedEvent{Task: f.task, Doer: f.owner}, &WebhookListener{EventName: "task.updated"})
+	events.TestListener(t, &TicketUpdatedEvent{Ticket: f.ticket, Doer: f.owner}, &WebhookListener{EventName: "ticket.updated"})
 
 	delivered := deliveredWebhookIDs()
 	assert.False(t, delivered[f.webhookC], "webhook of a creator without access was delivered")
@@ -406,7 +406,7 @@ func TestWebhookListener_SkipsInactiveCreator(t *testing.T) {
 			f.shareDirectly(t, PermissionWrite)
 			owners := &Webhook{
 				TargetURL:   "https://example.com/owner",
-				Events:      []string{"task.updated"},
+				Events:      []string{"ticket.updated"},
 				ProjectID:   f.child.ID,
 				CreatedByID: f.owner.ID,
 			}
@@ -416,7 +416,7 @@ func TestWebhookListener_SkipsInactiveCreator(t *testing.T) {
 			require.NoError(t, f.s.Commit())
 
 			events.ClearDispatchedEvents()
-			events.TestListener(t, &TaskUpdatedEvent{Task: f.task, Doer: f.owner}, &WebhookListener{EventName: "task.updated"})
+			events.TestListener(t, &TicketUpdatedEvent{Ticket: f.ticket, Doer: f.owner}, &WebhookListener{EventName: "ticket.updated"})
 
 			delivered := deliveredWebhookIDs()
 			assert.True(t, delivered[owners.ID], "the active owner's webhook should still be delivered")

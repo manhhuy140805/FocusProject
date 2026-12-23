@@ -27,7 +27,7 @@ const tokenRows = [
 	{
 		id: 2,
 		title: 'Private API token',
-		permissions: {tasks: ['read_all']},
+		permissions: {tickets: ['read_all']},
 		expires_at: '2036-01-01T00:00:00Z',
 		created: '2026-01-01T00:00:00Z',
 	},
@@ -41,7 +41,7 @@ beforeEach(() => {
 	sdk.mcpInfo.mockResolvedValue({data: {
 		endpoint: 'https://example.com/api/v2/mcp',
 		routes: {},
-		presets: {read_only: {}, typed: {tasks: ['update']}, full: {'*': '*'}},
+		presets: {read_only: {}, typed: {tickets: ['update']}, full: {'*': '*'}},
 	} satisfies ConnectionSettings})
 })
 afterEach(() => wrapper?.unmount())
@@ -75,7 +75,7 @@ describe('MCP settings', () => {
 		expect(wrapper.findComponent({name: 'McpClientGuide'}).exists()).toBe(false)
 		await wrapper.findAll('button').find(b => b.text() === 'Create a token')!.trigger('click')
 		const form = wrapper.findComponent({name: 'ApiTokenForm'})
-		expect(form.attributes('initialscopes')).toBe('tasks:update')
+		expect(form.attributes('initialscopes')).toBe('tickets:update')
 		expect(form.props('presets')).toContainEqual({id: 'fullAccess', groups: {'*': '*'}})
 		form.vm.$emit('created', {id: 3, token: 'tk_secret'})
 		await flushPromises()
@@ -89,7 +89,7 @@ describe('MCP settings', () => {
 
 	it.each<ConnectionSettings>([
 		{},
-		{presets: {typed: {tasks: null}, read_only: {tasks: null}, full: {'*': 'unexpected'}}},
+		{presets: {typed: {tickets: null}, read_only: {tickets: null}, full: {'*': 'unexpected'}}},
 	])('handles omitted settings and empty permission groups: %j', async settings => {
 		sdk.mcpInfo.mockResolvedValueOnce({data: settings})
 		mountSettings()

@@ -35,7 +35,7 @@ const (
 	// DELETE of a collection is refused; PROPPATCH only where calendar-color can be set.
 	allowCollectionReadWrite = "GET, HEAD, PUT, OPTIONS, PROPFIND, REPORT"
 	allowCollectionWithColor = "GET, HEAD, PUT, OPTIONS, PROPFIND, PROPPATCH, REPORT"
-	allowTaskReadWrite       = "GET, HEAD, PUT, DELETE, OPTIONS, PROPFIND, REPORT"
+	allowTicketReadWrite     = "GET, HEAD, PUT, DELETE, OPTIONS, PROPFIND, REPORT"
 )
 
 func serveOptions[T target](c *echo.Context, u *user.User, t T) error {
@@ -75,13 +75,13 @@ func allowed(u *user.User, t target) (string, error) {
 			return allowCollectionReadWrite, nil
 		}
 		return allowReadOnly, nil
-	case taskTarget:
+	case ticketTarget:
 		access, err := caldavpkg.GetAccess(t.collection.calendar, u)
 		switch {
 		case err != nil:
 			return "", err
 		case access.WriteObjects:
-			return allowTaskReadWrite, nil
+			return allowTicketReadWrite, nil
 		}
 		return allowReadOnly, nil
 	}

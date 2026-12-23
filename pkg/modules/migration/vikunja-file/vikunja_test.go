@@ -61,11 +61,11 @@ func TestVikunjaFileMigrator_Migrate(t *testing.T) {
 			"title":    "Inbox",
 			"owner_id": u.ID,
 		}, false)
-		db.AssertExists(t, "tasks", map[string]interface{}{
-			"title":         "some other task",
+		db.AssertExists(t, "tickets", map[string]interface{}{
+			"title":         "some other ticket",
 			"created_by_id": u.ID,
 		}, false)
-		db.AssertExists(t, "task_comments", map[string]interface{}{
+		db.AssertExists(t, "ticket_comments", map[string]interface{}{
 			"comment":   "This is a comment",
 			"author_id": u.ID,
 		}, false)
@@ -100,9 +100,9 @@ func TestVikunjaFileMigrator_Migrate(t *testing.T) {
 		dataJSON := `[{
 			"id": 1,
 			"title": "evil project",
-			"tasks": [{
+			"tickets": [{
 				"id": 1,
-				"title": "evil task",
+				"title": "evil ticket",
 				"attachments": [{
 					"id": 1,
 					"file": {"id": 1, "name": "evil.bin", "size": 0}
@@ -186,13 +186,13 @@ func TestVikunjaFileMigrator_Migrate(t *testing.T) {
 		require.NoError(t, s.Table("project_views").Where("project_id = ?", -sf.ID-1).Cols("id").Find(&filterViewIDs))
 		require.NotEmpty(t, filterViewIDs)
 
-		dispatched := events.GetDispatchedEvents((&models.TaskPositionsRecalculatedEvent{}).Name())
+		dispatched := events.GetDispatchedEvents((&models.TicketPositionsRecalculatedEvent{}).Name())
 		require.NotEmpty(t, dispatched)
 		for _, e := range dispatched {
-			recalculated, ok := e.(*models.TaskPositionsRecalculatedEvent)
+			recalculated, ok := e.(*models.TicketPositionsRecalculatedEvent)
 			require.True(t, ok, "dispatched %T", e)
-			require.NotEmpty(t, recalculated.NewTaskPositions)
-			assert.Contains(t, filterViewIDs, recalculated.NewTaskPositions[0].ProjectViewID)
+			require.NotEmpty(t, recalculated.NewTicketPositions)
+			assert.Contains(t, filterViewIDs, recalculated.NewTicketPositions[0].ProjectViewID)
 		}
 	})
 	t.Run("should not accept an old import", func(t *testing.T) {

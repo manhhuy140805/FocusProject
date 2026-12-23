@@ -45,7 +45,7 @@ func TestCheckVCalendarLimits(t *testing.T) {
 		content := vtodoWithLine("X-TEST" + paramList(MaxPropertyParameters, plainParamName) + ":v")
 		require.NoError(t, CheckVCalendarLimits(content))
 
-		_, err := ParseTaskFromVTODO(content)
+		_, err := ParseTicketFromVTODO(content)
 		require.NoError(t, err)
 	})
 
@@ -53,7 +53,7 @@ func TestCheckVCalendarLimits(t *testing.T) {
 		content := vtodoWithLine("X-TEST" + paramList(MaxPropertyParameters+1, plainParamName) + ":v")
 		require.ErrorIs(t, CheckVCalendarLimits(content), ErrTooManyPropertyParameters)
 
-		_, err := ParseTaskFromVTODO(content)
+		_, err := ParseTicketFromVTODO(content)
 		require.ErrorIs(t, err, ErrTooManyPropertyParameters)
 	})
 
@@ -79,16 +79,16 @@ func TestCheckVCalendarLimits(t *testing.T) {
 		content := vtodoWithLine("DESCRIPTION;X-NOTE=" + quoted + ":" + description)
 		require.NoError(t, CheckVCalendarLimits(content))
 
-		task, err := ParseTaskFromVTODO(content)
+		ticket, err := ParseTicketFromVTODO(content)
 		require.NoError(t, err)
-		assert.Contains(t, task.Description, "text, more; ")
+		assert.Contains(t, ticket.Description, "text, more; ")
 	})
 
 	t.Run("rejects oversized calendar data", func(t *testing.T) {
 		content := vtodoWithLine("DESCRIPTION:" + strings.Repeat("a", MaxVCalendarSize))
 		require.ErrorIs(t, CheckVCalendarLimits(content), ErrVCalendarTooLarge)
 
-		_, err := ParseTaskFromVTODO(content)
+		_, err := ParseTicketFromVTODO(content)
 		require.ErrorIs(t, err, ErrVCalendarTooLarge)
 	})
 }

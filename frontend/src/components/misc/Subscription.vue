@@ -49,22 +49,22 @@ const isInherited = computed(() => props.modelValue !== null &&
 
 const tooltipText = computed(() => {
 	if (isInherited.value) {
-		return props.entity === 'task'
-			? t('task.subscription.subscribedTaskThroughProject')
-			: t('task.subscription.subscribedProjectThroughParentProject')
+		return props.entity === 'ticket'
+			? t('ticket.subscription.subscribedTicketThroughProject')
+			: t('ticket.subscription.subscribedProjectThroughParentProject')
 	}
 
-	if (props.entity === 'task') {
+	if (props.entity === 'ticket') {
 		return props.modelValue !== null
-			? t('task.subscription.subscribedTask')
-			: t('task.subscription.notSubscribedTask')
+			? t('ticket.subscription.subscribedTicket')
+			: t('ticket.subscription.notSubscribedTicket')
 	}
 
 	return props.modelValue !== null
-		? t('task.subscription.subscribedProject')
-		: t('task.subscription.notSubscribedProject')
+		? t('ticket.subscription.subscribedProject')
+		: t('ticket.subscription.notSubscribedProject')
 })
 
-const buttonText = computed(() => props.modelValue ? t('task.subscription.unsubscribe') : t('task.subscription.subscribe'))
+const buttonText = computed(() => props.modelValue ? t('ticket.subscription.unsubscribe') : t('ticket.subscription.subscribe'))
 const iconName = computed<IconProp>(() => props.modelValue ? ['far', 'bell-slash'] : 'bell')
 </script>

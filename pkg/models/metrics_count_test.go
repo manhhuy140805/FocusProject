@@ -31,7 +31,7 @@ import (
 // caching/expiry/invalidation behaviour itself is covered by the keyvalue RememberFor
 // tests.
 func TestMetricsCountFromDatabase(t *testing.T) {
-	// Projects and tasks exclude trashed fixtures.
+	// Projects and tickets exclude trashed fixtures.
 	cases := map[string]struct {
 		table    string
 		expected int64
@@ -44,8 +44,8 @@ func TestMetricsCountFromDatabase(t *testing.T) {
 			table:    "projects",
 			expected: 44,
 		},
-		metrics.TaskCountKey: {
-			table:    "tasks",
+		metrics.TicketCountKey: {
+			table:    "tickets",
 			expected: 53,
 		},
 		metrics.TeamCountKey: {
@@ -57,7 +57,7 @@ func TestMetricsCountFromDatabase(t *testing.T) {
 			expected: 1,
 		},
 		metrics.AttachmentsCountKey: {
-			table:    "task_attachments",
+			table:    "ticket_attachments",
 			expected: 4,
 		},
 	}

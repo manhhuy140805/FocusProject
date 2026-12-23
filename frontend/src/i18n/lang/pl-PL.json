@@ -155,9 +155,9 @@
 				"discoverableByEmail": "Pozwól innym użytkownikom dodać mnie jako członka drużyn lub projektów podczas wyszukiwania mojego pełnego adresu e-mail",
 				"playSoundWhenDone": "Odtwórz dźwięk podczas oznaczania zadań jako ukończonych",
 				"allowIconChanges": "Pokazuj specjalne logo w określonych porach",
-				"alwaysShowBucketTaskCount": "Zawsze pokazuj liczbę zadań w kolumnach Kanban",
+				"alwaysShowBucketTicketCount": "Zawsze pokazuj liczbę zadań w kolumnach Kanban",
 				"showKanbanCardUpdated": "Pokaż kiedy zadanie zostało ostatnio zmienione na kartach Kanban",
-				"defaultTaskRelationType": "Domyślny typ powiązania zadania",
+				"defaultTicketRelationType": "Domyślny typ powiązania zadania",
 				"weekStart": "Tydzień zaczyna się od",
 				"weekStartSunday": "niedzieli",
 				"weekStartMonday": "poniedziałku",
@@ -170,7 +170,7 @@
 				"defaultProject": "Domyślny projekt",
 				"defaultView": "Domyślny widok",
 				"timezone": "Strefa czasowa",
-				"overdueTasksRemindersTime": "Czas przypomnienia o zaległych zadaniach na e-mail",
+				"overdueTicketsRemindersTime": "Czas przypomnienia o zaległych zadaniach na e-mail",
 				"quickAddDefaultReminders": "Domyślne przypomnienia dla szybkiego dodawania",
 				"quickAddDefaultRemindersDescription": "Te przypomnienia będą automatycznie dodawane do każdego zadania utworzonego przez szybkie dodawanie, które ma termin realizacji.",
 				"quickAddDefaultRemindersHint": "Dodaj jedno lub więcej przypomnień względem terminu zadania. Pozostaw puste, aby wyłączyć.",
@@ -199,7 +199,7 @@
 			},
 			"sections": {
 				"personalInformation": "Dane osobowe",
-				"taskAndNotifications": "Projekty i zadania",
+				"ticketAndNotifications": "Projekty i zadania",
 				"privacy": "Prywatność",
 				"localization": "Język i region",
 				"appearance": "Wygląd i zachowanie",
@@ -319,7 +319,7 @@
 				"presets": {
 					"title": "Gotowe zestawy",
 					"readOnly": "Tylko do odczytu",
-					"tasks": "Zarządzanie zadaniami",
+					"tickets": "Zarządzanie zadaniami",
 					"projects": "Zarządzanie projektami",
 					"fullAccess": "Pełny dostęp"
 				},
@@ -434,7 +434,7 @@
 		"shared": "Projekty udostępnione",
 		"noDescriptionAvailable": "Brak opisu projektu.",
 		"inboxTitle": "Własna lista",
-		"myOpenTasksFilterTitle": "Moje otwarte zadania",
+		"myOpenTicketsFilterTitle": "Moje otwarte zadania",
 		"favorite": "Oznacz ten projekt jako ulubiony",
 		"unfavorite": "Usuń ten projekt z ulubionych",
 		"openSettingsMenu": "Otwórz menu ustawień projektu",
@@ -474,11 +474,11 @@
 			"title": "Usuń \"{project}\"",
 			"header": "Usuń ten projekt",
 			"success": "Projekt został przeniesiony do kosza.",
-			"toTrash": "Przenosi ten projekt i {tasks} do kosza. Zostaną one trwale usunięte po {days} dniach.",
+			"toTrash": "Przenosi ten projekt i {tickets} do kosza. Zostaną one trwale usunięte po {days} dniach.",
 			"toTrashFallback": "Przenosi ten projekt wraz z całą zawartością do kosza. Zostanie on trwale usunięty po {days} dniach.",
-			"toTrashWithSubProjects": "Przenosi ten projekt, {subProjects} i {tasks} do kosza. Zostaną one trwale usunięte po {days} dniach.",
+			"toTrashWithSubProjects": "Przenosi ten projekt, {subProjects} i {tickets} do kosza. Zostaną one trwale usunięte po {days} dniach.",
 			"subProjects": "{count} podprojekt|{count} podprojektów",
-			"tasks": "brak zadań|{count} zadanie|{count} zadań",
+			"tickets": "brak zadań|{count} zadanie|{count} zadań",
 			"timeEntries": "{entries} od {people} zostaną zachowane, ale po {days} dniach zostaną odłączone od projektu.",
 			"timeEntryCount": "{count} wpis czasu|{count} wpisów czasu",
 			"people": "{count} osoba|{count} osób"
@@ -572,8 +572,8 @@
 			"add": "Dodaj",
 			"addPlaceholder": "Dodaj zadanie…",
 			"empty": "Ten projekt jest obecnie pusty.",
-			"newTaskCta": "Utwórz zadanie.",
-			"editTask": "Edytuj zadanie",
+			"newTicketCta": "Utwórz zadanie.",
+			"editTicket": "Edytuj zadanie",
 			"sort": "Sortuj"
 		},
 		"gantt": {
@@ -584,24 +584,24 @@
 			"day": "Dzień",
 			"hour": "Godzina",
 			"chartLabel": "Wykres Gantta projektu",
-			"taskBarsForRow": "Paski zadań dla wiersza {rowId}",
-			"taskBarLabel": "Zadanie: {task}. Od {startDate} do {endDate}. {dateType}. Kliknij, aby edytować; przeciągnij, aby przesunąć.",
+			"ticketBarsForRow": "Paski zadań dla wiersza {rowId}",
+			"ticketBarLabel": "Zadanie: {ticket}. Od {startDate} do {endDate}. {dateType}. Kliknij, aby edytować; przeciągnij, aby przesunąć.",
 			"scheduledDates": "Zaplanowane daty",
 			"estimatedDates": "Szacowane daty",
-			"resizeStartDate": "Zmień datę rozpoczęcia zadania {task}",
-			"resizeEndDate": "Zmień datę zakończenia zadania {task}",
+			"resizeStartDate": "Zmień datę rozpoczęcia zadania {ticket}",
+			"resizeEndDate": "Zmień datę zakończenia zadania {ticket}",
 			"timelineHeader": "Nagłówek osi czasu z miesiącami i dniami",
 			"monthsRow": "Wiersz miesięcy",
 			"daysRow": "Wiersz dni",
 			"monthLabel": "Miesiąc: {month}",
 			"dayLabel": "Dzień: {date}, {weekday}",
 			"dayLabelToday": "Dzisiaj: {date}, {weekday}",
-			"taskAriaLabel": "Zadanie: {task}",
-			"taskAriaLabelById": "Zadanie {id}",
+			"ticketAriaLabel": "Zadanie: {ticket}",
+			"ticketAriaLabelById": "Zadanie {id}",
 			"partialDatesStart": "Tylko data rozpoczęcia (bez daty końcowej)",
 			"partialDatesEnd": "Tylko data zakończenia (bez daty początkowej)",
-			"expandGroup": "Rozwiń grupę: {task}",
-			"collapseGroup": "Zwiń grupę: {task}",
+			"expandGroup": "Rozwiń grupę: {ticket}",
+			"collapseGroup": "Zwiń grupę: {ticket}",
 			"toggleRelationArrows": "Przełącz strzałki powiązań"
 		},
 		"table": {
@@ -620,9 +620,9 @@
 			"defaultBucketHint": "Podczas tworzenia zadań bez określania kolumny, zostaną one dodane do tej kolumny.",
 			"defaultBucketSavedSuccess": "Kolumna zakończonych zadań została pomyślnie zapisana.",
 			"deleteLast": "Nie możesz usunąć ostatniej kolumny.",
-			"addTaskPlaceholder": "Wprowadź tytuł nowego zadania…",
-			"addTask": "Dodaj zadanie",
-			"addAnotherTask": "Dodaj kolejne zadanie",
+			"addTicketPlaceholder": "Wprowadź tytuł nowego zadania…",
+			"addTicket": "Dodaj zadanie",
+			"addAnotherTicket": "Dodaj kolejne zadanie",
 			"addBucket": "Utwórz nowy zasobnik",
 			"addBucketPlaceholder": "Wprowadź tytuł nowej kolumny…",
 			"deleteHeaderBucket": "Usuń kolumnę",
@@ -1022,8 +1022,8 @@
 			"horizontalRuleTooltip": "Podziel sekcję.",
 			"text": "Tekst",
 			"textTooltip": "Po prostu zacznij pisać.",
-			"taskList": "Lista zadań",
-			"taskListTooltip": "Śledź zadania za pomocą listy do zrobienia.",
+			"ticketList": "Lista zadań",
+			"ticketListTooltip": "Śledź zadania za pomocą listy do zrobienia.",
 			"undo": "Cofnij",
 			"redo": "Ponów",
 			"placeholder": "Wpisz tekst lub naciśnij '/', aby zobaczyć więcej opcji…",
@@ -1158,7 +1158,7 @@
 			}
 		}
 	},
-	"task": {
+	"ticket": {
 		"new": "Utwórz zadanie",
 		"createSuccess": "Zadanie zostało pomyślnie utworzone.",
 		"bulkCreateUnexpectedResponse": "Serwer zwrócił nieoczekiwaną liczbę utworzonych zadań.",
@@ -1177,7 +1177,7 @@
 			"overdue": "Pokaż zaległe zadania",
 			"fromuntil": "Zadania od {from} do {until}",
 			"select": "Wybierz zakres dat",
-			"noTasks": "Brak zadań do wykonania – miłego dnia!",
+			"noTickets": "Brak zadań do wykonania – miłego dnia!",
 			"filterByLabel": "Filtrowanie według etykiety {label}",
 			"clearLabelFilter": "Wyczyść filtr etykiety",
 			"savedFilterIgnored": "Zapisany filtr strony głównej nie jest stosowany podczas przeglądania zadań według etykiety."
@@ -1209,9 +1209,9 @@
 			"back": "Wróć do projektu",
 			"due": "Termin {at}",
 			"overdue": "Po terminie",
-			"closeTaskDetail": "Zamknij szczegóły zadania",
+			"closeTicketDetail": "Zamknij szczegóły zadania",
 			"title": "Szczegóły zadania",
-			"markAsDone": "Oznacz „{task}” jako wykonane",
+			"markAsDone": "Oznacz „{ticket}” jako wykonane",
 			"scrollToBottom": "Przewiń do dołu",
 			"moreActions": "Więcej akcji",
 			"properties": {
@@ -1222,7 +1222,7 @@
 			"actions": {
 				"attachments": "Dodaj załączniki",
 				"timeTracking": "Śledź czas",
-				"relatedTasks": "Dodaj powiązanie",
+				"relatedTickets": "Dodaj powiązanie",
 				"moveProject": "Przenieś",
 				"duplicate": "Duplikuj",
 				"delete": "Usuń",
@@ -1243,7 +1243,7 @@
 			"percentDone": "Postęp",
 			"priority": "Priorytet",
 			"project": "Projekt",
-			"relatedTasks": "Powiązane zadania",
+			"relatedTickets": "Powiązane zadania",
 			"reminders": "Przypomnienia",
 			"repeat": "Powtarzanie",
 			"comment": "Komentarz: {count}|Komentarze: {count}",
@@ -1255,18 +1255,18 @@
 			"doneAt": "Wykonano"
 		},
 		"subscription": {
-			"subscribedTaskThroughProject": "Subskrybujesz to zadanie przez jego projekt. Rezygnacja tutaj zatrzyma powiadomienia tylko dla tego zadania.",
+			"subscribedTicketThroughProject": "Subskrybujesz to zadanie przez jego projekt. Rezygnacja tutaj zatrzyma powiadomienia tylko dla tego zadania.",
 			"subscribedProjectThroughParentProject": "Subskrybujesz ten projekt przez projekt nadrzędny. Rezygnacja tutaj zatrzyma powiadomienia dla tego projektu i wszystkiego w nim.",
 			"subscribedProject": "Jesteś obecnie zapisany do tego projektu i będziesz otrzymywać powiadomienia o zmianach.",
 			"notSubscribedProject": "Nie jesteś zapisany do tego projektu i nie będziesz otrzymywać powiadomień o zmianach.",
-			"subscribedTask": "Jesteś obecnie zapisany do tego zadania i będziesz otrzymywać powiadomienia o zmianach.",
-			"notSubscribedTask": "Nie jesteś zapisany do tego zadania i nie będziesz otrzymywać powiadomień o zmianach.",
+			"subscribedTicket": "Jesteś obecnie zapisany do tego zadania i będziesz otrzymywać powiadomienia o zmianach.",
+			"notSubscribedTicket": "Nie jesteś zapisany do tego zadania i nie będziesz otrzymywać powiadomień o zmianach.",
 			"subscribe": "Subskrybuj",
 			"unsubscribe": "Anuluj subskrypcję",
 			"subscribeSuccessProject": "Jesteś teraz zapisany do tego projektu",
 			"unsubscribeSuccessProject": "Już nie subskrybujesz tego projektu",
-			"subscribeSuccessTask": "Jesteś teraz zapisany do tego zadania",
-			"unsubscribeSuccessTask": "Już nie subskrybujesz tego zadania"
+			"subscribeSuccessTicket": "Jesteś teraz zapisany do tego zadania",
+			"unsubscribeSuccessTicket": "Już nie subskrybujesz tego zadania"
 		},
 		"attachment": {
 			"title": "Załączniki",
@@ -1357,10 +1357,10 @@
 			"delete": "Usuń powiązane zadanie",
 			"deleteText1": "Czy na pewno chcesz usunąć to powiązane zadanie?",
 			"select": "Wybierz rodzaj powiązanego zadania",
-			"taskRequired": "Wybierz zadanie lub wpisz tytuł nowego zadania.",
+			"ticketRequired": "Wybierz zadanie lub wpisz tytuł nowego zadania.",
 			"kinds": {
-				"subtask": "Podzadanie | Podzadania",
-				"parenttask": "Zadanie nadrzędne | Zadania nadrzędne",
+				"subticket": "Podzadanie | Podzadania",
+				"parentticket": "Zadanie nadrzędne | Zadania nadrzędne",
 				"related": "Powiązane zadanie | Powiązane zadania",
 				"duplicateof": "Duplikat | Duplikaty",
 				"duplicates": "Duplikat | Duplikaty",
@@ -1496,7 +1496,7 @@
 		"toggleMenu": "Przełącz menu",
 		"quickSearch": "Otwórz pasek wyszukiwania/szybkiej akcji",
 		"then": "następnie",
-		"task": {
+		"ticket": {
 			"title": "Widok zadań",
 			"done": "Oznacz zadanie jako wykonane / niewykonane",
 			"doneAndBack": "Oznacz zadanie jako wykonane i wróć",
@@ -1542,12 +1542,12 @@
 		},
 		"gantt": {
 			"title": "Wykres Gantta",
-			"moveTaskLeft": "Przenieś zadanie na wcześniejszą datę",
-			"moveTaskRight": "Przenieś zadanie na późniejszą datę",
-			"expandTaskLeft": "Przesuń datę rozpoczęcia zadania wcześniej",
-			"expandTaskRight": "Przesuń datę zakończenia zadania później",
-			"shrinkTaskLeft": "Skróć zadanie od daty rozpoczęcia",
-			"shrinkTaskRight": "Skróć zadanie od daty zakończenia"
+			"moveTicketLeft": "Przenieś zadanie na wcześniejszą datę",
+			"moveTicketRight": "Przenieś zadanie na późniejszą datę",
+			"expandTicketLeft": "Przesuń datę rozpoczęcia zadania wcześniej",
+			"expandTicketRight": "Przesuń datę zakończenia zadania później",
+			"shrinkTicketLeft": "Skróć zadanie od daty rozpoczęcia",
+			"shrinkTicketRight": "Skróć zadanie od daty zakończenia"
 		}
 	},
 	"update": {
@@ -1600,26 +1600,26 @@
 		"commands": "Polecenia",
 		"placeholder": "Wpisz polecenie lub wyszukiwaną frazę…",
 		"hint": "Możesz użyć {project}, aby ograniczyć wyszukiwanie do projektu. Połącz {project} lub {label} (etykiety) z frazą wyszukiwania, aby znaleźć zadanie z tymi etykietami lub w tym projekcie. Użyj {assignee}, aby wyszukiwać tylko zespoły. Wyszukanie liczby znajdzie zadanie o tym numerze — zarówno ten wyświetlany na zadaniu, jak i ten z jego adresu URL.",
-		"tasks": "Zadania",
+		"tickets": "Zadania",
 		"projects": "Projekty",
 		"teams": "Zespoły",
 		"labels": "Etykiety",
 		"newProject": "Wpisz tytuł nowego projektu…",
-		"newTask": "Wpisz tytuł nowego zadania…",
+		"newTicket": "Wpisz tytuł nowego zadania…",
 		"newTeam": "Wpisz nazwę nowego zespołu…",
-		"createTask": "Utwórz zadanie w bieżącym projekcie ({title})",
+		"createTicket": "Utwórz zadanie w bieżącym projekcie ({title})",
 		"createProject": "Utwórz projekt",
 		"removePrefillDescription": "Usuń opis",
 		"results": "Brak wyników|{count} wynik|{count} wyników",
 		"resultTypes": {
 			"command": "Polecenie",
-			"task": "Zadanie",
+			"ticket": "Zadanie",
 			"project": "Projekt",
 			"team": "Zespół",
 			"label": "Etykieta"
 		},
 		"cmds": {
-			"newTask": "Nowe zadanie",
+			"newTicket": "Nowe zadanie",
 			"newProject": "Nowy projekt",
 			"newTeam": "Nowy zespół"
 		}
@@ -1773,8 +1773,8 @@
 		"editEntry": "Edytuj wpis",
 		"commentLabel": "Komentarz",
 		"form": {
-			"task": "Zadanie",
-			"taskSearch": "Szukaj zadania…",
+			"ticket": "Zadanie",
+			"ticketSearch": "Szukaj zadania…",
 			"commentPlaceholder": "Nad czym pracowałeś?",
 			"save": "Zapisz wpis",
 			"startTimer": "Uruchom licznik",
@@ -1784,7 +1784,7 @@
 			"privateHint": "Bez projektu lub zadania ten wpis widzisz tylko Ty."
 		},
 		"list": {
-			"emptyTask": "To zadanie nie ma jeszcze zarejestrowanego czasu.",
+			"emptyTicket": "To zadanie nie ma jeszcze zarejestrowanego czasu.",
 			"emptyFiltered": "Brak zarejestrowanego czasu dla wybranych filtrów.",
 			"total": "Razem",
 			"pageTotal": "Razem na tej stronie",
@@ -1812,7 +1812,7 @@
 		"title": "Administracja",
 		"labels": {
 			"users": "Użytkownicy",
-			"tasks": "Zadania"
+			"tickets": "Zadania"
 		},
 		"overview": {
 			"shares": "Udostępnienia",
@@ -1912,13 +1912,13 @@
 		"restore": "Przywróć",
 		"deleteForever": "Usuń trwale",
 		"empty": "Opróżnij kosz",
-		"noTasks": "W koszu nie ma żadnych zadań.",
+		"noTickets": "W koszu nie ma żadnych zadań.",
 		"deletedBy": "Usunięte przez {user} {since}",
 		"deleted": "Usunięte {since}",
 		"daysLeft": "Usunięte trwale dzisiaj|Usunięte trwale za {count} dzień|Usunięte trwale za {count} dni",
 		"deleteForeverModal": {
 			"header": "Usuń to zadanie trwale",
-			"text": "Spowoduje to trwałe usunięcie zadania „{task}” wraz z komentarzami, załącznikami, przypomnieniami i powiązaniami. Jego wpisy czasu pozostaną w projekcie. Tej operacji nie można cofnąć."
+			"text": "Spowoduje to trwałe usunięcie zadania „{ticket}” wraz z komentarzami, załącznikami, przypomnieniami i powiązaniami. Jego wpisy czasu pozostaną w projekcie. Tej operacji nie można cofnąć."
 		},
 		"emptyModal": {
 			"text": "Nie ma zadań, które możesz usunąć.|Spowoduje to trwałe usunięcie 1 zadania. Tej operacji nie można cofnąć.|Spowoduje to trwałe usunięcie {count} zadań. Tej operacji nie można cofnąć.",
@@ -1926,13 +1926,13 @@
 			"includeOthers": "Usuń także zadania przeniesione do kosza przez inne osoby"
 		},
 		"open": "Otwórz kosz",
-		"taskInTrash": "To zadanie znajduje się w koszu. Zostało usunięte {since}.",
-		"taskInTrashBy": "To zadanie znajduje się w koszu. {user} usunął je {since}.",
-		"taskInTrashTitle": "Zadanie w koszu",
+		"ticketInTrash": "To zadanie znajduje się w koszu. Zostało usunięte {since}.",
+		"ticketInTrashBy": "To zadanie znajduje się w koszu. {user} usunął je {since}.",
+		"ticketInTrashTitle": "Zadanie w koszu",
 		"inTrash": "W koszu",
 		"daysLeftShort": "usunięte trwale dzisiaj|usunięte trwale za {count} dzień|usunięte trwale za {count} dni",
 		"deletedByYou": "Usunięte przez Ciebie {since}",
-		"taskInTrashByYou": "To zadanie znajduje się w koszu. Zostało przez Ciebie usunięte {since}.",
+		"ticketInTrashByYou": "To zadanie znajduje się w koszu. Zostało przez Ciebie usunięte {since}.",
 		"tabs": {
 			"label": "Sekcje kosza"
 		},

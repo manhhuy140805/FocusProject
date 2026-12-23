@@ -32,8 +32,8 @@ func TestKaneoMigrate(t *testing.T) {
 	m := Migrator{URL: fixtureServer(t).URL, Token: "key"}
 	require.NoError(t, m.Migrate(&user.User{ID: 1}))
 	db.AssertExists(t, "projects", map[string]any{"title": "Archive", "is_archived": true}, false)
-	db.AssertExists(t, "tasks", map[string]any{"title": "weekly 1", "done": true}, false)
-	db.AssertExists(t, "task_comments", map[string]any{"comment": "<p><em>Original author: Alice</em></p>\n<p>A <strong>markdown</strong> comment</p>"}, false)
+	db.AssertExists(t, "tickets", map[string]any{"title": "weekly 1", "done": true}, false)
+	db.AssertExists(t, "ticket_comments", map[string]any{"comment": "<p><em>Original author: Alice</em></p>\n<p>A <strong>markdown</strong> comment</p>"}, false)
 	s := db.NewSession()
 	defer s.Close()
 	stored := &files.File{}
@@ -57,12 +57,12 @@ func TestKaneoMigrate(t *testing.T) {
 	var kinds []models.ProjectViewKind
 	require.NoError(t, s.Table("project_views").Where("project_id = ?", project.ID).OrderBy("position").Cols("view_kind").Find(&kinds))
 	require.Equal(t, []models.ProjectViewKind{models.ProjectViewKindList, models.ProjectViewKindGantt, models.ProjectViewKindTable, models.ProjectViewKindKanban}, kinds)
-	var parent, child models.Task
-	for title, task := range map[string]*models.Task{"Parent task": &parent, "Child task": &child} {
-		found, err = s.Where("title = ? AND project_id = ?", title, project.ID).Get(task)
+	var parent, child models.Ticket
+	for title, ticket := range map[string]*models.Ticket{"Parent ticket": &parent, "Child ticket": &child} {
+		found, err = s.Where("title = ? AND project_id = ?", title, project.ID).Get(ticket)
 		require.NoError(t, err)
 		require.True(t, found)
 	}
-	db.AssertExists(t, "task_relations", map[string]any{"task_id": child.ID, "other_task_id": parent.ID, "relation_kind": "parenttask"}, false)
-	db.AssertExists(t, "label_tasks", map[string]any{"task_id": parent.ID}, false)
+	db.AssertExists(t, "ticket_relations", map[string]any{"ticket_id": child.ID, "other_ticket_id": parent.ID, "relation_kind": "parentticket"}, false)
+	db.AssertExists(t, "label_tickets", map[string]any{"ticket_id": parent.ID}, false)
 }

@@ -78,7 +78,7 @@ describe('useDaytimeSalutation', () => {
 			'Good Morning Ada!',
 			'Hey Ada, ready to go?',
 			'Fresh start, Ada',
-			'Coffee and tasks, Ada?',
+			'Coffee and tickets, Ada?',
 			'Rise and plan, Ada',
 			'Welcome back, Ada',
 			'Fresh week, Ada',

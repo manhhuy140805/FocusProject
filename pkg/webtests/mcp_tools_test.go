@@ -32,103 +32,103 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestMCP_Tools_TaskLifecycle(t *testing.T) {
+func TestMCP_Tools_TicketLifecycle(t *testing.T) {
 	c := newMCPClient(t, mcpFullToken)
-	var task map[string]any
-	toolResultJSON(t, c.callTool("tasks_create", map[string]any{
+	var ticket map[string]any
+	toolResultJSON(t, c.callTool("tickets_create", map[string]any{
 		"project":     1,
-		"title":       "mcp task",
+		"title":       "mcp ticket",
 		"description": "**keep me**",
 		"priority":    4,
 		"hex_color":   "ff8800",
-	}), &task)
-	id := int64(task["id"].(float64))
-	assert.Equal(t, "**keep me**", task["description"])
-	require.NotContains(t, c.callTool("tasks_update", map[string]any{
-		"task": id,
-		"done": true,
+	}), &ticket)
+	id := int64(ticket["id"].(float64))
+	assert.Equal(t, "**keep me**", ticket["description"])
+	require.NotContains(t, c.callTool("tickets_update", map[string]any{
+		"ticket": id,
+		"done":   true,
 	}), "isError")
-	toolResultJSON(t, c.callTool("tasks_read", map[string]any{"task": id}), &task)
-	assert.Equal(t, true, task["done"])
-	assert.Equal(t, "mcp task", task["title"])
-	assert.Equal(t, "**keep me**", task["description"])
-	assert.InDelta(t, 4, task["priority"], 0.001)
-	assert.Equal(t, "ff8800", task["hex_color"])
-	require.NotContains(t, c.callTool("tasks_update", map[string]any{
-		"task": id,
-		"done": false,
+	toolResultJSON(t, c.callTool("tickets_read", map[string]any{"ticket": id}), &ticket)
+	assert.Equal(t, true, ticket["done"])
+	assert.Equal(t, "mcp ticket", ticket["title"])
+	assert.Equal(t, "**keep me**", ticket["description"])
+	assert.InDelta(t, 4, ticket["priority"], 0.001)
+	assert.Equal(t, "ff8800", ticket["hex_color"])
+	require.NotContains(t, c.callTool("tickets_update", map[string]any{
+		"ticket": id,
+		"done":   false,
 	}), "isError")
-	toolResultJSON(t, c.callTool("tasks_read", map[string]any{"task": id}), &task)
-	assert.Equal(t, false, task["done"])
-	require.NotContains(t, c.callTool("tasks_delete", map[string]any{"task": id}), "isError")
-	gone := c.callTool("tasks_read", map[string]any{"task": id})
+	toolResultJSON(t, c.callTool("tickets_read", map[string]any{"ticket": id}), &ticket)
+	assert.Equal(t, false, ticket["done"])
+	require.NotContains(t, c.callTool("tickets_delete", map[string]any{"ticket": id}), "isError")
+	gone := c.callTool("tickets_read", map[string]any{"ticket": id})
 	assert.Equal(t, true, gone["isError"])
 	assert.Contains(t, toolResultText(t, gone), "404")
 }
 func TestMCP_Tools_UpdateExchangesMarkdown(t *testing.T) {
 	c := newMCPClient(t, mcpFullToken)
-	updated := c.callTool("tasks_update", map[string]any{
-		"task":        1,
+	updated := c.callTool("tickets_update", map[string]any{
+		"ticket":      1,
 		"format":      "markdown",
 		"description": "**bold** text",
 	})
 	require.NotContains(t, updated, "isError", toolResultText(t, updated))
-	var task map[string]any
-	toolResultJSON(t, c.callTool("tasks_read", map[string]any{
-		"task":   1,
+	var ticket map[string]any
+	toolResultJSON(t, c.callTool("tickets_read", map[string]any{
+		"ticket": 1,
 		"format": "markdown",
-	}), &task)
-	assert.Equal(t, "**bold** text", task["description"])
-	toolResultJSON(t, c.callTool("tasks_read", map[string]any{"task": 1}), &task)
-	assert.Equal(t, "<p><strong>bold</strong> text</p>", task["description"])
+	}), &ticket)
+	assert.Equal(t, "**bold** text", ticket["description"])
+	toolResultJSON(t, c.callTool("tickets_read", map[string]any{"ticket": 1}), &ticket)
+	assert.Equal(t, "<p><strong>bold</strong> text</p>", ticket["description"])
 }
 func TestMCP_Tools_UpdateWithoutFormatStoresHTMLVerbatim(t *testing.T) {
 	c := newMCPClient(t, mcpFullToken)
-	updated := c.callTool("tasks_update", map[string]any{
-		"task":        1,
+	updated := c.callTool("tickets_update", map[string]any{
+		"ticket":      1,
 		"description": "<p><em>html</em> only</p>",
 	})
 	require.NotContains(t, updated, "isError", toolResultText(t, updated))
-	var task map[string]any
-	toolResultJSON(t, c.callTool("tasks_read", map[string]any{"task": 1}), &task)
-	assert.Equal(t, "<p><em>html</em> only</p>", task["description"])
+	var ticket map[string]any
+	toolResultJSON(t, c.callTool("tickets_read", map[string]any{"ticket": 1}), &ticket)
+	assert.Equal(t, "<p><em>html</em> only</p>", ticket["description"])
 }
 func TestMCP_Tools_UnchangedUpdateIsNotAnError(t *testing.T) {
 	c := newMCPClient(t, mcpFullToken)
 	args := map[string]any{
-		"task":  1,
-		"title": "same title",
+		"ticket": 1,
+		"title":  "same title",
 	}
-	first := c.callTool("tasks_update", args)
+	first := c.callTool("tickets_update", args)
 	require.NotContains(t, first, "isError", toolResultText(t, first))
-	second := c.callTool("tasks_update", args)
+	second := c.callTool("tickets_update", args)
 	require.NotContains(t, second, "isError", toolResultText(t, second))
 	assert.Contains(t, toolResultText(t, second), `"unchanged":true`)
 }
 func TestMCP_Tools_NullClearsAndUnsets(t *testing.T) {
 	c := newMCPClient(t, mcpFullToken)
-	var task map[string]any
-	toolResultJSON(t, c.callTool("tasks_create", map[string]any{
+	var ticket map[string]any
+	toolResultJSON(t, c.callTool("tickets_create", map[string]any{
 		"project":  1,
 		"title":    "mcp due",
 		"due_date": "2030-01-01T12:00:00Z",
-	}), &task)
-	id := int64(task["id"].(float64))
-	cleared := c.callTool("tasks_update", map[string]any{
-		"task":     id,
+	}), &ticket)
+	id := int64(ticket["id"].(float64))
+	cleared := c.callTool("tickets_update", map[string]any{
+		"ticket":   id,
 		"due_date": nil,
 	})
 	require.NotContains(t, cleared, "isError", toolResultText(t, cleared))
-	toolResultJSON(t, c.callTool("tasks_read", map[string]any{"task": id}), &task)
-	assert.NotContains(t, task["due_date"], "2030")
-	listed := c.callTool("tasks_list", map[string]any{"filter": nil})
+	toolResultJSON(t, c.callTool("tickets_read", map[string]any{"ticket": id}), &ticket)
+	assert.NotContains(t, ticket["due_date"], "2030")
+	listed := c.callTool("tickets_list", map[string]any{"filter": nil})
 	assert.NotContains(t, listed, "isError", toolResultText(t, listed))
 }
 func TestMCP_Tools_NullOnAConstrainedFieldIsError(t *testing.T) {
 	c := newMCPClient(t, mcpFullToken)
-	res := c.callTool("tasks_update", map[string]any{
-		"task":  1,
-		"title": nil,
+	res := c.callTool("tickets_update", map[string]any{
+		"ticket": 1,
+		"title":  nil,
 	})
 	assert.Equal(t, true, res["isError"])
 	text := toolResultText(t, res)
@@ -142,8 +142,8 @@ func TestMCP_Tools_RecordsTokenUsagePerCall(t *testing.T) {
 	events.ClearDispatchedEvents()
 	rec := c.post(fmt.Sprintf(`[%s,%s,%s]`,
 		`{"jsonrpc":"2.0","id":200,"method":"tools/call","params":{"name":"projects_read","arguments":{"id":1}}}`,
-		`{"jsonrpc":"2.0","id":201,"method":"tools/call","params":{"name":"tasks_read","arguments":{"task":1}}}`,
-		`{"jsonrpc":"2.0","id":202,"method":"tools/call","params":{"name":"tasks_read","arguments":{"task":1,"expand":["reactions"]}}}`,
+		`{"jsonrpc":"2.0","id":201,"method":"tools/call","params":{"name":"tickets_read","arguments":{"ticket":1}}}`,
+		`{"jsonrpc":"2.0","id":202,"method":"tools/call","params":{"name":"tickets_read","arguments":{"ticket":1,"expand":["reactions"]}}}`,
 	))
 	require.Equal(t, http.StatusOK, rec.Code, "%s", rec.Body.String())
 	// One usage for the MCP request itself plus one per successful tool call; the scope-denied leg records none.
@@ -152,7 +152,7 @@ func TestMCP_Tools_RecordsTokenUsagePerCall(t *testing.T) {
 func TestMCP_Tools_ListEnvelopeAndFilter(t *testing.T) {
 	c := newMCPClient(t, mcpFullToken)
 	var env map[string]any
-	toolResultJSON(t, c.callTool("tasks_list", map[string]any{
+	toolResultJSON(t, c.callTool("tickets_list", map[string]any{
 		"filter":   "done = false",
 		"per_page": 2,
 		"page":     1,
@@ -170,7 +170,7 @@ func TestMCP_Tools_ListEnvelopeAndFilter(t *testing.T) {
 }
 func TestMCP_Tools_WordConcatenatorFilterPointsToSyntax(t *testing.T) {
 	c := newMCPClient(t, mcpFullToken)
-	res := c.callTool("tasks_list", map[string]any{
+	res := c.callTool("tickets_list", map[string]any{
 		"filter": "done = false and due_date >= 2026-01-01",
 	})
 	assert.Equal(t, true, res["isError"])
@@ -181,21 +181,21 @@ func TestMCP_Tools_WordConcatenatorFilterPointsToSyntax(t *testing.T) {
 func TestMCP_Tools_CommentLifecycle(t *testing.T) {
 	c := newMCPClient(t, mcpFullToken)
 	var comment map[string]any
-	toolResultJSON(t, c.callTool("task_comments_create", map[string]any{
-		"task":    1,
+	toolResultJSON(t, c.callTool("ticket_comments_create", map[string]any{
+		"ticket":  1,
 		"comment": "from mcp",
 	}), &comment)
 	assert.Equal(t, "from mcp", comment["comment"])
 	assert.NotContains(t, comment["author"].(map[string]any), "email")
 	id := int64(comment["id"].(float64))
-	res := c.callTool("task_comments_update", map[string]any{
-		"task":      1,
+	res := c.callTool("ticket_comments_update", map[string]any{
+		"ticket":    1,
 		"commentid": id,
 		"comment":   "edited",
 	})
 	require.NotContains(t, res, "isError", toolResultText(t, res))
-	toolResultJSON(t, c.callTool("task_comments_read", map[string]any{
-		"task":      1,
+	toolResultJSON(t, c.callTool("ticket_comments_read", map[string]any{
+		"ticket":    1,
 		"commentid": id,
 	}), &comment)
 	assert.Equal(t, "edited", comment["comment"])
@@ -205,7 +205,7 @@ func assigneeIDs(t *testing.T, c *mcpClient) []int64 {
 	var assignees []struct {
 		ID int64 `json:"id"`
 	}
-	readAllItems(t, c.callTool("task_assignees_list", map[string]any{"task": 1}), &assignees)
+	readAllItems(t, c.callTool("ticket_assignees_list", map[string]any{"ticket": 1}), &assignees)
 	ids := make([]int64, 0, len(assignees))
 	for _, a := range assignees {
 		ids = append(ids, a.ID)
@@ -214,14 +214,14 @@ func assigneeIDs(t *testing.T, c *mcpClient) []int64 {
 }
 func TestMCP_Tools_AssigneeAddRemove(t *testing.T) {
 	c := newMCPClient(t, mcpFullToken)
-	require.NotContains(t, c.callTool("task_assignees_create", map[string]any{
-		"task":    1,
+	require.NotContains(t, c.callTool("ticket_assignees_create", map[string]any{
+		"ticket":  1,
 		"user_id": 1,
 	}), "isError")
 	assert.Contains(t, assigneeIDs(t, c), int64(1))
-	require.NotContains(t, c.callTool("task_assignees_delete", map[string]any{
-		"task": 1,
-		"user": 1,
+	require.NotContains(t, c.callTool("ticket_assignees_delete", map[string]any{
+		"ticket": 1,
+		"user":   1,
 	}), "isError")
 	assert.NotContains(t, assigneeIDs(t, c), int64(1))
 }
@@ -256,7 +256,7 @@ func TestMCP_Tools_ScopeDeniedIsError(t *testing.T) {
 }
 func TestMCP_Tools_ValidationIsError(t *testing.T) {
 	c := newMCPClient(t, mcpFullToken)
-	res := c.callTool("tasks_create", map[string]any{
+	res := c.callTool("tickets_create", map[string]any{
 		"project": 1,
 		"title":   "",
 	})
@@ -267,9 +267,9 @@ func TestMCP_Tools_ValidationIsError(t *testing.T) {
 }
 func TestMCP_Tools_UnknownArgumentIsError(t *testing.T) {
 	c := newMCPClient(t, mcpFullToken)
-	res := c.callTool("tasks_read", map[string]any{
-		"task":  1,
-		"bogus": true,
+	res := c.callTool("tickets_read", map[string]any{
+		"ticket": 1,
+		"bogus":  true,
 	})
 	assert.Equal(t, true, res["isError"])
 	assert.Contains(t, toolResultText(t, res), "bogus")
@@ -279,7 +279,7 @@ func TestMCP_Tools_CreateSchemaMarksRequired(t *testing.T) {
 	resp := c.rpc("tools/list", map[string]any{})
 	for _, raw := range resp["result"].(map[string]any)["tools"].([]any) {
 		tl := raw.(map[string]any)
-		if tl["name"] != "tasks_create" {
+		if tl["name"] != "tickets_create" {
 			continue
 		}
 		schema := tl["inputSchema"].(map[string]any)
@@ -294,12 +294,12 @@ func TestMCP_Tools_CreateSchemaMarksRequired(t *testing.T) {
 		assert.Contains(t, props, "due_date")
 		return
 	}
-	t.Fatal("tasks_create not listed")
+	t.Fatal("tickets_create not listed")
 }
 
 func TestMCP_Tools_RESTValidationIsError(t *testing.T) {
 	c := newMCPClient(t, mcpFullToken)
-	res := c.callTool("tasks_create", map[string]any{
+	res := c.callTool("tickets_create", map[string]any{
 		"project":      1,
 		"title":        "invalid repeat",
 		"repeat_after": -1,
@@ -310,13 +310,13 @@ func TestMCP_Tools_RESTValidationIsError(t *testing.T) {
 }
 func TestMCP_Tools_ExpandRequiresScopeOnLoopback(t *testing.T) {
 	c := newMCPClient(t, mcpFullToken)
-	allowed := c.callTool("tasks_read", map[string]any{
-		"task":   1,
+	allowed := c.callTool("tickets_read", map[string]any{
+		"ticket": 1,
 		"expand": []string{"comments"},
 	})
 	require.NotContains(t, allowed, "isError", toolResultText(t, allowed))
-	denied := c.callTool("tasks_read", map[string]any{
-		"task":   1,
+	denied := c.callTool("tickets_read", map[string]any{
+		"ticket": 1,
 		"expand": []string{"reactions"},
 	})
 	assert.Equal(t, true, denied["isError"])
@@ -360,8 +360,8 @@ func TestMCP_Tools_LoopbackUsesTheAuthorisedToken(t *testing.T) {
 		"Bearer " + jwt,
 		"Bearer " + mcpFullToken,
 	}
-	denied := c.callTool("tasks_read", map[string]any{
-		"task":   1,
+	denied := c.callTool("tickets_read", map[string]any{
+		"ticket": 1,
 		"expand": []string{"reactions"},
 	})
 	assert.Equal(t, true, denied["isError"])

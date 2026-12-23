@@ -7,7 +7,7 @@ export class NotificationFactory extends Factory {
 		return {
 			id: '{increment}',
 			notifiable_id: 1,
-			name: 'task.comment',
+			name: 'ticket.comment',
 			notification: JSON.stringify({}),
 			project_id: 0,
 			created: new Date().toISOString(),

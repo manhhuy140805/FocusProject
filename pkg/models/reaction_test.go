@@ -35,7 +35,7 @@ func TestReaction_ReadAll(t *testing.T) {
 
 		r := &Reaction{
 			EntityID:         1,
-			EntityKindString: "tasks",
+			EntityKindString: "tickets",
 		}
 
 		reactions, _, _, err := r.ReadAll(s, u, "", 0, 0)
@@ -52,14 +52,14 @@ func TestReaction_ReadAll(t *testing.T) {
 		defer s.Close()
 
 		_, err := s.Insert(
-			&Reaction{UserID: 9999999, EntityID: 1, EntityKind: ReactionKindTask, Value: "👋"},
-			&Reaction{UserID: 9999999, EntityID: 1, EntityKind: ReactionKindTask, Value: "🦙"},
+			&Reaction{UserID: 9999999, EntityID: 1, EntityKind: ReactionKindTicket, Value: "👋"},
+			&Reaction{UserID: 9999999, EntityID: 1, EntityKind: ReactionKindTicket, Value: "🦙"},
 		)
 		require.NoError(t, err)
 
 		r := &Reaction{
 			EntityID:         1,
-			EntityKindString: "tasks",
+			EntityKindString: "tickets",
 		}
 
 		reactions, _, _, err := r.ReadAll(s, &user.User{ID: 1}, "", 0, 0)
@@ -85,7 +85,7 @@ func TestReaction_ReadAll(t *testing.T) {
 		require.Error(t, err)
 		assert.ErrorIs(t, err, ErrInvalidReactionEntityKind{Kind: "loremipsum"})
 	})
-	t.Run("no access to task", func(t *testing.T) {
+	t.Run("no access to ticket", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
 		defer s.Close()
@@ -94,13 +94,13 @@ func TestReaction_ReadAll(t *testing.T) {
 
 		r := &Reaction{
 			EntityID:         34,
-			EntityKindString: "tasks",
+			EntityKindString: "tickets",
 		}
 
 		_, _, _, err := r.ReadAll(s, u, "", 0, 0)
 		require.Error(t, err)
 	})
-	t.Run("nonexistant task", func(t *testing.T) {
+	t.Run("nonexistant ticket", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
 		defer s.Close()
@@ -108,12 +108,12 @@ func TestReaction_ReadAll(t *testing.T) {
 		u := &user.User{ID: 1}
 		r := &Reaction{
 			EntityID:         9999999,
-			EntityKindString: "tasks",
+			EntityKindString: "tickets",
 		}
 
 		_, _, _, err := r.ReadAll(s, u, "", 0, 0)
 		require.Error(t, err)
-		assert.ErrorIs(t, err, ErrTaskDoesNotExist{ID: r.EntityID})
+		assert.ErrorIs(t, err, ErrTicketDoesNotExist{ID: r.EntityID})
 	})
 	t.Run("no access to comment", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
@@ -143,7 +143,7 @@ func TestReaction_ReadAll(t *testing.T) {
 
 		_, _, _, err := r.ReadAll(s, u, "", 0, 0)
 		require.Error(t, err)
-		assert.ErrorIs(t, err, ErrTaskCommentDoesNotExist{ID: r.EntityID})
+		assert.ErrorIs(t, err, ErrTicketCommentDoesNotExist{ID: r.EntityID})
 	})
 }
 
@@ -156,7 +156,7 @@ func TestReaction_Create(t *testing.T) {
 		u := &user.User{ID: 1}
 		r := &Reaction{
 			EntityID:         1,
-			EntityKindString: "tasks",
+			EntityKindString: "tickets",
 			Value:            "🦙",
 		}
 
@@ -172,12 +172,12 @@ func TestReaction_Create(t *testing.T) {
 
 		db.AssertExists(t, "reactions", map[string]interface{}{
 			"entity_id":   r.EntityID,
-			"entity_kind": ReactionKindTask,
+			"entity_kind": ReactionKindTicket,
 			"user_id":     u.ID,
 			"value":       r.Value,
 		}, false)
 	})
-	t.Run("no permission to access task", func(t *testing.T) {
+	t.Run("no permission to access ticket", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
 		defer s.Close()
@@ -185,7 +185,7 @@ func TestReaction_Create(t *testing.T) {
 		u := &user.User{ID: 1}
 		r := &Reaction{
 			EntityID:         34,
-			EntityKindString: "tasks",
+			EntityKindString: "tickets",
 			Value:            "🦙",
 		}
 
@@ -221,7 +221,7 @@ func TestReaction_Delete(t *testing.T) {
 
 		r := &Reaction{
 			EntityID:         1,
-			EntityKindString: "tasks",
+			EntityKindString: "tickets",
 			Value:            "👋",
 		}
 
@@ -235,7 +235,7 @@ func TestReaction_Delete(t *testing.T) {
 		require.NoError(t, s.Commit())
 		db.AssertMissing(t, "reactions", map[string]interface{}{
 			"entity_id":   r.EntityID,
-			"entity_kind": ReactionKindTask,
+			"entity_kind": ReactionKindTicket,
 			"value":       "👋",
 		})
 	})

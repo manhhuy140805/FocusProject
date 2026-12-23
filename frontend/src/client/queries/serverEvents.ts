@@ -6,7 +6,7 @@ import {
 import type {TimeEntry} from '@/client/generated'
 import {contextMutationOptions} from './contextMutation'
 import {
-	cachedTaskIdOf,
+	cachedTicketIdOf,
 	normalizeTimeEntry,
 	patchTimeEntry,
 	removeTimeEntry,
@@ -15,11 +15,11 @@ import {
 } from './timeEntries'
 import {notificationKeys} from './notifications'
 import {commentKeys} from './comments'
-import {taskKeys} from './tasks'
+import {ticketKeys} from './tickets'
 import {
-	invalidateTaskMembership,
-	taskQueryKeys,
-} from './taskCache'
+	invalidateTicketMembership,
+	ticketQueryKeys,
+} from './ticketCache'
 
 export const CACHE_EVENTS = [
 	'timer.created',
@@ -38,7 +38,7 @@ export type ServerCacheEvent =
 	}
 	| {
 		kind: 'notifications',
-		taskId?: number,
+		ticketId?: number,
 	}
 	| {
 		kind: 'subscribed',
@@ -59,41 +59,41 @@ export function parseServerCacheEvent(
 	if (event === 'timer.created' || event === 'timer.updated' || event === 'timer.deleted') {
 		if (currentUserId === undefined || !isRecord(data.user) || data.user.id !== currentUserId) return null
 		if (typeof data.id !== 'number' || data.id <= 0) return null
-		if (data.task_id !== undefined && data.task_id !== null && typeof data.task_id !== 'number') return null
+		if (data.ticket_id !== undefined && data.ticket_id !== null && typeof data.ticket_id !== 'number') return null
 		return {
 			kind: event,
 			entry: normalizeTimeEntry(data as TimeEntry),
 		}
 	}
 	if (event === 'notification.created') {
-		const task = data.name === 'task.comment' && isRecord(data.notification) ? data.notification.task : undefined
-		const taskId = isRecord(task) && typeof task.id === 'number' && task.id > 0 ? task.id : undefined
-		if (taskId === undefined && !(typeof data.id === 'number' && data.id > 0)) return null
+		const ticket = data.name === 'ticket.comment' && isRecord(data.notification) ? data.notification.ticket : undefined
+		const ticketId = isRecord(ticket) && typeof ticket.id === 'number' && ticket.id > 0 ? ticket.id : undefined
+		if (ticketId === undefined && !(typeof data.id === 'number' && data.id > 0)) return null
 		return {
 			kind: 'notifications',
-			taskId,
+			ticketId,
 		}
 	}
 	return null
 }
 
 const startsWith = (key: QueryKey, prefix: readonly unknown[]) => prefix.every((part, index) => key[index] === part)
-const isTaskDetailKey = (key: QueryKey) => startsWith(key, taskKeys.details)
+const isTicketDetailKey = (key: QueryKey) => startsWith(key, ticketKeys.details)
 
 const SUBSCRIBE_SWEEP_KEYS = [
 	notificationKeys.all,
 	timeEntryKeys.all,
 	commentKeys.all,
-	taskKeys.details,
+	ticketKeys.details,
 ]
 
-// Only collections that already hold the task can have gone stale; its own detail key is invalidated anyway.
-async function invalidateCachedTask(client: QueryClient, taskId: number | undefined): Promise<void> {
-	if (!taskId) return
-	const heldByCollection = taskQueryKeys(client, taskId).some(key => !isTaskDetailKey(key))
+// Only collections that already hold the ticket can have gone stale; its own detail key is invalidated anyway.
+async function invalidateCachedTicket(client: QueryClient, ticketId: number | undefined): Promise<void> {
+	if (!ticketId) return
+	const heldByCollection = ticketQueryKeys(client, ticketId).some(key => !isTicketDetailKey(key))
 	await Promise.all([
-		client.invalidateQueries({queryKey: taskKeys.detail(taskId)}),
-		...(heldByCollection ? [invalidateTaskMembership(client)] : []),
+		client.invalidateQueries({queryKey: ticketKeys.detail(ticketId)}),
+		...(heldByCollection ? [invalidateTicketMembership(client)] : []),
 	])
 }
 
@@ -102,24 +102,24 @@ export function serverCacheEventMutationOptions() {
 		mutationFn: async (event: ServerCacheEvent) => event,
 		onSettled: (event, client) => {
 			if ('entry' in event) {
-				// The payload carries only the new task, so a reassignment would leave the old one's count stale.
-				const previousTaskId = event.kind === 'timer.updated' ? cachedTaskIdOf(client, event.entry.id) : undefined
+				// The payload carries only the new ticket, so a reassignment would leave the old one's count stale.
+				const previousTicketId = event.kind === 'timer.updated' ? cachedTicketIdOf(client, event.entry.id) : undefined
 				if (event.kind === 'timer.deleted') removeTimeEntry(client, event.entry.id)
 				else patchTimeEntry(client, event.entry)
 				return Promise.all([
 					// Whether a new entry belongs to a server-filtered list cannot be decided from the payload.
 					...(event.kind === 'timer.created' ? [client.invalidateQueries({queryKey: timeEntryKeys.lists})] : []),
-					invalidateCachedTask(client, event.entry.task_id),
-					...(previousTaskId === event.entry.task_id ? [] : [invalidateCachedTask(client, previousTaskId)]),
+					invalidateCachedTicket(client, event.entry.ticket_id),
+					...(previousTicketId === event.entry.ticket_id ? [] : [invalidateCachedTicket(client, previousTicketId)]),
 				])
 			}
 			if (event.kind === 'notifications') {
-				const taskId = event.taskId
+				const ticketId = event.ticketId
 				return Promise.all([
 					client.invalidateQueries({queryKey: notificationKeys.all}),
-					...(taskId === undefined ? [] : [
-						client.invalidateQueries({queryKey: commentKeys.task(taskId)}),
-						invalidateCachedTask(client, taskId),
+					...(ticketId === undefined ? [] : [
+						client.invalidateQueries({queryKey: commentKeys.ticket(ticketId)}),
+						invalidateCachedTicket(client, ticketId),
 					]),
 				])
 			}
@@ -135,8 +135,8 @@ export function serverCacheEventMutationOptions() {
 				client.invalidateQueries({queryKey: timeEntryKeys.all}),
 				client.invalidateQueries({queryKey: notificationKeys.all}),
 				client.invalidateQueries({queryKey: commentKeys.all}),
-				client.invalidateQueries({queryKey: taskKeys.details}),
-				invalidateTaskMembership(client),
+				client.invalidateQueries({queryKey: ticketKeys.details}),
+				invalidateTicketMembership(client),
 			])
 		},
 		toastError: () => false,

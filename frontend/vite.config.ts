@@ -215,14 +215,14 @@ function getBuildConfig(env: Record<string, string>) {
 							url: '/namespaces',
 						},
 						{
-							name: 'Tasks Next Week',
+							name: 'Tickets Next Week',
 							short_name: 'Next Week',
-							url: '/tasks/by/week',
+							url: '/tickets/by/week',
 						},
 						{
-							name: 'Tasks Next Month',
+							name: 'Tickets Next Month',
 							short_name: 'Next Month',
-							url: '/tasks/by/month',
+							url: '/tickets/by/month',
 						},
 						{
 							name: 'Teams Overview',

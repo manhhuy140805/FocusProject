@@ -1,12 +1,12 @@
 import {queryOptions, type QueryKey} from '@tanstack/vue-query'
-import {bucketsList, projectViewBucketsTasksList, type Bucket} from '@/client/generated'
-import {normalizeTask, type TaskFilterParams, type TaskResponse} from './tasks'
+import {bucketsList, projectViewBucketsTicketsList, type Bucket} from '@/client/generated'
+import {normalizeTicket, type TicketFilterParams, type TicketResponse} from './tickets'
 
-export const TASKS_PER_BUCKET = 25
-export const BUCKET_TASK_PARAMS = {
-	per_page: TASKS_PER_BUCKET,
+export const TICKETS_PER_BUCKET = 25
+export const BUCKET_TICKET_PARAMS = {
+	per_page: TICKETS_PER_BUCKET,
 	expand: ['comment_count', 'is_unread'],
-} satisfies TaskFilterParams
+} satisfies TicketFilterParams
 
 export type BucketResponse = Omit<Bucket,
 	'id' |
@@ -14,14 +14,14 @@ export type BucketResponse = Omit<Bucket,
 	'count' |
 	'limit' |
 	'position' |
-	'tasks'
+	'tickets'
 > & {
 	id: number
 	title: string
 	count: number
 	limit: number
 	position: number
-	tasks: TaskResponse[]
+	tickets: TicketResponse[]
 }
 
 export type BoardData = {buckets: BucketResponse[]}
@@ -38,27 +38,27 @@ export function normalizeBucket(bucket: Bucket): BucketResponse {
 		count: bucket.count ?? 0,
 		limit: bucket.limit ?? 0,
 		position: bucket.position ?? 0,
-		tasks: (bucket.tasks ?? []).map(normalizeTask),
+		tickets: (bucket.tickets ?? []).map(normalizeTicket),
 	}
 }
 
 export function bucketHasMore(bucket: BucketResponse): boolean {
-	return bucket.tasks.length < bucket.count
+	return bucket.tickets.length < bucket.count
 }
 
-// Derived from the loaded tasks: moving tasks out of a bucket shifts the server's page offsets.
+// Derived from the loaded tickets: moving tickets out of a bucket shifts the server's page offsets.
 export function nextBucketPage(bucket: BucketResponse): number {
-	return Math.floor(bucket.tasks.length / TASKS_PER_BUCKET) + 1
+	return Math.floor(bucket.tickets.length / TICKETS_PER_BUCKET) + 1
 }
 
 export const kanbanKeys = {
 	all: ['kanban'] as const,
 	view: (project: number, view: number) => [...kanbanKeys.all, project, view] as const,
-	board: (project: number, view: number, params: TaskFilterParams = {}) =>
+	board: (project: number, view: number, params: TicketFilterParams = {}) =>
 		[...kanbanKeys.view(project, view), params] as const,
 	projectOf: (key: QueryKey): number | undefined => key[1] as number | undefined,
 	viewOf: (key: QueryKey): number | undefined => key[2] as number | undefined,
-	paramsOf: (key: QueryKey): TaskFilterParams | undefined => key[3] as TaskFilterParams | undefined,
+	paramsOf: (key: QueryKey): TicketFilterParams | undefined => key[3] as TicketFilterParams | undefined,
 }
 
 // Own key root: everything under kanbanKeys holds BoardData.
@@ -76,13 +76,13 @@ export function bucketsQuery(project: number, view: number) {
 	})
 }
 
-export function kanbanQuery(project: number, view: number, params: TaskFilterParams = {}) {
+export function kanbanQuery(project: number, view: number, params: TicketFilterParams = {}) {
 	return queryOptions({
 		queryKey: kanbanKeys.board(project, view, params),
 		queryFn: async ({signal}): Promise<BoardData> => {
-			const {data} = await projectViewBucketsTasksList({
+			const {data} = await projectViewBucketsTicketsList({
 				path: {project, view},
-				query: {...params, ...BUCKET_TASK_PARAMS},
+				query: {...params, ...BUCKET_TICKET_PARAMS},
 				signal,
 			})
 			return {buckets: (data.items ?? []).map(normalizeBucket)}

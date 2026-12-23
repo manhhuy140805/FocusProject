@@ -6,20 +6,20 @@ import {
 	type QueryKey,
 } from '@tanstack/vue-query'
 import {
-	taskCommentsCreate,
-	taskCommentsDelete,
-	taskCommentsList,
-	taskCommentsUpdate,
+	ticketCommentsCreate,
+	ticketCommentsDelete,
+	ticketCommentsList,
+	ticketCommentsUpdate,
 } from '@/client/generated'
 import type {
-	TaskComment,
-	TaskCommentsListData,
+	TicketComment,
+	TicketCommentsListData,
 } from '@/client/generated'
 import {contextMutationOptions} from './contextMutation'
 import {
-	invalidateTaskMembership,
-	mapTaskEverywhere,
-} from './taskCache'
+	invalidateTicketMembership,
+	mapTicketEverywhere,
+} from './ticketCache'
 import {
 	toPaginated,
 	totalPagesFor,
@@ -27,23 +27,23 @@ import {
 } from './pagination'
 import {i18n} from '@/i18n'
 
-export type CommentOrder = NonNullable<NonNullable<TaskCommentsListData['query']>['order_by']>
-export type CommentResponse = Omit<TaskComment, 'id' | 'comment' | 'reactions'> & {
+export type CommentOrder = NonNullable<NonNullable<TicketCommentsListData['query']>['order_by']>
+export type CommentResponse = Omit<TicketComment, 'id' | 'comment' | 'reactions'> & {
 	id: number,
 	comment: string,
-	reactions: Record<string, NonNullable<NonNullable<TaskComment['reactions']>[string]>>,
+	reactions: Record<string, NonNullable<NonNullable<TicketComment['reactions']>[string]>>,
 }
 export type CommentPage = Paginated<CommentResponse>
 export const commentKeys = {
 	all: ['comments'] as const,
-	task: (taskId: number) => ['comments', taskId] as const,
-	page: (taskId: number, order: CommentOrder, page: number) => ['comments', taskId, order, page] as const,
+	ticket: (ticketId: number) => ['comments', ticketId] as const,
+	page: (ticketId: number, order: CommentOrder, page: number) => ['comments', ticketId, order, page] as const,
 	orderOf: (key: QueryKey): CommentOrder | undefined => key[0] === 'comments'
 		? key[2] as CommentOrder
 		: undefined,
 }
 
-export function normalizeComment(comment: TaskComment): CommentResponse {
+export function normalizeComment(comment: TicketComment): CommentResponse {
 	return {
 		...comment,
 		id: comment.id ?? 0,
@@ -52,13 +52,13 @@ export function normalizeComment(comment: TaskComment): CommentResponse {
 	}
 }
 
-export function commentsQuery(taskId: number, order: CommentOrder, page: number) {
+export function commentsQuery(ticketId: number, order: CommentOrder, page: number) {
 	return queryOptions<CommentPage, Error, CommentPage, ReturnType<typeof commentKeys.page>>({
-		queryKey: commentKeys.page(taskId, order, page),
-		enabled: taskId > 0,
+		queryKey: commentKeys.page(ticketId, order, page),
+		enabled: ticketId > 0,
 		queryFn: async ({signal}): Promise<CommentPage> => {
-			const {data} = await taskCommentsList({
-				path: {task: taskId},
+			const {data} = await ticketCommentsList({
+				path: {ticket: ticketId},
 				query: {
 					order_by: order,
 					page,
@@ -70,49 +70,49 @@ export function commentsQuery(taskId: number, order: CommentOrder, page: number)
 				items: data.items?.map(normalizeComment),
 			}, page)
 		},
-		// Not keepPreviousData: it would show the previous task's comments.
+		// Not keepPreviousData: it would show the previous ticket's comments.
 		placeholderData: (
 			previousData: CommentPage | undefined,
 			previousQuery: Query<CommentPage, Error, CommentPage, ReturnType<typeof commentKeys.page>> | undefined,
 		) => {
 			if (!previousQuery) return undefined
-			const [, previousTaskId] = previousQuery.queryKey
-			return previousTaskId === taskId ? previousData : undefined
+			const [, previousTicketId] = previousQuery.queryKey
+			return previousTicketId === ticketId ? previousData : undefined
 		},
 	})
 }
 
 export function mapCommentEverywhere(
 	client: QueryClient,
-	taskId: number,
+	ticketId: number,
 	id: number,
 	update: (comment: CommentResponse) => CommentResponse,
 ) {
-	client.setQueriesData<CommentPage>({queryKey: commentKeys.task(taskId)}, current => current && ({
+	client.setQueriesData<CommentPage>({queryKey: commentKeys.ticket(ticketId)}, current => current && ({
 		...current,
 		items: current.items.map(comment => comment.id === id ? update(comment) : comment),
 	}))
 }
 
-function settle(client: QueryClient, taskId: number) {
+function settle(client: QueryClient, ticketId: number) {
 	return Promise.all([
-		client.invalidateQueries({queryKey: commentKeys.task(taskId)}),
-		invalidateTaskMembership(client, taskId),
+		client.invalidateQueries({queryKey: commentKeys.ticket(ticketId)}),
+		invalidateTicketMembership(client, ticketId),
 	])
 }
 
 export function createCommentMutationOptions() {
 	return contextMutationOptions({
-		mutationFn: async ({taskId, comment}: {
-			taskId: number,
+		mutationFn: async ({ticketId, comment}: {
+			ticketId: number,
 			comment: string,
 		}) =>
-			(await taskCommentsCreate({
-				path: {task: taskId},
+			(await ticketCommentsCreate({
+				path: {ticket: ticketId},
 				body: {comment},
 			})).data,
-		onSuccess: (comment, {taskId}, client) => {
-			for (const [key, current] of client.getQueriesData<CommentPage>({queryKey: commentKeys.task(taskId)})) {
+		onSuccess: (comment, {ticketId}, client) => {
+			for (const [key, current] of client.getQueriesData<CommentPage>({queryKey: commentKeys.ticket(ticketId)})) {
 				if (!current) continue
 				const total = current.total + 1
 				const total_pages = totalPagesFor(current, total)
@@ -130,59 +130,59 @@ export function createCommentMutationOptions() {
 					items,
 				})
 			}
-			mapTaskEverywhere(client, taskId, task => ({
-				...task,
-				comment_count: task.comment_count === undefined ? undefined : task.comment_count + 1,
+			mapTicketEverywhere(client, ticketId, ticket => ({
+				...ticket,
+				comment_count: ticket.comment_count === undefined ? undefined : ticket.comment_count + 1,
 			}))
 		},
-		onSettled: ({taskId}, client) => Promise.all([
+		onSettled: ({ticketId}, client) => Promise.all([
 			client.invalidateQueries({
-				queryKey: commentKeys.task(taskId),
+				queryKey: commentKeys.ticket(ticketId),
 				refetchType: 'none',
 			}),
-			invalidateTaskMembership(client, taskId),
+			invalidateTicketMembership(client, ticketId),
 		]),
-		successMessage: () => i18n.global.t('task.comment.addedSuccess'),
+		successMessage: () => i18n.global.t('ticket.comment.addedSuccess'),
 	})
 }
 
 export function updateCommentMutationOptions() {
 	return contextMutationOptions({
-		mutationFn: async ({taskId, id, comment}: {
-			taskId: number,
+		mutationFn: async ({ticketId, id, comment}: {
+			ticketId: number,
 			id: number,
 			comment: string,
 		}) =>
-			(await taskCommentsUpdate({
+			(await ticketCommentsUpdate({
 				path: {
-					task: taskId,
+					ticket: ticketId,
 					commentid: id,
 				},
 				body: {comment},
 			})).data,
-		onSuccess: (updated, {taskId, id}, client) => {
+		onSuccess: (updated, {ticketId, id}, client) => {
 			// The v2 update handler echoes the request body: only the text is real.
-			mapCommentEverywhere(client, taskId, id, comment => normalizeComment({
+			mapCommentEverywhere(client, ticketId, id, comment => normalizeComment({
 				...comment,
 				comment: updated.comment ?? comment.comment,
 			}))
 		},
-		onSettled: ({taskId}, client) => client.invalidateQueries({queryKey: commentKeys.task(taskId)}),
+		onSettled: ({ticketId}, client) => client.invalidateQueries({queryKey: commentKeys.ticket(ticketId)}),
 	})
 }
 
 export function deleteCommentMutationOptions() {
 	return contextMutationOptions({
-		mutationFn: async ({taskId, id}: {
-			taskId: number,
+		mutationFn: async ({ticketId, id}: {
+			ticketId: number,
 			id: number,
 		}) =>
-			(await taskCommentsDelete({path: {
-				task: taskId,
+			(await ticketCommentsDelete({path: {
+				ticket: ticketId,
 				commentid: id,
 			}})).data,
-		onSuccess: (_data, {taskId, id}, client) => {
-			client.setQueriesData<CommentPage>({queryKey: commentKeys.task(taskId)}, current => {
+		onSuccess: (_data, {ticketId, id}, client) => {
+			client.setQueriesData<CommentPage>({queryKey: commentKeys.ticket(ticketId)}, current => {
 				if (!current) return current
 				const total = Math.max(0, current.total - 1)
 				return {
@@ -192,13 +192,13 @@ export function deleteCommentMutationOptions() {
 					total_pages: totalPagesFor(current, total),
 				}
 			})
-			mapTaskEverywhere(client, taskId, task => ({
-				...task,
-				comment_count: task.comment_count === undefined ? undefined : Math.max(0, task.comment_count - 1),
+			mapTicketEverywhere(client, ticketId, ticket => ({
+				...ticket,
+				comment_count: ticket.comment_count === undefined ? undefined : Math.max(0, ticket.comment_count - 1),
 			}))
 		},
-		onSettled: ({taskId}, client) => settle(client, taskId),
-		successMessage: () => i18n.global.t('task.comment.deleteSuccess'),
+		onSettled: ({ticketId}, client) => settle(client, ticketId),
+		successMessage: () => i18n.global.t('ticket.comment.deleteSuccess'),
 	})
 }
 

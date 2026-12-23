@@ -159,7 +159,7 @@ const selections = computed(() => [
 
 const buttonText = computed<string>(() => {
 	if (from.value === '' || to.value === '') {
-		return t('task.show.select')
+		return t('ticket.show.select')
 	}
 
 	// Show the preset's name when the range matches one, rather than the raw datemath.

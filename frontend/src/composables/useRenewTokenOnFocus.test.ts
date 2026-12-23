@@ -26,7 +26,7 @@ vi.mock('@/stores/auth', () => ({
 	useAuthStore: () => authStore,
 }))
 
-async function flushMicrotasks() {
+async function flushMicrotickets() {
 	for (let i = 0; i < 10; i++) {
 		await Promise.resolve()
 	}
@@ -139,7 +139,7 @@ describe('useRenewTokenOnFocus', () => {
 		authStore.renewToken.mockRejectedValueOnce(new Error('refresh failed'))
 
 		window.dispatchEvent(new Event('focus'))
-		await flushMicrotasks()
+		await flushMicrotickets()
 
 		expect(authStore.renewToken).toHaveBeenCalledTimes(2)
 		expect(authStore.checkAuth).toHaveBeenCalledTimes(1)

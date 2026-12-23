@@ -29,7 +29,7 @@ func TestUnsupportedMethods(t *testing.T) {
 		"/.well-known/caldav": allowEntry,
 		user15Principal:       allowEntry,
 		"/dav/projects":       allowHomeSet,
-		taskHref:              allowReadWrite,
+		ticketHref:            allowReadWrite,
 	}
 
 	e := setupTestEnv(t)
@@ -83,7 +83,7 @@ func TestUnsupportedMethodsAccess(t *testing.T) {
 		for _, path := range []string{
 			"/dav/projects/36",
 			"/dav/projects/999999",
-			taskHref,
+			ticketHref,
 			user15Principal,
 		} {
 			rec := caldavRequest(t, e, "MKCALENDAR", path, "", asUser1)
@@ -126,7 +126,7 @@ func TestUnauthenticated(t *testing.T) {
 		"/dav/projects/":       http.MethodGet,
 		"/dav/projects/36":     "PROPPATCH",
 		"/dav/projects/36/":    http.MethodPut,
-		taskHref:               http.MethodDelete,
+		ticketHref:             http.MethodDelete,
 	} {
 		rec := caldavRequest(t, e, method, path, "", noCredentials)
 		assert.Equal(t, http.StatusUnauthorized, rec.Code, "%s %s", method, path)

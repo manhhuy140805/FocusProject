@@ -26,7 +26,7 @@ import (
 )
 
 func TestGetMessageUsesFocusProjectBranding(t *testing.T) {
-	config.ServicePublicURL.Set("https://tasks.example.com/")
+	config.ServicePublicURL.Set("https://tickets.example.com/")
 	config.MailerFromEmail.Set("test@example.com")
 
 	opts := &Opts{
@@ -46,7 +46,7 @@ func TestGetMessageUsesFocusProjectBranding(t *testing.T) {
 }
 
 func TestGetMessageKeepsExplicitFrom(t *testing.T) {
-	config.ServicePublicURL.Set("https://tasks.example.com/")
+	config.ServicePublicURL.Set("https://tickets.example.com/")
 	config.MailerFromEmail.Set("test@example.com")
 
 	opts := &Opts{
@@ -66,7 +66,7 @@ func TestGetMessageKeepsExplicitFrom(t *testing.T) {
 }
 
 func TestGetMessageSetsMessageID(t *testing.T) {
-	config.ServicePublicURL.Set("https://tasks.example.com/")
+	config.ServicePublicURL.Set("https://tickets.example.com/")
 	config.MailerFromEmail.Set("test@example.com")
 
 	opts := &Opts{
@@ -80,5 +80,5 @@ func TestGetMessageSetsMessageID(t *testing.T) {
 
 	msgID := m.GetMessageID()
 	assert.NotEmpty(t, msgID)
-	assert.Contains(t, msgID, "@tasks.example.com>")
+	assert.Contains(t, msgID, "@tickets.example.com>")
 }

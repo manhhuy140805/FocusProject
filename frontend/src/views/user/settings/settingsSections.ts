@@ -1,6 +1,6 @@
 export const SETTINGS_SECTIONS = [
 	'personal',
-	'tasks',
+	'tickets',
 	'localization',
 	'appearance',
 	'desktop',

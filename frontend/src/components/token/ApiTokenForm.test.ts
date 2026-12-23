@@ -8,9 +8,9 @@ import en from '@/i18n/lang/en.json'
 
 const {getAvailableRoutes, create} = vi.hoisted(() => ({
 	getAvailableRoutes: vi.fn(async () => ({data: {
-		tasks: {
-			create: {path: '/api/v1/projects/:project/tasks', method: 'PUT'},
-			read_all: {path: '/api/v1/tasks', method: 'GET'},
+		tickets: {
+			create: {path: '/api/v1/projects/:project/tickets', method: 'PUT'},
+			read_all: {path: '/api/v1/tickets', method: 'GET'},
 		},
 		projects: {
 			read_all: {path: '/api/v1/projects', method: 'GET'},
@@ -101,9 +101,9 @@ describe('ApiTokenForm', () => {
 		const mounted = mountForm({
 			initialTitle: 'Veans',
 			routes: {
-				tasks: {update: {}, delete: {}},
-				projects: {tasks_by_index: {}, views_buckets_tasks_update: {}, delete: {}},
-				tasks_attachments: {create: {}, delete: {}},
+				tickets: {update: {}, delete: {}},
+				projects: {tickets_by_index: {}, views_buckets_tickets_update: {}, delete: {}},
+				tickets_attachments: {create: {}, delete: {}},
 				teams: {read_all: {}},
 			},
 		})
@@ -116,9 +116,9 @@ describe('ApiTokenForm', () => {
 		expect(create).toHaveBeenCalledWith(expect.objectContaining({
 			body: expect.objectContaining({
 				permissions: {
-					tasks: ['update'],
-					projects: ['tasks_by_index', 'views_buckets_tasks_update'],
-					tasks_attachments: ['create'],
+					tickets: ['update'],
+					projects: ['tickets_by_index', 'views_buckets_tickets_update'],
+					tickets_attachments: ['create'],
 				},
 			}),
 		}))
@@ -130,9 +130,9 @@ describe('ApiTokenForm', () => {
 			initialTitle: 'MCP',
 			routes: {
 				mcp: {access: {path: '/api/v2/mcp', method: 'ANY'}},
-				tasks: {
-					read_all: {path: '/api/v2/tasks', method: 'GET'},
-					create: {path: '/api/v2/projects/:project/tasks', method: 'POST'},
+				tickets: {
+					read_all: {path: '/api/v2/tickets', method: 'GET'},
+					create: {path: '/api/v2/projects/:project/tickets', method: 'POST'},
 				},
 			},
 			presets: [{id: 'readOnly', groups: {'*': ['read_all']}}],
@@ -154,7 +154,7 @@ describe('ApiTokenForm', () => {
 				expires_at: expect.stringMatching(/^\d{4}-/),
 				permissions: {
 					mcp: ['access'],
-					tasks: ['read_all'],
+					tickets: ['read_all'],
 				},
 			}),
 		}))
@@ -165,13 +165,13 @@ describe('ApiTokenForm', () => {
 		const mounted = mountForm({
 			initialTitle: 'MCP',
 			routes: {
-				tasks: {
-					read_all: {path: '/api/v2/tasks', method: 'GET'},
-					create: {path: '/api/v2/projects/:project/tasks', method: 'POST'},
+				tickets: {
+					read_all: {path: '/api/v2/tickets', method: 'GET'},
+					create: {path: '/api/v2/projects/:project/tickets', method: 'POST'},
 				},
 			},
 			presets: [{id: 'fullAccess', groups: {'*': '*'}}],
-			lockedScopes: {tasks: ['read_all']},
+			lockedScopes: {tickets: ['read_all']},
 		})
 		wrapper = mounted.wrapper
 		await flushPromises()
@@ -182,7 +182,7 @@ describe('ApiTokenForm', () => {
 		expect(create).toHaveBeenCalledWith(expect.objectContaining({
 			body: expect.objectContaining({
 				expires_at: expect.stringMatching(/^\d{4}-/),
-				permissions: {tasks: ['read_all']},
+				permissions: {tickets: ['read_all']},
 			}),
 		}))
 		expect(mounted.errors).toEqual([])
@@ -193,7 +193,7 @@ describe('ApiTokenForm', () => {
 			ownerId: 7,
 			initialTitle: 'Bot token',
 			routes: {
-				tasks: {read_all: {path: '/api/v2/tasks', method: 'GET'}},
+				tickets: {read_all: {path: '/api/v2/tickets', method: 'GET'}},
 			},
 			presets: [
 				{
@@ -211,7 +211,7 @@ describe('ApiTokenForm', () => {
 			body: expect.objectContaining({
 				owner_id: 7,
 				expires_at: expect.stringMatching(/^\d{4}-/),
-				permissions: {tasks: ['read_all']},
+				permissions: {tickets: ['read_all']},
 			}),
 		}))
 		expect(mounted.errors).toEqual([])

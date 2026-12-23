@@ -39,7 +39,7 @@ type CalendarInfo struct {
 	ETag string
 }
 
-// GetCalendar describes cal without loading its tasks.
+// GetCalendar describes cal without loading its tickets.
 func GetCalendar(cal Calendar, a web.Auth) (*CalendarInfo, error) {
 	s := db.NewReadSession()
 	defer s.Close()
@@ -76,7 +76,7 @@ func ListCalendars(a web.Auth) ([]*CalendarInfo, error) {
 	for _, p := range projects {
 		calendars = append(calendars, calendarOf(p))
 	}
-	batched, err := projectsTasksUpdated(s, calendars)
+	batched, err := projectsTicketsUpdated(s, calendars)
 	if err != nil {
 		return nil, err
 	}
@@ -86,7 +86,7 @@ func ListCalendars(a web.Auth) ([]*CalendarInfo, error) {
 		updated, isBatched := batched[cal]
 		if !isBatched {
 			var err error
-			updated, err = cal.TasksUpdated(s, a)
+			updated, err = cal.TicketsUpdated(s, a)
 			if models.IsErrInvalidFilter(err) {
 				// A saved filter that no longer validates must not hide the other calendars.
 				log.Errorf("[CALDAV] Skipping calendar %d in the listing: %v", cal.Project().ID, err)
@@ -106,14 +106,14 @@ func ListCalendars(a web.Auth) ([]*CalendarInfo, error) {
 }
 
 func describe(s *xorm.Session, cal Calendar, a web.Auth) (*CalendarInfo, error) {
-	updated, err := cal.TasksUpdated(s, a)
+	updated, err := cal.TicketsUpdated(s, a)
 	if err != nil {
 		return nil, err
 	}
 	return describeUpdated(s, cal, a, updated)
 }
 
-func describeUpdated(s *xorm.Session, cal Calendar, a web.Auth, tasksUpdated time.Time) (*CalendarInfo, error) {
+func describeUpdated(s *xorm.Session, cal Calendar, a web.Auth, ticketsUpdated time.Time) (*CalendarInfo, error) {
 	owner, err := cal.Owner(s, a)
 	if err != nil {
 		return nil, err
@@ -121,7 +121,7 @@ func describeUpdated(s *xorm.Session, cal Calendar, a web.Auth, tasksUpdated tim
 	return &CalendarInfo{
 		Calendar: cal,
 		Owner:    owner,
-		ETag:     CalendarETag(cal.Project(), tasksUpdated),
+		ETag:     CalendarETag(cal.Project(), ticketsUpdated),
 	}, nil
 }
 

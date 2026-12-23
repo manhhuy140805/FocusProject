@@ -83,7 +83,7 @@ func TestHumaRichText_FormatDocumented(t *testing.T) {
 	// Query param on the ops where it works (GET/POST/PUT), per entity.
 	assert.True(t, hasParam("/labels/{id}", "get", "format", "query"), "labels read must document ?format")
 	assert.True(t, hasParam("/labels", "post", "format", "query"), "labels create must document ?format")
-	assert.True(t, hasParam("/tasks/{task}", "put", "format", "query"), "tasks update must document ?format")
+	assert.True(t, hasParam("/tickets/{ticket}", "put", "format", "query"), "tickets update must document ?format")
 
 	// PATCH must NOT advertise ?format — AutoPatch strips the query at runtime, so
 	// it would be a trap (markdown stored as HTML). Stripped by stripPatchFormatQuery.
@@ -94,7 +94,7 @@ func TestHumaRichText_FormatDocumented(t *testing.T) {
 	assert.False(t, hasParam("/labels/{id}", "patch", "X-Vikunja-Format", "header"))
 
 	// Non-rich-text ops carry no format param.
-	assert.False(t, hasParam("/tasks/{task}/comments/{commentid}", "delete", "format", "query"))
+	assert.False(t, hasParam("/tickets/{ticket}/comments/{commentid}", "delete", "format", "query"))
 
 	// The cross-cutting behavior, including the PATCH header, is in the API description.
 	assert.Contains(t, spec.Info.Description, "Rich-text fields")
@@ -167,8 +167,8 @@ func TestHumaRichText_EveryEntity(t *testing.T) {
 		{"project", "/api/v2/projects", `{"title":"e-project","description":"a **bold** note"}`, "/api/v2/projects/%d", "description"},
 		{"team", "/api/v2/teams", `{"name":"e-team","description":"a **bold** note"}`, "/api/v2/teams/%d", "description"},
 		{"saved filter", "/api/v2/filters", `{"title":"e-filter","description":"a **bold** note","filters":{"filter":"done = true"}}`, "/api/v2/filters/%d", "description"},
-		{"task", "/api/v2/projects/1/tasks", `{"title":"e-task","description":"a **bold** note"}`, "/api/v2/tasks/%d", "description"},
-		{"task comment", "/api/v2/tasks/1/comments", `{"comment":"a **bold** note"}`, "/api/v2/tasks/1/comments/%d", "comment"},
+		{"ticket", "/api/v2/projects/1/tickets", `{"title":"e-ticket","description":"a **bold** note"}`, "/api/v2/tickets/%d", "description"},
+		{"ticket comment", "/api/v2/tickets/1/comments", `{"comment":"a **bold** note"}`, "/api/v2/tickets/1/comments/%d", "comment"},
 	}
 
 	e, err := setupTestEnv()
@@ -198,52 +198,52 @@ func TestHumaRichText_EveryEntity(t *testing.T) {
 	}
 }
 
-// TestHumaRichText_KanbanNested proves the read conversion reaches tasks nested
-// inside kanban buckets (Body.Items[].Tasks[].Description), which the explicit
+// TestHumaRichText_KanbanNested proves the read conversion reaches tickets nested
+// inside kanban buckets (Body.Items[].Tickets[].Description), which the explicit
 // handler converts by looping the buckets.
 func TestHumaRichText_KanbanNested(t *testing.T) {
 	e, err := setupTestEnv()
 	require.NoError(t, err)
 	token := humaTokenFor(t, &testuser1)
 
-	// Store a task with HTML directly (no format → verbatim) in project 1.
-	rec := humaRequest(t, e, http.MethodPost, "/api/v2/projects/1/tasks",
-		`{"title":"kanban task","description":"<p>kanban <strong>md</strong></p>"}`, token, "")
+	// Store a ticket with HTML directly (no format → verbatim) in project 1.
+	rec := humaRequest(t, e, http.MethodPost, "/api/v2/projects/1/tickets",
+		`{"title":"kanban ticket","description":"<p>kanban <strong>md</strong></p>"}`, token, "")
 	require.Equal(t, http.StatusCreated, rec.Code, "body: %s", rec.Body.String())
 
-	// View 4 is project 1's kanban view; its buckets/tasks response nests tasks.
-	rec = humaRequest(t, e, http.MethodGet, "/api/v2/projects/1/views/4/buckets/tasks?format=markdown", "", token, "")
+	// View 4 is project 1's kanban view; its buckets/tickets response nests tickets.
+	rec = humaRequest(t, e, http.MethodGet, "/api/v2/projects/1/views/4/buckets/tickets?format=markdown", "", token, "")
 	require.Equal(t, http.StatusOK, rec.Code, "body: %s", rec.Body.String())
-	assert.Contains(t, rec.Body.String(), "kanban **md**", "nested task description must be converted to markdown")
-	assert.NotContains(t, rec.Body.String(), "<strong>md</strong>", "no HTML should leak from a nested task")
+	assert.Contains(t, rec.Body.String(), "kanban **md**", "nested ticket description must be converted to markdown")
+	assert.NotContains(t, rec.Body.String(), "<strong>md</strong>", "no HTML should leak from a nested ticket")
 }
 
-// TestHumaRichText_TaskExpandedNested proves expanded comments and related tasks
-// are converted too, not just the top-level task description.
-func TestHumaRichText_TaskExpandedNested(t *testing.T) {
+// TestHumaRichText_TicketExpandedNested proves expanded comments and related tickets
+// are converted too, not just the top-level ticket description.
+func TestHumaRichText_TicketExpandedNested(t *testing.T) {
 	e, err := setupTestEnv()
 	require.NoError(t, err)
 	token := humaTokenFor(t, &testuser1)
 
-	// A comment with HTML on task 1.
-	rec := humaRequest(t, e, http.MethodPost, "/api/v2/tasks/1/comments",
+	// A comment with HTML on ticket 1.
+	rec := humaRequest(t, e, http.MethodPost, "/api/v2/tickets/1/comments",
 		`{"comment":"<p>a <strong>bold</strong> comment</p>"}`, token, "")
 	require.Equal(t, http.StatusCreated, rec.Code, "body: %s", rec.Body.String())
 
-	// A subtask (related task) with an HTML description.
-	rec = humaRequest(t, e, http.MethodPost, "/api/v2/projects/1/tasks",
+	// A subticket (related ticket) with an HTML description.
+	rec = humaRequest(t, e, http.MethodPost, "/api/v2/projects/1/tickets",
 		`{"title":"sub","description":"<p>sub <strong>desc</strong></p>"}`, token, "")
 	require.Equal(t, http.StatusCreated, rec.Code, "body: %s", rec.Body.String())
 	subID, _ := decodeField(t, rec.Body.Bytes(), "title")
-	rec = humaRequest(t, e, http.MethodPost, "/api/v2/tasks/1/relations",
-		fmt.Sprintf(`{"other_task_id":%d,"relation_kind":"subtask"}`, subID), token, "")
+	rec = humaRequest(t, e, http.MethodPost, "/api/v2/tickets/1/relations",
+		fmt.Sprintf(`{"other_ticket_id":%d,"relation_kind":"subticket"}`, subID), token, "")
 	require.Equal(t, http.StatusCreated, rec.Code, "body: %s", rec.Body.String())
 
-	rec = humaRequest(t, e, http.MethodGet, "/api/v2/tasks/1?expand=comments&expand=subtasks&format=markdown", "", token, "")
+	rec = humaRequest(t, e, http.MethodGet, "/api/v2/tickets/1?expand=comments&expand=subtickets&format=markdown", "", token, "")
 	require.Equal(t, http.StatusOK, rec.Code, "body: %s", rec.Body.String())
 	body := rec.Body.String()
 	assert.Contains(t, body, "a **bold** comment", "expanded comment must be markdown")
-	assert.Contains(t, body, "sub **desc**", "related task description must be markdown")
+	assert.Contains(t, body, "sub **desc**", "related ticket description must be markdown")
 	assert.NotContains(t, body, "<strong>", "no nested HTML should leak")
 }
 

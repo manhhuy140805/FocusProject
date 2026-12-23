@@ -5,7 +5,7 @@ import {
 import type {Subscription} from '@/client/generated'
 
 export async function setSubscription(
-	entity: 'task' | 'project',
+	entity: 'ticket' | 'project',
 	entityID: number,
 	subscribed: boolean,
 ): Promise<Subscription | undefined> {

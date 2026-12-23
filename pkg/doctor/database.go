@@ -166,7 +166,7 @@ func checkDatabaseVersion(dbType string) CheckResult {
 }
 
 var paradeDBIndexes = []string{
-	"idx_tasks_paradedb",
+	"idx_tickets_paradedb",
 	"idx_projects_paradedb",
 	"idx_time_entries_paradedb",
 }

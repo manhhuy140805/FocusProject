@@ -34,12 +34,12 @@ func TestRelationsBasic(t *testing.T) {
 		e := setupTestEnv(t)
 
 		// Create parent (no relations)
-		parent := NewVTodo("rel-parent-1", "Parent Task").Build()
+		parent := NewVTodo("rel-parent-1", "Parent Ticket").Build()
 		rec := caldavPUT(t, e, "/dav/projects/36/rel-parent-1.ics", parent)
 		require.Equal(t, 201, rec.Code)
 
 		// Create child referencing parent
-		child := NewVTodo("rel-child-1", "Child Task").
+		child := NewVTodo("rel-child-1", "Child Ticket").
 			RelatedToParent("rel-parent-1").
 			Build()
 		rec = caldavPUT(t, e, "/dav/projects/36/rel-child-1.ics", child)
@@ -84,9 +84,9 @@ func TestRelationsBasic(t *testing.T) {
 }
 
 func TestRelationsReverseOrder(t *testing.T) {
-	t.Run("Child arrives before parent (Tasks.org pattern)", func(t *testing.T) {
+	t.Run("Child arrives before parent (Tickets.org pattern)", func(t *testing.T) {
 		// This is the most common real-world scenario:
-		// Tasks.org sends child with RELATED-TO;RELTYPE=PARENT but the parent
+		// Tickets.org sends child with RELATED-TO;RELTYPE=PARENT but the parent
 		// has NO RELATED-TO at all. The child may arrive before the parent.
 
 		e := setupTestEnv(t)
@@ -138,7 +138,7 @@ func TestRelationsReverseOrder(t *testing.T) {
 		assert.Contains(t, body, "SUMMARY:Multi Parent\n")
 		assert.Contains(t, body, "RELATED-TO;RELTYPE=CHILD:rev-mc1")
 		assert.Contains(t, body, "RELATED-TO;RELTYPE=CHILD:rev-mc2")
-		db.AssertMissing(t, "tasks", map[string]interface{}{"title": "DUMMY-UID-rev-mparent"})
+		db.AssertMissing(t, "tickets", map[string]interface{}{"title": "DUMMY-UID-rev-mparent"})
 		for _, child := range []string{
 			"rev-mc1",
 			"rev-mc2",
@@ -199,12 +199,12 @@ func TestRelationsCrossProject(t *testing.T) {
 	t.Run("Pre-existing cross-project relations from fixtures", func(t *testing.T) {
 		e := setupTestEnv(t)
 
-		// Task 45 (project 36) and task 46 (project 38) have cross-project relations in fixtures
-		rec := caldavGET(t, e, "/dav/projects/36/uid-caldav-test-parent-task-another-list.ics")
-		assert.Contains(t, rec.Body.String(), "RELATED-TO;RELTYPE=CHILD:uid-caldav-test-child-task-another-list")
+		// Ticket 45 (project 36) and ticket 46 (project 38) have cross-project relations in fixtures
+		rec := caldavGET(t, e, "/dav/projects/36/uid-caldav-test-parent-ticket-another-list.ics")
+		assert.Contains(t, rec.Body.String(), "RELATED-TO;RELTYPE=CHILD:uid-caldav-test-child-ticket-another-list")
 
-		rec = caldavGET(t, e, "/dav/projects/38/uid-caldav-test-child-task-another-list.ics")
-		assert.Contains(t, rec.Body.String(), "RELATED-TO;RELTYPE=PARENT:uid-caldav-test-parent-task-another-list")
+		rec = caldavGET(t, e, "/dav/projects/38/uid-caldav-test-child-ticket-another-list.ics")
+		assert.Contains(t, rec.Body.String(), "RELATED-TO;RELTYPE=PARENT:uid-caldav-test-parent-ticket-another-list")
 	})
 }
 
@@ -212,29 +212,29 @@ func TestRelationsDeletion(t *testing.T) {
 	t.Run("Deleting child removes relation from parent", func(t *testing.T) {
 		e := setupTestEnv(t)
 
-		// Task 41 is parent of task 43 and of task 44 in project 38 (from fixtures)
-		rec := caldavDELETE(t, e, "/dav/projects/36/uid-caldav-test-child-task.ics")
+		// Ticket 41 is parent of ticket 43 and of ticket 44 in project 38 (from fixtures)
+		rec := caldavDELETE(t, e, "/dav/projects/36/uid-caldav-test-child-ticket.ics")
 		assert.Equal(t, 204, rec.Code)
-		rec = caldavGET(t, e, "/dav/projects/36/uid-caldav-test-parent-task.ics")
-		assert.NotContains(t, rec.Body.String(), "RELATED-TO;RELTYPE=CHILD:uid-caldav-test-child-task\n")
-		assert.Contains(t, rec.Body.String(), "RELATED-TO;RELTYPE=CHILD:uid-caldav-test-child-task-2\n")
+		rec = caldavGET(t, e, "/dav/projects/36/uid-caldav-test-parent-ticket.ics")
+		assert.NotContains(t, rec.Body.String(), "RELATED-TO;RELTYPE=CHILD:uid-caldav-test-child-ticket\n")
+		assert.Contains(t, rec.Body.String(), "RELATED-TO;RELTYPE=CHILD:uid-caldav-test-child-ticket-2\n")
 
-		rec = caldavDELETE(t, e, "/dav/projects/38/uid-caldav-test-child-task-2.ics")
+		rec = caldavDELETE(t, e, "/dav/projects/38/uid-caldav-test-child-ticket-2.ics")
 		assert.Equal(t, 204, rec.Code)
-		rec = caldavGET(t, e, "/dav/projects/36/uid-caldav-test-parent-task.ics")
+		rec = caldavGET(t, e, "/dav/projects/36/uid-caldav-test-parent-ticket.ics")
 		assert.NotContains(t, rec.Body.String(), "RELATED-TO")
 	})
 
 	t.Run("Deleting parent removes relation from child", func(t *testing.T) {
 		e := setupTestEnv(t)
 
-		// Delete parent task 41
-		rec := caldavDELETE(t, e, "/dav/projects/36/uid-caldav-test-parent-task.ics")
+		// Delete parent ticket 41
+		rec := caldavDELETE(t, e, "/dav/projects/36/uid-caldav-test-parent-ticket.ics")
 		assert.Equal(t, 204, rec.Code)
 
 		// Child should no longer reference deleted parent
-		rec = caldavGET(t, e, "/dav/projects/36/uid-caldav-test-child-task.ics")
-		assert.NotContains(t, rec.Body.String(), "RELATED-TO;RELTYPE=PARENT:uid-caldav-test-parent-task",
+		rec = caldavGET(t, e, "/dav/projects/36/uid-caldav-test-child-ticket.ics")
+		assert.NotContains(t, rec.Body.String(), "RELATED-TO;RELTYPE=PARENT:uid-caldav-test-parent-ticket",
 			"Child should not reference deleted parent")
 	})
 }
@@ -289,7 +289,7 @@ func TestRelationsTheServerCannotStoreAreDropped(t *testing.T) {
 		assert.NotContains(t, body, "RELATED-TO;RELTYPE=PARENT")
 	})
 
-	t.Run("a relation to the task itself", func(t *testing.T) {
+	t.Run("a relation to the ticket itself", func(t *testing.T) {
 		e := setupTestEnv(t)
 		rec := caldavPUT(t, e, "/dav/projects/36/self-rel.ics", NewVTodo("self-rel", "Self").RelatedToParent("self-rel").Build())
 		require.Equal(t, 201, rec.Code)

@@ -108,12 +108,12 @@ type User struct {
 	Issuer  string `xorm:"text null" json:"-"`
 	Subject string `xorm:"text null" json:"-"`
 
-	EmailRemindersEnabled        bool   `xorm:"bool default true" json:"-"`
-	DiscoverableByName           bool   `xorm:"bool default false index" json:"-"`
-	DiscoverableByEmail          bool   `xorm:"bool default false index" json:"-"`
-	OverdueTasksRemindersEnabled bool   `xorm:"bool default true index" json:"-"`
-	OverdueTasksRemindersTime    string `xorm:"varchar(5) not null default '09:00'" json:"-"`
-	DefaultProjectID             int64  `xorm:"bigint null index" json:"-"`
+	EmailRemindersEnabled          bool   `xorm:"bool default true" json:"-"`
+	DiscoverableByName             bool   `xorm:"bool default false index" json:"-"`
+	DiscoverableByEmail            bool   `xorm:"bool default false index" json:"-"`
+	OverdueTicketsRemindersEnabled bool   `xorm:"bool default true index" json:"-"`
+	OverdueTicketsRemindersTime    string `xorm:"varchar(5) not null default '09:00'" json:"-"`
+	DefaultProjectID               int64  `xorm:"bigint null index" json:"-"`
 	// BotOwnerID is the ID of the owning (human) user if this user is a bot.
 	// A non-zero value means this user is a bot and cannot authenticate via password.
 	BotOwnerID int64  `xorm:"bigint null index" json:"bot_owner_id,omitempty" readOnly:"true" doc:"The id of the owning (human) user. Set by the server on creation; a non-zero value means this user is a bot."`
@@ -132,9 +132,9 @@ type User struct {
 
 	ExportFileID int64 `xorm:"bigint null index" json:"-"`
 
-	// A timestamp when this task was created. You cannot change this value.
+	// A timestamp when this ticket was created. You cannot change this value.
 	Created time.Time `xorm:"created not null" json:"created" readOnly:"true" doc:"A timestamp when this user was created. You cannot change this value."`
-	// A timestamp when this task was last updated. You cannot change this value.
+	// A timestamp when this ticket was last updated. You cannot change this value.
 	Updated time.Time `xorm:"updated not null" json:"updated" readOnly:"true" doc:"A timestamp when this user was last updated. You cannot change this value."`
 
 	web.Auth `xorm:"-" json:"-"`
@@ -469,8 +469,8 @@ func getUser(s *xorm.Session, user *User, withEmail bool) (userOut *User, err er
 }
 
 func finishLoadedUser(u *User) error {
-	if u.OverdueTasksRemindersTime == "" {
-		u.OverdueTasksRemindersTime = "09:00"
+	if u.OverdueTicketsRemindersTime == "" {
+		u.OverdueTicketsRemindersTime = "09:00"
 	}
 
 	if u.Status == StatusDisabled {
@@ -715,12 +715,12 @@ var baseUserUpdateColumns = [...]string{
 	"email_reminders_enabled",
 	"discoverable_by_name",
 	"discoverable_by_email",
-	"overdue_tasks_reminders_enabled",
+	"overdue_tickets_reminders_enabled",
 	"default_project_id",
 	"week_start",
 	"language",
 	"timezone",
-	"overdue_tasks_reminders_time",
+	"overdue_tickets_reminders_time",
 	"extra_settings_links",
 }
 

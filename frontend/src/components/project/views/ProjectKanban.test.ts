@@ -6,20 +6,20 @@ import draggable from 'zhyswan-vuedraggable'
 import {QueryClient, VueQueryPlugin} from '@tanstack/vue-query'
 
 const sdk = vi.hoisted(() => ({
-	projectViewBucketsTasksList: vi.fn(),
-	projectViewTasksList: vi.fn(),
+	projectViewBucketsTicketsList: vi.fn(),
+	projectViewTicketsList: vi.fn(),
 	bucketsUpdate: vi.fn(),
-	tasksCreate: vi.fn(),
-	taskBucketUpdate: vi.fn(),
-	tasksPositionUpdate: vi.fn(),
+	ticketsCreate: vi.fn(),
+	ticketBucketUpdate: vi.fn(),
+	ticketsPositionUpdate: vi.fn(),
 }))
-const {projectViewBucketsTasksList: loadBoard, projectViewTasksList: loadBucketPage, bucketsUpdate: updateBucket} = sdk
+const {projectViewBucketsTicketsList: loadBoard, projectViewTicketsList: loadBucketPage, bucketsUpdate: updateBucket} = sdk
 
 // Asymmetric positions: the midpoint between the neighbours must differ from the dragged bucket's own position.
 const buckets = [
-	{id: 1, title: 'First', position: 100, tasks: [{id: 11, title: 'Task 11'}], count: 1, limit: 0},
-	{id: 2, title: 'Second', position: 250, tasks: [], count: 0, limit: 0},
-	{id: 3, title: 'Third', position: 300, tasks: [], count: 0, limit: 0},
+	{id: 1, title: 'First', position: 100, tickets: [{id: 11, title: 'Ticket 11'}], count: 1, limit: 0},
+	{id: 2, title: 'Second', position: 250, tickets: [], count: 0, limit: 0},
+	{id: 3, title: 'Third', position: 300, tickets: [], count: 0, limit: 0},
 ]
 
 vi.mock('@/client/generated', () => sdk)
@@ -47,15 +47,15 @@ vi.mock('@/composables/useCurrentProject', () => ({
 
 const drop = vi.hoisted(() => ({
 	result: {moved: false, targetProjectId: null as number | null},
-	task: {id: 11, title: 'Task 11'},
+	ticket: {id: 11, title: 'Ticket 11'},
 }))
-vi.mock('@/composables/useTaskDragToProject', () => ({
-	useTaskDragToProject: () => ({
-		handleTaskDropToProject: async (
+vi.mock('@/composables/useTicketDragToProject', () => ({
+	useTicketDragToProject: () => ({
+		handleTicketDropToProject: async (
 			_e: unknown,
-			onSuccess?: (task: unknown, targetProjectId: number) => void,
+			onSuccess?: (ticket: unknown, targetProjectId: number) => void,
 		) => {
-			if (drop.result.moved) onSuccess?.(drop.task, drop.result.targetProjectId!)
+			if (drop.result.moved) onSuccess?.(drop.ticket, drop.result.targetProjectId!)
 			return drop.result
 		},
 	}),
@@ -65,7 +65,7 @@ vi.mock('@/stores/auth', () => ({
 	useAuthStore: () => ({
 		settings: {
 			frontend_settings: {
-				always_show_bucket_task_count: false,
+				always_show_bucket_ticket_count: false,
 				quick_add_magic_mode: 'vikunja',
 				quick_add_default_reminders: [],
 			},
@@ -133,7 +133,7 @@ async function mountKanban(
 	return wrapper
 }
 
-// vuedraggable is stubbed away by shallowMount, but the add task control lives in its footer slot.
+// vuedraggable is stubbed away by shallowMount, but the add ticket control lives in its footer slot.
 const DRAGGABLE_STUB = {
 	props: ['modelValue'],
 	template: '<ul><template v-for="(element, index) in modelValue"><slot name="item" :element="element" :index="index" /></template><slot name="footer" /></ul>',
@@ -146,29 +146,29 @@ function dragEndEvent(bucketId: string) {
 	return {item, newIndex: 42}
 }
 
-function taskDragEndEvent(taskId: number, bucketIndex = 0) {
+function ticketDragEndEvent(ticketId: number, bucketIndex = 0) {
 	const item = document.createElement('li')
-	item.dataset.taskId = String(taskId)
+	item.dataset.ticketId = String(ticketId)
 	const list = document.createElement('ul')
 	list.dataset.bucketIndex = String(bucketIndex)
 	return {item, to: list, from: list, originalEvent: new MouseEvent('mouseup'), newIndex: 0}
 }
 
-function taskDropEvent(taskId: number, fromIndex: number, toIndex: number) {
-	const event = taskDragEndEvent(taskId, fromIndex)
+function ticketDropEvent(ticketId: number, fromIndex: number, toIndex: number) {
+	const event = ticketDragEndEvent(ticketId, fromIndex)
 	const to = document.createElement('ul')
 	to.dataset.bucketIndex = String(toIndex)
 	return {...event, to}
 }
 
-// The bucket draggable comes first, each bucket renders its own task draggable after it.
-function taskDraggable(wrapper: Awaited<ReturnType<typeof mountKanban>>) {
+// The bucket draggable comes first, each bucket renders its own ticket draggable after it.
+function ticketDraggable(wrapper: Awaited<ReturnType<typeof mountKanban>>) {
 	return wrapper.findAllComponents(draggable)[1]
 }
 
 function cachedBoard() {
 	const entries = queryClient.getQueriesData<{
-		buckets: {id: number, tasks: {id: number}[], count: number}[],
+		buckets: {id: number, tickets: {id: number}[], count: number}[],
 	}>({queryKey: ['kanban']})
 	return entries[0][1]
 }
@@ -178,29 +178,29 @@ function boardFor(view: number) {
 		.find(([key]) => key[2] === view)?.[1]
 }
 
-function taskIds(board: BoardData | undefined, bucketIndex: number) {
-	return board?.buckets[bucketIndex].tasks.map(task => task.id)
+function ticketIds(board: BoardData | undefined, bucketIndex: number) {
+	return board?.buckets[bucketIndex].tickets.map(ticket => ticket.id)
 }
 
 type KanbanVm = {
-	updateTasks: (bucketId: number, tasks: unknown[]) => void,
+	updateTickets: (bucketId: number, tickets: unknown[]) => void,
 	dragLocked: boolean,
 }
 
-function dragTaskAcross(
+function dragTicketAcross(
 	wrapper: Awaited<ReturnType<typeof mountKanban>>,
-	taskId: number,
+	ticketId: number,
 	fromIndex: number,
 	toIndex: number,
 ) {
 	const vm = wrapper.vm as unknown as KanbanVm
 	const board = boardFor(10)!
-	const task = board.buckets[fromIndex].tasks.find(item => item.id === taskId)!
-	const list = taskDraggable(wrapper)
-	list.vm.$emit('start', taskDragEndEvent(taskId, fromIndex))
-	vm.updateTasks(board.buckets[fromIndex].id, [])
-	vm.updateTasks(board.buckets[toIndex].id, [task])
-	list.vm.$emit('end', taskDropEvent(taskId, fromIndex, toIndex))
+	const ticket = board.buckets[fromIndex].tickets.find(item => item.id === ticketId)!
+	const list = ticketDraggable(wrapper)
+	list.vm.$emit('start', ticketDragEndEvent(ticketId, fromIndex))
+	vm.updateTickets(board.buckets[fromIndex].id, [])
+	vm.updateTickets(board.buckets[toIndex].id, [ticket])
+	list.vm.$emit('end', ticketDropEvent(ticketId, fromIndex, toIndex))
 }
 
 describe('ProjectKanban', () => {
@@ -211,11 +211,11 @@ describe('ProjectKanban', () => {
 		loadBoard.mockResolvedValue({data: {items: buckets}})
 		loadBucketPage.mockClear()
 		loadBucketPage.mockResolvedValue({data: {items: []}})
-		sdk.tasksCreate.mockReset()
-		sdk.taskBucketUpdate.mockReset()
-		sdk.taskBucketUpdate.mockResolvedValue({data: {task_id: 11, bucket_id: 2}})
-		sdk.tasksPositionUpdate.mockReset()
-		sdk.tasksPositionUpdate.mockResolvedValue({data: {task_id: 11, position: 1}})
+		sdk.ticketsCreate.mockReset()
+		sdk.ticketBucketUpdate.mockReset()
+		sdk.ticketBucketUpdate.mockResolvedValue({data: {ticket_id: 11, bucket_id: 2}})
+		sdk.ticketsPositionUpdate.mockReset()
+		sdk.ticketsPositionUpdate.mockResolvedValue({data: {ticket_id: 11, position: 1}})
 		drop.result = {moved: false, targetProjectId: null}
 		project.views = [defaultView]
 		vi.mocked(error).mockClear()
@@ -223,16 +223,16 @@ describe('ProjectKanban', () => {
 
 	it('shows the limit on headers when one is set and hides bare counts by default', async () => {
 		loadBoard.mockResolvedValue({data: {items: [{...buckets[0], limit: 5}, buckets[1], buckets[2]]}})
-		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TaskDraggable: DRAGGABLE_STUB})
+		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TicketDraggable: DRAGGABLE_STUB})
 
 		const columns = wrapper.findAll('.bucket[data-bucket-id]')
 		expect(columns[0].get('.limit').text()).toContain('1/5')
 		expect(columns[1].find('.limit').exists()).toBe(false)
 	})
 
-	it('renders a colored top bar and the task count for every bucket', async () => {
+	it('renders a colored top bar and the ticket count for every bucket', async () => {
 		loadBoard.mockResolvedValue({data: {items: [{...buckets[0], count: 4}, buckets[1], buckets[2]]}})
-		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TaskDraggable: DRAGGABLE_STUB})
+		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TicketDraggable: DRAGGABLE_STUB})
 
 		const columns = wrapper.findAll('.bucket[data-bucket-id]')
 		expect(columns).toHaveLength(3)
@@ -241,8 +241,8 @@ describe('ProjectKanban', () => {
 		expect(columns[1].get('.bucket-count').text()).toBe('0')
 	})
 
-	it('puts the add task control directly under the bucket title', async () => {
-		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TaskDraggable: DRAGGABLE_STUB})
+	it('puts the add ticket control directly under the bucket title', async () => {
+		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TicketDraggable: DRAGGABLE_STUB})
 
 		const bucket = wrapper.findAll('.bucket[data-bucket-id]')[0]
 		const header = bucket.get('.bucket-header')
@@ -275,36 +275,36 @@ describe('ProjectKanban', () => {
 		expect(wrapper.find('.new-bucket').exists()).toBe(true)
 	})
 
-	it('does not load another bucket page while a task is dragged out of the bucket', async () => {
+	it('does not load another bucket page while a ticket is dragged out of the bucket', async () => {
 		const wrapper = await mountKanban()
 		// The scroll handler is wired through vuedraggable's component-data, which the stub does not render.
 		const vm = wrapper.vm as unknown as {
-			updateTasks: (bucketId: number, tasks: unknown[]) => void,
-			handleTaskContainerScroll: (id: number, el: HTMLElement) => void,
+			updateTickets: (bucketId: number, tickets: unknown[]) => void,
+			handleTicketContainerScroll: (id: number, el: HTMLElement) => void,
 		}
 
-		vm.updateTasks(1, [])
-		vm.handleTaskContainerScroll(1, document.createElement('div'))
+		vm.updateTickets(1, [])
+		vm.handleTicketContainerScroll(1, document.createElement('div'))
 		await flushPromises()
 
 		expect(loadBucketPage).not.toHaveBeenCalled()
 	})
 
-	it('marks the board as dragging while a task is dragged', async () => {
-		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TaskDraggable: DRAGGABLE_STUB})
-		const event = taskDragEndEvent(11)
+	it('marks the board as dragging while a ticket is dragged', async () => {
+		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TicketDraggable: DRAGGABLE_STUB})
+		const event = ticketDragEndEvent(11)
 
-		taskDraggable(wrapper).vm.$emit('start', event)
+		ticketDraggable(wrapper).vm.$emit('start', event)
 		await nextTick()
 		expect(wrapper.find('.kanban').classes()).toContain('is-dragging')
 
-		taskDraggable(wrapper).vm.$emit('end', event)
+		ticketDraggable(wrapper).vm.$emit('end', event)
 		await flushPromises()
 		expect(wrapper.find('.kanban').classes()).not.toContain('is-dragging')
 	})
 
 	it('marks the board as dragging while a bucket is dragged', async () => {
-		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TaskDraggable: DRAGGABLE_STUB})
+		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TicketDraggable: DRAGGABLE_STUB})
 
 		wrapper.findAllComponents(draggable)[0].vm.$emit('start')
 		await nextTick()
@@ -315,67 +315,67 @@ describe('ProjectKanban', () => {
 		expect(wrapper.find('.kanban').classes()).not.toContain('is-dragging')
 	})
 
-	it('does not refetch the board after a task was dropped on another project', async () => {
-		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TaskDraggable: DRAGGABLE_STUB})
+	it('does not refetch the board after a ticket was dropped on another project', async () => {
+		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TicketDraggable: DRAGGABLE_STUB})
 		drop.result = {moved: true, targetProjectId: 2}
 		loadBoard.mockClear()
 
-		taskDraggable(wrapper).vm.$emit('end', taskDragEndEvent(11))
+		ticketDraggable(wrapper).vm.$emit('end', ticketDragEndEvent(11))
 		await flushPromises()
 
 		expect(loadBoard).not.toHaveBeenCalled()
 	})
 
-	it('drops the card from a saved filter board when the task moved to another project', async () => {
-		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TaskDraggable: DRAGGABLE_STUB}, -2)
+	it('drops the card from a saved filter board when the ticket moved to another project', async () => {
+		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TicketDraggable: DRAGGABLE_STUB}, -2)
 		drop.result = {moved: true, targetProjectId: 2}
 
-		taskDraggable(wrapper).vm.$emit('end', taskDragEndEvent(11))
+		ticketDraggable(wrapper).vm.$emit('end', ticketDragEndEvent(11))
 		await flushPromises()
 
-		expect(cachedBoard()?.buckets[0].tasks).toEqual([])
+		expect(cachedBoard()?.buckets[0].tickets).toEqual([])
 		expect(cachedBoard()?.buckets[0].count).toBe(0)
 	})
 
-	it('leaves a real project board to the mutation when the task moved to another project', async () => {
-		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TaskDraggable: DRAGGABLE_STUB})
+	it('leaves a real project board to the mutation when the ticket moved to another project', async () => {
+		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TicketDraggable: DRAGGABLE_STUB})
 		drop.result = {moved: true, targetProjectId: 2}
 
-		taskDraggable(wrapper).vm.$emit('end', taskDragEndEvent(11))
+		ticketDraggable(wrapper).vm.$emit('end', ticketDragEndEvent(11))
 		await flushPromises()
 
-		expect(cachedBoard()?.buckets[0].tasks).toHaveLength(1)
+		expect(cachedBoard()?.buckets[0].tickets).toHaveLength(1)
 		expect(cachedBoard()?.buckets[0].count).toBe(1)
 	})
 
-	it('re-enables the add task input once the create settles, without a board request', async () => {
-		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TaskDraggable: DRAGGABLE_STUB})
+	it('re-enables the add ticket input once the create settles, without a board request', async () => {
+		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TicketDraggable: DRAGGABLE_STUB})
 		let resolveCreate!: (value: unknown) => void
-		sdk.tasksCreate.mockImplementation(() => new Promise(resolve => { resolveCreate = resolve }))
+		sdk.ticketsCreate.mockImplementation(() => new Promise(resolve => { resolveCreate = resolve }))
 
-		;(wrapper.vm as unknown as {toggleShowNewTaskInput: (id: number) => void}).toggleShowNewTaskInput(1)
+		;(wrapper.vm as unknown as {toggleShowNewTicketInput: (id: number) => void}).toggleShowNewTicketInput(1)
 		await nextTick()
-		await wrapper.find('.bucket-footer input').setValue('New task')
+		await wrapper.find('.bucket-footer input').setValue('New ticket')
 		await wrapper.find('.bucket-footer input').trigger('keyup.enter')
 		await flushPromises()
 		expect(wrapper.find('.bucket-footer input').attributes('disabled')).toBeDefined()
 
 		loadBoard.mockClear()
-		resolveCreate({data: {id: 12, title: 'New task', project_id: 1, bucket_id: 1}})
+		resolveCreate({data: {id: 12, title: 'New ticket', project_id: 1, bucket_id: 1}})
 		await flushPromises()
 
 		expect(wrapper.find('.bucket-footer input').attributes('disabled')).toBeUndefined()
 		expect(loadBoard).not.toHaveBeenCalled()
 	})
 
-	it('closes the add task input when the created task fills the bucket limit', async () => {
+	it('closes the add ticket input when the created ticket fills the bucket limit', async () => {
 		loadBoard.mockResolvedValue({data: {items: [{...buckets[0], count: 1, limit: 2}, buckets[1], buckets[2]]}})
-		sdk.tasksCreate.mockResolvedValue({data: {id: 12, title: 'New task', project_id: 1, bucket_id: 1}})
-		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TaskDraggable: DRAGGABLE_STUB})
+		sdk.ticketsCreate.mockResolvedValue({data: {id: 12, title: 'New ticket', project_id: 1, bucket_id: 1}})
+		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TicketDraggable: DRAGGABLE_STUB})
 
-		;(wrapper.vm as unknown as {toggleShowNewTaskInput: (id: number) => void}).toggleShowNewTaskInput(1)
+		;(wrapper.vm as unknown as {toggleShowNewTicketInput: (id: number) => void}).toggleShowNewTicketInput(1)
 		await nextTick()
-		await wrapper.find('.bucket-footer input').setValue('New task')
+		await wrapper.find('.bucket-footer input').setValue('New ticket')
 		await wrapper.find('.bucket-footer input').trigger('keyup.enter')
 		await flushPromises()
 
@@ -390,17 +390,17 @@ describe('ProjectKanban', () => {
 		expect(updateBucket).not.toHaveBeenCalled()
 	})
 
-	it('moves a task released over the lower part of an empty bucket', async () => {
-		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TaskDraggable: DRAGGABLE_STUB})
-		const taskList = taskDraggable(wrapper)
+	it('moves a ticket released over the lower part of an empty bucket', async () => {
+		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TicketDraggable: DRAGGABLE_STUB})
+		const ticketList = ticketDraggable(wrapper)
 		const sourceItem = document.createElement('li')
-		sourceItem.dataset.taskId = '11'
+		sourceItem.dataset.ticketId = '11'
 		const sourceList = document.createElement('ul')
 		sourceList.dataset.bucketIndex = '0'
-		taskList.vm.$emit('start', {item: sourceItem, from: sourceList})
+		ticketList.vm.$emit('start', {item: sourceItem, from: sourceList})
 		// Sortable ignores the last dragover after a same-list swap and reports the source list as the drop target.
 		const targetList = document.createElement('ul')
-		targetList.className = 'tasks'
+		targetList.className = 'tickets'
 		targetList.dataset.bucketIndex = '1'
 		const lowerPart = document.createElement('div')
 		targetList.append(lowerPart)
@@ -409,53 +409,53 @@ describe('ProjectKanban', () => {
 		document.elementFromPoint = elementFromPoint
 		document.dispatchEvent(new MouseEvent('dragover', {clientX: 120, clientY: 340}))
 
-		taskList.vm.$emit('end', {item: sourceItem, from: sourceList, to: sourceList, originalEvent: new MouseEvent('drop'), newIndex: 0})
+		ticketList.vm.$emit('end', {item: sourceItem, from: sourceList, to: sourceList, originalEvent: new MouseEvent('drop'), newIndex: 0})
 		await flushPromises()
 
 		expect(elementFromPoint).toHaveBeenCalledWith(120, 340)
-		expect(sdk.taskBucketUpdate).toHaveBeenCalledWith(expect.objectContaining({
+		expect(sdk.ticketBucketUpdate).toHaveBeenCalledWith(expect.objectContaining({
 			path: {project: 1, view: 10, bucket: 2},
-			body: {task_id: 11},
+			body: {ticket_id: 11},
 		}))
 		targetList.remove()
 		delete (document as {elementFromPoint?: unknown}).elementFromPoint
 	})
 
 	it('rolls back a cross-bucket drop rejected by the bucket limit and notifies', async () => {
-		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TaskDraggable: DRAGGABLE_STUB})
+		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TicketDraggable: DRAGGABLE_STUB})
 		const before = JSON.parse(JSON.stringify(cachedBoard()))
 		const failure = Object.assign(new Error('bucket limit'), {status: 412, code: 10004})
-		sdk.taskBucketUpdate.mockRejectedValue(failure)
+		sdk.ticketBucketUpdate.mockRejectedValue(failure)
 		loadBoard.mockClear()
 
-		dragTaskAcross(wrapper, 11, 0, 1)
+		dragTicketAcross(wrapper, 11, 0, 1)
 		await flushPromises()
 
-		expect(sdk.taskBucketUpdate).toHaveBeenCalledWith({
+		expect(sdk.ticketBucketUpdate).toHaveBeenCalledWith({
 			path: {project: 1, view: 10, bucket: 2},
-			body: {task_id: 11},
+			body: {ticket_id: 11},
 		})
 		expect(error).toHaveBeenCalledWith(failure)
 		expect(cachedBoard()).toEqual(before)
-		expect(wrapper.findAll('.bucket')[0].findAll('.task-item')).toHaveLength(1)
-		expect(wrapper.findAll('.bucket')[1].findAll('.task-item')).toHaveLength(0)
-		expect(sdk.tasksPositionUpdate).not.toHaveBeenCalled()
+		expect(wrapper.findAll('.bucket')[0].findAll('.ticket-item')).toHaveLength(1)
+		expect(wrapper.findAll('.bucket')[1].findAll('.ticket-item')).toHaveLength(0)
+		expect(sdk.ticketsPositionUpdate).not.toHaveBeenCalled()
 		expect(loadBoard).not.toHaveBeenCalled()
 	})
 
 	it('rolls back a cross-bucket drop when the network fails', async () => {
-		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TaskDraggable: DRAGGABLE_STUB})
+		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TicketDraggable: DRAGGABLE_STUB})
 		const before = JSON.parse(JSON.stringify(cachedBoard()))
 		const failure = new TypeError('Failed to fetch')
-		sdk.taskBucketUpdate.mockRejectedValue(failure)
+		sdk.ticketBucketUpdate.mockRejectedValue(failure)
 
-		dragTaskAcross(wrapper, 11, 0, 1)
+		dragTicketAcross(wrapper, 11, 0, 1)
 		await flushPromises()
 
 		expect(error).toHaveBeenCalledWith(failure)
 		expect(cachedBoard()).toEqual(before)
-		expect(wrapper.findAll('.bucket')[0].findAll('.task-item')).toHaveLength(1)
-		expect(wrapper.findAll('.bucket')[1].findAll('.task-item')).toHaveLength(0)
+		expect(wrapper.findAll('.bucket')[0].findAll('.ticket-item')).toHaveLength(1)
+		expect(wrapper.findAll('.bucket')[1].findAll('.ticket-item')).toHaveLength(0)
 	})
 
 	it('rolls back an intra-bucket reorder when the position request fails', async () => {
@@ -468,42 +468,42 @@ describe('ProjectKanban', () => {
 						position: 100,
 						count: 3,
 						limit: 0,
-						tasks: [
-							{id: 11, title: 'Task 11', position: 100},
-							{id: 12, title: 'Task 12', position: 250},
-							{id: 13, title: 'Task 13', position: 300},
+						tickets: [
+							{id: 11, title: 'Ticket 11', position: 100},
+							{id: 12, title: 'Ticket 12', position: 250},
+							{id: 13, title: 'Ticket 13', position: 300},
 						],
 					},
-					{id: 2, title: 'Second', position: 250, count: 0, limit: 0, tasks: []},
-					{id: 3, title: 'Third', position: 300, count: 0, limit: 0, tasks: []},
+					{id: 2, title: 'Second', position: 250, count: 0, limit: 0, tickets: []},
+					{id: 3, title: 'Third', position: 300, count: 0, limit: 0, tickets: []},
 				],
 			},
 		})
-		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TaskDraggable: DRAGGABLE_STUB})
+		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TicketDraggable: DRAGGABLE_STUB})
 		const before = JSON.parse(JSON.stringify(cachedBoard()))
 		const failure = new TypeError('Failed to fetch')
-		sdk.tasksPositionUpdate.mockRejectedValue(failure)
+		sdk.ticketsPositionUpdate.mockRejectedValue(failure)
 		const vm = wrapper.vm as unknown as KanbanVm
-		const [first, second, third] = boardFor(10)!.buckets[0].tasks
-		const list = taskDraggable(wrapper)
+		const [first, second, third] = boardFor(10)!.buckets[0].tickets
+		const list = ticketDraggable(wrapper)
 
-		list.vm.$emit('start', taskDragEndEvent(13, 0))
-		vm.updateTasks(1, [first, third, second])
-		list.vm.$emit('end', taskDragEndEvent(13, 0))
+		list.vm.$emit('start', ticketDragEndEvent(13, 0))
+		vm.updateTickets(1, [first, third, second])
+		list.vm.$emit('end', ticketDragEndEvent(13, 0))
 		await flushPromises()
 
-		expect(sdk.tasksPositionUpdate).toHaveBeenCalledWith({
-			path: {task: 13},
+		expect(sdk.ticketsPositionUpdate).toHaveBeenCalledWith({
+			path: {ticket: 13},
 			body: {project_view_id: 10, position: 175},
 		})
-		expect(sdk.taskBucketUpdate).not.toHaveBeenCalled()
+		expect(sdk.ticketBucketUpdate).not.toHaveBeenCalled()
 		expect(error).toHaveBeenCalledWith(failure)
 		expect(cachedBoard()).toEqual(before)
-		expect(wrapper.findAll('.bucket')[0].findAll('.task-item')
-			.map(item => item.attributes('data-task-id'))).toEqual(['11', '12', '13'])
+		expect(wrapper.findAll('.bucket')[0].findAll('.ticket-item')
+			.map(item => item.attributes('data-ticket-id'))).toEqual(['11', '12', '13'])
 	})
 
-	it('moves a task into the done bucket and reconciles the other cached views without refetching', async () => {
+	it('moves a ticket into the done bucket and reconciles the other cached views without refetching', async () => {
 		const doneView: TestView = {
 			id: 10,
 			view_kind: 'kanban',
@@ -520,32 +520,32 @@ describe('ProjectKanban', () => {
 		}
 		project.views = [doneView, otherView]
 		const wrapper = await mountKanban(
-			{BucketDraggable: DRAGGABLE_STUB, TaskDraggable: DRAGGABLE_STUB},
+			{BucketDraggable: DRAGGABLE_STUB, TicketDraggable: DRAGGABLE_STUB},
 			1,
 			doneView,
 		)
 		queryClient.setQueryData(kanbanKeys.board(1, 5), {
 			buckets: [
-				normalizeBucket({id: 4, count: 1, tasks: [{id: 11, project_id: 1, done: false, position: 100}]}),
-				normalizeBucket({id: 5, count: 0, tasks: []}),
+				normalizeBucket({id: 4, count: 1, tickets: [{id: 11, project_id: 1, done: false, position: 100}]}),
+				normalizeBucket({id: 5, count: 0, tickets: []}),
 			],
 		})
-		sdk.taskBucketUpdate.mockResolvedValue({
-			data: {bucket_id: 2, task: {id: 11, project_id: 1, done: true, bucket_id: 2}},
+		sdk.ticketBucketUpdate.mockResolvedValue({
+			data: {bucket_id: 2, ticket: {id: 11, project_id: 1, done: true, bucket_id: 2}},
 		})
 		loadBoard.mockClear()
 
-		dragTaskAcross(wrapper, 11, 0, 1)
+		dragTicketAcross(wrapper, 11, 0, 1)
 		await flushPromises()
 
-		expect(taskIds(boardFor(10), 0)).toEqual([])
-		expect(boardFor(10)?.buckets[1].tasks).toMatchObject([{id: 11, done: true}])
-		expect(taskIds(boardFor(5), 0)).toEqual([])
-		expect(boardFor(5)?.buckets[1].tasks).toMatchObject([{id: 11, done: true}])
+		expect(ticketIds(boardFor(10), 0)).toEqual([])
+		expect(boardFor(10)?.buckets[1].tickets).toMatchObject([{id: 11, done: true}])
+		expect(ticketIds(boardFor(5), 0)).toEqual([])
+		expect(boardFor(5)?.buckets[1].tickets).toMatchObject([{id: 11, done: true}])
 		expect(loadBoard).not.toHaveBeenCalled()
 	})
 
-	it('moves a task out of the done bucket and clears done in the other cached views', async () => {
+	it('moves a ticket out of the done bucket and clears done in the other cached views', async () => {
 		const doneView: TestView = {
 			id: 10,
 			view_kind: 'kanban',
@@ -563,65 +563,65 @@ describe('ProjectKanban', () => {
 		loadBoard.mockResolvedValue({
 			data: {
 				items: [
-					{id: 1, title: 'First', position: 100, count: 0, limit: 0, tasks: []},
+					{id: 1, title: 'First', position: 100, count: 0, limit: 0, tickets: []},
 					{
 						id: 2,
 						title: 'Second',
 						position: 250,
 						count: 1,
 						limit: 0,
-						tasks: [{id: 11, title: 'Task 11', position: 100, done: true}],
+						tickets: [{id: 11, title: 'Ticket 11', position: 100, done: true}],
 					},
-					{id: 3, title: 'Third', position: 300, count: 0, limit: 0, tasks: []},
+					{id: 3, title: 'Third', position: 300, count: 0, limit: 0, tickets: []},
 				],
 			},
 		})
 		project.views = [doneView, otherView]
 		const wrapper = await mountKanban(
-			{BucketDraggable: DRAGGABLE_STUB, TaskDraggable: DRAGGABLE_STUB},
+			{BucketDraggable: DRAGGABLE_STUB, TicketDraggable: DRAGGABLE_STUB},
 			1,
 			doneView,
 		)
 		queryClient.setQueryData(kanbanKeys.board(1, 5), {
 			buckets: [
-				normalizeBucket({id: 4, count: 0, tasks: []}),
-				normalizeBucket({id: 5, count: 1, tasks: [{id: 11, project_id: 1, done: true, position: 100}]}),
+				normalizeBucket({id: 4, count: 0, tickets: []}),
+				normalizeBucket({id: 5, count: 1, tickets: [{id: 11, project_id: 1, done: true, position: 100}]}),
 			],
 		})
-		sdk.taskBucketUpdate.mockResolvedValue({
-			data: {bucket_id: 1, task: {id: 11, project_id: 1, done: false, bucket_id: 1}},
+		sdk.ticketBucketUpdate.mockResolvedValue({
+			data: {bucket_id: 1, ticket: {id: 11, project_id: 1, done: false, bucket_id: 1}},
 		})
 		loadBoard.mockClear()
 
-		dragTaskAcross(wrapper, 11, 1, 0)
+		dragTicketAcross(wrapper, 11, 1, 0)
 		await flushPromises()
 
-		expect(boardFor(10)?.buckets[0].tasks).toMatchObject([{id: 11, done: false}])
-		expect(taskIds(boardFor(10), 1)).toEqual([])
-		expect(boardFor(5)?.buckets[0].tasks).toMatchObject([{id: 11, done: false}])
-		expect(taskIds(boardFor(5), 1)).toEqual([])
+		expect(boardFor(10)?.buckets[0].tickets).toMatchObject([{id: 11, done: false}])
+		expect(ticketIds(boardFor(10), 1)).toEqual([])
+		expect(boardFor(5)?.buckets[0].tickets).toMatchObject([{id: 11, done: false}])
+		expect(ticketIds(boardFor(5), 1)).toEqual([])
 		expect(loadBoard).not.toHaveBeenCalled()
 	})
 
 	it('keeps the moved card busy and locks dragging until the request settles', async () => {
-		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TaskDraggable: DRAGGABLE_STUB})
+		const wrapper = await mountKanban({BucketDraggable: DRAGGABLE_STUB, TicketDraggable: DRAGGABLE_STUB})
 		let resolveMove!: (value: unknown) => void
-		sdk.taskBucketUpdate.mockImplementation(() => new Promise(resolve => { resolveMove = resolve }))
+		sdk.ticketBucketUpdate.mockImplementation(() => new Promise(resolve => { resolveMove = resolve }))
 
-		dragTaskAcross(wrapper, 11, 0, 1)
+		dragTicketAcross(wrapper, 11, 0, 1)
 		await flushPromises()
 
 		const vm = wrapper.vm as unknown as KanbanVm
 		expect(vm.dragLocked).toBe(true)
-		const card = wrapper.findAll('.task-item')
-			.find(item => item.attributes('data-task-id') === '11')!
+		const card = wrapper.findAll('.ticket-item')
+			.find(item => item.attributes('data-ticket-id') === '11')!
 		expect(card.classes()).toContain('is-pending')
 		expect(card.attributes('aria-busy')).toBeDefined()
 
-		resolveMove({data: {bucket_id: 2, task: {id: 11, project_id: 1, done: false}}})
+		resolveMove({data: {bucket_id: 2, ticket: {id: 11, project_id: 1, done: false}}})
 		await flushPromises()
 
 		expect(vm.dragLocked).toBe(false)
-		expect(wrapper.find('.task-item.is-pending').exists()).toBe(false)
+		expect(wrapper.find('.ticket-item.is-pending').exists()).toBe(false)
 	})
 })

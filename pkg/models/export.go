@@ -54,12 +54,12 @@ func ExportUserData(s *xorm.Session, u *user.User) (previousExportFileID int64, 
 	defer dumpWriter.Close()
 
 	// Get the data
-	taskIDs, err := exportProjectsAndTasks(s, u, dumpWriter)
+	ticketIDs, err := exportProjectsAndTickets(s, u, dumpWriter)
 	if err != nil {
 		return 0, err
 	}
-	// Task attachment files
-	err = exportTaskAttachments(s, dumpWriter, taskIDs)
+	// Ticket attachment files
+	err = exportTicketAttachments(s, dumpWriter, ticketIDs)
 	if err != nil {
 		return 0, err
 	}
@@ -182,17 +182,17 @@ func deleteFileIfExists(s *xorm.Session, fileID int64) error {
 	return nil
 }
 
-func getRawTasksForExport(s *xorm.Session, projectIDs []int64, a web.Auth) (tasks []*Task, err error) {
+func getRawTicketsForExport(s *xorm.Session, projectIDs []int64, a web.Auth) (tickets []*Ticket, err error) {
 	if len(projectIDs) == 0 {
-		return []*Task{}, nil
+		return []*Ticket{}, nil
 	}
 
-	opts := &taskSearchOptions{
+	opts := &ticketSearchOptions{
 		projectIDs: projectIDs,
 		page:       0,
 		perPage:    -1,
 		sortby: []*sortParam{{
-			sortBy:  taskPropertyID,
+			sortBy:  ticketPropertyID,
 			orderBy: orderAscending,
 		}},
 	}
@@ -205,71 +205,71 @@ func getRawTasksForExport(s *xorm.Session, projectIDs []int64, a web.Auth) (task
 		}
 	}
 
-	var dbSearcher taskSearcher = &dbTaskSearcher{
+	var dbSearcher ticketSearcher = &dbTicketSearcher{
 		s:                   s,
 		a:                   a,
 		hasFavoritesProject: hasFavoritesProject,
 	}
 
-	tasks, _, err = dbSearcher.Search(opts)
+	tickets, _, err = dbSearcher.Search(opts)
 	if err != nil {
 		return nil, err
 	}
 
-	taskMap := make(map[int64]*Task, len(tasks))
-	for _, t := range tasks {
-		taskMap[t.ID] = t
+	ticketMap := make(map[int64]*Ticket, len(tickets))
+	for _, t := range tickets {
+		ticketMap[t.ID] = t
 	}
 
-	err = addMoreInfoToTasks(s, taskMap, a, nil, nil)
+	err = addMoreInfoToTickets(s, ticketMap, a, nil, nil)
 	if err != nil {
 		return nil, err
 	}
 
-	return tasks, nil
+	return tickets, nil
 }
 
-type exportTaskReference struct {
+type exportTicketReference struct {
 	ID        int64 `json:"id"`
 	ProjectID int64 `json:"project_id"`
 }
 
-// Related tasks are exported on their own; inlining them would repeat their content once per relation.
-type exportTask struct {
-	*TaskWithComments
-	RelatedTasks map[RelationKind][]*exportTaskReference `json:"related_tasks"`
+// Related tickets are exported on their own; inlining them would repeat their content once per relation.
+type exportTicket struct {
+	*TicketWithComments
+	RelatedTickets map[RelationKind][]*exportTicketReference `json:"related_tickets"`
 }
 
 type exportProject struct {
-	*ProjectWithTasksAndBuckets
-	Tasks []*exportTask `json:"tasks"`
+	*ProjectWithTicketsAndBuckets
+	Tickets []*exportTicket `json:"tickets"`
 }
 
-func toExportProjects(projects []*ProjectWithTasksAndBuckets) []*exportProject {
+func toExportProjects(projects []*ProjectWithTicketsAndBuckets) []*exportProject {
 	exported := make([]*exportProject, 0, len(projects))
 	for _, p := range projects {
-		ep := &exportProject{ProjectWithTasksAndBuckets: p}
-		for _, t := range p.Tasks {
-			et := &exportTask{
-				TaskWithComments: t,
-				RelatedTasks:     make(map[RelationKind][]*exportTaskReference, len(t.RelatedTasks)),
+		ep := &exportProject{ProjectWithTicketsAndBuckets: p}
+		for _, t := range p.Tickets {
+			et := &exportTicket{
+				TicketWithComments: t,
+				RelatedTickets:     make(map[RelationKind][]*exportTicketReference, len(t.RelatedTickets)),
 			}
-			for kind, related := range t.RelatedTasks {
+			for kind, related := range t.RelatedTickets {
 				for _, rt := range related {
-					et.RelatedTasks[kind] = append(et.RelatedTasks[kind], &exportTaskReference{
+					et.RelatedTickets[kind] = append(et.RelatedTickets[kind], &exportTicketReference{
 						ID:        rt.ID,
 						ProjectID: rt.ProjectID,
 					})
 				}
 			}
-			ep.Tasks = append(ep.Tasks, et)
+			ep.Tickets = append(ep.Tickets, et)
 		}
 		exported = append(exported, ep)
 	}
 	return exported
 }
 
-func exportProjectsAndTasks(s *xorm.Session, u *user.User, wr *zip.Writer) (taskIDs []int64, err error) {
+func exportProjectsAndTickets(s *xorm.Session, u *user.User, wr *zip.Writer) (ticketIDs []int64, err error) {
 
 	// Get all projects
 	rawProjects, _, _, err := getRawProjectsForUser(
@@ -282,15 +282,15 @@ func exportProjectsAndTasks(s *xorm.Session, u *user.User, wr *zip.Writer) (task
 			getArchived: true,
 		})
 	if err != nil {
-		return taskIDs, err
+		return ticketIDs, err
 	}
 
 	if len(rawProjects) == 0 {
 		return
 	}
 
-	projects := []*ProjectWithTasksAndBuckets{}
-	projectsMap := make(map[int64]*ProjectWithTasksAndBuckets, len(rawProjects))
+	projects := []*ProjectWithTicketsAndBuckets{}
+	projectsMap := make(map[int64]*ProjectWithTicketsAndBuckets, len(rawProjects))
 	projectIDs := []int64{}
 	for _, p := range rawProjects {
 		if p.BackgroundFileID > 0 {
@@ -298,7 +298,7 @@ func exportProjectsAndTasks(s *xorm.Session, u *user.User, wr *zip.Writer) (task
 				ID: p.BackgroundFileID,
 			}
 		}
-		pp := &ProjectWithTasksAndBuckets{
+		pp := &ProjectWithTicketsAndBuckets{
 			Project: *p,
 		}
 		projects = append(projects, pp)
@@ -321,40 +321,40 @@ func exportProjectsAndTasks(s *xorm.Session, u *user.User, wr *zip.Writer) (task
 		viewIDs = append(viewIDs, v.ID)
 	}
 
-	tasks, err := getRawTasksForExport(s, projectIDs, u)
+	tickets, err := getRawTicketsForExport(s, projectIDs, u)
 	if err != nil {
-		return taskIDs, err
+		return ticketIDs, err
 	}
 
-	taskMap := make(map[int64]*TaskWithComments, len(tasks))
-	for _, t := range tasks {
-		taskMap[t.ID] = &TaskWithComments{
-			Task: *t,
+	ticketMap := make(map[int64]*TicketWithComments, len(tickets))
+	for _, t := range tickets {
+		ticketMap[t.ID] = &TicketWithComments{
+			Ticket: *t,
 		}
 		if _, exists := projectsMap[t.ProjectID]; !exists {
-			log.Debugf("[User Data Export] Project %d does not exist for task %d, omitting", t.ProjectID, t.ID)
+			log.Debugf("[User Data Export] Project %d does not exist for ticket %d, omitting", t.ProjectID, t.ID)
 			continue
 		}
-		projectsMap[t.ProjectID].Tasks = append(projectsMap[t.ProjectID].Tasks, taskMap[t.ID])
-		taskIDs = append(taskIDs, t.ID)
+		projectsMap[t.ProjectID].Tickets = append(projectsMap[t.ProjectID].Tickets, ticketMap[t.ID])
+		ticketIDs = append(ticketIDs, t.ID)
 	}
 
-	comments := []*TaskComment{}
+	comments := []*TicketComment{}
 	err = s.
-		Join("LEFT", "tasks", "tasks.id = task_comments.task_id").
-		In("tasks.project_id", projectIDs).
-		And("tasks.deleted_at IS NULL").
+		Join("LEFT", "tickets", "tickets.id = ticket_comments.ticket_id").
+		In("tickets.project_id", projectIDs).
+		And("tickets.deleted_at IS NULL").
 		Find(&comments)
 	if err != nil {
 		return
 	}
 
 	for _, c := range comments {
-		if _, exists := taskMap[c.TaskID]; !exists {
-			log.Debugf("[User Data Export] Task %d does not exist for comment %d, omitting", c.TaskID, c.ID)
+		if _, exists := ticketMap[c.TicketID]; !exists {
+			log.Debugf("[User Data Export] Ticket %d does not exist for comment %d, omitting", c.TicketID, c.ID)
 			continue
 		}
-		taskMap[c.TaskID].Comments = append(taskMap[c.TaskID].Comments, c)
+		ticketMap[c.TicketID].Comments = append(ticketMap[c.TicketID].Comments, c)
 	}
 
 	buckets := []*Bucket{}
@@ -379,13 +379,13 @@ func exportProjectsAndTasks(s *xorm.Session, u *user.User, wr *zip.Writer) (task
 		bucketIDs = append(bucketIDs, b.ID)
 	}
 
-	taskBuckets := []*TaskBucket{}
-	err = s.In("bucket_id", bucketIDs).Find(&taskBuckets)
+	ticketBuckets := []*TicketBucket{}
+	err = s.In("bucket_id", bucketIDs).Find(&ticketBuckets)
 	if err != nil {
 		return
 	}
 
-	for _, tb := range taskBuckets {
+	for _, tb := range ticketBuckets {
 		view, exists := views[tb.ProjectViewID]
 		if !exists {
 			log.Debugf("[User Data Export] Project view %d does not exist, omitting", tb.ProjectViewID)
@@ -397,20 +397,20 @@ func exportProjectsAndTasks(s *xorm.Session, u *user.User, wr *zip.Writer) (task
 			continue
 		}
 
-		if projectsMap[view.ProjectID].TaskBuckets == nil {
-			projectsMap[view.ProjectID].TaskBuckets = []*TaskBucket{}
+		if projectsMap[view.ProjectID].TicketBuckets == nil {
+			projectsMap[view.ProjectID].TicketBuckets = []*TicketBucket{}
 		}
 
-		projectsMap[view.ProjectID].TaskBuckets = append(projectsMap[view.ProjectID].TaskBuckets, tb)
+		projectsMap[view.ProjectID].TicketBuckets = append(projectsMap[view.ProjectID].TicketBuckets, tb)
 	}
 
-	taskPositions := []*TaskPosition{}
-	err = s.In("project_view_id", viewIDs).Find(&taskPositions)
+	ticketPositions := []*TicketPosition{}
+	err = s.In("project_view_id", viewIDs).Find(&ticketPositions)
 	if err != nil {
 		return
 	}
 
-	for _, p := range taskPositions {
+	for _, p := range ticketPositions {
 		view, exists := views[p.ProjectViewID]
 		if !exists {
 			log.Debugf("[User Data Export] Project view %d does not exist, omitting", p.ProjectViewID)
@@ -423,7 +423,7 @@ func exportProjectsAndTasks(s *xorm.Session, u *user.User, wr *zip.Writer) (task
 		}
 
 		if projectsMap[view.ProjectID].Positions == nil {
-			projectsMap[view.ProjectID].Positions = []*TaskPosition{}
+			projectsMap[view.ProjectID].Positions = []*TicketPosition{}
 		}
 
 		projectsMap[view.ProjectID].Positions = append(projectsMap[view.ProjectID].Positions, p)
@@ -431,14 +431,14 @@ func exportProjectsAndTasks(s *xorm.Session, u *user.User, wr *zip.Writer) (task
 
 	data, err := json.Marshal(toExportProjects(projects))
 	if err != nil {
-		return taskIDs, err
+		return ticketIDs, err
 	}
 
-	return taskIDs, utils.WriteBytesToZip("data.json", data, wr)
+	return ticketIDs, utils.WriteBytesToZip("data.json", data, wr)
 }
 
-func exportTaskAttachments(s *xorm.Session, wr *zip.Writer, taskIDs []int64) (err error) {
-	tas, err := getTaskAttachmentsByTaskIDs(s, taskIDs)
+func exportTicketAttachments(s *xorm.Session, wr *zip.Writer, ticketIDs []int64) (err error) {
+	tas, err := getTicketAttachmentsByTicketIDs(s, ticketIDs)
 	if err != nil {
 		return err
 	}

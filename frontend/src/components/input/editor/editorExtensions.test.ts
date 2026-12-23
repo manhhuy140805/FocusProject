@@ -10,12 +10,12 @@ import {attachmentKeys} from '@/client/queries/attachments'
 
 const {getBlobUrl} = vi.hoisted(() => ({getBlobUrl: vi.fn(async () => ({data: new Blob(['bytes'])}))}))
 
-vi.mock('@/client/generated', () => ({taskAttachmentsDownload: getBlobUrl}))
+vi.mock('@/client/generated', () => ({ticketAttachmentsDownload: getBlobUrl}))
 
 const API_URL = 'http://localhost:3456'
 window.API_URL = API_URL
 
-const ATTACHMENT_URL = `${API_URL}/api/v2/tasks/5/attachments/9`
+const ATTACHMENT_URL = `${API_URL}/api/v2/tickets/5/attachments/9`
 
 function createEditor(content: string) {
 	const holder = document.createElement('div')
@@ -94,8 +94,8 @@ describe('CustomImage attachment id', () => {
 	})
 
 	it.each([
-		`${API_URL}/api/v1/tasks/5/attachments/9`,
-		`${API_URL}/tasks/5/attachments/9`,
+		`${API_URL}/api/v1/tickets/5/attachments/9`,
+		`${API_URL}/tickets/5/attachments/9`,
 	])('resolves the older stored src %s', async src => {
 		const {editor} = createEditor(`<p><img src="${src}"></p>`)
 		await settle()
@@ -106,11 +106,11 @@ describe('CustomImage attachment id', () => {
 	})
 
 	it('leaves an image on another host alone', async () => {
-		const {editor} = createEditor('<p><img src="https://attacker.example/tasks/5/attachments/9"></p>')
+		const {editor} = createEditor('<p><img src="https://attacker.example/tickets/5/attachments/9"></p>')
 		await settle()
 
 		const img = editor.view.dom.querySelector('img')!
-		expect(img.src).toBe('https://attacker.example/tasks/5/attachments/9')
+		expect(img.src).toBe('https://attacker.example/tickets/5/attachments/9')
 		expect(getBlobUrl).not.toHaveBeenCalled()
 	})
 

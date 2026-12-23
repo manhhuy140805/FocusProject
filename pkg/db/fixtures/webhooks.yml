@@ -1,6 +1,6 @@
 - id: 1
   target_url: "https://example.com/webhook-fixture"
-  events: '["task.updated"]'
+  events: '["ticket.updated"]'
   project_id: 1
   secret: "webhook-secret-fixture"
   basic_auth_user: "webhook-user"
@@ -13,21 +13,21 @@
 # read-share webhook (#2) must be forbidden while the write/admin ones pass.
 - id: 2
   target_url: "https://example.com/webhook-read-share"
-  events: '["task.updated"]'
+  events: '["ticket.updated"]'
   project_id: 9
   created_by_id: 6
   created: 2024-01-01 00:00:00
   updated: 2024-01-01 00:00:00
 - id: 3
   target_url: "https://example.com/webhook-write-share"
-  events: '["task.updated"]'
+  events: '["ticket.updated"]'
   project_id: 10
   created_by_id: 6
   created: 2024-01-01 00:00:00
   updated: 2024-01-01 00:00:00
 - id: 4
   target_url: "https://example.com/webhook-admin-share"
-  events: '["task.updated"]'
+  events: '["ticket.updated"]'
   project_id: 11
   created_by_id: 6
   created: 2024-01-01 00:00:00
@@ -36,7 +36,7 @@
 # fully-forbidden update/delete path can be exercised under its real parent.
 - id: 5
   target_url: "https://example.com/webhook-forbidden"
-  events: '["task.updated"]'
+  events: '["ticket.updated"]'
   project_id: 2
   created_by_id: 3
   created: 2024-01-01 00:00:00
@@ -53,11 +53,11 @@
 # real (failing) delivery to example.com, and that in-flight write then races the
 # next test's fixture reload ("database table is locked: webhooks"). The suite
 # dispatches user-directed events only for user1, so #6/#7 are owned by user6, and
-# #8 (owned by user1) subscribes to task.updated — a project-only event the
+# #8 (owned by user1) subscribes to ticket.updated — a project-only event the
 # listener never matches for user webhooks. None of the three can fire there.
 - id: 6
   target_url: "https://example.com/user-webhook-fixture"
-  events: '["task.reminder.fired"]'
+  events: '["ticket.reminder.fired"]'
   user_id: 6
   secret: "uwh-secret-fixture"
   basic_auth_user: "uwh-basicauth-user"
@@ -67,14 +67,14 @@
   updated: 2024-01-01 00:00:00
 - id: 7
   target_url: "https://example.com/user-webhook-second"
-  events: '["task.reminder.fired"]'
+  events: '["ticket.reminder.fired"]'
   user_id: 6
   created_by_id: 6
   created: 2024-01-01 00:00:00
   updated: 2024-01-01 00:00:00
 - id: 8
   target_url: "https://example.com/user-webhook-other"
-  events: '["task.updated"]'
+  events: '["ticket.updated"]'
   user_id: 1
   created_by_id: 1
   created: 2024-01-01 00:00:00

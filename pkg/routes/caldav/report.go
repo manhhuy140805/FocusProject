@@ -31,7 +31,7 @@ import (
 )
 
 const (
-	// A multiget names every task it wants, so it is the largest body a client sends.
+	// A multiget names every ticket it wants, so it is the largest body a client sends.
 	maxReportBodySize = 1 << 20
 	maxMultigetHrefs  = 5000
 	maxReportElements = 2 * maxMultigetHrefs
@@ -171,7 +171,7 @@ func reportCollection(c *echo.Context, u *user.User, t collectionTarget) error {
 	return writePropMultistatus(c, ctx, ms)
 }
 
-func reportTask(c *echo.Context, u *user.User, t taskTarget) error {
+func reportTicket(c *echo.Context, u *user.User, t ticketTarget) error {
 	object, body, err := readObjectBody(c, u, t, maxReportBodySize)
 	if err != nil {
 		return err
@@ -200,7 +200,7 @@ func reportOnCalendar(ctx propContext, u *user.User, calendar caldavpkg.Calendar
 	return multistatus{}, fmt.Errorf("unhandled caldav report %T", req)
 }
 
-func reportOnObject(ctx propContext, object *taskResource, body string) (multistatus, error) {
+func reportOnObject(ctx propContext, object *ticketResource, body string) (multistatus, error) {
 	req, err := parseReport(body)
 	if err != nil {
 		return multistatus{}, err
@@ -230,14 +230,14 @@ func answerMultiget(ctx propContext, u *user.User, calendar caldavpkg.Calendar, 
 			uids[href] = uid
 		}
 	}
-	byUID := make(map[string]*taskResource, len(uids))
+	byUID := make(map[string]*ticketResource, len(uids))
 	if len(uids) > 0 {
-		tasks, err := caldavpkg.GetObjects(calendar, u, slices.Collect(maps.Values(uids)))
+		tickets, err := caldavpkg.GetObjects(calendar, u, slices.Collect(maps.Values(uids)))
 		if err != nil {
 			return multistatus{}, err
 		}
-		for _, r := range memberResources(projectID, owner, tasks) {
-			byUID[r.task.UID] = r
+		for _, r := range memberResources(projectID, owner, tickets) {
+			byUID[r.ticket.UID] = r
 		}
 	}
 
@@ -265,13 +265,13 @@ func answerCalendarQuery(ctx propContext, u *user.User, calendar caldavpkg.Calen
 	if err != nil {
 		return multistatus{}, err
 	}
-	tasks, err := caldavpkg.ListObjects(calendar, u)
+	tickets, err := caldavpkg.ListObjects(calendar, u)
 	if err != nil {
 		return multistatus{}, err
 	}
 
 	var responses []msResponse
-	for _, resource := range memberResources(calendar.Project().ID, owner, tasks) {
+	for _, resource := range memberResources(calendar.Project().ID, owner, tickets) {
 		if req.filter.matches(resource) {
 			responses = append(responses, resource.dav().answer(ctx, req.props))
 		}

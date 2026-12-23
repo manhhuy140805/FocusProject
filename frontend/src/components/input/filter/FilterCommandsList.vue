@@ -39,7 +39,7 @@
 </template>
 
 <script setup lang="ts">
-import XLabel from '@/components/tasks/partials/Label.vue'
+import XLabel from '@/components/tickets/partials/Label.vue'
 import User from '@/components/misc/User.vue'
 import { ref, watch } from 'vue'
 import type {Label, User as IUser} from '@/client/generated'

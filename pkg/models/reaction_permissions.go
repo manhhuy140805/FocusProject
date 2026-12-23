@@ -23,8 +23,8 @@ import (
 
 func (r *Reaction) setEntityKindFromString() (err error) {
 	switch r.EntityKindString {
-	case "tasks":
-		r.EntityKind = ReactionKindTask
+	case "tickets":
+		r.EntityKind = ReactionKindTicket
 		return
 	case "comments":
 		r.EntityKind = ReactionKindComment
@@ -37,7 +37,7 @@ func (r *Reaction) setEntityKindFromString() (err error) {
 }
 
 func (r *Reaction) CanRead(s *xorm.Session, a web.Auth) (bool, int, error) {
-	t, err := r.getTask(s)
+	t, err := r.getTicket(s)
 	if err != nil {
 		return false, 0, err
 	}
@@ -45,7 +45,7 @@ func (r *Reaction) CanRead(s *xorm.Session, a web.Auth) (bool, int, error) {
 }
 
 func (r *Reaction) CanDelete(s *xorm.Session, a web.Auth) (bool, error) {
-	t, err := r.getTask(s)
+	t, err := r.getTicket(s)
 	if err != nil {
 		return false, err
 	}
@@ -53,28 +53,28 @@ func (r *Reaction) CanDelete(s *xorm.Session, a web.Auth) (bool, error) {
 }
 
 func (r *Reaction) CanCreate(s *xorm.Session, a web.Auth) (bool, error) {
-	t, err := r.getTask(s)
+	t, err := r.getTicket(s)
 	if err != nil {
 		return false, err
 	}
 	return t.CanUpdate(s, a)
 }
 
-func (r *Reaction) getTask(s *xorm.Session) (t *Task, err error) {
+func (r *Reaction) getTicket(s *xorm.Session) (t *Ticket, err error) {
 	err = r.setEntityKindFromString()
 	if err != nil {
 		return
 	}
 
-	t = &Task{ID: r.EntityID}
+	t = &Ticket{ID: r.EntityID}
 
 	if r.EntityKind == ReactionKindComment {
-		tc := &TaskComment{ID: r.EntityID}
-		err = getTaskCommentSimple(s, tc)
+		tc := &TicketComment{ID: r.EntityID}
+		err = getTicketCommentSimple(s, tc)
 		if err != nil {
 			return
 		}
-		t.ID = tc.TaskID
+		t.ID = tc.TicketID
 	}
 
 	return

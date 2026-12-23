@@ -38,10 +38,10 @@
 			</div>
 			<div class="admin-overview__card">
 				<h2 class="admin-overview__card-title">
-					{{ $t('admin.labels.tasks') }}
+					{{ $t('admin.labels.tickets') }}
 				</h2>
 				<p class="admin-overview__card-value">
-					{{ data.tasks }}
+					{{ data.tickets }}
 				</p>
 			</div>
 			<div class="admin-overview__card">

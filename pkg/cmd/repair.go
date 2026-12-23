@@ -31,10 +31,10 @@ var repairCmd = &cobra.Command{
 data integrity issues in your Vikunja installation.
 
 Available repair operations:
-  task-positions   - Fix duplicate task positions in project views
+  ticket-positions   - Fix duplicate ticket positions in project views
   projects         - Fix orphaned projects with missing parents
   file-mime-types  - Detect and set MIME types for files
-  orphan-positions - Remove orphaned task position records
+  orphan-positions - Remove orphaned ticket position records
   attachment-previews - Remove legacy attachment previews from the keyvalue store
 
 Most subcommands support --dry-run to preview changes without applying them.`,

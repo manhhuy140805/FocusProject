@@ -22,11 +22,11 @@ async function expectFillsAvailableWidth(page: Page, content: Locator) {
 }
 
 test.describe('Main page layout', () => {
-	test('upcoming tasks page fills the content area on desktop', async ({authenticatedPage: page}) => {
+	test('upcoming tickets page fills the content area on desktop', async ({authenticatedPage: page}) => {
 		await page.setViewportSize(DESKTOP)
-		await page.goto('/tasks/by/upcoming')
+		await page.goto('/tickets/by/upcoming')
 
-		const content = page.locator('[data-cy="showTasks"]')
+		const content = page.locator('[data-cy="showTickets"]')
 		await expect(content).toBeVisible()
 		await expectFillsAvailableWidth(page, content)
 	})
@@ -41,11 +41,11 @@ test.describe('Main page layout', () => {
 		await expectFillsAvailableWidth(page, content)
 	})
 
-	test('upcoming tasks page keeps a 16px phone gutter without horizontal scroll', async ({authenticatedPage: page}) => {
+	test('upcoming tickets page keeps a 16px phone gutter without horizontal scroll', async ({authenticatedPage: page}) => {
 		await page.setViewportSize(PHONE)
-		await page.goto('/tasks/by/upcoming')
+		await page.goto('/tickets/by/upcoming')
 
-		const content = page.locator('[data-cy="showTasks"]')
+		const content = page.locator('[data-cy="showTickets"]')
 		await expect(content).toBeVisible()
 
 		const gutter = await page.evaluate(() => {

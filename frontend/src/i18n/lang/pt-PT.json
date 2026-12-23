@@ -88,8 +88,8 @@
 				"discoverableByEmail": "Permitir que outros utilizadores me adicionem como membro a equipas ou projetos quando pesquisem pelos meu endereço de e-mail completo",
 				"playSoundWhenDone": "Tocar um som quando marcar tarefas como concluídas",
 				"allowIconChanges": "Mostrar logótipos especiais durante determinados períodos",
-				"alwaysShowBucketTaskCount": "Mostrar sempre contagem de tarefas nos conjuntos Kanban",
-				"defaultTaskRelationType": "Tipo de relação padrão da tarefa",
+				"alwaysShowBucketTicketCount": "Mostrar sempre contagem de tarefas nos conjuntos Kanban",
+				"defaultTicketRelationType": "Tipo de relação padrão da tarefa",
 				"weekStart": "A semana começa com",
 				"weekStartSunday": "Domingo",
 				"weekStartMonday": "Segunda-Feira",
@@ -97,7 +97,7 @@
 				"defaultProject": "Projeto padrão",
 				"defaultView": "Vista padrão",
 				"timezone": "Fuso horário",
-				"overdueTasksRemindersTime": "Horário do e-mail de lembrete de tarefas pendentes",
+				"overdueTicketsRemindersTime": "Horário do e-mail de lembrete de tarefas pendentes",
 				"filterUsedOnOverview": "Salvo filtro utilizado na vista geral",
 				"minimumPriority": "Prioridade mínima de tarefa a visualizar",
 				"dateDisplay": "Formato de exibição da data",
@@ -119,7 +119,7 @@
 			},
 			"sections": {
 				"personalInformation": "Informação Pessoal",
-				"taskAndNotifications": "Projetos e Tarefas",
+				"ticketAndNotifications": "Projetos e Tarefas",
 				"privacy": "Privacidade",
 				"localization": "Localização",
 				"appearance": "Aparência e Comportamento"
@@ -344,8 +344,8 @@
 			"add": "Adicionar",
 			"addPlaceholder": "Adicionar uma tarefa…",
 			"empty": "Este projeto está atualmente vazio.",
-			"newTaskCta": "Cria uma tarefa.",
-			"editTask": "Editar Tarefa"
+			"newTicketCta": "Cria uma tarefa.",
+			"editTicket": "Editar Tarefa"
 		},
 		"gantt": {
 			"title": "Gantt",
@@ -355,20 +355,20 @@
 			"day": "Dia",
 			"hour": "Hora",
 			"chartLabel": "Gráfico de Gantt do projeto",
-			"taskBarsForRow": "Barras de tarefas para a linha {rowId}",
-			"taskBarLabel": "Tarefa: {task}. De {startDate} a {endDate}. {dateType}. Clica para editar, arrasta para mover.",
+			"ticketBarsForRow": "Barras de tarefas para a linha {rowId}",
+			"ticketBarLabel": "Tarefa: {ticket}. De {startDate} a {endDate}. {dateType}. Clica para editar, arrasta para mover.",
 			"scheduledDates": "Datas programadas",
 			"estimatedDates": "Datas estimadas",
-			"resizeStartDate": "Redimensionar data de início para a tarefa {task}",
-			"resizeEndDate": "Redimensionar data de fim para a tarefa {task}",
+			"resizeStartDate": "Redimensionar data de início para a tarefa {ticket}",
+			"resizeEndDate": "Redimensionar data de fim para a tarefa {ticket}",
 			"timelineHeader": "Cabeçalho da linha de tempo com meses e dias",
 			"monthsRow": "Linha de meses",
 			"daysRow": "Linha de dias",
 			"monthLabel": "Mês: {month}",
 			"dayLabel": "Dia: {weekday}, {date}",
 			"dayLabelToday": "Hoje: {weekday}, {date}",
-			"taskAriaLabel": "Tarefa: {task}",
-			"taskAriaLabelById": "Tarefa {id}"
+			"ticketAriaLabel": "Tarefa: {ticket}",
+			"ticketAriaLabelById": "Tarefa {id}"
 		},
 		"table": {
 			"title": "Tabela",
@@ -385,9 +385,9 @@
 			"defaultBucketHint": "Quando criares tarefas sem especificar um conjunto, elas serão adicionadas a este conjunto.",
 			"defaultBucketSavedSuccess": "O conjunto padrão foi salvo com sucesso.",
 			"deleteLast": "Não podes remover o ultimo conjunto.",
-			"addTaskPlaceholder": "Introduz o título da nova tarefa…",
-			"addTask": "Adicionar uma tarefa",
-			"addAnotherTask": "Adicionar outra tarefa",
+			"addTicketPlaceholder": "Introduz o título da nova tarefa…",
+			"addTicket": "Adicionar uma tarefa",
+			"addAnotherTicket": "Adicionar outra tarefa",
 			"addBucket": "Criar um conjunto",
 			"addBucketPlaceholder": "Introduz o título do novo conjunto…",
 			"deleteHeaderBucket": "Eliminar o conjunto",
@@ -643,8 +643,8 @@
 			"horizontalRuleTooltip": "Dividir uma secção.",
 			"text": "Texto",
 			"textTooltip": "É só começares a escrever texto sem formatação.",
-			"taskList": "Lista de tarefas",
-			"taskListTooltip": "Rastrear tarefas com uma lista a fazer.",
+			"ticketList": "Lista de tarefas",
+			"ticketListTooltip": "Rastrear tarefas com uma lista a fazer.",
 			"undo": "Desfazer",
 			"redo": "Refazer",
 			"placeholder": "Insere algum texto ou pressiona '/' para ver mais opções…",
@@ -745,7 +745,7 @@
 			}
 		}
 	},
-	"task": {
+	"ticket": {
 		"new": "Cria uma tarefa",
 		"createSuccess": "A tarefa for criada com sucesso.",
 		"addReminder": "Adicionar um lembrete…",
@@ -761,7 +761,7 @@
 			"overdue": "Mostrar tarefas em atraso",
 			"fromuntil": "Tarefas de {from} a {until}",
 			"select": "Escolhe um intervalo de datas",
-			"noTasks": "Nada para fazer — Tem um bom dia!",
+			"noTickets": "Nada para fazer — Tem um bom dia!",
 			"filterByLabel": "A filtrar por etiqueta {label}",
 			"clearLabelFilter": "Limpar filtro por etiqueta"
 		},
@@ -797,7 +797,7 @@
 			"labels": "Etiquetas",
 			"percentDone": "Progresso",
 			"priority": "Prioridade",
-			"relatedTasks": "Tarefas Relacionadas",
+			"relatedTickets": "Tarefas Relacionadas",
 			"reminders": "Lembretes",
 			"repeat": "Repetir",
 			"comment": "{count} comentário | {count} comentários",
@@ -810,14 +810,14 @@
 		"subscription": {
 			"subscribedProject": "Estás atualmente subscrito a este projeto e serás notificado de alterações.",
 			"notSubscribedProject": "Não estás subscrito a este projeto e não serás notificado de alterações.",
-			"subscribedTask": "Estás atualmente subscrito a esta tarefa e serás notificado de alterações.",
-			"notSubscribedTask": "Não estás subscrito a esta tarefa e não serás notificado de alterações.",
+			"subscribedTicket": "Estás atualmente subscrito a esta tarefa e serás notificado de alterações.",
+			"notSubscribedTicket": "Não estás subscrito a esta tarefa e não serás notificado de alterações.",
 			"subscribe": "Subscrever",
 			"unsubscribe": "Remover Subscrição",
 			"subscribeSuccessProject": "Estás agora subscrito a este projeto",
 			"unsubscribeSuccessProject": "Não estás mais subcrito a este projeto",
-			"subscribeSuccessTask": "Estás agora subscrito a esta tarefa",
-			"unsubscribeSuccessTask": "Não estás mais subcrito a esta tarefa"
+			"subscribeSuccessTicket": "Estás agora subscrito a esta tarefa",
+			"unsubscribeSuccessTicket": "Não estás mais subcrito a esta tarefa"
 		},
 		"attachment": {
 			"title": "Anexos",
@@ -895,10 +895,10 @@
 			"delete": "Eliminar Relação Entre Tarefas",
 			"deleteText1": "Tens a certeza que pretendes eliminar esta relação entre tarefas?",
 			"select": "Seleciona um tipo de relação",
-			"taskRequired": "Por favor, seleciona uma tarefa ou introduz um título para uma nova tarefa.",
+			"ticketRequired": "Por favor, seleciona uma tarefa ou introduz um título para uma nova tarefa.",
 			"kinds": {
-				"subtask": "Subtarefa | Subtarefas",
-				"parenttask": "Tarefa Principal | Tarefas Principais",
+				"subticket": "Subtarefa | Subtarefas",
+				"parentticket": "Tarefa Principal | Tarefas Principais",
 				"related": "Tarefa Relacionada | Tarefas Relacionadas",
 				"duplicateof": "Duplicada de | Duplicadas de",
 				"duplicates": "Duplicada | Duplicadas",
@@ -1017,7 +1017,7 @@
 		"toggleMenu": "Alternar o Menu",
 		"quickSearch": "Abrir a pesquisa/barra de ação rápida",
 		"then": "então",
-		"task": {
+		"ticket": {
 			"title": "Página de Tarefa",
 			"done": "Marcar tarefa como concluída / não concluída",
 			"assign": "Atribuir esta tarefa a um utilizador",
@@ -1062,12 +1062,12 @@
 		},
 		"gantt": {
 			"title": "Gráfico de Gantt",
-			"moveTaskLeft": "Mover tarefa para data anterior",
-			"moveTaskRight": "Mover tarefa para data posterior",
-			"expandTaskLeft": "Expandir tarefa a partir da data de início",
-			"expandTaskRight": "Expandir tarefa a partir da data de fim",
-			"shrinkTaskLeft": "Encolher tarefa a partir da data de início",
-			"shrinkTaskRight": "Encolher tarefa a partir da data de fim"
+			"moveTicketLeft": "Mover tarefa para data anterior",
+			"moveTicketRight": "Mover tarefa para data posterior",
+			"expandTicketLeft": "Expandir tarefa a partir da data de início",
+			"expandTicketRight": "Expandir tarefa a partir da data de fim",
+			"shrinkTicketLeft": "Encolher tarefa a partir da data de início",
+			"shrinkTicketRight": "Encolher tarefa a partir da data de fim"
 		}
 	},
 	"menu": {
@@ -1107,17 +1107,17 @@
 	"quickActions": {
 		"commands": "Comandos",
 		"placeholder": "Escreve um comando ou pesquisa…",
-		"tasks": "Tarefas",
+		"tickets": "Tarefas",
 		"projects": "Projetos",
 		"teams": "Equipas",
 		"labels": "Etiquetas",
 		"newProject": "Insere o título do novo espaço…",
-		"newTask": "Insere o título da nova tarefa…",
+		"newTicket": "Insere o título da nova tarefa…",
 		"newTeam": "Insere o nome da nova equipa…",
-		"createTask": "Cria uma tarefa no projeto atual ({title})",
+		"createTicket": "Cria uma tarefa no projeto atual ({title})",
 		"createProject": "Criar um projecto",
 		"cmds": {
-			"newTask": "Nova tarefa",
+			"newTicket": "Nova tarefa",
 			"newProject": "Novo projeto",
 			"newTeam": "Nova equipa"
 		}

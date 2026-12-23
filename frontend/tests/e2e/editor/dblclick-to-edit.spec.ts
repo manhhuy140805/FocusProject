@@ -1,5 +1,5 @@
 import {test, expect} from '../../support/fixtures'
-import {TaskFactory} from '../../factories/task'
+import {TicketFactory} from '../../factories/ticket'
 import {ProjectFactory} from '../../factories/project'
 
 // https://github.com/go-vikunja/vikunja/issues/4008
@@ -10,16 +10,16 @@ test.describe('Editor double-click to edit', () => {
 
 	test('keeps the clicked text in place and puts the cursor there', async ({authenticatedPage: page}) => {
 		const paragraphs = Array.from({length: 20}, (_, i) => `<p>paragraph${i} alpha beta gamma delta</p>`)
-		const tasks = await TaskFactory.create(1, {
+		const tickets = await TicketFactory.create(1, {
 			id: 1,
 			description: paragraphs.join(''),
 		})
 
 		await page.setViewportSize({width: 1280, height: 600})
-		await page.goto(`/tasks/${tasks[0].id}`)
+		await page.goto(`/tickets/${tickets[0].id}`)
 		await page.waitForLoadState('networkidle')
 
-		const description = page.locator('.task-view .details.content.description')
+		const description = page.locator('.ticket-view .details.content.description')
 		const target = description.locator('.ProseMirror p').nth(5)
 		await target.scrollIntoViewIfNeeded()
 

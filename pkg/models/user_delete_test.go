@@ -185,8 +185,8 @@ func TestDeleteUser(t *testing.T) {
 		require.NoError(t, s.Commit())
 		db.AssertMissing(t, "users", map[string]interface{}{"id": u.ID})
 	})
-	t.Run("disabled user with task attachment they created", func(t *testing.T) {
-		// Regression test: the cascade calls TaskAttachment.Delete -> ReadOne,
+	t.Run("disabled user with ticket attachment they created", func(t *testing.T) {
+		// Regression test: the cascade calls TicketAttachment.Delete -> ReadOne,
 		// which loads the attachment's creator via user.GetUserByID. If the
 		// creator is the disabled user being deleted, that lookup must not
 		// surface ErrAccountDisabled out of the cascade.
@@ -202,17 +202,17 @@ func TestDeleteUser(t *testing.T) {
 		}
 		insertTestProject(t, s, project)
 
-		task := &Task{
-			Title:       "disabled user task",
+		ticket := &Ticket{
+			Title:       "disabled user ticket",
 			ProjectID:   project.ID,
 			CreatedByID: 17,
 			Index:       1,
 		}
-		_, err := s.Insert(task)
+		_, err := s.Insert(ticket)
 		require.NoError(t, err)
 
-		_, err = s.Insert(&TaskAttachment{
-			TaskID:      task.ID,
+		_, err = s.Insert(&TicketAttachment{
+			TicketID:    ticket.ID,
 			FileID:      1,
 			CreatedByID: 17,
 		})
@@ -223,28 +223,28 @@ func TestDeleteUser(t *testing.T) {
 		require.NoError(t, s.Commit())
 		db.AssertMissing(t, "users", map[string]interface{}{"id": 17})
 		db.AssertMissing(t, "projects", map[string]interface{}{"id": project.ID})
-		db.AssertMissing(t, "tasks", map[string]interface{}{"id": task.ID})
+		db.AssertMissing(t, "tickets", map[string]interface{}{"id": ticket.ID})
 	})
-	t.Run("cleans up task assignments and subscriptions", func(t *testing.T) {
+	t.Run("cleans up ticket assignments and subscriptions", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
 		defer s.Close()
 		notifications.Fake()
 		t.Cleanup(notifications.Unfake)
 
-		task := &Task{
+		ticket := &Ticket{
 			Title:       "user cleanup",
 			ProjectID:   19,
 			CreatedByID: 7,
 			Index:       4,
 		}
-		_, err := s.Insert(task)
+		_, err := s.Insert(ticket)
 		require.NoError(t, err)
 
-		_, err = s.Insert(&TaskAssginee{TaskID: task.ID, UserID: 4})
+		_, err = s.Insert(&TicketAssginee{TicketID: ticket.ID, UserID: 4})
 		require.NoError(t, err)
 
-		_, err = s.Insert(&Subscription{EntityType: SubscriptionEntityTask, EntityID: task.ID, UserID: 4})
+		_, err = s.Insert(&Subscription{EntityType: SubscriptionEntityTicket, EntityID: ticket.ID, UserID: 4})
 		require.NoError(t, err)
 
 		_, err = s.Insert(&Subscription{EntityType: SubscriptionEntityProject, EntityID: 19, UserID: 4})
@@ -257,7 +257,7 @@ func TestDeleteUser(t *testing.T) {
 		require.NoError(t, err)
 
 		require.NoError(t, s.Commit())
-		db.AssertMissing(t, "task_assignees", map[string]interface{}{"user_id": 4})
+		db.AssertMissing(t, "ticket_assignees", map[string]interface{}{"user_id": 4})
 		db.AssertMissing(t, "subscriptions", map[string]interface{}{"user_id": 4})
 		db.AssertMissing(t, "team_members", map[string]interface{}{"user_id": 4})
 	})
@@ -317,16 +317,16 @@ func TestDeleteUser_RemovesTimeEntriesWithoutContainer(t *testing.T) {
 		ProjectID: 3,
 		StartTime: start,
 	}
-	ownOnForeignTask := &TimeEntry{
+	ownOnForeignTicket := &TimeEntry{
 		UserID:    1,
-		TaskID:    32,
+		TicketID:  32,
 		StartTime: start,
 	}
 	other := &TimeEntry{
 		UserID:    3,
 		StartTime: start,
 	}
-	_, err := s.Insert(own, ownInProject, ownOnForeignTask, other)
+	_, err := s.Insert(own, ownInProject, ownOnForeignTicket, other)
 	require.NoError(t, err)
 
 	u, err := user.GetUserByID(s, 1)
@@ -336,7 +336,7 @@ func TestDeleteUser_RemovesTimeEntriesWithoutContainer(t *testing.T) {
 
 	db.AssertMissing(t, "time_entries", map[string]interface{}{"id": own.ID})
 	db.AssertExists(t, "time_entries", map[string]interface{}{"id": ownInProject.ID}, false)
-	db.AssertExists(t, "time_entries", map[string]interface{}{"id": ownOnForeignTask.ID}, false)
+	db.AssertExists(t, "time_entries", map[string]interface{}{"id": ownOnForeignTicket.ID}, false)
 	db.AssertExists(t, "time_entries", map[string]interface{}{"id": other.ID}, false)
 }
 

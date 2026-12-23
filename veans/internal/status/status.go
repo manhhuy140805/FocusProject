@@ -82,8 +82,8 @@ func (s Status) BucketTitle() string {
 	return ""
 }
 
-// Done reports whether tasks in this status should have done=true.
-// Scrapped is not done: Vikunja un-marks a task once it leaves the view's
+// Done reports whether tickets in this status should have done=true.
+// Scrapped is not done: Vikunja un-marks a ticket once it leaves the view's
 // done bucket, so done=true can't stick in the Scrapped bucket.
 func (s Status) Done() bool {
 	return s == Completed
@@ -130,7 +130,7 @@ func BucketID(s Status, b config.Buckets) (int64, error) {
 }
 
 // FromBucketID is the inverse of BucketID — used by `list` to render the
-// status of a task fetched from the API.
+// status of a ticket fetched from the API.
 func FromBucketID(id int64, b config.Buckets) Status {
 	switch id {
 	case b.Todo:

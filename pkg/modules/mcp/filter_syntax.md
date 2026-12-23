@@ -1,6 +1,6 @@
 # Vikunja filter syntax
 
-Filters select tasks: the `filter` argument of task list tools, project view filters and saved filters. Time entry filters use the same grammar with their own fields.
+Filters select tickets: the `filter` argument of ticket list tools, project view filters and saved filters. Time entry filters use the same grammar with their own fields.
 
 ## Grammar
 
@@ -83,11 +83,11 @@ Anchoring math on a fixed date (`2026-01-31||+1M`) is not supported in filters; 
 
 ## Nulls
 
-Tasks without a value for a filtered field (e.g. no due date) are excluded. Pass `filter_include_nulls: true` to include them.
+Tickets without a value for a filtered field (e.g. no due date) are excluded. Pass `filter_include_nulls: true` to include them.
 
 ## Examples
 
-- Open tasks due this week: `done = false && due_date >= now/w && due_date < now/w+1w`
+- Open tickets due this week: `done = false && due_date >= now/w && due_date < now/w+1w`
 - Overdue: `done = false && due_date < now`
 - Due in the next 7 days: `done = false && due_date >= now && due_date < now+7d`
 - Done last month: `done = true && done_at >= now-1M/M && done_at < now/M`

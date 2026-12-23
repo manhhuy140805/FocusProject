@@ -44,7 +44,7 @@ func TestPropfindCollection(t *testing.T) {
 			"PROPFIND on nonexistent project should return 404")
 	})
 
-	t.Run("Depth 1 includes calendar-data for each task", func(t *testing.T) {
+	t.Run("Depth 1 includes calendar-data for each ticket", func(t *testing.T) {
 		e := setupTestEnv(t)
 
 		rec := caldavPROPFIND(t, e, "/dav/projects/36", "1", PropfindResourceProperties)
@@ -52,11 +52,11 @@ func TestPropfindCollection(t *testing.T) {
 		assertResponseStatus(t, rec, 207)
 		ms := parseMultistatus(t, rec)
 
-		taskCount := 0
+		ticketCount := 0
 		for _, r := range ms.Responses {
 			prop := getSuccessfulProp(t, r)
 			if prop.CalendarData != "" {
-				taskCount++
+				ticketCount++
 				// Each calendar-data should be valid iCalendar
 				cal := parseICalFromString(t, prop.CalendarData)
 				vtodo := getVTodo(t, cal)
@@ -64,28 +64,28 @@ func TestPropfindCollection(t *testing.T) {
 				assert.NotEmpty(t, uid, "Each VTODO should have a UID")
 			}
 		}
-		assert.Positive(t, taskCount, "Should have at least one task with calendar-data")
+		assert.Positive(t, ticketCount, "Should have at least one ticket with calendar-data")
 	})
 }
 
 func TestPropfindResource(t *testing.T) {
-	t.Run("Depth 0 on task returns task properties", func(t *testing.T) {
+	t.Run("Depth 0 on ticket returns ticket properties", func(t *testing.T) {
 		e := setupTestEnv(t)
 
-		// Task 40 has UID "uid-caldav-test" in project 36
+		// Ticket 40 has UID "uid-caldav-test" in project 36
 		rec := caldavPROPFIND(t, e, "/dav/projects/36/uid-caldav-test.ics", "0", PropfindResourceProperties)
 
 		assertResponseStatus(t, rec, 207)
 		ms := parseMultistatus(t, rec)
 
 		assert.Len(t, ms.Responses, 1,
-			"Depth 0 on a task should return exactly 1 response")
+			"Depth 0 on a ticket should return exactly 1 response")
 
 		r := ms.Responses[0]
 		prop := getSuccessfulProp(t, r)
 
-		assert.NotEmpty(t, prop.GetETag, "Task should have an ETag")
-		assert.NotEmpty(t, prop.CalendarData, "Task should have calendar-data")
+		assert.NotEmpty(t, prop.GetETag, "Ticket should have an ETag")
+		assert.NotEmpty(t, prop.CalendarData, "Ticket should have calendar-data")
 
 		// Parse and validate the calendar data
 		cal := parseICalFromString(t, prop.CalendarData)
@@ -181,7 +181,7 @@ func TestPropfindCalendarHomeSurvivesASavedFilterWithAnUnusableSort(t *testing.T
 }
 
 const (
-	taskHref        = "/dav/projects/36/uid-caldav-test.ics"
+	ticketHref      = "/dav/projects/36/uid-caldav-test.ics"
 	user15Principal = "/dav/principals/user15/"
 	user6Principal  = "/dav/principals/user6/"
 	homeSetHref     = "/dav/projects"
@@ -194,12 +194,12 @@ const (
 	supportedComps        = "{urn:ietf:params:xml:ns:caldav}comp[name=VCALENDAR] {urn:ietf:params:xml:ns:caldav}comp[name=VTODO]"
 )
 
-var project36TaskTitles = map[string]string{
-	"/dav/projects/36/uid-caldav-test.ics":                          "Title Caldav Test",
-	"/dav/projects/36/uid-caldav-test-parent-task.ics":              "Parent task for Caldav Test",
-	"/dav/projects/36/uid-caldav-test-parent-task-2.ics":            "Parent task for Caldav Test 2",
-	"/dav/projects/36/uid-caldav-test-child-task.ics":               "Child task for Caldav Test",
-	"/dav/projects/36/uid-caldav-test-parent-task-another-list.ics": "Parent task for Caldav Test",
+var project36TicketTitles = map[string]string{
+	"/dav/projects/36/uid-caldav-test.ics":                            "Title Caldav Test",
+	"/dav/projects/36/uid-caldav-test-parent-ticket.ics":              "Parent ticket for Caldav Test",
+	"/dav/projects/36/uid-caldav-test-parent-ticket-2.ics":            "Parent ticket for Caldav Test 2",
+	"/dav/projects/36/uid-caldav-test-child-ticket.ics":               "Child ticket for Caldav Test",
+	"/dav/projects/36/uid-caldav-test-parent-ticket-another-list.ics": "Parent ticket for Caldav Test",
 }
 
 // user15's home set: own projects 36 and 38 plus read shares on user6's 26 and 35.
@@ -318,7 +318,7 @@ func expectCalendar(href, title, owner string) expectedDAVResponse {
 	}
 }
 
-func expectTask(href, title string) expectedDAVResponse {
+func expectTicket(href, title string) expectedDAVResponse {
 	return expectedDAVResponse{
 		href: href,
 		ok: map[xml.Name]string{
@@ -342,10 +342,10 @@ func expectTask(href, title string) expectedDAVResponse {
 	}
 }
 
-func project36Tasks() []expectedDAVResponse {
-	out := make([]expectedDAVResponse, 0, len(project36TaskTitles))
-	for href, title := range project36TaskTitles {
-		out = append(out, expectTask(href, title))
+func project36Tickets() []expectedDAVResponse {
+	out := make([]expectedDAVResponse, 0, len(project36TicketTitles))
+	for href, title := range project36TicketTitles {
+		out = append(out, expectTicket(href, title))
 	}
 	return out
 }
@@ -372,7 +372,7 @@ func TestPropfindMatrix(t *testing.T) {
 		homeDeep = append(homeDeep, expectCalendar(href, p.title, p.owner))
 	}
 
-	task := expectTask(taskHref, "Title Caldav Test")
+	ticket := expectTicket(ticketHref, "Title Caldav Test")
 
 	kinds := []resourceKind{
 		{
@@ -423,14 +423,14 @@ func TestPropfindMatrix(t *testing.T) {
 			shallow: []expectedDAVResponse{expectCalendar("/dav/projects/36", "Project 36 for Caldav tests", user15Principal)},
 			deep: append(
 				[]expectedDAVResponse{expectCalendar("/dav/projects/36", "Project 36 for Caldav tests", user15Principal)},
-				project36Tasks()...,
+				project36Tickets()...,
 			),
 		},
 		{
-			name:    "task resource",
-			path:    taskHref,
-			shallow: []expectedDAVResponse{task},
-			deep:    []expectedDAVResponse{task},
+			name:    "ticket resource",
+			path:    ticketHref,
+			shallow: []expectedDAVResponse{ticket},
+			deep:    []expectedDAVResponse{ticket},
 		},
 	}
 
@@ -476,7 +476,7 @@ func TestPropfindMatrix(t *testing.T) {
 	}
 }
 
-func TestPropfindTaskURLReportsTaskETag(t *testing.T) {
+func TestPropfindTicketURLReportsTicketETag(t *testing.T) {
 	e := setupTestEnv(t)
 
 	etagOf := func(path string) string {
@@ -489,12 +489,12 @@ func TestPropfindTaskURLReportsTaskETag(t *testing.T) {
 		return etag
 	}
 
-	taskETag := etagOf(taskHref)
-	assert.NotEqual(t, etagOf("/dav/projects/36"), taskETag)
+	ticketETag := etagOf(ticketHref)
+	assert.NotEqual(t, etagOf("/dav/projects/36"), ticketETag)
 
-	get := caldavGET(t, e, taskHref)
+	get := caldavGET(t, e, ticketHref)
 	require.Equal(t, 200, get.Code)
-	assert.Equal(t, taskETag, get.Header().Get("ETag"))
+	assert.Equal(t, ticketETag, get.Header().Get("ETag"))
 }
 
 // Usernames may contain reserved and non-ASCII characters; matching compares the decoded path.
@@ -523,7 +523,7 @@ func TestPropfindPrincipalWithReservedCharacters(t *testing.T) {
 // Pseudo calendars and their members belong to the user looking: user1 reaches user6's project 6 through both.
 func TestPropfindOwnerOfPseudoCalendars(t *testing.T) {
 	e := setupTestEnv(t)
-	// The fixtures make task 15 one of user1's favorites.
+	// The fixtures make ticket 15 one of user1's favorites.
 	filter := savedFilter(t, &testuser1, "project_id = 6")
 	owner := `<?xml version="1.0" encoding="utf-8" ?>
 <D:propfind xmlns:D="DAV:"><D:prop><D:owner/></D:prop></D:propfind>`
@@ -547,7 +547,7 @@ func TestPropfindOwnerOfPseudoCalendars(t *testing.T) {
 	}
 }
 
-func TestPropfindMissingTaskURL(t *testing.T) {
+func TestPropfindMissingTicketURL(t *testing.T) {
 	e := setupTestEnv(t)
 
 	rec := caldavPROPFIND(t, e, "/dav/projects/36/does-not-exist.ics", "0", PropfindDiscoveryProps)
@@ -573,7 +573,7 @@ func TestPropfindAllprop(t *testing.T) {
 		"/.well-known/caldav":     expectPrincipal("/.well-known/caldav", "caldav"),
 		"/dav/projects":           expectHomeSet(),
 		"/dav/projects/36":        expectCalendar("/dav/projects/36", "Project 36 for Caldav tests", user15Principal),
-		taskHref:                  expectTask(taskHref, "Title Caldav Test"),
+		ticketHref:                expectTicket(ticketHref, "Title Caldav Test"),
 	} {
 		for name, body := range map[string]string{
 			"empty body": "",
@@ -589,14 +589,14 @@ func TestPropfindAllprop(t *testing.T) {
 	}
 
 	t.Run("include adds calendar-data", func(t *testing.T) {
-		rec := caldavPROPFIND(t, e, taskHref, "0", `<?xml version="1.0" encoding="utf-8" ?>
+		rec := caldavPROPFIND(t, e, ticketHref, "0", `<?xml version="1.0" encoding="utf-8" ?>
 <D:propfind xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav">
   <D:allprop/>
   <D:include><C:calendar-data/></D:include>
 </D:propfind>`)
 
 		require.Equal(t, 207, rec.Code, "Body:\n%s", rec.Body.String())
-		want := withPrincipalSets(expectTask(taskHref, "Title Caldav Test"))
+		want := withPrincipalSets(expectTicket(ticketHref, "Title Caldav Test"))
 		want.ok[calName("calendar-data")] = anyValue
 		assertDAVResponses(t, rec, []expectedDAVResponse{want})
 	})
@@ -624,7 +624,7 @@ func TestPropfindPropname(t *testing.T) {
 	}
 }
 
-// The collection has no calendar-data of its own, so Depth: 0 never loads its tasks.
+// The collection has no calendar-data of its own, so Depth: 0 never loads its tickets.
 func TestPropfindCollectionHasNoCalendarData(t *testing.T) {
 	e := setupTestEnv(t)
 

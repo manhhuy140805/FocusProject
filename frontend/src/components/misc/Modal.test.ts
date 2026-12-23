@@ -53,7 +53,7 @@ describe('Modal.vue — open race condition (#2590)', () => {
 	it('calls showModal synchronously with the render flush, not via a deferred nextTick (#2590)', async () => {
 		// Regression guard: the buggy implementation scheduled showModal() via
 		// nextTick *after* setting showDialog = true, so the call landed in a
-		// microtask that could fire before the <dialog> mount flush under
+		// microticket that could fire before the <dialog> mount flush under
 		// Electron/Chromium. The fix invokes showModal() from a watch on the
 		// dialogRef template ref, which Vue populates during the same flush
 		// that mounts the element. That means by the time `await nextTick()`
@@ -202,7 +202,7 @@ describe('Modal.vue — accessible name derivation', () => {
 			...globalMocks,
 			attachTo: document.body,
 			props: {enabled: true},
-			slots: {header: '<span class="test-header">Delete this task</span>'},
+			slots: {header: '<span class="test-header">Delete this ticket</span>'},
 		})
 		await flushPromises()
 		await nextTick()
@@ -214,7 +214,7 @@ describe('Modal.vue — accessible name derivation', () => {
 		const headerEl = document.getElementById(labelledBy!)
 		expect(headerEl).not.toBeNull()
 		expect(headerEl!.classList.contains('modal-header')).toBe(true)
-		expect(headerEl!.textContent).toContain('Delete this task')
+		expect(headerEl!.textContent).toContain('Delete this ticket')
 
 		wrapper.unmount()
 	})
@@ -225,7 +225,7 @@ describe('Modal.vue — accessible name derivation', () => {
 			attachTo: document.body,
 			attrs: {'aria-label': 'Confirm deletion'},
 			props: {enabled: true},
-			slots: {header: '<span class="test-header">Delete this task</span>'},
+			slots: {header: '<span class="test-header">Delete this ticket</span>'},
 		})
 		await flushPromises()
 		await nextTick()

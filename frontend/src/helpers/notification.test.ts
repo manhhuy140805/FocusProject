@@ -7,7 +7,7 @@ import {
 	notificationText,
 } from './notification'
 
-const TASK = {
+const TICKET = {
 	id: 3,
 	identifier: '#12',
 	index: 12,
@@ -39,15 +39,15 @@ function notification(name: string, payload: unknown): DatabaseNotification {
 }
 
 describe('notificationText', () => {
-	it('names the task for comment, delete and create notifications', () => {
-		expect(notificationText(notification(NOTIFICATION_NAMES.TASK_COMMENT, {task: TASK}))).toBe('commented on #12')
-		expect(notificationText(notification(NOTIFICATION_NAMES.TASK_DELETED, {task: TASK}))).toBe('deleted #12')
-		expect(notificationText(notification(NOTIFICATION_NAMES.TASK_CREATED, {task: TASK}))).toBe('created #12')
+	it('names the ticket for comment, delete and create notifications', () => {
+		expect(notificationText(notification(NOTIFICATION_NAMES.TICKET_COMMENT, {ticket: TICKET}))).toBe('commented on #12')
+		expect(notificationText(notification(NOTIFICATION_NAMES.TICKET_DELETED, {ticket: TICKET}))).toBe('deleted #12')
+		expect(notificationText(notification(NOTIFICATION_NAMES.TICKET_CREATED, {ticket: TICKET}))).toBe('created #12')
 	})
 
 	it('addresses the assignee as you only when they are the current user', () => {
-		const assigned = notification(NOTIFICATION_NAMES.TASK_ASSIGNED, {
-			task: TASK,
+		const assigned = notification(NOTIFICATION_NAMES.TICKET_ASSIGNED, {
+			ticket: TICKET,
 			assignee: SAM,
 		})
 		expect(notificationText(assigned)).toBe('assigned sam to #12')
@@ -70,40 +70,40 @@ describe('notificationText', () => {
 		expect(notificationText(created)).toBe('created Docs')
 	})
 
-	it('spells out task and project for a reminder', () => {
-		const reminder = notification(NOTIFICATION_NAMES.TASK_REMINDER, {
-			task: TASK,
+	it('spells out ticket and project for a reminder', () => {
+		const reminder = notification(NOTIFICATION_NAMES.TICKET_REMINDER, {
+			ticket: TICKET,
 			project: PROJECT,
 		})
 		expect(notificationText(reminder)).toBe('Reminder for #12 Write docs (Docs)')
 	})
 
 	it('names the doer for a mention', () => {
-		const mentioned = notification(NOTIFICATION_NAMES.TASK_MENTIONED, {
-			task: TASK,
+		const mentioned = notification(NOTIFICATION_NAMES.TICKET_MENTIONED, {
+			ticket: TICKET,
 			doer: ANA,
 		})
 		expect(notificationText(mentioned)).toBe('ana mentioned you on #12')
 	})
 
 	it('returns an empty string for an unknown name and a zero identifier for a missing payload', () => {
-		expect(notificationText(notification('task.exploded', {task: TASK}))).toBe('')
-		expect(notificationText(notification(NOTIFICATION_NAMES.TASK_COMMENT, null))).toBe('commented on #0')
+		expect(notificationText(notification('ticket.exploded', {ticket: TICKET}))).toBe('')
+		expect(notificationText(notification(NOTIFICATION_NAMES.TICKET_COMMENT, null))).toBe('commented on #0')
 	})
 })
 
 describe('notificationRoute', () => {
-	it('routes every task notification to the task detail', () => {
-		const taskNames = [
-			NOTIFICATION_NAMES.TASK_COMMENT,
-			NOTIFICATION_NAMES.TASK_ASSIGNED,
-			NOTIFICATION_NAMES.TASK_REMINDER,
-			NOTIFICATION_NAMES.TASK_MENTIONED,
-			NOTIFICATION_NAMES.TASK_CREATED,
+	it('routes every ticket notification to the ticket detail', () => {
+		const ticketNames = [
+			NOTIFICATION_NAMES.TICKET_COMMENT,
+			NOTIFICATION_NAMES.TICKET_ASSIGNED,
+			NOTIFICATION_NAMES.TICKET_REMINDER,
+			NOTIFICATION_NAMES.TICKET_MENTIONED,
+			NOTIFICATION_NAMES.TICKET_CREATED,
 		]
-		for (const name of taskNames) {
-			expect(notificationRoute(notification(name, {task: TASK}))).toEqual({
-				name: 'task.detail',
+		for (const name of ticketNames) {
+			expect(notificationRoute(notification(name, {ticket: TICKET}))).toEqual({
+				name: 'ticket.detail',
 				params: {id: 3},
 			})
 		}
@@ -111,7 +111,7 @@ describe('notificationRoute', () => {
 
 	it('routes a created project and a team membership', () => {
 		expect(notificationRoute(notification(NOTIFICATION_NAMES.PROJECT_CREATED, {project: PROJECT}))).toEqual({
-			name: 'task.index',
+			name: 'ticket.index',
 			params: {projectId: 4},
 		})
 		expect(notificationRoute(notification(NOTIFICATION_NAMES.TEAM_MEMBER_ADDED, {team: TEAM}))).toEqual({
@@ -121,9 +121,9 @@ describe('notificationRoute', () => {
 	})
 
 	it('has no route without a usable target', () => {
-		expect(notificationRoute(notification('task.exploded', {task: TASK}))).toBeNull()
-		expect(notificationRoute(notification(NOTIFICATION_NAMES.TASK_COMMENT, {task: {id: 0}}))).toBeNull()
-		expect(notificationRoute(notification(NOTIFICATION_NAMES.TASK_COMMENT, {}))).toBeNull()
+		expect(notificationRoute(notification('ticket.exploded', {ticket: TICKET}))).toBeNull()
+		expect(notificationRoute(notification(NOTIFICATION_NAMES.TICKET_COMMENT, {ticket: {id: 0}}))).toBeNull()
+		expect(notificationRoute(notification(NOTIFICATION_NAMES.TICKET_COMMENT, {}))).toBeNull()
 		expect(notificationRoute(notification(NOTIFICATION_NAMES.PROJECT_CREATED, {}))).toBeNull()
 		expect(notificationRoute(notification(NOTIFICATION_NAMES.TEAM_MEMBER_ADDED, {}))).toBeNull()
 		expect(notificationRoute({})).toBeNull()
@@ -132,10 +132,10 @@ describe('notificationRoute', () => {
 
 describe('notificationDoer', () => {
 	it('returns the doer only when the payload carries one with an id', () => {
-		expect(notificationDoer(notification(NOTIFICATION_NAMES.TASK_COMMENT, {doer: ANA}))).toEqual(ANA)
-		const withoutId = notification(NOTIFICATION_NAMES.TASK_COMMENT, {doer: {username: 'ana'}})
+		expect(notificationDoer(notification(NOTIFICATION_NAMES.TICKET_COMMENT, {doer: ANA}))).toEqual(ANA)
+		const withoutId = notification(NOTIFICATION_NAMES.TICKET_COMMENT, {doer: {username: 'ana'}})
 		expect(notificationDoer(withoutId)).toBeUndefined()
-		expect(notificationDoer(notification(NOTIFICATION_NAMES.TASK_COMMENT, {}))).toBeUndefined()
+		expect(notificationDoer(notification(NOTIFICATION_NAMES.TICKET_COMMENT, {}))).toBeUndefined()
 		expect(notificationDoer({})).toBeUndefined()
 	})
 })

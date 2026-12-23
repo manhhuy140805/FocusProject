@@ -42,7 +42,7 @@ type collectionTarget struct {
 	calendar caldavpkg.Calendar
 }
 
-type taskTarget struct {
+type ticketTarget struct {
 	collection collectionTarget
 	uid        string
 }
@@ -51,14 +51,14 @@ func (entryTarget) isTarget()      {}
 func (principalTarget) isTarget()  {}
 func (homeSetTarget) isTarget()    {}
 func (collectionTarget) isTarget() {}
-func (taskTarget) isTarget()       {}
+func (ticketTarget) isTarget()     {}
 
 // targetCalendar is nil for the entry, the principal and the home set.
 func targetCalendar(t target) caldavpkg.Calendar {
 	switch t := t.(type) {
 	case collectionTarget:
 		return t.calendar
-	case taskTarget:
+	case ticketTarget:
 		return t.collection.calendar
 	}
 	return nil
@@ -102,22 +102,22 @@ func resolveCollection(c *echo.Context, _ *user.User) (collectionTarget, error) 
 	return collectionTarget{calendar: calendar}, nil
 }
 
-func resolveTask(c *echo.Context, u *user.User) (taskTarget, error) {
+func resolveTicket(c *echo.Context, u *user.User) (ticketTarget, error) {
 	// /dav/projects//<uid>.ics routes here too, with an empty project param.
 	collection, err := resolveCollection(c, u)
 	if err != nil {
-		return taskTarget{}, err
+		return ticketTarget{}, err
 	}
 
-	// Whether c.Param("task") arrives decoded depends on the router; the escaped path is unambiguous.
+	// Whether c.Param("ticket") arrives decoded depends on the router; the escaped path is unambiguous.
 	esc := c.Request().URL.EscapedPath()
 	seg := esc[strings.LastIndex(esc, "/")+1:]
 	uid, err := url.PathUnescape(strings.TrimSuffix(seg, ".ics"))
 	if err != nil || !isStorableUID(uid) {
-		return taskTarget{}, caldavpkg.ErrNotFound
+		return ticketTarget{}, caldavpkg.ErrNotFound
 	}
 
-	return taskTarget{
+	return ticketTarget{
 		collection: collection,
 		uid:        uid,
 	}, nil

@@ -71,8 +71,8 @@ func CreateUser(s *xorm.Session, user *User, options ...CreateUserOptions) (newU
 	user.EmailRemindersEnabled = config.DefaultSettingsEmailRemindersEnabled.GetBool()
 	user.DiscoverableByName = config.DefaultSettingsDiscoverableByName.GetBool()
 	user.DiscoverableByEmail = config.DefaultSettingsDiscoverableByEmail.GetBool()
-	user.OverdueTasksRemindersEnabled = config.DefaultSettingsOverdueTaskRemindersEnabled.GetBool()
-	user.OverdueTasksRemindersTime = config.DefaultSettingsOverdueTaskRemindersTime.GetString()
+	user.OverdueTicketsRemindersEnabled = config.DefaultSettingsOverdueTicketRemindersEnabled.GetBool()
+	user.OverdueTicketsRemindersTime = config.DefaultSettingsOverdueTicketRemindersTime.GetString()
 	user.DefaultProjectID = config.DefaultSettingsDefaultProjectID.GetInt64()
 	user.WeekStart = config.DefaultSettingsWeekStart.GetInt()
 	user.Timezone = config.DefaultSettingsTimezone.GetString()
@@ -159,23 +159,23 @@ func CreateBotUser(s *xorm.Session, bot *User, owner *User) (*User, error) {
 	}
 
 	*bot = User{
-		Username:                  bot.Username,
-		Name:                      bot.Name,
-		BotOwnerID:                owner.ID,
-		Status:                    StatusActive,
-		Issuer:                    IssuerLocal,
-		AvatarProvider:            config.DefaultSettingsAvatarProvider.GetString(),
-		AvatarFileID:              config.DefaultSettingsAvatarFileID.GetInt64(),
-		OverdueTasksRemindersTime: config.DefaultSettingsOverdueTaskRemindersTime.GetString(),
-		WeekStart:                 config.DefaultSettingsWeekStart.GetInt(),
-		Timezone:                  config.DefaultSettingsTimezone.GetString(),
-		Language:                  bot.Language,
+		Username:                    bot.Username,
+		Name:                        bot.Name,
+		BotOwnerID:                  owner.ID,
+		Status:                      StatusActive,
+		Issuer:                      IssuerLocal,
+		AvatarProvider:              config.DefaultSettingsAvatarProvider.GetString(),
+		AvatarFileID:                config.DefaultSettingsAvatarFileID.GetInt64(),
+		OverdueTicketsRemindersTime: config.DefaultSettingsOverdueTicketRemindersTime.GetString(),
+		WeekStart:                   config.DefaultSettingsWeekStart.GetInt(),
+		Timezone:                    config.DefaultSettingsTimezone.GetString(),
+		Language:                    bot.Language,
 	}
 	if bot.Language == "" {
 		bot.Language = config.DefaultSettingsLanguage.GetString()
 	}
-	if bot.OverdueTasksRemindersTime == "" {
-		bot.OverdueTasksRemindersTime = "09:00"
+	if bot.OverdueTicketsRemindersTime == "" {
+		bot.OverdueTicketsRemindersTime = "09:00"
 	}
 	if bot.Timezone == "" {
 		bot.Timezone = config.GetTimeZone().String()

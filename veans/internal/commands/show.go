@@ -22,12 +22,12 @@ import (
 
 func newShowCmd() *cobra.Command {
 	var (
-		fieldsRaw string
-		taskIDArg int64
+		fieldsRaw   string
+		ticketIDArg int64
 	)
 	cmd := &cobra.Command{
-		Use:   "show <PROJ-NN|#NN|NN> | show --id <task id>",
-		Short: "Show a task by PROJ-NN, #NN, NN (project index), or --id <task id>",
+		Use:   "show <PROJ-NN|#NN|NN> | show --id <ticket id>",
+		Short: "Show a ticket by PROJ-NN, #NN, NN (project index), or --id <ticket id>",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			fields, err := parseFields(fieldsRaw)
 			if err != nil {
@@ -37,18 +37,18 @@ func newShowCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			id, err := rt.taskID(cmd.Context(), args, taskIDArg)
+			id, err := rt.ticketID(cmd.Context(), args, ticketIDArg)
 			if err != nil {
 				return err
 			}
-			task, err := rt.client.GetTask(cmd.Context(), id)
+			ticket, err := rt.client.GetTicket(cmd.Context(), id)
 			if err != nil {
 				return err
 			}
-			return rt.printTask(cmd.OutOrStdout(), fields, task)
+			return rt.printTicket(cmd.OutOrStdout(), fields, ticket)
 		},
 	}
-	cmd.Args = addTaskIDFlag(cmd, &taskIDArg)
+	cmd.Args = addTicketIDFlag(cmd, &ticketIDArg)
 	addFieldsFlag(cmd, &fieldsRaw)
 	return cmd
 }

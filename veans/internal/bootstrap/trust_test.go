@@ -30,7 +30,7 @@ func newTestGate(t *testing.T, p trust.Prompter) *trust.Gate {
 	return &trust.Gate{Store: trust.NewStore(filepath.Join(t.TempDir(), "trusted.json")), Prompter: p}
 }
 
-func TestTrustServer_RecordsTypedServerWithoutAsking(t *testing.T) {
+func TestTrustServer_RecordsTypedServerWithouticketing(t *testing.T) {
 	for _, tc := range []struct{ typed, canonical string }{
 		{"https://vikunja.example.com", "https://vikunja.example.com"},
 		{"vikunja.example.com", "https://vikunja.example.com:3456"},

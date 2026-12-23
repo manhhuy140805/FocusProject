@@ -79,9 +79,9 @@
                     "comment": "Whether to let new users registering themselves or not"
                 },
                 {
-                    "key": "enabletaskattachments",
+                    "key": "enableticketattachments",
                     "default_value": "true",
-                    "comment": "Whether to enable task attachments or not"
+                    "comment": "Whether to enable ticket attachments or not"
                 },
                 {
                     "key": "timezone",
@@ -89,9 +89,9 @@
                     "comment": "The time zone all timestamps are in. Please note that time zones have to use [the official tz database names](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones). UTC or GMT offsets won't work."
                 },
                 {
-                    "key": "enabletaskcomments",
+                    "key": "enableticketcomments",
                     "default_value": "true",
-                    "comment": "Whether task comments should be enabled or not"
+                    "comment": "Whether ticket comments should be enabled or not"
                 },
                 {
                     "key": "enabletotp",
@@ -106,7 +106,7 @@
                 {
                     "key": "enableemailreminders",
                     "default_value": "true",
-                    "comment": "If enabled, Vikunja will send an email to everyone who is either assigned to a task or created it when a task reminder\nis due."
+                    "comment": "If enabled, Vikunja will send an email to everyone who is either assigned to a ticket or created it when a ticket reminder\nis due."
                 },
                 {
                     "key": "enableuserdeletion",
@@ -575,7 +575,7 @@
                 {
                     "key": "maxitems",
                     "default_value": "100000",
-                    "comment": "The maximum number of projects, buckets, tasks, comments and attachments one import may contain, across all migrators."
+                    "comment": "The maximum number of projects, buckets, tickets, comments and attachments one import may contain, across all migrators."
                 },
                 {
                     "key": "maxuserstorage",
@@ -673,7 +673,7 @@
                         {
                             "key": "redirecturl",
                             "default_value": "\u003cfrontend url\u003e/migrate/microsoft-todo",
-                            "comment": "The url where clients are redirected after they authorized Vikunja to access their Microsoft todo tasks.\nThis needs to match the url you entered when registering your Vikunja instance at Microsoft.\nWhen using the official Vikunja frontend, set this to `\u003cservice.publicurl\u003e/migrate/microsoft-todo` (the default value).\nOtherwise, set this to an url which then makes a request to /api/v1/migration/microsoft-todo/migrate\nwith the code obtained from the Microsoft Todo api."
+                            "comment": "The url where clients are redirected after they authorized Vikunja to access their Microsoft todo tickets.\nThis needs to match the url you entered when registering your Vikunja instance at Microsoft.\nWhen using the official Vikunja frontend, set this to `\u003cservice.publicurl\u003e/migrate/microsoft-todo` (the default value).\nOtherwise, set this to an url which then makes a request to /api/v1/migration/microsoft-todo/migrate\nwith the code obtained from the Microsoft Todo api."
                         }
                     ]
                 }
@@ -1032,7 +1032,7 @@
                 {
                     "key": "email_reminders_enabled",
                     "default_value": "false",
-                    "comment": "If set to true users will get task reminders via email."
+                    "comment": "If set to true users will get ticket reminders via email."
                 },
                 {
                     "key": "discoverable_by_name",
@@ -1045,14 +1045,14 @@
                     "comment": "If set to true will allow other users to find this user when searching for their exact email."
                 },
                 {
-                    "key": "overdue_tasks_reminders_enabled",
+                    "key": "overdue_tickets_reminders_enabled",
                     "default_value": "true",
-                    "comment": "If set to true will send an email every day with all overdue tasks at a configured time."
+                    "comment": "If set to true will send an email every day with all overdue tickets at a configured time."
                 },
                 {
-                    "key": "overdue_tasks_reminders_time",
+                    "key": "overdue_tickets_reminders_time",
                     "default_value": "09:00",
-                    "comment": "When to send the overdue task reminder email."
+                    "comment": "When to send the overdue ticket reminder email."
                 },
                 {
                     "key": "default_project_id",
@@ -1072,7 +1072,7 @@
                 {
                     "key": "timezone",
                     "default_value": "\u003ctime zone set at service.timezone\u003e",
-                    "comment": "The time zone of each individual user. This will affect when users get reminders and overdue task emails."
+                    "comment": "The time zone of each individual user. This will affect when users get reminders and overdue ticket emails."
                 }
             ]
         },

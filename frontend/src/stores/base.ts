@@ -45,12 +45,12 @@ export const useBaseStore = defineStore('base', () => {
 	const background = computed(() => backgroundUrl.value ?? '')
 	const blurHash = computed(() => blurHashUrl.value ?? '')
 
-	const hasTasks = ref(false)
+	const hasTickets = ref(false)
 	const keyboardShortcutsActive = ref(false)
 	const quickActionsActive = ref(false)
 	const quickAddPrefill = ref<QuickAddPrefill | null>(null)
-	const createTaskActive = ref(false)
-	const createTaskPrefill = ref<QuickAddPrefill | null>(null)
+	const createTicketActive = ref(false)
+	const createTicketPrefill = ref<QuickAddPrefill | null>(null)
 	const logoVisible = ref(true)
 	const updateAvailable = ref(false)
 
@@ -59,7 +59,7 @@ export const useBaseStore = defineStore('base', () => {
 		setCurrentProjectViewId(viewId)
 	}
 
-	// A task opened over its kanban board must keep that board's view id.
+	// A ticket opened over its kanban board must keep that board's view id.
 	function setCurrentProjectIfNotSet(project: Pick<ProjectResponse, 'id'>) {
 		if (currentProjectId.value !== project.id) {
 			setCurrentProject(project)
@@ -70,8 +70,8 @@ export const useBaseStore = defineStore('base', () => {
 		currentProjectViewId.value = viewId
 	}
 
-	function setHasTasks(newHasTasks: boolean) {
-		hasTasks.value = newHasTasks
+	function setHasTickets(newHasTickets: boolean) {
+		hasTickets.value = newHasTickets
 	}
 
 	function setKeyboardShortcutsActive(value: boolean) {
@@ -83,15 +83,15 @@ export const useBaseStore = defineStore('base', () => {
 		quickAddPrefill.value = value ? prefill : null
 	}
 
-	function setCreateTaskActive(value: boolean, prefill: QuickAddPrefill | null = null) {
-		createTaskActive.value = value
-		createTaskPrefill.value = value ? prefill : null
+	function setCreateTicketActive(value: boolean, prefill: QuickAddPrefill | null = null) {
+		createTicketActive.value = value
+		createTicketPrefill.value = value ? prefill : null
 	}
 
 	// SPA logout keeps this store alive, so reset on identity change.
 	watch(() => authStore.identityKey, () => {
 		setCurrentProject(null)
-		setHasTasks(false)
+		setHasTickets(false)
 	}, {flush: 'sync'})
 
 	function setLogoVisible(visible: boolean) {
@@ -164,22 +164,22 @@ export const useBaseStore = defineStore('base', () => {
 		currentProjectViewId: readonly(currentProjectViewId),
 		background: readonly(background),
 		blurHash: readonly(blurHash),
-		hasTasks: readonly(hasTasks),
+		hasTickets: readonly(hasTickets),
 		keyboardShortcutsActive: readonly(keyboardShortcutsActive),
 		quickActionsActive: readonly(quickActionsActive),
 		quickAddPrefill: readonly(quickAddPrefill),
-		createTaskActive: readonly(createTaskActive),
-		createTaskPrefill: readonly(createTaskPrefill),
+		createTicketActive: readonly(createTicketActive),
+		createTicketPrefill: readonly(createTicketPrefill),
 		logoVisible: readonly(logoVisible),
 		updateAvailable: readonly(updateAvailable),
 
 		setCurrentProject,
 		setCurrentProjectIfNotSet,
 		setCurrentProjectViewId,
-		setHasTasks,
+		setHasTickets,
 		setKeyboardShortcutsActive,
 		setQuickActionsActive,
-		setCreateTaskActive,
+		setCreateTicketActive,
 		setLogoVisible,
 		setUpdateAvailable,
 

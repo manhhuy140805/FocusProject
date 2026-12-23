@@ -149,7 +149,7 @@ func propPatchCollection(c *echo.Context, u *user.User, t collectionTarget) erro
 	return writePropPatchResponse(c, collectionHref(t.calendar.Project().ID), results)
 }
 
-func propPatchTask(c *echo.Context, u *user.User, t taskTarget) error {
+func propPatchTicket(c *echo.Context, u *user.User, t ticketTarget) error {
 	object, body, err := readObjectBody(c, u, t, maxPropRequestBodySize)
 	if err != nil {
 		return err

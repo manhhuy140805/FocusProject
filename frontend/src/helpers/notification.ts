@@ -1,17 +1,17 @@
-import type {DatabaseNotification, User, Task, Project, Team} from '@/client/generated'
+import type {DatabaseNotification, User, Ticket, Project, Team} from '@/client/generated'
 import type {RouteLocationRaw} from 'vue-router'
 import {getDisplayName} from '@/helpers/user'
-import {getTaskIdentifier} from '@/helpers/task'
+import {getTicketIdentifier} from '@/helpers/ticket'
 
 export const NOTIFICATION_NAMES = {
-	'TASK_COMMENT': 'task.comment',
-	'TASK_ASSIGNED': 'task.assigned',
-	'TASK_DELETED': 'task.deleted',
-	'TASK_CREATED': 'task.created',
-	'TASK_REMINDER': 'task.reminder',
+	'TICKET_COMMENT': 'ticket.comment',
+	'TICKET_ASSIGNED': 'ticket.assigned',
+	'TICKET_DELETED': 'ticket.deleted',
+	'TICKET_CREATED': 'ticket.created',
+	'TICKET_REMINDER': 'ticket.reminder',
 	'PROJECT_CREATED': 'project.created',
 	'TEAM_MEMBER_ADDED': 'team.member.added',
-	'TASK_MENTIONED': 'task.mentioned',
+	'TICKET_MENTIONED': 'ticket.mentioned',
 } as const
 
 function record(value: unknown): Record<string, unknown> {
@@ -25,7 +25,7 @@ export function notificationDoer(n: DatabaseNotification): User | undefined {
 
 export function notificationText(n: DatabaseNotification, user: Pick<User, 'id'> | null = null): string {
 	const payload = record(n.notification)
-	const task = record(payload.task) as Task
+	const ticket = record(payload.ticket) as Ticket
 	const project = record(payload.project) as Project
 	const assignee = record(payload.assignee) as User
 	const member = record(payload.member) as User
@@ -33,20 +33,20 @@ export function notificationText(n: DatabaseNotification, user: Pick<User, 'id'>
 	const doer = record(payload.doer) as User
 	let who: string
 	switch (n.name) {
-		case NOTIFICATION_NAMES.TASK_COMMENT:
-			return `commented on ${getTaskIdentifier(task)}`
-		case NOTIFICATION_NAMES.TASK_ASSIGNED:
+		case NOTIFICATION_NAMES.TICKET_COMMENT:
+			return `commented on ${getTicketIdentifier(ticket)}`
+		case NOTIFICATION_NAMES.TICKET_ASSIGNED:
 			who = `${getDisplayName(assignee)}`
 
 			if (user !== null && user.id === assignee.id) {
 				who = 'you'
 			}
 
-			return `assigned ${who} to ${getTaskIdentifier(task)}`
-		case NOTIFICATION_NAMES.TASK_DELETED:
-			return `deleted ${getTaskIdentifier(task)}`
-		case NOTIFICATION_NAMES.TASK_CREATED:
-			return `created ${getTaskIdentifier(task)}`
+			return `assigned ${who} to ${getTicketIdentifier(ticket)}`
+		case NOTIFICATION_NAMES.TICKET_DELETED:
+			return `deleted ${getTicketIdentifier(ticket)}`
+		case NOTIFICATION_NAMES.TICKET_CREATED:
+			return `created ${getTicketIdentifier(ticket)}`
 		case NOTIFICATION_NAMES.PROJECT_CREATED:
 			return `created ${project.title}`
 		case NOTIFICATION_NAMES.TEAM_MEMBER_ADDED:
@@ -57,36 +57,36 @@ export function notificationText(n: DatabaseNotification, user: Pick<User, 'id'>
 			}
 
 			return `added ${who} to the ${team.name} team`
-		case NOTIFICATION_NAMES.TASK_REMINDER:
-			return `Reminder for ${getTaskIdentifier(task)} ${task.title} (${project.title})`
-		case NOTIFICATION_NAMES.TASK_MENTIONED:
-			return `${getDisplayName(doer)} mentioned you on ${getTaskIdentifier(task)}`
+		case NOTIFICATION_NAMES.TICKET_REMINDER:
+			return `Reminder for ${getTicketIdentifier(ticket)} ${ticket.title} (${project.title})`
+		case NOTIFICATION_NAMES.TICKET_MENTIONED:
+			return `${getDisplayName(doer)} mentioned you on ${getTicketIdentifier(ticket)}`
 	}
 
 	return ''
 }
 
 export interface NotificationTarget {
-	kind: 'task' | 'project' | 'team'
+	kind: 'ticket' | 'project' | 'team'
 	identifier: string
 	title: string
 }
 
 export function notificationTarget(n: DatabaseNotification): NotificationTarget | null {
 	const payload = record(n.notification)
-	const task = record(payload.task) as Pick<Task, 'id' | 'identifier' | 'index' | 'title'>
-	const taskNames = [
-		NOTIFICATION_NAMES.TASK_COMMENT,
-		NOTIFICATION_NAMES.TASK_ASSIGNED,
-		NOTIFICATION_NAMES.TASK_REMINDER,
-		NOTIFICATION_NAMES.TASK_MENTIONED,
-		NOTIFICATION_NAMES.TASK_CREATED,
+	const ticket = record(payload.ticket) as Pick<Ticket, 'id' | 'identifier' | 'index' | 'title'>
+	const ticketNames = [
+		NOTIFICATION_NAMES.TICKET_COMMENT,
+		NOTIFICATION_NAMES.TICKET_ASSIGNED,
+		NOTIFICATION_NAMES.TICKET_REMINDER,
+		NOTIFICATION_NAMES.TICKET_MENTIONED,
+		NOTIFICATION_NAMES.TICKET_CREATED,
 	] as string[]
-	if (taskNames.includes(n.name ?? '') && typeof task.id === 'number' && task.id > 0) {
+	if (ticketNames.includes(n.name ?? '') && typeof ticket.id === 'number' && ticket.id > 0) {
 		return {
-			kind: 'task',
-			identifier: getTaskIdentifier(task),
-			title: typeof task.title === 'string' ? task.title : '',
+			kind: 'ticket',
+			identifier: getTicketIdentifier(ticket),
+			title: typeof ticket.title === 'string' ? ticket.title : '',
 		}
 	}
 
@@ -109,20 +109,20 @@ export function notificationTarget(n: DatabaseNotification): NotificationTarget 
 
 export function notificationRoute(n: DatabaseNotification): RouteLocationRaw | null {
 	const payload = record(n.notification)
-	const taskNames = [
-		NOTIFICATION_NAMES.TASK_COMMENT,
-		NOTIFICATION_NAMES.TASK_ASSIGNED,
-		NOTIFICATION_NAMES.TASK_REMINDER,
-		NOTIFICATION_NAMES.TASK_MENTIONED,
-		NOTIFICATION_NAMES.TASK_CREATED,
+	const ticketNames = [
+		NOTIFICATION_NAMES.TICKET_COMMENT,
+		NOTIFICATION_NAMES.TICKET_ASSIGNED,
+		NOTIFICATION_NAMES.TICKET_REMINDER,
+		NOTIFICATION_NAMES.TICKET_MENTIONED,
+		NOTIFICATION_NAMES.TICKET_CREATED,
 	] as string[]
-	if (taskNames.includes(n.name ?? '')) {
-		const id = record(payload.task).id
-		return typeof id === 'number' && id > 0 ? {name: 'task.detail', params: {id}} : null
+	if (ticketNames.includes(n.name ?? '')) {
+		const id = record(payload.ticket).id
+		return typeof id === 'number' && id > 0 ? {name: 'ticket.detail', params: {id}} : null
 	}
 	if (n.name === NOTIFICATION_NAMES.PROJECT_CREATED) {
 		const projectId = record(payload.project).id
-		return typeof projectId === 'number' && projectId > 0 ? {name: 'task.index', params: {projectId}} : null
+		return typeof projectId === 'number' && projectId > 0 ? {name: 'ticket.index', params: {projectId}} : null
 	}
 	if (n.name === NOTIFICATION_NAMES.TEAM_MEMBER_ADDED) {
 		const id = record(payload.team).id

@@ -519,7 +519,7 @@ func createProject(ctx context.Context, c *client.Client, p auth.Prompter, out i
 	if title == "" {
 		return nil, output.New(output.CodeValidation, "project title is required")
 	}
-	ident, err := p.ReadLine("Identifier (optional, ≤10 letters/digits, used for task IDs like PROJ-NN): ")
+	ident, err := p.ReadLine("Identifier (optional, ≤10 letters/digits, used for ticket IDs like PROJ-NN): ")
 	if err != nil {
 		return nil, err
 	}

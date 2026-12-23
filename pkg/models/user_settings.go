@@ -34,17 +34,17 @@ import (
 // json:"-" so they don't leak when it is embedded in other responses
 // (assignees, created_by, members …).
 type UserGeneralSettings struct {
-	Name                         string `json:"name" doc:"The full name of the user."`
-	EmailRemindersEnabled        bool   `json:"email_reminders_enabled" doc:"If enabled, sends email reminders of tasks to the user."`
-	DiscoverableByName           bool   `json:"discoverable_by_name" doc:"If true, this user can be found by their name or parts of it when searching."`
-	DiscoverableByEmail          bool   `json:"discoverable_by_email" doc:"If true, the user can be found when searching for their exact email."`
-	OverdueTasksRemindersEnabled bool   `json:"overdue_tasks_reminders_enabled" doc:"If enabled, the user gets an email for their overdue tasks each morning."`
-	OverdueTasksRemindersTime    string `json:"overdue_tasks_reminders_time" valid:"time,required" doc:"The time the daily overdue-tasks summary is sent, as HH:MM."`
-	DefaultProjectID             int64  `json:"default_project_id" doc:"Project a task is filed under when created without an explicit project."`
-	WeekStart                    int    `json:"week_start" valid:"range(0|6)" minimum:"0" maximum:"6" doc:"The day the week starts on: 0=sunday, 1=monday, … 6=saturday."`
-	Language                     string `json:"language" doc:"The user's language."`
-	Timezone                     string `json:"timezone" doc:"The user's time zone, used to send task reminders in their local time."`
-	FrontendSettings             any    `json:"frontend_settings" doc:"Arbitrary settings used only by the frontend. Any JSON value; stored and returned verbatim."`
+	Name                           string `json:"name" doc:"The full name of the user."`
+	EmailRemindersEnabled          bool   `json:"email_reminders_enabled" doc:"If enabled, sends email reminders of tickets to the user."`
+	DiscoverableByName             bool   `json:"discoverable_by_name" doc:"If true, this user can be found by their name or parts of it when searching."`
+	DiscoverableByEmail            bool   `json:"discoverable_by_email" doc:"If true, the user can be found when searching for their exact email."`
+	OverdueTicketsRemindersEnabled bool   `json:"overdue_tickets_reminders_enabled" doc:"If enabled, the user gets an email for their overdue tickets each morning."`
+	OverdueTicketsRemindersTime    string `json:"overdue_tickets_reminders_time" valid:"time,required" doc:"The time the daily overdue-tickets summary is sent, as HH:MM."`
+	DefaultProjectID               int64  `json:"default_project_id" doc:"Project a ticket is filed under when created without an explicit project."`
+	WeekStart                      int    `json:"week_start" valid:"range(0|6)" minimum:"0" maximum:"6" doc:"The day the week starts on: 0=sunday, 1=monday, … 6=saturday."`
+	Language                       string `json:"language" doc:"The user's language."`
+	Timezone                       string `json:"timezone" doc:"The user's time zone, used to send ticket reminders in their local time."`
+	FrontendSettings               any    `json:"frontend_settings" doc:"Arbitrary settings used only by the frontend. Any JSON value; stored and returned verbatim."`
 	// Server/OpenID-provided; populated on read, ignored on write.
 	ExtraSettingsLinks map[string]any `json:"extra_settings_links" readOnly:"true" doc:"Additional settings links provided by the OpenID provider. Server-controlled."`
 }
@@ -53,18 +53,18 @@ type UserGeneralSettings struct {
 // struct for GET /user. Used by both the v1 and v2 user-show handlers.
 func NewUserGeneralSettings(u *user.User) *UserGeneralSettings {
 	return &UserGeneralSettings{
-		Name:                         u.Name,
-		EmailRemindersEnabled:        u.EmailRemindersEnabled,
-		DiscoverableByName:           u.DiscoverableByName,
-		DiscoverableByEmail:          u.DiscoverableByEmail,
-		OverdueTasksRemindersEnabled: u.OverdueTasksRemindersEnabled,
-		OverdueTasksRemindersTime:    u.OverdueTasksRemindersTime,
-		DefaultProjectID:             u.DefaultProjectID,
-		WeekStart:                    u.WeekStart,
-		Language:                     u.Language,
-		Timezone:                     u.Timezone,
-		FrontendSettings:             u.FrontendSettings,
-		ExtraSettingsLinks:           u.ExtraSettingsLinks,
+		Name:                           u.Name,
+		EmailRemindersEnabled:          u.EmailRemindersEnabled,
+		DiscoverableByName:             u.DiscoverableByName,
+		DiscoverableByEmail:            u.DiscoverableByEmail,
+		OverdueTicketsRemindersEnabled: u.OverdueTicketsRemindersEnabled,
+		OverdueTicketsRemindersTime:    u.OverdueTicketsRemindersTime,
+		DefaultProjectID:               u.DefaultProjectID,
+		WeekStart:                      u.WeekStart,
+		Language:                       u.Language,
+		Timezone:                       u.Timezone,
+		FrontendSettings:               u.FrontendSettings,
+		ExtraSettingsLinks:             u.ExtraSettingsLinks,
 	}
 }
 
@@ -120,12 +120,12 @@ func UpdateUserGeneralSettings(s *xorm.Session, u *user.User, settings *UserGene
 	u.EmailRemindersEnabled = settings.EmailRemindersEnabled
 	u.DiscoverableByEmail = settings.DiscoverableByEmail
 	u.DiscoverableByName = settings.DiscoverableByName
-	u.OverdueTasksRemindersEnabled = settings.OverdueTasksRemindersEnabled
+	u.OverdueTicketsRemindersEnabled = settings.OverdueTicketsRemindersEnabled
 	u.DefaultProjectID = settings.DefaultProjectID
 	u.WeekStart = settings.WeekStart
 	u.Language = settings.Language
 	u.Timezone = settings.Timezone
-	u.OverdueTasksRemindersTime = settings.OverdueTasksRemindersTime
+	u.OverdueTicketsRemindersTime = settings.OverdueTicketsRemindersTime
 	u.FrontendSettings = settings.FrontendSettings
 
 	if _, err := user.UpdateUser(s, u, true); err != nil {

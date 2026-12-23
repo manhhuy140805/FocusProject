@@ -102,10 +102,10 @@ func (c *converter) countItems(n int) error {
 	return migration.CheckItemCount(c.items)
 }
 
-// These names are copied into every task or comment referencing them.
+// These names are copied into every ticket or comment referencing them.
 const maxReferenceNameLength = 1024
 
-func convertPlankaToVikunja(data *plankaData, download attachmentDownloader) ([]*models.ProjectWithTasksAndBuckets, error) {
+func convertPlankaToVikunja(data *plankaData, download attachmentDownloader) ([]*models.ProjectWithTicketsAndBuckets, error) {
 	for id, u := range data.Users {
 		u.Name = utils.TruncateUTF8(u.Name, maxReferenceNameLength)
 		data.Users[id] = u
@@ -124,7 +124,7 @@ func convertPlankaToVikunja(data *plankaData, download attachmentDownloader) ([]
 	if err != nil {
 		return nil, err
 	}
-	result := []*models.ProjectWithTasksAndBuckets{root}
+	result := []*models.ProjectWithTicketsAndBuckets{root}
 
 	for _, p := range data.Projects {
 		description := ""
@@ -166,12 +166,12 @@ func convertPlankaToVikunja(data *plankaData, download attachmentDownloader) ([]
 	return result, nil
 }
 
-func (c *converter) newProject(title, description string, parentID *int64) (*models.ProjectWithTasksAndBuckets, error) {
+func (c *converter) newProject(title, description string, parentID *int64) (*models.ProjectWithTicketsAndBuckets, error) {
 	if err := c.countItems(1); err != nil {
 		return nil, err
 	}
 	c.projectID++
-	return &models.ProjectWithTasksAndBuckets{
+	return &models.ProjectWithTicketsAndBuckets{
 		Project: models.Project{
 			ID:              c.projectID,
 			ParentProjectID: parentID,
@@ -220,12 +220,12 @@ func uniqueByID[T any](items []T, id func(T) string) []T {
 	return unique
 }
 
-func (c *converter) convertBoard(bd *plankaBoardData, project *models.ProjectWithTasksAndBuckets) error {
+func (c *converter) convertBoard(bd *plankaBoardData, project *models.ProjectWithTicketsAndBuckets) error {
 	log.Debugf("[Planka Migration] Converting board %s with %d cards", bd.ID, len(bd.Cards))
 
 	bd.Lists = uniqueByID(bd.Lists, func(l plankaList) string { return l.ID })
 	bd.Cards = uniqueByID(bd.Cards, func(c plankaCard) string { return c.ID })
-	bd.TaskLists = uniqueByID(bd.TaskLists, func(tl plankaTaskList) string { return tl.ID })
+	bd.TicketLists = uniqueByID(bd.TicketLists, func(tl plankaTicketList) string { return tl.ID })
 	bd.Attachments = uniqueByID(bd.Attachments, func(a plankaAttachment) string { return a.ID })
 
 	labelsByID := map[string]plankaLabel{}
@@ -236,13 +236,13 @@ func (c *converter) convertBoard(bd *plankaBoardData, project *models.ProjectWit
 	for _, cl := range bd.CardLabels {
 		labelIDsByCard[cl.CardID] = append(labelIDsByCard[cl.CardID], cl.LabelID)
 	}
-	taskListsByCard := map[string][]plankaTaskList{}
-	for _, tl := range bd.TaskLists {
-		taskListsByCard[tl.CardID] = append(taskListsByCard[tl.CardID], tl)
+	ticketListsByCard := map[string][]plankaTicketList{}
+	for _, tl := range bd.TicketLists {
+		ticketListsByCard[tl.CardID] = append(ticketListsByCard[tl.CardID], tl)
 	}
-	tasksByList := map[string][]plankaTask{}
-	for _, t := range bd.Tasks {
-		tasksByList[t.TaskListID] = append(tasksByList[t.TaskListID], t)
+	ticketsByList := map[string][]plankaTicket{}
+	for _, t := range bd.Tickets {
+		ticketsByList[t.TicketListID] = append(ticketsByList[t.TicketListID], t)
 	}
 	attachmentsByCard := map[string][]plankaAttachment{}
 	for _, a := range bd.Attachments {
@@ -306,8 +306,8 @@ func (c *converter) convertBoard(bd *plankaBoardData, project *models.ProjectWit
 			if err := c.countItems(1 + len(labelIDsByCard[card.ID]) + len(bd.Comments[card.ID])); err != nil {
 				return err
 			}
-			task := &models.TaskWithComments{
-				Task: models.Task{
+			ticket := &models.TicketWithComments{
+				Ticket: models.Ticket{
 					Title:    card.Name,
 					BucketID: bucket.ID,
 					Done:     card.IsClosed || list.Type == listTypeClosed || list.Type == listTypeArchive,
@@ -315,7 +315,7 @@ func (c *converter) convertBoard(bd *plankaBoardData, project *models.ProjectWit
 				},
 			}
 			if card.DueDate != nil {
-				task.DueDate = *card.DueDate
+				ticket.DueDate = *card.DueDate
 			}
 
 			var md strings.Builder
@@ -323,21 +323,21 @@ func (c *converter) convertBoard(bd *plankaBoardData, project *models.ProjectWit
 				md.WriteString(*card.Description)
 			}
 			md.WriteString(customFieldsMarkdown(valuesByCard[card.ID], groupsByID, fieldsByID, c.data.BaseCustomFieldGroups))
-			md.WriteString(checklistsMarkdown(taskListsByCard[card.ID], tasksByList))
+			md.WriteString(checklistsMarkdown(ticketListsByCard[card.ID], ticketsByList))
 			md.WriteString(linkAttachmentsMarkdown(attachmentsByCard[card.ID]))
 
 			description, err := richtext.MarkdownToHTML(md.String())
 			if err != nil {
 				return fmt.Errorf("converting description of card %s: %w", card.ID, err)
 			}
-			task.Description = description
+			ticket.Description = description
 
 			for _, labelID := range labelIDsByCard[card.ID] {
 				label, has := labelsByID[labelID]
 				if !has {
 					continue
 				}
-				task.Labels = append(task.Labels, &models.Label{
+				ticket.Labels = append(ticket.Labels, &models.Label{
 					Title:    labelTitle(label),
 					HexColor: labelColors[label.Color],
 				})
@@ -362,7 +362,7 @@ func (c *converter) convertBoard(bd *plankaBoardData, project *models.ProjectWit
 					continue
 				}
 				c.attachmentID++
-				task.Attachments = append(task.Attachments, &models.TaskAttachment{
+				ticket.Attachments = append(ticket.Attachments, &models.TicketAttachment{
 					ID: c.attachmentID,
 					File: &files.File{
 						Name:        a.Name,
@@ -373,7 +373,7 @@ func (c *converter) convertBoard(bd *plankaBoardData, project *models.ProjectWit
 					},
 				})
 				if card.CoverAttachmentID != nil && *card.CoverAttachmentID == a.ID {
-					task.CoverImageAttachmentID = c.attachmentID
+					ticket.CoverImageAttachmentID = c.attachmentID
 				}
 			}
 
@@ -386,14 +386,14 @@ func (c *converter) convertBoard(bd *plankaBoardData, project *models.ProjectWit
 				if err != nil {
 					return fmt.Errorf("converting comment %s of card %s: %w", comment.ID, card.ID, err)
 				}
-				task.Comments = append(task.Comments, &models.TaskComment{
+				ticket.Comments = append(ticket.Comments, &models.TicketComment{
 					Comment: html,
 					Created: timeOrZero(comment.CreatedAt),
 					Updated: timeOrZero(comment.CreatedAt),
 				})
 			}
 
-			project.Tasks = append(project.Tasks, task)
+			project.Tickets = append(project.Tickets, ticket)
 		}
 	}
 
@@ -424,19 +424,19 @@ func labelTitle(l plankaLabel) string {
 	return l.Color
 }
 
-func checklistsMarkdown(taskLists []plankaTaskList, tasksByList map[string][]plankaTask) string {
-	sort.SliceStable(taskLists, func(i, j int) bool { return taskLists[i].Position < taskLists[j].Position })
+func checklistsMarkdown(ticketLists []plankaTicketList, ticketsByList map[string][]plankaTicket) string {
+	sort.SliceStable(ticketLists, func(i, j int) bool { return ticketLists[i].Position < ticketLists[j].Position })
 
 	var md strings.Builder
-	for _, tl := range taskLists {
-		tasks := tasksByList[tl.ID]
-		if len(tasks) == 0 {
+	for _, tl := range ticketLists {
+		tickets := ticketsByList[tl.ID]
+		if len(tickets) == 0 {
 			continue
 		}
-		sort.SliceStable(tasks, func(i, j int) bool { return tasks[i].Position < tasks[j].Position })
+		sort.SliceStable(tickets, func(i, j int) bool { return tickets[i].Position < tickets[j].Position })
 
 		md.WriteString("\n\n## " + notifications.EscapeMarkdown(tl.Name) + "\n\n")
-		for _, t := range tasks {
+		for _, t := range tickets {
 			if t.IsCompleted {
 				md.WriteString("- [x] ")
 			} else {

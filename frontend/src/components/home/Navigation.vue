@@ -32,9 +32,9 @@
 					<RouterLink
 						v-shortcut="SHORTCUTS.navigation.upcoming"
 						v-tooltip="tooltipFor($t('navigation.upcoming'))"
-						:to="{name: 'tasks.range'}"
+						:to="{name: 'tickets.range'}"
 						class="menu-item"
-						:class="{'is-active': $route.name === 'tasks.range'}"
+						:class="{'is-active': $route.name === 'tickets.range'}"
 						:aria-label="$t('navigation.upcoming')"
 					>
 						<span class="menu-item-icon icon">
@@ -109,8 +109,8 @@
 						class="menu-item"
 						:aria-label="$t('trash.title')"
 						:class="{
-							'router-link-exact-active': $route.name === 'trash.tasks' || $route.name === 'trash.projects' || $route.name === 'trash.archived',
-							'is-active': $route.name === 'trash.tasks' || $route.name === 'trash.projects' || $route.name === 'trash.archived',
+							'router-link-exact-active': $route.name === 'trash.tickets' || $route.name === 'trash.projects' || $route.name === 'trash.archived',
+							'is-active': $route.name === 'trash.tickets' || $route.name === 'trash.projects' || $route.name === 'trash.archived',
 						}"
 					>
 						<span class="menu-item-icon icon">

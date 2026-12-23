@@ -51,7 +51,7 @@ func TestETagBehavior(t *testing.T) {
 	t.Run("ETag changes after PUT update", func(t *testing.T) {
 		e := setupTestEnv(t)
 
-		// Create a task
+		// Create a ticket
 		vtodo := NewVTodo("etag-change-test", "ETag Change Test").Build()
 		rec1 := caldavPUT(t, e, "/dav/projects/36/etag-change-test.ics", vtodo)
 		require.Equal(t, http.StatusCreated, rec1.Code)
@@ -63,7 +63,7 @@ func TestETagBehavior(t *testing.T) {
 		// ETag uses second-precision timestamps, so we must wait to ensure a different value
 		time.Sleep(time.Second)
 
-		// Update the task
+		// Update the ticket
 		vtodoUpdated := NewVTodo("etag-change-test", "ETag Change Test UPDATED").
 			DtStamp(time.Now().Add(time.Second).UTC()).
 			Build()
@@ -77,14 +77,14 @@ func TestETagBehavior(t *testing.T) {
 		require.NotEmpty(t, etag1)
 		require.NotEmpty(t, etag2)
 		assert.NotEqual(t, etag1, etag2,
-			"ETag should change after task is updated. Before: %s, After: %s", etag1, etag2)
+			"ETag should change after ticket is updated. Before: %s, After: %s", etag1, etag2)
 	})
 
-	t.Run("Different tasks have different ETags", func(t *testing.T) {
+	t.Run("Different tickets have different ETags", func(t *testing.T) {
 		e := setupTestEnv(t)
 
 		rec1 := caldavGET(t, e, "/dav/projects/36/uid-caldav-test.ics")
-		rec2 := caldavGET(t, e, "/dav/projects/36/uid-caldav-test-parent-task.ics")
+		rec2 := caldavGET(t, e, "/dav/projects/36/uid-caldav-test-parent-ticket.ics")
 
 		etag1 := rec1.Header().Get("ETag")
 		etag2 := rec2.Header().Get("ETag")
@@ -92,7 +92,7 @@ func TestETagBehavior(t *testing.T) {
 		require.NotEmpty(t, etag1)
 		require.NotEmpty(t, etag2)
 		assert.NotEqual(t, etag1, etag2,
-			"Different tasks should have different ETags")
+			"Different tickets should have different ETags")
 	})
 }
 
@@ -101,7 +101,7 @@ func TestCTagBehavior(t *testing.T) {
 	// A collection-level tag that changes when any resource within is modified.
 	// Used by DAVx5, Thunderbird, Apple clients for efficient sync.
 
-	t.Run("CTag changes after task is added", func(t *testing.T) {
+	t.Run("CTag changes after ticket is added", func(t *testing.T) {
 		e := setupTestEnv(t)
 
 		// Get initial CTag
@@ -110,7 +110,7 @@ func TestCTagBehavior(t *testing.T) {
 		ms1 := parseMultistatus(t, rec1)
 		ctag1 := getSuccessfulProp(t, ms1.Responses[0]).GetCTag
 
-		// Add a task
+		// Add a ticket
 		vtodo := NewVTodo("ctag-test-add", "CTag Test Add").Build()
 		addRec := caldavPUT(t, e, "/dav/projects/36/ctag-test-add.ics", vtodo)
 		require.True(t, addRec.Code >= 200 && addRec.Code < 300)
@@ -124,10 +124,10 @@ func TestCTagBehavior(t *testing.T) {
 		require.NotEmpty(t, ctag1)
 		require.NotEmpty(t, ctag2)
 		assert.NotEqual(t, ctag1, ctag2,
-			"CTag should change after a task is added. Before: %s, After: %s", ctag1, ctag2)
+			"CTag should change after a ticket is added. Before: %s, After: %s", ctag1, ctag2)
 	})
 
-	t.Run("CTag changes after task is deleted", func(t *testing.T) {
+	t.Run("CTag changes after ticket is deleted", func(t *testing.T) {
 		e := setupTestEnv(t)
 
 		// Get initial CTag
@@ -136,7 +136,7 @@ func TestCTagBehavior(t *testing.T) {
 		ms1 := parseMultistatus(t, rec1)
 		ctag1 := getSuccessfulProp(t, ms1.Responses[0]).GetCTag
 
-		// Delete a task
+		// Delete a ticket
 		delRec := caldavDELETE(t, e, "/dav/projects/36/uid-caldav-test.ics")
 		require.Equal(t, http.StatusNoContent, delRec.Code)
 
@@ -149,7 +149,7 @@ func TestCTagBehavior(t *testing.T) {
 		require.NotEmpty(t, ctag1)
 		require.NotEmpty(t, ctag2)
 		assert.NotEqual(t, ctag1, ctag2,
-			"CTag should change after a task is deleted. Before: %s, After: %s", ctag1, ctag2)
+			"CTag should change after a ticket is deleted. Before: %s, After: %s", ctag1, ctag2)
 	})
 }
 
@@ -168,7 +168,7 @@ func TestHomeSetCTag(t *testing.T) {
 		return ""
 	}
 
-	t.Run("changes after a task is created", func(t *testing.T) {
+	t.Run("changes after a ticket is created", func(t *testing.T) {
 		e := setupTestEnv(t)
 		before := homeSetCTag(t, e)
 
@@ -177,33 +177,33 @@ func TestHomeSetCTag(t *testing.T) {
 		assert.NotEqual(t, before, homeSetCTag(t, e))
 	})
 
-	t.Run("changes after a label is added to a task", func(t *testing.T) {
+	t.Run("changes after a label is added to a ticket", func(t *testing.T) {
 		e := setupTestEnv(t)
 		before := homeSetCTag(t, e)
 
 		s := db.NewSession()
 		defer s.Close()
-		labelTask := &models.LabelTask{
-			TaskID:  40,
-			LabelID: 5,
+		labelTicket := &models.LabelTicket{
+			TicketID: 40,
+			LabelID:  5,
 		}
-		require.NoError(t, labelTask.Create(s, &testuser15))
+		require.NoError(t, labelTicket.Create(s, &testuser15))
 		require.NoError(t, s.Commit())
 
 		assert.NotEqual(t, before, homeSetCTag(t, e))
 	})
 }
 
-const filterMatchingCaldavTasks = "due_date > '2023-01-01T00:00:00+00:00'"
+const filterMatchingCaldavTickets = "due_date > '2023-01-01T00:00:00+00:00'"
 
-func favoriteTask40(t *testing.T) {
+func favoriteTicket40(t *testing.T) {
 	t.Helper()
 	s := db.NewSession()
 	defer s.Close()
 	_, err := s.Insert(&models.Favorite{
 		EntityID: 40,
 		UserID:   testuser15.ID,
-		Kind:     models.FavoriteKindTask,
+		Kind:     models.FavoriteKindTicket,
 	})
 	require.NoError(t, err)
 	require.NoError(t, s.Commit())
@@ -212,7 +212,7 @@ func favoriteTask40(t *testing.T) {
 // A new saved filter was updated just now, which would hide a change made in the same second.
 func savedFilterUpdatedLongAgo(t *testing.T) string {
 	t.Helper()
-	filter := savedFilter(t, &testuser15, filterMatchingCaldavTasks)
+	filter := savedFilter(t, &testuser15, filterMatchingCaldavTickets)
 	s := db.NewSession()
 	defer s.Close()
 	_, err := s.Table("saved_filters").
@@ -232,11 +232,11 @@ func calendarProps(t *testing.T, rec *httptest.ResponseRecorder) map[xml.Name]xm
 	return responses[0].Propstats[200]
 }
 
-// Their tasks live in other projects, so the ctag must come from their own members.
+// Their tickets live in other projects, so the ctag must come from their own members.
 func TestCTagOfPseudoCalendars(t *testing.T) {
 	update := func(t *testing.T, e *echo.Echo) {
 		t.Helper()
-		rec := caldavPUT(t, e, taskHref, NewVTodo("uid-caldav-test", "Changed").Due(time.Date(2024, 5, 6, 7, 8, 9, 0, time.UTC)).Build())
+		rec := caldavPUT(t, e, ticketHref, NewVTodo("uid-caldav-test", "Changed").Due(time.Date(2024, 5, 6, 7, 8, 9, 0, time.UTC)).Build())
 		require.Equal(t, http.StatusNoContent, rec.Code, "Body:\n%s", rec.Body.String())
 	}
 	ctagOf := func(t *testing.T, e *echo.Echo, path string) string {
@@ -257,7 +257,7 @@ func TestCTagOfPseudoCalendars(t *testing.T) {
 
 	t.Run("favorites", func(t *testing.T) {
 		e := setupTestEnv(t)
-		favoriteTask40(t)
+		favoriteTicket40(t)
 
 		before := ctagOf(t, e, "/dav/projects/-1")
 		update(t, e)
@@ -268,7 +268,7 @@ func TestCTagOfPseudoCalendars(t *testing.T) {
 // Every place a calendar's version shows reports the same one.
 func TestCalendarVersionIsTheSameEverywhere(t *testing.T) {
 	e := setupTestEnv(t)
-	favoriteTask40(t)
+	favoriteTicket40(t)
 	filter := savedFilterUpdatedLongAgo(t)
 
 	listed := map[string]string{}
@@ -319,19 +319,19 @@ func syncCollection(token string) string {
 // Their deletions leave no trace, so every delta is refused and clients sync from scratch.
 func TestSyncCollectionOnPseudoCalendars(t *testing.T) {
 	e := setupTestEnv(t)
-	favoriteTask40(t)
-	filter := savedFilter(t, &testuser15, filterMatchingCaldavTasks)
+	favoriteTicket40(t)
+	filter := savedFilter(t, &testuser15, filterMatchingCaldavTickets)
 
 	for path, members := range map[string][]string{
 		"/dav/projects/-1": {"uid-caldav-test"},
 		filter: {
 			"uid-caldav-test",
-			"uid-caldav-test-parent-task",
-			"uid-caldav-test-parent-task-2",
-			"uid-caldav-test-child-task",
-			"uid-caldav-test-child-task-2",
-			"uid-caldav-test-parent-task-another-list",
-			"uid-caldav-test-child-task-another-list",
+			"uid-caldav-test-parent-ticket",
+			"uid-caldav-test-parent-ticket-2",
+			"uid-caldav-test-child-ticket",
+			"uid-caldav-test-child-ticket-2",
+			"uid-caldav-test-parent-ticket-another-list",
+			"uid-caldav-test-child-ticket-another-list",
 		},
 	} {
 		t.Run(path, func(t *testing.T) {
@@ -375,18 +375,18 @@ func TestSyncCollectionMemberProperties(t *testing.T) {
 	require.Equal(t, http.StatusMultiStatus, rec.Code, "Body:\n%s", rec.Body.String())
 	var synced davResponse
 	for _, r := range parseDAVResponses(t, rec) {
-		if r.Href == taskHref {
+		if r.Href == ticketHref {
 			synced = r
 		}
 	}
-	require.Equal(t, taskHref, synced.Href, "Body:\n%s", rec.Body.String())
+	require.Equal(t, ticketHref, synced.Href, "Body:\n%s", rec.Body.String())
 
-	rec = caldavREPORT(t, e, "/dav/projects/36", ReportCalendarMultiget(taskHref))
+	rec = caldavREPORT(t, e, "/dav/projects/36", ReportCalendarMultiget(ticketHref))
 	require.Equal(t, http.StatusMultiStatus, rec.Code, "Body:\n%s", rec.Body.String())
 	fetched := parseDAVResponses(t, rec)
 	require.Len(t, fetched, 1)
 
-	// The same task looks the same, whichever report fetched it.
+	// The same ticket looks the same, whichever report fetched it.
 	for _, name := range []xml.Name{
 		davName("getetag"),
 		calName("calendar-data"),
@@ -405,13 +405,13 @@ func TestSyncCollectionDeletedAndRecreated(t *testing.T) {
 	e := setupTestEnv(t)
 	token := `data:,"36-` + strconv.FormatInt(time.Now().Add(-time.Hour).Unix(), 10) + `"`
 
-	require.Equal(t, http.StatusNoContent, caldavDELETE(t, e, taskHref).Code)
-	require.Equal(t, http.StatusCreated, caldavPUT(t, e, taskHref, NewVTodo("uid-caldav-test", "Recreated").Build()).Code)
+	require.Equal(t, http.StatusNoContent, caldavDELETE(t, e, ticketHref).Code)
+	require.Equal(t, http.StatusCreated, caldavPUT(t, e, ticketHref, NewVTodo("uid-caldav-test", "Recreated").Build()).Code)
 
 	rec := caldavREPORT(t, e, "/dav/projects/36", syncCollection(token))
 	require.Equal(t, http.StatusMultiStatus, rec.Code, "Body:\n%s", rec.Body.String())
 	assertDAVResponses(t, rec, []expectedDAVResponse{{
-		href: taskHref,
+		href: ticketHref,
 		ok:   map[xml.Name]string{davName("getetag"): anyValue},
 	}})
 }
@@ -459,32 +459,32 @@ func TestSyncCollectionTokens(t *testing.T) {
 func TestSyncCollectionReportsADeletion(t *testing.T) {
 	e := setupTestEnv(t)
 	token := `data:,"36-` + strconv.FormatInt(time.Now().Add(-time.Hour).Unix(), 10) + `"`
-	require.Equal(t, http.StatusNoContent, caldavDELETE(t, e, taskHref).Code)
+	require.Equal(t, http.StatusNoContent, caldavDELETE(t, e, ticketHref).Code)
 
 	rec := caldavREPORT(t, e, "/dav/projects/36", syncCollection(token))
 
 	require.Equal(t, http.StatusMultiStatus, rec.Code, "Body:\n%s", rec.Body.String())
 	assertDAVResponses(t, rec, []expectedDAVResponse{{
-		href:   taskHref,
+		href:   ticketHref,
 		status: http.StatusNotFound,
 	}})
 }
 
 func TestSyncCollectionAfterPurge(t *testing.T) {
 	deletedAt := time.Now().UTC().Add(-time.Hour).Truncate(time.Second)
-	purge := func(t *testing.T, taskID int64) {
+	purge := func(t *testing.T, ticketID int64) {
 		t.Helper()
 		s := db.NewSession()
 		defer s.Close()
-		_, err := s.Unscoped().ID(taskID).Cols("deleted_at").NoAutoTime().Update(&models.Task{
+		_, err := s.Unscoped().ID(ticketID).Cols("deleted_at").NoAutoTime().Update(&models.Ticket{
 			DeletedAt: deletedAt,
 		})
 		require.NoError(t, err)
-		task := &models.Task{ID: taskID}
-		can, err := task.CanDeletePermanently(s, &testuser15)
+		ticket := &models.Ticket{ID: ticketID}
+		can, err := ticket.CanDeletePermanently(s, &testuser15)
 		require.NoError(t, err)
 		require.True(t, can)
-		require.NoError(t, task.DeletePermanently(s, &testuser15))
+		require.NoError(t, ticket.DeletePermanently(s, &testuser15))
 		_, err = s.ID(int64(36)).Cols("updated").NoAutoTime().Update(&models.Project{
 			Updated: deletedAt,
 		})
@@ -499,7 +499,7 @@ func TestSyncCollectionAfterPurge(t *testing.T) {
 		rec := caldavREPORT(t, e, "/dav/projects/36", syncCollection(""))
 		require.Equal(t, http.StatusMultiStatus, rec.Code, "Body:\n%s", rec.Body.String())
 		for _, r := range parseDAVResponses(t, rec) {
-			assert.NotEqual(t, taskHref, r.Href)
+			assert.NotEqual(t, ticketHref, r.Href)
 		}
 		var full struct {
 			SyncToken string `xml:"sync-token"`
@@ -536,7 +536,7 @@ func TestSyncCollectionAfterPurge(t *testing.T) {
 		purge(t, 40)
 		token := fullSync(t, e)
 		s := db.NewSession()
-		_, err := s.ID(int64(41)).Cols("updated").NoAutoTime().Update(&models.Task{
+		_, err := s.ID(int64(41)).Cols("updated").NoAutoTime().Update(&models.Ticket{
 			Updated: deletedAt,
 		})
 		require.NoError(t, err)
@@ -546,7 +546,7 @@ func TestSyncCollectionAfterPurge(t *testing.T) {
 		rec := caldavREPORT(t, e, "/dav/projects/36", syncCollection(token))
 
 		require.Equal(t, http.StatusMultiStatus, rec.Code, "Body:\n%s", rec.Body.String())
-		assertDAVResponses(t, rec, etagOnly("/dav/projects/36/uid-caldav-test-parent-task.ics"))
+		assertDAVResponses(t, rec, etagOnly("/dav/projects/36/uid-caldav-test-parent-ticket.ics"))
 	})
 
 	t.Run("refuses the resync token after a second purge in the same second", func(t *testing.T) {

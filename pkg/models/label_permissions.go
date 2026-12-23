@@ -80,32 +80,32 @@ func (l *Label) isLabelOwner(s *xorm.Session, a web.Auth) (bool, error) {
 	return creator.IsBotOwnedBy(caller), nil
 }
 
-// labelVisibleCond matches every label the caller may see: used on a task in a
+// labelVisibleCond matches every label the caller may see: used on a ticket in a
 // project they can access, or created by their own bot identity. It is the one
 // definition of label visibility - single-label reads and the list must not drift.
 //
 // The cond is assembled from builder.And / builder.Or values and must be handed
 // to Where in one shot. Chaining xorm's session .Where/.Or/.And instead flattens
-// the SQL to `A OR B OR C AND D`, which leaked any label with any label_tasks row
+// the SQL to `A OR B OR C AND D`, which leaked any label with any label_tickets row
 // to any authenticated user (GHSA-hj5c-mhh2-g7jq).
 func labelVisibleCond(s *xorm.Session, a web.Auth) (builder.Cond, error) {
 
 	// Must include projects inherited via a shared parent, otherwise users can
-	// remove but not re-add labels on tasks in child projects.
-	accessibleProjects, err := accessibleProjectIDsCond(s, a, "tasks.project_id")
+	// remove but not re-add labels on tickets in child projects.
+	accessibleProjects, err := accessibleProjectIDsCond(s, a, "tickets.project_id")
 	if err != nil {
 		return nil, err
 	}
 
-	usedOnAccessibleTask := builder.In("labels.id",
+	usedOnAccessibleTicket := builder.In("labels.id",
 		builder.
-			Select("label_tasks.label_id").
-			From("label_tasks").
-			InnerJoin("tasks", "tasks.id = label_tasks.task_id").
-			Where(builder.And(accessibleProjects, taskNotDeletedCond("tasks"))),
+			Select("label_tickets.label_id").
+			From("label_tickets").
+			InnerJoin("tickets", "tickets.id = label_tickets.ticket_id").
+			Where(builder.And(accessibleProjects, ticketNotDeletedCond("tickets"))),
 	)
 
-	accessBranches := []builder.Cond{usedOnAccessibleTask}
+	accessBranches := []builder.Cond{usedOnAccessibleTicket}
 	if _, isLinkShare := a.(*LinkSharing); !isLinkShare {
 		caller, err := user.GetFromAuth(a)
 		if err != nil {

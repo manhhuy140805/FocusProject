@@ -43,10 +43,10 @@ func checkAttachPaths(paths []string) error {
 	return nil
 }
 
-func attachFiles(ctx context.Context, rt *runtime, taskID int64, paths []string, progress *steps) error {
+func attachFiles(ctx context.Context, rt *runtime, ticketID int64, paths []string, progress *steps) error {
 	for _, p := range paths {
 		step := "attach " + p
-		if _, err := rt.client.UploadTaskAttachment(ctx, taskID, p); err != nil {
+		if _, err := rt.client.UploadTicketAttachment(ctx, ticketID, p); err != nil {
 			return progress.fail(step, err)
 		}
 		progress.done(step)

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import {onBeforeMount, ref, watch} from 'vue'
 
-import type {ProjectView, ProjectViewWritable, TaskCollection} from '@/client/generated'
-import type {EditableTaskCollection} from '@/types/EditableTaskCollection'
+import type {ProjectView, ProjectViewWritable, TicketCollection} from '@/client/generated'
+import type {EditableTicketCollection} from '@/types/EditableTicketCollection'
 import {
 	createProjectViewDraft,
 	createProjectViewUpdate,
@@ -33,14 +33,14 @@ const emit = defineEmits<{
 type ProjectViewFormValue = ProjectViewWritable & Pick<ProjectView, 'id' | 'project_id'>
 type LoadedProjectView = Omit<ProjectViewDraft, 'filter' | 'bucket_configuration'> &
 	Pick<ProjectView, 'id' | 'project_id'> & {
-		filter: EditableTaskCollection & Required<Pick<TaskCollection, 'include_subprojects'>>
-		bucket_configuration: Array<{title: string, filter: EditableTaskCollection}>
+		filter: EditableTicketCollection & Required<Pick<TicketCollection, 'include_subprojects'>>
+		bucket_configuration: Array<{title: string, filter: EditableTicketCollection}>
 	}
 
-const transformFilterFromApi = (filterInput?: TaskCollection): EditableTaskCollection => {
+const transformFilterFromApi = (filterInput?: TicketCollection): EditableTicketCollection => {
 	const filterString = filterInput?.filter ?? ''
 
-	const filter: EditableTaskCollection = {
+	const filter: EditableTicketCollection = {
 		sort_by: filterInput?.sort_by ?? [],
 		order_by: filterInput?.order_by ?? [],
 		filter: '',
@@ -103,9 +103,9 @@ function save() {
 		return
 	}
 
-	const transformFilterForApi = (filterInput?: EditableTaskCollection): EditableTaskCollection => {
+	const transformFilterForApi = (filterInput?: EditableTicketCollection): EditableTicketCollection => {
 		const filterString = filterInput?.filter || ''
-		const filter: EditableTaskCollection = {
+		const filter: EditableTicketCollection = {
 			sort_by: filterInput?.sort_by ?? [],
 			order_by: filterInput?.order_by ?? [],
 			filter: '',

@@ -165,13 +165,13 @@
 						v-if="isTruncated"
 						class="your-work__truncation"
 					>
-						{{ $t('yourWork.truncation', {shown: fetchedTasks.length, total: totalAssigned}) }}
+						{{ $t('yourWork.truncation', {shown: fetchedTickets.length, total: totalAssigned}) }}
 					</p>
 				</template>
 			</section>
 
 			<section
-				v-if="recentTasks.length > 0"
+				v-if="recentTickets.length > 0"
 				class="your-work__recent"
 				:aria-label="$t('yourWork.recent.title')"
 			>
@@ -180,27 +180,27 @@
 				</h2>
 				<ul class="your-work__recent-list">
 					<li
-						v-for="task in recentTasks"
-						:key="task.id"
+						v-for="ticket in recentTickets"
+						:key="ticket.id"
 						class="your-work__recent-item"
 					>
 						<RouterLink
-							:to="taskRoute(task)"
+							:to="ticketRoute(ticket)"
 							class="your-work__recent-row"
 						>
 							<span
-								v-if="task.identifier"
+								v-if="ticket.identifier"
 								class="your-work__recent-identifier"
 							>
-								{{ task.identifier }}
+								{{ ticket.identifier }}
 							</span>
-							<span class="your-work__recent-title">{{ task.title }}</span>
+							<span class="your-work__recent-title">{{ ticket.title }}</span>
 							<time
-								v-if="task.updated"
-								:datetime="formatISO(task.updated)"
+								v-if="ticket.updated"
+								:datetime="formatISO(ticket.updated)"
 								class="your-work__recent-time"
 							>
-								{{ formatDateSince(task.updated) }}
+								{{ formatDateSince(ticket.updated) }}
 							</time>
 						</RouterLink>
 					</li>
@@ -213,7 +213,7 @@
 <script setup lang="ts">
 import {computed, toValue, watchEffect, type MaybeRefOrGetter} from 'vue'
 import {useI18n} from 'vue-i18n'
-import {taskRoute} from '@/helpers/task'
+import {ticketRoute} from '@/helpers/ticket'
 import {useQuery} from '@tanstack/vue-query'
 import type {IconProp} from '@fortawesome/fontawesome-svg-core'
 
@@ -224,7 +224,7 @@ import ErrorState from '@/components/misc/ErrorState.vue'
 import Icon from '@/components/misc/Icon'
 import Skeleton from '@/components/misc/Skeleton.vue'
 
-import {tasksQuery} from '@/client/queries/tasks'
+import {ticketsQuery} from '@/client/queries/tickets'
 import {PRIORITIES} from '@/constants/priorities'
 import {formatDateSince, formatISO} from '@/helpers/time/formatDate'
 import {setTitle} from '@/helpers/setTitle'
@@ -232,10 +232,10 @@ import {useAuthStore} from '@/stores/auth'
 
 /**
  * The charts aggregate client side over one bounded page so the dashboard never
- * sweeps every page of tasks. When the page is truncated the note says so.
+ * sweeps every page of tickets. When the page is truncated the note says so.
  */
 const CHART_PAGE_SIZE = 100
-const RECENT_TASK_LIMIT = 5
+const RECENT_TICKET_LIMIT = 5
 
 const authStore = useAuthStore()
 const {t} = useI18n({useScope: 'global'})
@@ -254,7 +254,7 @@ const filters = computed(() => ({
 
 function useCounterQuery(filter: MaybeRefOrGetter<string>) {
 	return useQuery(computed(() => ({
-		...tasksQuery({
+		...ticketsQuery({
 			project: null,
 			params: {
 				filter: toValue(filter),
@@ -282,8 +282,8 @@ async function retryCounters() {
 	await Promise.all(counterQueries.map(query => query.refetch()))
 }
 
-const myTasksQuery = useQuery(computed(() => ({
-	...tasksQuery({
+const myTicketsQuery = useQuery(computed(() => ({
+	...ticketsQuery({
 		project: null,
 		params: {
 			filter: filters.value.assigned,
@@ -298,40 +298,40 @@ const myTasksQuery = useQuery(computed(() => ({
 	meta: {handlesError: true},
 })))
 
-const chartLoading = computed(() => isEnabled.value && myTasksQuery.isPending.value)
-const chartRetrying = computed(() => myTasksQuery.isFetching.value)
-const chartError = computed(() => myTasksQuery.error.value ?? null)
+const chartLoading = computed(() => isEnabled.value && myTicketsQuery.isPending.value)
+const chartRetrying = computed(() => myTicketsQuery.isFetching.value)
+const chartError = computed(() => myTicketsQuery.error.value ?? null)
 
 async function retryChart() {
-	await myTasksQuery.refetch()
+	await myTicketsQuery.refetch()
 }
 
-const fetchedTasks = computed(() => myTasksQuery.data.value?.items ?? [])
-const totalAssigned = computed(() => myTasksQuery.data.value?.total ?? 0)
-const isTruncated = computed(() => totalAssigned.value > fetchedTasks.value.length)
-const recentTasks = computed(() => fetchedTasks.value.slice(0, RECENT_TASK_LIMIT))
+const fetchedTickets = computed(() => myTicketsQuery.data.value?.items ?? [])
+const totalAssigned = computed(() => myTicketsQuery.data.value?.total ?? 0)
+const isTruncated = computed(() => totalAssigned.value > fetchedTickets.value.length)
+const recentTickets = computed(() => fetchedTickets.value.slice(0, RECENT_TICKET_LIMIT))
 
-const doneCount = computed(() => fetchedTasks.value.filter(task => task.done).length)
-const openCount = computed(() => fetchedTasks.value.length - doneCount.value)
+const doneCount = computed(() => fetchedTickets.value.filter(ticket => ticket.done).length)
+const openCount = computed(() => fetchedTickets.value.length - doneCount.value)
 
 const PRIORITY_BUCKETS = [
-	{priority: PRIORITIES.DO_NOW, labelKey: 'task.priority.doNow'},
-	{priority: PRIORITIES.URGENT, labelKey: 'task.priority.urgent'},
-	{priority: PRIORITIES.HIGH, labelKey: 'task.priority.high'},
-	{priority: PRIORITIES.MEDIUM, labelKey: 'task.priority.medium'},
-	{priority: PRIORITIES.LOW, labelKey: 'task.priority.low'},
-	{priority: PRIORITIES.UNSET, labelKey: 'task.priority.unset'},
+	{priority: PRIORITIES.DO_NOW, labelKey: 'ticket.priority.doNow'},
+	{priority: PRIORITIES.URGENT, labelKey: 'ticket.priority.urgent'},
+	{priority: PRIORITIES.HIGH, labelKey: 'ticket.priority.high'},
+	{priority: PRIORITIES.MEDIUM, labelKey: 'ticket.priority.medium'},
+	{priority: PRIORITIES.LOW, labelKey: 'ticket.priority.low'},
+	{priority: PRIORITIES.UNSET, labelKey: 'ticket.priority.unset'},
 ] as const
 
 const priorityBuckets = computed(() => PRIORITY_BUCKETS.map(bucket => ({
 	priority: bucket.priority,
 	label: t(bucket.labelKey),
-	count: fetchedTasks.value.filter(task => task.priority === bucket.priority).length,
+	count: fetchedTickets.value.filter(ticket => ticket.priority === bucket.priority).length,
 })))
 
 function filteredListRoute(filter: string, title: string) {
 	return {
-		name: 'tasks.filtered',
+		name: 'tickets.filtered',
 		query: {
 			filter,
 			title,

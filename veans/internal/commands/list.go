@@ -41,14 +41,14 @@ func newListCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "list",
 		Aliases: []string{"ls"},
-		Short:   "List tasks in the configured project",
-		Long: `List tasks in the project configured in .veans.yml.
+		Short:   "List tickets in the configured project",
+		Long: `List tickets in the project configured in .veans.yml.
 
 Filters can be combined; they're AND-ed together:
   --ready          ready to start: in Todo, not done, and no incomplete
                    "blocked" relation
-  --mine           only tasks assigned to the veans bot
-  --branch [name]  only tasks tagged 'veans:branch:<name>' (defaults to the
+  --mine           only tickets assigned to the veans bot
+  --branch [name]  only tickets tagged 'veans:branch:<name>' (defaults to the
                    current git branch when used without a value)
   --filter <expr>  raw Vikunja filter expression (see Vikunja docs); applied
                    server-side
@@ -63,16 +63,16 @@ Filters can be combined; they're AND-ed together:
 			if err != nil {
 				return err
 			}
-			tasks, err := runList(cmd, rt, f)
+			tickets, err := runList(cmd, rt, f)
 			if err != nil {
 				return err
 			}
-			return rt.printTasks(cmd.OutOrStdout(), fields, tasks)
+			return rt.printTickets(cmd.OutOrStdout(), fields, tickets)
 		},
 	}
-	cmd.Flags().BoolVar(&f.ready, "ready", false, "only ready-to-start tasks (Todo bucket, not done)")
-	cmd.Flags().BoolVar(&f.mine, "mine", false, "only tasks assigned to the veans bot")
-	cmd.Flags().StringVar(&f.branch, "branch", "", "only tasks tagged 'veans:branch:<name>' (omit value for current branch)")
+	cmd.Flags().BoolVar(&f.ready, "ready", false, "only ready-to-start tickets (Todo bucket, not done)")
+	cmd.Flags().BoolVar(&f.mine, "mine", false, "only tickets assigned to the veans bot")
+	cmd.Flags().StringVar(&f.branch, "branch", "", "only tickets tagged 'veans:branch:<name>' (omit value for current branch)")
 	cmd.Flags().Lookup("branch").NoOptDefVal = "__auto__"
 	cmd.Flags().StringVar(&f.filter, "filter", "", "raw Vikunja filter expression, applied server-side")
 	cmd.Flags().StringSliceVar(&f.statuses, "status", nil, "filter by status (repeatable)")
@@ -80,14 +80,14 @@ Filters can be combined; they're AND-ed together:
 	return cmd
 }
 
-func runList(cmd *cobra.Command, rt *runtime, f *listFlags) ([]*client.Task, error) {
-	opts := &client.TaskListOptions{
+func runList(cmd *cobra.Command, rt *runtime, f *listFlags) ([]*client.Ticket, error) {
+	opts := &client.TicketListOptions{
 		Filter: f.filter,
 		// expand=buckets is required for CurrentBucketID() to resolve;
 		// the default GET returns bucket_id=0 (xorm:"-" on the model).
 		Expand: []string{"buckets"},
 	}
-	tasks, err := rt.client.ListProjectTasks(cmd.Context(), rt.cfg.ProjectID, opts)
+	tickets, err := rt.client.ListProjectTickets(cmd.Context(), rt.cfg.ProjectID, opts)
 	if err != nil {
 		return nil, err
 	}
@@ -96,20 +96,20 @@ func runList(cmd *cobra.Command, rt *runtime, f *listFlags) ([]*client.Task, err
 	// (non-nil) slice so an empty result still encodes as `[]`, not `null` —
 	// the agent contract is "raw array".
 	scrapped := map[int64]bool{}
-	for _, t := range tasks {
+	for _, t := range tickets {
 		if t.CurrentBucketID(rt.cfg.ViewID) == rt.cfg.Buckets.Scrapped {
 			scrapped[t.ID] = true
 		}
 	}
 
-	out := make([]*client.Task, 0, len(tasks))
-	for _, t := range tasks {
-		taskBucket := t.CurrentBucketID(rt.cfg.ViewID)
+	out := make([]*client.Ticket, 0, len(tickets))
+	for _, t := range tickets {
+		ticketBucket := t.CurrentBucketID(rt.cfg.ViewID)
 		if f.ready && !isReady(t, rt.cfg.Buckets.Todo, rt.cfg.ViewID, scrapped) {
 			continue
 		}
 		if f.mine {
-			if !taskAssignedTo(t, rt.cfg.Bot.UserID) {
+			if !ticketAssignedTo(t, rt.cfg.Bot.UserID) {
 				continue
 			}
 		}
@@ -123,7 +123,7 @@ func runList(cmd *cobra.Command, rt *runtime, f *listFlags) ([]*client.Task, err
 				}
 			}
 			label := branchLabel(want)
-			if !taskHasLabel(t, label) {
+			if !ticketHasLabel(t, label) {
 				continue
 			}
 		}
@@ -135,7 +135,7 @@ func runList(cmd *cobra.Command, rt *runtime, f *listFlags) ([]*client.Task, err
 					return nil, err
 				}
 				wantBucket, _ := status.BucketID(s, rt.cfg.Buckets)
-				if taskBucket == wantBucket {
+				if ticketBucket == wantBucket {
 					ok = true
 					break
 				}
@@ -150,14 +150,14 @@ func runList(cmd *cobra.Command, rt *runtime, f *listFlags) ([]*client.Task, err
 }
 
 // isReady reports whether t is ready to start: in the Todo bucket, not done,
-// and not blocked by any task that is neither done nor scrapped. "blocked" is
-// the relation kind on the dependent task — parenttask / subtask have no
-// bearing on readiness. Related tasks carry no buckets, hence the scrapped set.
-func isReady(t *client.Task, todoBucket, viewID int64, scrapped map[int64]bool) bool {
+// and not blocked by any ticket that is neither done nor scrapped. "blocked" is
+// the relation kind on the dependent ticket — parentticket / subticket have no
+// bearing on readiness. Related tickets carry no buckets, hence the scrapped set.
+func isReady(t *client.Ticket, todoBucket, viewID int64, scrapped map[int64]bool) bool {
 	if t.Done || t.CurrentBucketID(viewID) != todoBucket {
 		return false
 	}
-	for _, b := range t.RelatedTasks["blocked"] {
+	for _, b := range t.RelatedTickets["blocked"] {
 		if b != nil && !b.Done && !scrapped[b.ID] {
 			return false
 		}
@@ -165,7 +165,7 @@ func isReady(t *client.Task, todoBucket, viewID int64, scrapped map[int64]bool) 
 	return true
 }
 
-func taskAssignedTo(t *client.Task, userID int64) bool {
+func ticketAssignedTo(t *client.Ticket, userID int64) bool {
 	for _, a := range t.Assignees {
 		if a != nil && a.ID == userID {
 			return true
@@ -174,7 +174,7 @@ func taskAssignedTo(t *client.Task, userID int64) bool {
 	return false
 }
 
-func taskHasLabel(t *client.Task, title string) bool {
+func ticketHasLabel(t *client.Ticket, title string) bool {
 	for _, l := range t.Labels {
 		if l != nil && l.Title == title {
 			return true

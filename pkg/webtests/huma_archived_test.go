@@ -43,9 +43,9 @@ import (
 // Project 21 belongs to (archived) project 22; project 22 is archived
 // individually; project 1 is a normal owned project — all owned by testuser1.
 //
-// v1's TestArchived also covered "no new tasks", task edits/deletes, label,
+// v1's TestArchived also covered "no new tickets", ticket edits/deletes, label,
 // assignee, relation and comment mutations under an archived project. Those
-// are NOT ported here because the corresponding task / label-task / assignee /
+// are NOT ported here because the corresponding ticket / label-ticket / assignee /
 // relation / comment endpoints do not exist on /api/v2 yet — there is no v2
 // HTTP surface to exercise them through. They remain proven by the v1 webtest
 // and by the model-level TestCheckIsArchived until those resources are ported.

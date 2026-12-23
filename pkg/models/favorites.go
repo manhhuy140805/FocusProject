@@ -28,7 +28,7 @@ type FavoriteKind int
 
 const (
 	FavoriteKindUnknown FavoriteKind = iota
-	FavoriteKindTask
+	FavoriteKindTicket
 	FavoriteKindProject
 )
 

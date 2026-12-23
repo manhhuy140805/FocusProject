@@ -33,7 +33,7 @@ import (
 	"golang.org/x/net/html"
 )
 
-func (c *client) download(spool *migration.SpooledFiles, id string) (*models.TaskAttachment, error) {
+func (c *client) download(spool *migration.SpooledFiles, id string) (*models.TicketAttachment, error) {
 	resp, err := c.request(context.Background(), "/asset/"+id)
 	if err != nil {
 		return nil, err
@@ -43,10 +43,10 @@ func (c *client) download(spool *migration.SpooledFiles, id string) (*models.Tas
 	return spool.Spool(resp.Body, params["filename"], "")
 }
 
-type taskAssets struct {
+type ticketAssets struct {
 	c        *converter
-	task     *models.TaskWithComments
-	attached map[string]*models.TaskAttachment
+	ticket   *models.TicketWithComments
+	attached map[string]*models.TicketAttachment
 }
 
 type assetEmbed struct{ url, name, mime string }
@@ -71,7 +71,7 @@ func fileEmbed(tag string) assetEmbed {
 	return e
 }
 
-func (a *taskAssets) render(md string) (string, error) {
+func (a *ticketAssets) render(md string) (string, error) {
 	type match struct {
 		start, end int
 		embed      assetEmbed
@@ -109,7 +109,7 @@ func (a *taskAssets) render(md string) (string, error) {
 	return markdown(out.String())
 }
 
-func (a *taskAssets) reference(e assetEmbed) (string, error) {
+func (a *ticketAssets) reference(e assetEmbed) (string, error) {
 	u, err := url.Parse(e.url)
 	if err != nil || (u.Scheme != "" && u.Scheme != "http" && u.Scheme != "https") {
 		return "", nil //nolint:nilerr // Leave other URLs in the source Markdown.
@@ -139,7 +139,7 @@ func (a *taskAssets) reference(e assetEmbed) (string, error) {
 				return "", &migration.ErrImportBudgetExceeded{Exceeded: "storage quota (migration.maxuserstorage)"}
 			}
 			a.c.storage -= size
-			a.task.Attachments = append(a.task.Attachments, attachment)
+			a.ticket.Attachments = append(a.ticket.Attachments, attachment)
 		} else {
 			attachment = nil
 		}

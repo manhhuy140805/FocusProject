@@ -129,7 +129,7 @@ func TestConvertPlankaToVikunja(t *testing.T) {
 		assert.Equal(t, "Two boards", parent.Description)
 		require.NotNil(t, parent.ParentProjectID)
 		assert.Equal(t, root.ID, *parent.ParentProjectID)
-		assert.Empty(t, parent.Tasks)
+		assert.Empty(t, parent.Tickets)
 
 		assert.Equal(t, "Board A", boardA.Title)
 		require.NotNil(t, boardA.ParentProjectID)
@@ -141,10 +141,10 @@ func TestConvertPlankaToVikunja(t *testing.T) {
 		assert.Equal(t, "Single Board Project", single.Title, "single-board project keeps the project name")
 		require.NotNil(t, single.ParentProjectID)
 		assert.Equal(t, root.ID, *single.ParentProjectID)
-		require.Len(t, single.Tasks, 1)
-		assert.Equal(t, "Lonely card", single.Tasks[0].Title)
+		require.Len(t, single.Tickets, 1)
+		assert.Equal(t, "Lonely card", single.Tickets[0].Title)
 		require.Len(t, single.Buckets, 1)
-		assert.Equal(t, single.Buckets[0].ID, single.Tasks[0].BucketID)
+		assert.Equal(t, single.Buckets[0].ID, single.Tickets[0].BucketID)
 	})
 
 	boardA := projects[2]
@@ -166,30 +166,30 @@ func TestConvertPlankaToVikunja(t *testing.T) {
 		}
 	})
 
-	tasksByTitle := map[string]*models.TaskWithComments{}
-	for _, task := range boardA.Tasks {
-		tasksByTitle[task.Title] = task
+	ticketsByTitle := map[string]*models.TicketWithComments{}
+	for _, ticket := range boardA.Tickets {
+		ticketsByTitle[ticket.Title] = ticket
 	}
-	require.Len(t, tasksByTitle, 5)
+	require.Len(t, ticketsByTitle, 5)
 	bucketByTitle := map[string]int64{}
 	for _, b := range boardA.Buckets {
 		bucketByTitle[b.Title] = b.ID
 	}
 
 	t.Run("order and done state", func(t *testing.T) {
-		assert.Equal(t, "Zeroth card", boardA.Tasks[0].Title, "cards sorted by position")
-		assert.Equal(t, "First card", boardA.Tasks[1].Title)
+		assert.Equal(t, "Zeroth card", boardA.Tickets[0].Title, "cards sorted by position")
+		assert.Equal(t, "First card", boardA.Tickets[1].Title)
 
-		assert.False(t, tasksByTitle["Zeroth card"].Done)
-		assert.Equal(t, bucketByTitle["To Do"], tasksByTitle["Zeroth card"].BucketID)
-		assert.True(t, tasksByTitle["Closed card"].Done, "cards in closed lists are done")
-		assert.Equal(t, bucketByTitle["Done"], tasksByTitle["Closed card"].BucketID)
-		assert.True(t, tasksByTitle["Card with checklist"].Done, "isClosed cards are done")
-		assert.True(t, tasksByTitle["Archived card"].Done, "archived cards are done")
-		assert.Equal(t, bucketByTitle["Archive"], tasksByTitle["Archived card"].BucketID)
+		assert.False(t, ticketsByTitle["Zeroth card"].Done)
+		assert.Equal(t, bucketByTitle["To Do"], ticketsByTitle["Zeroth card"].BucketID)
+		assert.True(t, ticketsByTitle["Closed card"].Done, "cards in closed lists are done")
+		assert.Equal(t, bucketByTitle["Done"], ticketsByTitle["Closed card"].BucketID)
+		assert.True(t, ticketsByTitle["Card with checklist"].Done, "isClosed cards are done")
+		assert.True(t, ticketsByTitle["Archived card"].Done, "archived cards are done")
+		assert.Equal(t, bucketByTitle["Archive"], ticketsByTitle["Archived card"].BucketID)
 	})
 
-	first := tasksByTitle["First card"]
+	first := ticketsByTitle["First card"]
 
 	t.Run("card fields", func(t *testing.T) {
 		assert.Equal(t, time.Date(2024, 3, 1, 10, 0, 0, 0, time.UTC), first.DueDate.UTC())
@@ -204,17 +204,17 @@ func TestConvertPlankaToVikunja(t *testing.T) {
 		assert.Equal(t, "Weird", first.Labels[1].Title)
 		assert.Empty(t, first.Labels[1].HexColor, "unknown colors map to no color")
 
-		checklist := tasksByTitle["Card with checklist"]
+		checklist := ticketsByTitle["Card with checklist"]
 		require.Len(t, checklist.Labels, 1)
 		assert.Equal(t, "sunny-grass", checklist.Labels[0].Title, "unnamed labels fall back to the color name")
 
-		archived := tasksByTitle["Archived card"]
+		archived := ticketsByTitle["Archived card"]
 		require.Len(t, archived.Labels, 1)
 		assert.Equal(t, "Bug", archived.Labels[0].Title)
 	})
 
 	t.Run("checklist", func(t *testing.T) {
-		desc := tasksByTitle["Card with checklist"].Description
+		desc := ticketsByTitle["Card with checklist"].Description
 		assert.Contains(t, desc, "<h2>Steps &lt;1&gt;</h2>")
 		assert.Contains(t, desc, `data-type="taskList"`)
 		assert.Contains(t, desc, `data-checked="true"`)
@@ -258,8 +258,8 @@ func TestConvertPlankaToVikunja(t *testing.T) {
 		assert.NotContains(t, string(out), "example.com")
 		assert.NotContains(t, string(out), `"assignees":[{`)
 		for _, p := range projects {
-			for _, task := range p.Tasks {
-				assert.Empty(t, task.Assignees)
+			for _, ticket := range p.Tickets {
+				assert.Empty(t, ticket.Assignees)
 			}
 		}
 	})
@@ -293,11 +293,11 @@ func TestMigrate(t *testing.T) {
 	db.AssertExists(t, "projects", map[string]interface{}{"title": "Board A", "owner_id": u.ID, "parent_project_id": parent.ID}, false)
 	db.AssertExists(t, "projects", map[string]interface{}{"title": "Board B", "owner_id": u.ID, "parent_project_id": parent.ID}, false)
 	db.AssertExists(t, "projects", map[string]interface{}{"title": "Single Board Project", "owner_id": u.ID, "parent_project_id": root.ID}, false)
-	db.AssertExists(t, "tasks", map[string]interface{}{"title": "First card", "created_by_id": u.ID, "done": false}, false)
-	db.AssertExists(t, "tasks", map[string]interface{}{"title": "Archived card", "created_by_id": u.ID, "done": true}, false)
+	db.AssertExists(t, "tickets", map[string]interface{}{"title": "First card", "created_by_id": u.ID, "done": false}, false)
+	db.AssertExists(t, "tickets", map[string]interface{}{"title": "Archived card", "created_by_id": u.ID, "done": true}, false)
 	db.AssertExists(t, "buckets", map[string]interface{}{"title": "Archive", "created_by_id": u.ID}, false)
 	db.AssertExists(t, "labels", map[string]interface{}{"title": "Bug", "hex_color": "e83855", "created_by_id": u.ID}, false)
-	db.AssertExists(t, "task_comments", map[string]interface{}{"comment": "<p>Reply from me</p>", "author_id": u.ID}, false)
-	db.AssertExists(t, "task_comments", map[string]interface{}{"comment": "<p><em>Other Person</em>:</p>\n<p>Hello from <em>someone else</em></p>", "author_id": u.ID}, false)
+	db.AssertExists(t, "ticket_comments", map[string]interface{}{"comment": "<p>Reply from me</p>", "author_id": u.ID}, false)
+	db.AssertExists(t, "ticket_comments", map[string]interface{}{"comment": "<p><em>Other Person</em>:</p>\n<p>Hello from <em>someone else</em></p>", "author_id": u.ID}, false)
 	db.AssertExists(t, "files", map[string]interface{}{"name": "cover.png", "created_by_id": u.ID}, false)
 }

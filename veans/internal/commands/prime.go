@@ -45,8 +45,8 @@ type primeContext struct {
 	ViewID            int64
 	Buckets           config.Buckets
 	BotUsername       string
-	TaskIDExample     string
-	TaskURLExample    string
+	TicketIDExample   string
+	TicketURLExample  string
 	UntrustedServer   string
 }
 
@@ -111,8 +111,8 @@ func buildPrimeContext(ctx context.Context, cfg *config.Config, gate *trust.Gate
 		ViewID:            cfg.ViewID,
 		Buckets:           cfg.Buckets,
 		BotUsername:       cfg.Bot.Username,
-		TaskIDExample:     cfg.FormatTaskID(1),
-		TaskURLExample:    cfg.TaskURL(123),
+		TicketIDExample:   cfg.FormatTicketID(1),
+		TicketURLExample:  cfg.TicketURL(123),
 		UntrustedServer:   untrusted,
 	}
 }

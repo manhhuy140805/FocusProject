@@ -217,24 +217,24 @@ func TestMCP_ToolsListMatchesScopes(t *testing.T) {
 		"projects_create",
 		"projects_update",
 		"projects_delete",
-		"tasks_list",
-		"tasks_read",
-		"tasks_create",
-		"tasks_update",
-		"tasks_delete",
+		"tickets_list",
+		"tickets_read",
+		"tickets_create",
+		"tickets_update",
+		"tickets_delete",
 		"labels_list",
 		"labels_read",
 		"labels_create",
 		"labels_update",
 		"labels_delete",
-		"task_comments_list",
-		"task_comments_read",
-		"task_comments_create",
-		"task_comments_update",
-		"task_comments_delete",
-		"task_assignees_list",
-		"task_assignees_create",
-		"task_assignees_delete",
+		"ticket_comments_list",
+		"ticket_comments_read",
+		"ticket_comments_create",
+		"ticket_comments_update",
+		"ticket_comments_delete",
+		"ticket_assignees_list",
+		"ticket_assignees_create",
+		"ticket_assignees_delete",
 		"users_search",
 		"find_action",
 		"do_action",
@@ -243,7 +243,7 @@ func TestMCP_ToolsListMatchesScopes(t *testing.T) {
 		assert.True(t, full[name], "missing %s", name)
 	}
 	assert.Len(t, full, 27)
-	assert.False(t, full["task_labels_create"])
+	assert.False(t, full["ticket_labels_create"])
 }
 func pingBatch(n int) string {
 	msgs := make([]string, n)

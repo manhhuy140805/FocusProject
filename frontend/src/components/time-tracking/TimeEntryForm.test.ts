@@ -62,7 +62,7 @@ const cy: Directive<HTMLElement, string> = {
 	},
 }
 
-function mountForm(props: InstanceType<typeof TimeEntryForm>['$props'] = {taskId: 1}) {
+function mountForm(props: InstanceType<typeof TimeEntryForm>['$props'] = {ticketId: 1}) {
 	const pinia = createPinia()
 	setActivePinia(pinia)
 	return shallowMount(TimeEntryForm, {
@@ -202,7 +202,7 @@ describe('TimeEntryForm backdated stop hint', () => {
 describe('TimeEntryForm update container', () => {
 	const entry: TimeEntryResponse = {
 		id: 2,
-		task_id: 0,
+		ticket_id: 0,
 		project_id: 1,
 		comment: 'on project',
 		start_time: '2026-06-07T08:00:00.000Z',
@@ -244,7 +244,7 @@ describe('TimeEntryForm update container', () => {
 				comment: 'on project',
 				start_time: '2026-06-07T08:00:00.000Z',
 				end_time: '2026-06-07T09:00:00.000Z',
-				task_id: 0,
+				ticket_id: 0,
 				project_id: 0,
 			},
 		})

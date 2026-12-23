@@ -19,7 +19,7 @@
     box-shadow: none;
   }
 
-  .task-view {
+  .ticket-view {
     border-radius: $radius;
 
     @media screen and (min-width: $tablet) {
@@ -27,10 +27,10 @@
     }
   }
 
-  .kanban .tasks {
+  .kanban .tickets {
     background: transparent;
 
-    .task {
+    .ticket {
       border-radius: $radius !important;
     }
   }

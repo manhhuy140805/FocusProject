@@ -115,7 +115,7 @@ describe('shouldDropEvent with chunk load errors', () => {
 
 describe('shouldDropEvent with stale chunk fallout', () => {
 	const messages = [
-		'Couldn\'t resolve component "default" at "/tasks/:id"',
+		'Couldn\'t resolve component "default" at "/tickets/:id"',
 		'Couldn\'t resolve component "default" at "/projects"',
 		'Couldn\'t resolve component "default" at "/projects". Ensure you passed a function that returns a promise.',
 		'Async component timed out after 60000ms.',
@@ -354,7 +354,7 @@ describe('redactSensitiveParams', () => {
 		['/?userEmailConfirm=abc123#hash', '/?userEmailConfirm=[Filtered]#hash'],
 		['userPasswordReset=abc123', 'userPasswordReset=[Filtered]'],
 		['/login%3FuserPasswordReset%3Dabc123', '/login%3FuserPasswordReset%3D[Filtered]'],
-		['/tasks/1?view=list', '/tasks/1?view=list'],
+		['/tickets/1?view=list', '/tickets/1?view=list'],
 	])('redacts %s', (input, expected) => {
 		expect(redactSensitiveParams(input)).toBe(expected)
 	})
@@ -402,11 +402,11 @@ describe('redactSensitiveParams', () => {
 })
 
 describe('isReportableResourceUrl', () => {
-	const page = 'https://app.vikunja.cloud/tasks/395132'
+	const page = 'https://app.vikunja.cloud/tickets/395132'
 
 	it.each([
 		'https://app.vikunja.cloud/assets/logo.png',
-		'https://app.vikunja.cloud/tasks/395132/cover.png',
+		'https://app.vikunja.cloud/tickets/395132/cover.png',
 	])('reports %s, which the browser fetched over the network', url => {
 		expect(isReportableResourceUrl(url, page)).toBe(true)
 	})

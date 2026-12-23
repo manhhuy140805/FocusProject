@@ -78,7 +78,7 @@ function defaultConfig(): ConfigState {
 		max_file_size: '20MB',
 		max_items_per_page: 50,
 		available_migrators: [],
-		task_attachments_enabled: true,
+		ticket_attachments_enabled: true,
 		totp_enabled: true,
 		enabled_background_providers: [],
 		legal: {
@@ -86,7 +86,7 @@ function defaultConfig(): ConfigState {
 		},
 		caldav_enabled: false,
 		user_deletion_enabled: true,
-		task_comments_enabled: true,
+		ticket_comments_enabled: true,
 		demo_mode_enabled: false,
 		webhooks_enabled: false,
 		auth: {

@@ -1,7 +1,7 @@
 import {test, expect} from '../../support/fixtures'
 import {NotificationFactory} from '../../factories/notification'
 import {ProjectFactory} from '../../factories/project'
-import {TaskFactory} from '../../factories/task'
+import {TicketFactory} from '../../factories/ticket'
 
 function isInboxRequest(url: string) {
 	return new URL(url).pathname.endsWith('/api/v2/notifications')
@@ -9,13 +9,13 @@ function isInboxRequest(url: string) {
 
 test('notification read and clear state survives reload', async ({authenticatedPage: page, currentUser, apiContext, userToken}) => {
 	const [project] = await ProjectFactory.create(1, {owner_id: currentUser.id})
-	const [task] = await TaskFactory.create(1, {project_id: project.id, created_by_id: currentUser.id})
+	const [ticket] = await TicketFactory.create(1, {project_id: project.id, created_by_id: currentUser.id})
 	await NotificationFactory.create(2, {
 		notifiable_id: currentUser.id,
 		project_id: project.id,
 		notification: JSON.stringify({
 			doer: currentUser,
-			task,
+			ticket,
 		}),
 	})
 	await page.goto('/')
@@ -48,13 +48,13 @@ test('notification read and clear state survives reload', async ({authenticatedP
 
 test('the inbox loads older notifications one page at a time', async ({authenticatedPage: page, currentUser}) => {
 	const [project] = await ProjectFactory.create(1, {owner_id: currentUser.id})
-	const [task] = await TaskFactory.create(1, {project_id: project.id, created_by_id: currentUser.id})
+	const [ticket] = await TicketFactory.create(1, {project_id: project.id, created_by_id: currentUser.id})
 	await NotificationFactory.create(21, {
 		notifiable_id: currentUser.id,
 		project_id: project.id,
 		notification: JSON.stringify({
 			doer: currentUser,
-			task,
+			ticket,
 		}),
 	})
 	const pageRequests: string[] = []

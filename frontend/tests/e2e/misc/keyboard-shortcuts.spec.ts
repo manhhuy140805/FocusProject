@@ -1,6 +1,6 @@
 import type {Page} from '@playwright/test'
 import {test, expect} from '../../support/fixtures'
-import {TaskFactory} from '../../factories/task'
+import {TicketFactory} from '../../factories/ticket'
 import {createProjects} from '../project/prepareProjects'
 import {workerApiRootUrl} from '../../support/apiUrl'
 
@@ -57,11 +57,11 @@ test.describe('Keyboard layouts', () => {
 		await expect(page).toHaveURL(/\/projects$/)
 	})
 
-	test('uses Dvorak list navigation and persists marking a task done', async ({authenticatedPage: page, apiContext, userToken}) => {
+	test('uses Dvorak list navigation and persists marking a ticket done', async ({authenticatedPage: page, apiContext, userToken}) => {
 		await createProjects(1)
-		const [task] = await TaskFactory.create(1)
+		const [ticket] = await TicketFactory.create(1)
 		await page.goto('/projects/1/1')
-		const row = page.locator('.tasks .single-task').first()
+		const row = page.locator('.tickets .single-ticket').first()
 		await expect(row).toBeVisible()
 		await page.locator('.project-header__title').click()
 		await pressLayoutKey(page, {
@@ -70,14 +70,14 @@ test.describe('Keyboard layouts', () => {
 		})
 		await expect(row).toBeFocused()
 		await page.keyboard.press('Enter')
-		await expect(page).toHaveURL(new RegExp(`/tasks/${task.id}`))
+		await expect(page).toHaveURL(new RegExp(`/tickets/${ticket.id}`))
 		// The done state lives in the header status control now; the 't'
 		// shortcut toggles it from anywhere in the detail view.
-		const statusControl = page.locator('[data-cy="taskDetail.statusControl"]')
+		const statusControl = page.locator('[data-cy="ticketDetail.statusControl"]')
 		await expect(statusControl).toBeVisible()
 		await statusControl.focus()
 		const saved = page.waitForResponse(response =>
-			response.url().endsWith(`/api/v2/tasks/${task.id}`) && response.request().method() === 'PATCH',
+			response.url().endsWith(`/api/v2/tickets/${ticket.id}`) && response.request().method() === 'PATCH',
 		)
 		await pressLayoutKey(page, {
 			key: 't',
@@ -86,7 +86,7 @@ test.describe('Keyboard layouts', () => {
 		expect((await saved).ok()).toBe(true)
 		await page.reload()
 		await expect(statusControl).not.toHaveClass(/is-pending/)
-		const response = await apiContext.get(`${workerApiRootUrl()}/api/v2/tasks/${task.id}`, {
+		const response = await apiContext.get(`${workerApiRootUrl()}/api/v2/tickets/${ticket.id}`, {
 			headers: {Authorization: `Bearer ${userToken}`},
 		})
 		expect(response.ok()).toBe(true)

@@ -65,7 +65,7 @@
 				}
 			}
 		},
-		"task": {
+		"ticket": {
 			"reminder": {
 				"subject": "Lembrete para \"%[1]s\" (%[2]s)",
 				"message": "Este é um lembrete cordial da tarefa “%[1]s” (%[2]s)."

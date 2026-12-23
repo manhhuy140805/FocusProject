@@ -31,7 +31,7 @@ import (
 const (
 	ProjectCountKey     = `project_count`
 	UserCountKey        = `user_count`
-	TaskCountKey        = `task_count`
+	TicketCountKey      = `ticket_count`
 	TeamCountKey        = `team_count`
 	FilesCountKey       = `files_count`
 	AttachmentsCountKey = `attachments_count`
@@ -47,10 +47,10 @@ const countCacheTTL = 30 * time.Second
 var countTables = map[string]string{
 	ProjectCountKey:     "projects",
 	UserCountKey:        "users",
-	TaskCountKey:        "tasks",
+	TicketCountKey:      "tickets",
 	TeamCountKey:        "teams",
 	FilesCountKey:       "files",
-	AttachmentsCountKey: "task_attachments",
+	AttachmentsCountKey: "ticket_attachments",
 }
 
 var registry *prometheus.Registry
@@ -87,7 +87,7 @@ func InitMetrics() {
 
 	registerPromMetric(ProjectCountKey, "The total number of projects on this instance")
 	registerPromMetric(UserCountKey, "The total number of users on this instance")
-	registerPromMetric(TaskCountKey, "The total number of tasks on this instance")
+	registerPromMetric(TicketCountKey, "The total number of tickets on this instance")
 	registerPromMetric(TeamCountKey, "The total number of teams on this instance")
 	registerPromMetric(FilesCountKey, "The total number of files on this instance")
 	registerPromMetric(AttachmentsCountKey, "The total number of attachments on this instance")
@@ -118,7 +118,7 @@ func countFromDatabase(key string) (int64, error) {
 	defer s.Close()
 
 	query := s.Table(table)
-	if key == TaskCountKey || key == ProjectCountKey {
+	if key == TicketCountKey || key == ProjectCountKey {
 		// Exclude trashed rows; no bean here, so the xorm deleted tag doesn't apply
 		query = query.Where("deleted_at IS NULL")
 	}

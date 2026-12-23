@@ -67,20 +67,20 @@ func extractQuotedCommentIDs(htmlText string) []int64 {
 
 // findQuotedCommentAuthors resolves the authors of comments referenced via
 // <blockquote data-comment-id="…"> within text, restricted to comments on the
-// given task and excluding the doer themselves. Missing or wrong-task
+// given ticket and excluding the doer themselves. Missing or wrong-ticket
 // references are silently skipped. Link-share authors (negative ids) are
 // also skipped since they cannot receive notifications.
-func findQuotedCommentAuthors(s *xorm.Session, taskID, doerID int64, text string) (map[int64]*user.User, error) {
+func findQuotedCommentAuthors(s *xorm.Session, ticketID, doerID int64, text string) (map[int64]*user.User, error) {
 	ids := extractQuotedCommentIDs(text)
 	if len(ids) == 0 {
 		return nil, nil
 	}
 
-	rows := []*TaskComment{}
+	rows := []*TicketComment{}
 	err := s.
 		In("id", ids).
-		And("task_id = ?", taskID).
-		Cols("id", "author_id", "task_id").
+		And("ticket_id = ?", ticketID).
+		Cols("id", "author_id", "ticket_id").
 		Find(&rows)
 	if err != nil {
 		return nil, err

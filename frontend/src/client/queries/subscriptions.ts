@@ -1,29 +1,29 @@
 import {useMutation} from '@tanstack/vue-query'
 import {contextMutationOptions} from './contextMutation'
 import {setSubscription} from './subscriptionRequests'
-import {mapTaskEverywhere} from './taskCache'
-import {taskKeys} from './tasks'
+import {mapTicketEverywhere} from './ticketCache'
+import {ticketKeys} from './tickets'
 import {i18n} from '@/i18n'
 
-export function setTaskSubscriptionMutationOptions() {
+export function setTicketSubscriptionMutationOptions() {
 	return contextMutationOptions({
-		mutationFn: ({taskId, subscribed}: {
-			taskId: number,
+		mutationFn: ({ticketId, subscribed}: {
+			ticketId: number,
 			subscribed: boolean,
-		}) => setSubscription('task', taskId, subscribed),
-		onSuccess: (subscription, {taskId}, client) => {
-			mapTaskEverywhere(client, taskId, task => ({
-				...task,
+		}) => setSubscription('ticket', ticketId, subscribed),
+		onSuccess: (subscription, {ticketId}, client) => {
+			mapTicketEverywhere(client, ticketId, ticket => ({
+				...ticket,
 				subscription,
 			}))
 		},
-		onSettled: ({taskId}, client) => client.invalidateQueries({queryKey: [...taskKeys.details, taskId]}),
+		onSettled: ({ticketId}, client) => client.invalidateQueries({queryKey: [...ticketKeys.details, ticketId]}),
 		successMessage: (_data, {subscribed}) => i18n.global.t(subscribed
-			? 'task.subscription.subscribeSuccessTask'
-			: 'task.subscription.unsubscribeSuccessTask'),
+			? 'ticket.subscription.subscribeSuccessTicket'
+			: 'ticket.subscription.unsubscribeSuccessTicket'),
 	})
 }
 
-export function useSetTaskSubscriptionMutation() {
-	return useMutation(setTaskSubscriptionMutationOptions())
+export function useSetTicketSubscriptionMutation() {
+	return useMutation(setTicketSubscriptionMutationOptions())
 }

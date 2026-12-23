@@ -4,7 +4,7 @@ Vikunja: self-hosted to-do app. Go API in `pkg/`, Vue 3 + TypeScript frontend in
 
 ## Commands
 
-Go tasks run through `mage` (`mage -l`). Plain `go test` does not work — use `mage test:web`, `mage test:feature`, or `mage test:filter <go-test-filter>`. Save test output to a file (`2>&1 | tee /tmp/out.log`) and read the file; never re-run a test just to grep it differently.
+Go tickets run through `mage` (`mage -l`). Plain `go test` does not work — use `mage test:web`, `mage test:feature`, or `mage test:filter <go-test-filter>`. Save test output to a file (`2>&1 | tee /tmp/out.log`) and read the file; never re-run a test just to grep it differently.
 
 Lint before committing: `mage lint:fix` for backend changes, `cd frontend && pnpm lint:fix` for frontend changes, plus `pnpm lint:styles:fix` when styles changed.
 
@@ -20,10 +20,10 @@ Lint before committing: `mage lint:fix` for backend changes, `cd frontend && pnp
 
 ## Context & Token Efficiency
 
-- Read [Code map](.agents/docs/code-map.md) and your task spec before searching files; do not scan directories broadly across the repo.
+- Read [Code map](.agents/docs/code-map.md) and your ticket spec before searching files; do not scan directories broadly across the repo.
 - Use `rg -n` (respects `.rgignore`) and read targeted line ranges (<150 lines) or `smart_outline`/`smart_unfold` when available; batch independent reads in one turn.
 - Combine lint/typecheck/test runs into one command redirected to `/tmp/out.log`, inspecting only `tail` or failures.
-- Keep sessions scoped to a single task/fix round; if `pnpm` dirties `frontend/pnpm-lock.yaml` without dependency changes, run `git checkout -- frontend/pnpm-lock.yaml`.
+- Keep sessions scoped to a single ticket/fix round; if `pnpm` dirties `frontend/pnpm-lock.yaml` without dependency changes, run `git checkout -- frontend/pnpm-lock.yaml`.
 
 ## Skills
 

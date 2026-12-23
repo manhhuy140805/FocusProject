@@ -99,7 +99,7 @@ describe('Notification', () => {
 
 	it('takes focus from the destination view autofocus for an opted-in toast', async () => {
 		const input = document.createElement('input')
-		input.placeholder = 'Add a task'
+		input.placeholder = 'Add a ticket'
 		document.body.append(input)
 		input.focus()
 

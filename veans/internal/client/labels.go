@@ -57,12 +57,12 @@ func (c *Client) CreateLabel(ctx context.Context, l *Label) (*Label, error) {
 	return &out, nil
 }
 
-// AddLabelToTask attaches an existing label to a task.
-func (c *Client) AddLabelToTask(ctx context.Context, taskID, labelID int64) error {
-	return c.Do(ctx, "POST", fmt.Sprintf("/tasks/%d/labels", taskID), nil, &LabelTask{LabelID: labelID}, nil)
+// AddLabelToTicket attaches an existing label to a ticket.
+func (c *Client) AddLabelToTicket(ctx context.Context, ticketID, labelID int64) error {
+	return c.Do(ctx, "POST", fmt.Sprintf("/tickets/%d/labels", ticketID), nil, &LabelTicket{LabelID: labelID}, nil)
 }
 
-// RemoveLabelFromTask detaches a label.
-func (c *Client) RemoveLabelFromTask(ctx context.Context, taskID, labelID int64) error {
-	return c.Do(ctx, "DELETE", fmt.Sprintf("/tasks/%d/labels/%d", taskID, labelID), nil, nil, nil)
+// RemoveLabelFromTicket detaches a label.
+func (c *Client) RemoveLabelFromTicket(ctx context.Context, ticketID, labelID int64) error {
+	return c.Do(ctx, "DELETE", fmt.Sprintf("/tickets/%d/labels/%d", ticketID, labelID), nil, nil, nil)
 }

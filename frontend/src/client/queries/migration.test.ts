@@ -161,7 +161,7 @@ describe('migration queries', () => {
 	it('sends the csv file and its config to the csv migrate operation', async () => {
 		const client = new QueryClient()
 		const body = {
-			import: new File(['title\n'], 'tasks.csv'),
+			import: new File(['title\n'], 'tickets.csv'),
 			config: '{"delimiter":","}',
 		}
 		sdk.migrationCsvMigrate.mockResolvedValue({data: {}})
@@ -236,7 +236,7 @@ describe('migration queries', () => {
 
 	it('detects and previews a csv through the csv operations', async () => {
 		const client = new QueryClient()
-		const file = new File(['title\n'], 'tasks.csv')
+		const file = new File(['title\n'], 'tickets.csv')
 		sdk.migrationCsvDetect.mockResolvedValue({data: {delimiter: ','}})
 		sdk.migrationCsvPreview.mockResolvedValue({data: {total_rows: 1}})
 

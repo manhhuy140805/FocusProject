@@ -33,9 +33,9 @@ func TestParseTodos(t *testing.T) {
 		todos  []*Todo
 	}
 	tests := []struct {
-		name            string
-		args            args
-		wantCaldavtasks string
+		name              string
+		args              args
+		wantCaldavtickets string
 	}{
 		{
 			name: "Test caldavparsing with multiline description",
@@ -55,7 +55,7 @@ func TestParseTodos(t *testing.T) {
 					},
 				},
 			},
-			wantCaldavtasks: `BEGIN:VCALENDAR
+			wantCaldavtickets: `BEGIN:VCALENDAR
 VERSION:2.0
 X-PUBLISHED-TTL:PT4H
 X-WR-CALNAME:test
@@ -79,7 +79,7 @@ END:VTODO
 END:VCALENDAR`,
 		},
 		{
-			name: "Test caldavparsing with completed task",
+			name: "Test caldavparsing with completed ticket",
 			args: args{
 				config: &Config{
 					Name:   "test",
@@ -96,7 +96,7 @@ END:VCALENDAR`,
 					},
 				},
 			},
-			wantCaldavtasks: `BEGIN:VCALENDAR
+			wantCaldavtickets: `BEGIN:VCALENDAR
 VERSION:2.0
 X-PUBLISHED-TTL:PT4H
 X-WR-CALNAME:test
@@ -129,7 +129,7 @@ END:VCALENDAR`,
 					},
 				},
 			},
-			wantCaldavtasks: `BEGIN:VCALENDAR
+			wantCaldavtickets: `BEGIN:VCALENDAR
 VERSION:2.0
 X-PUBLISHED-TTL:PT4H
 X-WR-CALNAME:test
@@ -158,12 +158,12 @@ END:VCALENDAR`,
 						Description: "Lorem Ipsum",
 						UID:         "randommduid",
 						Timestamp:   time.Unix(1543626724, 0).In(config.GetTimeZone()),
-						RepeatMode:  models.TaskRepeatModeMonth,
+						RepeatMode:  models.TicketRepeatModeMonth,
 						DueDate:     time.Unix(1543626724, 0).In(config.GetTimeZone()),
 					},
 				},
 			},
-			wantCaldavtasks: `BEGIN:VCALENDAR
+			wantCaldavtickets: `BEGIN:VCALENDAR
 VERSION:2.0
 X-PUBLISHED-TTL:PT4H
 X-WR-CALNAME:test
@@ -193,13 +193,13 @@ END:VCALENDAR`,
 						Description: "Lorem Ipsum",
 						UID:         "randommduid",
 						Timestamp:   time.Unix(1543626724, 0).In(config.GetTimeZone()),
-						RepeatMode:  models.TaskRepeatModeDefault,
+						RepeatMode:  models.TicketRepeatModeDefault,
 						DueDate:     time.Unix(1543626724, 0).In(config.GetTimeZone()),
 						RepeatAfter: 435,
 					},
 				},
 			},
-			wantCaldavtasks: `BEGIN:VCALENDAR
+			wantCaldavtickets: `BEGIN:VCALENDAR
 VERSION:2.0
 X-PUBLISHED-TTL:PT4H
 X-WR-CALNAME:test
@@ -234,7 +234,7 @@ END:VCALENDAR`,
 					},
 				},
 			},
-			wantCaldavtasks: `BEGIN:VCALENDAR
+			wantCaldavtickets: `BEGIN:VCALENDAR
 VERSION:2.0
 X-PUBLISHED-TTL:PT4H
 X-WR-CALNAME:test
@@ -293,7 +293,7 @@ END:VCALENDAR`,
 					},
 				},
 			},
-			wantCaldavtasks: `BEGIN:VCALENDAR
+			wantCaldavtickets: `BEGIN:VCALENDAR
 VERSION:2.0
 X-PUBLISHED-TTL:PT4H
 X-WR-CALNAME:test
@@ -346,19 +346,19 @@ END:VCALENDAR`,
 						UID:         "randommduid",
 						Relations: []Relation{
 							{
-								Type: models.RelationKindParenttask,
+								Type: models.RelationKindParentticket,
 								UID:  "parentuid",
 							},
 							{
-								Type: models.RelationKindSubtask,
-								UID:  "subtaskuid",
+								Type: models.RelationKindSubticket,
+								UID:  "subticketuid",
 							},
 						},
 						Timestamp: time.Unix(1543626724, 0).In(config.GetTimeZone()),
 					},
 				},
 			},
-			wantCaldavtasks: `BEGIN:VCALENDAR
+			wantCaldavtickets: `BEGIN:VCALENDAR
 VERSION:2.0
 X-PUBLISHED-TTL:PT4H
 X-WR-CALNAME:test
@@ -371,7 +371,7 @@ DESCRIPTION:Lorem Ipsum
 STATUS:NEEDS-ACTION
 LAST-MODIFIED:00010101T000000Z
 RELATED-TO;RELTYPE=PARENT:parentuid
-RELATED-TO;RELTYPE=CHILD:subtaskuid
+RELATED-TO;RELTYPE=CHILD:subticketuid
 END:VTODO
 END:VCALENDAR`,
 		},
@@ -390,7 +390,7 @@ END:VCALENDAR`,
 					},
 				},
 			},
-			wantCaldavtasks: `BEGIN:VCALENDAR
+			wantCaldavtickets: `BEGIN:VCALENDAR
 VERSION:2.0
 X-PUBLISHED-TTL:PT4H
 X-WR-CALNAME:test
@@ -421,7 +421,7 @@ END:VCALENDAR`,
 					},
 				},
 			},
-			wantCaldavtasks: `BEGIN:VCALENDAR
+			wantCaldavtickets: `BEGIN:VCALENDAR
 VERSION:2.0
 X-PUBLISHED-TTL:PT4H
 X-WR-CALNAME:te\;st\,ed
@@ -438,7 +438,7 @@ END:VTODO
 END:VCALENDAR`,
 		},
 		{
-			name: "incomplete task has STATUS:NEEDS-ACTION",
+			name: "incomplete ticket has STATUS:NEEDS-ACTION",
 			args: args{
 				config: &Config{
 					Name:   "test",
@@ -446,13 +446,13 @@ END:VCALENDAR`,
 				},
 				todos: []*Todo{
 					{
-						Summary:   "Pending task",
+						Summary:   "Pending ticket",
 						UID:       "pending-uid",
 						Timestamp: time.Unix(1543626724, 0).In(config.GetTimeZone()),
 					},
 				},
 			},
-			wantCaldavtasks: `BEGIN:VCALENDAR
+			wantCaldavtickets: `BEGIN:VCALENDAR
 VERSION:2.0
 X-PUBLISHED-TTL:PT4H
 X-WR-CALNAME:test
@@ -460,7 +460,7 @@ PRODID:-//RandomProdID which is not random//EN
 BEGIN:VTODO
 UID:pending-uid
 DTSTAMP:20181201T011204Z
-SUMMARY:Pending task
+SUMMARY:Pending ticket
 STATUS:NEEDS-ACTION
 LAST-MODIFIED:00010101T000000Z
 END:VTODO
@@ -475,7 +475,7 @@ END:VCALENDAR`,
 				},
 				todos: []*Todo{
 					{
-						Summary:   "Reopened repeating task",
+						Summary:   "Reopened repeating ticket",
 						UID:       "reopened-uid",
 						Timestamp: time.Unix(1543626724, 0).In(config.GetTimeZone()),
 						Done:      false,
@@ -483,7 +483,7 @@ END:VCALENDAR`,
 					},
 				},
 			},
-			wantCaldavtasks: `BEGIN:VCALENDAR
+			wantCaldavtickets: `BEGIN:VCALENDAR
 VERSION:2.0
 X-PUBLISHED-TTL:PT4H
 X-WR-CALNAME:test
@@ -491,7 +491,7 @@ PRODID:-//RandomProdID which is not random//EN
 BEGIN:VTODO
 UID:reopened-uid
 DTSTAMP:20181201T011204Z
-SUMMARY:Reopened repeating task
+SUMMARY:Reopened repeating ticket
 STATUS:NEEDS-ACTION
 LAST-MODIFIED:00010101T000000Z
 END:VTODO
@@ -506,14 +506,14 @@ END:VCALENDAR`,
 				},
 				todos: []*Todo{
 					{
-						Summary:   "Done task",
+						Summary:   "Done ticket",
 						UID:       "done-uid",
 						Timestamp: time.Unix(1543626724, 0).In(config.GetTimeZone()),
 						Done:      true,
 					},
 				},
 			},
-			wantCaldavtasks: `BEGIN:VCALENDAR
+			wantCaldavtickets: `BEGIN:VCALENDAR
 VERSION:2.0
 X-PUBLISHED-TTL:PT4H
 X-WR-CALNAME:test
@@ -521,7 +521,7 @@ PRODID:-//RandomProdID which is not random//EN
 BEGIN:VTODO
 UID:done-uid
 DTSTAMP:20181201T011204Z
-SUMMARY:Done task
+SUMMARY:Done ticket
 STATUS:COMPLETED
 LAST-MODIFIED:00010101T000000Z
 END:VTODO
@@ -530,9 +530,9 @@ END:VCALENDAR`,
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			gotCaldavtasks := ParseTodos(tt.args.config, tt.args.todos)
-			assert.Equal(t, tt.wantCaldavtasks, gotCaldavtasks)
-			assert.NotContains(t, gotCaldavtasks, "METHOD:")
+			gotCaldavtickets := ParseTodos(tt.args.config, tt.args.todos)
+			assert.Equal(t, tt.wantCaldavtickets, gotCaldavtickets)
+			assert.NotContains(t, gotCaldavtickets, "METHOD:")
 		})
 	}
 }
@@ -641,7 +641,7 @@ func TestTodoDatesOverlaps(t *testing.T) {
 		end   time.Time
 	}
 	day := func(d int) time.Time { return time.Date(2026, time.March, d, 12, 0, 0, 0, time.UTC) }
-	// Ranges relative to a task living on days 10 to 12.
+	// Ranges relative to a ticket living on days 10 to 12.
 	var (
 		before = span{
 			start: day(1),
@@ -673,15 +673,15 @@ func TestTodoDatesOverlaps(t *testing.T) {
 	)
 
 	tests := []struct {
-		name string
-		task models.Task
-		in   []span
-		out  []span
+		name   string
+		ticket models.Ticket
+		in     []span
+		out    []span
 	}{
 		{
 			// DTSTART + DURATION: start <= DTSTART+DURATION and (end > DTSTART or end >= DTSTART+DURATION).
 			name: "start and end",
-			task: models.Task{
+			ticket: models.Ticket{
 				StartDate: day(10),
 				EndDate:   day(12),
 			},
@@ -703,7 +703,7 @@ func TestTodoDatesOverlaps(t *testing.T) {
 		{
 			// DTSTART + DUE: (start < DUE or start <= DTSTART) and (end > DTSTART or end >= DUE).
 			name: "start and due",
-			task: models.Task{
+			ticket: models.Ticket{
 				StartDate: day(10),
 				DueDate:   day(12),
 			},
@@ -724,7 +724,7 @@ func TestTodoDatesOverlaps(t *testing.T) {
 		{
 			// The due date takes the place of the end date, like in the rendered VTODO.
 			name: "start, due and end",
-			task: models.Task{
+			ticket: models.Ticket{
 				StartDate: day(10),
 				DueDate:   day(12),
 				EndDate:   day(20),
@@ -740,8 +740,8 @@ func TestTodoDatesOverlaps(t *testing.T) {
 		},
 		{
 			// DTSTART only: start <= DTSTART and end > DTSTART.
-			name: "start only",
-			task: models.Task{StartDate: day(10)},
+			name:   "start only",
+			ticket: models.Ticket{StartDate: day(10)},
 			in: []span{
 				around,
 				untilDay(11),
@@ -759,7 +759,7 @@ func TestTodoDatesOverlaps(t *testing.T) {
 		{
 			// An end before the start is no duration, so it counts as start only.
 			name: "end before start",
-			task: models.Task{
+			ticket: models.Ticket{
 				StartDate: day(10),
 				EndDate:   day(5),
 			},
@@ -771,8 +771,8 @@ func TestTodoDatesOverlaps(t *testing.T) {
 		},
 		{
 			// DUE only: start < DUE and end >= DUE.
-			name: "due only",
-			task: models.Task{DueDate: day(12)},
+			name:   "due only",
+			ticket: models.Ticket{DueDate: day(12)},
 			in: []span{
 				around,
 				untilDay(12),
@@ -788,7 +788,7 @@ func TestTodoDatesOverlaps(t *testing.T) {
 		},
 		{
 			name: "repeating, due only",
-			task: models.Task{
+			ticket: models.Ticket{
 				DueDate:     day(12),
 				RepeatAfter: 7 * 24 * 3600,
 			},
@@ -800,9 +800,9 @@ func TestTodoDatesOverlaps(t *testing.T) {
 		},
 		{
 			name: "repeating monthly",
-			task: models.Task{
+			ticket: models.Ticket{
 				DueDate:    day(12),
-				RepeatMode: models.TaskRepeatModeMonth,
+				RepeatMode: models.TicketRepeatModeMonth,
 			},
 			in:  []span{after},
 			out: []span{before},
@@ -810,7 +810,7 @@ func TestTodoDatesOverlaps(t *testing.T) {
 		{
 			// An end without a start is no duration.
 			name: "end only",
-			task: models.Task{
+			ticket: models.Ticket{
 				EndDate: day(12),
 				Created: day(10),
 			},
@@ -826,7 +826,7 @@ func TestTodoDatesOverlaps(t *testing.T) {
 		{
 			// COMPLETED + CREATED: (start <= CREATED or start <= COMPLETED) and (end >= CREATED or end >= COMPLETED).
 			name: "completed and created",
-			task: models.Task{
+			ticket: models.Ticket{
 				Done:    true,
 				DoneAt:  day(12),
 				Created: day(10),
@@ -847,7 +847,7 @@ func TestTodoDatesOverlaps(t *testing.T) {
 		{
 			// COMPLETED only: start <= COMPLETED and end >= COMPLETED.
 			name: "completed only",
-			task: models.Task{
+			ticket: models.Ticket{
 				Done:   true,
 				DoneAt: day(12),
 			},
@@ -866,8 +866,8 @@ func TestTodoDatesOverlaps(t *testing.T) {
 		},
 		{
 			// CREATED only: end > CREATED.
-			name: "created only",
-			task: models.Task{Created: day(10)},
+			name:   "created only",
+			ticket: models.Ticket{Created: day(10)},
 			in: []span{
 				around,
 				after,
@@ -880,9 +880,9 @@ func TestTodoDatesOverlaps(t *testing.T) {
 			},
 		},
 		{
-			// A reopened task keeps its done date, but renders no COMPLETED.
-			name: "done date of an open task",
-			task: models.Task{
+			// A reopened ticket keeps its done date, but renders no COMPLETED.
+			name: "done date of an open ticket",
+			ticket: models.Ticket{
 				DoneAt:  day(12),
 				Created: day(10),
 			},
@@ -890,8 +890,8 @@ func TestTodoDatesOverlaps(t *testing.T) {
 			out: []span{before},
 		},
 		{
-			name: "nothing",
-			task: models.Task{},
+			name:   "nothing",
+			ticket: models.Ticket{},
 			in: []span{
 				before,
 				after,
@@ -904,7 +904,7 @@ func TestTodoDatesOverlaps(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			dates := TaskDates(&tc.task)
+			dates := TicketDates(&tc.ticket)
 			for _, r := range tc.in {
 				assert.True(t, dates.Overlaps(r.start, r.end), "%s - %s must match", r.start, r.end)
 			}

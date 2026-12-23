@@ -80,7 +80,7 @@
 				}
 			}
 		},
-		"task": {
+		"ticket": {
 			"reminder": {
 				"subject": "Erinnerung an „%[1]s“ (%[2]s)",
 				"message": "Dies ist eine freundliche Erinnerung an die Aufgabe „%[1]s“ (%[2]s)."
@@ -169,7 +169,7 @@
 			"have_nice_day": "Hab einen schönen Tag!",
 			"copy_url": "Falls der Button oben nicht funktioniert, kopiere die untenstehende URL und füge sie in die Adressleiste deines Browsers ein:",
 			"actions": {
-				"open_task": "Aufgabe in Vikunja öffnen",
+				"open_ticket": "Aufgabe in Vikunja öffnen",
 				"open_vikunja": "Vikunja öffnen",
 				"open_project": "Projekt öffnen",
 				"open_team": "Team öffnen",
@@ -183,7 +183,7 @@
 				"left_comment": "%[1]s hat kommentiert",
 				"mentioned_you_comment": "%[1]s hat dich in einem Kommentar erwähnt",
 				"mentioned_you": "%[1]s hat dich erwähnt",
-				"mentioned_you_new_task": "%[1]s hat dich in einer neuen Aufgabe erwähnt"
+				"mentioned_you_new_ticket": "%[1]s hat dich in einer neuen Aufgabe erwähnt"
 			}
 		}
 	},

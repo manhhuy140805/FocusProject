@@ -61,7 +61,7 @@ func TestWebhookErrorResponseBodyIsTruncated(t *testing.T) {
 	})
 
 	w := &Webhook{ID: 42, TargetURL: ts.URL}
-	err := w.sendWebhookPayload(&WebhookPayload{EventName: "task.updated"})
+	err := w.sendWebhookPayload(&WebhookPayload{EventName: "ticket.updated"})
 	require.Error(t, err)
 
 	logged, err := os.ReadFile(filepath.Join(logDir, "standard.log"))
@@ -111,7 +111,7 @@ func TestWebhook_ProjectReadNeedsWrite(t *testing.T) {
 		s := db.NewSession()
 		defer s.Close()
 
-		_, err := s.Insert(&Webhook{TargetURL: "https://example.com/archived", Events: []string{"task.updated"}, ProjectID: 22, CreatedByID: 1})
+		_, err := s.Insert(&Webhook{TargetURL: "https://example.com/archived", Events: []string{"ticket.updated"}, ProjectID: 22, CreatedByID: 1})
 		require.NoError(t, err)
 		result, _, _, err := (&Webhook{ProjectID: 22}).ReadAll(s, u, "", 1, 50)
 		require.NoError(t, err)

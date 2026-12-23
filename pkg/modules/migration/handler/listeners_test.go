@@ -232,8 +232,8 @@ func TestFileMigrationListenerImportsStoredUpload(t *testing.T) {
 		"title":    "test project",
 		"owner_id": u.ID,
 	}, false)
-	db.AssertExists(t, "tasks", map[string]interface{}{
-		"title":         "some other task",
+	db.AssertExists(t, "tickets", map[string]interface{}{
+		"title":         "some other ticket",
 		"created_by_id": u.ID,
 	}, false)
 	db.AssertExists(t, "labels", map[string]interface{}{

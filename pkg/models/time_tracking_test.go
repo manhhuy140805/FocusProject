@@ -47,9 +47,9 @@ func timeEntryIDs(t *testing.T, result any) []int64 {
 }
 
 // Fixture access graph (pkg/db/fixtures): project 1 is owned by user1 only
-// (everyone else a stranger); task 1 lives in project 1. Project 3 is owned by
+// (everyone else a stranger); ticket 1 lives in project 1. Project 3 is owned by
 // user3, with user1 and user2 granted read. user4 has access to neither.
-// Entries: 1 = user1 on task 1, 2 = user1 on project 1, 3 = user3 on project 3.
+// Entries: 1 = user1 on ticket 1, 2 = user1 on project 1, 3 = user3 on project 3.
 
 func TestTimeEntry_CanRead(t *testing.T) {
 	tests := []struct {
@@ -59,7 +59,7 @@ func TestTimeEntry_CanRead(t *testing.T) {
 		wantCan bool
 		wantErr func(error) bool
 	}{
-		{"owner reads task entry", 1, &user.User{ID: 1}, true, nil},
+		{"owner reads ticket entry", 1, &user.User{ID: 1}, true, nil},
 		{"owner reads project entry", 2, &user.User{ID: 1}, true, nil},
 		{"reader reads other user's entry on a shared project", 3, &user.User{ID: 1}, true, nil},
 		{"stranger denied on owned project", 1, &user.User{ID: 4}, false, nil},
@@ -93,12 +93,12 @@ func TestTimeEntry_CanCreate(t *testing.T) {
 		wantCan bool
 		wantErr func(error) bool
 	}{
-		{"on a task in an owned project", &TimeEntry{TaskID: 1}, &user.User{ID: 1}, true, nil},
+		{"on a ticket in an owned project", &TimeEntry{TicketID: 1}, &user.User{ID: 1}, true, nil},
 		{"on an owned project", &TimeEntry{ProjectID: 1}, &user.User{ID: 1}, true, nil},
 		{"on a readable project", &TimeEntry{ProjectID: 3}, &user.User{ID: 1}, true, nil},
 		{"stranger denied", &TimeEntry{ProjectID: 1}, &user.User{ID: 4}, false, nil},
-		{"both task and project is invalid", &TimeEntry{TaskID: 1, ProjectID: 1}, &user.User{ID: 1}, false, IsErrTimeEntryInvalidContainer},
-		{"without task or project", &TimeEntry{}, &user.User{ID: 1}, true, nil},
+		{"both ticket and project is invalid", &TimeEntry{TicketID: 1, ProjectID: 1}, &user.User{ID: 1}, false, IsErrTimeEntryInvalidContainer},
+		{"without ticket or project", &TimeEntry{}, &user.User{ID: 1}, true, nil},
 		{"link share denied", &TimeEntry{ProjectID: 1}, &LinkSharing{ID: 1, ProjectID: 1}, false, nil},
 		{"favorites pseudo project is rejected", &TimeEntry{ProjectID: FavoritesPseudoProjectID}, &user.User{ID: 1}, false, IsErrProjectDoesNotExist},
 		// Saved filter 1 is owned by user1.
@@ -154,7 +154,7 @@ func TestTimeEntry_CanModify(t *testing.T) {
 	}
 }
 
-// Guards the data leak: ReadAll must return only entries on tasks/projects the
+// Guards the data leak: ReadAll must return only entries on tickets/projects the
 // caller can read, since DoReadAll runs no permission check.
 func TestTimeEntry_ReadAll(t *testing.T) {
 	tests := []struct {
@@ -212,7 +212,7 @@ func TestTimeEntry_ReadOneIncludesUser(t *testing.T) {
 	assert.Equal(t, "user3", te.User.Username)
 }
 
-// Filtering reuses the task filter grammar. user1 can read entries 1,2,4
+// Filtering reuses the ticket filter grammar. user1 can read entries 1,2,4
 // (project 1) and 3 (project 3, shared) — the filter only narrows that set.
 func TestTimeEntry_ReadAll_Filter(t *testing.T) {
 	tests := []struct {
@@ -222,14 +222,14 @@ func TestTimeEntry_ReadAll_Filter(t *testing.T) {
 		wantErr bool
 	}{
 		{"by user", "user_id = 3", []int64{3}, false},
-		{"by task", "task_id = 1", []int64{1, 4}, false},
-		{"by project unions task-attached entries", "project_id = 1", []int64{1, 2, 4}, false},
+		{"by ticket", "ticket_id = 1", []int64{1, 4}, false},
+		{"by project unions ticket-attached entries", "project_id = 1", []int64{1, 2, 4}, false},
 		{"by project negated", "project_id != 1", []int64{3}, false},
 		{"by start time", "start_time > '2018-12-01T11:00:00+00:00'", []int64{2, 3, 4}, false},
 		{"running timers via null end_time", "end_time = null", []int64{4}, false},
 		{"finished entries via not-null end_time", "end_time != null", []int64{1, 2, 3}, false},
 		{"compound and", "user_id = 1 && end_time = null", []int64{4}, false},
-		{"compound or", "user_id = 3 || task_id = 1", []int64{1, 3, 4}, false},
+		{"compound or", "user_id = 3 || ticket_id = 1", []int64{1, 3, 4}, false},
 		{"in list", "user_id in 1,3", []int64{1, 2, 3, 4}, false},
 		{"comment is not filterable", "comment = whatever", nil, true},
 		{"unknown field errors", "bogus = 1", nil, true},
@@ -263,17 +263,17 @@ func TestTimeEntry_NotNullFilterRendersIsNotNull(t *testing.T) {
 			want:  "end_time IS NOT NULL",
 		},
 		{
-			field: "task_id",
-			want:  "NOT (task_id=? OR task_id IS NULL)",
+			field: "ticket_id",
+			want:  "NOT (ticket_id=? OR ticket_id IS NULL)",
 		},
 		{
 			field: "project_id",
-			want:  "NOT ((task_id=? OR task_id IS NULL) AND (project_id=? OR project_id IS NULL))",
+			want:  "NOT ((ticket_id=? OR ticket_id IS NULL) AND (project_id=? OR project_id IS NULL))",
 		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.field, func(t *testing.T) {
-			cond, err := resolveTimeEntryFilter(tt.field, taskFilterComparatorNotEquals, "null", time.UTC, new(businessDayBudget))
+			cond, err := resolveTimeEntryFilter(tt.field, ticketFilterComparatorNotEquals, "null", time.UTC, new(businessDayBudget))
 			require.NoError(t, err)
 			sql, _, err := builder.ToSQL(cond)
 			require.NoError(t, err)
@@ -282,7 +282,7 @@ func TestTimeEntry_NotNullFilterRendersIsNotNull(t *testing.T) {
 	}
 }
 
-// Search matches the entry comment. Comments: 1="Time entry on task 1",
+// Search matches the entry comment. Comments: 1="Time entry on ticket 1",
 // 2/3 contain "Standalone", 4="Running timer".
 func TestTimeEntry_ReadAll_Search(t *testing.T) {
 	tests := []struct {
@@ -318,7 +318,7 @@ func TestTimeEntry_Create(t *testing.T) {
 
 		start := time.Date(2020, 1, 1, 9, 0, 0, 0, time.UTC)
 		end := time.Date(2020, 1, 1, 10, 0, 0, 0, time.UTC)
-		te := &TimeEntry{TaskID: 1, StartTime: start, EndTime: &end, Comment: "work"}
+		te := &TimeEntry{TicketID: 1, StartTime: start, EndTime: &end, Comment: "work"}
 		require.NoError(t, te.Create(s, &user.User{ID: 1}))
 		require.NoError(t, s.Commit())
 
@@ -327,10 +327,10 @@ func TestTimeEntry_Create(t *testing.T) {
 		assert.Equal(t, int64(1), te.User.ID)
 		assert.True(t, te.StartTime.Equal(start))
 		db.AssertExists(t, "time_entries", map[string]interface{}{
-			"id":      te.ID,
-			"user_id": 1,
-			"task_id": 1,
-			"comment": "work",
+			"id":        te.ID,
+			"user_id":   1,
+			"ticket_id": 1,
+			"comment":   "work",
 		}, false)
 	})
 
@@ -341,7 +341,7 @@ func TestTimeEntry_Create(t *testing.T) {
 
 		start := time.Date(2020, 1, 1, 9, 0, 0, 0, time.UTC)
 		end := time.Date(2020, 1, 1, 10, 0, 0, 0, time.UTC)
-		te := &TimeEntry{ID: 999999, TaskID: 1, StartTime: start, EndTime: &end}
+		te := &TimeEntry{ID: 999999, TicketID: 1, StartTime: start, EndTime: &end}
 		require.NoError(t, te.Create(s, &user.User{ID: 1}))
 		require.NoError(t, s.Commit())
 
@@ -354,7 +354,7 @@ func TestTimeEntry_Create(t *testing.T) {
 		s := db.NewSession()
 		defer s.Close()
 
-		te := &TimeEntry{TaskID: 1}
+		te := &TimeEntry{TicketID: 1}
 		require.NoError(t, te.Create(s, &user.User{ID: 1}))
 		assert.False(t, te.StartTime.IsZero())
 	})
@@ -366,7 +366,7 @@ func TestTimeEntry_Create(t *testing.T) {
 
 		// entry 4 is user1's running timer
 		manual := &TimeEntry{
-			TaskID:    1,
+			TicketID:  1,
 			StartTime: time.Date(2020, 1, 1, 9, 0, 0, 0, time.UTC),
 			EndTime:   timePtr(time.Date(2020, 1, 1, 10, 0, 0, 0, time.UTC)),
 		}
@@ -386,11 +386,11 @@ func TestTimeEntry_Create(t *testing.T) {
 		defer s.Close()
 		a := &user.User{ID: 1}
 
-		first := &TimeEntry{TaskID: 1}
+		first := &TimeEntry{TicketID: 1}
 		require.NoError(t, first.Create(s, a))
 		require.Nil(t, first.EndTime, "first timer should be running")
 
-		second := &TimeEntry{TaskID: 1}
+		second := &TimeEntry{TicketID: 1}
 		require.NoError(t, second.Create(s, a))
 		require.NoError(t, s.Commit())
 
@@ -412,7 +412,7 @@ func TestTimeEntry_Create(t *testing.T) {
 		require.NoError(t, err)
 
 		switchedAt := running.StartTime.Add(90 * time.Minute)
-		next := &TimeEntry{TaskID: 1, StartTime: switchedAt}
+		next := &TimeEntry{TicketID: 1, StartTime: switchedAt}
 		require.NoError(t, next.Create(s, &user.User{ID: 1}))
 		require.NoError(t, s.Commit())
 
@@ -431,7 +431,7 @@ func TestTimeEntry_Create(t *testing.T) {
 		require.NoError(t, err)
 
 		before := time.Now()
-		next := &TimeEntry{TaskID: 1, StartTime: running.StartTime.Add(-time.Hour)}
+		next := &TimeEntry{TicketID: 1, StartTime: running.StartTime.Add(-time.Hour)}
 		require.NoError(t, next.Create(s, &user.User{ID: 1}))
 		require.NoError(t, s.Commit())
 
@@ -446,7 +446,7 @@ func TestTimeEntry_Create(t *testing.T) {
 		s := db.NewSession()
 		defer s.Close()
 
-		next := &TimeEntry{TaskID: 1, StartTime: time.Now().Add(time.Hour)}
+		next := &TimeEntry{TicketID: 1, StartTime: time.Now().Add(time.Hour)}
 		require.NoError(t, next.Create(s, &user.User{ID: 1}))
 		require.NoError(t, s.Commit())
 
@@ -466,7 +466,7 @@ func TestTimeEntry_Create(t *testing.T) {
 		require.NoError(t, err)
 		switchedAt := spanned.StartTime.Add(30 * time.Minute)
 
-		next := &TimeEntry{TaskID: 1, StartTime: switchedAt}
+		next := &TimeEntry{TicketID: 1, StartTime: switchedAt}
 		require.NoError(t, next.Create(s, &user.User{ID: 1}))
 		require.NoError(t, s.Commit())
 
@@ -493,7 +493,7 @@ func TestTimeEntry_Create(t *testing.T) {
 		require.NoError(t, err)
 		start := spanned.StartTime.Add(30 * time.Minute)
 
-		manual := &TimeEntry{TaskID: 1, StartTime: start, EndTime: timePtr(start.Add(time.Hour))}
+		manual := &TimeEntry{TicketID: 1, StartTime: start, EndTime: timePtr(start.Add(time.Hour))}
 		require.NoError(t, manual.Create(s, &user.User{ID: 1}))
 		require.NoError(t, s.Commit())
 
@@ -511,7 +511,7 @@ func TestTimeEntry_RunningTimerEndTimeIsNull(t *testing.T) {
 	defer s.Close()
 	a := &user.User{ID: 1}
 
-	te := &TimeEntry{TaskID: 1, StartTime: time.Date(2020, 1, 1, 9, 0, 0, 0, time.UTC)}
+	te := &TimeEntry{TicketID: 1, StartTime: time.Date(2020, 1, 1, 9, 0, 0, 0, time.UTC)}
 	require.NoError(t, te.Create(s, a))
 	require.NoError(t, s.Commit())
 
@@ -540,7 +540,7 @@ func TestTimeEntry_Update(t *testing.T) {
 
 	te := &TimeEntry{
 		ID:        1,
-		TaskID:    1,
+		TicketID:  1,
 		StartTime: time.Date(2020, 1, 1, 9, 0, 0, 0, time.UTC),
 		EndTime:   timePtr(time.Date(2020, 1, 1, 10, 0, 0, 0, time.UTC)),
 		Comment:   "updated comment",
@@ -565,13 +565,13 @@ func TestTimeEntry_UpdateReassignsContainer(t *testing.T) {
 		te.EndTime = timePtr(time.Date(2020, 1, 1, 10, 0, 0, 0, time.UTC))
 	}
 
-	t.Run("moves an entry from a task to a project", func(t *testing.T) {
+	t.Run("moves an entry from a ticket to a project", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
 		defer s.Close()
 		a := &user.User{ID: 1}
 
-		// Entry 1 is on task 1; move it onto project 1 directly.
+		// Entry 1 is on ticket 1; move it onto project 1 directly.
 		te := &TimeEntry{ID: 1, ProjectID: 1}
 		validTimes(te)
 
@@ -583,17 +583,17 @@ func TestTimeEntry_UpdateReassignsContainer(t *testing.T) {
 
 		db.AssertExists(t, "time_entries", map[string]interface{}{
 			"id":         1,
-			"task_id":    0,
+			"ticket_id":  0,
 			"project_id": 1,
 		}, false)
 	})
 
-	t.Run("rejects an update that sets both task and project", func(t *testing.T) {
+	t.Run("rejects an update that sets both ticket and project", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
 		defer s.Close()
 
-		_, err := (&TimeEntry{ID: 1, TaskID: 1, ProjectID: 1}).CanUpdate(s, &user.User{ID: 1})
+		_, err := (&TimeEntry{ID: 1, TicketID: 1, ProjectID: 1}).CanUpdate(s, &user.User{ID: 1})
 		require.Error(t, err)
 		assert.True(t, IsErrTimeEntryInvalidContainer(err))
 	})
@@ -604,8 +604,8 @@ func TestTimeEntry_UpdateReassignsContainer(t *testing.T) {
 		defer s.Close()
 		a := &user.User{ID: 1}
 
-		// Entry 1 is on task 1; update only the comment, no container set.
-		te := &TimeEntry{ID: 1, Comment: "kept on task"}
+		// Entry 1 is on ticket 1; update only the comment, no container set.
+		te := &TimeEntry{ID: 1, Comment: "kept on ticket"}
 		validTimes(te)
 
 		can, err := te.CanUpdate(s, a)
@@ -616,9 +616,9 @@ func TestTimeEntry_UpdateReassignsContainer(t *testing.T) {
 
 		db.AssertExists(t, "time_entries", map[string]interface{}{
 			"id":         1,
-			"task_id":    1,
+			"ticket_id":  1,
 			"project_id": 0,
-			"comment":    "kept on task",
+			"comment":    "kept on ticket",
 		}, false)
 	})
 }
@@ -633,7 +633,7 @@ func TestTimeEntry_UpdateReopenGuard(t *testing.T) {
 		defer s.Close()
 
 		// Entry 1 is completed; a nil end would reopen it as a running timer.
-		te := &TimeEntry{ID: 1, TaskID: 1, StartTime: someStart} // EndTime nil
+		te := &TimeEntry{ID: 1, TicketID: 1, StartTime: someStart} // EndTime nil
 		can, err := te.CanUpdate(s, a)
 		require.NoError(t, err)
 		require.True(t, can)
@@ -649,7 +649,7 @@ func TestTimeEntry_UpdateReopenGuard(t *testing.T) {
 		defer s.Close()
 
 		// Entry 4 is user1's running timer; keeping it running (nil end) is fine.
-		te := &TimeEntry{ID: 4, TaskID: 1, StartTime: someStart, Comment: "edited"} // EndTime nil
+		te := &TimeEntry{ID: 4, TicketID: 1, StartTime: someStart, Comment: "edited"} // EndTime nil
 		can, err := te.CanUpdate(s, a)
 		require.NoError(t, err)
 		require.True(t, can)
@@ -667,7 +667,7 @@ func TestTimeEntry_RejectsInvertedInterval(t *testing.T) {
 		s := db.NewSession()
 		defer s.Close()
 
-		te := &TimeEntry{TaskID: 1, StartTime: start, EndTime: timePtr(before)}
+		te := &TimeEntry{TicketID: 1, StartTime: start, EndTime: timePtr(before)}
 		err := te.Create(s, a)
 		require.Error(t, err)
 		assert.True(t, IsErrTimeEntryEndBeforeStart(err), "unexpected error type: %v", err)
@@ -678,7 +678,7 @@ func TestTimeEntry_RejectsInvertedInterval(t *testing.T) {
 		s := db.NewSession()
 		defer s.Close()
 
-		te := &TimeEntry{TaskID: 1, StartTime: start, EndTime: timePtr(start)}
+		te := &TimeEntry{TicketID: 1, StartTime: start, EndTime: timePtr(start)}
 		require.NoError(t, te.Create(s, a))
 	})
 
@@ -687,7 +687,7 @@ func TestTimeEntry_RejectsInvertedInterval(t *testing.T) {
 		s := db.NewSession()
 		defer s.Close()
 
-		te := &TimeEntry{TaskID: 1, StartTime: start} // EndTime nil
+		te := &TimeEntry{TicketID: 1, StartTime: start} // EndTime nil
 		require.NoError(t, te.Create(s, a))
 	})
 
@@ -697,7 +697,7 @@ func TestTimeEntry_RejectsInvertedInterval(t *testing.T) {
 		defer s.Close()
 
 		// Entry 1 is user1's completed entry.
-		te := &TimeEntry{ID: 1, TaskID: 1, StartTime: start, EndTime: timePtr(before)}
+		te := &TimeEntry{ID: 1, TicketID: 1, StartTime: start, EndTime: timePtr(before)}
 		can, err := te.CanUpdate(s, a)
 		require.NoError(t, err)
 		require.True(t, can)
@@ -709,7 +709,7 @@ func TestTimeEntry_RejectsInvertedInterval(t *testing.T) {
 }
 
 func TestTimeEntry_StopRunningTimer(t *testing.T) {
-	t.Run("a timer can stop after task access is lost", func(t *testing.T) {
+	t.Run("a timer can stop after ticket access is lost", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
 		defer s.Close()
@@ -717,8 +717,8 @@ func TestTimeEntry_StopRunningTimer(t *testing.T) {
 		require.NoError(t, err)
 		stopped, err := StopRunningTimer(s, &user.User{ID: 2})
 		require.NoError(t, err)
-		assert.EqualValues(t, 1, stopped.TaskID)
-		assert.Nil(t, stopped.Task)
+		assert.EqualValues(t, 1, stopped.TicketID)
+		assert.Nil(t, stopped.Ticket)
 	})
 	t.Run("stops the caller's running timer and returns it", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
@@ -777,7 +777,7 @@ func TestTimeEntry_Events(t *testing.T) {
 		s := db.NewSession()
 		defer s.Close()
 
-		te := &TimeEntry{TaskID: 1, StartTime: someStart, EndTime: someEnd}
+		te := &TimeEntry{TicketID: 1, StartTime: someStart, EndTime: someEnd}
 		require.NoError(t, te.Create(s, u))
 		require.NoError(t, s.Commit())
 		events.DispatchPending(context.Background(), s)
@@ -790,7 +790,7 @@ func TestTimeEntry_Events(t *testing.T) {
 		s := db.NewSession()
 		defer s.Close()
 
-		te := &TimeEntry{ID: 1, TaskID: 1, StartTime: someStart, EndTime: someEnd, Comment: "edited"}
+		te := &TimeEntry{ID: 1, TicketID: 1, StartTime: someStart, EndTime: someEnd, Comment: "edited"}
 		can, err := te.CanUpdate(s, u)
 		require.NoError(t, err)
 		require.True(t, can)
@@ -819,7 +819,7 @@ func TestTimeEntry_Events(t *testing.T) {
 		defer s.Close()
 
 		// entry 4 is user1's running timer; a new running timer auto-stops it
-		require.NoError(t, (&TimeEntry{TaskID: 1}).Create(s, u))
+		require.NoError(t, (&TimeEntry{TicketID: 1}).Create(s, u))
 		require.NoError(t, s.Commit())
 		events.DispatchPending(context.Background(), s)
 		events.AssertDispatched(t, &TimeEntryCreatedEvent{})
@@ -832,7 +832,7 @@ func TestTimeEntry_Events(t *testing.T) {
 		s := db.NewSession()
 		defer s.Close()
 
-		te := &TimeEntry{TaskID: 1, StartTime: someStart, EndTime: someEnd}
+		te := &TimeEntry{TicketID: 1, StartTime: someStart, EndTime: someEnd}
 		require.NoError(t, te.Create(s, u))
 		require.NoError(t, s.Commit())
 		events.DispatchPending(context.Background(), s)
@@ -853,13 +853,13 @@ func TestTimeEntry_Events(t *testing.T) {
 		events.AssertDispatched(t, &TimeEntryUpdatedEvent{})
 	})
 
-	t.Run("trashing a task dispatches updated with the owner and in_trash", func(t *testing.T) {
+	t.Run("trashing a ticket dispatches updated with the owner and in_trash", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		events.ClearDispatchedEvents()
 		s := db.NewSession()
 		defer s.Close()
 
-		require.NoError(t, (&Task{ID: 1}).Delete(s, u))
+		require.NoError(t, (&Ticket{ID: 1}).Delete(s, u))
 		require.NoError(t, s.Commit())
 		events.DispatchPending(context.Background(), s)
 
@@ -883,7 +883,7 @@ func TestTimeEntry_Delete(t *testing.T) {
 	db.AssertMissing(t, "time_entries", map[string]interface{}{"id": 1})
 }
 
-func TestTimeEntry_TaskCount(t *testing.T) {
+func TestTimeEntry_TicketCount(t *testing.T) {
 	u := &user.User{ID: 1}
 
 	t.Run("attaches counts for a licensed, non-share caller", func(t *testing.T) {
@@ -893,16 +893,16 @@ func TestTimeEntry_TaskCount(t *testing.T) {
 		license.SetForTests([]license.Feature{license.FeatureTimeTracking})
 		defer license.ResetForTests()
 
-		task1 := &Task{ID: 1} // fixtures: time entries 1 and 4 are attached to task 1
-		task2 := &Task{ID: 2} // no time entries
-		taskMap := map[int64]*Task{1: task1, 2: task2}
+		ticket1 := &Ticket{ID: 1} // fixtures: time entries 1 and 4 are attached to ticket 1
+		ticket2 := &Ticket{ID: 2} // no time entries
+		ticketMap := map[int64]*Ticket{1: ticket1, 2: ticket2}
 
-		require.NoError(t, addTimeEntriesCountToTasks(s, u, []int64{1, 2}, taskMap))
+		require.NoError(t, addTimeEntriesCountToTickets(s, u, []int64{1, 2}, ticketMap))
 
-		require.NotNil(t, task1.TimeEntriesCount)
-		assert.Equal(t, int64(2), *task1.TimeEntriesCount)
-		require.NotNil(t, task2.TimeEntriesCount)
-		assert.Equal(t, int64(0), *task2.TimeEntriesCount)
+		require.NotNil(t, ticket1.TimeEntriesCount)
+		assert.Equal(t, int64(2), *ticket1.TimeEntriesCount)
+		require.NotNil(t, ticket2.TimeEntriesCount)
+		assert.Equal(t, int64(0), *ticket2.TimeEntriesCount)
 	})
 
 	t.Run("leaves the count unset for a link share", func(t *testing.T) {
@@ -912,10 +912,10 @@ func TestTimeEntry_TaskCount(t *testing.T) {
 		license.SetForTests([]license.Feature{license.FeatureTimeTracking})
 		defer license.ResetForTests()
 
-		task1 := &Task{ID: 1}
-		taskMap := map[int64]*Task{1: task1}
-		require.NoError(t, addTimeEntriesCountToTasks(s, &LinkSharing{ID: 1}, []int64{1}, taskMap))
-		assert.Nil(t, task1.TimeEntriesCount, "link shares must not learn time-entry counts")
+		ticket1 := &Ticket{ID: 1}
+		ticketMap := map[int64]*Ticket{1: ticket1}
+		require.NoError(t, addTimeEntriesCountToTickets(s, &LinkSharing{ID: 1}, []int64{1}, ticketMap))
+		assert.Nil(t, ticket1.TimeEntriesCount, "link shares must not learn time-entry counts")
 	})
 
 	t.Run("leaves the count unset when the feature is unlicensed", func(t *testing.T) {
@@ -924,10 +924,10 @@ func TestTimeEntry_TaskCount(t *testing.T) {
 		defer s.Close()
 		license.ResetForTests() // feature disabled
 
-		task1 := &Task{ID: 1}
-		taskMap := map[int64]*Task{1: task1}
-		require.NoError(t, addTimeEntriesCountToTasks(s, u, []int64{1}, taskMap))
-		assert.Nil(t, task1.TimeEntriesCount, "an unlicensed instance must not expose counts")
+		ticket1 := &Ticket{ID: 1}
+		ticketMap := map[int64]*Ticket{1: ticket1}
+		require.NoError(t, addTimeEntriesCountToTickets(s, u, []int64{1}, ticketMap))
+		assert.Nil(t, ticket1.TimeEntriesCount, "an unlicensed instance must not expose counts")
 	})
 }
 
@@ -964,15 +964,15 @@ func TestTimeEntry_PseudoProject(t *testing.T) {
 	})
 }
 
-// Task 51 is soft-deleted in the fixtures and lives in project 1.
-func TestTimeEntry_TrashedTask(t *testing.T) {
+// Ticket 51 is soft-deleted in the fixtures and lives in project 1.
+func TestTimeEntry_TrashedTicket(t *testing.T) {
 	setup := func(t *testing.T) *TimeEntry {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewAutocommitSession()
 		defer s.Close()
 		entry := &TimeEntry{
 			UserID:    1,
-			TaskID:    51,
+			TicketID:  51,
 			StartTime: time.Date(2018, 12, 1, 9, 0, 0, 0, time.UTC),
 			EndTime:   timePtr(time.Date(2018, 12, 1, 10, 0, 0, 0, time.UTC)),
 		}
@@ -992,7 +992,7 @@ func TestTimeEntry_TrashedTask(t *testing.T) {
 		for _, e := range result.([]*TimeEntry) {
 			inTrash[e.ID] = e.InTrash
 			if e.ID == entry.ID {
-				assert.Nil(t, e.Task)
+				assert.Nil(t, e.Ticket)
 			}
 		}
 		require.Contains(t, inTrash, entry.ID)
@@ -1020,7 +1020,7 @@ func TestTimeEntry_TrashedTask(t *testing.T) {
 		defer s.Close()
 		entry := &TimeEntry{
 			UserID:    2,
-			TaskID:    51,
+			TicketID:  51,
 			StartTime: time.Date(2018, 12, 1, 9, 0, 0, 0, time.UTC),
 			EndTime:   timePtr(time.Date(2018, 12, 1, 10, 0, 0, 0, time.UTC)),
 		}
@@ -1055,24 +1055,24 @@ func TestTimeEntry_TrashedTask(t *testing.T) {
 		assert.False(t, can, "update in place")
 
 		can, err = (&TimeEntry{
-			ID:     1,
-			TaskID: 51,
+			ID:       1,
+			TicketID: 51,
 		}).CanUpdate(s, u)
 		require.NoError(t, err)
-		assert.False(t, can, "move onto a trashed task")
+		assert.False(t, can, "move onto a trashed ticket")
 
-		can, err = (&TimeEntry{TaskID: 51}).CanCreate(s, u)
+		can, err = (&TimeEntry{TicketID: 51}).CanCreate(s, u)
 		require.NoError(t, err)
 		assert.False(t, can, "create")
 	})
-	t.Run("purging the task moves entries to its project", func(t *testing.T) {
+	t.Run("purging the ticket moves entries to its project", func(t *testing.T) {
 		entry := setup(t)
 
-		deleteExpiredTasks(time.Now())
+		deleteExpiredTickets(time.Now())
 
 		db.AssertExists(t, "time_entries", map[string]interface{}{
 			"id":         entry.ID,
-			"task_id":    0,
+			"ticket_id":  0,
 			"project_id": 1,
 		}, false)
 	})
@@ -1174,7 +1174,7 @@ func TestTimeEntry_WithoutContainer(t *testing.T) {
 		require.NoError(t, s.Commit())
 		db.AssertExists(t, "time_entries", map[string]interface{}{
 			"id":         3,
-			"task_id":    0,
+			"ticket_id":  0,
 			"project_id": 0,
 		}, false)
 
@@ -1209,12 +1209,12 @@ func TestTimeEntry_WithoutContainer(t *testing.T) {
 			4,
 		}, ids)
 	})
-	t.Run("task_id = null filter", func(t *testing.T) {
+	t.Run("ticket_id = null filter", func(t *testing.T) {
 		entry := insert(t)
 		s := db.NewSession()
 		defer s.Close()
 
-		result, _, _, err := (&TimeEntry{Filter: "task_id = null"}).ReadAll(s, u1, "", 1, 50)
+		result, _, _, err := (&TimeEntry{Filter: "ticket_id = null"}).ReadAll(s, u1, "", 1, 50)
 		require.NoError(t, err)
 		ids := timeEntryIDs(t, result)
 		assert.ElementsMatch(t, []int64{
@@ -1223,7 +1223,7 @@ func TestTimeEntry_WithoutContainer(t *testing.T) {
 			entry.ID,
 		}, ids)
 
-		result, _, _, err = (&TimeEntry{Filter: "task_id != null"}).ReadAll(s, u1, "", 1, 50)
+		result, _, _, err = (&TimeEntry{Filter: "ticket_id != null"}).ReadAll(s, u1, "", 1, 50)
 		require.NoError(t, err)
 		ids = timeEntryIDs(t, result)
 		assert.ElementsMatch(t, []int64{

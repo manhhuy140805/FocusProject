@@ -32,9 +32,9 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// Fixture entries (pkg/db/fixtures/time_entries.yml): 1 = user1 on task 1,
+// Fixture entries (pkg/db/fixtures/time_entries.yml): 1 = user1 on ticket 1,
 // 2 = user1 on project 1, 3 = user3 on project 3 (user1 can read), 4 = user1's
-// running timer on task 1. user1 (testuser1) can read all four.
+// running timer on ticket 1. user1 (testuser1) can read all four.
 
 // The gate is the one v2-specific concern with no model-level equivalent: every
 // time-tracking route 404s on an instance without the feature.
@@ -59,13 +59,13 @@ func TestHumaTimeEntry_LicenseGate(t *testing.T) {
 		assert.Equal(t, http.StatusNotFound, rec.Code)
 	})
 
-	t.Run("disabled feature 404s the task-scoped list", func(t *testing.T) {
+	t.Run("disabled feature 404s the ticket-scoped list", func(t *testing.T) {
 		e, err := setupTestEnv()
 		require.NoError(t, err)
 		license.SetForTests([]license.Feature{})
 		defer license.ResetForTests()
 
-		rec := humaRequest(t, e, http.MethodGet, "/api/v2/tasks/1/time-entries", "", humaTokenFor(t, &testuser1), "")
+		rec := humaRequest(t, e, http.MethodGet, "/api/v2/tickets/1/time-entries", "", humaTokenFor(t, &testuser1), "")
 		assert.Equal(t, http.StatusNotFound, rec.Code)
 	})
 
@@ -133,11 +133,11 @@ func TestHumaTimeEntry_Create(t *testing.T) {
 		license.SetForTests([]license.Feature{license.FeatureTimeTracking})
 		defer license.ResetForTests()
 
-		body := `{"task_id":1,"start_time":"2020-01-01T09:00:00Z","end_time":"2020-01-01T10:00:00Z","comment":"work"}`
+		body := `{"ticket_id":1,"start_time":"2020-01-01T09:00:00Z","end_time":"2020-01-01T10:00:00Z","comment":"work"}`
 		rec := humaRequest(t, e, http.MethodPost, "/api/v2/time-entries", body, humaTokenFor(t, &testuser1), "")
 		require.Equal(t, http.StatusCreated, rec.Code, rec.Body.String())
 		assert.Contains(t, rec.Body.String(), `"user":{"id":1,`)
-		assert.Contains(t, rec.Body.String(), `"task_id":1`)
+		assert.Contains(t, rec.Body.String(), `"ticket_id":1`)
 	})
 
 	t.Run("starting a timer without end_time", func(t *testing.T) {
@@ -146,7 +146,7 @@ func TestHumaTimeEntry_Create(t *testing.T) {
 		license.SetForTests([]license.Feature{license.FeatureTimeTracking})
 		defer license.ResetForTests()
 
-		body := `{"task_id":1,"start_time":"2020-01-01T09:00:00Z","comment":"timer"}`
+		body := `{"ticket_id":1,"start_time":"2020-01-01T09:00:00Z","comment":"timer"}`
 		rec := humaRequest(t, e, http.MethodPost, "/api/v2/time-entries", body, humaTokenFor(t, &testuser1), "")
 		require.Equal(t, http.StatusCreated, rec.Code, rec.Body.String())
 		assert.Contains(t, rec.Body.String(), `"user":{"id":1,`)
@@ -155,7 +155,7 @@ func TestHumaTimeEntry_Create(t *testing.T) {
 	})
 }
 
-func TestHumaTimeEntry_TaskDetails(t *testing.T) {
+func TestHumaTimeEntry_TicketDetails(t *testing.T) {
 	e, err := setupTestEnv()
 	require.NoError(t, err)
 	license.SetForTests([]license.Feature{license.FeatureTimeTracking})
@@ -163,27 +163,27 @@ func TestHumaTimeEntry_TaskDetails(t *testing.T) {
 	token := humaTokenFor(t, &testuser1)
 
 	type entry struct {
-		TaskID int64        `json:"task_id"`
-		Task   *models.Task `json:"task"`
+		TicketID int64          `json:"ticket_id"`
+		Ticket   *models.Ticket `json:"ticket"`
 	}
-	tasks := map[int64]*models.Task{}
+	tickets := map[int64]*models.Ticket{}
 	for _, id := range []int64{1, 2} {
-		rec := humaRequest(t, e, http.MethodGet, "/api/v2/tasks/"+strconv.FormatInt(id, 10), "", token, "")
+		rec := humaRequest(t, e, http.MethodGet, "/api/v2/tickets/"+strconv.FormatInt(id, 10), "", token, "")
 		require.Equal(t, http.StatusOK, rec.Code)
-		var task models.Task
-		require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &task))
-		tasks[id] = &task
+		var ticket models.Ticket
+		require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &ticket))
+		tickets[id] = &ticket
 	}
 
 	times := `"start_time":"2020-01-01T09:00:00Z","end_time":"2020-01-01T10:00:00Z"`
 	for _, tc := range []struct {
 		method, path, body string
 		status             int
-		taskID             int64
+		ticketID           int64
 	}{
 		{http.MethodGet, "/time-entries/1", "", http.StatusOK, 1},
-		{http.MethodPost, "/time-entries", `{"task_id":2,` + times + `}`, http.StatusCreated, 2},
-		{http.MethodPut, "/time-entries/2", `{"task_id":2,` + times + `}`, http.StatusOK, 2},
+		{http.MethodPost, "/time-entries", `{"ticket_id":2,` + times + `}`, http.StatusCreated, 2},
+		{http.MethodPut, "/time-entries/2", `{"ticket_id":2,` + times + `}`, http.StatusOK, 2},
 		{http.MethodPatch, "/time-entries/1", `{"comment":"patched"}`, http.StatusOK, 1},
 		{http.MethodPost, "/time-entries/timer/stop", "", http.StatusOK, 1},
 	} {
@@ -196,12 +196,12 @@ func TestHumaTimeEntry_TaskDetails(t *testing.T) {
 			require.Equal(t, tc.status, rec.Code, rec.Body.String())
 			var item entry
 			require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &item))
-			assert.Equal(t, tc.taskID, item.TaskID)
-			assert.Equal(t, tasks[tc.taskID], item.Task)
+			assert.Equal(t, tc.ticketID, item.TicketID)
+			assert.Equal(t, tickets[tc.ticketID], item.Ticket)
 		})
 	}
 
-	for _, path := range []string{"/time-entries", "/tasks/1/time-entries", "/projects/1/time-entries"} {
+	for _, path := range []string{"/time-entries", "/tickets/1/time-entries", "/projects/1/time-entries"} {
 		t.Run(path, func(t *testing.T) {
 			rec := humaRequest(t, e, http.MethodGet, "/api/v2"+path, "", token, "")
 			require.Equal(t, http.StatusOK, rec.Code)
@@ -211,12 +211,12 @@ func TestHumaTimeEntry_TaskDetails(t *testing.T) {
 			require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &page))
 			require.NotEmpty(t, page.Items)
 			for _, item := range page.Items {
-				assert.Equal(t, tasks[item.TaskID], item.Task)
+				assert.Equal(t, tickets[item.TicketID], item.Ticket)
 			}
 		})
 	}
 
-	t.Run("task edits invalidate the time entry ETag", func(t *testing.T) {
+	t.Run("ticket edits invalidate the time entry ETag", func(t *testing.T) {
 		read := func() string {
 			rec := humaRequest(t, e, http.MethodGet, "/api/v2/time-entries/1", "", token, "")
 			require.Equal(t, http.StatusOK, rec.Code)
@@ -225,7 +225,7 @@ func TestHumaTimeEntry_TaskDetails(t *testing.T) {
 			return tag
 		}
 		before := read()
-		rec := humaRequest(t, e, http.MethodPatch, "/api/v2/tasks/1", `{"title":"Renamed"}`, token, "application/merge-patch+json")
+		rec := humaRequest(t, e, http.MethodPatch, "/api/v2/tickets/1", `{"title":"Renamed"}`, token, "application/merge-patch+json")
 		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 		assert.NotEqual(t, before, read())
 	})
@@ -239,8 +239,8 @@ func TestHumaTimeEntry_Filter(t *testing.T) {
 	defer license.ResetForTests()
 	token := humaTokenFor(t, &testuser1)
 
-	t.Run("by task", func(t *testing.T) {
-		q := url.Values{"filter": {"task_id = 1"}}
+	t.Run("by ticket", func(t *testing.T) {
+		q := url.Values{"filter": {"ticket_id = 1"}}
 		rec := humaRequest(t, e, http.MethodGet, "/api/v2/time-entries?"+q.Encode(), "", token, "")
 		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 		assert.ElementsMatch(t, []int64{1, 4}, timeEntryIDsFromReadAll(t, rec.Body.Bytes()))
@@ -299,7 +299,7 @@ func TestHumaTimeEntry_WithoutContainer(t *testing.T) {
 	}
 	times := `"start_time":"2020-01-01T09:00:00Z","end_time":"2020-01-01T10:00:00Z"`
 
-	t.Run("create without task or project, visible only to the author", func(t *testing.T) {
+	t.Run("create without ticket or project, visible only to the author", func(t *testing.T) {
 		e, token := setup(t)
 		rec := humaRequest(t, e, http.MethodPost, "/api/v2/time-entries", `{`+times+`,"comment":"solo"}`, token, "")
 		require.Equal(t, http.StatusCreated, rec.Code, rec.Body.String())
@@ -338,7 +338,7 @@ func TestHumaTimeEntry_WithoutContainer(t *testing.T) {
 
 	t.Run("PUT with 0 detaches", func(t *testing.T) {
 		e, token := setup(t)
-		body := `{"task_id":0,"project_id":0,` + times + `}`
+		body := `{"ticket_id":0,"project_id":0,` + times + `}`
 		rec := humaRequest(t, e, http.MethodPut, "/api/v2/time-entries/2", body, token, "")
 		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 		assertTimeEntryContainer(t, rec.Body.Bytes(), 0, 0)
@@ -346,7 +346,7 @@ func TestHumaTimeEntry_WithoutContainer(t *testing.T) {
 
 	t.Run("tolerates legacy null on PUT", func(t *testing.T) {
 		e, token := setup(t)
-		body := `{"task_id":null,"project_id":null,` + times + `}`
+		body := `{"ticket_id":null,"project_id":null,` + times + `}`
 		rec := humaRequest(t, e, http.MethodPut, "/api/v2/time-entries/2", body, token, "")
 		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 		assertTimeEntryContainer(t, rec.Body.Bytes(), 0, 0)
@@ -354,7 +354,7 @@ func TestHumaTimeEntry_WithoutContainer(t *testing.T) {
 
 	t.Run("PUT with one key 0 detaches from the omitted one too", func(t *testing.T) {
 		e, token := setup(t)
-		rec := humaRequest(t, e, http.MethodPut, "/api/v2/time-entries/2", `{"task_id":0,`+times+`}`, token, "")
+		rec := humaRequest(t, e, http.MethodPut, "/api/v2/time-entries/2", `{"ticket_id":0,`+times+`}`, token, "")
 		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 		assertTimeEntryContainer(t, rec.Body.Bytes(), 0, 0)
 	})
@@ -376,7 +376,7 @@ func TestHumaTimeEntry_WithoutContainer(t *testing.T) {
 		assertTimeEntryContainer(t, rec.Body.Bytes(), 0, 0)
 		db.AssertExists(t, "time_entries", map[string]interface{}{
 			"id":         2,
-			"task_id":    0,
+			"ticket_id":  0,
 			"project_id": 0,
 		}, false)
 	})
@@ -393,13 +393,13 @@ func TestHumaTimeEntry_WithoutContainer(t *testing.T) {
 	})
 }
 
-func assertTimeEntryContainer(t *testing.T, body []byte, taskID, projectID int64) {
+func assertTimeEntryContainer(t *testing.T, body []byte, ticketID, projectID int64) {
 	t.Helper()
 	var entry struct {
-		TaskID    int64 `json:"task_id"`
+		TicketID  int64 `json:"ticket_id"`
 		ProjectID int64 `json:"project_id"`
 	}
 	require.NoError(t, json.Unmarshal(body, &entry), string(body))
-	assert.Equal(t, taskID, entry.TaskID, "task_id")
+	assert.Equal(t, ticketID, entry.TicketID, "ticket_id")
 	assert.Equal(t, projectID, entry.ProjectID, "project_id")
 }

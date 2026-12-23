@@ -17,15 +17,15 @@ export const calculateItemPosition = (
 			return 0
 		}
 
-		// If there is no task before it, place it at half the position of the task after
+		// If there is no ticket before it, place it at half the position of the ticket after
 		return positionAfter / 2
 	}
 
-	// If there is no task after it, we just add 2^16 to the last position to have enough room in the future
+	// If there is no ticket after it, we just add 2^16 to the last position to have enough room in the future
 	if (positionAfter === null) {
 		return positionBefore + Math.pow(2, 16)
 	}
 
-	// If we have both a task before and after it, we actually calculate the position
+	// If we have both a ticket before and after it, we actually calculate the position
 	return positionBefore + (positionAfter - positionBefore) / 2
 }

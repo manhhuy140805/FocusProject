@@ -44,16 +44,16 @@ func TestHumaNotification_ProjectPermissions(t *testing.T) {
 
 	s := db.NewSession()
 	defer s.Close()
-	readableID := seedNotification(t, s, 13, &models.TaskCommentNotification{
+	readableID := seedNotification(t, s, 13, &models.TicketCommentNotification{
 		Doer:    &user.User{ID: 1},
-		Task:    &models.Task{ID: 35, ProjectID: 20, Index: 1, Title: "readable-task-title"},
-		Comment: &models.TaskComment{ID: 1, Comment: "readable comment"},
+		Ticket:  &models.Ticket{ID: 35, ProjectID: 20, Index: 1, Title: "readable-ticket-title"},
+		Comment: &models.TicketComment{ID: 1, Comment: "readable comment"},
 		Project: &models.Project{ID: 20, Title: "readable-project-title"},
 	})
-	revokedID := seedNotification(t, s, 13, &models.TaskCommentNotification{
+	revokedID := seedNotification(t, s, 13, &models.TicketCommentNotification{
 		Doer:    &user.User{ID: 1},
-		Task:    &models.Task{ID: 1, ProjectID: 1, Index: 1, Title: "revoked-task-title"},
-		Comment: &models.TaskComment{ID: 2, Comment: "revoked comment"},
+		Ticket:  &models.Ticket{ID: 1, ProjectID: 1, Index: 1, Title: "revoked-ticket-title"},
+		Comment: &models.TicketComment{ID: 2, Comment: "revoked comment"},
 		Project: &models.Project{ID: 1, Title: "revoked-project-title"},
 	})
 	accountID := seedNotification(t, s, 13, &models.TeamMemberAddedNotification{

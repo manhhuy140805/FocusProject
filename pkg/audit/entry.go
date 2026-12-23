@@ -110,20 +110,20 @@ const (
 	ActionUserDataExportRequested = "user.data_export.requested"
 	ActionBotStatusChanged        = "bot.status.changed"
 
-	ActionTaskCreated           = "task.created"
-	ActionTaskUpdated           = "task.updated"
-	ActionTaskDeleted           = "task.deleted"
-	ActionTaskRestored          = "task.restored"
-	ActionTaskPurged            = "task.purged"
-	ActionTaskAssigneeAdded     = "task.assignee.added"
-	ActionTaskAssigneeRemoved   = "task.assignee.removed"
-	ActionTaskCommentCreated    = "task.comment.created"
-	ActionTaskCommentUpdated    = "task.comment.updated"
-	ActionTaskCommentDeleted    = "task.comment.deleted"
-	ActionTaskAttachmentCreated = "task.attachment.created"
-	ActionTaskAttachmentDeleted = "task.attachment.deleted"
-	ActionTaskRelationCreated   = "task.relation.created"
-	ActionTaskRelationDeleted   = "task.relation.deleted"
+	ActionTicketCreated           = "ticket.created"
+	ActionTicketUpdated           = "ticket.updated"
+	ActionTicketDeleted           = "ticket.deleted"
+	ActionTicketRestored          = "ticket.restored"
+	ActionTicketPurged            = "ticket.purged"
+	ActionTicketAssigneeAdded     = "ticket.assignee.added"
+	ActionTicketAssigneeRemoved   = "ticket.assignee.removed"
+	ActionTicketCommentCreated    = "ticket.comment.created"
+	ActionTicketCommentUpdated    = "ticket.comment.updated"
+	ActionTicketCommentDeleted    = "ticket.comment.deleted"
+	ActionTicketAttachmentCreated = "ticket.attachment.created"
+	ActionTicketAttachmentDeleted = "ticket.attachment.deleted"
+	ActionTicketRelationCreated   = "ticket.relation.created"
+	ActionTicketRelationDeleted   = "ticket.relation.deleted"
 
 	ActionProjectCreated        = "project.created"
 	ActionProjectUpdated        = "project.updated"
@@ -169,7 +169,7 @@ func ActorFromDoerID(id int64) Actor {
 	return UserActor(id)
 }
 
-func TaskTarget(id int64) Target     { return Target{Type: "task", ID: id} }
+func TicketTarget(id int64) Target   { return Target{Type: "ticket", ID: id} }
 func ProjectTarget(id int64) Target  { return Target{Type: "project", ID: id} }
 func UserTarget(id int64) Target     { return Target{Type: "user", ID: id} }
 func TeamTarget(id int64) Target     { return Target{Type: "team", ID: id} }

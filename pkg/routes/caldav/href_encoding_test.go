@@ -16,7 +16,7 @@
 
 package caldav
 
-// Client-chosen task UIDs end up in CalDAV hrefs, so they must not be able to
+// Client-chosen ticket UIDs end up in CalDAV hrefs, so they must not be able to
 // forge a path or inject XML markup - and the server must still resolve every
 // href it hands out, whichever way the router decoded the request.
 
@@ -35,7 +35,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// Project 36 in the fixtures belongs to caldavFilterUser and holds the caldav tasks.
+// Project 36 in the fixtures belongs to caldavFilterUser and holds the caldav tickets.
 const caldavHrefProjectID = 36
 
 // A UID that tries both path forgery and XML injection at once.
@@ -43,26 +43,26 @@ const hostileUID = `evil/../../../projects/5/pwned<x>&y`
 
 const propfindGetetag = `<?xml version="1.0"?><D:propfind xmlns:D="DAV:"><D:prop><D:getetag/></D:prop></D:propfind>`
 
-func insertTaskWithUID(t *testing.T, uid string, index int64) {
+func insertTicketWithUID(t *testing.T, uid string, index int64) {
 	t.Helper()
 
 	s := db.NewSession()
 	defer s.Close()
 
-	task := &models.Task{
-		Title:       "Task with uid " + uid,
+	ticket := &models.Ticket{
+		Title:       "Ticket with uid " + uid,
 		UID:         uid,
 		ProjectID:   caldavHrefProjectID,
 		Index:       index,
 		CreatedByID: caldavFilterUser.ID,
 	}
-	_, err := s.Insert(task)
+	_, err := s.Insert(ticket)
 	require.NoError(t, err)
 	require.NoError(t, s.Commit())
 }
 
 // Production builds its echo with UnescapePathParamValues (pkg/routes/routes.go).
-func newTaskRouter() *echo.Echo {
+func newTicketRouter() *echo.Echo {
 	e := echo.NewWithConfig(echo.Config{
 		Router: echo.NewRouter(echo.RouterConfig{UnescapePathParamValues: true}),
 	})
@@ -72,8 +72,8 @@ func newTaskRouter() *echo.Echo {
 			return next(c)
 		}
 	})
-	e.GET("/dav/projects/:project/:task", taskGet)
-	e.Add("PROPFIND", "/dav/projects/:project/:task", taskPropfind)
+	e.GET("/dav/projects/:project/:ticket", ticketGet)
+	e.Add("PROPFIND", "/dav/projects/:project/:ticket", ticketPropfind)
 	return e
 }
 
@@ -87,7 +87,7 @@ var uidRoundTripCases = []struct {
 	name string
 	uid  string
 	href string
-	// A second task whose uid a double-decode of uid resolves to.
+	// A second ticket whose uid a double-decode of uid resolves to.
 	decoyUID string
 }{
 	{
@@ -98,8 +98,8 @@ var uidRoundTripCases = []struct {
 	// RFC 5545 recommends the addr-spec form, so encoding it would resync every client.
 	{
 		name: "addr-spec",
-		uid:  "task-1@host.example",
-		href: "/dav/projects/36/task-1@host.example.ics",
+		uid:  "ticket-1@host.example",
+		href: "/dav/projects/36/ticket-1@host.example.ics",
 	},
 	{
 		name: "literal percent",
@@ -129,17 +129,17 @@ var uidRoundTripCases = []struct {
 	},
 }
 
-func TestTaskUIDHrefRoundTrip(t *testing.T) {
+func TestTicketUIDHrefRoundTrip(t *testing.T) {
 	for _, tc := range uidRoundTripCases {
 		t.Run(tc.name, func(t *testing.T) {
-			href := taskURL(caldavHrefProjectID, &models.Task{UID: tc.uid})
+			href := ticketURL(caldavHrefProjectID, &models.Ticket{UID: tc.uid})
 			require.Equal(t, tc.href, href)
 
 			setup := func(t *testing.T) {
 				db.LoadAndAssertFixtures(t)
-				insertTaskWithUID(t, tc.uid, 98)
+				insertTicketWithUID(t, tc.uid, 98)
 				if tc.decoyUID != "" {
-					insertTaskWithUID(t, tc.decoyUID, 99)
+					insertTicketWithUID(t, tc.decoyUID, 99)
 				}
 			}
 
@@ -154,7 +154,7 @@ func TestTaskUIDHrefRoundTrip(t *testing.T) {
 
 			t.Run("GET and PROPFIND resolve the href", func(t *testing.T) {
 				setup(t)
-				e := newTaskRouter()
+				e := newTicketRouter()
 
 				rec := serve(e, httptest.NewRequest(http.MethodGet, href, nil))
 				require.Equal(t, http.StatusOK, rec.Code)
@@ -203,7 +203,7 @@ func multigetResponses(t *testing.T, href string) []multigetResponse {
 func TestMultigetMalformedEscape(t *testing.T) {
 	db.LoadAndAssertFixtures(t)
 
-	insertTaskWithUID(t, "uid-caldav-%zz", 98)
+	insertTicketWithUID(t, "uid-caldav-%zz", 98)
 
 	responses := multigetResponses(t, "/dav/projects/36/uid-caldav-%zz.ics")
 	require.Len(t, responses, 1)

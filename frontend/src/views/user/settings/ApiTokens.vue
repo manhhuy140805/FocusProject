@@ -314,7 +314,7 @@ function onTokenCreated(token: IApiToken) {
 						{{ $t('user.settings.apiTokens.rotate.copy') }}
 					</XButton>
 					<XButton @click="closeRotation">
-						{{ $t('task.attributes.done') }}
+						{{ $t('ticket.attributes.done') }}
 					</XButton>
 				</template>
 				<template v-else>

@@ -82,7 +82,7 @@ describe('sentry image load errors', () => {
 		container.appendChild(paragraph)
 		document.body.appendChild(container)
 
-		// <img src="x"> in a task description at /tasks/3434 (FRONTEND-OSS-263)
+		// <img src="x"> in a ticket description at /tickets/3434 (FRONTEND-OSS-263)
 		failImage('x', paragraph)
 		container.remove()
 

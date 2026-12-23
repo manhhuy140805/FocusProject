@@ -30,19 +30,19 @@ import (
 )
 
 // Fixture facts the matrix relies on (see pkg/db/fixtures):
-//   - user1 has read access to task 1 and project 1.
-//   - user1 is already subscribed to task 2 (subscriptions.yml id 1).
-//   - user1 cannot see task 14 or project 20.
+//   - user1 has read access to ticket 1 and project 1.
+//   - user1 is already subscribed to ticket 2 (subscriptions.yml id 1).
+//   - user1 cannot see ticket 14 or project 20.
 func TestHumaSubscription(t *testing.T) {
 	token := func(t *testing.T) string { return humaTokenFor(t, &testuser1) }
 
 	t.Run("Create", func(t *testing.T) {
-		t.Run("task - normal", func(t *testing.T) {
+		t.Run("ticket - normal", func(t *testing.T) {
 			e, err := setupTestEnv()
 			require.NoError(t, err)
-			rec := humaRequest(t, e, http.MethodPost, "/api/v2/subscriptions/task/1", "", token(t), "")
+			rec := humaRequest(t, e, http.MethodPost, "/api/v2/subscriptions/ticket/1", "", token(t), "")
 			assert.Equal(t, http.StatusCreated, rec.Code, "body: %s", rec.Body.String())
-			assert.Contains(t, rec.Body.String(), `"entity":"task"`)
+			assert.Contains(t, rec.Body.String(), `"entity":"ticket"`)
 			assert.Contains(t, rec.Body.String(), `"entity_id":1`)
 		})
 		t.Run("project - normal", func(t *testing.T) {
@@ -55,7 +55,7 @@ func TestHumaSubscription(t *testing.T) {
 		t.Run("already exists", func(t *testing.T) {
 			e, err := setupTestEnv()
 			require.NoError(t, err)
-			rec := humaRequest(t, e, http.MethodPost, "/api/v2/subscriptions/task/2", "", token(t), "")
+			rec := humaRequest(t, e, http.MethodPost, "/api/v2/subscriptions/ticket/2", "", token(t), "")
 			assert.Equal(t, http.StatusPreconditionFailed, rec.Code, "body: %s", rec.Body.String())
 		})
 		t.Run("invalid entity kind", func(t *testing.T) {
@@ -65,10 +65,10 @@ func TestHumaSubscription(t *testing.T) {
 			rec := humaRequest(t, e, http.MethodPost, "/api/v2/subscriptions/bogus/1", "", token(t), "")
 			assert.Equal(t, http.StatusUnprocessableEntity, rec.Code, "body: %s", rec.Body.String())
 		})
-		t.Run("nonexisting task", func(t *testing.T) {
+		t.Run("nonexisting ticket", func(t *testing.T) {
 			e, err := setupTestEnv()
 			require.NoError(t, err)
-			rec := humaRequest(t, e, http.MethodPost, "/api/v2/subscriptions/task/9999999", "", token(t), "")
+			rec := humaRequest(t, e, http.MethodPost, "/api/v2/subscriptions/ticket/9999999", "", token(t), "")
 			assert.Equal(t, http.StatusNotFound, rec.Code, "body: %s", rec.Body.String())
 		})
 		t.Run("nonexisting project", func(t *testing.T) {
@@ -77,10 +77,10 @@ func TestHumaSubscription(t *testing.T) {
 			rec := humaRequest(t, e, http.MethodPost, "/api/v2/subscriptions/project/9999999", "", token(t), "")
 			assert.Equal(t, http.StatusNotFound, rec.Code, "body: %s", rec.Body.String())
 		})
-		t.Run("forbidden - no access to task", func(t *testing.T) {
+		t.Run("forbidden - no access to ticket", func(t *testing.T) {
 			e, err := setupTestEnv()
 			require.NoError(t, err)
-			rec := humaRequest(t, e, http.MethodPost, "/api/v2/subscriptions/task/14", "", token(t), "")
+			rec := humaRequest(t, e, http.MethodPost, "/api/v2/subscriptions/ticket/14", "", token(t), "")
 			assert.Equal(t, http.StatusForbidden, rec.Code, "body: %s", rec.Body.String())
 		})
 		t.Run("forbidden - no access to project", func(t *testing.T) {
@@ -95,7 +95,7 @@ func TestHumaSubscription(t *testing.T) {
 		t.Run("normal", func(t *testing.T) {
 			e, err := setupTestEnv()
 			require.NoError(t, err)
-			rec := humaRequest(t, e, http.MethodDelete, "/api/v2/subscriptions/task/2", "", token(t), "")
+			rec := humaRequest(t, e, http.MethodDelete, "/api/v2/subscriptions/ticket/2", "", token(t), "")
 			assert.Equal(t, http.StatusNoContent, rec.Code, "body: %s", rec.Body.String())
 			assert.Empty(t, rec.Body.String())
 		})
@@ -103,7 +103,7 @@ func TestHumaSubscription(t *testing.T) {
 			e, err := setupTestEnv()
 			require.NoError(t, err)
 			// no subscription → CanDelete false → 403, not 404 (mirrors v1's DeleteWeb).
-			rec := humaRequest(t, e, http.MethodDelete, "/api/v2/subscriptions/task/1", "", token(t), "")
+			rec := humaRequest(t, e, http.MethodDelete, "/api/v2/subscriptions/ticket/1", "", token(t), "")
 			assert.Equal(t, http.StatusForbidden, rec.Code, "body: %s", rec.Body.String())
 		})
 		t.Run("subscribed through the project", func(t *testing.T) {
@@ -112,30 +112,30 @@ func TestHumaSubscription(t *testing.T) {
 			rec := humaRequest(t, e, http.MethodPost, "/api/v2/subscriptions/project/1", "", token(t), "")
 			require.Equal(t, http.StatusCreated, rec.Code, "body: %s", rec.Body.String())
 
-			// Task 1 belongs to project 1, so this only records an opt-out
-			rec = humaRequest(t, e, http.MethodDelete, "/api/v2/subscriptions/task/1", "", token(t), "")
+			// Ticket 1 belongs to project 1, so this only records an opt-out
+			rec = humaRequest(t, e, http.MethodDelete, "/api/v2/subscriptions/ticket/1", "", token(t), "")
 			assert.Equal(t, http.StatusNoContent, rec.Code, "body: %s", rec.Body.String())
 
-			assert.Nil(t, taskSubscription(t, e, token(t), 1))
+			assert.Nil(t, ticketSubscription(t, e, token(t), 1))
 
-			rec = humaRequest(t, e, http.MethodDelete, "/api/v2/subscriptions/task/1", "", token(t), "")
+			rec = humaRequest(t, e, http.MethodDelete, "/api/v2/subscriptions/ticket/1", "", token(t), "")
 			assert.Equal(t, http.StatusForbidden, rec.Code, "body: %s", rec.Body.String())
 
-			rec = humaRequest(t, e, http.MethodPost, "/api/v2/subscriptions/task/1", "", token(t), "")
+			rec = humaRequest(t, e, http.MethodPost, "/api/v2/subscriptions/ticket/1", "", token(t), "")
 			assert.Equal(t, http.StatusCreated, rec.Code, "body: %s", rec.Body.String())
 
-			sub := taskSubscription(t, e, token(t), 1)
+			sub := ticketSubscription(t, e, token(t), 1)
 			require.NotNil(t, sub)
-			assert.Equal(t, models.SubscriptionEntityType(models.SubscriptionEntityTask), sub.EntityType)
+			assert.Equal(t, models.SubscriptionEntityType(models.SubscriptionEntityTicket), sub.EntityType)
 			assert.Equal(t, int64(1), sub.EntityID)
 
 			rec = humaRequest(t, e, http.MethodDelete, "/api/v2/subscriptions/project/1", "", token(t), "")
 			assert.Equal(t, http.StatusNoContent, rec.Code, "body: %s", rec.Body.String())
 
-			// Dropping the parent subscription must leave the task's own one alone
-			sub = taskSubscription(t, e, token(t), 1)
+			// Dropping the parent subscription must leave the ticket's own one alone
+			sub = ticketSubscription(t, e, token(t), 1)
 			require.NotNil(t, sub)
-			assert.Equal(t, models.SubscriptionEntityType(models.SubscriptionEntityTask), sub.EntityType)
+			assert.Equal(t, models.SubscriptionEntityType(models.SubscriptionEntityTicket), sub.EntityType)
 			assert.Equal(t, int64(1), sub.EntityID)
 		})
 		t.Run("invalid entity kind", func(t *testing.T) {
@@ -147,14 +147,14 @@ func TestHumaSubscription(t *testing.T) {
 	})
 }
 
-// taskSubscription returns the caller's resolved subscription on a task, if any.
-func taskSubscription(t *testing.T, e *echo.Echo, token string, taskID int64) *models.Subscription {
+// ticketSubscription returns the caller's resolved subscription on a ticket, if any.
+func ticketSubscription(t *testing.T, e *echo.Echo, token string, ticketID int64) *models.Subscription {
 	t.Helper()
 
-	rec := humaRequest(t, e, http.MethodGet, "/api/v2/tasks/"+strconv.FormatInt(taskID, 10), "", token, "")
+	rec := humaRequest(t, e, http.MethodGet, "/api/v2/tickets/"+strconv.FormatInt(ticketID, 10), "", token, "")
 	require.Equal(t, http.StatusOK, rec.Code, "body: %s", rec.Body.String())
 
-	var task models.Task
-	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &task), "body: %s", rec.Body.String())
-	return task.Subscription
+	var ticket models.Ticket
+	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &ticket), "body: %s", rec.Body.String())
+	return ticket.Subscription
 }

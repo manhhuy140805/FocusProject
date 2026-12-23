@@ -181,7 +181,7 @@ describe('AppHeader.vue', () => {
 		await mountAppHeader('/')
 		const baseStore = useBaseStore(pinia)
 		const spy = vi.spyOn(baseStore, 'setQuickActionsActive')
-		const createSpy = vi.spyOn(baseStore, 'setCreateTaskActive')
+		const createSpy = vi.spyOn(baseStore, 'setCreateTicketActive')
 
 		const searchBtn = wrapper!.find('.search-pill-button')
 		const quickCreateBtn = wrapper!.find('.quick-create-button')

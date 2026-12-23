@@ -70,7 +70,7 @@ func TestCreateHTTPErrorHandler(t *testing.T) {
 		},
 		{
 			name:     "validation error wrapped",
-			err:      fmt.Errorf("could not create task: %w", validation),
+			err:      fmt.Errorf("could not create ticket: %w", validation),
 			wantCode: http.StatusPreconditionFailed,
 			wantBody: validationBody,
 		},

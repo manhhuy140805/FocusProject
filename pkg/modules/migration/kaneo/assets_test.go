@@ -40,7 +40,7 @@ func testSpool(t *testing.T) *migration.SpooledFiles {
 	return spool
 }
 
-func spooledContent(t *testing.T, spool *migration.SpooledFiles, attachment *models.TaskAttachment) string {
+func spooledContent(t *testing.T, spool *migration.SpooledFiles, attachment *models.TicketAttachment) string {
 	t.Helper()
 	file, _, err := spool.OpenAttachment(attachment)
 	require.NoError(t, err)
@@ -77,11 +77,11 @@ func TestKaneoAssets(t *testing.T) {
 	image := "![picture](https://other.invalid/api/asset/pic)"
 	doc := `<kaneo-attachment filename="notes.pdf" url="https://other.invalid/api/asset/doc" mime-type="application/pdf" size="200000" />`
 	md := image + "\n\n" + doc + "\n\n![outside](https://example.com/image.jpg)\n\n![blank](/api/asset/empty)\n\n![lost](/api/asset/missing)\n\n![private](/api/asset/denied)\n\n`![sample](/api/asset/in-code)`"
-	in := &task{ID: "a", Title: "Post", Description: md, Comments: []comment{{Content: image + "\n\n" + doc}}}
+	in := &ticket{ID: "a", Title: "Post", Description: md, Comments: []comment{{Content: image + "\n\n" + doc}}}
 	spool := testSpool(t)
-	ps, err := convert([]workspace{{Name: "w", Projects: []project{{Tasks: []*task{in}}}}}, c, spool, unlimitedStorage)
+	ps, err := convert([]workspace{{Name: "w", Projects: []project{{Tickets: []*ticket{in}}}}}, c, spool, unlimitedStorage)
 	require.NoError(t, err)
-	result := ps[1].Tasks[0]
+	result := ps[1].Tickets[0]
 	require.Len(t, result.Attachments, 3)
 	require.Equal(t, map[string]int{"/api/asset/pic": 1, "/api/asset/doc": 1, "/api/asset/empty": 1, "/api/asset/missing": 1, "/api/asset/denied": 1, "/api/asset/in-code": 1}, calls)
 	for _, html := range []string{result.Description, result.Comments[0].Comment} {
@@ -103,36 +103,36 @@ func TestKaneoAssetsSubpath(t *testing.T) {
 	})
 	c, err := newClient(srv.URL+"/kaneo", "key")
 	require.NoError(t, err)
-	in := &task{ID: "a", Title: "Post", Description: "![shot](https://kaneo.example/kaneo/api/asset/pic)"}
+	in := &ticket{ID: "a", Title: "Post", Description: "![shot](https://kaneo.example/kaneo/api/asset/pic)"}
 	spool := testSpool(t)
-	ps, err := convert([]workspace{{Name: "w", Projects: []project{{Tasks: []*task{in}}}}}, c, spool, unlimitedStorage)
+	ps, err := convert([]workspace{{Name: "w", Projects: []project{{Tickets: []*ticket{in}}}}}, c, spool, unlimitedStorage)
 	require.NoError(t, err)
-	require.Len(t, ps[1].Tasks[0].Attachments, 1)
-	require.Equal(t, "image", spooledContent(t, spool, ps[1].Tasks[0].Attachments[0]))
+	require.Len(t, ps[1].Tickets[0].Attachments, 1)
+	require.Equal(t, "image", spooledContent(t, spool, ps[1].Tickets[0].Attachments[0]))
 }
 
-func TestKaneoAssetAcrossTasks(t *testing.T) {
+func TestKaneoAssetAcrossTickets(t *testing.T) {
 	calls := 0
 	c := testClient(t, serve(t, func(w http.ResponseWriter, _ *http.Request) {
 		calls++
 		fmt.Fprint(w, "image")
 	}))
-	var tasks []*task
+	var tickets []*ticket
 	for _, id := range []string{"a", "b"} {
-		tasks = append(tasks, &task{ID: id, Title: id, Description: "![file](/api/asset/pic)"})
+		tickets = append(tickets, &ticket{ID: id, Title: id, Description: "![file](/api/asset/pic)"})
 	}
 	spool := testSpool(t)
-	ps, err := convert([]workspace{{Name: "w", Projects: []project{{Tasks: tasks}}}}, c, spool, unlimitedStorage)
+	ps, err := convert([]workspace{{Name: "w", Projects: []project{{Tickets: tickets}}}}, c, spool, unlimitedStorage)
 	require.NoError(t, err)
 	require.Equal(t, 2, calls)
-	first, second := ps[1].Tasks[0], ps[1].Tasks[1]
+	first, second := ps[1].Tickets[0], ps[1].Tickets[1]
 	require.Len(t, first.Attachments, 1)
 	require.Len(t, second.Attachments, 1)
 	require.NotSame(t, first.Attachments[0], second.Attachments[0])
 	require.Equal(t, "image", spooledContent(t, spool, first.Attachments[0]))
 	require.Equal(t, "image", spooledContent(t, spool, second.Attachments[0]))
 
-	_, err = convert([]workspace{{Name: "w", Projects: []project{{Tasks: tasks}}}}, c, testSpool(t), 9)
+	_, err = convert([]workspace{{Name: "w", Projects: []project{{Tickets: tickets}}}}, c, testSpool(t), 9)
 	require.ErrorAs(t, err, new(*migration.ErrImportBudgetExceeded))
 }
 
@@ -143,7 +143,7 @@ func TestKaneoAssetsCountAgainstItemLimit(t *testing.T) {
 	old := config.MigrationMaxItems.GetInt64()
 	t.Cleanup(func() { config.MigrationMaxItems.Set(old) })
 	config.MigrationMaxItems.Set(1)
-	in := &task{ID: "a", Title: "Post", Description: "![one](/api/asset/one)\n\n![two](/api/asset/two)"}
-	_, err := convert([]workspace{{Name: "w", Projects: []project{{Tasks: []*task{in}}}}}, c, testSpool(t), unlimitedStorage)
+	in := &ticket{ID: "a", Title: "Post", Description: "![one](/api/asset/one)\n\n![two](/api/asset/two)"}
+	_, err := convert([]workspace{{Name: "w", Projects: []project{{Tickets: []*ticket{in}}}}}, c, testSpool(t), unlimitedStorage)
 	require.ErrorAs(t, err, new(*migration.ErrImportItemLimitExceeded))
 }

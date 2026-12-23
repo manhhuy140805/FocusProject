@@ -4,7 +4,7 @@ import {saveLastVisited} from '@/helpers/saveLastVisited'
 import {getSensitiveParam} from '@/helpers/sensitiveQueryParams'
 
 import {getProjectViewId} from '@/helpers/projectView'
-import {parseTaskAddress} from '@/helpers/task'
+import {parseTicketAddress} from '@/helpers/ticket'
 import {parseDateOrString} from '@/helpers/time/parseDateOrString'
 import {getNextWeekDate} from '@/helpers/time/getNextWeekDate'
 import {LINK_SHARE_HASH_PREFIX} from '@/constants/linkShareHash'
@@ -25,7 +25,7 @@ import Login from '@/views/user/Login.vue'
 import Register from '@/views/user/Register.vue'
 import LinkSharingAuth from '@/views/sharing/LinkSharingAuth.vue'
 import OpenIdAuth from '@/views/user/OpenIdAuth.vue'
-import UpcomingTasks from '@/views/tasks/ShowTasks.vue'
+import UpcomingTickets from '@/views/tickets/ShowTickets.vue'
 
 import NotFoundComponent from '@/views/404.vue'
 
@@ -268,24 +268,24 @@ const router = createRouter({
 			},
 		},
 		{
-			// Task detail addresses are either the legacy numeric id (/tasks/123)
-			// or the canonical per-project ticket code (/tasks/PROJ-97). The view
-			// canonicalizes legacy addresses to their code once the task is known.
-			path: '/tasks/:id',
-			name: 'task.detail',
-			component: () => import('@/views/tasks/TaskDetailView.vue'),
+			// Ticket detail addresses are either the legacy numeric id (/tickets/123)
+			// or the canonical per-project ticket code (/tickets/PROJ-97). The view
+			// canonicalizes legacy addresses to their code once the ticket is known.
+			path: '/tickets/:id',
+			name: 'ticket.detail',
+			component: () => import('@/views/tickets/TicketDetailView.vue'),
 			props: route => {
-				const address = parseTaskAddress(String(route.params.id as string))
+				const address = parseTicketAddress(String(route.params.id as string))
 				if (address?.kind === 'code') {
 					return {projectKey: address.projectKey, index: address.index}
 				}
-				return {taskId: address?.id}
+				return {ticketId: address?.id}
 			},
 		},
 		{
-			path: '/tasks/by/upcoming',
-			name: 'tasks.range',
-			component: UpcomingTasks,
+			path: '/tickets/by/upcoming',
+			name: 'tickets.range',
+			component: UpcomingTickets,
 			props: route => ({
 				dateFrom: parseDateOrString(route.query.from as string, new Date()),
 				dateTo: parseDateOrString(route.query.to as string, getNextWeekDate()),
@@ -294,22 +294,22 @@ const router = createRouter({
 			}),
 		},
 		{
-			// Read-only task list for a filter string the caller already owns (the
+			// Read-only ticket list for a filter string the caller already owns (the
 			// counters on Your work link here so a number always has a matching list).
-			path: '/tasks/by/filter',
-			name: 'tasks.filtered',
-			component: UpcomingTasks,
+			path: '/tickets/by/filter',
+			name: 'tickets.filtered',
+			component: UpcomingTickets,
 			props: route => ({
 				filter: typeof route.query.filter === 'string' ? route.query.filter : '',
 				title: typeof route.query.title === 'string' ? route.query.title : '',
 			}),
 		},
 		{
-			// Retired two-segment per-project address (/tasks/3/97): redirect to
-			// the canonical single-segment ticket code (/tasks/3-97).
-			path: '/tasks/:project/:index',
+			// Retired two-segment per-project address (/tickets/3/97): redirect to
+			// the canonical single-segment ticket code (/tickets/3-97).
+			path: '/tickets/:project/:index',
 			redirect: to => ({
-				path: `/tasks/${to.params.project}-${to.params.index}`,
+				path: `/tickets/${to.params.project}-${to.params.index}`,
 				query: to.query,
 				hash: to.hash,
 			}),
@@ -533,7 +533,7 @@ const router = createRouter({
 				{
 					path: '',
 					name: 'trash',
-					redirect: {name: 'trash.tasks'},
+					redirect: {name: 'trash.tickets'},
 				},
 				{
 					path: 'archived',
@@ -541,9 +541,9 @@ const router = createRouter({
 					component: () => import('@/views/trash/TrashArchivedProjects.vue'),
 				},
 				{
-					path: 'tasks',
-					name: 'trash.tasks',
-					component: () => import('@/views/trash/TrashTasks.vue'),
+					path: 'tickets',
+					name: 'trash.tickets',
+					component: () => import('@/views/trash/TrashTickets.vue'),
 				},
 				{
 					path: 'projects',

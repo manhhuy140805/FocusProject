@@ -66,8 +66,8 @@ async function mountContentAuth(path = '/') {
 				component: StubView,
 			},
 			{
-				path: '/tasks/:id',
-				name: 'task.detail',
+				path: '/tickets/:id',
+				name: 'ticket.detail',
 				component: StubView,
 			},
 		],
@@ -167,21 +167,21 @@ describe('ContentAuth shell layout', () => {
 		expect(bgLayer.attributes('style')).toContain('https://example.com/bg.jpg')
 	})
 
-	it('marks full-page task.detail route as full-bleed', async () => {
-		await mountContentAuth('/tasks/42')
+	it('marks full-page ticket.detail route as full-bleed', async () => {
+		await mountContentAuth('/tickets/42')
 
 		const main = wrapper!.find('main#main-content')
 		expect(main.classes()).toContain('is-full-bleed')
 	})
 
-	it('renders the task detail route as a dedicated page without modal or side peek', async () => {
+	it('renders the ticket detail route as a dedicated page without modal or side peek', async () => {
 		const {router} = await mountContentAuth('/')
 
-		await router.push({name: 'task.detail', params: {id: 42}})
+		await router.push({name: 'ticket.detail', params: {id: 42}})
 		await flushPromises()
 
-		expect(wrapper!.find('.task-side-peek__panel').exists()).toBe(false)
-		expect(wrapper!.find('.task-detail-view-modal').exists()).toBe(false)
+		expect(wrapper!.find('.ticket-side-peek__panel').exists()).toBe(false)
+		expect(wrapper!.find('.ticket-detail-view-modal').exists()).toBe(false)
 		expect(wrapper!.find('.stub-view').exists()).toBe(true)
 	})
 })

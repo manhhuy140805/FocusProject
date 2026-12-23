@@ -106,16 +106,16 @@ func checkRead(s *xorm.Session, cal Calendar, a web.Auth) error {
 	return nil
 }
 
-func findTask(s *xorm.Session, cal Calendar, a web.Auth, uid string) (*models.Task, error) {
-	tasks, err := cal.TasksByUIDs(s, a, []string{uid})
+func findTicket(s *xorm.Session, cal Calendar, a web.Auth, uid string) (*models.Ticket, error) {
+	tickets, err := cal.TicketsByUIDs(s, a, []string{uid})
 	if err != nil {
 		return nil, err
 	}
-	if len(tasks) == 0 {
+	if len(tickets) == 0 {
 		return nil, ErrNotFound
 	}
-	// tasks.uid is not unique; a saved filter's sort must not decide which one is meant.
-	return slices.MinFunc(tasks, func(a, b *models.Task) int {
+	// tickets.uid is not unique; a saved filter's sort must not decide which one is meant.
+	return slices.MinFunc(tickets, func(a, b *models.Ticket) int {
 		return cmp.Compare(a.ID, b.ID)
 	}), nil
 }
@@ -154,31 +154,31 @@ func GetAccess(cal Calendar, a web.Auth) (Access, error) {
 	}, nil
 }
 
-func GetObject(cal Calendar, a web.Auth, uid string) (*models.Task, error) {
+func GetObject(cal Calendar, a web.Auth, uid string) (*models.Ticket, error) {
 	s := db.NewReadSession()
 	defer s.Close()
 	if err := checkRead(s, cal, a); err != nil {
 		return nil, err
 	}
-	return findTask(s, cal, a, uid)
+	return findTicket(s, cal, a, uid)
 }
 
-func GetObjects(cal Calendar, a web.Auth, uids []string) ([]*models.Task, error) {
+func GetObjects(cal Calendar, a web.Auth, uids []string) ([]*models.Ticket, error) {
 	s := db.NewReadSession()
 	defer s.Close()
 	if err := checkRead(s, cal, a); err != nil {
 		return nil, err
 	}
-	return cal.TasksByUIDs(s, a, uids)
+	return cal.TicketsByUIDs(s, a, uids)
 }
 
-func ListObjects(cal Calendar, a web.Auth) ([]*models.Task, error) {
+func ListObjects(cal Calendar, a web.Auth) ([]*models.Ticket, error) {
 	s := db.NewReadSession()
 	defer s.Close()
 	if err := checkRead(s, cal, a); err != nil {
 		return nil, err
 	}
-	return cal.Tasks(s, a)
+	return cal.Tickets(s, a)
 }
 
 type PutResult struct {
@@ -187,11 +187,11 @@ type PutResult struct {
 	ETag string
 }
 
-func etagAfterPut(task *models.Task, relationsChanged bool) string {
+func etagAfterPut(ticket *models.Ticket, relationsChanged bool) string {
 	if relationsChanged {
 		return ""
 	}
-	return TaskETag(task)
+	return TicketETag(ticket)
 }
 
 // PutObject stores parsed as uid, the object's name in the request URL.
@@ -243,13 +243,13 @@ func put(ctx context.Context, cal Calendar, a web.Auth, parsed *ParsedTodo, cond
 	if err := handler.DoUpdate(ctx, updated, a); err != nil {
 		return PutResult{}, err
 	}
-	return PutResult{ETag: etagAfterPut(updated.Task, updated.relationsChanged)}, nil
+	return PutResult{ETag: etagAfterPut(updated.Ticket, updated.relationsChanged)}, nil
 }
 
 // CanCreate refuses a UID the auth can already read, wherever it lives.
 func create(ctx context.Context, cal Calendar, a web.Auth, parsed *ParsedTodo, cond Preconditions) (PutResult, error) {
 	if parsed.Title == "" {
-		return PutResult{}, models.ErrTaskCannotBeEmpty{}
+		return PutResult{}, models.ErrTicketCannotBeEmpty{}
 	}
 	created := newObjectCreate(cal, parsed, cond)
 	if err := handler.DoCreate(ctx, created, a); err != nil {
@@ -257,7 +257,7 @@ func create(ctx context.Context, cal Calendar, a web.Auth, parsed *ParsedTodo, c
 	}
 	return PutResult{
 		Created: true,
-		ETag:    etagAfterPut(created.Task, created.relationsChanged),
+		ETag:    etagAfterPut(created.Ticket, created.relationsChanged),
 	}, nil
 }
 
@@ -270,7 +270,7 @@ func DeleteObject(ctx context.Context, cal Calendar, a web.Auth, uid string, con
 }
 
 type objectCreate struct {
-	*models.Task
+	*models.Ticket
 	cal              Calendar
 	cond             Preconditions
 	labels           []*models.Label
@@ -280,15 +280,15 @@ type objectCreate struct {
 
 func newObjectCreate(cal Calendar, parsed *ParsedTodo, cond Preconditions) *objectCreate {
 	created := &objectCreate{
-		Task:      parsed.Task,
+		Ticket:    parsed.Ticket,
 		cal:       cal,
 		cond:      cond,
 		labels:    parsed.Labels,
-		relations: ownedRelations(parsed.Task),
+		relations: ownedRelations(parsed.Ticket),
 	}
-	// Synced after Create, against a task without any.
+	// Synced after Create, against a ticket without any.
 	created.Labels = nil
-	created.RelatedTasks = nil
+	created.RelatedTickets = nil
 	created.ProjectID = cal.Project().ID
 	return created
 }
@@ -302,7 +302,7 @@ func (o *objectCreate) CanCreate(s *xorm.Session, a web.Auth) (bool, error) {
 	}
 
 	// A known UID is a stale href (#3482): creating would fork it, a miss makes the client resync.
-	existing, err := models.GetTasksByUIDs(s, []string{o.UID}, a)
+	existing, err := models.GetTicketsByUIDs(s, []string{o.UID}, a)
 	if err != nil {
 		return false, err
 	}
@@ -318,19 +318,19 @@ func (o *objectCreate) Create(s *xorm.Session, a web.Auth) (err error) {
 	if err != nil {
 		return err
 	}
-	if err := o.Task.Create(s, a); err != nil {
+	if err := o.Ticket.Create(s, a); err != nil {
 		return err
 	}
 	if err := o.SetLabelsByTitle(s, a, labelTitles(o.labels)); err != nil {
 		return err
 	}
-	o.relationsChanged, err = o.SetRelatedTasksByUID(s, a, o.relations)
+	o.relationsChanged, err = o.SetRelatedTicketsByUID(s, a, o.relations)
 	return err
 }
 
-// The task lives in the calendar's project or, for a pseudo calendar, its own.
+// The ticket lives in the calendar's project or, for a pseudo calendar, its own.
 type objectUpdate struct {
-	*models.Task
+	*models.Ticket
 	cal              Calendar
 	parsed           *ParsedTodo
 	cond             Preconditions
@@ -341,14 +341,14 @@ func (o *objectUpdate) CanUpdate(s *xorm.Session, a web.Auth) (bool, error) {
 	if err := checkRead(s, o.cal, a); err != nil {
 		return false, err
 	}
-	stored, err := findTask(s, o.cal, a, o.parsed.UID)
+	stored, err := findTicket(s, o.cal, a, o.parsed.UID)
 	if err != nil {
 		return false, err
 	}
-	if !o.cond.allowChange(TaskETag(stored)) {
+	if !o.cond.allowChange(TicketETag(stored)) {
 		return false, ErrPreconditionFailed
 	}
-	o.Task = stored
+	o.Ticket = stored
 	return refuseArchived(stored.CanUpdate(s, a))
 }
 
@@ -357,19 +357,19 @@ func (o *objectUpdate) Update(s *xorm.Session, a web.Auth) (err error) {
 	if err != nil {
 		return err
 	}
-	replaceOwnedFields(o.Task, o.parsed)
-	if err := o.Task.Update(s, a); err != nil {
+	replaceOwnedFields(o.Ticket, o.parsed)
+	if err := o.Ticket.Update(s, a); err != nil {
 		return err
 	}
 	if err := o.SetLabelsByTitle(s, a, labelTitles(o.parsed.Labels)); err != nil {
 		return err
 	}
-	o.relationsChanged, err = o.SetRelatedTasksByUID(s, a, ownedRelations(o.parsed.Task))
+	o.relationsChanged, err = o.SetRelatedTicketsByUID(s, a, ownedRelations(o.parsed.Ticket))
 	return err
 }
 
 type objectDelete struct {
-	*models.Task
+	*models.Ticket
 	cal  Calendar
 	uid  string
 	cond Preconditions
@@ -379,13 +379,13 @@ func (o *objectDelete) CanDelete(s *xorm.Session, a web.Auth) (bool, error) {
 	if err := checkRead(s, o.cal, a); err != nil {
 		return false, err
 	}
-	stored, err := findTask(s, o.cal, a, o.uid)
+	stored, err := findTicket(s, o.cal, a, o.uid)
 	if err != nil {
 		return false, err
 	}
-	if !o.cond.allowChange(TaskETag(stored)) {
+	if !o.cond.allowChange(TicketETag(stored)) {
 		return false, ErrPreconditionFailed
 	}
-	o.Task = stored
+	o.Ticket = stored
 	return refuseArchived(stored.CanDelete(s, a))
 }

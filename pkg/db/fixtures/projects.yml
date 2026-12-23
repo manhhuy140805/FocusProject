@@ -366,7 +366,7 @@
 -
   id: 41
   title: HierarchyParent
-  description: Parent project for subtask permission hierarchy test
+  description: Parent project for subticket permission hierarchy test
   identifier: HIER1
   owner_id: 6
   position: 41
@@ -376,7 +376,7 @@
 -
   id: 42
   title: HierarchyChild
-  description: Child project for subtask permission hierarchy test
+  description: Child project for subticket permission hierarchy test
   identifier: HIER2
   owner_id: 6
   parent_project_id: 41

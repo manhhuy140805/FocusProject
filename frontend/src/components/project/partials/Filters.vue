@@ -85,11 +85,11 @@
 	</Card>
 </template>
 
-<script setup lang="ts" generic="T extends EditableTaskCollection">
+<script setup lang="ts" generic="T extends EditableTicketCollection">
 import {computed, ref, watch, type DeepReadonly} from 'vue'
 import FancyCheckbox from '@/components/input/FancyCheckbox.vue'
 import {useRoute} from 'vue-router'
-import type {EditableTaskCollection} from '@/types/EditableTaskCollection'
+import type {EditableTicketCollection} from '@/types/EditableTicketCollection'
 import {useIncludeSubprojects} from '@/composables/useIncludeSubprojects'
 import type {ProjectView} from '@/client/generated'
 import {hasFilterQuery} from '@/helpers/filters'
@@ -128,7 +128,7 @@ const projectId = computed(() => {
 	return undefined
 })
 
-const params = ref<EditableTaskCollection>({
+const params = ref<EditableTicketCollection>({
 	sort_by: [],
 	order_by: [],
 	filter: '',
@@ -136,7 +136,7 @@ const params = ref<EditableTaskCollection>({
 	s: '',
 })
 
-// A subproject's task has no bucket in a kanban view, so the api ignores the flag there.
+// A subproject's ticket has no bucket in a kanban view, so the api ignores the flag there.
 const showIncludeSubprojectsToggle = computed(() => (props.view?.project_id ?? 0) > 0 && props.view?.view_kind !== 'kanban')
 
 const {

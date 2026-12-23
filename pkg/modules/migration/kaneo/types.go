@@ -30,13 +30,14 @@ type project struct {
 	ID, Name, Description string
 	ArchivedAt            time.Time
 	Columns               []column   `json:"-"`
-	Tasks                 []*task    `json:"-"`
+	Tickets               []*ticket  `json:"-"`
 	Relations             []relation `json:"-"`
 }
 type boardPage struct {
 	Data struct {
-		Columns                     []column
-		PlannedTasks, ArchivedTasks []*task
+		Columns         []column  `json:"columns"`
+		PlannedTickets  []*ticket `json:"plannedTasks"`
+		ArchivedTickets []*ticket `json:"archivedTasks"`
 	}
 	Pagination struct{ TotalPages, RelatedTotalPages int }
 }
@@ -44,9 +45,9 @@ type column struct {
 	Slug, Name string
 	Position   int
 	IsFinal    bool
-	Tasks      []*task
+	Tickets    []*ticket `json:"tasks"`
 }
-type task struct {
+type ticket struct {
 	ID, Title, Description, Priority, Status string
 	DescriptionDeferred                      bool
 	Position                                 int
@@ -69,5 +70,13 @@ type comment struct {
 	CreatedAt, UpdatedAt time.Time
 	User                 struct{ Name string }
 }
-type fieldValue struct{ TaskID, FieldName, Value string }
-type relation struct{ SourceTaskID, TargetTaskID, RelationType string }
+type fieldValue struct {
+	TicketID  string `json:"taskId"`
+	FieldName string
+	Value     string
+}
+type relation struct {
+	SourceTicketID string `json:"sourceTaskId"`
+	TargetTicketID string `json:"targetTaskId"`
+	RelationType   string
+}

@@ -152,7 +152,7 @@ func TestInit_NoIdentifierFallsBackToHashNN(t *testing.T) {
 	if cfg.ProjectIdentifier != "" {
 		t.Fatalf("expected empty identifier, got %q", cfg.ProjectIdentifier)
 	}
-	if got := cfg.FormatTaskID(7); got != "#7" {
+	if got := cfg.FormatTicketID(7); got != "#7" {
 		t.Fatalf("expected #7, got %q", got)
 	}
 }

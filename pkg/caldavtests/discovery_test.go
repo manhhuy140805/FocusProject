@@ -77,8 +77,8 @@ func TestOPTIONS(t *testing.T) {
 			allow:  allowCollectionReadWrite,
 		},
 		{
-			name:   "task in own project",
-			path:   taskHref,
+			name:   "ticket in own project",
+			path:   ticketHref,
 			status: http.StatusOK,
 			allow:  allowReadWrite,
 		},
@@ -93,18 +93,18 @@ func TestOPTIONS(t *testing.T) {
 			status: http.StatusNotFound,
 		},
 		{
-			name:   "task in read-only shared project",
+			name:   "ticket in read-only shared project",
 			path:   "/dav/projects/26/any.ics",
 			status: http.StatusOK,
 			allow:  allowReadOnly,
 		},
 		{
-			name:   "task in project the user cannot see",
+			name:   "ticket in project the user cannot see",
 			path:   "/dav/projects/1/any.ics",
 			status: http.StatusNotFound,
 		},
 		{
-			name:   "task in favorites",
+			name:   "ticket in favorites",
 			path:   "/dav/projects/-1/any.ics",
 			status: http.StatusOK,
 			allow:  allowReadWrite,

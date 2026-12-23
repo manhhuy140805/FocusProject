@@ -213,7 +213,7 @@ const isFullWidth = computed(() => {
 		box-shadow: none !important;
 		border: none;
 
-		.task-add {
+		.ticket-add {
 			padding: 1rem 0 0;
 		}
 	}

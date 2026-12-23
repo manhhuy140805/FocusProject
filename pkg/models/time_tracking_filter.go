@@ -30,23 +30,23 @@ import (
 
 // entriesForProjectCond matches time entries belonging to a project given a
 // predicate over a project_id column: standalone entries whose own project_id
-// matches, plus task-attached entries whose task currently lives in a matching
-// project. Tasks move between projects, so the project is resolved via the task
+// matches, plus ticket-attached entries whose ticket currently lives in a matching
+// project. Tickets move between projects, so the project is resolved via the ticket
 // at query time rather than denormalized. Used for both permission scoping and
 // the project_id filter.
 func entriesForProjectCond(projectIDCond builder.Cond) builder.Cond {
 	return builder.Or(
 		projectIDCond,
-		builder.In("task_id",
-			// Entries of trashed tasks stay visible, read-only
-			builder.Select("id").From("tasks").Where(projectIDCond),
+		builder.In("ticket_id",
+			// Entries of trashed tickets stay visible, read-only
+			builder.Select("id").From("tickets").Where(projectIDCond),
 		),
 	)
 }
 
-// timeEntryFilterCond parses a task-style filter string into a condition over
+// timeEntryFilterCond parses a ticket-style filter string into a condition over
 // the time_entries table, or nil for an empty filter. Filterable fields:
-// user_id, task_id, project_id (ints / in-lists), start_time, end_time (dates,
+// user_id, ticket_id, project_id (ints / in-lists), start_time, end_time (dates,
 // datemath, or the literal null for running timers). comment is deliberately
 // not filterable — text matching belongs to search.
 func timeEntryFilterCond(filter, filterTimezone string) (builder.Cond, error) {
@@ -78,7 +78,7 @@ func timeEntryFilterCond(filter, filterTimezone string) (builder.Cond, error) {
 
 func buildTimeEntryFilterCond(groups []fexpr.ExprGroup, loc *time.Location, budget *businessDayBudget) (builder.Cond, error) {
 	conds := make([]builder.Cond, 0, len(groups))
-	joins := make([]taskFilterConcatinator, 0, len(groups))
+	joins := make([]ticketFilterConcatinator, 0, len(groups))
 
 	for _, g := range groups {
 		join := filterConcatAnd
@@ -94,7 +94,7 @@ func buildTimeEntryFilterCond(groups []fexpr.ExprGroup, loc *time.Location, budg
 		case []fexpr.ExprGroup: // a parenthesized sub-expression
 			cond, err = buildTimeEntryFilterCond(item, loc, budget)
 		case fexpr.Expr:
-			var comparator taskFilterComparator
+			var comparator ticketFilterComparator
 			comparator, err = getFilterComparatorFromOp(item.Op)
 			if err == nil {
 				cond, err = resolveTimeEntryFilter(item.Left.Literal, comparator, item.Right.Literal, loc, budget)
@@ -121,10 +121,10 @@ func buildTimeEntryFilterCond(groups []fexpr.ExprGroup, loc *time.Location, budg
 	return result, nil
 }
 
-func resolveTimeEntryFilter(field string, comparator taskFilterComparator, raw string, loc *time.Location, budget *businessDayBudget) (builder.Cond, error) {
+func resolveTimeEntryFilter(field string, comparator ticketFilterComparator, raw string, loc *time.Location, budget *businessDayBudget) (builder.Cond, error) {
 	switch field {
-	case "user_id", "task_id":
-		if field == "task_id" && raw == "null" {
+	case "user_id", "ticket_id":
+		if field == "ticket_id" && raw == "null" {
 			isNull := zeroOrNullCond(field)
 			return nullFilterCond(field, isNull, builder.Not{isNull}, comparator)
 		}
@@ -132,10 +132,10 @@ func resolveTimeEntryFilter(field string, comparator taskFilterComparator, raw s
 		if err != nil {
 			return nil, ErrInvalidTimeEntryFilterValue{Field: field, Value: raw}
 		}
-		return getFilterCond(&taskFilter{field: field, value: value, comparator: comparator, isNumeric: true}, false)
+		return getFilterCond(&ticketFilter{field: field, value: value, comparator: comparator, isNumeric: true}, false)
 
 	case "project", "project_id":
-		// A task always has a project, so "no project" means no container at all
+		// A ticket always has a project, so "no project" means no container at all
 		if raw == "null" {
 			isNull := timeEntryWithoutContainerCond()
 			return nullFilterCond("project_id", isNull, builder.Not{isNull}, comparator)
@@ -144,17 +144,17 @@ func resolveTimeEntryFilter(field string, comparator taskFilterComparator, raw s
 		if err != nil {
 			return nil, ErrInvalidTimeEntryFilterValue{Field: "project_id", Value: raw}
 		}
-		// Build membership positively (standalone-in-project OR task-in-project)
+		// Build membership positively (standalone-in-project OR ticket-in-project)
 		// and negate the whole set for != / not in. Negating project_id alone would
-		// wrongly match task-attached entries, whose own project_id is 0.
+		// wrongly match ticket-attached entries, whose own project_id is 0.
 		positive, negate := comparator, false
-		if comparator == taskFilterComparatorNotEquals {
-			positive, negate = taskFilterComparatorEquals, true
+		if comparator == ticketFilterComparatorNotEquals {
+			positive, negate = ticketFilterComparatorEquals, true
 		}
-		if comparator == taskFilterComparatorNotIn {
-			positive, negate = taskFilterComparatorIn, true
+		if comparator == ticketFilterComparatorNotIn {
+			positive, negate = ticketFilterComparatorIn, true
 		}
-		inner, err := getFilterCond(&taskFilter{field: "project_id", value: value, comparator: positive, isNumeric: true}, false)
+		inner, err := getFilterCond(&ticketFilter{field: "project_id", value: value, comparator: positive, isNumeric: true}, false)
 		if err != nil {
 			return nil, err
 		}
@@ -173,25 +173,25 @@ func resolveTimeEntryFilter(field string, comparator taskFilterComparator, raw s
 		if err != nil {
 			return nil, ErrInvalidTimeEntryFilterValue{Field: field, Value: raw}
 		}
-		return getFilterCond(&taskFilter{field: field, value: value, comparator: comparator}, false)
+		return getFilterCond(&ticketFilter{field: field, value: value, comparator: comparator}, false)
 
 	default:
 		return nil, ErrInvalidTimeEntryFilterField{Field: field}
 	}
 }
 
-func nullFilterCond(field string, isNull, notNull builder.Cond, comparator taskFilterComparator) (builder.Cond, error) {
-	if comparator == taskFilterComparatorEquals {
+func nullFilterCond(field string, isNull, notNull builder.Cond, comparator ticketFilterComparator) (builder.Cond, error) {
+	if comparator == ticketFilterComparatorEquals {
 		return isNull, nil
 	}
-	if comparator == taskFilterComparatorNotEquals {
+	if comparator == ticketFilterComparatorNotEquals {
 		return notNull, nil
 	}
 	return nil, ErrInvalidTimeEntryFilterValue{Field: field, Value: "null"}
 }
 
-func timeEntryIntFilterValue(raw string, comparator taskFilterComparator) (any, error) {
-	if comparator == taskFilterComparatorIn || comparator == taskFilterComparatorNotIn {
+func timeEntryIntFilterValue(raw string, comparator ticketFilterComparator) (any, error) {
+	if comparator == ticketFilterComparatorIn || comparator == ticketFilterComparatorNotIn {
 		parts := strings.Split(raw, ",")
 		values := make([]int64, 0, len(parts))
 		for _, part := range parts {
@@ -206,7 +206,7 @@ func timeEntryIntFilterValue(raw string, comparator taskFilterComparator) (any, 
 	return strconv.ParseInt(strings.TrimSpace(raw), 10, 64)
 }
 
-// timeEntryTimeFilterValue mirrors the task filter's date handling: datemath
+// timeEntryTimeFilterValue mirrors the ticket filter's date handling: datemath
 // (now, now-7d) first, then explicit date formats.
 func timeEntryTimeFilterValue(raw string, loc *time.Location, budget *businessDayBudget) (time.Time, error) {
 	if loc == nil {
@@ -216,7 +216,7 @@ func timeEntryTimeFilterValue(raw string, loc *time.Location, budget *businessDa
 		return time.Time{}, err
 	}
 	if expr, err := safeDatemathParse(raw); err == nil {
-		// UTC for the same reason as the task filter, see getValueForField.
+		// UTC for the same reason as the ticket filter, see getValueForField.
 		t := expr.Time(datemath.WithLocation(loc)).UTC()
 		return clampDateToDriverRange(t), nil
 	}

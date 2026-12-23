@@ -47,7 +47,7 @@ func TestEmailUnconfirmedAccountCannotAuthenticate(t *testing.T) {
 		require.NoError(t, err)
 		setUserStatus(t, 1, user.StatusEmailConfirmationRequired)
 
-		rec := apiTokenReq(e, http.MethodGet, "/api/v1/tasks", "tk_2eef46f40ebab3304919ab2e7e39993f75f29d2e", "")
+		rec := apiTokenReq(e, http.MethodGet, "/api/v1/tickets", "tk_2eef46f40ebab3304919ab2e7e39993f75f29d2e", "")
 		assert.Equal(t, http.StatusUnauthorized, rec.Code, rec.Body.String())
 	})
 

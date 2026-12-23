@@ -2,10 +2,10 @@
 import type {User} from '@/client/generated'
 import {ApiError} from '@/client/problem'
 
-export const ERROR_CODE_TASK_IS_IN_TRASH = 4040
+export const ERROR_CODE_TICKET_IS_IN_TRASH = 4040
 export const ERROR_CODE_PROJECT_IS_IN_TRASH = 3018
 
-export type TaskInTrash = {
+export type TicketInTrash = {
 	id: number
 	project_id: number
 	deleted_at: string
@@ -28,8 +28,8 @@ function trashDetailsFromError(cause: unknown, errorCode: number): unknown {
 	return cause.details ?? null
 }
 
-export function taskInTrashFromError(cause: unknown): TaskInTrash | null {
-	return trashDetailsFromError(cause, ERROR_CODE_TASK_IS_IN_TRASH) as TaskInTrash | null
+export function ticketInTrashFromError(cause: unknown): TicketInTrash | null {
+	return trashDetailsFromError(cause, ERROR_CODE_TICKET_IS_IN_TRASH) as TicketInTrash | null
 }
 
 export function projectInTrashFromError(cause: unknown): ProjectInTrash | null {
@@ -41,5 +41,5 @@ export function isProjectInTrashError(cause: unknown): boolean {
 }
 
 export function isInTrashError(cause: unknown): boolean {
-	return taskInTrashFromError(cause) !== null || isProjectInTrashError(cause)
+	return ticketInTrashFromError(cause) !== null || isProjectInTrashError(cause)
 }

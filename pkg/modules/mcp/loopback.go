@@ -70,7 +70,7 @@ func (m *Module) callTool(ctx context.Context, name string, rawArgs json.RawMess
 		return nil, fmt.Errorf("mcp: invalid arguments for %s: %w", name, err)
 	}
 	var fields fieldTree
-	// Without a projection, fields is a body field of the route (e.g. tasks bulk update).
+	// Without a projection, fields is a body field of the route (e.g. tickets bulk update).
 	if t.spec.projection != noProjection {
 		fields, err = takeFields(args)
 		if err != nil {

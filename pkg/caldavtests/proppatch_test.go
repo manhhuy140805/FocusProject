@@ -295,12 +295,12 @@ func TestPropPatchCalendarColor(t *testing.T) {
 		}
 	})
 
-	t.Run("a task has no property to set", func(t *testing.T) {
+	t.Run("a ticket has no property to set", func(t *testing.T) {
 		e := setupTestEnv(t)
 
-		href, statuses := proppatch(t, e, taskHref, proppatchIOSColor, nil)
+		href, statuses := proppatch(t, e, ticketHref, proppatchIOSColor, nil)
 
-		assert.Equal(t, taskHref, href)
+		assert.Equal(t, ticketHref, href)
 		assert.Equal(t, colorIs(http.StatusForbidden), statuses)
 		assert.Empty(t, storedProject(t, 36).HexColor)
 	})
@@ -317,13 +317,13 @@ func TestPropPatchBodyLimits(t *testing.T) {
 
 	for _, path := range []string{
 		"/dav/projects/36",
-		taskHref,
+		ticketHref,
 	} {
 		assert.Equal(t, http.StatusRequestEntityTooLarge, caldavRequest(t, e, "PROPPATCH", path, tooManyProperties, nil).Code, path)
 		assert.Equal(t, http.StatusBadRequest, caldavRequest(t, e, "PROPPATCH", path, overlongNamespace, nil).Code, path)
 	}
-	assert.Equal(t, http.StatusBadRequest, caldavRequest(t, e, "PROPPATCH", taskHref, "not xml", nil).Code)
-	assert.Equal(t, http.StatusRequestEntityTooLarge, caldavRequest(t, e, "PROPPATCH", taskHref, strings.Repeat(" ", 65*1024), nil).Code)
+	assert.Equal(t, http.StatusBadRequest, caldavRequest(t, e, "PROPPATCH", ticketHref, "not xml", nil).Code)
+	assert.Equal(t, http.StatusRequestEntityTooLarge, caldavRequest(t, e, "PROPPATCH", ticketHref, strings.Repeat(" ", 65*1024), nil).Code)
 }
 
 func TestPropPatchTarget(t *testing.T) {
@@ -347,7 +347,7 @@ func TestPropPatchTarget(t *testing.T) {
 		}
 	})
 
-	t.Run("a task that is not in the collection is missing", func(t *testing.T) {
+	t.Run("a ticket that is not in the collection is missing", func(t *testing.T) {
 		rec := caldavRequest(t, e, "PROPPATCH", "/dav/projects/38/uid-caldav-test.ics", proppatchDisplayName, nil)
 		assert.Equal(t, http.StatusNotFound, rec.Code)
 	})

@@ -92,7 +92,7 @@
 				"discoverableByName": "Salli muiden käyttäjien lisätä minut jäseneksi tiimeihin tai projekteihin, kun he etsivät nimeäni",
 				"discoverableByEmail": "Salli muiden käyttäjien lisätä minut jäseneksi tiimeihin tai projekteihin, kun he etsivät koko sähköpostiani",
 				"playSoundWhenDone": "Toista ääni, kun tehtävä merkitään valmiiksi",
-				"alwaysShowBucketTaskCount": "Näytä aina tehtävien lukumäärä Kanban sarakkeissa",
+				"alwaysShowBucketTicketCount": "Näytä aina tehtävien lukumäärä Kanban sarakkeissa",
 				"weekStart": "Viikon ensimmäinen päivä",
 				"weekStartSunday": "Sunnuntai",
 				"weekStartMonday": "Maanantai",
@@ -100,7 +100,7 @@
 				"defaultProject": "Oletus projekti",
 				"defaultView": "Oletusnäkymä",
 				"timezone": "Aikavyöhyke",
-				"overdueTasksRemindersTime": "Erääntyneiden tehtävien muistutus sähköpostin aika",
+				"overdueTicketsRemindersTime": "Erääntyneiden tehtävien muistutus sähköpostin aika",
 				"filterUsedOnOverview": "Tallennettu yleisnäkymä-sivulla käytetty suodatin",
 				"minimumPriority": "Pienin prioriteetti, jolla tehtävä näkyy",
 				"dateDisplayOptions": {
@@ -120,7 +120,7 @@
 			},
 			"sections": {
 				"personalInformation": "Henkilökohtaiset Tiedot",
-				"taskAndNotifications": "Projektit & Tehtävät",
+				"ticketAndNotifications": "Projektit & Tehtävät",
 				"privacy": "Yksityisyys",
 				"localization": "Kielivalinnat",
 				"appearance": "Ulkoasu & Käyttäytyminen"
@@ -330,8 +330,8 @@
 			"add": "Lisää",
 			"addPlaceholder": "Lisää tehtävä…",
 			"empty": "Tämä projekti on tällä hetkellä tyhjä.",
-			"newTaskCta": "Luo tehtävä",
-			"editTask": "Muokkaa tehtävää"
+			"newTicketCta": "Luo tehtävä",
+			"editTicket": "Muokkaa tehtävää"
 		},
 		"gantt": {
 			"title": "Gantt",
@@ -356,9 +356,9 @@
 			"defaultBucketHint": "Kun uusia tehtäviä luodaan määrittelemättä saraketta, ne lisätään tähän sarakkeeseen.",
 			"defaultBucketSavedSuccess": "Oletus sarake tallennettiin onnistuneesti.",
 			"deleteLast": "Et voi poistaa viimeistä saraketta.",
-			"addTaskPlaceholder": "Syötä tehtävän uusi otsikko…",
-			"addTask": "Lisää tehtävä",
-			"addAnotherTask": "Lisää toinen tehtävä",
+			"addTicketPlaceholder": "Syötä tehtävän uusi otsikko…",
+			"addTicket": "Lisää tehtävä",
+			"addAnotherTicket": "Lisää toinen tehtävä",
 			"addBucket": "Luo sarake",
 			"addBucketPlaceholder": "Syötä uuden sarakkeen nimi...",
 			"deleteHeaderBucket": "Poista sarake",
@@ -651,7 +651,7 @@
 			}
 		}
 	},
-	"task": {
+	"ticket": {
 		"new": "Luo tehtävä",
 		"createSuccess": "Tehtävä luotiin onnistuneesti.",
 		"addReminder": "Lisää muistutus…",
@@ -665,7 +665,7 @@
 			"overdue": "Näytä erääntyneet tehtävät",
 			"fromuntil": "Tehtävät väliltä {from} - {until}",
 			"select": "Valitse päivämäärä väli",
-			"noTasks": "Ei mitään tehtävää — Mukavaa päivää!"
+			"noTickets": "Ei mitään tehtävää — Mukavaa päivää!"
 		},
 		"detail": {
 			"chooseDueDate": "Klikkaa tästä asettaaksesi eräpäivän",
@@ -696,7 +696,7 @@
 			"labels": "Tunnisteet",
 			"percentDone": "Edistyminen",
 			"priority": "Prioriteetti",
-			"relatedTasks": "Liittyvät Tehtävät",
+			"relatedTickets": "Liittyvät Tehtävät",
 			"reminders": "Muistutukset",
 			"repeat": "Toista",
 			"startDate": "Aloituspäivä",
@@ -707,14 +707,14 @@
 		"subscription": {
 			"subscribedProject": "Olet tällä hetkellä tilannut ilmoitukset tästä projektista ja saat ilmoitukset muutoksista.",
 			"notSubscribedProject": "Et ole tilannut tätä projektia etkä saa ilmoituksia muutoksista.",
-			"subscribedTask": "Olet tällä hetkellä tilannut ilmoitukset tästä tehtäväst ja saat ilmoitukset muutoksista.",
-			"notSubscribedTask": "Et ole tilannut ilmoituksia tästä tehtävää etkä saa ilmoituksia muutoksista.",
+			"subscribedTicket": "Olet tällä hetkellä tilannut ilmoitukset tästä tehtäväst ja saat ilmoitukset muutoksista.",
+			"notSubscribedTicket": "Et ole tilannut ilmoituksia tästä tehtävää etkä saa ilmoituksia muutoksista.",
 			"subscribe": "Tilaa ilmotukset",
 			"unsubscribe": "Peruuta tilaus",
 			"subscribeSuccessProject": "Olet nyt tilannut tämän projektin ilmoitukset",
 			"unsubscribeSuccessProject": "Olet perunut tämän projektin ilmoitusten tilauksen",
-			"subscribeSuccessTask": "Olet nyt tilannut tämän tehtävän ilmoitukset",
-			"unsubscribeSuccessTask": "Olet perunut tämän tehtävän ilmoitusten tilauksen"
+			"subscribeSuccessTicket": "Olet nyt tilannut tämän tehtävän ilmoitukset",
+			"unsubscribeSuccessTicket": "Olet perunut tämän tehtävän ilmoitusten tilauksen"
 		},
 		"attachment": {
 			"title": "Liitteet",
@@ -779,8 +779,8 @@
 			"deleteText1": "Haluatko varmasti poistaa tämän tehtävä relaation?",
 			"select": "Valitse relaation tyyppi",
 			"kinds": {
-				"subtask": "Alitehtävä | Alitehtävät",
-				"parenttask": "Ylätason tehtävä | Ylätason tehtävät",
+				"subticket": "Alitehtävä | Alitehtävät",
+				"parentticket": "Ylätason tehtävä | Ylätason tehtävät",
 				"related": "Liittyvä Tehtävä | Liittyvät Tehtävät",
 				"blocking": "Estää | Estävät",
 				"precedes": "Edeltää | Edeltävät",
@@ -860,7 +860,7 @@
 		"allPages": "Nämä pikanäppäimet toimivat kaikilla sivuilla.",
 		"currentPageOnly": "Nämä pikanäppäimet toimivat vain tällä sivulla.",
 		"somePagesOnly": "Nämä pikanäppäimet toimivat vain joillain sivulla.",
-		"task": {
+		"ticket": {
 			"done": "Merkitse tehtävä valmiiksi / keskeneräiseksi",
 			"assign": "Osoita tämä tehtävä käyttäjälle",
 			"labels": "Lisää tunnisteita tähän tehtävään",
@@ -915,17 +915,17 @@
 	"quickActions": {
 		"commands": "Komennot",
 		"placeholder": "Kirjoita komento tai hae…",
-		"tasks": "Tehtävät",
+		"tickets": "Tehtävät",
 		"projects": "Projektit",
 		"teams": "Tiimit",
 		"labels": "Tunnisteet",
 		"newProject": "Syötä uuden projektin otsikko…",
-		"newTask": "Syötä uuden tehtävän otsikko…",
+		"newTicket": "Syötä uuden tehtävän otsikko…",
 		"newTeam": "Anna uuden tiimin nimi…",
-		"createTask": "Luo tehtävä nykyiseen projektiin ({title})",
+		"createTicket": "Luo tehtävä nykyiseen projektiin ({title})",
 		"createProject": "Luo projekti",
 		"cmds": {
-			"newTask": "Uusi tehtävä",
+			"newTicket": "Uusi tehtävä",
 			"newProject": "Uusi projekti",
 			"newTeam": "Uusi tiimi"
 		}

@@ -36,13 +36,13 @@ func TestGetMailDomain(t *testing.T) {
 	})
 
 	t.Run("extracts hostname from public URL", func(t *testing.T) {
-		config.ServicePublicURL.Set("https://tasks.example.com/")
-		assert.Equal(t, "tasks.example.com", GetMailDomain())
+		config.ServicePublicURL.Set("https://tickets.example.com/")
+		assert.Equal(t, "tickets.example.com", GetMailDomain())
 	})
 
 	t.Run("extracts hostname without port", func(t *testing.T) {
-		config.ServicePublicURL.Set("https://tasks.example.com:8080/")
-		assert.Equal(t, "tasks.example.com", GetMailDomain())
+		config.ServicePublicURL.Set("https://tickets.example.com:8080/")
+		assert.Equal(t, "tickets.example.com", GetMailDomain())
 	})
 
 	t.Run("falls back to os.Hostname for invalid URL", func(t *testing.T) {

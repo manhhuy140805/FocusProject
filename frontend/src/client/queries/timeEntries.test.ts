@@ -19,10 +19,10 @@ import {
 } from './timeEntries'
 import type {TimeEntry} from '@/client/generated'
 import {
-	normalizeTask,
-	taskKeys,
-	type TaskResponse,
-} from './tasks'
+	normalizeTicket,
+	ticketKeys,
+	type TicketResponse,
+} from './tickets'
 const sdk = vi.hoisted(() => ({
 	timeEntriesList: vi.fn(),
 	timeEntriesCreate: vi.fn(),
@@ -39,7 +39,7 @@ let client: QueryClient
 const running = {
 	id: 4,
 	user: {id: 7},
-	task_id: 1,
+	ticket_id: 1,
 	start_time: '2026-09-19T09:00:00Z',
 	end_time: null,
 }
@@ -82,11 +82,11 @@ it('requests exactly the asked-for page with the browse filter and timezone', as
 		total: 60,
 		total_pages: 2,
 	}})
-	const page = await client.fetchQuery(timeEntriesQuery('task_id = 1', 'Europe/Berlin', 2))
+	const page = await client.fetchQuery(timeEntriesQuery('ticket_id = 1', 'Europe/Berlin', 2))
 	expect(sdk.timeEntriesList).toHaveBeenCalledTimes(1)
 	expect(sdk.timeEntriesList).toHaveBeenCalledWith({
 		query: {
-			filter: 'task_id = 1',
+			filter: 'ticket_id = 1',
 			filter_timezone: 'Europe/Berlin',
 			page: 2,
 		},
@@ -106,17 +106,17 @@ it('requests exactly the asked-for page with the browse filter and timezone', as
 })
 
 it('patches a stop in loaded lists without inserting into unrelated filters', async () => {
-	const list = timeEntryKeys.list('task_id = 1', 'UTC', 1)
-	const unrelated = timeEntryKeys.list('task_id = 2', 'UTC', 1)
-	const taskList = taskKeys.list({project: 1})
+	const list = timeEntryKeys.list('ticket_id = 1', 'UTC', 1)
+	const unrelated = timeEntryKeys.list('ticket_id = 2', 'UTC', 1)
+	const ticketList = ticketKeys.list({project: 1})
 	client.setQueryData(list, page([running]))
 	client.setQueryData(unrelated, page([{
 		...running,
 		id: 5,
-		task_id: 2,
+		ticket_id: 2,
 	}]))
 	client.setQueryData(timeEntryKeys.active(7), normalizeTimeEntry(running))
-	client.setQueryData(taskList, {items: [], total: 0, total_pages: 0})
+	client.setQueryData(ticketList, {items: [], total: 0, total_pages: 0})
 	sdk.timeEntriesTimerStop.mockResolvedValue({data: {
 		...running,
 		end_time: '2026-09-19T10:00:00Z',
@@ -128,7 +128,7 @@ it('patches a stop in loaded lists without inserting into unrelated filters', as
 		end_time: '2026-09-19T10:00:00Z',
 	}])
 	expect(client.getQueryData<TimeEntryPage>(unrelated)?.items).toMatchObject([{id: 5}])
-	expect(client.getQueryState(taskList)?.isInvalidated).toBe(false)
+	expect(client.getQueryState(ticketList)?.isInvalidated).toBe(false)
 	expect(client.getQueryState(list)?.isInvalidated).toBe(true)
 })
 
@@ -142,15 +142,15 @@ it('deletes the matching active timer without affecting another user', async () 
 	sdk.timeEntriesDelete.mockResolvedValue({data: undefined})
 	await client.getMutationCache().build(client, deleteTimeEntryMutationOptions()).execute({
 		id: 4,
-		taskId: 1,
+		ticketId: 1,
 	})
 	expect(client.getQueryData(timeEntryKeys.active(7))).toBeNull()
 	expect(client.getQueryData(timeEntryKeys.active(8))).toMatchObject({id: 5})
 })
 
-it('drops the deleted entry from a loaded list and decrements the task entry count', async () => {
-	const list = timeEntryKeys.list('task_id = 1', 'UTC', 1)
-	const detail = taskKeys.detail(1)
+it('drops the deleted entry from a loaded list and decrements the ticket entry count', async () => {
+	const list = timeEntryKeys.list('ticket_id = 1', 'UTC', 1)
+	const detail = ticketKeys.detail(1)
 	client.setQueryData(list, page([
 		running,
 		{
@@ -161,32 +161,32 @@ it('drops the deleted entry from a loaded list and decrements the task entry cou
 		total: 60,
 		total_pages: 2,
 	}))
-	client.setQueryData(detail, normalizeTask({
+	client.setQueryData(detail, normalizeTicket({
 		id: 1,
-		title: 'task',
+		title: 'ticket',
 		project_id: 1,
 		time_entries_count: 2,
 	}))
 	sdk.timeEntriesDelete.mockResolvedValue({data: undefined})
 	await client.getMutationCache().build(client, deleteTimeEntryMutationOptions()).execute({
 		id: 4,
-		taskId: 1,
+		ticketId: 1,
 	})
 	expect(client.getQueryData<TimeEntryPage>(list)).toMatchObject({
 		items: [{id: 6}],
 		total: 59,
 		total_pages: 2,
 	})
-	expect(client.getQueryData<TaskResponse>(detail)?.time_entries_count).toBe(1)
+	expect(client.getQueryData<TicketResponse>(detail)?.time_entries_count).toBe(1)
 })
 
-it('leaves a loaded list untouched on create and only bumps the task entry count', async () => {
-	const list = timeEntryKeys.list('task_id = 1', 'UTC', 1)
-	const detail = taskKeys.detail(1)
+it('leaves a loaded list untouched on create and only bumps the ticket entry count', async () => {
+	const list = timeEntryKeys.list('ticket_id = 1', 'UTC', 1)
+	const detail = ticketKeys.detail(1)
 	client.setQueryData(list, page([running], {total: 7}))
-	client.setQueryData(detail, normalizeTask({
+	client.setQueryData(detail, normalizeTicket({
 		id: 1,
-		title: 'task',
+		title: 'ticket',
 		project_id: 1,
 		time_entries_count: 1,
 	}))
@@ -196,7 +196,7 @@ it('leaves a loaded list untouched on create and only bumps the task entry count
 		end_time: '2026-09-19T10:00:00Z',
 	}})
 	await client.getMutationCache().build(client, createTimeEntryMutationOptions()).execute({
-		task_id: 1,
+		ticket_id: 1,
 		start_time: running.start_time,
 		end_time: '2026-09-19T10:00:00Z',
 	})
@@ -204,18 +204,18 @@ it('leaves a loaded list untouched on create and only bumps the task entry count
 		items: [{id: 4}],
 		total: 7,
 	})
-	expect(client.getQueryData<TaskResponse>(detail)?.time_entries_count).toBe(2)
+	expect(client.getQueryData<TicketResponse>(detail)?.time_entries_count).toBe(2)
 	expect(client.getQueryState(list)?.isInvalidated).toBe(true)
 })
 
-function seedTaskMove() {
-	client.setQueryData(taskKeys.detail(1), normalizeTask({
+function seedTicketMove() {
+	client.setQueryData(ticketKeys.detail(1), normalizeTicket({
 		id: 1,
 		title: 'from',
 		project_id: 1,
 		time_entries_count: 2,
 	}))
-	client.setQueryData(taskKeys.detail(2), normalizeTask({
+	client.setQueryData(ticketKeys.detail(2), normalizeTicket({
 		id: 2,
 		title: 'to',
 		project_id: 1,
@@ -223,46 +223,46 @@ function seedTaskMove() {
 	}))
 	sdk.timeEntriesUpdate.mockResolvedValue({data: {
 		...running,
-		task_id: 2,
+		ticket_id: 2,
 		end_time: '2026-09-19T10:00:00Z',
 	}})
 }
 
-const moveToTaskTwo = {
+const moveToTicketTwo = {
 	id: 4,
-	task_id: 2,
+	ticket_id: 2,
 	start_time: running.start_time,
 }
 
-it('moves the entry count between both tasks using the task id cached for the entry', async () => {
-	client.setQueryData(timeEntryKeys.list('task_id = 1', 'UTC', 1), page([running]))
-	seedTaskMove()
-	await client.getMutationCache().build(client, updateTimeEntryMutationOptions()).execute(moveToTaskTwo)
-	expect(client.getQueryData<TaskResponse>(taskKeys.detail(1))?.time_entries_count).toBe(1)
-	expect(client.getQueryData<TaskResponse>(taskKeys.detail(2))?.time_entries_count).toBe(6)
-	expect(client.getQueryState(taskKeys.detail(2))?.isInvalidated).toBe(true)
+it('moves the entry count between both tickets using the ticket id cached for the entry', async () => {
+	client.setQueryData(timeEntryKeys.list('ticket_id = 1', 'UTC', 1), page([running]))
+	seedTicketMove()
+	await client.getMutationCache().build(client, updateTimeEntryMutationOptions()).execute(moveToTicketTwo)
+	expect(client.getQueryData<TicketResponse>(ticketKeys.detail(1))?.time_entries_count).toBe(1)
+	expect(client.getQueryData<TicketResponse>(ticketKeys.detail(2))?.time_entries_count).toBe(6)
+	expect(client.getQueryState(ticketKeys.detail(2))?.isInvalidated).toBe(true)
 })
 
-it('moves nothing when a second update repeats a task move the cache already recorded', async () => {
-	client.setQueryData(timeEntryKeys.list('task_id = 1', 'UTC', 1), page([running]))
-	seedTaskMove()
+it('moves nothing when a second update repeats a ticket move the cache already recorded', async () => {
+	client.setQueryData(timeEntryKeys.list('ticket_id = 1', 'UTC', 1), page([running]))
+	seedTicketMove()
 	const options = updateTimeEntryMutationOptions()
-	await client.getMutationCache().build(client, options).execute(moveToTaskTwo)
-	await client.getMutationCache().build(client, options).execute(moveToTaskTwo)
-	expect(client.getQueryData<TaskResponse>(taskKeys.detail(1))?.time_entries_count).toBe(1)
-	expect(client.getQueryData<TaskResponse>(taskKeys.detail(2))?.time_entries_count).toBe(6)
+	await client.getMutationCache().build(client, options).execute(moveToTicketTwo)
+	await client.getMutationCache().build(client, options).execute(moveToTicketTwo)
+	expect(client.getQueryData<TicketResponse>(ticketKeys.detail(1))?.time_entries_count).toBe(1)
+	expect(client.getQueryData<TicketResponse>(ticketKeys.detail(2))?.time_entries_count).toBe(6)
 })
 
 it('moves nothing when no cached copy of the updated entry exists', async () => {
-	seedTaskMove()
-	await client.getMutationCache().build(client, updateTimeEntryMutationOptions()).execute(moveToTaskTwo)
-	expect(client.getQueryData<TaskResponse>(taskKeys.detail(1))?.time_entries_count).toBe(2)
-	expect(client.getQueryData<TaskResponse>(taskKeys.detail(2))?.time_entries_count).toBe(5)
+	seedTicketMove()
+	await client.getMutationCache().build(client, updateTimeEntryMutationOptions()).execute(moveToTicketTwo)
+	expect(client.getQueryData<TicketResponse>(ticketKeys.detail(1))?.time_entries_count).toBe(2)
+	expect(client.getQueryData<TicketResponse>(ticketKeys.detail(2))?.time_entries_count).toBe(5)
 })
 
-it('leaves the entry count alone when an update keeps the same task', async () => {
-	client.setQueryData(timeEntryKeys.list('task_id = 1', 'UTC', 1), page([running]))
-	client.setQueryData(taskKeys.detail(1), normalizeTask({
+it('leaves the entry count alone when an update keeps the same ticket', async () => {
+	client.setQueryData(timeEntryKeys.list('ticket_id = 1', 'UTC', 1), page([running]))
+	client.setQueryData(ticketKeys.detail(1), normalizeTicket({
 		id: 1,
 		title: 'same',
 		project_id: 1,
@@ -274,11 +274,11 @@ it('leaves the entry count alone when an update keeps the same task', async () =
 	}})
 	await client.getMutationCache().build(client, updateTimeEntryMutationOptions()).execute({
 		id: 4,
-		task_id: 1,
+		ticket_id: 1,
 		start_time: running.start_time,
 	})
 	// Math.max(0, …) clamp makes an unguarded -1/+1 net to +1 from a 0 seed, unlike the 2 -> 1 -> 2 no-op a nonzero seed would hide.
-	expect(client.getQueryData<TaskResponse>(taskKeys.detail(1))?.time_entries_count).toBe(0)
+	expect(client.getQueryData<TicketResponse>(ticketKeys.detail(1))?.time_entries_count).toBe(0)
 })
 
 it('keeps the active timer cached when a still-running entry is updated', async () => {
@@ -289,7 +289,7 @@ it('keeps the active timer cached when a still-running entry is updated', async 
 	}})
 	await client.getMutationCache().build(client, updateTimeEntryMutationOptions()).execute({
 		id: 4,
-		task_id: 1,
+		ticket_id: 1,
 		comment: 'renamed',
 		start_time: running.start_time,
 	})

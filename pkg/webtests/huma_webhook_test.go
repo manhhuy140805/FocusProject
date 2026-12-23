@@ -53,7 +53,7 @@ func TestHumaWebhook(t *testing.T) {
 	// availableWebhookEvents is populated by RegisterListeners(), which the
 	// webtests harness does not call. Register the one event the fixtures and
 	// these cases use so Create/Update validation accepts it.
-	models.RegisterEventForWebhook(&models.TaskUpdatedEvent{})
+	models.RegisterEventForWebhook(&models.TicketUpdatedEvent{})
 
 	owned := webHandlerTestV2{
 		user:     &testuser1,
@@ -116,7 +116,7 @@ func TestHumaWebhook(t *testing.T) {
 			created := make([]int64, 0, 3)
 			for i := 0; i < 3; i++ {
 				rec, err := owned.testCreateWithUser(nil, nil,
-					fmt.Sprintf(`{"target_url":"https://example.com/page-%d","events":["task.updated"]}`, i))
+					fmt.Sprintf(`{"target_url":"https://example.com/page-%d","events":["ticket.updated"]}`, i))
 				require.NoError(t, err)
 				var wh struct {
 					ID int64 `json:"id"`
@@ -142,7 +142,7 @@ func TestHumaWebhook(t *testing.T) {
 
 	t.Run("Create", func(t *testing.T) {
 		t.Run("Normal", func(t *testing.T) {
-			rec, err := owned.testCreateWithUser(nil, nil, `{"target_url":"https://example.com/new","events":["task.updated"]}`)
+			rec, err := owned.testCreateWithUser(nil, nil, `{"target_url":"https://example.com/new","events":["ticket.updated"]}`)
 			require.NoError(t, err)
 			assert.Equal(t, http.StatusCreated, rec.Code)
 			assert.Contains(t, rec.Body.String(), `"target_url":"https://example.com/new"`)
@@ -151,7 +151,7 @@ func TestHumaWebhook(t *testing.T) {
 		})
 		t.Run("Secret and basic auth are not echoed back", func(t *testing.T) {
 			rec, err := owned.testCreateWithUser(nil, nil,
-				`{"target_url":"https://example.com/secret","events":["task.updated"],"secret":"top-secret","basic_auth_user":"u","basic_auth_password":"p"}`)
+				`{"target_url":"https://example.com/secret","events":["ticket.updated"],"secret":"top-secret","basic_auth_user":"u","basic_auth_password":"p"}`)
 			require.NoError(t, err)
 			assert.Equal(t, http.StatusCreated, rec.Code)
 			assert.NotContains(t, rec.Body.String(), `top-secret`)
@@ -159,24 +159,24 @@ func TestHumaWebhook(t *testing.T) {
 			assert.NotContains(t, rec.Body.String(), `"basic_auth_password":"p"`)
 		})
 		t.Run("Admin share can create", func(t *testing.T) {
-			rec, err := adminShared.testCreateWithUser(nil, nil, `{"target_url":"https://example.com/admin","events":["task.updated"]}`)
+			rec, err := adminShared.testCreateWithUser(nil, nil, `{"target_url":"https://example.com/admin","events":["ticket.updated"]}`)
 			require.NoError(t, err)
 			assert.Equal(t, http.StatusCreated, rec.Code)
 			assert.Contains(t, rec.Body.String(), `"project_id":11`)
 		})
 		t.Run("Write share can create", func(t *testing.T) {
-			rec, err := writeShared.testCreateWithUser(nil, nil, `{"target_url":"https://example.com/write","events":["task.updated"]}`)
+			rec, err := writeShared.testCreateWithUser(nil, nil, `{"target_url":"https://example.com/write","events":["ticket.updated"]}`)
 			require.NoError(t, err)
 			assert.Equal(t, http.StatusCreated, rec.Code)
 			assert.Contains(t, rec.Body.String(), `"project_id":10`)
 		})
 		t.Run("Read share cannot create", func(t *testing.T) {
-			_, err := readShared.testCreateWithUser(nil, nil, `{"target_url":"https://example.com/nope","events":["task.updated"]}`)
+			_, err := readShared.testCreateWithUser(nil, nil, `{"target_url":"https://example.com/nope","events":["ticket.updated"]}`)
 			require.Error(t, err)
 			assert.Equal(t, http.StatusForbidden, getHTTPErrorCode(err))
 		})
 		t.Run("Forbidden", func(t *testing.T) {
-			_, err := forbidden.testCreateWithUser(nil, nil, `{"target_url":"https://example.com/nope","events":["task.updated"]}`)
+			_, err := forbidden.testCreateWithUser(nil, nil, `{"target_url":"https://example.com/nope","events":["ticket.updated"]}`)
 			require.Error(t, err)
 			assert.Equal(t, http.StatusForbidden, getHTTPErrorCode(err))
 		})
@@ -188,15 +188,15 @@ func TestHumaWebhook(t *testing.T) {
 			assert.Equal(t, http.StatusUnprocessableEntity, getHTTPErrorCode(err))
 		})
 		t.Run("Project 0 cannot create a user webhook", func(t *testing.T) {
-			models.RegisterUserDirectedEventForWebhook(&models.TaskReminderFiredEvent{})
+			models.RegisterUserDirectedEventForWebhook(&models.TicketReminderFiredEvent{})
 			_, err := on("0").testCreateWithUser(nil, nil,
-				`{"target_url":"https://example.com/pwned","events":["task.reminder.fired"],"user_id":1,"project_id":0}`)
+				`{"target_url":"https://example.com/pwned","events":["ticket.reminder.fired"],"user_id":1,"project_id":0}`)
 			require.Error(t, err)
 			db.AssertMissing(t, "webhooks", map[string]interface{}{"target_url": "https://example.com/pwned"})
 		})
 		t.Run("Missing target url", func(t *testing.T) {
 			// Omitted required target_url is rejected before the handler → 422.
-			_, err := owned.testCreateWithUser(nil, nil, `{"events":["task.updated"]}`)
+			_, err := owned.testCreateWithUser(nil, nil, `{"events":["ticket.updated"]}`)
 			require.Error(t, err)
 			assert.Equal(t, http.StatusUnprocessableEntity, getHTTPErrorCode(err))
 		})
@@ -206,7 +206,7 @@ func TestHumaWebhook(t *testing.T) {
 		t.Run("Normal - only events change", func(t *testing.T) {
 			// Update persists only the events list (model writes Cols("events")).
 			rec, err := owned.testUpdateWithUser(nil, map[string]string{"webhook": "1"},
-				`{"events":["task.updated"],"target_url":"https://example.com/ignored"}`)
+				`{"events":["ticket.updated"],"target_url":"https://example.com/ignored"}`)
 			require.NoError(t, err)
 			assert.Equal(t, http.StatusOK, rec.Code)
 			assert.Contains(t, rec.Body.String(), `"id":1`)
@@ -221,13 +221,13 @@ func TestHumaWebhook(t *testing.T) {
 			// Send a full body: target_url is validated before the permission
 			// check, even though the update only persists events.
 			rec, err := writeShared.testUpdateWithUser(nil, map[string]string{"webhook": "3"},
-				`{"target_url":"https://example.com/wh","events":["task.updated"]}`)
+				`{"target_url":"https://example.com/wh","events":["ticket.updated"]}`)
 			require.NoError(t, err)
 			assert.Equal(t, http.StatusOK, rec.Code)
 		})
 		t.Run("Admin share can update", func(t *testing.T) {
 			rec, err := adminShared.testUpdateWithUser(nil, map[string]string{"webhook": "4"},
-				`{"target_url":"https://example.com/wh","events":["task.updated"]}`)
+				`{"target_url":"https://example.com/wh","events":["ticket.updated"]}`)
 			require.NoError(t, err)
 			assert.Equal(t, http.StatusOK, rec.Code)
 		})
@@ -235,28 +235,28 @@ func TestHumaWebhook(t *testing.T) {
 			// webhook #2 lives in project 9 (read share); CanUpdate needs write.
 			// Full valid body so the 403 comes from the permission check, not validation.
 			_, err := readShared.testUpdateWithUser(nil, map[string]string{"webhook": "2"},
-				`{"target_url":"https://example.com/wh","events":["task.updated"]}`)
+				`{"target_url":"https://example.com/wh","events":["ticket.updated"]}`)
 			require.Error(t, err)
 			assert.Equal(t, http.StatusForbidden, getHTTPErrorCode(err))
 		})
 		t.Run("Webhook of another project", func(t *testing.T) {
 			// webhook #3 lives in project 10, which user1 can write, but not in project 1.
 			_, err := owned.testUpdateWithUser(nil, map[string]string{"webhook": "3"},
-				`{"target_url":"https://example.com/wh","events":["task.updated"]}`)
+				`{"target_url":"https://example.com/wh","events":["ticket.updated"]}`)
 			require.Error(t, err)
 			assert.Equal(t, http.StatusForbidden, getHTTPErrorCode(err))
 		})
 		t.Run("Forbidden", func(t *testing.T) {
 			// webhook #5 lives in project 2, which user1 cannot access at all.
 			_, err := forbidden.testUpdateWithUser(nil, map[string]string{"webhook": "5"},
-				`{"target_url":"https://example.com/wh","events":["task.updated"]}`)
+				`{"target_url":"https://example.com/wh","events":["ticket.updated"]}`)
 			require.Error(t, err)
 			assert.Equal(t, http.StatusForbidden, getHTTPErrorCode(err))
 		})
 		t.Run("Nonexisting", func(t *testing.T) {
 			// canDoWebhook returns false for a missing webhook → 403, not 404.
 			_, err := owned.testUpdateWithUser(nil, map[string]string{"webhook": "9999"},
-				`{"target_url":"https://example.com/wh","events":["task.updated"]}`)
+				`{"target_url":"https://example.com/wh","events":["ticket.updated"]}`)
 			require.Error(t, err)
 			assert.Equal(t, http.StatusForbidden, getHTTPErrorCode(err))
 		})
@@ -336,7 +336,7 @@ func TestHumaWebhook_DisabledByConfig(t *testing.T) {
 // field in the RFC 9457 errors[], before the handler runs (and thus before the
 // permission check).
 func TestHumaWebhook_FieldValidation(t *testing.T) {
-	models.RegisterEventForWebhook(&models.TaskUpdatedEvent{})
+	models.RegisterEventForWebhook(&models.TicketUpdatedEvent{})
 	e, err := setupTestEnv()
 	require.NoError(t, err)
 	token := humaTokenFor(t, &testuser1)
@@ -365,7 +365,7 @@ func TestHumaWebhook_FieldValidation(t *testing.T) {
 
 	t.Run("Create with omitted required url", func(t *testing.T) {
 		rec := humaRequest(t, e, http.MethodPost, "/api/v2/projects/1/webhooks",
-			`{"events":["task.updated"]}`, token, "")
+			`{"events":["ticket.updated"]}`, token, "")
 		assert422WithField(t, rec, "target_url")
 	})
 	t.Run("Create with empty required events slice", func(t *testing.T) {
@@ -379,7 +379,7 @@ func TestHumaWebhook_FieldValidation(t *testing.T) {
 		// (Webhooks have no read-one, so AutoPatch synthesises no PATCH for
 		// them — the PATCH-passes-validation case lives in the project test.)
 		rec := humaRequest(t, e, http.MethodPut, "/api/v2/projects/1/webhooks/1",
-			`{"events":["task.updated"]}`, token, "")
+			`{"events":["ticket.updated"]}`, token, "")
 		assert422WithField(t, rec, "target_url")
 	})
 }

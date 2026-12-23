@@ -30,7 +30,7 @@ func TestPluginEventListener(t *testing.T) {
 		t.Fatalf("LoadPluginFull failed: %v", err)
 	}
 
-	// Call Init() — this registers the TestListener for TaskCreatedEvent.
+	// Call Init() — this registers the TestListener for TicketCreatedEvent.
 	// If the Listener interface boundary is broken, this will panic with a
 	// reflection error when calling events.RegisterListener.
 	err = loaded.Plugin.Init()

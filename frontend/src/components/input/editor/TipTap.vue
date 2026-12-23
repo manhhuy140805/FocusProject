@@ -218,7 +218,7 @@ import {BubbleMenu} from '@tiptap/vue-3/menus'
 
 import Mention from '@tiptap/extension-mention'
 
-import {taskLinkCurrentProjectIdKey} from './taskLinkContext'
+import {ticketLinkCurrentProjectIdKey} from './ticketLinkContext'
 import {createEditorExtensions, parseEditorHTML} from './editorExtensions'
 import mentionSuggestionSetup from './mention/mentionSuggestion'
 import MentionUser from './mention/MentionUser.vue'
@@ -261,7 +261,7 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits(['save'])
 
-provide(taskLinkCurrentProjectIdKey, computed(() => props.projectId || undefined))
+provide(ticketLinkCurrentProjectIdKey, computed(() => props.projectId || undefined))
 
 const modelValue = defineModel<string>({ default: '' })
 
@@ -586,7 +586,7 @@ function setLink(event: MouseEvent) {
 // prevents a sibling editor's menu from lingering), but also hide the menu over
 // a selected image node so only the image menu shows there.
 // Bubble menus reposition on window scroll only by default; layouts with
-// inner scroll regions (task detail content, comments) must pass the real
+// inner scroll regions (ticket detail content, comments) must pass the real
 // scroll container so the menus follow the content.
 const bubbleMenuOptions = computed(() => {
 	const element = editor.value?.options.element
@@ -597,7 +597,7 @@ const bubbleMenuOptions = computed(() => {
 function showTextBubbleMenu({view, element, state, from, to}: {view: EditorView, element: HTMLElement, state: EditorState, from: number, to: number}) {
 	const isEmptyTextBlock = !state.doc.textBetween(from, to).length && isTextSelection(state.selection)
 	const hasEditorFocus = view.hasFocus() || element.contains(document.activeElement)
-	return hasEditorFocus && from !== to && !isEmptyTextBlock && !editor.value?.isActive('image') && !editor.value?.isActive('taskLink')
+	return hasEditorFocus && from !== to && !isEmptyTextBlock && !editor.value?.isActive('image') && !editor.value?.isActive('ticketLink')
 }
 
 function showImageBubbleMenu() {
@@ -798,7 +798,7 @@ function handleEscapeKey(event: KeyboardEvent) {
 	// Don't preventDefault - let ProseMirror's extension handle the actual exit
 }
 
-function clickTasklistCheckbox(event: Event) {
+function clickTicketlistCheckbox(event: Event) {
 	event.stopImmediatePropagation()
 
 	const target = event.target
@@ -837,7 +837,7 @@ watch(
 				// When the actual label is clicked, we forward that click to the checkbox.
 				const secondChild = check.children[1]
 				if (secondChild) {
-					secondChild.removeEventListener('click', clickTasklistCheckbox)
+					secondChild.removeEventListener('click', clickTicketlistCheckbox)
 				}
 			})
 
@@ -853,8 +853,8 @@ watch(
 			// When the actual label is clicked, we forward that click to the checkbox.
 			const secondChild = check.children[1]
 			if (secondChild) {
-				secondChild.removeEventListener('click', clickTasklistCheckbox)
-				secondChild.addEventListener('click', clickTasklistCheckbox)
+				secondChild.removeEventListener('click', clickTicketlistCheckbox)
+				secondChild.addEventListener('click', clickTicketlistCheckbox)
 			}
 		})
 	},
@@ -1122,7 +1122,7 @@ watch(
 	cursor: col-resize;
 }
 
-// tasklist
+// ticketlist
 ul[data-type='taskList'] {
 	list-style: none;
 	padding: 0;

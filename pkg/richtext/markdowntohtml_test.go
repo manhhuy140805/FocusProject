@@ -40,22 +40,22 @@ func TestMarkdownToHTML(t *testing.T) {
 			want: `<p>see <a href="https://vikunja.io">the site</a></p>`,
 		},
 		{
-			name: "task list becomes tiptap dom",
+			name: "ticket list becomes tiptap dom",
 			md:   "- [x] done\n- [ ] todo",
 			want: "<ul data-type=\"taskList\">\n<li data-type=\"taskItem\" data-checked=\"true\"><p>done</p></li>\n<li data-type=\"taskItem\" data-checked=\"false\"><p>todo</p></li>\n</ul>",
 		},
 		{
-			name: "nested task list",
+			name: "nested ticket list",
 			md:   "- [ ] parent\n  - [x] child",
 			want: "<ul data-type=\"taskList\">\n<li data-type=\"taskItem\" data-checked=\"false\"><p>parent</p><ul data-type=\"taskList\">\n<li data-type=\"taskItem\" data-checked=\"true\"><p>child</p></li>\n</ul>\n</li>\n</ul>",
 		},
 		{
-			name: "task list keeps inline formatting",
-			md:   "- [x] task with **bold** and a [link](https://x.io)",
-			want: "<ul data-type=\"taskList\">\n<li data-type=\"taskItem\" data-checked=\"true\"><p>task with <strong>bold</strong> and a <a href=\"https://x.io\">link</a></p></li>\n</ul>",
+			name: "ticket list keeps inline formatting",
+			md:   "- [x] ticket with **bold** and a [link](https://x.io)",
+			want: "<ul data-type=\"taskList\">\n<li data-type=\"taskItem\" data-checked=\"true\"><p>ticket with <strong>bold</strong> and a <a href=\"https://x.io\">link</a></p></li>\n</ul>",
 		},
 		{
-			name: "plain list is not a task list",
+			name: "plain list is not a ticket list",
 			md:   "- one\n- two",
 			want: "<ul>\n<li>one</li>\n<li>two</li>\n</ul>",
 		},

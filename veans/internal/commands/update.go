@@ -54,13 +54,13 @@ type updateFlags struct {
 func newUpdateCmd() *cobra.Command {
 	f := &updateFlags{}
 	var (
-		fieldsRaw string
-		taskIDArg int64
+		fieldsRaw   string
+		ticketIDArg int64
 	)
 	cmd := &cobra.Command{
-		Use:     "update <PROJ-NN|#NN|NN> | update --id <task id>",
+		Use:     "update <PROJ-NN|#NN|NN> | update --id <ticket id>",
 		Aliases: []string{"u"},
-		Short:   "Update a task by PROJ-NN, #NN, NN (project index), or --id <task id>",
+		Short:   "Update a ticket by PROJ-NN, #NN, NN (project index), or --id <ticket id>",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			fields, err := parseFields(fieldsRaw)
 			if err != nil {
@@ -73,15 +73,15 @@ func newUpdateCmd() *cobra.Command {
 			f.descriptionIsSet = cmd.Flags().Changed("description")
 			f.priorityIsSet = cmd.Flags().Changed("priority")
 
-			id, err := rt.taskID(cmd.Context(), args, taskIDArg)
+			id, err := rt.ticketID(cmd.Context(), args, ticketIDArg)
 			if err != nil {
 				return err
 			}
-			task, err := runUpdate(cmd.Context(), rt, id, f)
+			ticket, err := runUpdate(cmd.Context(), rt, id, f)
 			if err != nil {
 				return err
 			}
-			return rt.printTask(cmd.OutOrStdout(), fields, task)
+			return rt.printTicket(cmd.OutOrStdout(), fields, ticket)
 		},
 	}
 	cmd.Flags().StringVarP(&f.statusName, "status", "s", "", "transition to a status")
@@ -95,27 +95,27 @@ func newUpdateCmd() *cobra.Command {
 	cmd.Flags().StringVar(&f.descriptionApp, "description-append", "", "append text to the existing description")
 	cmd.Flags().StringVarP(&f.comment, "comment", "c", "", "post a comment as part of this update")
 	cmd.Flags().StringVar(&f.reason, "reason", "", "rationale (required when --status scrapped)")
-	cmd.Flags().StringVar(&f.ifUnchangedSince, "if-unchanged-since", "", "RFC3339 timestamp; abort if the task has changed since")
-	cmd.Flags().StringVar(&f.parent, "parent", "", "set the parent task (replaces any existing parent)")
-	cmd.Flags().BoolVar(&f.noParent, "no-parent", false, "remove the parent task")
+	cmd.Flags().StringVar(&f.ifUnchangedSince, "if-unchanged-since", "", "RFC3339 timestamp; abort if the ticket has changed since")
+	cmd.Flags().StringVar(&f.parent, "parent", "", "set the parent ticket (replaces any existing parent)")
+	cmd.Flags().BoolVar(&f.noParent, "no-parent", false, "remove the parent ticket")
 	cmd.MarkFlagsMutuallyExclusive("parent", "no-parent")
-	cmd.Flags().StringSliceVar(&f.addBlockedBy, "blocked-by-add", nil, "task IDs that block this one (repeatable)")
-	cmd.Flags().StringSliceVar(&f.removeBlockedBy, "blocked-by-remove", nil, "task IDs that no longer block this one (repeatable)")
+	cmd.Flags().StringSliceVar(&f.addBlockedBy, "blocked-by-add", nil, "ticket IDs that block this one (repeatable)")
+	cmd.Flags().StringSliceVar(&f.removeBlockedBy, "blocked-by-remove", nil, "ticket IDs that no longer block this one (repeatable)")
 	addAttachFlag(cmd, &f.attach)
-	cmd.Args = addTaskIDFlag(cmd, &taskIDArg)
+	cmd.Args = addTicketIDFlag(cmd, &ticketIDArg)
 	addFieldsFlag(cmd, &fieldsRaw)
 	return cmd
 }
 
 // runUpdate is intentionally a single linear flow — the steps it performs
 // (concurrency check → status → field changes → comments → field PATCH →
-// bucket move → label add/remove → refetch) all share the same task,
+// bucket move → label add/remove → refetch) all share the same ticket,
 // flag set, and error-handling shape. Splitting them produces five tiny
 // functions that each take the same five arguments.
 //
 //nolint:gocyclo // single-pass orchestration; each branch is one short stanza
-func runUpdate(ctx context.Context, rt *runtime, id int64, f *updateFlags) (*client.Task, error) {
-	current, err := rt.client.GetTask(ctx, id)
+func runUpdate(ctx context.Context, rt *runtime, id int64, f *updateFlags) (*client.Ticket, error) {
+	current, err := rt.client.GetTicket(ctx, id)
 	if err != nil {
 		return nil, err
 	}
@@ -128,8 +128,8 @@ func runUpdate(ctx context.Context, rt *runtime, id int64, f *updateFlags) (*cli
 		}
 		if current.Updated.After(ts) {
 			return nil, output.New(output.CodeConflict,
-				"task %s changed at %s, after --if-unchanged-since %s",
-				rt.cfg.FormatTaskID(current.Index), current.Updated.Format(time.RFC3339), ts.Format(time.RFC3339))
+				"ticket %s changed at %s, after --if-unchanged-since %s",
+				rt.cfg.FormatTicketID(current.Index), current.Updated.Format(time.RFC3339), ts.Format(time.RFC3339))
 		}
 	}
 
@@ -148,11 +148,11 @@ func runUpdate(ctx context.Context, rt *runtime, id int64, f *updateFlags) (*cli
 
 	var parentID int64
 	if f.parent != "" {
-		if parentID, err = rt.resolveTaskID(ctx, f.parent); err != nil {
+		if parentID, err = rt.resolveTicketID(ctx, f.parent); err != nil {
 			return nil, err
 		}
 		if parentID == id {
-			return nil, output.New(output.CodeValidation, "a task cannot be its own parent")
+			return nil, output.New(output.CodeValidation, "a ticket cannot be its own parent")
 		}
 	}
 
@@ -171,7 +171,7 @@ func runUpdate(ctx context.Context, rt *runtime, id int64, f *updateFlags) (*cli
 	// Build the merge-patch payload from only the changed fields. PATCH leaves
 	// absent fields untouched, so omitting a field preserves it — the id rides
 	// in the URL, not the body.
-	body := &client.TaskPatch{}
+	body := &client.TicketPatch{}
 	dirty := false
 
 	if f.title != "" {
@@ -194,8 +194,8 @@ func runUpdate(ctx context.Context, rt *runtime, id int64, f *updateFlags) (*cli
 		dirty = true
 	}
 
-	// Status transitions: `done` is set on the task body (Update processes
-	// it natively), but the bucket move uses the dedicated TaskBucket
+	// Status transitions: `done` is set on the ticket body (Update processes
+	// it natively), but the bucket move uses the dedicated TicketBucket
 	// endpoint after the field update so the change is visible on the
 	// Kanban view.
 	var bucketTransitionTarget int64
@@ -210,18 +210,18 @@ func runUpdate(ctx context.Context, rt *runtime, id int64, f *updateFlags) (*cli
 		dirty = true
 	}
 
-	progress := &steps{task: rt.cfg.FormatTaskID(current.Index)}
+	progress := &steps{ticket: rt.cfg.FormatTicketID(current.Index)}
 
 	// Comment first when transitioning to scrapped — the reason is part of
 	// the audit trail and should appear before the bucket move in the log.
 	if newStatus == status.Scrapped {
-		if _, err := rt.client.AddTaskComment(ctx, id, "<strong>Scrapped:</strong> "+strings.TrimSpace(f.reason)); err != nil {
+		if _, err := rt.client.AddTicketComment(ctx, id, "<strong>Scrapped:</strong> "+strings.TrimSpace(f.reason)); err != nil {
 			return nil, progress.fail("scrapped comment", err)
 		}
 		progress.done("scrapped comment")
 	}
 	if f.comment != "" {
-		if _, err := rt.client.AddTaskComment(ctx, id, f.comment); err != nil {
+		if _, err := rt.client.AddTicketComment(ctx, id, f.comment); err != nil {
 			return nil, progress.fail("comment", err)
 		}
 		progress.done("comment")
@@ -230,7 +230,7 @@ func runUpdate(ctx context.Context, rt *runtime, id int64, f *updateFlags) (*cli
 	// Apply the field update if anything changed.
 	updated := current
 	if dirty {
-		u, err := rt.client.UpdateTask(ctx, id, body)
+		u, err := rt.client.UpdateTicket(ctx, id, body)
 		if err != nil {
 			return nil, progress.fail("update fields", err)
 		}
@@ -238,9 +238,9 @@ func runUpdate(ctx context.Context, rt *runtime, id int64, f *updateFlags) (*cli
 		progress.done("update fields")
 	}
 
-	// Move the task between buckets after the field update.
+	// Move the ticket between buckets after the field update.
 	if bucketTransitionTarget != 0 {
-		if err := rt.client.MoveTaskToBucket(ctx,
+		if err := rt.client.MoveTicketToBucket(ctx,
 			rt.cfg.ProjectID, rt.cfg.ViewID, bucketTransitionTarget, id); err != nil {
 			return nil, progress.fail("set bucket", err)
 		}
@@ -256,16 +256,16 @@ func runUpdate(ctx context.Context, rt *runtime, id int64, f *updateFlags) (*cli
 		if err != nil {
 			return nil, progress.fail(step, err)
 		}
-		if err := rt.client.AddLabelToTask(ctx, id, l.ID); err != nil {
+		if err := rt.client.AddLabelToTicket(ctx, id, l.ID); err != nil {
 			return nil, progress.fail(step, err)
 		}
 		progress.done(step)
 	}
 	for _, raw := range f.removeLabels {
 		title := normalizeLabelTitle(raw)
-		if l := findLabelOnTask(updated, title); l != nil {
+		if l := findLabelOnTicket(updated, title); l != nil {
 			step := "label-remove " + title
-			if err := rt.client.RemoveLabelFromTask(ctx, id, l.ID); err != nil {
+			if err := rt.client.RemoveLabelFromTicket(ctx, id, l.ID); err != nil {
 				return nil, progress.fail(step, err)
 			}
 			progress.done(step)
@@ -280,7 +280,7 @@ func runUpdate(ctx context.Context, rt *runtime, id int64, f *updateFlags) (*cli
 	}
 
 	blocked := map[int64]bool{}
-	for _, b := range current.RelatedTasks["blocked"] {
+	for _, b := range current.RelatedTickets["blocked"] {
 		if b != nil {
 			blocked[b.ID] = true
 		}
@@ -314,7 +314,7 @@ func runUpdate(ctx context.Context, rt *runtime, id int64, f *updateFlags) (*cli
 	}
 
 	if len(f.addLabels) > 0 || len(f.removeLabels) > 0 || bucketTransitionTarget != 0 || relationsChanged || len(f.attach) > 0 {
-		fresh, err := rt.client.GetTask(ctx, id)
+		fresh, err := rt.client.GetTicket(ctx, id)
 		if err == nil {
 			updated = fresh
 		}
@@ -329,17 +329,17 @@ func resolveRefs(ctx context.Context, rt *runtime, refs []string) ([]int64, erro
 	ids := make([]int64, len(refs))
 	for i, ref := range refs {
 		var err error
-		if ids[i], err = rt.resolveTaskID(ctx, ref); err != nil {
+		if ids[i], err = rt.resolveTicketID(ctx, ref); err != nil {
 			return nil, err
 		}
 	}
 	return ids, nil
 }
 
-// setParent makes parentID the task's only parent; 0 removes all parents.
-func setParent(ctx context.Context, rt *runtime, task *client.Task, parentID int64, progress *steps) error {
+// setParent makes parentID the ticket's only parent; 0 removes all parents.
+func setParent(ctx context.Context, rt *runtime, ticket *client.Ticket, parentID int64, progress *steps) error {
 	hasParent := false
-	for _, p := range task.RelatedTasks["parenttask"] {
+	for _, p := range ticket.RelatedTickets["parentticket"] {
 		if p == nil {
 			continue
 		}
@@ -351,7 +351,7 @@ func setParent(ctx context.Context, rt *runtime, task *client.Task, parentID int
 		if p.Identifier != "" {
 			step = "remove parent " + p.Identifier
 		}
-		if err := rt.client.DeleteRelation(ctx, task.ID, p.ID, "parenttask"); err != nil {
+		if err := rt.client.DeleteRelation(ctx, ticket.ID, p.ID, "parentticket"); err != nil {
 			return progress.fail(step, err)
 		}
 		progress.done(step)
@@ -359,7 +359,7 @@ func setParent(ctx context.Context, rt *runtime, task *client.Task, parentID int
 	if parentID == 0 || hasParent {
 		return nil
 	}
-	if _, err := rt.client.CreateRelation(ctx, task.ID, parentID, "parenttask"); err != nil {
+	if _, err := rt.client.CreateRelation(ctx, ticket.ID, parentID, "parentticket"); err != nil {
 		return progress.fail("set parent", err)
 	}
 	progress.done("set parent")

@@ -87,7 +87,7 @@ func (r davResource) answer(ctx propContext, req propfindRequest) msResponse {
 		var found []prop
 		answered := map[xml.Name]bool{}
 		for _, def := range r.props {
-			// Not owed to allprop (RFC 4918 §9.1, RFC 4791 §9.6); it would send every task body on Depth: 1.
+			// Not owed to allprop (RFC 4918 §9.1, RFC 4791 §9.6); it would send every ticket body on Depth: 1.
 			if def.name == propCalendarData {
 				continue
 			}
@@ -294,30 +294,30 @@ func (r *collectionResource) dav() davResource {
 	}
 }
 
-type taskResource struct {
-	href  string
-	task  *models.Task
-	owner *user.User
+type ticketResource struct {
+	href   string
+	ticket *models.Ticket
+	owner  *user.User
 	// Rendering costs as much as a GET, so it happens at most once per resource.
 	rendered *string
 }
 
-// memberResources answers each href once: tasks.uid is not unique. Like GET, the lowest task ID wins.
-func memberResources(projectID int64, owner *user.User, tasks []*models.Task) []*taskResource {
-	resources := make([]*taskResource, 0, len(tasks))
-	byHref := make(map[string]*taskResource, len(tasks))
-	for _, task := range tasks {
-		href := taskURL(projectID, task)
+// memberResources answers each href once: tickets.uid is not unique. Like GET, the lowest ticket ID wins.
+func memberResources(projectID int64, owner *user.User, tickets []*models.Ticket) []*ticketResource {
+	resources := make([]*ticketResource, 0, len(tickets))
+	byHref := make(map[string]*ticketResource, len(tickets))
+	for _, ticket := range tickets {
+		href := ticketURL(projectID, ticket)
 		if r, dup := byHref[href]; dup {
-			if task.ID < r.task.ID {
-				r.task = task
+			if ticket.ID < r.ticket.ID {
+				r.ticket = ticket
 			}
 			continue
 		}
-		r := &taskResource{
-			href:  href,
-			task:  task,
-			owner: owner,
+		r := &ticketResource{
+			href:   href,
+			ticket: ticket,
+			owner:  owner,
 		}
 		byHref[href] = r
 		resources = append(resources, r)
@@ -325,39 +325,39 @@ func memberResources(projectID int64, owner *user.User, tasks []*models.Task) []
 	return resources
 }
 
-func (r *taskResource) content() string {
+func (r *ticketResource) content() string {
 	if r.rendered == nil {
-		content := caldavpkg.RenderTask(r.task)
+		content := caldavpkg.RenderTicket(r.ticket)
 		r.rendered = &content
 	}
 	return *r.rendered
 }
 
-// Rendered only once written, so propname need not render the task.
-type contentLength struct{ r *taskResource }
+// Rendered only once written, so propname need not render the ticket.
+type contentLength struct{ r *ticketResource }
 
 func (v contentLength) writeValue(w *xmlWriter) { w.text(strconv.Itoa(len(v.r.content()))) }
 
-func (r *taskResource) dav() davResource {
+func (r *ticketResource) dav() davResource {
 	return davResource{
 		href: r.href,
 		props: []propDef{
 			fixed(propResourceType, nil),
-			fixed(propDisplayName, textValue(r.task.Title)),
+			fixed(propDisplayName, textValue(r.ticket.Title)),
 			currentUser(propCurrentUserPrincipal),
-			fixed(propGetContentType, textValue(contentTypeTask)),
+			fixed(propGetContentType, textValue(contentTypeTicket)),
 			{
 				name: propOwner,
 				resolve: func(propContext) (propValue, bool) {
 					return ownerPrincipal(r.owner)
 				},
 			},
-			fixed(propGetETag, textValue(caldavpkg.TaskETag(r.task))),
-			fixed(propGetCTag, textValue(caldavpkg.TaskETag(r.task))),
+			fixed(propGetETag, textValue(caldavpkg.TicketETag(r.ticket))),
+			fixed(propGetCTag, textValue(caldavpkg.TicketETag(r.ticket))),
 			{
 				name: propGetLastModified,
 				resolve: func(propContext) (propValue, bool) {
-					return modTime(r.task.Updated)
+					return modTime(r.ticket.Updated)
 				},
 			},
 			fixed(propGetContentLength, contentLength{r}),

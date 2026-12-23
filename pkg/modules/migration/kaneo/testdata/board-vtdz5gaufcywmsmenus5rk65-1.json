@@ -22,7 +22,7 @@
           {
             "id": "akxxe136l5wlzsd9cdyow77h",
             "isSubtask": false,
-            "title": "Parent task",
+            "title": "Parent ticket",
             "number": 1,
             "description": "# Heading\n\nSome **bold** and _italic_ text with a [link](https://example.com).\n\n- [ ] todo item\n- [x] done item\n\n```go\nfmt.Println(\"hi\")\n```\n",
             "descriptionDeferred": false,
@@ -77,7 +77,7 @@
           {
             "id": "y2k643g73x2odipumtwavbut",
             "isSubtask": true,
-            "title": "Child task",
+            "title": "Child ticket",
             "number": 2,
             "description": "",
             "descriptionDeferred": false,
@@ -153,7 +153,7 @@
           {
             "id": "dxx4026r9tfyljx3mb3vczxq",
             "isSubtask": false,
-            "title": "Done task",
+            "title": "Done ticket",
             "number": 3,
             "description": "plain",
             "descriptionDeferred": false,

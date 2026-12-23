@@ -40,7 +40,7 @@ On Redis this scans every key, which can take a while on large instances.`,
 		initialize.FullInitWithoutAsync()
 	},
 	Run: func(_ *cobra.Command, _ []string) {
-		if err := models.RemoveLegacyTaskAttachmentPreviews(); err != nil {
+		if err := models.RemoveLegacyTicketAttachmentPreviews(); err != nil {
 			log.Fatalf("Could not remove the legacy attachment previews: %s", err)
 		}
 

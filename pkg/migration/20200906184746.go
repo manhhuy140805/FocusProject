@@ -25,13 +25,13 @@ import (
 )
 
 type savedFilters20200906184746 struct {
-	ID          int64                  `xorm:"autoincr not null unique pk" json:"id"`
-	Filters     *models.TaskCollection `xorm:"JSON not null" json:"filters"`
-	Title       string                 `xorm:"varchar(250) not null" json:"title" valid:"required,runelength(1|250)" minLength:"1" maxLength:"250"`
-	Description string                 `xorm:"longtext null" json:"description"`
-	OwnerID     int64                  `xorm:"int(11) not null INDEX" json:"-"`
-	Created     time.Time              `xorm:"created not null" json:"created"`
-	Updated     time.Time              `xorm:"updated not null" json:"updated"`
+	ID          int64                    `xorm:"autoincr not null unique pk" json:"id"`
+	Filters     *models.TicketCollection `xorm:"JSON not null" json:"filters"`
+	Title       string                   `xorm:"varchar(250) not null" json:"title" valid:"required,runelength(1|250)" minLength:"1" maxLength:"250"`
+	Description string                   `xorm:"longtext null" json:"description"`
+	OwnerID     int64                    `xorm:"int(11) not null INDEX" json:"-"`
+	Created     time.Time                `xorm:"created not null" json:"created"`
+	Updated     time.Time                `xorm:"updated not null" json:"updated"`
 }
 
 func (savedFilters20200906184746) TableName() string {

@@ -2,7 +2,7 @@ import {describe, it, expect, afterEach} from 'vitest'
 import {Editor} from '@tiptap/core'
 import StarterKit from '@tiptap/starter-kit'
 import {TaskList} from '@tiptap/extension-list'
-import {TaskItemWithId} from './taskItemWithId'
+import {TicketItemWithId} from './ticketItemWithId'
 import {ListKeymapWithJoin} from './listKeymapWithJoin'
 
 let editor: Editor | null = null
@@ -13,7 +13,7 @@ function createEditor(content: string): Editor {
 			StarterKit.configure({listKeymap: false}),
 			ListKeymapWithJoin,
 			TaskList,
-			TaskItemWithId.configure({nested: true}),
+			TicketItemWithId.configure({nested: true}),
 		],
 		content,
 	})
@@ -68,7 +68,7 @@ describe('ListKeymapWithJoin', () => {
 		expect(html(editor)).toBe('<ol><li><p>onetwo</p></li></ol>')
 	})
 
-	it('joins a task list item into the one above', () => {
+	it('joins a ticket list item into the one above', () => {
 		const editor = createEditor('<ul data-type="taskList"><li data-type="taskItem" data-checked="false"><p>one</p></li><li data-type="taskItem" data-checked="false"><p>two</p></li></ul>')
 
 		setCursorBefore(editor, 'two')

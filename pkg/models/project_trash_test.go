@@ -172,14 +172,14 @@ func TestProject_Restore(t *testing.T) {
 
 		s := db.NewSession()
 		defer s.Close()
-		task := &Task{}
-		has, err := s.ID(53).Get(task)
+		ticket := &Ticket{}
+		has, err := s.ID(53).Get(ticket)
 		require.NoError(t, err)
 		require.True(t, has)
 		// CalDAV clients only pick it up again when updated moves
-		assert.True(t, task.Updated.After(time.Date(2018, 12, 1, 1, 12, 4, 0, time.UTC)), "updated is %s", task.Updated)
+		assert.True(t, ticket.Updated.After(time.Date(2018, 12, 1, 1, 12, 4, 0, time.UTC)), "updated is %s", ticket.Updated)
 
-		can, _, err := (&Task{ID: 54}).CanRead(s, u1)
+		can, _, err := (&Ticket{ID: 54}).CanRead(s, u1)
 		require.NoError(t, err)
 		assert.True(t, can)
 	})
@@ -260,11 +260,11 @@ func TestProject_Restore(t *testing.T) {
 			"deleted_by_id": nil,
 		}, false)
 	})
-	t.Run("leaves separately trashed tasks in the trash", func(t *testing.T) {
+	t.Run("leaves separately trashed tickets in the trash", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		trashProjectForTest(t, 1, u1)
 		require.NoError(t, restoreProjectForTest(t, 1, u1))
-		db.AssertCount(t, "tasks", builder.And(
+		db.AssertCount(t, "tickets", builder.And(
 			builder.Eq{"id": 51},
 			builder.NotNull{"deleted_at"},
 		), 1)
@@ -321,7 +321,7 @@ func TestProject_ReadTrashed(t *testing.T) {
 	_, _, err = (&Project{ID: 45}).CanRead(s, &user.User{ID: 2})
 	assert.True(t, IsErrProjectDoesNotExist(err))
 
-	_, _, err = (&Task{ID: 53}).CanRead(s, &user.User{ID: 1})
+	_, _, err = (&Ticket{ID: 53}).CanRead(s, &user.User{ID: 1})
 	require.ErrorAs(t, err, &inTrash)
 }
 
@@ -485,15 +485,15 @@ func TestProject_TrashHidesContents(t *testing.T) {
 	assert.NotContains(t, projectIDs, int64(45))
 	assert.NotContains(t, projectIDs, int64(46))
 
-	tasks, _, _, err := (&TaskCollection{}).ReadAll(s, u1, "", 1, 500)
+	tickets, _, _, err := (&TicketCollection{}).ReadAll(s, u1, "", 1, 500)
 	require.NoError(t, err)
-	taskIDs := []int64{}
-	for _, task := range tasks.([]*Task) {
-		taskIDs = append(taskIDs, task.ID)
+	ticketIDs := []int64{}
+	for _, ticket := range tickets.([]*Ticket) {
+		ticketIDs = append(ticketIDs, ticket.ID)
 	}
-	assert.Contains(t, taskIDs, int64(1))
-	assert.NotContains(t, taskIDs, int64(53))
-	assert.NotContains(t, taskIDs, int64(54))
+	assert.Contains(t, ticketIDs, int64(1))
+	assert.NotContains(t, ticketIDs, int64(53))
+	assert.NotContains(t, ticketIDs, int64(54))
 }
 
 func TestGetTrashedProjects(t *testing.T) {
@@ -874,13 +874,13 @@ func TestGetProjectCount(t *testing.T) {
 		s := db.NewSession()
 		defer s.Close()
 
-		tasks, err := s.Where("project_id = ?", 1).Count(&Task{})
+		tickets, err := s.Where("project_id = ?", 1).Count(&Ticket{})
 		require.NoError(t, err)
 
 		count, err := GetProjectCount(s, &user.User{ID: 1}, 1)
 		require.NoError(t, err)
 		assert.Equal(t, int64(0), count.SubProjects)
-		assert.Equal(t, tasks, count.Tasks)
+		assert.Equal(t, tickets, count.Tickets)
 		// Entries 1, 2 and 4, all by user 1
 		assert.Equal(t, int64(3), count.TimeEntries)
 		assert.Equal(t, int64(1), count.TimeEntryAuthors)
@@ -892,15 +892,15 @@ func TestGetProjectCount(t *testing.T) {
 		_, err = GetProjectCount(s, &user.User{ID: 2}, 1)
 		require.ErrorIs(t, err, ErrGenericForbidden{})
 	})
-	t.Run("skips time entries on trashed tasks", func(t *testing.T) {
+	t.Run("skips time entries on trashed tickets", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
 		defer s.Close()
 
-		// Task 51 in project 1 is in the trash
+		// Ticket 51 in project 1 is in the trash
 		_, err := s.Insert(&TimeEntry{
 			UserID:    3,
-			TaskID:    51,
+			TicketID:  51,
 			StartTime: time.Now(),
 		})
 		require.NoError(t, err)
@@ -991,9 +991,9 @@ func TestCleanupAfterProjectAccessLoss_KeepsTrashedProjectsWithAccess(t *testing
 	s := db.NewSession()
 	defer s.Close()
 
-	_, err := s.Insert(&TaskAssginee{
-		TaskID: 54,
-		UserID: 1,
+	_, err := s.Insert(&TicketAssginee{
+		TicketID: 54,
+		UserID:   1,
 	})
 	require.NoError(t, err)
 
@@ -1001,9 +1001,9 @@ func TestCleanupAfterProjectAccessLoss_KeepsTrashedProjectsWithAccess(t *testing
 	require.NoError(t, cleanupAfterProjectAccessLossForUsers(s, []int64{1}, []int64{45}))
 	require.NoError(t, s.Commit())
 
-	db.AssertExists(t, "task_assignees", map[string]interface{}{
-		"task_id": 54,
-		"user_id": 1,
+	db.AssertExists(t, "ticket_assignees", map[string]interface{}{
+		"ticket_id": 54,
+		"user_id":   1,
 	}, false)
 }
 
@@ -1155,7 +1155,7 @@ func TestEmptyProjectTrash_OwnDeletionsOnly(t *testing.T) {
 
 func TestPurgeProject_KeepsTimeEntries(t *testing.T) {
 	u1 := &user.User{ID: 1}
-	// 5 is on project 45, 6 on its task 53
+	// 5 is on project 45, 6 on its ticket 53
 	assertDetached := func(t *testing.T) {
 		t.Helper()
 		db.AssertMissing(t, "projects", map[string]interface{}{"id": 45})
@@ -1165,7 +1165,7 @@ func TestPurgeProject_KeepsTimeEntries(t *testing.T) {
 		} {
 			db.AssertExists(t, "time_entries", map[string]interface{}{
 				"id":         id,
-				"task_id":    0,
+				"ticket_id":  0,
 				"project_id": 0,
 			}, false)
 		}

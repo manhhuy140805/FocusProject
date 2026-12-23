@@ -237,7 +237,7 @@ test.describe('Team permission tiers on shared projects', () => {
 	// the `authenticatedPage` fixture which auto-logs in as user 1.
 
 
-	test('READ: team member cannot add tasks on a shared project', async ({page, apiContext}) => {
+	test('READ: team member cannot add tickets on a shared project', async ({page, apiContext}) => {
 		const [, member] = await UserFactory.create(2)
 		await createProjects(1)
 		await TeamFactory.create(1, {id: 1, created_by_id: 1}, false)
@@ -248,10 +248,10 @@ test.describe('Team permission tiers on shared projects', () => {
 		await page.goto('/projects/1/1')
 
 		await expect(page.locator('.project-header__title')).toContainText('First Project')
-		await expect(page.locator('input.input[placeholder="Add a task…"]')).not.toBeVisible()
+		await expect(page.locator('input.input[placeholder="Add a ticket…"]')).not.toBeVisible()
 	})
 
-	test('READ_WRITE: team member can add tasks on a shared project', async ({page, apiContext}) => {
+	test('READ_WRITE: team member can add tickets on a shared project', async ({page, apiContext}) => {
 		const [, member] = await UserFactory.create(2)
 		await createProjects(1)
 		await TeamFactory.create(1, {id: 1, created_by_id: 1}, false)
@@ -262,7 +262,7 @@ test.describe('Team permission tiers on shared projects', () => {
 		await page.goto('/projects/1/1')
 
 		await expect(page.locator('.project-header__title')).toContainText('First Project')
-		await expect(page.locator('.task-add textarea')).toBeVisible()
+		await expect(page.locator('.ticket-add textarea')).toBeVisible()
 	})
 
 	test('owner can revoke team share and member loses access', async ({page, apiContext}) => {

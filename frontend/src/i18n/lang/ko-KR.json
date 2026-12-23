@@ -93,7 +93,7 @@
 				"defaultProject": "기본 프로젝트",
 				"defaultView": "기본 보기",
 				"timezone": "시간대",
-				"overdueTasksRemindersTime": "기한이 지난 할 일 이메일 알림 시간",
+				"overdueTicketsRemindersTime": "기한이 지난 할 일 이메일 알림 시간",
 				"filterUsedOnOverview": "개요 페이지에 사용되는 저장된 필터",
 				"minimumPriority": "최소 표시 작업 우선순위",
 				"externalUserNameChange": "당신의 이름은 로그인 제공자({provider})에 의해 관리됩니다. 이름을 변경하려면 해당 서비스에서 업데이트해주세요."
@@ -306,8 +306,8 @@
 			"add": "추가",
 			"addPlaceholder": "할 일 추가",
 			"empty": "이 프로젝트는 현재 비어 있습니다.",
-			"newTaskCta": "할 일 생성",
-			"editTask": "할 일 편집"
+			"newTicketCta": "할 일 생성",
+			"editTicket": "할 일 편집"
 		},
 		"gantt": {
 			"title": "간트(Gantt)",
@@ -332,9 +332,9 @@
 			"defaultBucketHint": "버킷을 지정하지 않고 할 일을 만들면 해당 작업이 이 버킷에 추가됩니다.",
 			"defaultBucketSavedSuccess": "기본 버킷이 성공적으로 저장되었습니다.",
 			"deleteLast": "마지막 버킷은 제거할 수 없습니다.",
-			"addTaskPlaceholder": "새 할 일 제목을 입력...",
-			"addTask": "할 일 추가",
-			"addAnotherTask": "다른 할 일 추가",
+			"addTicketPlaceholder": "새 할 일 제목을 입력...",
+			"addTicket": "할 일 추가",
+			"addAnotherTicket": "다른 할 일 추가",
 			"addBucket": "버킷 생성",
 			"addBucketPlaceholder": "새 버킷 제목을 입력...",
 			"deleteHeaderBucket": "버킷 삭제",
@@ -582,8 +582,8 @@
 			"horizontalRuleTooltip": "섹션을 나눕니다.",
 			"text": "텍스트",
 			"textTooltip": "일반 텍스트로 입력을 시작하세요.",
-			"taskList": "할 일 목록",
-			"taskListTooltip": "할 일 목록으로 작업을 추적합니다.",
+			"ticketList": "할 일 목록",
+			"ticketListTooltip": "할 일 목록으로 작업을 추적합니다.",
 			"undo": "실행 취소",
 			"redo": "다시 실행",
 			"placeholder": "더 많은 옵션을 보려면 텍스트를 입력하거나 '/'를 누르세요...",
@@ -684,7 +684,7 @@
 			}
 		}
 	},
-	"task": {
+	"ticket": {
 		"new": "할 일 생성",
 		"createSuccess": "할 일이 성공적으로 생성되었습니다.",
 		"addReminder": "미리알림 추가...",
@@ -698,7 +698,7 @@
 			"overdue": "기한이 지난 할 일 표시",
 			"fromuntil": "{from}부터 {until}까지의 할 일",
 			"select": "날짜 범위 선택",
-			"noTasks": "할 일 없음 - 좋은 하루 되세요!"
+			"noTickets": "할 일 없음 - 좋은 하루 되세요!"
 		},
 		"detail": {
 			"chooseDueDate": "마감일을 설정하려면 여기를 클릭하세요.",
@@ -730,7 +730,7 @@
 			"labels": "라벨",
 			"percentDone": "진행 상황",
 			"priority": "우선순위",
-			"relatedTasks": "관련된 할 일",
+			"relatedTickets": "관련된 할 일",
 			"reminders": "미리알림",
 			"repeat": "반복",
 			"startDate": "시작일",
@@ -741,14 +741,14 @@
 		"subscription": {
 			"subscribedProject": "현재 이 프로젝트를 구독 중이며 변경 사항에 대한 알림을 받게 됩니다.",
 			"notSubscribedProject": "이 프로젝트를 구독하지 않으므로 변경 사항에 대한 알림을 받지 못합니다.",
-			"subscribedTask": "현재 이 할 일을 구독 중이며 변경 사항에 대한 알림을 받게 됩니다.",
-			"notSubscribedTask": "이 할 일을 구독하지 않으므로 변경 사항에 대한 알림을 받지 못합니다.",
+			"subscribedTicket": "현재 이 할 일을 구독 중이며 변경 사항에 대한 알림을 받게 됩니다.",
+			"notSubscribedTicket": "이 할 일을 구독하지 않으므로 변경 사항에 대한 알림을 받지 못합니다.",
 			"subscribe": "구독",
 			"unsubscribe": "구독 취소",
 			"subscribeSuccessProject": "이제 이 프로젝트를 구독하게 되었습니다.",
 			"unsubscribeSuccessProject": "이제 이 프로젝트의 구독이 취소되었습니다.",
-			"subscribeSuccessTask": "이제 이 할 일을 구독하게 되었습니다.",
-			"unsubscribeSuccessTask": "이제 이 할 일의 구독이 취소되었습니다."
+			"subscribeSuccessTicket": "이제 이 할 일을 구독하게 되었습니다.",
+			"unsubscribeSuccessTicket": "이제 이 할 일의 구독이 취소되었습니다."
 		},
 		"attachment": {
 			"title": "첨부 파일",
@@ -823,10 +823,10 @@
 			"delete": "할 일 관계 삭제",
 			"deleteText1": "이 할 일 관계를 삭제하시겠습니까?",
 			"select": "관계 종류 선택",
-			"taskRequired": "할 일을 선택하거나 새 할 일 제목을 입력하세요.",
+			"ticketRequired": "할 일을 선택하거나 새 할 일 제목을 입력하세요.",
 			"kinds": {
-				"subtask": "하위 할 일 | 하위 할 일들",
-				"parenttask": "상위 할 일 | 상위 할 일들",
+				"subticket": "하위 할 일 | 하위 할 일들",
+				"parentticket": "상위 할 일 | 상위 할 일들",
 				"related": "관련 할 일 | 관련 할 일들",
 				"duplicateof": "의 복제본 | 의 복제본",
 				"duplicates": "복제본 | 복제본",
@@ -944,7 +944,7 @@
 		"toggleMenu": "메뉴 토글",
 		"quickSearch": "검색/퀵 액션 바 열기",
 		"then": "다음",
-		"task": {
+		"ticket": {
 			"title": "할 일 페이지",
 			"done": "할 일 완료/실행 취소 표시",
 			"assign": "이 할 일을 사용자에게 할당하기",
@@ -1013,17 +1013,17 @@
 	"quickActions": {
 		"commands": "명령",
 		"placeholder": "명령을 입력하거나 검색...",
-		"tasks": "할 일",
+		"tickets": "할 일",
 		"projects": "프로젝트",
 		"teams": "팀",
 		"labels": "레이블",
 		"newProject": "새 프로젝트의 제목을 입력하세요...",
-		"newTask": "새 할 일의 이름을 입력하세요...",
+		"newTicket": "새 할 일의 이름을 입력하세요...",
 		"newTeam": "새 팀의 이름을 입력하세요...",
-		"createTask": "현재 프로젝트에서 할 일 만들기({title})",
+		"createTicket": "현재 프로젝트에서 할 일 만들기({title})",
 		"createProject": "프로젝트 생성",
 		"cmds": {
-			"newTask": "할 일 만들기",
+			"newTicket": "할 일 만들기",
 			"newProject": "프로젝트 만들기",
 			"newTeam": "팀 만들기"
 		}

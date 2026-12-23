@@ -57,46 +57,46 @@ oddly, suspect one of these:
   bare array, and there is no `x-pagination-total-pages` header anymore.
   Decode with the generic `Paginated[T]` helper. **Most lists are
   server-paginated** — their model's `ReadAll` applies a 50-item page limit:
-  tasks, projects, labels, comments and bots. Page through those with
+  tickets, projects, labels, comments and bots. Page through those with
   `doListAll` until `page >= total_pages`; returning only page 1 silently
-  truncates (>50 comments on a task is realistic). **Buckets and project
+  truncates (>50 comments on a ticket is realistic). **Buckets and project
   views are the exception**: their `ReadAll` takes `_ int, _ int` and returns
   every row in one page, so fetch them with a single `doList` and unwrap
   `.items` — paging those would re-fetch the full set and duplicate it.
   Single-object responses (create/update/read of one entity) stay UNWRAPPED.
 - **v2 flips the create/update verbs.** Creates are **POST** (v1 used PUT):
-  projects, labels, tokens, bot users, project shares, task create,
-  comments, relations, assignees, label-attach, bucket create. Task update
-  is **PATCH** (see below). The bucket-task move is **PUT**.
-- **Task update is `PATCH /tasks/{id}` with `application/merge-patch+json`**
-  (`client.DoMerge` → `UpdateTask(*TaskPatch)`). Only the fields present in
+  projects, labels, tokens, bot users, project shares, ticket create,
+  comments, relations, assignees, label-attach, bucket create. Ticket update
+  is **PATCH** (see below). The bucket-ticket move is **PUT**.
+- **Ticket update is `PATCH /tickets/{id}` with `application/merge-patch+json`**
+  (`client.DoMerge` → `UpdateTicket(*TicketPatch)`). Only the fields present in
   the body are written; absent fields are left intact. Build the body from
-  `TaskPatch` (pointer fields, omitempty) — never a whole `client.Task`,
+  `TicketPatch` (pointer fields, omitempty) — never a whole `client.Ticket`,
   whose no-omitempty `done`/`title` would clobber those columns on every
   call (this was issue #2962).
-- **List search is `q`**, not v1's `s` (`ListParams.Q`). Task-list
+- **List search is `q`**, not v1's `s` (`ListParams.Q`). Ticket-list
   `filter`/`expand`/`page`/`per_page` keep their names.
 - **`ProjectView.view_kind` and `bucket_configuration_mode` are
   strings**, not ints. The parent enums (`ProjectViewKind`,
   `BucketConfigurationModeKind`) have custom `MarshalJSON` that emits
   `"kanban"` / `"manual"` etc. Use the string constants in
   `internal/client/types.go`.
-- **`Task.BucketID` is always 0** in `GET /tasks/:id`. The model has
+- **`Ticket.BucketID` is always 0** in `GET /tickets/:id`. The model has
   `xorm:"-"` on it — the actual bucket lives in a separate
-  `task_buckets` table. Fetch with `?expand=buckets` and use
-  `task.CurrentBucketID(viewID)` to read it.
-- **Task updates do NOT move tasks between buckets.** The task↔bucket
-  relation is row-shaped; use `client.MoveTaskToBucket()` which hits
-  **`PUT /projects/{p}/views/{v}/buckets/{b}/tasks`** with a `{"task_id":N}`
+  `ticket_buckets` table. Fetch with `?expand=buckets` and use
+  `ticket.CurrentBucketID(viewID)` to read it.
+- **Ticket updates do NOT move tickets between buckets.** The ticket↔bucket
+  relation is row-shaped; use `client.MoveTicketToBucket()` which hits
+  **`PUT /projects/{p}/views/{v}/buckets/{b}/tickets`** with a `{"ticket_id":N}`
   body (project/view/bucket all come from the URL). The Update path on the
   server only auto-moves on `done` flips.
 - **`done` is tied to the view's done bucket.** Setting done=true moves the
-  task into it, and moving a done task out un-marks it. So `scrapped` is
+  ticket into it, and moving a done ticket out un-marks it. So `scrapped` is
   done=false in the Scrapped bucket; `list --ready` treats a scrapped
   blocker as resolved. Create honors `bucket_id` on current servers.
 - **Attachment upload answers 201 even when the file is rejected.** `POST
-  /tasks/{id}/attachments` (multipart, field `files`) reports per-file
-  failures in `errors`; `UploadTaskAttachment` turns those into an error.
+  /tickets/{id}/attachments` (multipart, field `files`) reports per-file
+  failures in `errors`; `UploadTicketAttachment` turns those into an error.
 - **Bot user creation is `POST /user/bots`**, not `/bots` — the routes
   are registered under the `/user` subgroup. Same prefix for
   `GET /user/bots`.
@@ -104,12 +104,12 @@ oddly, suspect one of these:
   `valid:"required"` upstream; sending it omitted or zero fails
   validation. Use `client.FarFuture` (year 9999) when you mean "no
   expiry" — the frontend does the same.
-- **Task descriptions and comments are HTML, not markdown.** The
+- **Ticket descriptions and comments are HTML, not markdown.** The
   Vikunja web UI uses TipTap, which calls `getHTML()` on save. The
   stored field is therefore HTML. The agent prompt template
   (`internal/commands/prompt.tmpl`) teaches agents the canonical
-  TipTap shapes — most importantly `<ul data-type="taskList">` +
-  `<li data-type="taskItem" data-checked="false"><p>…</p></li>` for
+  TipTap shapes — most importantly `<ul data-type="ticketList">` +
+  `<li data-type="ticketItem" data-checked="false"><p>…</p></li>` for
   interactive checkboxes. We deliberately do **not** convert
   markdown↔HTML in the CLI; the agent writes HTML directly, which
   avoids lossy roundtrips on `--description-replace-old/new`. `veans
@@ -120,17 +120,17 @@ oddly, suspect one of these:
 - Vikunja validates token `permissions` against `apiTokenRoutes`, a map
   built dynamically from registered routes. Group names are derived
   from the URL path (params stripped, joined by `_`). Examples:
-  - `/projects/:project/views/:view/buckets/:bucket/tasks` →
-    group `projects`, action `views_buckets_tasks`
-  - `/tasks/:task/comments` → group `tasks_comments`, action `create`
+  - `/projects/:project/views/:view/buckets/:bucket/tickets` →
+    group `projects`, action `views_buckets_tickets`
+  - `/tickets/:ticket/comments` → group `tickets_comments`, action `create`
 - v1 and v2 deliberately share `(group, permission)` keys:
   `pkg/models/api_routes.go` normalizes the inverted verbs (v2 POST-create
   and v1 PUT-create both → `create`; v2 PUT/PATCH-update and v1 POST-update
   both → `update`), and `CanDoAPIRoute` consults both route tables, treating
   PATCH as an alias for the stored PUT. So `PermissionsForBot`'s scope map
-  authorizes the v2 calls unchanged, including the PATCH task update.
-- The bucket-task MOVE is `views_buckets_tasks_update` and the
-  buckets-with-tasks LIST is bare `views_buckets_tasks`; bucket CRUD is
+  authorizes the v2 calls unchanged, including the PATCH ticket update.
+- The bucket-ticket MOVE is `views_buckets_tickets_update` and the
+  buckets-with-tickets LIST is bare `views_buckets_tickets`; bucket CRUD is
   `views_buckets_{create,update,delete}`. Older servers used `_put`/`_post`
   suffixes (and an order-dependent bare/`_put` collision), so the bot requests
   both naming schemes. A token minted by a veans build that predates the
@@ -208,10 +208,10 @@ oddly, suspect one of these:
 ## Project identifiers and bot usernames
 
 - Project `Identifier` is `runelength(0|10)`, can be empty. When empty,
-  `Config.FormatTaskID` renders `#NN`; otherwise `PROJ-NN`. Both are
-  accepted by `runtime.resolveTaskID` along with bare integers, which are
-  the project **index**, never the numeric task id. Commands that take a
-  task use `addTaskIDFlag` / `runtime.taskID` so `--id <task id>` works too.
+  `Config.FormatTicketID` renders `#NN`; otherwise `PROJ-NN`. Both are
+  accepted by `runtime.resolveTicketID` along with bare integers, which are
+  the project **index**, never the numeric ticket id. Commands that take a
+  ticket use `addTicketIDFlag` / `runtime.ticketID` so `--id <ticket id>` works too.
 - Bot username must start with `bot-`; the server enforces it. Hyphens,
   digits, lowercase letters allowed; no spaces, no commas, no
   `link-share-N` pattern. `config.SuggestedBotUsername` does the
@@ -236,7 +236,7 @@ Everything else (`list`, `show`, `create`, `update`, `claim`, `api`,
 
 - **Emits JSON on stdout unconditionally.** No `--json` flag, no
   human-formatted variant. `list` is a raw array; `show` / `create` /
-  `update` / `claim` return a single task object.
+  `update` / `claim` return a single ticket object.
 - **Errors are JSON on stderr** with non-zero exit — same envelope
   everywhere (`{"code": "...", "error": "..."}`), regardless of which
   command ran. Stable codes in `internal/output/errors.go`:
@@ -246,7 +246,7 @@ Everything else (`list`, `show`, `create`, `update`, `claim`, `api`,
   `output.Wrap`.
 - **Multi-step mutations report partial progress.** `create`/`update`
   track steps with `steps` (`internal/commands/steps.go`); a failure after
-  the task changed adds `task`, `completed` and `failed` to the envelope
+  the ticket changed adds `ticket`, `completed` and `failed` to the envelope
   and keeps the inner code.
 - **No `globals.JSON`, no dual rendering paths.** If you find yourself
   reaching for "if interactive, do X" on an agent-facing command,
@@ -256,14 +256,14 @@ Everything else (`list`, `show`, `create`, `update`, `claim`, `api`,
 
 - `RunE` handlers that don't use `args []string` should rename it to
   `_` to satisfy revive's `unused-parameter` rule.
-- The bucket-move dance (`MoveTaskToBucket`) runs **after** the field
+- The bucket-move dance (`MoveTicketToBucket`) runs **after** the field
   update on `update`, so a status transition can't clobber freshly
   attached labels. Comments for `--status scrapped` post **before**
   the bucket move so the audit trail reads in chronological order.
-- Agent-facing commands print through `runtime.printTask` / `printTasks`
-  (`render.go`): it fills URLs, drops nested related-task descriptions and
+- Agent-facing commands print through `runtime.printTicket` / `printTickets`
+  (`render.go`): it fills URLs, drops nested related-ticket descriptions and
   applies `--fields`, which is parsed before any request. Adding new
-  top-level keys to `client.Task` is an implicit API change (they also
+  top-level keys to `client.Ticket` is an implicit API change (they also
   become valid `--fields` names) — bump `prime`'s "Key fields" note
   alongside.
 

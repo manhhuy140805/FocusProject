@@ -396,7 +396,7 @@ const ErrCodeProjectIsArchived = 3008
 
 // HTTPError holds the http error description
 func (err ErrProjectIsArchived) HTTPError() web.HTTPError {
-	return web.HTTPError{HTTPCode: http.StatusPreconditionFailed, Code: ErrCodeProjectIsArchived, Message: "This project is archived. Editing or creating new tasks is not possible."}
+	return web.HTTPError{HTTPCode: http.StatusPreconditionFailed, Code: ErrCodeProjectIsArchived, Message: "This project is archived. Editing or creating new tickets is not possible."}
 }
 
 // ErrProjectCannotBelongToAPseudoParentProject represents an error where a project cannot belong to a pseudo project
@@ -777,111 +777,111 @@ func (err *ErrProjectMoveTooLarge) HTTPError() web.HTTPError {
 }
 
 // ==============
-// Task errors
+// Ticket errors
 // ==============
 
-// ErrTaskCannotBeEmpty represents a "ErrTaskCannotBeEmpty" kind of error.
-type ErrTaskCannotBeEmpty struct{}
+// ErrTicketCannotBeEmpty represents a "ErrTicketCannotBeEmpty" kind of error.
+type ErrTicketCannotBeEmpty struct{}
 
-// IsErrTaskCannotBeEmpty checks if an error is a ErrProjectDoesNotExist.
-func IsErrTaskCannotBeEmpty(err error) bool {
-	_, ok := err.(ErrTaskCannotBeEmpty)
+// IsErrTicketCannotBeEmpty checks if an error is a ErrProjectDoesNotExist.
+func IsErrTicketCannotBeEmpty(err error) bool {
+	_, ok := err.(ErrTicketCannotBeEmpty)
 	return ok
 }
 
-func (err ErrTaskCannotBeEmpty) Error() string {
-	return "Task title cannot be empty."
+func (err ErrTicketCannotBeEmpty) Error() string {
+	return "Ticket title cannot be empty."
 }
 
-// ErrCodeTaskCannotBeEmpty holds the unique world-error code of this error
-const ErrCodeTaskCannotBeEmpty = 4001
+// ErrCodeTicketCannotBeEmpty holds the unique world-error code of this error
+const ErrCodeTicketCannotBeEmpty = 4001
 
 // HTTPError holds the http error description
-func (err ErrTaskCannotBeEmpty) HTTPError() web.HTTPError {
-	return web.HTTPError{HTTPCode: http.StatusBadRequest, Code: ErrCodeTaskCannotBeEmpty, Message: "You must provide at least a task title."}
+func (err ErrTicketCannotBeEmpty) HTTPError() web.HTTPError {
+	return web.HTTPError{HTTPCode: http.StatusBadRequest, Code: ErrCodeTicketCannotBeEmpty, Message: "You must provide at least a ticket title."}
 }
 
-// ErrInvalidTaskRepeatInterval represents an error where the provided
-// task repeat interval is outside the allowed range.
-type ErrInvalidTaskRepeatInterval struct {
+// ErrInvalidTicketRepeatInterval represents an error where the provided
+// ticket repeat interval is outside the allowed range.
+type ErrInvalidTicketRepeatInterval struct {
 	RepeatAfter int64
 }
 
-// IsErrInvalidTaskRepeatInterval checks if an error is ErrInvalidTaskRepeatInterval.
-func IsErrInvalidTaskRepeatInterval(err error) bool {
-	_, ok := err.(ErrInvalidTaskRepeatInterval)
+// IsErrInvalidTicketRepeatInterval checks if an error is ErrInvalidTicketRepeatInterval.
+func IsErrInvalidTicketRepeatInterval(err error) bool {
+	_, ok := err.(ErrInvalidTicketRepeatInterval)
 	return ok
 }
 
-func (err ErrInvalidTaskRepeatInterval) Error() string {
-	return fmt.Sprintf("Invalid task repeat interval. [RepeatAfter: %d]", err.RepeatAfter)
+func (err ErrInvalidTicketRepeatInterval) Error() string {
+	return fmt.Sprintf("Invalid ticket repeat interval. [RepeatAfter: %d]", err.RepeatAfter)
 }
 
-// ErrCodeInvalidTaskRepeatInterval holds the unique world-error code of this error.
-const ErrCodeInvalidTaskRepeatInterval = 4029
+// ErrCodeInvalidTicketRepeatInterval holds the unique world-error code of this error.
+const ErrCodeInvalidTicketRepeatInterval = 4029
 
 // HTTPError holds the http error description.
-func (err ErrInvalidTaskRepeatInterval) HTTPError() web.HTTPError {
+func (err ErrInvalidTicketRepeatInterval) HTTPError() web.HTTPError {
 	return web.HTTPError{
 		HTTPCode: http.StatusBadRequest,
-		Code:     ErrCodeInvalidTaskRepeatInterval,
-		Message:  fmt.Sprintf("The task repeat interval must be between 0 and %d seconds (10 years).", MaxTaskRepeatAfterSeconds),
+		Code:     ErrCodeInvalidTicketRepeatInterval,
+		Message:  fmt.Sprintf("The ticket repeat interval must be between 0 and %d seconds (10 years).", MaxTicketRepeatAfterSeconds),
 	}
 }
 
-// ErrInvalidBulkTaskCreationCount represents an error where a bulk task creation request has no tasks or more than the maximum.
-type ErrInvalidBulkTaskCreationCount struct {
+// ErrInvalidBulkTicketCreationCount represents an error where a bulk ticket creation request has no tickets or more than the maximum.
+type ErrInvalidBulkTicketCreationCount struct {
 	Count int
 }
 
-// IsErrInvalidBulkTaskCreationCount checks if an error is ErrInvalidBulkTaskCreationCount.
-func IsErrInvalidBulkTaskCreationCount(err error) bool {
-	_, ok := err.(ErrInvalidBulkTaskCreationCount)
+// IsErrInvalidBulkTicketCreationCount checks if an error is ErrInvalidBulkTicketCreationCount.
+func IsErrInvalidBulkTicketCreationCount(err error) bool {
+	_, ok := err.(ErrInvalidBulkTicketCreationCount)
 	return ok
 }
 
-func (err ErrInvalidBulkTaskCreationCount) Error() string {
-	return fmt.Sprintf("Invalid bulk task creation count. [Count: %d]", err.Count)
+func (err ErrInvalidBulkTicketCreationCount) Error() string {
+	return fmt.Sprintf("Invalid bulk ticket creation count. [Count: %d]", err.Count)
 }
 
-// ErrCodeInvalidBulkTaskCreationCount holds the unique world-error code of this error.
-const ErrCodeInvalidBulkTaskCreationCount = 4030
+// ErrCodeInvalidBulkTicketCreationCount holds the unique world-error code of this error.
+const ErrCodeInvalidBulkTicketCreationCount = 4030
 
 // HTTPError holds the http error description.
-func (err ErrInvalidBulkTaskCreationCount) HTTPError() web.HTTPError {
+func (err ErrInvalidBulkTicketCreationCount) HTTPError() web.HTTPError {
 	return web.HTTPError{
 		HTTPCode: http.StatusBadRequest,
-		Code:     ErrCodeInvalidBulkTaskCreationCount,
-		Message:  fmt.Sprintf("A bulk task creation must contain between 1 and %d tasks, got %d.", MaxTasksPerBulkCreation, err.Count),
+		Code:     ErrCodeInvalidBulkTicketCreationCount,
+		Message:  fmt.Sprintf("A bulk ticket creation must contain between 1 and %d tickets, got %d.", MaxTicketsPerBulkCreation, err.Count),
 	}
 }
 
-// ErrInvalidTaskInBulkCreation represents an error where one task of a bulk creation batch failed validation, identified by its payload index.
-type ErrInvalidTaskInBulkCreation struct {
+// ErrInvalidTicketInBulkCreation represents an error where one ticket of a bulk creation batch failed validation, identified by its payload index.
+type ErrInvalidTicketInBulkCreation struct {
 	Index int
 	Err   error
 }
 
-// IsErrInvalidTaskInBulkCreation checks if an error is ErrInvalidTaskInBulkCreation.
-func IsErrInvalidTaskInBulkCreation(err error) bool {
-	_, ok := err.(ErrInvalidTaskInBulkCreation)
+// IsErrInvalidTicketInBulkCreation checks if an error is ErrInvalidTicketInBulkCreation.
+func IsErrInvalidTicketInBulkCreation(err error) bool {
+	_, ok := err.(ErrInvalidTicketInBulkCreation)
 	return ok
 }
 
-func (err ErrInvalidTaskInBulkCreation) Error() string {
-	return fmt.Sprintf("Invalid task in bulk creation. [Index: %d, Error: %v]", err.Index, err.Err)
+func (err ErrInvalidTicketInBulkCreation) Error() string {
+	return fmt.Sprintf("Invalid ticket in bulk creation. [Index: %d, Error: %v]", err.Index, err.Err)
 }
 
-func (err ErrInvalidTaskInBulkCreation) Unwrap() error {
+func (err ErrInvalidTicketInBulkCreation) Unwrap() error {
 	return err.Err
 }
 
-// ErrCodeInvalidTaskInBulkCreation holds the unique world-error code of this error.
-const ErrCodeInvalidTaskInBulkCreation = 4031
+// ErrCodeInvalidTicketInBulkCreation holds the unique world-error code of this error.
+const ErrCodeInvalidTicketInBulkCreation = 4031
 
 // HTTPError holds the http error description.
-func (err ErrInvalidTaskInBulkCreation) HTTPError() web.HTTPError {
-	message := "invalid task"
+func (err ErrInvalidTicketInBulkCreation) HTTPError() web.HTTPError {
+	message := "invalid ticket"
 	switch e := err.Err.(type) {
 	case web.HTTPErrorProcessor:
 		message = e.HTTPError().Message
@@ -891,36 +891,36 @@ func (err ErrInvalidTaskInBulkCreation) HTTPError() web.HTTPError {
 	}
 	return web.HTTPError{
 		HTTPCode: http.StatusBadRequest,
-		Code:     ErrCodeInvalidTaskInBulkCreation,
-		Message:  fmt.Sprintf("The task at index %d is invalid: %s", err.Index, message),
+		Code:     ErrCodeInvalidTicketInBulkCreation,
+		Message:  fmt.Sprintf("The ticket at index %d is invalid: %s", err.Index, message),
 	}
 }
 
-// ErrTaskDoesNotExist represents a "ErrProjectDoesNotExist" kind of error. Used if the project does not exist.
-type ErrTaskDoesNotExist struct {
+// ErrTicketDoesNotExist represents a "ErrProjectDoesNotExist" kind of error. Used if the project does not exist.
+type ErrTicketDoesNotExist struct {
 	ID int64
 }
 
-// IsErrTaskDoesNotExist checks if an error is a ErrProjectDoesNotExist.
-func IsErrTaskDoesNotExist(err error) bool {
-	_, ok := err.(ErrTaskDoesNotExist)
+// IsErrTicketDoesNotExist checks if an error is a ErrProjectDoesNotExist.
+func IsErrTicketDoesNotExist(err error) bool {
+	_, ok := err.(ErrTicketDoesNotExist)
 	return ok
 }
 
-func (err ErrTaskDoesNotExist) Error() string {
-	return fmt.Sprintf("The task does not exist. [ID: %d]", err.ID)
+func (err ErrTicketDoesNotExist) Error() string {
+	return fmt.Sprintf("The ticket does not exist. [ID: %d]", err.ID)
 }
 
-// ErrCodeTaskDoesNotExist holds the unique world-error code of this error
-const ErrCodeTaskDoesNotExist = 4002
+// ErrCodeTicketDoesNotExist holds the unique world-error code of this error
+const ErrCodeTicketDoesNotExist = 4002
 
 // HTTPError holds the http error description
-func (err ErrTaskDoesNotExist) HTTPError() web.HTTPError {
-	return web.HTTPError{HTTPCode: http.StatusNotFound, Code: ErrCodeTaskDoesNotExist, Message: "This task does not exist"}
+func (err ErrTicketDoesNotExist) HTTPError() web.HTTPError {
+	return web.HTTPError{HTTPCode: http.StatusNotFound, Code: ErrCodeTicketDoesNotExist, Message: "This ticket does not exist"}
 }
 
-// ErrTaskIsInTrash is returned instead of ErrTaskDoesNotExist to callers who can read the trashed task's project.
-type ErrTaskIsInTrash struct {
+// ErrTicketIsInTrash is returned instead of ErrTicketDoesNotExist to callers who can read the trashed ticket's project.
+type ErrTicketIsInTrash struct {
 	ID         int64      `json:"id"`
 	ProjectID  int64      `json:"project_id"`
 	DeletedAt  time.Time  `json:"deleted_at"`
@@ -928,170 +928,170 @@ type ErrTaskIsInTrash struct {
 	CanRestore bool       `json:"can_restore"`
 }
 
-// IsErrTaskIsInTrash checks if an error is a ErrTaskIsInTrash.
-func IsErrTaskIsInTrash(err error) bool {
-	_, ok := err.(ErrTaskIsInTrash)
+// IsErrTicketIsInTrash checks if an error is a ErrTicketIsInTrash.
+func IsErrTicketIsInTrash(err error) bool {
+	_, ok := err.(ErrTicketIsInTrash)
 	return ok
 }
 
-func (err ErrTaskIsInTrash) Error() string {
-	return fmt.Sprintf("The task is in the trash. [ID: %d]", err.ID)
+func (err ErrTicketIsInTrash) Error() string {
+	return fmt.Sprintf("The ticket is in the trash. [ID: %d]", err.ID)
 }
 
-// ErrCodeTaskIsInTrash holds the unique world-error code of this error
-const ErrCodeTaskIsInTrash = 4040
+// ErrCodeTicketIsInTrash holds the unique world-error code of this error
+const ErrCodeTicketIsInTrash = 4040
 
 // HTTPError holds the http error description
-func (err ErrTaskIsInTrash) HTTPError() web.HTTPError {
+func (err ErrTicketIsInTrash) HTTPError() web.HTTPError {
 	return web.HTTPError{
 		HTTPCode: http.StatusNotFound,
-		Code:     ErrCodeTaskIsInTrash,
-		Message:  "This task is in the trash.",
+		Code:     ErrCodeTicketIsInTrash,
+		Message:  "This ticket is in the trash.",
 		Details:  err,
 	}
 }
 
-type ErrTaskIsNotInTrash struct {
+type ErrTicketIsNotInTrash struct {
 	ID int64
 }
 
-func IsErrTaskIsNotInTrash(err error) bool {
-	_, ok := err.(ErrTaskIsNotInTrash)
+func IsErrTicketIsNotInTrash(err error) bool {
+	_, ok := err.(ErrTicketIsNotInTrash)
 	return ok
 }
 
-func (err ErrTaskIsNotInTrash) Error() string {
-	return fmt.Sprintf("The task is not in the trash. [ID: %d]", err.ID)
+func (err ErrTicketIsNotInTrash) Error() string {
+	return fmt.Sprintf("The ticket is not in the trash. [ID: %d]", err.ID)
 }
 
-const ErrCodeTaskIsNotInTrash = 4042
+const ErrCodeTicketIsNotInTrash = 4042
 
-func (err ErrTaskIsNotInTrash) HTTPError() web.HTTPError {
+func (err ErrTicketIsNotInTrash) HTTPError() web.HTTPError {
 	return web.HTTPError{
 		HTTPCode: http.StatusConflict,
-		Code:     ErrCodeTaskIsNotInTrash,
-		Message:  "This task is not in the trash.",
+		Code:     ErrCodeTicketIsNotInTrash,
+		Message:  "This ticket is not in the trash.",
 	}
 }
 
-// ErrBulkTasksMustBeInSameProject represents a "ErrBulkTasksMustBeInSameProject" kind of error.
-type ErrBulkTasksMustBeInSameProject struct {
+// ErrBulkTicketsMustBeInSameProject represents a "ErrBulkTicketsMustBeInSameProject" kind of error.
+type ErrBulkTicketsMustBeInSameProject struct {
 	ShouldBeID int64
 	IsID       int64
 }
 
-// IsErrBulkTasksMustBeInSameProject checks if an error is a ErrBulkTasksMustBeInSameProject.
-func IsErrBulkTasksMustBeInSameProject(err error) bool {
-	_, ok := err.(ErrBulkTasksMustBeInSameProject)
+// IsErrBulkTicketsMustBeInSameProject checks if an error is a ErrBulkTicketsMustBeInSameProject.
+func IsErrBulkTicketsMustBeInSameProject(err error) bool {
+	_, ok := err.(ErrBulkTicketsMustBeInSameProject)
 	return ok
 }
 
-func (err ErrBulkTasksMustBeInSameProject) Error() string {
-	return fmt.Sprintf("All bulk editing tasks must be in the same project. [Should be: %d, is: %d]", err.ShouldBeID, err.IsID)
+func (err ErrBulkTicketsMustBeInSameProject) Error() string {
+	return fmt.Sprintf("All bulk editing tickets must be in the same project. [Should be: %d, is: %d]", err.ShouldBeID, err.IsID)
 }
 
-// ErrCodeBulkTasksMustBeInSameProject holds the unique world-error code of this error
-const ErrCodeBulkTasksMustBeInSameProject = 4003
+// ErrCodeBulkTicketsMustBeInSameProject holds the unique world-error code of this error
+const ErrCodeBulkTicketsMustBeInSameProject = 4003
 
 // HTTPError holds the http error description
-func (err ErrBulkTasksMustBeInSameProject) HTTPError() web.HTTPError {
-	return web.HTTPError{HTTPCode: http.StatusBadRequest, Code: ErrCodeBulkTasksMustBeInSameProject, Message: "All tasks must be in the same project."}
+func (err ErrBulkTicketsMustBeInSameProject) HTTPError() web.HTTPError {
+	return web.HTTPError{HTTPCode: http.StatusBadRequest, Code: ErrCodeBulkTicketsMustBeInSameProject, Message: "All tickets must be in the same project."}
 }
 
-// ErrBulkTasksNeedAtLeastOne represents a "ErrBulkTasksNeedAtLeastOne" kind of error.
-type ErrBulkTasksNeedAtLeastOne struct{}
+// ErrBulkTicketsNeedAtLeastOne represents a "ErrBulkTicketsNeedAtLeastOne" kind of error.
+type ErrBulkTicketsNeedAtLeastOne struct{}
 
-// IsErrBulkTasksNeedAtLeastOne checks if an error is a ErrBulkTasksNeedAtLeastOne.
-func IsErrBulkTasksNeedAtLeastOne(err error) bool {
-	_, ok := err.(ErrBulkTasksNeedAtLeastOne)
+// IsErrBulkTicketsNeedAtLeastOne checks if an error is a ErrBulkTicketsNeedAtLeastOne.
+func IsErrBulkTicketsNeedAtLeastOne(err error) bool {
+	_, ok := err.(ErrBulkTicketsNeedAtLeastOne)
 	return ok
 }
 
-func (err ErrBulkTasksNeedAtLeastOne) Error() string {
-	return "Need at least one task when bulk editing tasks"
+func (err ErrBulkTicketsNeedAtLeastOne) Error() string {
+	return "Need at least one ticket when bulk editing tickets"
 }
 
-// ErrCodeBulkTasksNeedAtLeastOne holds the unique world-error code of this error
-const ErrCodeBulkTasksNeedAtLeastOne = 4004
+// ErrCodeBulkTicketsNeedAtLeastOne holds the unique world-error code of this error
+const ErrCodeBulkTicketsNeedAtLeastOne = 4004
 
 // HTTPError holds the http error description
-func (err ErrBulkTasksNeedAtLeastOne) HTTPError() web.HTTPError {
-	return web.HTTPError{HTTPCode: http.StatusBadRequest, Code: ErrCodeBulkTasksNeedAtLeastOne, Message: "Need at least one tasks to do bulk editing."}
+func (err ErrBulkTicketsNeedAtLeastOne) HTTPError() web.HTTPError {
+	return web.HTTPError{HTTPCode: http.StatusBadRequest, Code: ErrCodeBulkTicketsNeedAtLeastOne, Message: "Need at least one tickets to do bulk editing."}
 }
 
-// ErrBulkTaskFieldsRequired represents an error where a bulk task update names no fields to update.
-type ErrBulkTaskFieldsRequired struct{}
+// ErrBulkTicketFieldsRequired represents an error where a bulk ticket update names no fields to update.
+type ErrBulkTicketFieldsRequired struct{}
 
-// IsErrBulkTaskFieldsRequired checks if an error is a ErrBulkTaskFieldsRequired.
-func IsErrBulkTaskFieldsRequired(err error) bool {
-	_, ok := err.(ErrBulkTaskFieldsRequired)
+// IsErrBulkTicketFieldsRequired checks if an error is a ErrBulkTicketFieldsRequired.
+func IsErrBulkTicketFieldsRequired(err error) bool {
+	_, ok := err.(ErrBulkTicketFieldsRequired)
 	return ok
 }
 
-func (err ErrBulkTaskFieldsRequired) Error() string {
-	return "Need at least one field when bulk editing tasks"
+func (err ErrBulkTicketFieldsRequired) Error() string {
+	return "Need at least one field when bulk editing tickets"
 }
 
-// ErrCodeBulkTaskFieldsRequired holds the unique world-error code of this error
-const ErrCodeBulkTaskFieldsRequired = 4036
+// ErrCodeBulkTicketFieldsRequired holds the unique world-error code of this error
+const ErrCodeBulkTicketFieldsRequired = 4036
 
 // HTTPError holds the http error description
-func (err ErrBulkTaskFieldsRequired) HTTPError() web.HTTPError {
-	return web.HTTPError{HTTPCode: http.StatusBadRequest, Code: ErrCodeBulkTaskFieldsRequired, Message: "Need at least one field to do bulk editing."}
+func (err ErrBulkTicketFieldsRequired) HTTPError() web.HTTPError {
+	return web.HTTPError{HTTPCode: http.StatusBadRequest, Code: ErrCodeBulkTicketFieldsRequired, Message: "Need at least one field to do bulk editing."}
 }
 
-// ErrNoPermissionToSeeTask represents an error where a user does not have the permission to see a task
-type ErrNoPermissionToSeeTask struct {
-	TaskID int64
-	UserID int64
+// ErrNoPermissionToSeeTicket represents an error where a user does not have the permission to see a ticket
+type ErrNoPermissionToSeeTicket struct {
+	TicketID int64
+	UserID   int64
 }
 
-// IsErrNoPermissionToSeeTask checks if an error is ErrNoPermissionToSeeTask.
-func IsErrNoPermissionToSeeTask(err error) bool {
-	_, ok := err.(ErrNoPermissionToSeeTask)
+// IsErrNoPermissionToSeeTicket checks if an error is ErrNoPermissionToSeeTicket.
+func IsErrNoPermissionToSeeTicket(err error) bool {
+	_, ok := err.(ErrNoPermissionToSeeTicket)
 	return ok
 }
 
-func (err ErrNoPermissionToSeeTask) Error() string {
-	return fmt.Sprintf("User does not have the permission to see the task [TaskID: %v, ID: %v]", err.TaskID, err.UserID)
+func (err ErrNoPermissionToSeeTicket) Error() string {
+	return fmt.Sprintf("User does not have the permission to see the ticket [TicketID: %v, ID: %v]", err.TicketID, err.UserID)
 }
 
-// ErrCodeNoRightToSeeTask holds the unique world-error code of this error
-const ErrCodeNoRightToSeeTask = 4005
+// ErrCodeNoRightToSeeTicket holds the unique world-error code of this error
+const ErrCodeNoRightToSeeTicket = 4005
 
 // HTTPError holds the http error description
-func (err ErrNoPermissionToSeeTask) HTTPError() web.HTTPError {
+func (err ErrNoPermissionToSeeTicket) HTTPError() web.HTTPError {
 	return web.HTTPError{
 		HTTPCode: http.StatusForbidden,
-		Code:     ErrCodeNoRightToSeeTask,
-		Message:  "You don't have the permission to see this task.",
+		Code:     ErrCodeNoRightToSeeTicket,
+		Message:  "You don't have the permission to see this ticket.",
 	}
 }
 
-// ErrParentTaskCannotBeTheSame represents an error where the user tries to set a tasks parent as the same
-type ErrParentTaskCannotBeTheSame struct {
-	TaskID int64
+// ErrParentTicketCannotBeTheSame represents an error where the user tries to set a tickets parent as the same
+type ErrParentTicketCannotBeTheSame struct {
+	TicketID int64
 }
 
-// IsErrParentTaskCannotBeTheSame checks if an error is ErrParentTaskCannotBeTheSame.
-func IsErrParentTaskCannotBeTheSame(err error) bool {
-	_, ok := err.(ErrParentTaskCannotBeTheSame)
+// IsErrParentTicketCannotBeTheSame checks if an error is ErrParentTicketCannotBeTheSame.
+func IsErrParentTicketCannotBeTheSame(err error) bool {
+	_, ok := err.(ErrParentTicketCannotBeTheSame)
 	return ok
 }
 
-func (err ErrParentTaskCannotBeTheSame) Error() string {
-	return fmt.Sprintf("Tried to set a parents task as the same [TaskID: %v]", err.TaskID)
+func (err ErrParentTicketCannotBeTheSame) Error() string {
+	return fmt.Sprintf("Tried to set a parents ticket as the same [TicketID: %v]", err.TicketID)
 }
 
-// ErrCodeParentTaskCannotBeTheSame holds the unique world-error code of this error
-const ErrCodeParentTaskCannotBeTheSame = 4006
+// ErrCodeParentTicketCannotBeTheSame holds the unique world-error code of this error
+const ErrCodeParentTicketCannotBeTheSame = 4006
 
 // HTTPError holds the http error description
-func (err ErrParentTaskCannotBeTheSame) HTTPError() web.HTTPError {
+func (err ErrParentTicketCannotBeTheSame) HTTPError() web.HTTPError {
 	return web.HTTPError{
 		HTTPCode: http.StatusForbidden,
-		Code:     ErrCodeParentTaskCannotBeTheSame,
-		Message:  "You cannot set a parent task to the task itself.",
+		Code:     ErrCodeParentTicketCannotBeTheSame,
+		Message:  "You cannot set a parent ticket to the ticket itself.",
 	}
 }
 
@@ -1107,7 +1107,7 @@ func IsErrInvalidRelationKind(err error) bool {
 }
 
 func (err ErrInvalidRelationKind) Error() string {
-	return fmt.Sprintf("Invalid task relation kind [Kind: %v]", err.Kind)
+	return fmt.Sprintf("Invalid ticket relation kind [Kind: %v]", err.Kind)
 }
 
 // ErrCodeInvalidRelationKind holds the unique world-error code of this error
@@ -1118,15 +1118,15 @@ func (err ErrInvalidRelationKind) HTTPError() web.HTTPError {
 	return web.HTTPError{
 		HTTPCode: http.StatusBadRequest,
 		Code:     ErrCodeInvalidRelationKind,
-		Message:  "The task relation is invalid.",
+		Message:  "The ticket relation is invalid.",
 	}
 }
 
 // ErrRelationAlreadyExists represents an error where the user tries to create an already existing relation
 type ErrRelationAlreadyExists struct {
-	Kind        RelationKind
-	TaskID      int64
-	OtherTaskID int64
+	Kind          RelationKind
+	TicketID      int64
+	OtherTicketID int64
 }
 
 // IsErrRelationAlreadyExists checks if an error is ErrRelationAlreadyExists.
@@ -1136,7 +1136,7 @@ func IsErrRelationAlreadyExists(err error) bool {
 }
 
 func (err ErrRelationAlreadyExists) Error() string {
-	return fmt.Sprintf("Task relation already exists [TaskID: %v, OtherTaskID: %v, Kind: %v]", err.TaskID, err.OtherTaskID, err.Kind)
+	return fmt.Sprintf("Ticket relation already exists [TicketID: %v, OtherTicketID: %v, Kind: %v]", err.TicketID, err.OtherTicketID, err.Kind)
 }
 
 // ErrCodeRelationAlreadyExists holds the unique world-error code of this error
@@ -1147,15 +1147,15 @@ func (err ErrRelationAlreadyExists) HTTPError() web.HTTPError {
 	return web.HTTPError{
 		HTTPCode: http.StatusConflict,
 		Code:     ErrCodeRelationAlreadyExists,
-		Message:  "The task relation already exists.",
+		Message:  "The ticket relation already exists.",
 	}
 }
 
-// ErrRelationDoesNotExist represents an error where a task relation does not exist.
+// ErrRelationDoesNotExist represents an error where a ticket relation does not exist.
 type ErrRelationDoesNotExist struct {
-	Kind        RelationKind
-	TaskID      int64
-	OtherTaskID int64
+	Kind          RelationKind
+	TicketID      int64
+	OtherTicketID int64
 }
 
 // IsErrRelationDoesNotExist checks if an error is ErrRelationDoesNotExist.
@@ -1165,7 +1165,7 @@ func IsErrRelationDoesNotExist(err error) bool {
 }
 
 func (err ErrRelationDoesNotExist) Error() string {
-	return fmt.Sprintf("Task relation does not exist [TaskID: %v, OtherTaskID: %v, Kind: %v]", err.TaskID, err.OtherTaskID, err.Kind)
+	return fmt.Sprintf("Ticket relation does not exist [TicketID: %v, OtherTicketID: %v, Kind: %v]", err.TicketID, err.OtherTicketID, err.Kind)
 }
 
 // ErrCodeRelationDoesNotExist holds the unique world-error code of this error
@@ -1176,121 +1176,121 @@ func (err ErrRelationDoesNotExist) HTTPError() web.HTTPError {
 	return web.HTTPError{
 		HTTPCode: http.StatusNotFound,
 		Code:     ErrCodeRelationDoesNotExist,
-		Message:  "The task relation does not exist.",
+		Message:  "The ticket relation does not exist.",
 	}
 }
 
-// ErrRelationTasksCannotBeTheSame represents an error where the user tries to relate a task with itself
-type ErrRelationTasksCannotBeTheSame struct {
-	TaskID      int64
-	OtherTaskID int64
+// ErrRelationTicketsCannotBeTheSame represents an error where the user tries to relate a ticket with itself
+type ErrRelationTicketsCannotBeTheSame struct {
+	TicketID      int64
+	OtherTicketID int64
 }
 
-// IsErrRelationTasksCannotBeTheSame checks if an error is ErrRelationTasksCannotBeTheSame.
-func IsErrRelationTasksCannotBeTheSame(err error) bool {
-	_, ok := err.(ErrRelationTasksCannotBeTheSame)
+// IsErrRelationTicketsCannotBeTheSame checks if an error is ErrRelationTicketsCannotBeTheSame.
+func IsErrRelationTicketsCannotBeTheSame(err error) bool {
+	_, ok := err.(ErrRelationTicketsCannotBeTheSame)
 	return ok
 }
 
-func (err ErrRelationTasksCannotBeTheSame) Error() string {
-	return fmt.Sprintf("Tried to relate a task with itself [TaskID: %v, OtherTaskID: %v]", err.TaskID, err.OtherTaskID)
+func (err ErrRelationTicketsCannotBeTheSame) Error() string {
+	return fmt.Sprintf("Tried to relate a ticket with itself [TicketID: %v, OtherTicketID: %v]", err.TicketID, err.OtherTicketID)
 }
 
-// ErrCodeRelationTasksCannotBeTheSame holds the unique world-error code of this error
-const ErrCodeRelationTasksCannotBeTheSame = 4010
+// ErrCodeRelationTicketsCannotBeTheSame holds the unique world-error code of this error
+const ErrCodeRelationTicketsCannotBeTheSame = 4010
 
 // HTTPError holds the http error description
-func (err ErrRelationTasksCannotBeTheSame) HTTPError() web.HTTPError {
+func (err ErrRelationTicketsCannotBeTheSame) HTTPError() web.HTTPError {
 	return web.HTTPError{
 		HTTPCode: http.StatusBadRequest,
-		Code:     ErrCodeRelationTasksCannotBeTheSame,
-		Message:  "You cannot relate a task with itself",
+		Code:     ErrCodeRelationTicketsCannotBeTheSame,
+		Message:  "You cannot relate a ticket with itself",
 	}
 }
 
-// ErrTaskAttachmentDoesNotExist represents an error where the user tries to relate a task with itself
-type ErrTaskAttachmentDoesNotExist struct {
-	TaskID       int64
+// ErrTicketAttachmentDoesNotExist represents an error where the user tries to relate a ticket with itself
+type ErrTicketAttachmentDoesNotExist struct {
+	TicketID     int64
 	AttachmentID int64
 	FileID       int64
 }
 
-// IsErrTaskAttachmentDoesNotExist checks if an error is ErrTaskAttachmentDoesNotExist.
-func IsErrTaskAttachmentDoesNotExist(err error) bool {
-	_, ok := err.(ErrTaskAttachmentDoesNotExist)
+// IsErrTicketAttachmentDoesNotExist checks if an error is ErrTicketAttachmentDoesNotExist.
+func IsErrTicketAttachmentDoesNotExist(err error) bool {
+	_, ok := err.(ErrTicketAttachmentDoesNotExist)
 	return ok
 }
 
-func (err ErrTaskAttachmentDoesNotExist) Error() string {
-	return fmt.Sprintf("Task attachment does not exist [TaskID: %d, AttachmentID: %d, FileID: %d]", err.TaskID, err.AttachmentID, err.FileID)
+func (err ErrTicketAttachmentDoesNotExist) Error() string {
+	return fmt.Sprintf("Ticket attachment does not exist [TicketID: %d, AttachmentID: %d, FileID: %d]", err.TicketID, err.AttachmentID, err.FileID)
 }
 
-// ErrCodeTaskAttachmentDoesNotExist holds the unique world-error code of this error
-const ErrCodeTaskAttachmentDoesNotExist = 4011
+// ErrCodeTicketAttachmentDoesNotExist holds the unique world-error code of this error
+const ErrCodeTicketAttachmentDoesNotExist = 4011
 
 // HTTPError holds the http error description
-func (err ErrTaskAttachmentDoesNotExist) HTTPError() web.HTTPError {
+func (err ErrTicketAttachmentDoesNotExist) HTTPError() web.HTTPError {
 	return web.HTTPError{
 		HTTPCode: http.StatusNotFound,
-		Code:     ErrCodeTaskAttachmentDoesNotExist,
-		Message:  "This task attachment does not exist.",
+		Code:     ErrCodeTicketAttachmentDoesNotExist,
+		Message:  "This ticket attachment does not exist.",
 	}
 }
 
-// ErrTaskAttachmentIsTooLarge represents an error where the user tries to relate a task with itself
-type ErrTaskAttachmentIsTooLarge struct {
+// ErrTicketAttachmentIsTooLarge represents an error where the user tries to relate a ticket with itself
+type ErrTicketAttachmentIsTooLarge struct {
 	Size uint64
 }
 
-// IsErrTaskAttachmentIsTooLarge checks if an error is ErrTaskAttachmentIsTooLarge.
-func IsErrTaskAttachmentIsTooLarge(err error) bool {
-	_, ok := err.(ErrTaskAttachmentIsTooLarge)
+// IsErrTicketAttachmentIsTooLarge checks if an error is ErrTicketAttachmentIsTooLarge.
+func IsErrTicketAttachmentIsTooLarge(err error) bool {
+	_, ok := err.(ErrTicketAttachmentIsTooLarge)
 	return ok
 }
 
-func (err ErrTaskAttachmentIsTooLarge) Error() string {
-	return fmt.Sprintf("Task attachment is too large [Size: %d]", err.Size)
+func (err ErrTicketAttachmentIsTooLarge) Error() string {
+	return fmt.Sprintf("Ticket attachment is too large [Size: %d]", err.Size)
 }
 
-// ErrCodeTaskAttachmentIsTooLarge holds the unique world-error code of this error
-const ErrCodeTaskAttachmentIsTooLarge = 4012
+// ErrCodeTicketAttachmentIsTooLarge holds the unique world-error code of this error
+const ErrCodeTicketAttachmentIsTooLarge = 4012
 
 // HTTPError holds the http error description
-func (err ErrTaskAttachmentIsTooLarge) HTTPError() web.HTTPError {
+func (err ErrTicketAttachmentIsTooLarge) HTTPError() web.HTTPError {
 	return web.HTTPError{
 		HTTPCode: http.StatusBadRequest,
-		Code:     ErrCodeTaskAttachmentIsTooLarge,
-		Message:  fmt.Sprintf("The task attachment exceeds the configured file size of %d bytes, filesize was %d", config.FilesMaxSize.GetInt64(), err.Size),
+		Code:     ErrCodeTicketAttachmentIsTooLarge,
+		Message:  fmt.Sprintf("The ticket attachment exceeds the configured file size of %d bytes, filesize was %d", config.FilesMaxSize.GetInt64(), err.Size),
 	}
 }
 
-// ErrTaskAttachmentNotPreviewable represents an error where a preview was requested for an attachment that has none.
-type ErrTaskAttachmentNotPreviewable struct {
+// ErrTicketAttachmentNotPreviewable represents an error where a preview was requested for an attachment that has none.
+type ErrTicketAttachmentNotPreviewable struct {
 	Err error
 }
 
-// IsErrTaskAttachmentNotPreviewable checks if an error is ErrTaskAttachmentNotPreviewable.
-func IsErrTaskAttachmentNotPreviewable(err error) bool {
-	var notPreviewable ErrTaskAttachmentNotPreviewable
+// IsErrTicketAttachmentNotPreviewable checks if an error is ErrTicketAttachmentNotPreviewable.
+func IsErrTicketAttachmentNotPreviewable(err error) bool {
+	var notPreviewable ErrTicketAttachmentNotPreviewable
 	return errors.As(err, &notPreviewable)
 }
 
-func (err ErrTaskAttachmentNotPreviewable) Error() string {
-	return fmt.Sprintf("Task attachment is not previewable: %v", err.Err)
+func (err ErrTicketAttachmentNotPreviewable) Error() string {
+	return fmt.Sprintf("Ticket attachment is not previewable: %v", err.Err)
 }
 
-func (err ErrTaskAttachmentNotPreviewable) Unwrap() error {
+func (err ErrTicketAttachmentNotPreviewable) Unwrap() error {
 	return err.Err
 }
 
-// ErrCodeTaskAttachmentNotPreviewable holds the unique world-error code of this error
-const ErrCodeTaskAttachmentNotPreviewable = 4038
+// ErrCodeTicketAttachmentNotPreviewable holds the unique world-error code of this error
+const ErrCodeTicketAttachmentNotPreviewable = 4038
 
 // HTTPError holds the http error description
-func (err ErrTaskAttachmentNotPreviewable) HTTPError() web.HTTPError {
+func (err ErrTicketAttachmentNotPreviewable) HTTPError() web.HTTPError {
 	return web.HTTPError{
 		HTTPCode: http.StatusUnprocessableEntity,
-		Code:     ErrCodeTaskAttachmentNotPreviewable,
+		Code:     ErrCodeTicketAttachmentNotPreviewable,
 		Message:  "This attachment has no preview.",
 	}
 }
@@ -1305,7 +1305,7 @@ func IsErrInvalidPreviewSize(err error) bool {
 }
 
 func (err ErrInvalidPreviewSize) Error() string {
-	return "Invalid task attachment preview size"
+	return "Invalid ticket attachment preview size"
 }
 
 // ErrCodeInvalidPreviewSize holds the unique world-error code of this error
@@ -1343,7 +1343,7 @@ func (err ErrInvalidSortParam) HTTPError() web.HTTPError {
 	return web.HTTPError{
 		HTTPCode: http.StatusBadRequest,
 		Code:     ErrCodeInvalidSortParam,
-		Message:  fmt.Sprintf("The task sort param '%s' is invalid.", err.SortBy),
+		Message:  fmt.Sprintf("The ticket sort param '%s' is invalid.", err.SortBy),
 	}
 }
 
@@ -1370,144 +1370,144 @@ func (err ErrInvalidSortOrder) HTTPError() web.HTTPError {
 	return web.HTTPError{
 		HTTPCode: http.StatusBadRequest,
 		Code:     ErrCodeInvalidSortOrder,
-		Message:  fmt.Sprintf("The task sort order '%s' is invalid. Allowed is either asc or desc.", err.OrderBy),
+		Message:  fmt.Sprintf("The ticket sort order '%s' is invalid. Allowed is either asc or desc.", err.OrderBy),
 	}
 }
 
-// ErrTaskCommentDoesNotExist represents an error where a task comment does not exist
-type ErrTaskCommentDoesNotExist struct {
-	ID     int64
-	TaskID int64
+// ErrTicketCommentDoesNotExist represents an error where a ticket comment does not exist
+type ErrTicketCommentDoesNotExist struct {
+	ID       int64
+	TicketID int64
 }
 
-// IsErrTaskCommentDoesNotExist checks if an error is ErrTaskCommentDoesNotExist.
-func IsErrTaskCommentDoesNotExist(err error) bool {
-	_, ok := err.(ErrTaskCommentDoesNotExist)
+// IsErrTicketCommentDoesNotExist checks if an error is ErrTicketCommentDoesNotExist.
+func IsErrTicketCommentDoesNotExist(err error) bool {
+	_, ok := err.(ErrTicketCommentDoesNotExist)
 	return ok
 }
 
-func (err ErrTaskCommentDoesNotExist) Error() string {
-	return fmt.Sprintf("Task comment does not exist [ID: %d, TaskID: %d]", err.ID, err.TaskID)
+func (err ErrTicketCommentDoesNotExist) Error() string {
+	return fmt.Sprintf("Ticket comment does not exist [ID: %d, TicketID: %d]", err.ID, err.TicketID)
 }
 
-// ErrCodeTaskCommentDoesNotExist holds the unique world-error code of this error
-const ErrCodeTaskCommentDoesNotExist = 4015
+// ErrCodeTicketCommentDoesNotExist holds the unique world-error code of this error
+const ErrCodeTicketCommentDoesNotExist = 4015
 
 // HTTPError holds the http error description
-func (err ErrTaskCommentDoesNotExist) HTTPError() web.HTTPError {
+func (err ErrTicketCommentDoesNotExist) HTTPError() web.HTTPError {
 	return web.HTTPError{
 		HTTPCode: http.StatusNotFound,
-		Code:     ErrCodeTaskCommentDoesNotExist,
-		Message:  "This task comment does not exist",
+		Code:     ErrCodeTicketCommentDoesNotExist,
+		Message:  "This ticket comment does not exist",
 	}
 }
 
-// ErrInvalidTaskField represents an error where the provided task field is invalid
-type ErrInvalidTaskField struct {
-	TaskField string
+// ErrInvalidTicketField represents an error where the provided ticket field is invalid
+type ErrInvalidTicketField struct {
+	TicketField string
 }
 
-// IsErrInvalidTaskField checks if an error is ErrInvalidTaskField.
-func IsErrInvalidTaskField(err error) bool {
-	_, ok := err.(ErrInvalidTaskField)
+// IsErrInvalidTicketField checks if an error is ErrInvalidTicketField.
+func IsErrInvalidTicketField(err error) bool {
+	_, ok := err.(ErrInvalidTicketField)
 	return ok
 }
 
-func (err ErrInvalidTaskField) Error() string {
-	return fmt.Sprintf("Task Field is invalid [TaskField: %s]", err.TaskField)
+func (err ErrInvalidTicketField) Error() string {
+	return fmt.Sprintf("Ticket Field is invalid [TicketField: %s]", err.TicketField)
 }
 
-// ErrCodeInvalidTaskField holds the unique world-error code of this error
-const ErrCodeInvalidTaskField = 4016
+// ErrCodeInvalidTicketField holds the unique world-error code of this error
+const ErrCodeInvalidTicketField = 4016
 
 // HTTPError holds the http error description
-func (err ErrInvalidTaskField) HTTPError() web.HTTPError {
+func (err ErrInvalidTicketField) HTTPError() web.HTTPError {
 	return web.HTTPError{
 		HTTPCode: http.StatusBadRequest,
-		Code:     ErrCodeInvalidTaskField,
-		Message:  fmt.Sprintf("The task field '%s' is invalid.", err.TaskField),
+		Code:     ErrCodeInvalidTicketField,
+		Message:  fmt.Sprintf("The ticket field '%s' is invalid.", err.TicketField),
 	}
 }
 
-// ErrInvalidTaskFilterComparator represents an error where the provided task field is invalid
-type ErrInvalidTaskFilterComparator struct {
-	Comparator taskFilterComparator
+// ErrInvalidTicketFilterComparator represents an error where the provided ticket field is invalid
+type ErrInvalidTicketFilterComparator struct {
+	Comparator ticketFilterComparator
 }
 
-// IsErrInvalidTaskFilterComparator checks if an error is ErrInvalidTaskFilterComparator.
-func IsErrInvalidTaskFilterComparator(err error) bool {
-	_, ok := err.(ErrInvalidTaskFilterComparator)
+// IsErrInvalidTicketFilterComparator checks if an error is ErrInvalidTicketFilterComparator.
+func IsErrInvalidTicketFilterComparator(err error) bool {
+	_, ok := err.(ErrInvalidTicketFilterComparator)
 	return ok
 }
 
-func (err ErrInvalidTaskFilterComparator) Error() string {
-	return fmt.Sprintf("Task filter comparator is invalid [Comparator: %s]", err.Comparator)
+func (err ErrInvalidTicketFilterComparator) Error() string {
+	return fmt.Sprintf("Ticket filter comparator is invalid [Comparator: %s]", err.Comparator)
 }
 
-// ErrCodeInvalidTaskFilterComparator holds the unique world-error code of this error
-const ErrCodeInvalidTaskFilterComparator = 4017
+// ErrCodeInvalidTicketFilterComparator holds the unique world-error code of this error
+const ErrCodeInvalidTicketFilterComparator = 4017
 
 // HTTPError holds the http error description
-func (err ErrInvalidTaskFilterComparator) HTTPError() web.HTTPError {
+func (err ErrInvalidTicketFilterComparator) HTTPError() web.HTTPError {
 	return web.HTTPError{
 		HTTPCode: http.StatusBadRequest,
-		Code:     ErrCodeInvalidTaskFilterComparator,
-		Message:  fmt.Sprintf("The task filter comparator '%s' is invalid.", err.Comparator),
+		Code:     ErrCodeInvalidTicketFilterComparator,
+		Message:  fmt.Sprintf("The ticket filter comparator '%s' is invalid.", err.Comparator),
 	}
 }
 
-// ErrInvalidTaskFilterConcatinator represents an error where the provided task field is invalid
-type ErrInvalidTaskFilterConcatinator struct {
-	Concatinator taskFilterConcatinator
+// ErrInvalidTicketFilterConcatinator represents an error where the provided ticket field is invalid
+type ErrInvalidTicketFilterConcatinator struct {
+	Concatinator ticketFilterConcatinator
 }
 
-// IsErrInvalidTaskFilterConcatinator checks if an error is ErrInvalidTaskFilterConcatinator.
-func IsErrInvalidTaskFilterConcatinator(err error) bool {
-	_, ok := err.(ErrInvalidTaskFilterConcatinator)
+// IsErrInvalidTicketFilterConcatinator checks if an error is ErrInvalidTicketFilterConcatinator.
+func IsErrInvalidTicketFilterConcatinator(err error) bool {
+	_, ok := err.(ErrInvalidTicketFilterConcatinator)
 	return ok
 }
 
-func (err ErrInvalidTaskFilterConcatinator) Error() string {
-	return fmt.Sprintf("Task filter concatinator is invalid [Concatinator: %s]", err.Concatinator)
+func (err ErrInvalidTicketFilterConcatinator) Error() string {
+	return fmt.Sprintf("Ticket filter concatinator is invalid [Concatinator: %s]", err.Concatinator)
 }
 
-// ErrCodeInvalidTaskFilterConcatinator holds the unique world-error code of this error
-const ErrCodeInvalidTaskFilterConcatinator = 4018
+// ErrCodeInvalidTicketFilterConcatinator holds the unique world-error code of this error
+const ErrCodeInvalidTicketFilterConcatinator = 4018
 
 // HTTPError holds the http error description
-func (err ErrInvalidTaskFilterConcatinator) HTTPError() web.HTTPError {
+func (err ErrInvalidTicketFilterConcatinator) HTTPError() web.HTTPError {
 	return web.HTTPError{
 		HTTPCode: http.StatusBadRequest,
-		Code:     ErrCodeInvalidTaskFilterConcatinator,
-		Message:  fmt.Sprintf("The task filter concatinator '%s' is invalid.", err.Concatinator),
+		Code:     ErrCodeInvalidTicketFilterConcatinator,
+		Message:  fmt.Sprintf("The ticket filter concatinator '%s' is invalid.", err.Concatinator),
 	}
 }
 
-// ErrInvalidTaskFilterValue represents an error where the provided task filter value is invalid
-type ErrInvalidTaskFilterValue struct {
+// ErrInvalidTicketFilterValue represents an error where the provided ticket filter value is invalid
+type ErrInvalidTicketFilterValue struct {
 	Value interface{}
 	Field string
 }
 
-// IsErrInvalidTaskFilterValue checks if an error is ErrInvalidTaskFilterValue.
-func IsErrInvalidTaskFilterValue(err error) bool {
-	_, ok := err.(ErrInvalidTaskFilterValue)
+// IsErrInvalidTicketFilterValue checks if an error is ErrInvalidTicketFilterValue.
+func IsErrInvalidTicketFilterValue(err error) bool {
+	_, ok := err.(ErrInvalidTicketFilterValue)
 	return ok
 }
 
-func (err ErrInvalidTaskFilterValue) Error() string {
-	return fmt.Sprintf("Task filter value is invalid [Value: %v, Field: %s]", err.Value, err.Field)
+func (err ErrInvalidTicketFilterValue) Error() string {
+	return fmt.Sprintf("Ticket filter value is invalid [Value: %v, Field: %s]", err.Value, err.Field)
 }
 
-// ErrCodeInvalidTaskFilterValue holds the unique world-error code of this error
-const ErrCodeInvalidTaskFilterValue = 4019
+// ErrCodeInvalidTicketFilterValue holds the unique world-error code of this error
+const ErrCodeInvalidTicketFilterValue = 4019
 
 // HTTPError holds the http error description
-func (err ErrInvalidTaskFilterValue) HTTPError() web.HTTPError {
+func (err ErrInvalidTicketFilterValue) HTTPError() web.HTTPError {
 	return web.HTTPError{
 		HTTPCode: http.StatusBadRequest,
-		Code:     ErrCodeInvalidTaskFilterValue,
-		Message:  fmt.Sprintf("The task filter value '%s' for field '%s' is invalid.", err.Value, err.Field) + wordConcatenatorHint(err.Value),
+		Code:     ErrCodeInvalidTicketFilterValue,
+		Message:  fmt.Sprintf("The ticket filter value '%s' for field '%s' is invalid.", err.Value, err.Field) + wordConcatenatorHint(err.Value),
 	}
 }
 
@@ -1520,38 +1520,38 @@ func wordConcatenatorHint(value any) string {
 	return ""
 }
 
-// ErrAttachmentDoesNotBelongToTask represents an error where the provided task cover attachment does not belong to the same task
-type ErrAttachmentDoesNotBelongToTask struct {
-	TaskID       int64
+// ErrAttachmentDoesNotBelongToTicket represents an error where the provided ticket cover attachment does not belong to the same ticket
+type ErrAttachmentDoesNotBelongToTicket struct {
+	TicketID     int64
 	AttachmentID int64
 }
 
-// IsErrAttachmentAndCoverMustBelongToTheSameTask checks if an error is ErrAttachmentDoesNotBelongToTask.
-func IsErrAttachmentAndCoverMustBelongToTheSameTask(err error) bool {
-	_, ok := err.(ErrAttachmentDoesNotBelongToTask)
+// IsErrAttachmentAndCoverMustBelongToTheSameTicket checks if an error is ErrAttachmentDoesNotBelongToTicket.
+func IsErrAttachmentAndCoverMustBelongToTheSameTicket(err error) bool {
+	_, ok := err.(ErrAttachmentDoesNotBelongToTicket)
 	return ok
 }
 
-func (err ErrAttachmentDoesNotBelongToTask) Error() string {
-	return fmt.Sprintf("Task attachment and cover image do not belong to the same task [TaskID: %d, AttachmentID: %d]", err.TaskID, err.AttachmentID)
+func (err ErrAttachmentDoesNotBelongToTicket) Error() string {
+	return fmt.Sprintf("Ticket attachment and cover image do not belong to the same ticket [TicketID: %d, AttachmentID: %d]", err.TicketID, err.AttachmentID)
 }
 
-// ErrCodeAttachmentDoesNotBelongToTask holds the unique world-error code of this error
-const ErrCodeAttachmentDoesNotBelongToTask = 4020
+// ErrCodeAttachmentDoesNotBelongToTicket holds the unique world-error code of this error
+const ErrCodeAttachmentDoesNotBelongToTicket = 4020
 
 // HTTPError holds the http error description
-func (err ErrAttachmentDoesNotBelongToTask) HTTPError() web.HTTPError {
+func (err ErrAttachmentDoesNotBelongToTicket) HTTPError() web.HTTPError {
 	return web.HTTPError{
 		HTTPCode: http.StatusBadRequest,
-		Code:     ErrCodeAttachmentDoesNotBelongToTask,
-		Message:  "This attachment does not belong to that task.",
+		Code:     ErrCodeAttachmentDoesNotBelongToTicket,
+		Message:  "This attachment does not belong to that ticket.",
 	}
 }
 
-// ErrUserAlreadyAssigned represents an error where the user is already assigned to this task
+// ErrUserAlreadyAssigned represents an error where the user is already assigned to this ticket
 type ErrUserAlreadyAssigned struct {
-	TaskID int64
-	UserID int64
+	TicketID int64
+	UserID   int64
 }
 
 // IsErrUserAlreadyAssigned checks if an error is ErrUserAlreadyAssigned.
@@ -1561,7 +1561,7 @@ func IsErrUserAlreadyAssigned(err error) bool {
 }
 
 func (err ErrUserAlreadyAssigned) Error() string {
-	return fmt.Sprintf("User is already assigned to task [TaskID: %d, ID: %d]", err.TaskID, err.UserID)
+	return fmt.Sprintf("User is already assigned to ticket [TicketID: %d, ID: %d]", err.TicketID, err.UserID)
 }
 
 // ErrCodeUserAlreadyAssigned holds the unique world-error code of this error
@@ -1572,13 +1572,13 @@ func (err ErrUserAlreadyAssigned) HTTPError() web.HTTPError {
 	return web.HTTPError{
 		HTTPCode: http.StatusBadRequest,
 		Code:     ErrCodeUserAlreadyAssigned,
-		Message:  "This user is already assigned to that task.",
+		Message:  "This user is already assigned to that ticket.",
 	}
 }
 
-// ErrReminderRelativeToMissing represents an error where a task has a relative reminder without reference date
+// ErrReminderRelativeToMissing represents an error where a ticket has a relative reminder without reference date
 type ErrReminderRelativeToMissing struct {
-	TaskID int64
+	TicketID int64
 }
 
 // IsErrReminderRelativeToMissing checks if an error is ErrReminderRelativeToMissing.
@@ -1588,7 +1588,7 @@ func IsErrReminderRelativeToMissing(err error) bool {
 }
 
 func (err ErrReminderRelativeToMissing) Error() string {
-	return fmt.Sprintf("Task [TaskID: %v] has a relative reminder without relative_to", err.TaskID)
+	return fmt.Sprintf("Ticket [TicketID: %v] has a relative reminder without relative_to", err.TicketID)
 }
 
 // ErrCodeRelationDoesNotExist holds the unique world-error code of this error
@@ -1603,64 +1603,64 @@ func (err ErrReminderRelativeToMissing) HTTPError() web.HTTPError {
 	}
 }
 
-// ErrTaskRelationCycle represents an error where the user tries to create an already existing relation
-type ErrTaskRelationCycle struct {
-	Kind        RelationKind
-	TaskID      int64
-	OtherTaskID int64
+// ErrTicketRelationCycle represents an error where the user tries to create an already existing relation
+type ErrTicketRelationCycle struct {
+	Kind          RelationKind
+	TicketID      int64
+	OtherTicketID int64
 }
 
-// IsErrTaskRelationCycle checks if an error is ErrTaskRelationCycle.
-func IsErrTaskRelationCycle(err error) bool {
-	_, ok := err.(ErrTaskRelationCycle)
+// IsErrTicketRelationCycle checks if an error is ErrTicketRelationCycle.
+func IsErrTicketRelationCycle(err error) bool {
+	_, ok := err.(ErrTicketRelationCycle)
 	return ok
 }
 
-func (err ErrTaskRelationCycle) Error() string {
-	return fmt.Sprintf("Task relation cycle detectetd [TaskID: %v, OtherTaskID: %v, Kind: %v]", err.TaskID, err.OtherTaskID, err.Kind)
+func (err ErrTicketRelationCycle) Error() string {
+	return fmt.Sprintf("Ticket relation cycle detectetd [TicketID: %v, OtherTicketID: %v, Kind: %v]", err.TicketID, err.OtherTicketID, err.Kind)
 }
 
-// ErrCodeTaskRelationCycle holds the unique world-error code of this error
-const ErrCodeTaskRelationCycle = 4023
+// ErrCodeTicketRelationCycle holds the unique world-error code of this error
+const ErrCodeTicketRelationCycle = 4023
 
 // HTTPError holds the http error description
-func (err ErrTaskRelationCycle) HTTPError() web.HTTPError {
+func (err ErrTicketRelationCycle) HTTPError() web.HTTPError {
 	return web.HTTPError{
 		HTTPCode: http.StatusConflict,
-		Code:     ErrCodeTaskRelationCycle,
-		Message:  "This task relation would create a cycle.",
+		Code:     ErrCodeTicketRelationCycle,
+		Message:  "This ticket relation would create a cycle.",
 	}
 }
 
-// ErrTaskRelationHierarchyTooLarge represents an error where a task hierarchy is too large to check for cycles
-type ErrTaskRelationHierarchyTooLarge struct {
-	TaskID   int64
-	MaxTasks int
+// ErrTicketRelationHierarchyTooLarge represents an error where a ticket hierarchy is too large to check for cycles
+type ErrTicketRelationHierarchyTooLarge struct {
+	TicketID   int64
+	MaxTickets int
 }
 
-// IsErrTaskRelationHierarchyTooLarge checks if an error is ErrTaskRelationHierarchyTooLarge.
-func IsErrTaskRelationHierarchyTooLarge(err error) bool {
-	var e ErrTaskRelationHierarchyTooLarge
+// IsErrTicketRelationHierarchyTooLarge checks if an error is ErrTicketRelationHierarchyTooLarge.
+func IsErrTicketRelationHierarchyTooLarge(err error) bool {
+	var e ErrTicketRelationHierarchyTooLarge
 	return errors.As(err, &e)
 }
 
-func (err ErrTaskRelationHierarchyTooLarge) Error() string {
-	return fmt.Sprintf("Task hierarchy is too large to check for relation cycles [TaskID: %v, MaxTasks: %v]", err.TaskID, err.MaxTasks)
+func (err ErrTicketRelationHierarchyTooLarge) Error() string {
+	return fmt.Sprintf("Ticket hierarchy is too large to check for relation cycles [TicketID: %v, MaxTickets: %v]", err.TicketID, err.MaxTickets)
 }
 
-// ErrCodeTaskRelationHierarchyTooLarge holds the unique world-error code of this error
-const ErrCodeTaskRelationHierarchyTooLarge = 4041
+// ErrCodeTicketRelationHierarchyTooLarge holds the unique world-error code of this error
+const ErrCodeTicketRelationHierarchyTooLarge = 4041
 
 // HTTPError holds the http error description
-func (err ErrTaskRelationHierarchyTooLarge) HTTPError() web.HTTPError {
+func (err ErrTicketRelationHierarchyTooLarge) HTTPError() web.HTTPError {
 	return web.HTTPError{
 		HTTPCode: http.StatusBadRequest,
-		Code:     ErrCodeTaskRelationHierarchyTooLarge,
-		Message:  fmt.Sprintf("The task hierarchy contains more than %d tasks.", err.MaxTasks),
+		Code:     ErrCodeTicketRelationHierarchyTooLarge,
+		Message:  fmt.Sprintf("The ticket hierarchy contains more than %d tickets.", err.MaxTickets),
 	}
 }
 
-// ErrInvalidFilterExpression represents an error where the task filter expression was invalid
+// ErrInvalidFilterExpression represents an error where the ticket filter expression was invalid
 type ErrInvalidFilterExpression struct {
 	Expression      string
 	ExpressionError error
@@ -1673,7 +1673,7 @@ func IsErrInvalidFilterExpression(err error) bool {
 }
 
 func (err ErrInvalidFilterExpression) Error() string {
-	return fmt.Sprintf("Task filter expression '%s' is invalid [ExpressionError: %v]", err.Expression, err.ExpressionError)
+	return fmt.Sprintf("Ticket filter expression '%s' is invalid [ExpressionError: %v]", err.Expression, err.ExpressionError)
 }
 
 // ErrCodeInvalidFilterExpression holds the unique world-error code of this error
@@ -1761,30 +1761,30 @@ func (err ErrMustHaveProjectViewToSortByPosition) HTTPError() web.HTTPError {
 	}
 }
 
-// ErrInvalidTaskColumn represents an error where the provided task column is invalid
-type ErrInvalidTaskColumn struct {
+// ErrInvalidTicketColumn represents an error where the provided ticket column is invalid
+type ErrInvalidTicketColumn struct {
 	Column string
 }
 
-// IsErrInvalidTaskColumn checks if an error is ErrInvalidTaskColumn.
-func IsErrInvalidTaskColumn(err error) bool {
-	_, ok := err.(ErrInvalidTaskColumn)
+// IsErrInvalidTicketColumn checks if an error is ErrInvalidTicketColumn.
+func IsErrInvalidTicketColumn(err error) bool {
+	_, ok := err.(ErrInvalidTicketColumn)
 	return ok
 }
 
-func (err ErrInvalidTaskColumn) Error() string {
-	return fmt.Sprintf("Task column %s is invalid", err.Column)
+func (err ErrInvalidTicketColumn) Error() string {
+	return fmt.Sprintf("Ticket column %s is invalid", err.Column)
 }
 
-// ErrCodeInvalidTaskColumn holds the unique world-error code of this error
-const ErrCodeInvalidTaskColumn = 4027
+// ErrCodeInvalidTicketColumn holds the unique world-error code of this error
+const ErrCodeInvalidTicketColumn = 4027
 
 // HTTPError holds the http error description
-func (err ErrInvalidTaskColumn) HTTPError() web.HTTPError {
+func (err ErrInvalidTicketColumn) HTTPError() web.HTTPError {
 	return web.HTTPError{
 		HTTPCode: http.StatusBadRequest,
-		Code:     ErrCodeInvalidTaskColumn,
-		Message:  fmt.Sprintf("The task field '%s' is invalid.", err.Column),
+		Code:     ErrCodeInvalidTicketColumn,
+		Message:  fmt.Sprintf("The ticket field '%s' is invalid.", err.Column),
 	}
 }
 
@@ -2093,31 +2093,31 @@ func (err ErrUserDoesNotHaveAccessToProject) HTTPError() web.HTTPError {
 // Label errors
 // =============
 
-// ErrLabelIsAlreadyOnTask represents an error where a label is already bound to a task
-type ErrLabelIsAlreadyOnTask struct {
-	LabelID int64
-	TaskID  int64
+// ErrLabelIsAlreadyOnTicket represents an error where a label is already bound to a ticket
+type ErrLabelIsAlreadyOnTicket struct {
+	LabelID  int64
+	TicketID int64
 }
 
-// IsErrLabelIsAlreadyOnTask checks if an error is ErrLabelIsAlreadyOnTask.
-func IsErrLabelIsAlreadyOnTask(err error) bool {
-	_, ok := err.(ErrLabelIsAlreadyOnTask)
+// IsErrLabelIsAlreadyOnTicket checks if an error is ErrLabelIsAlreadyOnTicket.
+func IsErrLabelIsAlreadyOnTicket(err error) bool {
+	_, ok := err.(ErrLabelIsAlreadyOnTicket)
 	return ok
 }
 
-func (err ErrLabelIsAlreadyOnTask) Error() string {
-	return fmt.Sprintf("Label already exists on task [TaskID: %v, LabelID: %v]", err.TaskID, err.LabelID)
+func (err ErrLabelIsAlreadyOnTicket) Error() string {
+	return fmt.Sprintf("Label already exists on ticket [TicketID: %v, LabelID: %v]", err.TicketID, err.LabelID)
 }
 
-// ErrCodeLabelIsAlreadyOnTask holds the unique world-error code of this error
-const ErrCodeLabelIsAlreadyOnTask = 8001
+// ErrCodeLabelIsAlreadyOnTicket holds the unique world-error code of this error
+const ErrCodeLabelIsAlreadyOnTicket = 8001
 
 // HTTPError holds the http error description
-func (err ErrLabelIsAlreadyOnTask) HTTPError() web.HTTPError {
+func (err ErrLabelIsAlreadyOnTicket) HTTPError() web.HTTPError {
 	return web.HTTPError{
 		HTTPCode: http.StatusBadRequest,
-		Code:     ErrCodeLabelIsAlreadyOnTask,
-		Message:  "This label already exists on the task.",
+		Code:     ErrCodeLabelIsAlreadyOnTicket,
+		Message:  "This label already exists on the ticket.",
 	}
 }
 
@@ -2294,11 +2294,11 @@ func (err ErrCannotRemoveLastBucket) HTTPError() web.HTTPError {
 	}
 }
 
-// ErrBucketLimitExceeded represents an error where a task is being created or moved to a bucket which has its limit already exceeded.
+// ErrBucketLimitExceeded represents an error where a ticket is being created or moved to a bucket which has its limit already exceeded.
 type ErrBucketLimitExceeded struct {
 	BucketID int64
 	Limit    int64
-	TaskID   int64 // may be 0
+	TicketID int64 // may be 0
 }
 
 // IsErrBucketLimitExceeded checks if an error is ErrBucketLimitExceeded.
@@ -2308,7 +2308,7 @@ func IsErrBucketLimitExceeded(err error) bool {
 }
 
 func (err ErrBucketLimitExceeded) Error() string {
-	return fmt.Sprintf("Cannot add a task to this bucket because it would exceed the limit [BucketID: %d, Limit: %d, TaskID: %d]", err.BucketID, err.Limit, err.TaskID)
+	return fmt.Sprintf("Cannot add a ticket to this bucket because it would exceed the limit [BucketID: %d, Limit: %d, TicketID: %d]", err.BucketID, err.Limit, err.TicketID)
 }
 
 // ErrCodeBucketLimitExceeded holds the unique world-error code of this error
@@ -2319,7 +2319,7 @@ func (err ErrBucketLimitExceeded) HTTPError() web.HTTPError {
 	return web.HTTPError{
 		HTTPCode: http.StatusPreconditionFailed,
 		Code:     ErrCodeBucketLimitExceeded,
-		Message:  "You cannot add the task to this bucket as it already exceeded the limit of tasks it can hold.",
+		Message:  "You cannot add the ticket to this bucket as it already exceeded the limit of tickets it can hold.",
 	}
 }
 
@@ -2352,31 +2352,31 @@ func (err *ErrOnlyOneDoneBucketPerProject) HTTPError() web.HTTPError {
 	}
 }
 
-// ErrTaskAlreadyExistsInBucket represents an error where a task already exists in a bucket for a project view
-type ErrTaskAlreadyExistsInBucket struct {
-	TaskID        int64
+// ErrTicketAlreadyExistsInBucket represents an error where a ticket already exists in a bucket for a project view
+type ErrTicketAlreadyExistsInBucket struct {
+	TicketID      int64
 	ProjectViewID int64
 }
 
-// IsErrTaskAlreadyExistsInBucket checks if an error is ErrTaskAlreadyExistsInBucket.
-func IsErrTaskAlreadyExistsInBucket(err error) bool {
-	_, ok := err.(ErrTaskAlreadyExistsInBucket)
+// IsErrTicketAlreadyExistsInBucket checks if an error is ErrTicketAlreadyExistsInBucket.
+func IsErrTicketAlreadyExistsInBucket(err error) bool {
+	_, ok := err.(ErrTicketAlreadyExistsInBucket)
 	return ok
 }
 
-func (err ErrTaskAlreadyExistsInBucket) Error() string {
-	return fmt.Sprintf("Task already exists in a bucket for this project view [TaskID: %d, ProjectViewID: %d]", err.TaskID, err.ProjectViewID)
+func (err ErrTicketAlreadyExistsInBucket) Error() string {
+	return fmt.Sprintf("Ticket already exists in a bucket for this project view [TicketID: %d, ProjectViewID: %d]", err.TicketID, err.ProjectViewID)
 }
 
-// ErrCodeTaskAlreadyExistsInBucket holds the unique world-error code of this error
-const ErrCodeTaskAlreadyExistsInBucket = 10006
+// ErrCodeTicketAlreadyExistsInBucket holds the unique world-error code of this error
+const ErrCodeTicketAlreadyExistsInBucket = 10006
 
 // HTTPError holds the http error description
-func (err ErrTaskAlreadyExistsInBucket) HTTPError() web.HTTPError {
+func (err ErrTicketAlreadyExistsInBucket) HTTPError() web.HTTPError {
 	return web.HTTPError{
 		HTTPCode: http.StatusBadRequest,
-		Code:     ErrCodeTaskAlreadyExistsInBucket,
-		Message:  "This task already exists in a bucket for this project view.",
+		Code:     ErrCodeTicketAlreadyExistsInBucket,
+		Message:  "This ticket already exists in a bucket for this project view.",
 	}
 }
 
@@ -3179,9 +3179,9 @@ func (err ErrTimeEntryDoesNotExist) HTTPError() web.HTTPError {
 }
 
 // ErrTimeEntryInvalidContainer represents an error where a time entry is attached
-// to both a task and a project.
+// to both a ticket and a project.
 type ErrTimeEntryInvalidContainer struct {
-	TaskID    int64
+	TicketID  int64
 	ProjectID int64
 }
 
@@ -3192,7 +3192,7 @@ func IsErrTimeEntryInvalidContainer(err error) bool {
 }
 
 func (err ErrTimeEntryInvalidContainer) Error() string {
-	return fmt.Sprintf("Time entry can be attached to a task or a project, not both [TaskID: %v, ProjectID: %v]", err.TaskID, err.ProjectID)
+	return fmt.Sprintf("Time entry can be attached to a ticket or a project, not both [TicketID: %v, ProjectID: %v]", err.TicketID, err.ProjectID)
 }
 
 // ErrCodeTimeEntryInvalidContainer holds the unique world-error code of this error
@@ -3203,7 +3203,7 @@ func (err ErrTimeEntryInvalidContainer) HTTPError() web.HTTPError {
 	return web.HTTPError{
 		HTTPCode: http.StatusBadRequest,
 		Code:     ErrCodeTimeEntryInvalidContainer,
-		Message:  "A time entry can be attached to a task or a project, not both.",
+		Message:  "A time entry can be attached to a ticket or a project, not both.",
 	}
 }
 
@@ -3230,7 +3230,7 @@ func (err ErrInvalidTimeEntryFilterField) HTTPError() web.HTTPError {
 	return web.HTTPError{
 		HTTPCode: http.StatusBadRequest,
 		Code:     ErrCodeInvalidTimeEntryFilterField,
-		Message:  fmt.Sprintf("The time entry filter field '%s' is invalid. Filterable fields are user_id, task_id, project_id, start_time and end_time.", err.Field),
+		Message:  fmt.Sprintf("The time entry filter field '%s' is invalid. Filterable fields are user_id, ticket_id, project_id, start_time and end_time.", err.Field),
 	}
 }
 

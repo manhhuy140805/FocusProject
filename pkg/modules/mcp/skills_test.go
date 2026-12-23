@@ -61,10 +61,10 @@ func TestLoadSkills_ToolsComeFromTheInstructions(t *testing.T) {
 	}
 	require.Len(t, byName, 4)
 	for name, want := range map[string][]string{
-		"plan-my-day":   {"user_show", "tasks_list", "tasks_bulk_update", "tasks_update"},
-		"tidy-board":    {"projects_list", "project_views_list", "project_view_buckets_tasks_list", "task_bucket_update", "tasks_bulk_update", "task_comments_create"},
-		"brain-dump":    {"user_show", "projects_list", "labels_list", "tasks_list", "tasks_update", "task_comments_create", "tasks_create"},
-		"weekly-review": {"user_show", "tasks_list", "tasks_bulk_update", "tasks_update"},
+		"plan-my-day":   {"user_show", "tickets_list", "tickets_bulk_update", "tickets_update"},
+		"tidy-board":    {"projects_list", "project_views_list", "project_view_buckets_tickets_list", "ticket_bucket_update", "tickets_bulk_update", "ticket_comments_create"},
+		"brain-dump":    {"user_show", "projects_list", "labels_list", "tickets_list", "tickets_update", "ticket_comments_create", "tickets_create"},
+		"weekly-review": {"user_show", "tickets_list", "tickets_bulk_update", "tickets_update"},
 	} {
 		assert.ElementsMatch(t, want, byName[name], name)
 	}
