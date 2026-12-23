@@ -28,7 +28,7 @@ import (
 func TestEnsureDefaultProjectLabels(t *testing.T) {
 	x, err := db.CreateTestEngine()
 	require.NoError(t, err)
-	require.NoError(t, x.Sync2(&Label{}))
+	db.LoadAndAssertFixtures(t)
 
 	const ownerID = int64(987654)
 	t.Cleanup(func() {
