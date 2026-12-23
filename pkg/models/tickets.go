@@ -234,6 +234,9 @@ func (t *Ticket) GetFullIdentifier() string {
 }
 
 func (t *Ticket) GetFrontendURL() string {
+	if t.ProjectID > 0 && t.Index > 0 {
+		return config.ServicePublicURL.GetString() + "projects/" + strconv.FormatInt(t.ProjectID, 10) + "/tickets/" + strconv.FormatInt(t.Index, 10)
+	}
 	return config.ServicePublicURL.GetString() + "tickets/" + strconv.FormatInt(t.ID, 10)
 }
 

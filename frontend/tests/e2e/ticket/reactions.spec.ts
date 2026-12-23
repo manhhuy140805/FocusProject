@@ -51,7 +51,7 @@ test('a reaction added in the ticket detail survives navigating away and back', 
 	await page.locator('.ticket-view nav.subtitle a').first().click()
 	await expect(page).toHaveURL(/\/projects\/1\/\d+/)
 	await page.locator('.tickets .ticket').filter({hasText: ticket.title}).getByText(ticket.title, {exact: true}).click()
-	await expect(page).toHaveURL(new RegExp(`/tickets/${ticket.id}`))
+	await expect(page).toHaveURL(new RegExp(`/projects/${ticket.project_id}/tickets/${ticket.index}`))
 	for (const value of values) {
 		await expect(reactions.locator('.reaction-button').filter({hasText: value})).toBeVisible()
 	}

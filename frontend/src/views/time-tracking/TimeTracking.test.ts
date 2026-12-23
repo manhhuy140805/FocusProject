@@ -46,7 +46,7 @@ async function mountTimeTracking(path = '/time-tracking', features: string[] = [
 		history: createMemoryHistory(),
 		routes: [
 			{path: '/time-tracking', name: 'time-tracking', component: TimeTracking},
-			{path: '/tickets/:id', name: 'ticket.detail', component: {template: '<div />'}},
+			{path: '/tickets/:id', name: 'ticket.detail', component: {template: '<div />'}}, {path: '/projects/:projectId(\\d+)/tickets/:index(\\d+)', name: 'ticket.detail.project', component: {template: '<div />'}},
 			{path: '/projects/:projectId', name: 'project.index', component: {template: '<div />'}},
 		],
 	})

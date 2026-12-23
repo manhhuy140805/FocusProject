@@ -12,6 +12,15 @@ describe('parseTicketAddressFromUrl', () => {
 		vi.unstubAllEnvs()
 	})
 
+	it('parses the canonical project ticket address', () => {
+		expect(parseTicketAddressFromUrl('/projects/3/tickets/97')).toEqual({kind: 'project', projectKey: '3', index: 97})
+		expect(parseTicketAddressFromUrl('http://localhost:3000/projects/3/tickets/97?foo=bar#c')).toEqual({kind: 'project', projectKey: '3', index: 97})
+		expect(parseTicketAddressFromUrl('/projects/3/tickets/0')).toBeNull()
+		expect(parseTicketAddressFromUrl('/projects/3/tickets/abc')).toBeNull()
+		expect(parseTicketAddressFromUrl('/projects/PROJ/tickets/97')).toBeNull()
+		expect(parseTicketAddressFromUrl('/projects/3/tickets/97/edit')).toBeNull()
+	})
+
 	it('parses an absolute same-origin ticket url', () => {
 		expect(parseTicketAddressFromUrl('http://localhost:3000/tickets/123')).toEqual({kind: 'id', id: 123})
 	})
@@ -60,6 +69,7 @@ describe('parseTicketAddressFromUrl', () => {
 		vi.stubEnv('BASE_URL', '/vikunja/')
 		expect(parseTicketAddressFromUrl('http://localhost:3000/vikunja/tickets/7')).toEqual({kind: 'id', id: 7})
 		expect(parseTicketAddressFromUrl('/vikunja/tickets/PROJ-7')).toEqual({kind: 'code', projectKey: 'PROJ', index: 7})
+		expect(parseTicketAddressFromUrl('/vikunja/projects/3/tickets/7')).toEqual({kind: 'project', projectKey: '3', index: 7})
 		expect(parseTicketAddressFromUrl('http://localhost:3000/tickets/7')).toBeNull()
 	})
 

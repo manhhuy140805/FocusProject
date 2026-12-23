@@ -268,16 +268,26 @@ const router = createRouter({
 			},
 		},
 		{
-			// Ticket detail addresses are either the legacy numeric id (/tickets/123)
-			// or the canonical per-project ticket code (/tickets/PROJ-97). The view
-			// canonicalizes legacy addresses to their code once the ticket is known.
+			// Canonical ticket address: /projects/<projectId>/tickets/<ticketNumber>.
+			path: '/projects/:projectId(\\d+)/tickets/:index(\\d+)',
+			name: 'ticket.detail.project',
+			component: () => import('@/views/tickets/TicketDetailView.vue'),
+			props: route => ({
+				projectKey: String(route.params.projectId),
+				index: Number(route.params.index),
+			}),
+		},
+		{
+			// Legacy ticket addresses: numeric id (/tickets/123) and per-project ticket
+			// code (/tickets/PROJ-97). The view canonicalizes them to the project address
+			// once the ticket is known.
 			path: '/tickets/:id',
 			name: 'ticket.detail',
 			component: () => import('@/views/tickets/TicketDetailView.vue'),
 			props: route => {
 				const address = parseTicketAddress(String(route.params.id as string))
 				if (address?.kind === 'code') {
-					return {projectKey: address.projectKey, index: address.index}
+					return {projectKey: address.projectKey, index: address.index, legacy: true}
 				}
 				return {ticketId: address?.id}
 			},

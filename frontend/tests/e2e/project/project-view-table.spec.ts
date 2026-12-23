@@ -87,7 +87,7 @@ test.describe('Project View Table', () => {
 
 		await page.locator('.project-table table.table tbody tr').first().locator('a').first().click()
 
-		await expect(page).toHaveURL(/\/tickets\/\d+/)
+		await expect(page).toHaveURL(/\/projects\/\d+\/tickets\/\d+/)
 	})
 
 	test('Should respect filter query parameter from URL', async ({authenticatedPage: page}) => {

@@ -9051,6 +9051,10 @@ export type TicketsReadByIndexData = {
     };
     query?: {
         /**
+         * Resolve historical ticket-code addresses: look up old-index aliases before the current index.
+         */
+        legacy?: boolean;
+        /**
          * Embed extra data per ticket. Repeatable.
          */
         expand?: Array<'subtickets' | 'buckets' | 'reactions' | 'comments' | 'comment_count' | 'time_entries_count' | 'is_unread'> | null;

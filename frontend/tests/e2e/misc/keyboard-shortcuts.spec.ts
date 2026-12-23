@@ -70,7 +70,7 @@ test.describe('Keyboard layouts', () => {
 		})
 		await expect(row).toBeFocused()
 		await page.keyboard.press('Enter')
-		await expect(page).toHaveURL(new RegExp(`/tickets/${ticket.id}`))
+		await expect(page).toHaveURL(new RegExp(`/projects/${ticket.project_id}/tickets/${ticket.index}`))
 		// The done state lives in the header status control now; the 't'
 		// shortcut toggles it from anywhere in the detail view.
 		const statusControl = page.locator('[data-cy="ticketDetail.statusControl"]')

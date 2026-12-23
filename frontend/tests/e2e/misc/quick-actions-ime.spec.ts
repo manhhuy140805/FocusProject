@@ -41,8 +41,8 @@ test.describe('Quick actions with an IME keyboard', () => {
 		const box = await tickets.nth(1).boundingBox()
 		await page.touchscreen.tap(box!.x + box!.width / 2, box!.y + box!.height / 2)
 
-		// The tapped ticket opens at its canonical per-project ticket code
-		// (/tickets/<project>-<index>); the legacy numeric form redirects there.
-		await expect(page).toHaveURL(/\/tickets\/(\w+-)?6$/)
+		// The tapped ticket opens at its canonical project ticket address
+		// (/projects/<projectId>/tickets/<ticketNumber>); the legacy numeric form redirects there.
+		await expect(page).toHaveURL(/\/projects\/\d+\/tickets\/6$/)
 	})
 })

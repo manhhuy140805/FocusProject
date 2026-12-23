@@ -42,8 +42,9 @@ function getAcceptedBases(): AppBase[] {
 
 // The ticket a `href` addresses when it is this app's ticket detail route (current
 // origin or configured frontend url, base path aware), else null. Accepts the
-// legacy numeric id (/tickets/123) and the canonical ticket code (/tickets/PROJ-97,
-// including the retired two-segment /tickets/3/97 form).
+// canonical project address (/projects/3/tickets/97) as well as the legacy numeric
+// id (/tickets/123) and ticket code (/tickets/PROJ-97, including the retired
+// two-segment /tickets/3/97 form).
 export function parseTicketAddressFromUrl(href: string): TicketAddress | null {
 	if (!href) {
 		return null
@@ -59,6 +60,14 @@ export function parseTicketAddressFromUrl(href: string): TicketAddress | null {
 	for (const base of getAcceptedBases()) {
 		if (url.origin !== base.origin) {
 			continue
+		}
+
+		const projectPrefix = base.pathname + 'projects/'
+		if (url.pathname.startsWith(projectPrefix)) {
+			const parts = url.pathname.slice(projectPrefix.length).replace(/\/+$/, '').split('/')
+			if (parts.length === 3 && /^\d+$/.test(parts[0]) && Number(parts[0]) > 0 && parts[1] === 'tickets' && /^\d+$/.test(parts[2]) && Number(parts[2]) > 0) {
+				return {kind: 'project', projectKey: parts[0], index: Number(parts[2])}
+			}
 		}
 
 		const prefix = base.pathname + 'tickets/'

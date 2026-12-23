@@ -45,9 +45,10 @@ export function createReminderDraft(data: Partial<TicketReminder> = {}): TicketR
 // per-project ticket code (`PROJ-97`, `3-97`). Digits-only always means the
 // legacy id; anything ending in `-<digits>` (or the retired `/` separator)
 // addresses a ticket by its project and ticket index.
-export type TicketAddress = {kind: 'id', id: number} | {kind: 'code', projectKey: string, index: number}
+export type TicketCodeAddress = {kind: 'id', id: number} | {kind: 'code', projectKey: string, index: number}
+export type TicketAddress = TicketCodeAddress | {kind: 'project', projectKey: string, index: number}
 
-export function parseTicketAddress(address: string): TicketAddress | null {
+export function parseTicketAddress(address: string): TicketCodeAddress | null {
 	if (!address || /[/?#]/.test(address)) {
 		return null
 	}
@@ -85,16 +86,14 @@ export function ticketAddressCode(ticket: Pick<Ticket, 'project_id' | 'index' | 
 	return null
 }
 
-// The canonical ticket detail address uses the per-project ticket code
-// (project + index) so URLs stay meaningful within their project. Tickets
-// without a usable index keep the legacy numeric-id address.
+// The canonical ticket detail address is /projects/<projectId>/tickets/<index>.
+// Tickets without a usable index keep the legacy numeric-id address.
 export function ticketRoute(ticket: Pick<Ticket, 'id' | 'project_id' | 'index' | 'identifier'> | null | undefined) {
 	if (!ticket?.id) {
 		return {name: 'home'}
 	}
-	const code = ticketAddressCode(ticket)
-	if (code) {
-		return {name: 'ticket.detail', params: {id: code}}
+	if ((ticket.project_id ?? 0) > 0 && (ticket.index ?? 0) > 0) {
+		return {name: 'ticket.detail.project', params: {projectId: ticket.project_id, index: ticket.index}}
 	}
 	return {name: 'ticket.detail', params: {id: ticket.id}}
 }

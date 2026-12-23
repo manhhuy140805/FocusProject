@@ -82,7 +82,7 @@ test.describe('Project View List', () => {
 
 		await page.locator('.tickets .ticket .tickettext').filter({hasText: tickets[0].title}).first().click()
 
-		await expect(page).toHaveURL(new RegExp(`/tickets/${tickets[0].id}`))
+		await expect(page).toHaveURL(new RegExp(`/projects/${tickets[0].project_id}/tickets/${tickets[0].index}`))
 	})
 
 	test('Should mark overdue tickets with an icon, not only by color', async ({authenticatedPage: page}) => {

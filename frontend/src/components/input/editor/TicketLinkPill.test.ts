@@ -6,7 +6,7 @@ import {QueryClient, VueQueryPlugin} from '@tanstack/vue-query'
 import {ticketKeys} from '@/client/queries/tickets'
 import TicketLinkPill from './TicketLinkPill.vue'
 import {ticketLinkCurrentProjectIdKey} from './ticketLinkContext'
-const sdk = vi.hoisted(() => ({ticketsRead: vi.fn()}))
+const sdk = vi.hoisted(() => ({ticketsRead: vi.fn(), ticketsReadByIndex: vi.fn()}))
 vi.mock('@/client/generated', () => sdk)
 const baseStore = vi.hoisted(() => ({currentProjectId: 0}))
 vi.mock('@/stores/base', () => ({useBaseStore: () => baseStore}))
@@ -17,6 +17,7 @@ let client: QueryClient
 beforeEach(() => {
 	client = new QueryClient({defaultOptions: {queries: {retry: false, staleTime: 60000}}})
 	sdk.ticketsRead.mockReset()
+	sdk.ticketsReadByIndex.mockReset()
 	baseStore.currentProjectId = 0
 	projectList.projects = {}
 })
@@ -108,6 +109,30 @@ it('prefers the project id provided by the surrounding view', async () => {
 	await flushPromises()
 	expect(wrapper.find('.ticket-link-pill__project').exists()).toBe(false)
 })
+it('resolves the canonical project ticket address by index', async () => {
+	sdk.ticketsReadByIndex.mockResolvedValue({data: ticket()})
+	sdk.ticketsRead.mockResolvedValue({data: ticket()})
+	const wrapper = mount(TicketLinkPill, {
+		props: {href: 'http://localhost:3000/projects/3/tickets/12'},
+		global: {plugins: [createPinia(), [VueQueryPlugin, {queryClient: client}]], mocks: {$t: (key: string) => key}, stubs: {TicketGlanceTooltip: {template: '<span><slot /></span>'}, Icon: true}},
+	})
+	await flushPromises()
+	expect(sdk.ticketsReadByIndex).toHaveBeenCalledWith({path: {project: '3', index: 12}})
+	expect(wrapper.text()).toContain('FT-12')
+})
+
+it('resolves a legacy ticket code through the legacy lookup', async () => {
+	sdk.ticketsReadByIndex.mockResolvedValue({data: ticket()})
+	sdk.ticketsRead.mockResolvedValue({data: ticket()})
+	const wrapper = mount(TicketLinkPill, {
+		props: {href: 'http://localhost:3000/tickets/PROJ-12'},
+		global: {plugins: [createPinia(), [VueQueryPlugin, {queryClient: client}]], mocks: {$t: (key: string) => key}, stubs: {TicketGlanceTooltip: {template: '<span><slot /></span>'}, Icon: true}},
+	})
+	await flushPromises()
+	expect(sdk.ticketsReadByIndex).toHaveBeenCalledWith({path: {project: 'PROJ', index: 12}, query: {legacy: true}})
+	expect(wrapper.text()).toContain('FT-12')
+})
+
 it('renders a plain anchor when the fetch fails', async () => {
 	sdk.ticketsRead.mockRejectedValue(new Error('nope'))
 	const wrapper = pill()

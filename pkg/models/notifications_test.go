@@ -149,10 +149,10 @@ func TestUndoneTicketsOverdueNotification_Sections(t *testing.T) {
 
 	projects := map[int64]*Project{7: {ID: 7, Title: "My Project"}}
 	assigned := map[int64]*Ticket{
-		1: {ID: 1, Title: "Assigned ticket", ProjectID: 7, DueDate: time.Now().Add(-1 * time.Hour)},
+		1: {ID: 1, Title: "Assigned ticket", ProjectID: 7, Index: 5, DueDate: time.Now().Add(-1 * time.Hour)},
 	}
 	followed := map[int64]*Ticket{
-		2: {ID: 2, Title: "Followed ticket", ProjectID: 7, DueDate: time.Now().Add(-2 * time.Hour)},
+		2: {ID: 2, Title: "Followed ticket", ProjectID: 7, Index: 6, DueDate: time.Now().Add(-2 * time.Hour)},
 	}
 
 	render := func(t *testing.T, n *UndoneTicketsOverdueNotification) string {
@@ -171,8 +171,8 @@ func TestUndoneTicketsOverdueNotification_Sections(t *testing.T) {
 
 		assert.Contains(t, html, "<strong>Assigned to you</strong>")
 		assert.Contains(t, html, "<strong>Tickets you follow</strong>")
-		assert.Contains(t, html, "https://vikunja.example.com/tickets/1")
-		assert.Contains(t, html, "https://vikunja.example.com/tickets/2")
+		assert.Contains(t, html, "https://vikunja.example.com/projects/7/tickets/5")
+		assert.Contains(t, html, "https://vikunja.example.com/projects/7/tickets/6")
 		assert.Less(t, strings.Index(html, "Assigned to you"), strings.Index(html, "Tickets you follow"))
 	})
 

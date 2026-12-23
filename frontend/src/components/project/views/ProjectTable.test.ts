@@ -78,7 +78,7 @@ async function mountTable() {
 		history: createMemoryHistory(),
 		routes: [
 			{path: '/', name: 'project.view', component: {render: () => null}},
-			{path: '/tickets/:id', name: 'ticket.detail', component: {render: () => null}}, {path: '/tickets/:project/:index', name: 'ticket.detail.byIndex', component: {render: () => null}},
+			{path: '/tickets/:id', name: 'ticket.detail', component: {render: () => null}}, {path: '/projects/:projectId(\\d+)/tickets/:index(\\d+)', name: 'ticket.detail.project', component: {render: () => null}}, {path: '/tickets/:project/:index', name: 'ticket.detail.byIndex', component: {render: () => null}},
 		],
 	})
 	await router.push('/')
@@ -238,8 +238,8 @@ describe('ProjectTable', () => {
 		await wrapper.get('tbody tr').trigger('click')
 		await flushPromises()
 
-		// The detail route carries the per-project ticket code: /tickets/<project>-<index>.
-		expect(router.currentRoute.value.path).toBe('/tickets/1-1')
+		// The detail route carries the project-scoped ticket number.
+		expect(router.currentRoute.value.path).toBe('/projects/1/tickets/1')
 	})
 
 	it('leaves clicks on row controls alone', async () => {

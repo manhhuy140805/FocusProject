@@ -369,7 +369,7 @@ test.describe('Project View Kanban', () => {
 		await expect(page.locator('.kanban .bucket .tickets .ticket').filter({hasText: tickets[0].title})).toBeVisible()
 		await page.locator('.kanban .bucket .tickets .ticket').filter({hasText: tickets[0].title}).click()
 
-		await expect(page).toHaveURL(new RegExp(`/tickets/${tickets[0].id}`), {timeout: 1000})
+		await expect(page).toHaveURL(new RegExp(`/projects/${tickets[0].project_id}/tickets/${tickets[0].index}`), {timeout: 1000})
 	})
 
 	test('Should mark a ticket done when ctrl-clicking its card', async ({authenticatedPage: page, apiContext, userToken}) => {
