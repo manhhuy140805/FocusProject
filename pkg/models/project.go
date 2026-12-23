@@ -1155,6 +1155,10 @@ func CreateProject(s *xorm.Session, project *Project, auth web.Auth, createBackl
 	}
 
 	if createDefaultViews {
+		err = ensureDefaultProjectLabels(s, project.OwnerID)
+		if err != nil {
+			return
+		}
 		err = CreateDefaultViewsForProject(s, project, auth, createBacklogBucket, true)
 		if err != nil {
 			return
