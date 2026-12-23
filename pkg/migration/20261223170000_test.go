@@ -23,11 +23,15 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"xorm.io/xorm/schemas"
 )
 
 func TestMigrateTaskToTicket20261223170000(t *testing.T) {
 	x, err := db.CreateTestEngine()
 	require.NoError(t, err)
+	if x.Dialect().URI().DBType != schemas.SQLITE {
+		t.Skip("creates legacy sqlite tables directly to exercise the upgrade path")
+	}
 
 	cleanupTables := []string{
 		"tasks", "tickets", "task_assignees", "ticket_assignees",

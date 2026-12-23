@@ -1675,7 +1675,7 @@ test.describe('Ticket', () => {
 		})
 
 		test('Loads old checklist data without ticket IDs and generates unique IDs (backwards compatibility)', async ({authenticatedPage: page}) => {
-			// Old checklist HTML format without data-ticket-id attributes
+			// Old checklist HTML format without data-task-id attributes
 			// This simulates data saved before the checkbox persistence fix
 			const tickets = await TicketFactory.create(1, {
 				id: 1,
@@ -1700,8 +1700,8 @@ test.describe('Ticket', () => {
 
 			// Check that unique IDs were generated for each ticket item
 			const ticketIds = await page.evaluate(() => {
-				const items = document.querySelectorAll('.tiptap__editor [data-ticket-id]')
-				return Array.from(items).map(el => el.getAttribute('data-ticket-id'))
+				const items = document.querySelectorAll('.tiptap__editor [data-task-id]')
+				return Array.from(items).map(el => el.getAttribute('data-task-id'))
 			})
 			expect(ticketIds).toHaveLength(3)
 			// All IDs should be unique
