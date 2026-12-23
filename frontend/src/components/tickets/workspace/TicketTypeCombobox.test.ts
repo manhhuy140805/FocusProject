@@ -53,7 +53,7 @@ async function mountCombobox(ticketOverrides: Record<string, unknown> = {}, canW
 		history: createMemoryHistory(),
 		routes: [
 			{path: '/', component: {render: () => null}},
-			{path: '/tickets/:id', name: 'ticket.detail', component: {render: () => null}},
+			{path: '/tickets/:id', name: 'ticket.detail', component: {render: () => null}}, {path: '/projects/:projectId(\\d+)/tickets/:index(\\d+)', name: 'ticket.detail.project', component: {render: () => null}},
 		],
 	})
 	await router.push('/')

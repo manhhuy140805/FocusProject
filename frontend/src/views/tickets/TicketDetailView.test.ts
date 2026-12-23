@@ -68,7 +68,7 @@ async function mountDetail(ticketId = 1, {visited = [], stubs = {}, props, befor
 		history: createMemoryHistory(),
 		routes: [
 			{path: '/', component: {render: () => null}},
-			{path: '/tickets/:id', name: 'ticket.detail', component: {render: () => null}}, {path: '/tickets/:project/:index', name: 'ticket.detail.byIndex', component: {render: () => null}},
+			{path: '/tickets/:id', name: 'ticket.detail', component: {render: () => null}}, {path: '/projects/:projectId(\\d+)/tickets/:index(\\d+)', name: 'ticket.detail.project', component: {render: () => null}}, {path: '/tickets/:project/:index', name: 'ticket.detail.byIndex', component: {render: () => null}},
 			{path: '/projects/:projectId', name: 'project.index', component: {render: () => null}},
 			{path: '/:pathMatch(.*)*', name: 'not-found', component: {render: () => null}},
 		],
@@ -413,11 +413,11 @@ describe('TicketDetailView addresses', () => {
 		}))
 	})
 
-	it('rewrites a legacy numeric address to the canonical ticket code', async () => {
+	it('rewrites a legacy numeric address to the canonical project ticket address', async () => {
 		const wrapper = await mountDetail(1, {visited: ['/tickets/1']})
 
 		await flushPromises()
-		expect(wrapper.vm.$router.currentRoute.value.path).toBe('/tickets/PROJ-97')
+		expect(wrapper.vm.$router.currentRoute.value.path).toBe('/projects/3/tickets/97')
 	})
 
 	it('resolves a ticket-code address through the by-index endpoint', async () => {
@@ -426,6 +426,21 @@ describe('TicketDetailView addresses', () => {
 		await flushPromises()
 		expect(sdk.ticketsReadByIndex).toHaveBeenCalledWith(expect.objectContaining({path: {project: 'PROJ', index: 97}}))
 		expect(sdk.ticketsRead).toHaveBeenCalledWith(expect.objectContaining({path: {ticket: 5}}))
+	})
+
+	it('resolves a legacy ticket-code address through the legacy lookup and rewrites the canonical url', async () => {
+		sdk.ticketsRead.mockImplementation(async ({path}: {path: {ticket: number}}) => ({
+			data: serverTicket(path.ticket, {project_id: 3, index: 2, identifier: 'CNF-2'}),
+		}))
+		sdk.ticketsReadByIndex.mockImplementation(async () => ({
+			data: serverTicket(34, {project_id: 3, index: 2, identifier: 'CNF-2'}),
+		}))
+		const wrapper = await mountDetail(1, {props: {projectKey: '3', index: 17, legacy: true}})
+
+		await flushPromises()
+		expect(sdk.ticketsReadByIndex).toHaveBeenCalledWith(expect.objectContaining({path: {project: '3', index: 17}, query: {legacy: true}}))
+		expect(sdk.ticketsRead).toHaveBeenCalledWith(expect.objectContaining({path: {ticket: 34}}))
+		expect(wrapper.vm.$router.currentRoute.value.path).toBe('/projects/3/tickets/2')
 	})
 
 	it('resolves a ticket-code address from the detail cache without an api call', async () => {

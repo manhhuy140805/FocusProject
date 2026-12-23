@@ -287,11 +287,11 @@ describe('ticket detail addresses', () => {
 		expect(ticketAddressCode({project_id: 0, index: 0, identifier: ''})).toBeNull()
 	})
 
-	it('routes tickets to the single-segment ticket-code address', () => {
+	it('routes tickets to the project-scoped ticket number address', () => {
 		expect(ticketRoute({id: 5, project_id: 3, index: 97, identifier: 'PROJ-97'}))
-			.toEqual({name: 'ticket.detail', params: {id: 'PROJ-97'}})
+			.toEqual({name: 'ticket.detail.project', params: {projectId: 3, index: 97}})
 		expect(ticketRoute({id: 5, project_id: 3, index: 97, identifier: ''}))
-			.toEqual({name: 'ticket.detail', params: {id: '3-97'}})
+			.toEqual({name: 'ticket.detail.project', params: {projectId: 3, index: 97}})
 	})
 
 	it('keeps the legacy numeric address for tickets without an index', () => {

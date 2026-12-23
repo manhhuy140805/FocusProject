@@ -203,7 +203,7 @@ test.describe('Project View Gantt', () => {
 
 		await page.locator('.gantt-container .gantt-row-bars .gantt-bar').dblclick()
 
-		await expect(page).toHaveURL(new RegExp(`/tickets/${tickets[0].id}`))
+		await expect(page).toHaveURL(new RegExp(`/projects/${tickets[0].project_id}/tickets/${tickets[0].index}`))
 	})
 
 	test('Should preserve date range query parameters after opening and leaving a ticket page', async ({authenticatedPage: page}) => {
@@ -221,7 +221,7 @@ test.describe('Project View Gantt', () => {
 
 		// Double-click the ticket to open its detail page
 		await page.locator('.gantt-container .gantt-row-bars .gantt-bar').dblclick()
-		await expect(page).toHaveURL(/\/tickets\//)
+		await expect(page).toHaveURL(/\/projects\/\d+\/tickets\//)
 
 		// Leave the ticket page via the back button
 		await page.locator('.ticket-view .back-button').click()

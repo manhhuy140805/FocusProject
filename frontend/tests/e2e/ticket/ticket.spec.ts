@@ -196,7 +196,7 @@ test.describe('Ticket', () => {
 			await loadTicketsPromise
 			await page.locator('.list-view .ticket').first().locator('a.ticket-link').click()
 			await expect(page.locator('.ticket-view')).toBeVisible()
-			await expect(page).toHaveURL(/\/tickets\/\d+/)
+			await expect(page).toHaveURL(/\/projects\/\d+\/tickets\/\d+/)
 			await page.locator('.ticket-view .back-button').click()
 			await expect(page).toHaveURL(/\/projects\/1\/\d+/)
 		})
@@ -210,7 +210,7 @@ test.describe('Ticket', () => {
 			await loadTicketsPromise
 			await page.locator('tbody tr').first().locator('a').first().click()
 			await expect(page.locator('.ticket-view')).toBeVisible()
-			await expect(page).toHaveURL(/\/tickets\/\d+/)
+			await expect(page).toHaveURL(/\/projects\/\d+\/tickets\/\d+/)
 			await page.locator('.ticket-view .back-button').click()
 			await expect(page).toHaveURL(/\/projects\/1\/\d+/)
 		})
@@ -237,7 +237,7 @@ test.describe('Ticket', () => {
 			await ticketLocator.click()
 			// The ticket detail always opens as a dedicated page with a back button
 			await expect(page.locator('.ticket-view .back-button')).toBeVisible()
-			await expect(page).toHaveURL(/\/tickets\/\d+/)
+			await expect(page).toHaveURL(/\/projects\/\d+\/tickets\/\d+/)
 			await page.locator('.ticket-view .back-button').click()
 			await expect(page).toHaveURL(/\/projects\/\d+\/\d+/)
 		})
@@ -263,7 +263,7 @@ test.describe('Ticket', () => {
 			await expect(ticketLocator).toBeVisible({timeout: 10000})
 			await ticketLocator.click()
 			await expect(page.locator('.ticket-view .back-button')).toBeVisible()
-			await expect(page).toHaveURL(/\/tickets\/\d+/)
+			await expect(page).toHaveURL(/\/projects\/\d+\/tickets\/\d+/)
 		})
 
 		test('Shows a 404 page for nonexisting tickets', async ({authenticatedPage: page}) => {
@@ -1445,7 +1445,7 @@ test.describe('Ticket', () => {
 			await page.goto(`/projects/${projects[0].id}/4`)
 			await page.locator('.bucket .ticket').filter({hasText: tickets[0].title}).click()
 			await expect(page.locator('.ticket-view')).toBeVisible()
-			await expect(page).toHaveURL(`/tickets/${projects[0].id}-${tickets[0].index}`)
+			await expect(page).toHaveURL(`/projects/${projects[0].id}/tickets/${tickets[0].index}`)
 
 			const fileChooserPromise = page.waitForEvent('filechooser')
 			await clickTicketAction(page, 'Add attachments')
@@ -1455,7 +1455,7 @@ test.describe('Ticket', () => {
 
 			await uploadAttachmentAndVerify(page, tickets[0].id)
 			await expect(page.locator('.ticket-view')).toBeVisible()
-			await expect(page).toHaveURL(`/tickets/${projects[0].id}-${tickets[0].index}`)
+			await expect(page).toHaveURL(`/projects/${projects[0].id}/tickets/${tickets[0].index}`)
 		})
 
 		test('Escape closes a menu or picker in the ticket detail without navigating', async ({authenticatedPage: page}) => {
@@ -1484,7 +1484,7 @@ test.describe('Ticket', () => {
 			await page.keyboard.press('Escape')
 			await expect(datepicker).toBeHidden()
 			await expect(page.locator('.ticket-view')).toBeVisible()
-			await expect(page).toHaveURL(`/tickets/${projects[0].id}-${tickets[0].index}`)
+			await expect(page).toHaveURL(`/projects/${projects[0].id}/tickets/${tickets[0].index}`)
 		})
 
 		test('Opens a PDF attachment in a preview modal', async ({authenticatedPage: page}) => {

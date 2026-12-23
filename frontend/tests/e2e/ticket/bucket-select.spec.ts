@@ -42,7 +42,7 @@ test.describe('Ticket Bucket Select', () => {
 		await page.goto(`/projects/${project.id}/${view.id}`)
 		await expect(page.locator('.kanban .bucket .tickets .ticket').filter({hasText: ticket.title})).toBeVisible()
 		await page.locator('.kanban .bucket .tickets .ticket').filter({hasText: ticket.title}).click()
-		await expect(page).toHaveURL(new RegExp(`/tickets/${ticket.id}`))
+		await expect(page).toHaveURL(new RegExp(`/projects/${ticket.project_id}/tickets/${ticket.index}`))
 
 		await expect(page.locator('.ticket-view .subtitle')).toContainText(buckets[0].title)
 	})
@@ -53,7 +53,7 @@ test.describe('Ticket Bucket Select', () => {
 		await page.goto(`/projects/${project.id}/${view.id}`)
 		await expect(page.locator('.kanban .bucket .tickets .ticket').filter({hasText: ticket.title})).toBeVisible()
 		await page.locator('.kanban .bucket .tickets .ticket').filter({hasText: ticket.title}).click()
-		await expect(page).toHaveURL(new RegExp(`/tickets/${ticket.id}`))
+		await expect(page).toHaveURL(new RegExp(`/projects/${ticket.project_id}/tickets/${ticket.index}`))
 
 		// Click the bucket name to open the dropdown
 		await page.locator('.ticket-view .subtitle .bucket-name').click()
@@ -83,7 +83,7 @@ test.describe('Ticket Bucket Select', () => {
 
 		await page.goto(`/projects/${projects[0].id}/${views[0].id}`)
 		await page.locator('.tickets .ticket').filter({hasText: tickets[0].title}).click()
-		await expect(page).toHaveURL(new RegExp(`/tickets/${tickets[0].id}`))
+		await expect(page).toHaveURL(new RegExp(`/projects/${tickets[0].project_id}/tickets/${tickets[0].index}`))
 
 		await expect(page.locator('.ticket-view .subtitle .bucket-name')).not.toBeVisible()
 	})
@@ -147,7 +147,7 @@ test.describe('Ticket Bucket Select', () => {
 
 			await page.goto(`/projects/${project.id}/${listView.id}`)
 			await page.locator('.tickets .ticket').filter({hasText: ticket.title}).click()
-			await expect(page).toHaveURL(new RegExp(`/tickets/${ticket.id}`))
+			await expect(page).toHaveURL(new RegExp(`/projects/${ticket.project_id}/tickets/${ticket.index}`))
 
 			await expect(page.locator('.ticket-view .subtitle .bucket-name')).not.toBeVisible()
 		})
@@ -158,7 +158,7 @@ test.describe('Ticket Bucket Select', () => {
 			await page.goto(`/projects/${project.id}/${kanbanView1.id}`)
 			await expect(page.locator('.kanban .bucket .tickets .ticket').filter({hasText: ticket.title})).toBeVisible()
 			await page.locator('.kanban .bucket .tickets .ticket').filter({hasText: ticket.title}).click()
-			await expect(page).toHaveURL(new RegExp(`/tickets/${ticket.id}`))
+			await expect(page).toHaveURL(new RegExp(`/projects/${ticket.project_id}/tickets/${ticket.index}`))
 
 			await expect(page.locator('.ticket-view .subtitle')).toContainText(bucketsView1[0].title)
 			await page.locator('.ticket-view .subtitle .bucket-name').click()
@@ -174,7 +174,7 @@ test.describe('Ticket Bucket Select', () => {
 			await page.goto(`/projects/${project.id}/${kanbanView2.id}`)
 			await expect(page.locator('.kanban .bucket .tickets .ticket').filter({hasText: ticket.title})).toBeVisible()
 			await page.locator('.kanban .bucket .tickets .ticket').filter({hasText: ticket.title}).click()
-			await expect(page).toHaveURL(new RegExp(`/tickets/${ticket.id}`))
+			await expect(page).toHaveURL(new RegExp(`/projects/${ticket.project_id}/tickets/${ticket.index}`))
 
 			await expect(page.locator('.ticket-view .subtitle')).toContainText(bucketsView2[0].title)
 			await page.locator('.ticket-view .subtitle .bucket-name').click()
@@ -191,7 +191,7 @@ test.describe('Ticket Bucket Select', () => {
 		await page.goto(`/projects/${project.id}/${view.id}`)
 		await expect(page.locator('.kanban .bucket .tickets .ticket').filter({hasText: ticket.title})).toBeVisible()
 		await page.locator('.kanban .bucket .tickets .ticket').filter({hasText: ticket.title}).click()
-		await expect(page).toHaveURL(new RegExp(`/tickets/${ticket.id}`))
+		await expect(page).toHaveURL(new RegExp(`/projects/${ticket.project_id}/tickets/${ticket.index}`))
 
 		await page.locator('.ticket-view .subtitle .bucket-name').click()
 		const dropdownMenu = page.locator('.ticket-view .subtitle .dropdown-menu')
@@ -220,7 +220,7 @@ test.describe('Ticket Bucket Select', () => {
 		await page.goto(`/projects/${project.id}/${view.id}`)
 		await expect(page.locator('.kanban .bucket .tickets .ticket').filter({hasText: ticket.title})).toBeVisible()
 		await page.locator('.kanban .bucket .tickets .ticket').filter({hasText: ticket.title}).click()
-		await expect(page).toHaveURL(new RegExp(`/tickets/${ticket.id}`))
+		await expect(page).toHaveURL(new RegExp(`/projects/${ticket.project_id}/tickets/${ticket.index}`))
 
 		const removeButtons = page.locator('.ticket-view .property-assignees .remove-assignee')
 		await expect(removeButtons).toHaveCount(users.length)
@@ -260,7 +260,7 @@ test.describe('Ticket Bucket Select', () => {
 		await page.goto(`/projects/${project.id}/${view.id}`)
 		await expect(page.locator('.kanban .bucket .tickets .ticket').filter({hasText: ticket.title})).toBeVisible()
 		await page.locator('.kanban .bucket .tickets .ticket').filter({hasText: ticket.title}).click()
-		await expect(page).toHaveURL(new RegExp(`/tickets/${ticket.id}`))
+		await expect(page).toHaveURL(new RegExp(`/projects/${ticket.project_id}/tickets/${ticket.index}`))
 
 		// Change the bucket
 		await page.locator('.ticket-view .subtitle .bucket-name').click()

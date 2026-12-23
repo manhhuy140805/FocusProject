@@ -73,7 +73,7 @@ async function mountHeader(overrides: Record<string, unknown> = {}) {
 		history: createMemoryHistory(),
 		routes: [
 			{path: '/', component: {render: () => null}},
-			{path: '/tickets/:id', name: 'ticket.detail', component: {render: () => null}}, {path: '/tickets/:project/:index', name: 'ticket.detail.byIndex', component: {render: () => null}},
+			{path: '/tickets/:id', name: 'ticket.detail', component: {render: () => null}}, {path: '/projects/:projectId(\\d+)/tickets/:index(\\d+)', name: 'ticket.detail.project', component: {render: () => null}}, {path: '/tickets/:project/:index', name: 'ticket.detail.byIndex', component: {render: () => null}},
 			{path: '/projects/:projectId', name: 'project.index', component: {render: () => null}},
 		],
 	})
@@ -128,8 +128,8 @@ describe('TicketHeader', () => {
 		await flushPromises()
 
 		expect(copy).toHaveBeenCalledOnce()
-		// The canonical link uses the per-project ticket code.
-		expect(copy.mock.calls[0]![0]).toBe(new URL('/tickets/7-7', window.location.origin).href)
+		// The canonical link uses the project-scoped ticket number.
+		expect(copy.mock.calls[0]![0]).toBe(new URL('/projects/7/tickets/7', window.location.origin).href)
 		expect(message.success).toHaveBeenCalledWith({message: 'ticket.detail.linkCopied'})
 	})
 

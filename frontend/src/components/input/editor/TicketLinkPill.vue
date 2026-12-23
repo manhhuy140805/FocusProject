@@ -43,7 +43,7 @@ import {computed, inject} from 'vue'
 import {useQuery} from '@tanstack/vue-query'
 
 import type {TicketResponse} from '@/client/queries/tickets'
-import {ticketIdByIndexQuery} from '@/client/queries/tickets'
+import {ticketIdByIndexQuery, ticketIdByLegacyIndexQuery} from '@/client/queries/tickets'
 import {getTicketIdentifier} from '@/helpers/ticket'
 import {getProjectTitle} from '@/helpers/getProjectTitle'
 import {parseTicketAddressFromUrl} from '@/helpers/parseTicketIdFromUrl'
@@ -74,27 +74,36 @@ const providedProjectId = inject(ticketLinkCurrentProjectIdKey, null)
 
 const currentProjectId = computed(() => providedProjectId?.value ?? (baseStore.currentProjectId || undefined))
 
-// Ticket links carry either the legacy numeric id (/tickets/5) or the canonical
-// ticket code (/tickets/PROJ-97); the code resolves to the id once, shared by
-// every pill for the same ticket.
+// Ticket links carry the project address (/projects/3/tickets/97), a legacy
+// numeric id (/tickets/5) or a legacy ticket code (/tickets/PROJ-97). Legacy
+// codes resolve through the alias table because indexes were renumbered.
 const address = computed(() => parseTicketAddressFromUrl(props.href))
-const byIndex = useQuery(computed(() => ({
-	...ticketIdByIndexQuery(
+const legacyQuery = useQuery(computed(() => ({
+	...ticketIdByLegacyIndexQuery(
 		address.value?.kind === 'code' ? address.value.projectKey : '',
 		address.value?.kind === 'code' ? address.value.index : 0,
 	),
 	enabled: address.value?.kind === 'code',
 })))
+const projectQuery = useQuery(computed(() => ({
+	...ticketIdByIndexQuery(
+		address.value?.kind === 'project' ? address.value.projectKey : '',
+		address.value?.kind === 'project' ? address.value.index : 0,
+	),
+	enabled: address.value?.kind === 'project',
+})))
+const byIndexError = computed(() => legacyQuery.isError.value || projectQuery.isError.value)
 const taskId = computed(() => {
 	if (address.value?.kind === 'id') return address.value.id
-	if (address.value?.kind === 'code') return byIndex.data.value ?? null
+	if (address.value?.kind === 'code') return legacyQuery.data.value ?? null
+	if (address.value?.kind === 'project') return projectQuery.data.value ?? null
 	return null
 })
 const query = useTicket(() => taskId.value ?? 0)
 const state = computed<PillState>(() => {
 	if (address.value === null) return {status: 'invalid'}
 	if (taskId.value === null) {
-		return {status: byIndex.isError.value ? 'error' : 'loading'}
+		return {status: byIndexError.value ? 'error' : 'loading'}
 	}
 	if (query.data.value) return {status: 'loaded', ticket: query.data.value}
 	return {status: query.isError.value ? 'error' : 'loading'}

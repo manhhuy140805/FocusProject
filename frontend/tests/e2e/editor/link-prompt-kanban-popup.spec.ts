@@ -42,7 +42,7 @@ test.describe('Editor link prompt in the ticket page opened from Kanban', () => 
 		const card = page.locator('.kanban .bucket .tickets .ticket').filter({hasText: tickets[0].title})
 		await expect(card).toBeVisible()
 		await card.click()
-		await expect(page).toHaveURL(new RegExp(`/tickets/${tickets[0].id}`))
+		await expect(page).toHaveURL(new RegExp(`/projects/${tickets[0].project_id}/tickets/${tickets[0].index}`))
 
 		const description = page.locator('.details.content.description')
 		const editButton = description.locator('.tiptap button.done-edit').filter({hasText: 'Edit'})
@@ -93,7 +93,7 @@ test.describe('Editor link prompt in the ticket page opened from Kanban', () => 
 		const card = page.locator('.kanban .bucket .tickets .ticket').filter({hasText: tickets[0].title})
 		await expect(card).toBeVisible()
 		await card.click()
-		await expect(page).toHaveURL(new RegExp(`/tickets/${tickets[0].id}`))
+		await expect(page).toHaveURL(new RegExp(`/projects/${tickets[0].project_id}/tickets/${tickets[0].index}`))
 
 		const description = page.locator('.details.content.description')
 		const editButton = description.locator('.tiptap button.done-edit').filter({hasText: 'Edit'})
@@ -114,6 +114,6 @@ test.describe('Editor link prompt in the ticket page opened from Kanban', () => 
 		// The prompt is gone, and the ticket page stays open.
 		await expect(urlInput).toBeHidden()
 		await expect(page.locator('.ticket-view')).toBeVisible()
-		await expect(page).toHaveURL(new RegExp(`/tickets/${tickets[0].id}`))
+		await expect(page).toHaveURL(new RegExp(`/projects/${tickets[0].project_id}/tickets/${tickets[0].index}`))
 	})
 })

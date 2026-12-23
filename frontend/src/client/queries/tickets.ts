@@ -197,6 +197,16 @@ export async function fetchTicketIdByIndex(project: string, index: number): Prom
 	return result.data.id
 }
 
+// Resolves an old ticket-code address (/tickets/PROJ-97) after tickets were
+// renumbered: historical indexes are looked up through their aliases first.
+export async function fetchTicketIdByLegacyIndex(project: string, index: number): Promise<number> {
+	const result = await ticketsReadByIndex({path: {project, index}, query: {legacy: true}})
+	if (result.data.id == null) {
+		throw new Error(`Ticket index ${index} not found in project ${project}`)
+	}
+	return result.data.id
+}
+
 // Resolves a ticket-code address (/tickets/PROJ-97) to the numeric ticket id for
 // readers that only take an id, e.g. ticket link pills. Its own query key so
 // many pills for the same ticket share one lookup.
@@ -204,6 +214,14 @@ export function ticketIdByIndexQuery(project: string, index: number) {
 	return queryOptions({
 		queryKey: [...ticketKeyRoot, 'id-by-index', project, index] as const,
 		queryFn: () => fetchTicketIdByIndex(project, index),
+	})
+}
+
+// Historical ticket-code lookup: old indexes resolve through the alias table.
+export function ticketIdByLegacyIndexQuery(project: string, index: number) {
+	return queryOptions({
+		queryKey: [...ticketKeyRoot, 'id-by-legacy-index', project, index] as const,
+		queryFn: () => fetchTicketIdByLegacyIndex(project, index),
 	})
 }
 

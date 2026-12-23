@@ -387,6 +387,37 @@ func TestHumaTicket_ReadByIndexAliases(t *testing.T) {
 			assert.Empty(t, rec.Header().Get("Location"))
 		}
 	})
+
+	t.Run("legacy lookup resolves old indexes through aliases", func(t *testing.T) {
+		rec := get("/api/v2/projects/3/tickets/by-index/90?legacy=true")
+		require.Equal(t, http.StatusOK, rec.Code, "body: %s", rec.Body.String())
+		assert.Contains(t, rec.Body.String(), `"id":1`)
+		assert.Contains(t, rec.Body.String(), `"index":1`)
+		assert.Empty(t, rec.Header().Get("Location"))
+	})
+
+	t.Run("legacy lookup without an alias falls back to the current index", func(t *testing.T) {
+		rec := get("/api/v2/projects/1/tickets/by-index/3?legacy=true")
+		require.Equal(t, http.StatusOK, rec.Code, "body: %s", rec.Body.String())
+		assert.Contains(t, rec.Body.String(), `"id":3`)
+	})
+
+	t.Run("legacy lookup prefers an alias over the current index", func(t *testing.T) {
+		// Fixture alias 1/1 -> 13 points to a ticket in an unreadable project.
+		rec := get("/api/v2/projects/1/tickets/by-index/1?legacy=true")
+		assert.Equal(t, http.StatusForbidden, rec.Code, "body: %s", rec.Body.String())
+	})
+
+	t.Run("legacy lookup checks permission on the source project first", func(t *testing.T) {
+		rec := get("/api/v2/projects/4/tickets/by-index/90?legacy=true")
+		assert.Equal(t, http.StatusForbidden, rec.Code, "body: %s", rec.Body.String())
+		assert.Empty(t, rec.Header().Get("Location"))
+	})
+
+	t.Run("legacy lookup without alias or current ticket returns not found", func(t *testing.T) {
+		rec := get("/api/v2/projects/3/tickets/by-index/999?legacy=true")
+		assert.Equal(t, http.StatusNotFound, rec.Code, "body: %s", rec.Body.String())
+	})
 }
 
 func TestHumaTicket_ReadByIndexOpenAPI(t *testing.T) {

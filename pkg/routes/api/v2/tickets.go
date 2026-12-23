@@ -164,6 +164,7 @@ type ticketReadByIndexResponse struct {
 func ticketsReadByIndex(ctx context.Context, in *struct {
 	Project string   `path:"project" doc:"A numeric project id or a textual project identifier (e.g. \"PROJ\")."`
 	Index   int64    `path:"index" doc:"The per-project ticket index."`
+	Legacy  bool     `query:"legacy" doc:"Resolve historical ticket-code addresses: look up old-index aliases before the current index."`
 	Expand  []string `query:"expand,explode" enum:"subtickets,buckets,reactions,comments,comment_count,time_entries_count,is_unread" doc:"Embed extra data per ticket. Repeatable."`
 	Format  string   `query:"format" enum:"html,markdown" doc:"How rich-text fields are exchanged. See the API description."`
 	conditional.Params
@@ -179,6 +180,42 @@ func ticketsReadByIndex(ctx context.Context, in *struct {
 	projectID, err := resolveProjectIdentifier(a, in.Project)
 	if err != nil {
 		return nil, err
+	}
+
+	if in.Legacy {
+		s := db.NewSession()
+		ticketID, aliasErr := models.GetTicketIDByIndexAlias(s, projectID, in.Index)
+		if aliasErr == nil {
+			canReadProject, _, err := (&models.Project{ID: projectID}).CanRead(s, a)
+			s.Close()
+			if err != nil {
+				return nil, translateDomainError(err)
+			}
+			if !canReadProject {
+				return nil, errReadForbidden(a)
+			}
+			ticket := &models.Ticket{ID: ticketID, Expand: expand}
+			maxPermission, err := handler.DoReadOne(ctx, ticket, a)
+			if err != nil {
+				return nil, translateDomainError(err)
+			}
+			body := &ticketReadOneBody{Ticket: *ticket, MaxPermission: models.Permission(maxPermission)}
+			convertTicketsToMarkdown(ctx, &body.Ticket)
+			response, err := conditionalReadResponse(&in.Params, body, ticket.Updated, maxPermission)
+			if err != nil {
+				return nil, err
+			}
+			return &ticketReadByIndexResponse{
+				Status: http.StatusOK,
+				ETag:   response.ETag,
+				Body:   response.Body,
+			}, nil
+		}
+		if !models.IsErrTicketDoesNotExist(aliasErr) {
+			s.Close()
+			return nil, translateDomainError(aliasErr)
+		}
+		s.Close()
 	}
 
 	ticket := &models.Ticket{ProjectID: projectID, Index: in.Index, Expand: expand}

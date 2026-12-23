@@ -435,7 +435,7 @@ func (n *UndoneTicketsOverdueNotification) overdueSection(lang, heading string, 
 	section := "**" + i18n.T(lang, heading) + "**\n"
 	for _, ticket := range sortedTickets {
 		until := time.Until(ticket.DueDate).Round(1*time.Hour) * -1
-		section += `* [` + notifications.EscapeMarkdown(ticket.Title) + `](` + config.ServicePublicURL.GetString() + "tickets/" + strconv.FormatInt(ticket.ID, 10) + `) (` + notifications.EscapeMarkdown(n.Projects[ticket.ProjectID].Title) + `), ` + i18n.T(lang, "notifications.ticket.overdue.overdue", getOverdueSinceString(until, n.User.Language)) + "\n"
+		section += `* [` + notifications.EscapeMarkdown(ticket.Title) + `](` + ticket.GetFrontendURL() + `) (` + notifications.EscapeMarkdown(n.Projects[ticket.ProjectID].Title) + `), ` + i18n.T(lang, "notifications.ticket.overdue.overdue", getOverdueSinceString(until, n.User.Language)) + "\n"
 	}
 
 	return section

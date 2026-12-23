@@ -198,10 +198,10 @@ import {useDebounceFn, useElementSize, useIntersectionObserver, useMutationObser
 import {klona} from 'klona/lite'
 
 import {useTicket} from '@/composables/useTicket'
-import {fetchTicketIdByIndex} from '@/client/queries/tickets'
+import {fetchTicketIdByIndex, fetchTicketIdByLegacyIndex} from '@/client/queries/tickets'
 import {findCachedTicketIdByKey} from '@/client/queries/ticketCache'
 import {useQueryClient} from '@tanstack/vue-query'
-import {createTicketDraft, mergeTicket, ticketAddressCode} from '@/helpers/ticket'
+import {createTicketDraft, mergeTicket, ticketRoute} from '@/helpers/ticket'
 
 import type {Ticket as ITicket} from '@/client/generated'
 import type {ProjectResponse} from '@/client/queries/projects'
@@ -259,6 +259,7 @@ const props = defineProps<{
 	ticketId?: number,
 	projectKey?: string,
 	index?: number,
+	legacy?: boolean,
 }>()
 
 const router = useRouter()
@@ -583,22 +584,28 @@ function resetSections() {
 // regular ticket query takes over; failures mirror the by-id error handling
 // (missing tickets go to the not-found page).
 watch(
-	() => [props.projectKey, props.index] as const,
-	async ([projectKey, index]) => {
+	() => [props.projectKey, props.index, props.legacy] as const,
+	async ([projectKey, index, legacy]) => {
 		if (!projectKey || !index || props.ticketId) {
 			return
 		}
-		// The caches come first: a ticket opened right before (for example a
-		// canonicalization replace away from its legacy numeric address) is
-		// already known, and trashed projects' read endpoints 404 so the API
-		// could not resolve those addresses at all.
-		const cachedId = findCachedTicketIdByKey(queryClient, projectKey, index)
-		if (cachedId !== undefined) {
-			resolvedTicketId.value = cachedId
-			return
+		// The caches come first for current addresses: a ticket opened right before
+		// (for example a canonicalization replace away from its legacy numeric
+		// address) is already known, and trashed projects' read endpoints 404 so the
+		// API could not resolve those addresses at all. Legacy ticket-code addresses
+		// must bypass the cache because indexes were renumbered and the same index
+		// now points at a different ticket.
+		if (!legacy) {
+			const cachedId = findCachedTicketIdByKey(queryClient, projectKey, index)
+			if (cachedId !== undefined) {
+				resolvedTicketId.value = cachedId
+				return
+			}
 		}
 		try {
-			resolvedTicketId.value = await fetchTicketIdByIndex(projectKey, index)
+			resolvedTicketId.value = legacy
+				? await fetchTicketIdByLegacyIndex(projectKey, index)
+				: await fetchTicketIdByIndex(projectKey, index)
 		} catch (e) {
 			const action = ticketLoadErrorAction(e)
 			if (action?.action === 'notFound') {
@@ -611,16 +618,27 @@ watch(
 	{immediate: true},
 )
 
-// Legacy numeric addresses (/tickets/97) rewrite to the canonical ticket code
-// (PROJ-97) once the ticket is known, so copied or shared links always carry the
-// unambiguous per-project form.
+// Every address canonicalizes to /projects/<projectId>/tickets/<ticketNumber>
+// once the ticket is known, so copied or shared links always carry the
+// unambiguous project-scoped form.
 watch(
-	() => ticketQuery.ticket.value ? ticketAddressCode(ticketQuery.ticket.value) : null,
-	code => {
-		if (!code || String(route.params.id ?? '') === code) {
+	() => ticketQuery.ticket.value,
+	loaded => {
+		if (!loaded?.id) {
 			return
 		}
-		router.replace({name: 'ticket.detail', params: {id: code}, query: route.query, hash: route.hash})
+		const target = ticketRoute(loaded)
+		const targetParams = (target.params ?? {}) as Record<string, unknown>
+		if (target.name === 'ticket.detail.project') {
+			if (route.name === 'ticket.detail.project'
+				&& String(route.params.projectId ?? '') === String(targetParams.projectId)
+				&& String(route.params.index ?? '') === String(targetParams.index)) {
+				return
+			}
+		} else if (route.name === target.name && String(route.params.id ?? '') === String(targetParams.id)) {
+			return
+		}
+		router.replace({...target, query: route.query, hash: route.hash})
 	},
 )
 
@@ -884,10 +902,7 @@ async function duplicateCurrentTicket() {
 	const duplicatedTicket = await duplicateTicket.mutateAsync(ticket.value.id!)
 	if (duplicatedTicket) {
 		success({message: t('ticket.detail.duplicateSuccess')})
-		router.push({
-			name: 'ticket.detail',
-			params: {id: duplicatedTicket.id},
-		})
+		router.push(ticketRoute(duplicatedTicket))
 	}
 }
 

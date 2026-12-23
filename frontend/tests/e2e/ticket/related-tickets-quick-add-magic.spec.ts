@@ -38,7 +38,7 @@ test.describe('Related tickets quick add magic', () => {
 		await expect(relatedTicketLink).not.toContainText('*Urgent')
 
 		await relatedTicketLink.click()
-		await expect(page).toHaveURL(/\/tickets\/\d+/)
+		await expect(page).toHaveURL(/\/projects\/\d+\/tickets\/\d+/)
 		// The label doubles as the work package type in the header.
 		await expect(page.locator('.ticket-view .ticket-type').filter({hasText: 'Urgent'}))
 			.toBeVisible({timeout: 10000})

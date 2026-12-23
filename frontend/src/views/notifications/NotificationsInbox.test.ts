@@ -74,7 +74,7 @@ async function mountInbox() {
 		routes: [
 			{path: '/', name: 'home', component: StubView},
 			{path: '/notifications', name: 'notifications.index', component: StubView},
-			{path: '/tickets/:id', name: 'ticket.detail', component: StubView}, {path: '/tickets/:project/:index', name: 'ticket.detail.byIndex', component: StubView},
+			{path: '/tickets/:id', name: 'ticket.detail', component: StubView}, {path: '/projects/:projectId(\\d+)/tickets/:index(\\d+)', name: 'ticket.detail.project', component: StubView}, {path: '/tickets/:project/:index', name: 'ticket.detail.byIndex', component: StubView},
 			{path: '/projects/:projectId', name: 'project.index', component: StubView},
 			{path: '/teams/:id/edit', name: 'teams.edit', component: StubView},
 			{path: '/user/settings/feeds', name: 'user.settings.feeds', component: StubView},

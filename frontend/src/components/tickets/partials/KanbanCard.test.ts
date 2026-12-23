@@ -122,7 +122,7 @@ const tooltip: Directive<HTMLElement, string | {content: string}> = {
 function mountCard(ticket: TicketResponse) {
 	const router = createRouter({
 		history: createMemoryHistory(),
-		routes: [{path: '/tickets/:id', name: 'ticket.detail', component: {render: () => null}}, {path: '/tickets/:project/:index', name: 'ticket.detail.byIndex', component: {render: () => null}}],
+		routes: [{path: '/tickets/:id', name: 'ticket.detail', component: {render: () => null}}, {path: '/projects/:projectId(\\d+)/tickets/:index(\\d+)', name: 'ticket.detail.project', component: {render: () => null}}, {path: '/tickets/:project/:index', name: 'ticket.detail.byIndex', component: {render: () => null}}],
 	})
 	return shallowMount(KanbanCard, {
 		props: {ticket, projectId: 1},
