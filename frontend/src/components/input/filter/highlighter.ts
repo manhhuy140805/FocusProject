@@ -13,7 +13,6 @@ import {
 import {getLabelByExactTitle} from '@/client/queries/labels'
 import type {Label} from '@/client/generated'
 import {getLabelColor} from '@/composables/useLabelStyles'
-import {getTextColor} from '@/helpers/color/getTextColor'
 import {Node} from '@tiptap/pm/model'
 
 export const filterHighlighterKey = new PluginKey<DecorationSet>('filterHighlighter')
@@ -116,7 +115,7 @@ export function decorateDocument(doc: Node, labels: Label[]) {
 					decorations.push(
 						Decoration.inline(from, to, {
 							class: 'label-value',
-							style: `background-color: ${color}; color: ${getTextColor(color)};`,
+							style: `background-color: ${color}; color: #fff;`,
 						}),
 					)
 					
