@@ -90,7 +90,7 @@ import CreateEdit from '@/components/misc/CreateEdit.vue'
 import ColorPicker from '@/components/input/ColorPicker.vue'
 import Editor from '@/components/input/AsyncEditor'
 import FormField from '@/components/input/FormField.vue'
-import ProjectSearch from '@/components/tasks/partials/ProjectSearch.vue'
+import ProjectSearch from '@/components/tickets/partials/ProjectSearch.vue'
 
 import {useTitle} from '@/composables/useTitle'
 import {useProjects} from '@/composables/useProjects'

@@ -112,7 +112,7 @@ func TestMapHTTPError_FallsBackToTitleWhenNoDetail(t *testing.T) {
 	// A problem+json body with no `detail` (e.g. Huma's own schema-validation
 	// 422 sometimes only sets title) falls back to `title`.
 	body := []byte(`{"status":422,"title":"Unprocessable Entity"}`)
-	err := mapHTTPError("PATCH", "/tasks/1", http.StatusUnprocessableEntity, body, 0)
+	err := mapHTTPError("PATCH", "/tickets/1", http.StatusUnprocessableEntity, body, 0)
 	var oe *output.Error
 	if !errors.As(err, &oe) {
 		t.Fatalf("expected *output.Error, got %T", err)
@@ -240,14 +240,14 @@ func TestListProjects_PaginatesEnvelope(t *testing.T) {
 	}
 }
 
-// TestListTaskComments_PaginatesEnvelope guards the truncation bug: the v2
-// comments endpoint is server-paginated, so a task with >50 comments spans
-// multiple pages and ListTaskComments must accumulate them all, not stop at
+// TestListTicketComments_PaginatesEnvelope guards the truncation bug: the v2
+// comments endpoint is server-paginated, so a ticket with >50 comments spans
+// multiple pages and ListTicketComments must accumulate them all, not stop at
 // page 1.
-func TestListTaskComments_PaginatesEnvelope(t *testing.T) {
+func TestListTicketComments_PaginatesEnvelope(t *testing.T) {
 	var pages []string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/api/v2/tasks/9/comments" {
+		if r.URL.Path != "/api/v2/tickets/9/comments" {
 			http.Error(w, "unexpected path "+r.URL.Path, http.StatusInternalServerError)
 			return
 		}
@@ -266,9 +266,9 @@ func TestListTaskComments_PaginatesEnvelope(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	comments, err := New(srv.URL, "tk").ListTaskComments(context.Background(), 9)
+	comments, err := New(srv.URL, "tk").ListTicketComments(context.Background(), 9)
 	if err != nil {
-		t.Fatalf("ListTaskComments: %v", err)
+		t.Fatalf("ListTicketComments: %v", err)
 	}
 	if len(comments) != 3 {
 		t.Fatalf("expected 3 comments across 2 pages, got %d (truncation regression?)", len(comments))

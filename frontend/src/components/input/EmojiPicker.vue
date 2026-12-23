@@ -364,7 +364,7 @@ onMounted(async () => {
 	}
 }
 
-// Nested to beat Bulma's `.content h3:not(:first-child)` margin in task comments
+// Nested to beat Bulma's `.content h3:not(:first-child)` margin in ticket comments
 .emoji-picker .emoji-heading {
 	margin: 0;
 	padding: .75rem .75rem .5rem;

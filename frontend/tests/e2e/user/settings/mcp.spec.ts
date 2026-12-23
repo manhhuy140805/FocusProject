@@ -16,7 +16,7 @@ test('creates a scoped MCP token and shows connection instructions once', async 
 	expect(response.ok()).toBeTruthy()
 	const token = await response.json()
 	expect(token.permissions.mcp).toEqual(['access'])
-	expect(token.permissions.tasks).toContain('update')
+	expect(token.permissions.tickets).toContain('update')
 	expect(token.permissions.other).toContain('users')
 	await page.getByLabel('Which client do you use?').selectOption('claudeCode')
 	await expect(page.locator('pre')).toContainText(token.token)

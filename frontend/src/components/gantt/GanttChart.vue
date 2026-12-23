@@ -46,7 +46,7 @@
 					class="gantt-label-header"
 					aria-hidden="true"
 				>
-					<span>{{ $t('quickActions.tasks') }}</span>
+					<span>{{ $t('quickActions.tickets') }}</span>
 				</div>
 				<GanttTimelineHeader
 					:timeline-data="timelineData"
@@ -99,18 +99,18 @@
 										class="gantt-row-label"
 										:class="{'is-parent': ganttBars[index][0].meta?.isParent}"
 										:title="ganttBars[index][0].meta?.label"
-										@dblclick.stop="openTask(ganttBars[index][0])"
+										@dblclick.stop="openTicket(ganttBars[index][0])"
 									>
 										<button
 											v-if="ganttBars[index][0].meta?.isParent"
 											type="button"
 											class="gantt-row-toggle"
-											:aria-label="collapsedTaskIds.has(Number(ganttBars[index][0].id))
-												? $t('project.gantt.expandGroup', {task: ganttBars[index][0].meta?.label || ''})
-												: $t('project.gantt.collapseGroup', {task: ganttBars[index][0].meta?.label || ''})"
+											:aria-label="collapsedTicketIds.has(Number(ganttBars[index][0].id))
+												? $t('project.gantt.expandGroup', {ticket: ganttBars[index][0].meta?.label || ''})
+												: $t('project.gantt.collapseGroup', {ticket: ganttBars[index][0].meta?.label || ''})"
 											@click.stop="toggleCollapse(Number(ganttBars[index][0].id))"
 										>
-											<Icon :icon="collapsedTaskIds.has(Number(ganttBars[index][0].id)) ? 'chevron-right' : 'chevron-down'" />
+											<Icon :icon="collapsedTicketIds.has(Number(ganttBars[index][0].id)) ? 'chevron-right' : 'chevron-down'" />
 										</button>
 										<span
 											v-else
@@ -153,7 +153,7 @@
 											:row-id="rowId"
 											@barPointerDown="handleBarPointerDown"
 											@startResize="startResize"
-											@updateTask="updateGanttTask"
+											@updateTicket="updateGanttTicket"
 										/>
 									</div>
 								</div>
@@ -181,13 +181,13 @@ import {useRouter} from 'vue-router'
 import dayjs from 'dayjs'
 import {useDayjsLanguageSync} from '@/i18n/useDayjsLanguageSync'
 
-import {getHexColor, taskRoute} from '@/helpers/task'
-import {buildGanttTaskTree, type GanttTaskTreeNode} from '@/helpers/ganttTaskTree'
+import {getHexColor, ticketRoute} from '@/helpers/ticket'
+import {buildGanttTicketTree, type GanttTicketTreeNode} from '@/helpers/ganttTicketTree'
 import {buildRelationArrows, type GanttBarPosition, type GanttArrow} from '@/helpers/ganttRelationArrows'
 
-import type {Task as ITask} from '@/client/generated'
-import type {TaskResponse} from '@/client/queries/tasks'
-type ITaskPartialWithId = ITask & Required<Pick<ITask, 'id'>>
+import type {Ticket as ITicket} from '@/client/generated'
+import type {TicketResponse} from '@/client/queries/tickets'
+type ITicketPartialWithId = ITicket & Required<Pick<ITicket, 'id'>>
 import type {DateISO} from '@/types/DateISO'
 import type {GanttFilters} from '@/views/project/helpers/useGanttFilters'
 import type {GanttBarModel, GanttBarDateType} from '@/composables/useGanttBar'
@@ -206,9 +206,9 @@ const props = withDefaults(defineProps<{
 	isLoading: boolean,
 	filters: GanttFilters,
 	includeSubprojects?: boolean,
-	tasks: Map<number, TaskResponse>,
-	defaultTaskStartDate: DateISO
-	defaultTaskEndDate: DateISO
+	tickets: Map<number, TicketResponse>,
+	defaultTicketStartDate: DateISO
+	defaultTicketEndDate: DateISO
 	zoomPreset?: 'week' | 'month' | 'quarter',
 }>(), {
 	includeSubprojects: false,
@@ -216,7 +216,7 @@ const props = withDefaults(defineProps<{
 })
 
 const emit = defineEmits<{
-  (e: 'update:task', task: ITaskPartialWithId): void
+  (e: 'update:ticket', ticket: ITicketPartialWithId): void
 }>()
 
 // Row height and label column width are shared with GanttRelationArrows and the E2E drag tests.
@@ -235,7 +235,7 @@ const dayWidthPixels = computed(() => baseDayWidthPixels.value * ZOOM_PRESET_SCA
 
 let resizeObserver: ResizeObserver | undefined
 
-const {tasks, filters} = toRefs(props)
+const {tickets, filters} = toRefs(props)
 const projectList = useProjects()
 
 const dayjsLanguageLoading = useDayjsLanguageSync(dayjs)
@@ -285,27 +285,27 @@ const timelineData = computed(() => {
 })
 
 const ganttBars = ref<GanttBarModel[][]>([])
-// Tasks behind the bars, keyed by bar id, so the detail route can use the per-project ticket address.
-const ganttTaskRouteTargets = ref(new Map<string, ITask>())
+// Tickets behind the bars, keyed by bar id, so the detail route can use the per-project ticket address.
+const ganttTicketRouteTargets = ref(new Map<string, ITicket>())
 const ganttRows = ref<string[]>([])
 const cellsByRow = ref<Record<string, string[]>>({})
 
 // Hierarchy state
-const collapsedTaskIds = ref(new Set<number>())
-const allNodes = ref<GanttTaskTreeNode[]>([])
+const collapsedTicketIds = ref(new Set<number>())
+const allNodes = ref<GanttTicketTreeNode[]>([])
 
 const visibleNodes = computed(() => {
-	const result: GanttTaskTreeNode[] = []
+	const result: GanttTicketTreeNode[] = []
 	const hiddenParents = new Set<number>()
 
 	for (const node of allNodes.value) {
-		const parents = node.task.related_tasks.parenttask ?? []
+		const parents = node.ticket.related_tickets.parentticket ?? []
 		const isHidden = parents.some(p =>
-			collapsedTaskIds.value.has(p.id) || hiddenParents.has(p.id),
+			collapsedTicketIds.value.has(p.id) || hiddenParents.has(p.id),
 		)
 
 		if (isHidden) {
-			hiddenParents.add(node.task.id)
+			hiddenParents.add(node.ticket.id)
 			continue
 		}
 
@@ -315,26 +315,26 @@ const visibleNodes = computed(() => {
 	return result
 })
 
-// Map hidden tasks to their visible ancestor for arrow re-routing
+// Map hidden tickets to their visible ancestor for arrow re-routing
 const hiddenToAncestor = computed(() => {
 	const map = new Map<number, number>()
 	const hiddenParents = new Set<number>()
 
 	for (const node of allNodes.value) {
-		const parents = node.task.related_tasks.parenttask ?? []
+		const parents = node.ticket.related_tickets.parentticket ?? []
 		const collapsedParent = parents.find(p =>
-			collapsedTaskIds.value.has(p.id),
+			collapsedTicketIds.value.has(p.id),
 		)
 
-		if (collapsedParent && tasks.value.has(collapsedParent.id)) {
-			map.set(node.task.id, collapsedParent.id)
-			hiddenParents.add(node.task.id)
+		if (collapsedParent && tickets.value.has(collapsedParent.id)) {
+			map.set(node.ticket.id, collapsedParent.id)
+			hiddenParents.add(node.ticket.id)
 		} else {
 			const hiddenAncestor = parents.find(p => hiddenParents.has(p.id))
 			if (hiddenAncestor) {
 				const ancestorTarget = map.get(hiddenAncestor.id) ?? hiddenAncestor.id
-				map.set(node.task.id, ancestorTarget)
-				hiddenParents.add(node.task.id)
+				map.set(node.ticket.id, ancestorTarget)
+				hiddenParents.add(node.ticket.id)
 			}
 		}
 	}
@@ -342,36 +342,36 @@ const hiddenToAncestor = computed(() => {
 	return map
 })
 
-function toggleCollapse(taskId: number) {
-	const newSet = new Set(collapsedTaskIds.value)
-	if (newSet.has(taskId)) {
-		newSet.delete(taskId)
+function toggleCollapse(ticketId: number) {
+	const newSet = new Set(collapsedTicketIds.value)
+	if (newSet.has(ticketId)) {
+		newSet.delete(ticketId)
 	} else {
-		newSet.add(taskId)
+		newSet.add(ticketId)
 	}
-	collapsedTaskIds.value = newSet
+	collapsedTicketIds.value = newSet
 }
 
 function getRoundedDate(value: string | Date | undefined, fallback: Date | string, isStart: boolean) {
 	return roundToNaturalDayBoundary(value ? new Date(value) : new Date(fallback), isStart)
 }
 
-function getTaskProjectTitle(task: ITask): string | undefined {
+function getTicketProjectTitle(ticket: ITicket): string | undefined {
 	if (!props.includeSubprojects) {
 		return undefined
 	}
 
 	const isProjectContext = filters.value.projectId > 0
-	if (isProjectContext && task.project_id === filters.value.projectId) {
+	if (isProjectContext && ticket.project_id === filters.value.projectId) {
 		return undefined
 	}
 
-	return task.project_id ? projectList.projects[task.project_id]?.title : undefined
+	return ticket.project_id ? projectList.projects[ticket.project_id]?.title : undefined
 }
 
-function transformTaskToGanttBar(node: GanttTaskTreeNode): GanttBarModel {
-	const t = node.task
-	ganttTaskRouteTargets.value.set(String(t.id), t)
+function transformTicketToGanttBar(node: GanttTicketTreeNode): GanttBarModel {
+	const t = node.ticket
+	ganttTicketRouteTargets.value.set(String(t.id), t)
 	const DEFAULT_SPAN_DAYS = 7
 
 	// Use derived dates for dateless parents
@@ -401,12 +401,12 @@ function transformTaskToGanttBar(node: GanttTaskTreeNode): GanttBarModel {
 		startDate = getRoundedDate(defaultStart, defaultStart, true)
 		dateType = 'endOnly'
 	} else {
-		startDate = getRoundedDate(undefined, props.defaultTaskStartDate, true)
-		endDate = getRoundedDate(undefined, props.defaultTaskEndDate, false)
+		startDate = getRoundedDate(undefined, props.defaultTicketStartDate, true)
+		endDate = getRoundedDate(undefined, props.defaultTicketEndDate, false)
 		dateType = 'both'
 	}
 
-	const taskColor = getHexColor(t.hex_color)
+	const ticketColor = getHexColor(t.hex_color)
 
 	return {
 		id: String(t.id),
@@ -414,9 +414,9 @@ function transformTaskToGanttBar(node: GanttTaskTreeNode): GanttBarModel {
 		end: endDate,
 		meta: {
 			label: t.title,
-			projectTitle: getTaskProjectTitle(t),
-			task: t,
-			color: taskColor,
+			projectTitle: getTicketProjectTitle(t),
+			ticket: t,
+			color: ticketColor,
 			hasActualDates: Boolean(
 				parseDateOrNull(t.start_date)
 				&& (parseDateOrNull(t.end_date) || parseDateOrNull(t.due_date)),
@@ -496,11 +496,11 @@ function scrollToToday() {
 	})
 }
 
-// Build the task tree when tasks change
+// Build the ticket tree when tickets change
 watch(
-	[tasks, filters],
+	[tickets, filters],
 	() => {
-		allNodes.value = buildGanttTaskTree(tasks.value)
+		allNodes.value = buildGanttTicketTree(tickets.value)
 	},
 	{deep: true, immediate: true},
 )
@@ -514,16 +514,16 @@ watch(
 		const cells: Record<string, string[]> = {}
 
 		visibleNodes.value.forEach((node, index) => {
-			const bar = transformTaskToGanttBar(node)
+			const bar = transformTicketToGanttBar(node)
 
-			// Check if task is visible in the current date range
+			// Check if ticket is visible in the current date range
 			const hasAnyDate = Boolean(
-				parseDateOrNull(node.task.start_date)
-				|| parseDateOrNull(node.task.end_date)
-				|| parseDateOrNull(node.task.due_date)
+				parseDateOrNull(node.ticket.start_date)
+				|| parseDateOrNull(node.ticket.end_date)
+				|| parseDateOrNull(node.ticket.due_date)
 				|| node.hasDerivedDates,
 			)
-			if (!filters.value.showTasksWithoutDates && !hasAnyDate) {
+			if (!filters.value.showTicketsWithoutDates && !hasAnyDate) {
 				return
 			}
 			if (bar.start > dateToDate.value || bar.end < dateFromDate.value) {
@@ -557,7 +557,7 @@ const barPositions = computed(() => {
 
 	ganttBars.value.forEach((rowBars, rowIndex) => {
 		for (const bar of rowBars) {
-			const taskId = Number(bar.id)
+			const ticketId = Number(bar.id)
 			let x = computeBarX(bar.start)
 			let width = computeBarWidth(bar)
 			const y = rowIndex * ROW_HEIGHT + ROW_HEIGHT / 2
@@ -576,7 +576,7 @@ const barPositions = computed(() => {
 				}
 			}
 
-			positions.set(taskId, {x, y, width, rowIndex})
+			positions.set(ticketId, {x, y, width, rowIndex})
 		}
 	})
 
@@ -593,7 +593,7 @@ function computeBarWidth(bar: GanttBarModel): number {
 
 // Compute relation arrows
 const relationArrows = computed<GanttArrow[]>(() => {
-	return buildRelationArrows(tasks.value, barPositions.value, hiddenToAncestor.value)
+	return buildRelationArrows(tickets.value, barPositions.value, hiddenToAncestor.value)
 })
 
 const totalHeight = computed(() => ganttRows.value.length * ROW_HEIGHT)
@@ -628,8 +628,8 @@ const parentGroupBands = computed(() => {
 			let maxX = -Infinity
 
 			for (let k = i; k <= endIndex; k++) {
-				const taskId = Number(bars[k]?.[0]?.id)
-				const pos = positions.get(taskId)
+				const ticketId = Number(bars[k]?.[0]?.id)
+				const pos = positions.get(ticketId)
 				if (!pos) continue
 				minX = Math.min(minX, pos.x)
 				maxX = Math.max(maxX, pos.x + pos.width)
@@ -649,17 +649,17 @@ const parentGroupBands = computed(() => {
 	return bands
 })
 
-function updateGanttTask(id: string, newStart: Date, newEnd: Date) {
-	const task = tasks.value.get(Number(id))
-	if (!task) return
+function updateGanttTicket(id: string, newStart: Date, newEnd: Date) {
+	const ticket = tickets.value.get(Number(id))
+	if (!ticket) return
 
-	const update: ITaskPartialWithId = {
+	const update: ITicketPartialWithId = {
 		id: Number(id),
 	}
 
-	const hasStartDate = Boolean(parseDateOrNull(task.start_date))
-	const hasEndDate = Boolean(parseDateOrNull(task.end_date))
-	const hasDueDate = Boolean(parseDateOrNull(task.due_date))
+	const hasStartDate = Boolean(parseDateOrNull(ticket.start_date))
+	const hasEndDate = Boolean(parseDateOrNull(ticket.end_date))
+	const hasDueDate = Boolean(parseDateOrNull(ticket.due_date))
 
 	if (hasStartDate && hasEndDate) {
 		// Both dates exist — update both
@@ -681,19 +681,19 @@ function updateGanttTask(id: string, newStart: Date, newEnd: Date) {
 			update.due_date = roundToNaturalDayBoundary(newEnd).toISOString()
 		}
 	} else {
-		// No dates at all — update both (existing behavior for dateless tasks)
+		// No dates at all — update both (existing behavior for dateless tickets)
 		update.start_date = roundToNaturalDayBoundary(newStart, true).toISOString()
 		update.end_date = roundToNaturalDayBoundary(newEnd).toISOString()
 	}
 
-	emit('update:task', update)
+	emit('update:ticket', update)
 }
 
-function openTask(bar: GanttBarModel) {
-	const task = ganttTaskRouteTargets.value.get(bar.id)
-	router.push(task
-		? taskRoute(task)
-		: {name: 'task.detail', params: {id: Number(bar.id)}})
+function openTicket(bar: GanttBarModel) {
+	const ticket = ganttTicketRouteTargets.value.get(bar.id)
+	router.push(ticket
+		? ticketRoute(ticket)
+		: {name: 'ticket.detail', params: {id: Number(bar.id)}})
 }
 
 // Double-click and drag detection
@@ -708,14 +708,14 @@ function handleBarPointerDown(bar: GanttBarModel, event: PointerEvent) {
 	
 	const barIndex = ganttBars.value.findIndex(barGroup => barGroup.some(b => b.id === bar.id))
 	if (barIndex !== -1 && ganttRows.value[barIndex]) {
-		focusTaskBar(ganttRows.value[barIndex])
+		focusTicketBar(ganttRows.value[barIndex])
 	}
 	
 	const currentTime = Date.now()
 	const timeDiff = currentTime - lastClickTime
 	
 	if (timeDiff < DOUBLE_CLICK_THRESHOLD_MS) {	
-		openTask(bar)
+		openTicket(bar)
 		lastClickTime = 0
 		return
 	}
@@ -808,7 +808,7 @@ function startDrag(bar: GanttBarModel, event: PointerEvent) {
 			const newEnd = new Date(dragState.value.originalEnd)
 			newEnd.setDate(newEnd.getDate() + dragState.value.currentDays)
 			
-			updateGanttTask(bar.id, newStart, newEnd)
+			updateGanttTicket(bar.id, newStart, newEnd)
 		}
 		
 		isDragging.value = false
@@ -881,7 +881,7 @@ function startResize(bar: GanttBarModel, edge: 'start' | 'end', event: PointerEv
 				
 				// Ensure start doesn't go past end
 				if (newStart < dragState.value.originalEnd) {
-					updateGanttTask(bar.id, newStart, dragState.value.originalEnd)
+					updateGanttTicket(bar.id, newStart, dragState.value.originalEnd)
 				}
 			} else {
 				const newEnd = new Date(dragState.value.originalEnd)
@@ -889,7 +889,7 @@ function startResize(bar: GanttBarModel, edge: 'start' | 'end', event: PointerEv
 				
 				// Ensure end doesn't go before start
 				if (newEnd > dragState.value.originalStart) {
-					updateGanttTask(bar.id, dragState.value.originalStart, newEnd)
+					updateGanttTicket(bar.id, dragState.value.originalStart, newEnd)
 				}
 			}
 		}
@@ -915,15 +915,15 @@ function handleEnterPressed(payload: { row: string; cell: number }) {
 	const rowIndex = ganttRows.value.indexOf(payload.row)
 	if (rowIndex !== -1 && ganttBars.value[rowIndex]?.[0]) {
 		const bar = ganttBars.value[rowIndex][0]
-		openTask(bar)
+		openTicket(bar)
 	}
 }
 
-function focusTaskBar(rowId: string) {
+function focusTicketBar(rowId: string) {
 	setTimeout(() => {
-		const taskBarElement = document.querySelector(`[data-row-id="${rowId}"] [role="slider"]`) as HTMLElement
-		if (taskBarElement) {
-			taskBarElement.focus({preventScroll: true})
+		const ticketBarElement = document.querySelector(`[data-row-id="${rowId}"] [role="slider"]`) as HTMLElement
+		if (ticketBarElement) {
+			ticketBarElement.focus({preventScroll: true})
 		}
 	}, 0)
 }

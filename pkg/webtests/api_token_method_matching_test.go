@@ -33,7 +33,7 @@ import (
 // asserts CanDoAPIRoute matches exactly the permission's stored (method,
 // path) across every registered route. Any future contributor who adds a
 // non-CRUD route on a shared path, or otherwise reintroduces method
-// confusion, fails here. The tasks.read_all quirk is the only exception.
+// confusion, fails here. The tickets.read_all quirk is the only exception.
 func TestAPITokenMethodMatching(t *testing.T) {
 	e, err := setupTestEnv()
 	require.NoError(t, err)
@@ -64,8 +64,8 @@ func TestAPITokenMethodMatching(t *testing.T) {
 		if rd.Method == method && rd.Path == path {
 			return true
 		}
-		if group == "tasks" && perm == "read_all" && method == "GET" &&
-			(path == "/api/v1/tasks" || path == "/api/v1/projects/:project/tasks") {
+		if group == "tickets" && perm == "read_all" && method == "GET" &&
+			(path == "/api/v1/tickets" || path == "/api/v1/projects/:project/tickets") {
 			return true
 		}
 		return false

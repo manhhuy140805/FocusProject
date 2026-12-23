@@ -33,8 +33,8 @@ func TestPrimeTemplate_RendersAnchors(t *testing.T) {
 		ViewID:            7,
 		Buckets:           config.Buckets{Todo: 11, InProgress: 12, InReview: 13, Done: 14, Scrapped: 15},
 		BotUsername:       "bot-myrepo",
-		TaskIDExample:     "PROJ-1",
-		TaskURLExample:    "https://vikunja.example.com/tasks/123",
+		TicketIDExample:   "PROJ-1",
+		TicketURLExample:  "https://vikunja.example.com/tickets/123",
 	}
 	tpl, err := parsePromptTemplate()
 	if err != nil {
@@ -64,10 +64,10 @@ func TestPrimeTemplate_RendersAnchors(t *testing.T) {
 		// HTML format guidance the agent depends on:
 		"Description format",
 		"Titles are plaintext",
-		`data-type="taskList"`,
+		`data-type="ticketList"`,
 		`data-checked="false"`,
 		"<pre><code",
-		`<a href="https://vikunja.example.com/tasks/123">https://vikunja.example.com/tasks/123</a>`,
+		`<a href="https://vikunja.example.com/tickets/123">https://vikunja.example.com/tickets/123</a>`,
 	}
 	for _, s := range mustContain {
 		if !strings.Contains(out, s) {
@@ -88,7 +88,7 @@ func TestPrimeTemplate_NoIdentifierFallback(t *testing.T) {
 		ProjectTitle:      "No Ident",
 		ProjectIdentifier: "",
 		BotUsername:       "bot-x",
-		TaskIDExample:     "#1",
+		TicketIDExample:   "#1",
 		Server:            "https://vikunja.example.com",
 		ProjectID:         1,
 		ViewID:            1,
@@ -128,7 +128,7 @@ func TestPrimeTemplate_FencesProjectTitle(t *testing.T) {
 		t.Fatal(err)
 	}
 	var buf bytes.Buffer
-	if err := tpl.Execute(&buf, primeContext{ProjectTitle: payload, TaskIDExample: "#1"}); err != nil {
+	if err := tpl.Execute(&buf, primeContext{ProjectTitle: payload, TicketIDExample: "#1"}); err != nil {
 		t.Fatal(err)
 	}
 	out := buf.String()

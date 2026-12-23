@@ -179,7 +179,7 @@ func TestHumaTokenMeta(t *testing.T) {
 		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 		var routes map[string]map[string]any
 		require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &routes))
-		assert.Contains(t, routes, "tasks")
+		assert.Contains(t, routes, "tickets")
 	})
 
 	t.Run("renew link-share token", func(t *testing.T) {

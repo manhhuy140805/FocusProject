@@ -298,21 +298,21 @@ This is a footer line
 			Subject("Testmail").
 			Greeting("Hi there,").
 			Line("This is a line").
-			ThreadID("<task-123@vikunja>")
+			ThreadID("<ticket-123@vikunja>")
 
 		mailopts, err := RenderMail(mail, "en")
 		require.NoError(t, err)
 		assert.Equal(t, mail.from, mailopts.From)
 		assert.Equal(t, mail.to, mailopts.To)
-		assert.Equal(t, "<task-123@vikunja>", mailopts.ThreadID)
+		assert.Equal(t, "<ticket-123@vikunja>", mailopts.ThreadID)
 	})
-	t.Run("with special characters in task title", func(t *testing.T) {
+	t.Run("with special characters in ticket title", func(t *testing.T) {
 		mail := NewMail().
 			From("test@example.com").
 			To("test@otherdomain.com").
 			Subject("Testmail").
 			Greeting("Hi there,").
-			Line(`This is a friendly reminder of the task "Fix structured data Value in property "reviewCount" must be positive" (My Project).`)
+			Line(`This is a friendly reminder of the ticket "Fix structured data Value in property "reviewCount" must be positive" (My Project).`)
 
 		mailopts, err := RenderMail(mail, "en")
 		require.NoError(t, err)
@@ -333,16 +333,16 @@ This is a footer line
 			To("test@otherdomain.com").
 			Subject("Testmail").
 			Greeting("Hi there,").
-			Line(`A **friendly** reminder for "` + title + `". See [the task](https://vikunja.io/tasks/1).`).
-			Line(`* [` + title + `](https://vikunja.io/tasks/1)`)
+			Line(`A **friendly** reminder for "` + title + `". See [the ticket](https://vikunja.io/tickets/1).`).
+			Line(`* [` + title + `](https://vikunja.io/tickets/1)`)
 
 		mailopts, err := RenderMail(mail, "en")
 		require.NoError(t, err)
 
-		assert.Contains(t, mailopts.Message, `A friendly reminder for "Test - xyz - 123|456@789! Keep \!". See the task (https://vikunja.io/tasks/1).`)
+		assert.Contains(t, mailopts.Message, `A friendly reminder for "Test - xyz - 123|456@789! Keep \!". See the ticket (https://vikunja.io/tickets/1).`)
 		assert.NotContains(t, mailopts.Message, `\-`)
 		assert.NotContains(t, mailopts.Message, `**`)
-		assert.Contains(t, mailopts.Message, `- Test - xyz - 123|456@789! Keep \! (https://vikunja.io/tasks/1)`)
+		assert.Contains(t, mailopts.Message, `- Test - xyz - 123|456@789! Keep \! (https://vikunja.io/tickets/1)`)
 		assert.Contains(t, mailopts.HTMLMessage, `<strong>friendly</strong>`)
 		assert.Contains(t, mailopts.HTMLMessage, `Test - xyz - 123|456@789! Keep \!`)
 	})
@@ -353,7 +353,7 @@ This is a footer line
 			To("test@otherdomain.com").
 			Subject("Testmail").
 			Greeting("Hi there,").
-			Line(`Task with entity: &#34;already escaped&#34; should render correctly`)
+			Line(`Ticket with entity: &#34;already escaped&#34; should render correctly`)
 
 		mailopts, err := RenderMail(mail, "en")
 		require.NoError(t, err)
@@ -372,7 +372,7 @@ This is a footer line
 			To("test@otherdomain.com").
 			Subject("Testmail").
 			Greeting("Hi there,").
-			Line(`Task: <script>alert('XSS')</script>`)
+			Line(`Ticket: <script>alert('XSS')</script>`)
 
 		mailopts, err := RenderMail(mail, "en")
 		require.NoError(t, err)
@@ -382,7 +382,7 @@ This is a footer line
 		assert.NotContains(t, mailopts.HTMLMessage, `</script>`)
 		assert.NotContains(t, mailopts.HTMLMessage, `alert('XSS')`)
 		// The text should be present but sanitized
-		assert.Contains(t, mailopts.HTMLMessage, `Task:`)
+		assert.Contains(t, mailopts.HTMLMessage, `Ticket:`)
 	})
 	t.Run("with XSS attempt via img onerror", func(t *testing.T) {
 		mail := NewMail().
@@ -390,7 +390,7 @@ This is a footer line
 			To("test@otherdomain.com").
 			Subject("Testmail").
 			Greeting("Hi there,").
-			Line(`Task: <img src=x onerror=alert('XSS')>`)
+			Line(`Ticket: <img src=x onerror=alert('XSS')>`)
 
 		mailopts, err := RenderMail(mail, "en")
 		require.NoError(t, err)
@@ -401,8 +401,8 @@ This is a footer line
 		assert.Contains(t, mailopts.HTMLMessage, `&gt;`)
 		// Verify it's not an actual executable img tag
 		assert.NotContains(t, mailopts.HTMLMessage, `<img src=x onerror=`)
-		// Task text should remain
-		assert.Contains(t, mailopts.HTMLMessage, `Task:`)
+		// Ticket text should remain
+		assert.Contains(t, mailopts.HTMLMessage, `Ticket:`)
 	})
 	t.Run("with XSS attempt via javascript protocol", func(t *testing.T) {
 		mail := NewMail().
@@ -410,7 +410,7 @@ This is a footer line
 			To("test@otherdomain.com").
 			Subject("Testmail").
 			Greeting("Hi there,").
-			Line(`Task: <a href="javascript:alert('XSS')">Click me</a>`)
+			Line(`Ticket: <a href="javascript:alert('XSS')">Click me</a>`)
 
 		mailopts, err := RenderMail(mail, "en")
 		require.NoError(t, err)
@@ -419,7 +419,7 @@ This is a footer line
 		assert.NotContains(t, mailopts.HTMLMessage, `javascript:alert`)
 		assert.NotContains(t, mailopts.HTMLMessage, `href="javascript:`)
 		// Text content should remain
-		assert.Contains(t, mailopts.HTMLMessage, `Task:`)
+		assert.Contains(t, mailopts.HTMLMessage, `Ticket:`)
 	})
 	t.Run("with XSS attempt via iframe", func(t *testing.T) {
 		mail := NewMail().
@@ -427,7 +427,7 @@ This is a footer line
 			To("test@otherdomain.com").
 			Subject("Testmail").
 			Greeting("Hi there,").
-			Line(`Task: <iframe src="http://evil.com"></iframe>`)
+			Line(`Ticket: <iframe src="http://evil.com"></iframe>`)
 
 		mailopts, err := RenderMail(mail, "en")
 		require.NoError(t, err)
@@ -435,8 +435,8 @@ This is a footer line
 		// Iframes should be completely stripped by bluemonday
 		assert.NotContains(t, mailopts.HTMLMessage, `<iframe`)
 		assert.NotContains(t, mailopts.HTMLMessage, `http://evil.com`)
-		// Task text should remain
-		assert.Contains(t, mailopts.HTMLMessage, `Task:`)
+		// Ticket text should remain
+		assert.Contains(t, mailopts.HTMLMessage, `Ticket:`)
 	})
 	t.Run("with XSS attempt via HTML injection", func(t *testing.T) {
 		mail := NewMail().
@@ -444,7 +444,7 @@ This is a footer line
 			To("test@otherdomain.com").
 			Subject("Testmail").
 			Greeting("Hi there,").
-			Line(`Task: <div onclick="alert('XSS')">Dangerous</div>`)
+			Line(`Ticket: <div onclick="alert('XSS')">Dangerous</div>`)
 
 		mailopts, err := RenderMail(mail, "en")
 		require.NoError(t, err)
@@ -453,7 +453,7 @@ This is a footer line
 		assert.NotContains(t, mailopts.HTMLMessage, `onclick=`)
 		assert.NotContains(t, mailopts.HTMLMessage, `onclick="alert`)
 		// Text content may remain but without the dangerous attributes
-		assert.Contains(t, mailopts.HTMLMessage, `Task:`)
+		assert.Contains(t, mailopts.HTMLMessage, `Ticket:`)
 	})
 	t.Run("with XSS attempt via data URI", func(t *testing.T) {
 		mail := NewMail().
@@ -461,7 +461,7 @@ This is a footer line
 			To("test@otherdomain.com").
 			Subject("Testmail").
 			Greeting("Hi there,").
-			Line(`Task: <img src="data:text/html,<script>alert('XSS')</script>">`)
+			Line(`Ticket: <img src="data:text/html,<script>alert('XSS')</script>">`)
 
 		mailopts, err := RenderMail(mail, "en")
 		require.NoError(t, err)
@@ -469,8 +469,8 @@ This is a footer line
 		// Script tags should not appear in final HTML
 		assert.NotContains(t, mailopts.HTMLMessage, `<script>alert('XSS')</script>`)
 		assert.NotContains(t, mailopts.HTMLMessage, `<script>`)
-		// Task text should remain
-		assert.Contains(t, mailopts.HTMLMessage, `Task:`)
+		// Ticket text should remain
+		assert.Contains(t, mailopts.HTMLMessage, `Ticket:`)
 	})
 	t.Run("with XSS attempt via style tag in user content", func(t *testing.T) {
 		mail := NewMail().
@@ -478,7 +478,7 @@ This is a footer line
 			To("test@otherdomain.com").
 			Subject("Testmail").
 			Greeting("Hi there,").
-			Line(`Task: <style>body{background:url('javascript:alert(1)')}</style>`)
+			Line(`Ticket: <style>body{background:url('javascript:alert(1)')}</style>`)
 
 		mailopts, err := RenderMail(mail, "en")
 		require.NoError(t, err)
@@ -487,8 +487,8 @@ This is a footer line
 		// The template has a legitimate <style> block for dark mode in the <head>, but user content
 		// style tags in the body should be stripped
 		assert.NotContains(t, mailopts.HTMLMessage, `<style>body{background:url`)
-		// Task text should remain
-		assert.Contains(t, mailopts.HTMLMessage, `Task:`)
+		// Ticket text should remain
+		assert.Contains(t, mailopts.HTMLMessage, `Ticket:`)
 
 		// The template's dark mode style block should still be present in the head
 		// Count <style> tags - there should be exactly one (the template's dark mode styles)
@@ -501,7 +501,7 @@ This is a footer line
 			To("test@otherdomain.com").
 			Subject("Testmail").
 			Greeting("Hi there,").
-			Line(`Task "Fix Bug" has <script>alert('XSS')</script> priority & needs **attention**`)
+			Line(`Ticket "Fix Bug" has <script>alert('XSS')</script> priority & needs **attention**`)
 
 		mailopts, err := RenderMail(mail, "en")
 		require.NoError(t, err)
@@ -511,7 +511,7 @@ This is a footer line
 		assert.NotContains(t, mailopts.HTMLMessage, `alert('XSS')`)
 
 		// Legitimate content should be preserved
-		assert.Contains(t, mailopts.HTMLMessage, `Task`)
+		assert.Contains(t, mailopts.HTMLMessage, `Ticket`)
 		assert.Contains(t, mailopts.HTMLMessage, `Fix Bug`)
 		// Ampersand should be escaped
 		assert.Contains(t, mailopts.HTMLMessage, `&amp;`)
@@ -549,7 +549,7 @@ func TestConversationalMail(t *testing.T) {
 			Subject("Testmail").
 			Conversational().
 			Line("This is a conversational message").
-			Action("View Task", "https://example.com/task/123")
+			Action("View Ticket", "https://example.com/ticket/123")
 
 		mailopts, err := RenderMail(mail, "en")
 		require.NoError(t, err)
@@ -567,7 +567,7 @@ func TestConversationalMail(t *testing.T) {
 		assert.NotContains(t, mailopts.EmbedFS, "logo.png")
 
 		// Should have inline action link with arrow
-		assert.Contains(t, mailopts.HTMLMessage, "View Task →")
+		assert.Contains(t, mailopts.HTMLMessage, "View Ticket →")
 		assert.Contains(t, mailopts.HTMLMessage, "color: #0969da")
 
 		// Should not have the formal button styling
@@ -586,7 +586,7 @@ func TestConversationalMail(t *testing.T) {
 			Subject("Testmail").
 			Greeting("Hi there,").
 			Line("This is a formal message").
-			Action("View Task", "https://example.com/task/123")
+			Action("View Ticket", "https://example.com/ticket/123")
 
 		mailopts, err := RenderMail(mail, "en")
 		require.NoError(t, err)
@@ -610,7 +610,7 @@ func TestConversationalMail(t *testing.T) {
 		assert.Contains(t, mailopts.HTMLMessage, "width:280px")
 
 		// Should not have conversational arrow
-		assert.NotContains(t, mailopts.HTMLMessage, "View Task →")
+		assert.NotContains(t, mailopts.HTMLMessage, "View Ticket →")
 
 		// Plain text should have greeting
 		assert.Contains(t, mailopts.Message, "Hi there,")
@@ -654,20 +654,20 @@ func TestConversationalMail(t *testing.T) {
 
 	t.Run("Conversational header line format", func(t *testing.T) {
 		action := "testuser left a comment"
-		taskURL := "https://example.com/task/123"
+		ticketURL := "https://example.com/ticket/123"
 		projectTitle := "Test Project"
-		taskTitle := "Test Task"
-		taskIdentifier := "#1"
+		ticketTitle := "Test Ticket"
+		ticketIdentifier := "#1"
 
-		headerLine := CreateConversationalHeader("", action, taskURL, projectTitle, taskIdentifier, taskTitle)
+		headerLine := CreateConversationalHeader("", action, ticketURL, projectTitle, ticketIdentifier, ticketTitle)
 
 		// Should contain action with username
 		assert.Contains(t, headerLine, "testuser left a comment")
 
-		// Should contain task link with identifier and GitHub blue color
-		assert.Contains(t, headerLine, `<a href="https://example.com/task/123"`)
+		// Should contain ticket link with identifier and GitHub blue color
+		assert.Contains(t, headerLine, `<a href="https://example.com/ticket/123"`)
 		assert.Contains(t, headerLine, `color: #0969da`)
-		assert.Contains(t, headerLine, `(Test Project &gt; Test Task) #1`)
+		assert.Contains(t, headerLine, `(Test Project &gt; Test Ticket) #1`)
 	})
 
 	t.Run("Conversational action link font size", func(t *testing.T) {
@@ -675,7 +675,7 @@ func TestConversationalMail(t *testing.T) {
 			Conversational().
 			Subject("Test").
 			Line("Content").
-			Action("View Task", "https://example.com/task/123")
+			Action("View Ticket", "https://example.com/ticket/123")
 
 		mailOpts, err := RenderMail(mail, "en")
 		require.NoError(t, err)
@@ -686,13 +686,13 @@ func TestConversationalMail(t *testing.T) {
 	})
 
 	t.Run("Conversational with header line", func(t *testing.T) {
-		header := CreateConversationalHeader("", "testuser left a comment", "https://example.com/task/123", "Project", "#1", "Task")
+		header := CreateConversationalHeader("", "testuser left a comment", "https://example.com/ticket/123", "Project", "#1", "Ticket")
 		mail := NewMail().
 			Conversational().
 			Subject("Test").
 			HeaderLine(header).
 			HTML("<p>This is the comment body</p>").
-			Action("View Task", "https://example.com/task/123")
+			Action("View Ticket", "https://example.com/ticket/123")
 
 		mailOpts, err := RenderMail(mail, "en")
 		require.NoError(t, err)
@@ -709,12 +709,12 @@ func TestConversationalMail(t *testing.T) {
 	})
 
 	t.Run("Conversational header line only (no body)", func(t *testing.T) {
-		header := CreateConversationalHeader("", "testuser assigned you", "https://example.com/task/123", "Project", "#1", "Task")
+		header := CreateConversationalHeader("", "testuser assigned you", "https://example.com/ticket/123", "Project", "#1", "Ticket")
 		mail := NewMail().
 			Conversational().
 			Subject("Test").
 			HeaderLine(header).
-			Action("View Task", "https://example.com/task/123")
+			Action("View Ticket", "https://example.com/ticket/123")
 
 		mailOpts, err := RenderMail(mail, "en")
 		require.NoError(t, err)
@@ -731,19 +731,19 @@ func TestConversationalMail(t *testing.T) {
 		// This verifies the translation keys exist and are accessible
 
 		// Test action translations
-		headerLine1 := CreateConversationalHeader("", "John left a comment", "https://example.com", "Project", "#1", "Task")
+		headerLine1 := CreateConversationalHeader("", "John left a comment", "https://example.com", "Project", "#1", "Ticket")
 		assert.Contains(t, headerLine1, "John left a comment")
 
-		headerLine2 := CreateConversationalHeader("", "Jane assigned you", "https://example.com", "Project", "#2", "Task")
+		headerLine2 := CreateConversationalHeader("", "Jane assigned you", "https://example.com", "Project", "#2", "Ticket")
 		assert.Contains(t, headerLine2, "Jane assigned you")
 
 		// Verify header structure is maintained
 		assert.Contains(t, headerLine1, `color: #0969da`)
-		assert.Contains(t, headerLine1, "(Project &gt; Task) #1")
+		assert.Contains(t, headerLine1, "(Project &gt; Ticket) #1")
 	})
 
 	t.Run("Conversational header escapes user input", func(t *testing.T) {
-		header := CreateConversationalHeader("", "<b>Eve</b> left a comment", "https://example.com/task/1", "A & B", "#1", `</a><a href="https://evil.example">Click`)
+		header := CreateConversationalHeader("", "<b>Eve</b> left a comment", "https://example.com/ticket/1", "A & B", "#1", `</a><a href="https://evil.example">Click`)
 
 		assert.Contains(t, header, "&lt;b&gt;Eve&lt;/b&gt; left a comment")
 		assert.Contains(t, header, "(A &amp; B &gt; &lt;/a&gt;&lt;a href=&#34;https://evil.example&#34;&gt;Click) #1")
@@ -760,28 +760,28 @@ func TestConversationalMail(t *testing.T) {
 	})
 }
 
-// Regression test for GHSA-2vr2-r3qw-rjvq: a user-controlled task title (or comment
+// Regression test for GHSA-2vr2-r3qw-rjvq: a user-controlled ticket title (or comment
 // or description) must not be able to smuggle a remote image into a notification
 // email, where it would act as a tracking pixel. Inline data-URI avatars and normal
 // links must keep working.
 func TestNotificationEmailStripsRemoteImages(t *testing.T) {
 	const remoteSrc = "https://attacker.example/track.png?u=victim"
 
-	t.Run("remote image injected via task title in header is stripped", func(t *testing.T) {
+	t.Run("remote image injected via ticket title in header is stripped", func(t *testing.T) {
 		payloadTitle := `</a><img src="` + remoteSrc + `" style="position:absolute;width:100%;height:100%"><a>normal title`
-		header := CreateConversationalHeader("", "attacker left a comment", "https://example.com/task/1", "Project", "#1", payloadTitle)
+		header := CreateConversationalHeader("", "attacker left a comment", "https://example.com/ticket/1", "Project", "#1", payloadTitle)
 
 		mailOpts, err := RenderMail(NewMail().
 			Conversational().
 			Subject("Test").
 			HeaderLine(header).
-			Action("View Task", "https://example.com/task/1"), "en")
+			Action("View Ticket", "https://example.com/ticket/1"), "en")
 		require.NoError(t, err)
 
 		assert.NotContains(t, mailOpts.HTMLMessage, `src="`+remoteSrc)
-		// The benign text is still delivered, and the legitimate task link survives.
+		// The benign text is still delivered, and the legitimate ticket link survives.
 		assert.Contains(t, mailOpts.HTMLMessage, "normal title")
-		assert.Contains(t, mailOpts.HTMLMessage, `href="https://example.com/task/1"`)
+		assert.Contains(t, mailOpts.HTMLMessage, `href="https://example.com/ticket/1"`)
 	})
 
 	t.Run("remote image in body content is stripped", func(t *testing.T) {
@@ -789,7 +789,7 @@ func TestNotificationEmailStripsRemoteImages(t *testing.T) {
 			Conversational().
 			Subject("Test").
 			HTML(`<p>hi</p><img src="`+remoteSrc+`">`).
-			Action("View Task", "https://example.com/task/1"), "en")
+			Action("View Ticket", "https://example.com/ticket/1"), "en")
 		require.NoError(t, err)
 
 		assert.NotContains(t, mailOpts.HTMLMessage, remoteSrc)
@@ -798,13 +798,13 @@ func TestNotificationEmailStripsRemoteImages(t *testing.T) {
 
 	t.Run("inline data-URI avatar is preserved", func(t *testing.T) {
 		const avatar = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
-		header := CreateConversationalHeader(avatar, "alice left a comment", "https://example.com/task/1", "Project", "#1", "Task")
+		header := CreateConversationalHeader(avatar, "alice left a comment", "https://example.com/ticket/1", "Project", "#1", "Ticket")
 
 		mailOpts, err := RenderMail(NewMail().
 			Conversational().
 			Subject("Test").
 			HeaderLine(header).
-			Action("View Task", "https://example.com/task/1"), "en")
+			Action("View Ticket", "https://example.com/ticket/1"), "en")
 		require.NoError(t, err)
 
 		assert.Contains(t, mailOpts.HTMLMessage, "data:image/png;base64,")

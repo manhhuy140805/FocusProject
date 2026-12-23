@@ -36,7 +36,7 @@ func TestProjectDuplicateV2(t *testing.T) {
 	t.Run("duplicates an accessible project to the top level", func(t *testing.T) {
 		e, err := setupTestEnv()
 		require.NoError(t, err)
-		// Duplicating copies the source project's task attachments, so the
+		// Duplicating copies the source project's ticket attachments, so the
 		// referenced fixture file must exist in the (memory) file store.
 		files.InitTestFileFixtures(t)
 		token := humaTokenFor(t, &testuser1)

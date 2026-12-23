@@ -30,7 +30,7 @@ import (
 // from it and reject unknown kinds (412). The enum tag makes Huma reject
 // anything else with a 422 before the handler runs.
 type subscriptionPathParams struct {
-	Entity   string `path:"entity" enum:"project,task" doc:"The kind of entity to (un)subscribe from. Either project or task."`
+	Entity   string `path:"entity" enum:"project,ticket" doc:"The kind of entity to (un)subscribe from. Either project or ticket."`
 	EntityID int64  `path:"entityID" doc:"The numeric id of the entity to (un)subscribe from."`
 }
 
@@ -40,7 +40,7 @@ func RegisterSubscriptionRoutes(api huma.API) {
 	Register(api, huma.Operation{
 		OperationID: "subscriptions-create",
 		Summary:     "Subscribe to an entity",
-		Description: "Subscribes the authenticated user to a project or task so they receive its notifications. The user needs read access to the entity. Fails if the user is already subscribed, directly or through a parent project. Subscribing again after an opt-out lifts it.",
+		Description: "Subscribes the authenticated user to a project or ticket so they receive its notifications. The user needs read access to the entity. Fails if the user is already subscribed, directly or through a parent project. Subscribing again after an opt-out lifts it.",
 		Method:      http.MethodPost,
 		Path:        "/subscriptions/{entity}/{entityID}",
 		Tags:        tags,
@@ -49,7 +49,7 @@ func RegisterSubscriptionRoutes(api huma.API) {
 	Register(api, huma.Operation{
 		OperationID: "subscriptions-delete",
 		Summary:     "Unsubscribe from an entity",
-		Description: "Stops notifications about a project or task for the authenticated user. If the subscription was inherited from a parent project, the opt-out is recorded for this entity instead, leaving the parent subscription in place. Only affects the caller's subscription, not other users'.",
+		Description: "Stops notifications about a project or ticket for the authenticated user. If the subscription was inherited from a parent project, the opt-out is recorded for this entity instead, leaving the parent subscription in place. Only affects the caller's subscription, not other users'.",
 		Method:      http.MethodDelete,
 		Path:        "/subscriptions/{entity}/{entityID}",
 		Tags:        tags,

@@ -115,7 +115,7 @@ linters:
         text: db.SetSessionContext
       - linters:
           - exhaustive
-        path: pkg/models/task_collection_filter\.go
+        path: pkg/models/ticket_collection_filter\.go
       - linters:
           - gosec
         path: pkg/utils/random_string\.go
@@ -152,7 +152,7 @@ linters:
       - linters:
           - musttag
         path: pkg/models/events\.go
-      - path: pkg/models/task_collection.go
+      - path: pkg/models/ticket_collection.go
         text: append result not assigned to the same slice
       - linters:
           - testifylint

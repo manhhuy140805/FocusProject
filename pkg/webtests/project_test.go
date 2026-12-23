@@ -115,7 +115,7 @@ func TestProject(t *testing.T) {
 			assert.NotContains(t, rec.Body.String(), `"title":"Test2"`)
 			assert.Contains(t, rec.Body.String(), `"owner":{"id":1,"name":"","username":"user1",`)
 			assert.NotContains(t, rec.Body.String(), `"owner":{"id":2,"name":"","username":"user2",`)
-			assert.NotContains(t, rec.Body.String(), `"tasks":`)
+			assert.NotContains(t, rec.Body.String(), `"tickets":`)
 			assert.Equal(t, "2", rec.Result().Header.Get("x-max-permission")) // User 1 is owner, so they should have admin permissions.
 			// v1 reports the permission in the header only; the body field is
 			// filled by expand=permissions on the list route and must not
@@ -416,7 +416,7 @@ func TestProject(t *testing.T) {
 			assert.Contains(t, rec.Body.String(), `"title":"Lorem"`)
 			assert.Contains(t, rec.Body.String(), `"description":""`)
 			assert.Contains(t, rec.Body.String(), `"owner":{"id":1`)
-			assert.NotContains(t, rec.Body.String(), `"tasks":`)
+			assert.NotContains(t, rec.Body.String(), `"tickets":`)
 			assert.Contains(t, rec.Body.String(), `"max_permission":null`)
 			assert.NotContains(t, rec.Body.String(), `"max_permission":0`)
 		})
@@ -426,7 +426,7 @@ func TestProject(t *testing.T) {
 			assert.Contains(t, rec.Body.String(), `"title":"Lorem"`)
 			assert.Contains(t, rec.Body.String(), `"description":"Lorem Ipsum"`)
 			assert.Contains(t, rec.Body.String(), `"owner":{"id":1`)
-			assert.NotContains(t, rec.Body.String(), `"tasks":`)
+			assert.NotContains(t, rec.Body.String(), `"tickets":`)
 		})
 		t.Run("Nonexisting parent project", func(t *testing.T) {
 			_, err := testHandler.testCreateWithUser(nil, nil, `{"title":"Lorem","parent_project_id":99999}`)
@@ -461,7 +461,7 @@ func TestProject(t *testing.T) {
 				assert.Contains(t, rec.Body.String(), `"title":"Lorem"`)
 				assert.Contains(t, rec.Body.String(), `"description":""`)
 				assert.Contains(t, rec.Body.String(), `"owner":{"id":1`)
-				assert.NotContains(t, rec.Body.String(), `"tasks":`)
+				assert.NotContains(t, rec.Body.String(), `"tickets":`)
 			})
 			t.Run("Shared Via Parent Project Team admin", func(t *testing.T) {
 				rec, err := testHandler.testCreateWithUser(nil, nil, `{"title":"Lorem","parent_project_id":34}`)
@@ -469,7 +469,7 @@ func TestProject(t *testing.T) {
 				assert.Contains(t, rec.Body.String(), `"title":"Lorem"`)
 				assert.Contains(t, rec.Body.String(), `"description":""`)
 				assert.Contains(t, rec.Body.String(), `"owner":{"id":1`)
-				assert.NotContains(t, rec.Body.String(), `"tasks":`)
+				assert.NotContains(t, rec.Body.String(), `"tickets":`)
 			})
 
 			t.Run("Shared Via Parent Project User readonly", func(t *testing.T) {
@@ -483,7 +483,7 @@ func TestProject(t *testing.T) {
 				assert.Contains(t, rec.Body.String(), `"title":"Lorem"`)
 				assert.Contains(t, rec.Body.String(), `"description":""`)
 				assert.Contains(t, rec.Body.String(), `"owner":{"id":1`)
-				assert.NotContains(t, rec.Body.String(), `"tasks":`)
+				assert.NotContains(t, rec.Body.String(), `"tickets":`)
 			})
 			t.Run("Shared Via Parent Project User admin", func(t *testing.T) {
 				rec, err := testHandler.testCreateWithUser(nil, map[string]string{"namespace": "12"}, `{"title":"Lorem","parent_project_id":11}`)
@@ -491,7 +491,7 @@ func TestProject(t *testing.T) {
 				assert.Contains(t, rec.Body.String(), `"title":"Lorem"`)
 				assert.Contains(t, rec.Body.String(), `"description":""`)
 				assert.Contains(t, rec.Body.String(), `"owner":{"id":1`)
-				assert.NotContains(t, rec.Body.String(), `"tasks":`)
+				assert.NotContains(t, rec.Body.String(), `"tickets":`)
 			})
 		})
 	})

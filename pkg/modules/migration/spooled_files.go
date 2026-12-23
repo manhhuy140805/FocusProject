@@ -29,7 +29,7 @@ import (
 // Downloading up front keeps the slow requests out of the insert transaction.
 type SpooledFiles struct {
 	dir         string
-	attachments map[*models.TaskAttachment]spooledFile
+	attachments map[*models.TicketAttachment]spooledFile
 }
 
 type spooledFile struct {
@@ -44,7 +44,7 @@ func NewSpooledFiles() (*SpooledFiles, error) {
 	}
 	return &SpooledFiles{
 		dir:         dir,
-		attachments: make(map[*models.TaskAttachment]spooledFile),
+		attachments: make(map[*models.TicketAttachment]spooledFile),
 	}, nil
 }
 
@@ -53,20 +53,20 @@ func (s *SpooledFiles) Close() error {
 }
 
 // DownloadAttachment returns files.ErrFileIsTooLarge for a file above files.maxsize.
-func (s *SpooledFiles) DownloadAttachment(hc *http.Client, url string, headers http.Header, name, mime string) (*models.TaskAttachment, error) {
+func (s *SpooledFiles) DownloadAttachment(hc *http.Client, url string, headers http.Header, name, mime string) (*models.TicketAttachment, error) {
 	return s.spool(name, mime, func(w io.Writer) (int64, error) {
 		return downloadTo(w, hc, url, headers, MaxDownloadSize())
 	})
 }
 
 // Spool returns files.ErrFileIsTooLarge for a file above files.maxsize.
-func (s *SpooledFiles) Spool(r io.Reader, name, mime string) (*models.TaskAttachment, error) {
+func (s *SpooledFiles) Spool(r io.Reader, name, mime string) (*models.TicketAttachment, error) {
 	return s.spool(name, mime, func(w io.Writer) (int64, error) {
 		return copyLimited(w, r, MaxDownloadSize())
 	})
 }
 
-func (s *SpooledFiles) spool(name, mime string, write func(io.Writer) (int64, error)) (*models.TaskAttachment, error) {
+func (s *SpooledFiles) spool(name, mime string, write func(io.Writer) (int64, error)) (*models.TicketAttachment, error) {
 	f, err := os.CreateTemp(s.dir, "attachment-*")
 	if err != nil {
 		return nil, &ErrSpoolFailed{Err: err}
@@ -81,7 +81,7 @@ func (s *SpooledFiles) spool(name, mime string, write func(io.Writer) (int64, er
 		return nil, err
 	}
 
-	attachment := &models.TaskAttachment{
+	attachment := &models.TicketAttachment{
 		File: &files.File{
 			Name: name,
 			Mime: mime,
@@ -110,7 +110,7 @@ func (w spoolWriter) Write(p []byte) (int, error) {
 	return n, nil
 }
 
-func (s *SpooledFiles) OpenAttachment(attachment *models.TaskAttachment) (io.ReadSeekCloser, int64, error) {
+func (s *SpooledFiles) OpenAttachment(attachment *models.TicketAttachment) (io.ReadSeekCloser, int64, error) {
 	spooled, has := s.attachments[attachment]
 	if !has {
 		return nil, 0, nil
@@ -123,7 +123,7 @@ func (s *SpooledFiles) OpenAttachment(attachment *models.TaskAttachment) (io.Rea
 	return RemoveOnClose{File: f}, spooled.size, nil
 }
 
-func (s *SpooledFiles) OpenBackground(_ *models.ProjectWithTasksAndBuckets) (io.ReadSeekCloser, int64, error) {
+func (s *SpooledFiles) OpenBackground(_ *models.ProjectWithTicketsAndBuckets) (io.ReadSeekCloser, int64, error) {
 	return nil, 0, nil
 }
 

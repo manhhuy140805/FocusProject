@@ -75,7 +75,7 @@ func TestSetupE2ETestEnvDrainsPendingHandlers(t *testing.T) {
 	_, err = s.Insert(&models.Webhook{
 		ID:          20,
 		TargetURL:   target.URL,
-		Events:      []string{"task.updated"},
+		Events:      []string{"ticket.updated"},
 		ProjectID:   1,
 		CreatedByID: 1,
 	})
@@ -84,7 +84,7 @@ func TestSetupE2ETestEnvDrainsPendingHandlers(t *testing.T) {
 	require.NoError(t, s.Close())
 
 	_, err = testUpdateWithUser(e, t, &testuser1,
-		map[string]string{"projecttask": "1"},
+		map[string]string{"projectticket": "1"},
 		`{"title":"drain test"}`,
 	)
 	require.NoError(t, err)

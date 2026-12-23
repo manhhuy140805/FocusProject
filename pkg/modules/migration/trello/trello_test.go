@@ -97,11 +97,11 @@ func getTestBoard(t *testing.T) ([]*trello.Board, time.Time) {
 									CheckItems: []trello.CheckItem{
 										{
 											State: "pending",
-											Name:  "Pending Task",
+											Name:  "Pending Ticket",
 										},
 										{
 											State: "complete",
-											Name:  "Completed Task",
+											Name:  "Completed Ticket",
 										},
 									},
 								},
@@ -110,11 +110,11 @@ func getTestBoard(t *testing.T) ([]*trello.Board, time.Time) {
 									CheckItems: []trello.CheckItem{
 										{
 											State: "pending",
-											Name:  "Pending Task",
+											Name:  "Pending Ticket",
 										},
 										{
 											State: "pending",
-											Name:  "Another <b>Pending</b> & Task",
+											Name:  "Another <b>Pending</b> & Ticket",
 										},
 									},
 								},
@@ -302,7 +302,7 @@ func TestConvertTrelloToVikunja(t *testing.T) {
 	trelloData[0].Lists[1].Cards[3].Cover.Scaled[0].URL = attachmentServer.URL + "/empty.jpg"
 	trelloData[0].Lists[1].Cards[4].Cover.Scaled[1].URL = attachmentServer.URL + "/largecover.jpg"
 
-	expectedHierarchyOrg := map[string][]*models.ProjectWithTasksAndBuckets{
+	expectedHierarchyOrg := map[string][]*models.ProjectWithTicketsAndBuckets{
 		"orgid": {
 			{
 				Project: models.Project{
@@ -328,9 +328,9 @@ func TestConvertTrelloToVikunja(t *testing.T) {
 						Title: "Test Project 2",
 					},
 				},
-				Tasks: []*models.TaskWithComments{
+				Tickets: []*models.TicketWithComments{
 					{
-						Task: models.Task{
+						Ticket: models.Ticket{
 							Title: "Test Card 1",
 							Description: "<p>Card Description <strong>bold</strong></p>\n" +
 								"<p><a href=\"https://vikunja.io/?a=1&amp;b=&#34;x&#34;\">Website &lt;docs&gt; &amp; more</a></p>\n",
@@ -346,7 +346,7 @@ func TestConvertTrelloToVikunja(t *testing.T) {
 									HexColor: trelloColorMap["orange"],
 								},
 							},
-							Attachments: []*models.TaskAttachment{
+							Attachments: []*models.TicketAttachment{
 								{
 									File: &files.File{
 										Name: "Testimage.jpg",
@@ -358,32 +358,32 @@ func TestConvertTrelloToVikunja(t *testing.T) {
 						},
 					},
 					{
-						Task: models.Task{
+						Ticket: models.Ticket{
 							Title: "Test Card 2",
 							Description: `
 
 <h2> Checkproject 1</h2>
 
 <ul data-type="taskList">
-<li data-checked="false" data-type="taskItem"><label><input type="checkbox"><span></span></label><div><p>Pending Task</p></div></li>
-<li data-checked="true" data-type="taskItem"><label><input type="checkbox" checked="checked"><span></span></label><div><p>Completed Task</p></div></li></ul>
+<li data-checked="false" data-type="taskItem"><label><input type="checkbox"><span></span></label><div><p>Pending Ticket</p></div></li>
+<li data-checked="true" data-type="taskItem"><label><input type="checkbox" checked="checked"><span></span></label><div><p>Completed Ticket</p></div></li></ul>
 
 <h2> Checkproject &lt;2&gt; &amp; more</h2>
 
 <ul data-type="taskList">
-<li data-checked="false" data-type="taskItem"><label><input type="checkbox"><span></span></label><div><p>Pending Task</p></div></li>
-<li data-checked="false" data-type="taskItem"><label><input type="checkbox"><span></span></label><div><p>Another &lt;b&gt;Pending&lt;/b&gt; &amp; Task</p></div></li></ul>`,
+<li data-checked="false" data-type="taskItem"><label><input type="checkbox"><span></span></label><div><p>Pending Ticket</p></div></li>
+<li data-checked="false" data-type="taskItem"><label><input type="checkbox"><span></span></label><div><p>Another &lt;b&gt;Pending&lt;/b&gt; &amp; Ticket</p></div></li></ul>`,
 							BucketID: 1,
 						},
 					},
 					{
-						Task: models.Task{
+						Ticket: models.Ticket{
 							Title:    "Test Card 3",
 							BucketID: 1,
 						},
 					},
 					{
-						Task: models.Task{
+						Ticket: models.Ticket{
 							Title:    "Test Card 4",
 							BucketID: 1,
 							Labels: []*models.Label{
@@ -395,7 +395,7 @@ func TestConvertTrelloToVikunja(t *testing.T) {
 						},
 					},
 					{
-						Task: models.Task{
+						Ticket: models.Ticket{
 							Title:    "Test Card 5",
 							BucketID: 2,
 							Labels: []*models.Label{
@@ -415,17 +415,17 @@ func TestConvertTrelloToVikunja(t *testing.T) {
 						},
 					},
 					{
-						Task: models.Task{
+						Ticket: models.Ticket{
 							Title:    "Test Card 6",
 							BucketID: 2,
 							DueDate:  time1,
 						},
 					},
 					{
-						Task: models.Task{
+						Ticket: models.Ticket{
 							Title:    "Test Card 7",
 							BucketID: 2,
-							Attachments: []*models.TaskAttachment{
+							Attachments: []*models.TicketAttachment{
 								{
 									File: &files.File{
 										Name: "empty.jpg",
@@ -436,16 +436,16 @@ func TestConvertTrelloToVikunja(t *testing.T) {
 						},
 					},
 					{
-						Task: models.Task{
+						Ticket: models.Ticket{
 							Title:    "Test Card 8",
 							BucketID: 2,
 						},
 					},
 					{
-						Task: models.Task{
+						Ticket: models.Ticket{
 							Title:    "Test Card 9",
 							BucketID: 2,
-							Attachments: []*models.TaskAttachment{
+							Attachments: []*models.TicketAttachment{
 								{
 									ID: 43,
 									File: &files.File{
@@ -473,9 +473,9 @@ func TestConvertTrelloToVikunja(t *testing.T) {
 						Title: "Test Project 5",
 					},
 				},
-				Tasks: []*models.TaskWithComments{
+				Tickets: []*models.TicketWithComments{
 					{
-						Task: models.Task{
+						Ticket: models.Ticket{
 							Title:    "Test Card 63423",
 							BucketID: 3,
 						},
@@ -502,9 +502,9 @@ func TestConvertTrelloToVikunja(t *testing.T) {
 						Title: "Test Project 4",
 					},
 				},
-				Tasks: []*models.TaskWithComments{
+				Tickets: []*models.TicketWithComments{
 					{
-						Task: models.Task{
+						Ticket: models.Ticket{
 							Title:    "Test Card 634",
 							BucketID: 1,
 						},
@@ -531,9 +531,9 @@ func TestConvertTrelloToVikunja(t *testing.T) {
 						Title: "Test Project 6",
 					},
 				},
-				Tasks: []*models.TaskWithComments{
+				Tickets: []*models.TicketWithComments{
 					{
-						Task: models.Task{
+						Ticket: models.Ticket{
 							Title:    "Test Card 5659",
 							BucketID: 1,
 						},
@@ -558,13 +558,13 @@ func TestConvertTrelloToVikunja(t *testing.T) {
 		}
 
 		if organizationID == "orgid" {
-			assert.Equal(t, exampleFile, readSpooledAttachment(t, spool, hierarchy[1].Tasks[0].Attachments[0]))
-			assert.Equal(t, exampleFile, readSpooledAttachment(t, spool, hierarchy[1].Tasks[8].Attachments[0]))
+			assert.Equal(t, exampleFile, readSpooledAttachment(t, spool, hierarchy[1].Tickets[0].Attachments[0]))
+			assert.Equal(t, exampleFile, readSpooledAttachment(t, spool, hierarchy[1].Tickets[8].Attachments[0]))
 		}
 	}
 }
 
-func readSpooledAttachment(t *testing.T, spool *migration.SpooledFiles, attachment *models.TaskAttachment) []byte {
+func readSpooledAttachment(t *testing.T, spool *migration.SpooledFiles, attachment *models.TicketAttachment) []byte {
 	t.Helper()
 
 	file, _, err := spool.OpenAttachment(attachment)

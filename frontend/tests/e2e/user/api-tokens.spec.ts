@@ -15,8 +15,8 @@ test.describe('API Tokens', () => {
 	})
 
 	test('Pre-selects scopes from query parameter', async ({authenticatedPage: page}) => {
-		// Use actual scope names: tasks:create
-		await page.goto('/user/settings/api-tokens?scopes=tasks:create')
+		// Use actual scope names: tickets:create
+		await page.goto('/user/settings/api-tokens?scopes=tickets:create')
 		await page.waitForLoadState('networkidle')
 
 		// Form should be visible automatically when scopes are provided
@@ -27,14 +27,14 @@ test.describe('API Tokens', () => {
 		const titleInput = page.locator('#apiTokenTitle')
 		await expect(titleInput).toBeVisible()
 
-		// Find the div containing the "tasks" group by looking for the exact checkbox name
-		const tasksGroupDiv = page.locator('.permission-group').filter({
-			has: page.getByRole('checkbox', {name: 'Checkbox tasks', exact: true}),
+		// Find the div containing the "tickets" group by looking for the exact checkbox name
+		const ticketsGroupDiv = page.locator('.permission-group').filter({
+			has: page.getByRole('checkbox', {name: 'Checkbox tickets', exact: true}),
 		})
-		await expect(tasksGroupDiv).toBeVisible()
+		await expect(ticketsGroupDiv).toBeVisible()
 
 		// Within that group, find the specific "create" permission checkbox and verify it's checked
-		const createCheckbox = tasksGroupDiv.getByRole('checkbox', {name: 'Checkbox create', exact: true})
+		const createCheckbox = ticketsGroupDiv.getByRole('checkbox', {name: 'Checkbox create', exact: true})
 		await expect(createCheckbox).toBeChecked()
 	})
 
@@ -71,12 +71,12 @@ test.describe('API Tokens', () => {
 })
 
 test('creates and revokes a scoped token with stored state surviving reload', async ({authenticatedPage: page, apiContext}) => {
-	await page.goto('/user/settings/api-tokens?title=Stored%20token&scopes=tasks:read_all')
-	const tasksGroup = page.locator('.permission-group').filter({
-		has: page.getByRole('checkbox', {name: 'Checkbox tasks', exact: true}),
+	await page.goto('/user/settings/api-tokens?title=Stored%20token&scopes=tickets:read_all')
+	const ticketsGroup = page.locator('.permission-group').filter({
+		has: page.getByRole('checkbox', {name: 'Checkbox tickets', exact: true}),
 	})
 	await expect(page.locator('#apiTokenTitle')).toHaveValue('Stored token')
-	await expect(tasksGroup.getByRole('checkbox', {name: 'Checkbox read all', exact: true})).toBeChecked()
+	await expect(ticketsGroup.getByRole('checkbox', {name: 'Checkbox read all', exact: true})).toBeChecked()
 	const created = page.waitForResponse(r => r.url().endsWith('/api/v2/tokens') && r.request().method() === 'POST')
 	await page.getByRole('button', {name: 'Create token', exact: true}).click()
 	const response = await created
@@ -87,14 +87,14 @@ test('creates and revokes a scoped token with stored state surviving reload', as
 	await page.reload()
 	await expect(page.locator('tbody')).toContainText('Stored token')
 	await expect(page.locator('body')).not.toContainText(token.token)
-	const usable = await apiContext.get('/api/v2/tasks', {headers: {Authorization: `Bearer ${token.token}`}})
+	const usable = await apiContext.get('/api/v2/tickets', {headers: {Authorization: `Bearer ${token.token}`}})
 	expect(usable.ok()).toBe(true)
 	await page.getByRole('button', {name: 'Delete', exact: true}).click()
 	await page.locator('[data-cy="modalPrimary"]').click()
 	await expect(page.locator('tbody tr')).toHaveCount(0)
 	await page.reload()
 	await expect(page.locator('tbody tr')).toHaveCount(0)
-	const revoked = await apiContext.get('/api/v2/tasks', {headers: {Authorization: `Bearer ${token.token}`}})
+	const revoked = await apiContext.get('/api/v2/tickets', {headers: {Authorization: `Bearer ${token.token}`}})
 	expect(revoked.status()).toBe(401)
 })
 
@@ -105,7 +105,7 @@ test('pages through more tokens than fit on one page', async ({authenticatedPage
 			headers: {Authorization: `Bearer ${userToken}`},
 			data: {
 				title: `Paged token ${i}`,
-				permissions: {tasks: ['read_all']},
+				permissions: {tickets: ['read_all']},
 				expires_at: '2099-01-01T00:00:00Z',
 			},
 		})
@@ -127,11 +127,11 @@ test('pages through more tokens than fit on one page', async ({authenticatedPage
 test('rotates a token after confirmation and shows the replacement once', async ({authenticatedPage: page, apiContext, userToken}) => {
 	const response = await apiContext.post('/api/v2/tokens', {
 		headers: {Authorization: `Bearer ${userToken}`},
-		data: {title: 'Home Assistant', permissions: {tasks: ['read_all']}, expires_at: '2099-01-01T00:00:00Z'},
+		data: {title: 'Home Assistant', permissions: {tickets: ['read_all']}, expires_at: '2099-01-01T00:00:00Z'},
 	})
 	expect(response.ok()).toBe(true)
 	const original = await response.json()
-	const tasks = (token: string) => apiContext.get('/api/v2/tasks', {headers: {Authorization: `Bearer ${token}`}})
+	const tickets = (token: string) => apiContext.get('/api/v2/tickets', {headers: {Authorization: `Bearer ${token}`}})
 	await page.goto('/user/settings/api-tokens')
 	const row = page.getByRole('row').filter({hasText: 'Home Assistant'})
 	await expect(row).toBeVisible()
@@ -139,13 +139,13 @@ test('rotates a token after confirmation and shows the replacement once', async 
 	await rotate.click()
 	const dialog = page.getByRole('dialog', {name: /Rotate.*Home Assistant/})
 	await dialog.getByRole('button', {name: 'Cancel'}).click()
-	expect((await tasks(original.token)).ok()).toBe(true)
+	expect((await tickets(original.token)).ok()).toBe(true)
 	await rotate.click()
 	await dialog.getByRole('button', {name: 'Rotate token'}).click()
 	const result = page.getByRole('dialog', {name: /New token/})
 	const replacement = await result.locator('code').innerText()
-	expect((await tasks(original.token)).status()).toBe(401)
-	expect((await tasks(replacement)).ok()).toBe(true)
+	expect((await tickets(original.token)).status()).toBe(401)
+	expect((await tickets(replacement)).ok()).toBe(true)
 	await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
 	await result.getByRole('button', {name: 'Copy token'}).click()
 	await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(replacement)

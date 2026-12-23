@@ -96,18 +96,18 @@
 								class="admin-projects__created"
 								:aria-sort="ariaSort('created')"
 							>
-								{{ $t('task.attributes.created') }}
+								{{ $t('ticket.attributes.created') }}
 								<Sort
 									:order="sortBy.created"
-									:label="$t('task.attributes.created')"
+									:label="$t('ticket.attributes.created')"
 									@click="sort('created', $event)"
 								/>
 							</th>
 							<th :aria-sort="ariaSort('updated')">
-								{{ $t('task.attributes.updated') }}
+								{{ $t('ticket.attributes.updated') }}
 								<Sort
 									:order="sortBy.updated"
-									:label="$t('task.attributes.updated')"
+									:label="$t('ticket.attributes.updated')"
 									@click="sort('updated', $event)"
 								/>
 							</th>
@@ -140,13 +140,13 @@
 							</td>
 							<td
 								class="is-nowrap admin-projects__created"
-								:data-label="$t('task.attributes.created')"
+								:data-label="$t('ticket.attributes.created')"
 							>
 								<TimeDisplay :date="p.created" />
 							</td>
 							<td
 								class="is-nowrap"
-								:data-label="$t('task.attributes.updated')"
+								:data-label="$t('ticket.attributes.updated')"
 							>
 								<TimeDisplay :date="p.updated" />
 							</td>
@@ -248,7 +248,7 @@ import FormField from '@/components/input/FormField.vue'
 import Multiselect from '@/components/input/Multiselect.vue'
 import FormInput from '@/components/input/FormInput.vue'
 import FormCheckbox from '@/components/input/FormCheckbox.vue'
-import Sort from '@/components/tasks/partials/Sort.vue'
+import Sort from '@/components/tickets/partials/Sort.vue'
 import User from '@/components/misc/User.vue'
 import ProjectSettingsDropdown from '@/components/project/ProjectSettingsDropdown.vue'
 import DropdownItem from '@/components/misc/DropdownItem.vue'

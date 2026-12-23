@@ -45,27 +45,27 @@ func (c *Client) Routes(ctx context.Context) (map[string]RouteGroup, error) {
 // Bucket keys are requested under both current and pre-GHSA-j5v7 names.
 func PermissionsForBot(routes map[string]RouteGroup) map[string][]string {
 	wanted := map[string][]string{
-		// Read + write tasks across the project. The bot creates, updates,
-		// and reads tasks; it doesn't delete (humans/merge hook close).
-		"tasks": {
+		// Read + write tickets across the project. The bot creates, updates,
+		// and reads tickets; it doesn't delete (humans/merge hook close).
+		"tickets": {
 			"read_one", "read_all", "create", "update", "position",
 			"read", "update_bulk",
 		},
 		// Project access: read project metadata, manage buckets & move
-		// tasks between them. tasks_by-index resolves #NN / PROJ-NN.
+		// tickets between them. tickets_by-index resolves #NN / PROJ-NN.
 		"projects": {
-			"read_one", "read_all", "tasks_by-index",
+			"read_one", "read_all", "tickets_by-index",
 			"views_buckets", "views_buckets_create", "views_buckets_update",
-			"views_buckets_delete", "views_buckets_tasks", "views_buckets_tasks_update",
-			"views_buckets_put", "views_buckets_post", "views_buckets_tasks_put",
+			"views_buckets_delete", "views_buckets_tickets", "views_buckets_tickets_update",
+			"views_buckets_put", "views_buckets_post", "views_buckets_tickets_put",
 		},
-		"projects_views":    {"read_one", "read_all"},
-		"labels":            {"read_one", "read_all", "create", "update", "delete"},
-		"tasks_comments":    {"read_one", "read_all", "create", "update", "delete"},
-		"tasks_relations":   {"create", "delete"},
-		"tasks_assignees":   {"read_all", "create", "delete", "update_bulk"},
-		"tasks_labels":      {"create", "delete", "read_all", "update_bulk"},
-		"tasks_attachments": {"read_one", "read_all", "create"},
+		"projects_views":      {"read_one", "read_all"},
+		"labels":              {"read_one", "read_all", "create", "update", "delete"},
+		"tickets_comments":    {"read_one", "read_all", "create", "update", "delete"},
+		"tickets_relations":   {"create", "delete"},
+		"tickets_assignees":   {"read_all", "create", "delete", "update_bulk"},
+		"tickets_labels":      {"create", "delete", "read_all", "update_bulk"},
+		"tickets_attachments": {"read_one", "read_all", "create"},
 	}
 	out := map[string][]string{}
 	for group, actions := range wanted {

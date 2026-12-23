@@ -23,7 +23,7 @@ export function getCalendarDayDiff(from: Date, to: Date): number {
 
 /**
  * Number of whole days a Gantt bar spans. A bar always covers at least one day,
- * otherwise a task that starts and ends before noon on the same day would be
+ * otherwise a ticket that starts and ends before noon on the same day would be
  * rounded to zero width and not be drawn at all.
  */
 export function getNaturalDayCount(start: Date, end: Date): number {

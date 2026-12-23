@@ -151,13 +151,13 @@ func (b *storageBudget) count(n int64) error {
 
 // lazyFileProvider holds only one decompressed ZIP entry at a time.
 type lazyFileProvider struct {
-	attachments map[*models.TaskAttachment]*zip.File
-	backgrounds map[*models.ProjectWithTasksAndBuckets]*zip.File
+	attachments map[*models.TicketAttachment]*zip.File
+	backgrounds map[*models.ProjectWithTicketsAndBuckets]*zip.File
 	budget      *importBudget
 	storage     *storageBudget
 }
 
-func (p *lazyFileProvider) OpenAttachment(attachment *models.TaskAttachment) (io.ReadSeekCloser, int64, error) {
+func (p *lazyFileProvider) OpenAttachment(attachment *models.TicketAttachment) (io.ReadSeekCloser, int64, error) {
 	f, has := p.attachments[attachment]
 	if !has {
 		return nil, 0, nil
@@ -165,7 +165,7 @@ func (p *lazyFileProvider) OpenAttachment(attachment *models.TaskAttachment) (io
 	return p.openZipFile(f, true)
 }
 
-func (p *lazyFileProvider) OpenBackground(project *models.ProjectWithTasksAndBuckets) (io.ReadSeekCloser, int64, error) {
+func (p *lazyFileProvider) OpenBackground(project *models.ProjectWithTicketsAndBuckets) (io.ReadSeekCloser, int64, error) {
 	f, has := p.backgrounds[project]
 	if !has {
 		return nil, 0, nil
@@ -364,8 +364,8 @@ func (v *FileMigrator) ValidateFile(file io.ReaderAt, size int64) error {
 }
 
 // Migrate takes a vikunja file export, parses it and imports everything in it into Vikunja.
-// @Summary Import all projects, tasks etc. from a Vikunja data export
-// @Description Imports all projects, tasks, notes, reminders, subtasks and files from a Vikunjda data export into Vikunja.
+// @Summary Import all projects, tickets etc. from a Vikunja data export
+// @Description Imports all projects, tickets, notes, reminders, subtickets and files from a Vikunjda data export into Vikunja.
 // @tags migration
 // @Accept x-www-form-urlencoded
 // @Produce json
@@ -443,7 +443,7 @@ func (v *FileMigrator) Migrate(user *user.User, file io.ReaderAt, size int64) er
 	if err := checkDataItemCount(bufData.Bytes()); err != nil {
 		return err
 	}
-	projects := []*models.ProjectWithTasksAndBuckets{}
+	projects := []*models.ProjectWithTicketsAndBuckets{}
 	if err := json.Unmarshal(bufData.Bytes(), &projects); err != nil {
 		return &migration.ErrInvalidImportFile{Err: fmt.Errorf("could not read data: %w", err)}
 	}
@@ -470,8 +470,8 @@ func (v *FileMigrator) Migrate(user *user.User, file io.ReaderAt, size int64) er
 	}
 
 	provider := &lazyFileProvider{
-		attachments: map[*models.TaskAttachment]*zip.File{},
-		backgrounds: map[*models.ProjectWithTasksAndBuckets]*zip.File{},
+		attachments: map[*models.TicketAttachment]*zip.File{},
+		backgrounds: map[*models.ProjectWithTicketsAndBuckets]*zip.File{},
 		budget:      budget,
 		storage:     &storageBudget{remaining: remainingStorage},
 	}
@@ -516,7 +516,7 @@ func (v *FileMigrator) Migrate(user *user.User, file io.ReaderAt, size int64) er
 	return nil
 }
 
-func addDetailsToProjectAndChildren(p *models.ProjectWithTasksAndBuckets, storedFiles map[int64]*zip.File, provider *lazyFileProvider) (err error) {
+func addDetailsToProjectAndChildren(p *models.ProjectWithTicketsAndBuckets, storedFiles map[int64]*zip.File, provider *lazyFileProvider) (err error) {
 	err = addDetailsToProject(p, storedFiles, provider)
 	if err != nil {
 		return err
@@ -532,7 +532,7 @@ func addDetailsToProjectAndChildren(p *models.ProjectWithTasksAndBuckets, stored
 	return
 }
 
-func addDetailsToProject(l *models.ProjectWithTasksAndBuckets, storedFiles map[int64]*zip.File, provider *lazyFileProvider) (err error) {
+func addDetailsToProject(l *models.ProjectWithTicketsAndBuckets, storedFiles map[int64]*zip.File, provider *lazyFileProvider) (err error) {
 	var backgroundFileID int64
 	bginfo, is := l.BackgroundInformation.(map[string]interface{})
 	if is {
@@ -550,7 +550,7 @@ func addDetailsToProject(l *models.ProjectWithTasksAndBuckets, storedFiles map[i
 		provider.backgrounds[l] = b
 	}
 
-	for _, t := range l.Tasks {
+	for _, t := range l.Tickets {
 		for _, label := range t.Labels {
 			label.ID = 0
 		}

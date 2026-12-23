@@ -26,7 +26,7 @@ export type ApiToken = {
      */
     owner_id?: number;
     /**
-     * The permissions this token has. Possible values are available via the /routes endpoint and consist of the keys of the list from that endpoint. For example, if the token should be able to read all tasks as well as update existing tasks, you should add {"tasks":["read_all","update"]}.
+     * The permissions this token has. Possible values are available via the /routes endpoint and consist of the keys of the list from that endpoint. For example, if the token should be able to read all tickets as well as update existing tickets, you should add {"tickets":["read_all","update"]}.
      */
     permissions?: {
         [key: string]: Array<string> | null;
@@ -165,7 +165,7 @@ export type AdminUserSettingsBody = {
      */
     readonly $schema?: string;
     /**
-     * Project a task is filed under when created without an explicit project.
+     * Project a ticket is filed under when created without an explicit project.
      */
     default_project_id?: number;
     /**
@@ -177,7 +177,7 @@ export type AdminUserSettingsBody = {
      */
     discoverable_by_name?: boolean;
     /**
-     * If enabled, sends email reminders of tasks to the user.
+     * If enabled, sends email reminders of tickets to the user.
      */
     email_reminders_enabled?: boolean;
     /**
@@ -199,15 +199,15 @@ export type AdminUserSettingsBody = {
      */
     name?: string;
     /**
-     * If enabled, the user gets an email for their overdue tasks each morning.
+     * If enabled, the user gets an email for their overdue tickets each morning.
      */
-    overdue_tasks_reminders_enabled?: boolean;
+    overdue_tickets_reminders_enabled?: boolean;
     /**
-     * The time the daily overdue-tasks summary is sent, as HH:MM.
+     * The time the daily overdue-tickets summary is sent, as HH:MM.
      */
-    overdue_tasks_reminders_time?: string;
+    overdue_tickets_reminders_time?: string;
     /**
-     * The user's time zone, used to send task reminders in their local time.
+     * The user's time zone, used to send ticket reminders in their local time.
      */
     timezone?: string;
     /**
@@ -254,7 +254,7 @@ export type AttachmentUploadResult = {
     /**
      * The attachments that were created successfully.
      */
-    success?: Array<TaskAttachment> | null;
+    success?: Array<TicketAttachment> | null;
 };
 
 export type AuthLinkShareRequest = {
@@ -469,12 +469,12 @@ export type Bucket = {
     limit?: number;
     position?: number;
     project_view_id?: number;
-    tasks?: Array<Task> | null;
+    tickets?: Array<Ticket> | null;
     title?: string;
     updated?: string;
 };
 
-export type BucketsWithTasksBodyBody = {
+export type BucketsWithTicketsBodyBody = {
     /**
      * A URL to the JSON Schema for this object.
      */
@@ -492,43 +492,43 @@ export type BulkAssignees = {
      */
     readonly $schema?: string;
     /**
-     * The full set of users to assign to the task. This replaces the task's current assignees: users not in this list are unassigned. Pass an empty array to unassign everyone. Each user must have access to the task's project.
+     * The full set of users to assign to the ticket. This replaces the ticket's current assignees: users not in this list are unassigned. Pass an empty array to unassign everyone. Each user must have access to the ticket's project.
      */
     assignees?: Array<User> | null;
 };
 
-export type BulkTask = {
+export type BulkTicket = {
     /**
      * A URL to the JSON Schema for this object.
      */
     readonly $schema?: string;
     /**
-     * The names of the task fields to apply from values; only these fields are written, the rest of each task is left untouched. Besides the task columns, assignees, reminders and is_favorite may be named. At least one field is required.
+     * The names of the ticket fields to apply from values; only these fields are written, the rest of each ticket is left untouched. Besides the ticket columns, assignees, reminders and is_favorite may be named. At least one field is required.
      */
     fields?: Array<string> | null;
     /**
-     * The ids of the tasks to update. The user needs write access to every project these tasks belong to, or the whole request is rejected.
+     * The ids of the tickets to update. The user needs write access to every project these tickets belong to, or the whole request is rejected.
      */
-    task_ids?: Array<number> | null;
+    ticket_ids?: Array<number> | null;
     /**
-     * The updated tasks, returned in the response.
+     * The updated tickets, returned in the response.
      */
-    readonly tasks?: Array<Task> | null;
+    readonly tickets?: Array<Ticket> | null;
     /**
-     * The task carrying the values to set. Only the fields named in fields are read from it and applied to every task.
+     * The ticket carrying the values to set. Only the fields named in fields are read from it and applied to every ticket.
      */
-    values?: Task;
+    values?: Ticket;
 };
 
-export type BulkTaskCreation = {
+export type BulkTicketCreation = {
     /**
      * A URL to the JSON Schema for this object.
      */
     readonly $schema?: string;
     /**
-     * The tasks to create. Each entry accepts the same fields as the single-task create endpoint. Creation is atomic: if one task is invalid, none are created.
+     * The tickets to create. Each entry accepts the same fields as the single-ticket create endpoint. Creation is atomic: if one ticket is invalid, none are created.
      */
-    tasks?: Array<Task> | null;
+    tickets?: Array<Ticket> | null;
 };
 
 export type Callback = {
@@ -544,7 +544,7 @@ export type Callback = {
 
 export type ColumnMapping = {
     /**
-     * The task attribute the column maps to. Use "ignore" to drop the column.
+     * The ticket attribute the column maps to. Use "ignore" to drop the column.
      */
     attribute?: 'title' | 'description' | 'due_date' | 'start_date' | 'end_date' | 'done' | 'priority' | 'labels' | 'project' | 'reminder' | 'ignore';
     /**
@@ -891,7 +891,7 @@ export type Label = {
      */
     readonly id?: number;
     /**
-     * The title of the label. You'll see this one on tasks associated with it.
+     * The title of the label. You'll see this one on tickets associated with it.
      */
     title?: string;
     /**
@@ -930,7 +930,7 @@ export type LabelReadBody = {
      */
     readonly max_permission?: number;
     /**
-     * The title of the label. You'll see this one on tasks associated with it.
+     * The title of the label. You'll see this one on tickets associated with it.
      */
     title?: string;
     /**
@@ -939,33 +939,33 @@ export type LabelReadBody = {
     readonly updated?: string;
 };
 
-export type LabelTask = {
+export type LabelTicket = {
     /**
      * A URL to the JSON Schema for this object.
      */
     readonly $schema?: string;
     /**
-     * A timestamp when this label was added to the task. You cannot change this value.
+     * A timestamp when this label was added to the ticket. You cannot change this value.
      */
     readonly created?: string;
     /**
-     * The id of the label to associate with the task.
+     * The id of the label to associate with the ticket.
      */
     label_id?: number;
 };
 
-export type LabelTaskBulk = {
+export type LabelTicketBulk = {
     /**
      * A URL to the JSON Schema for this object.
      */
     readonly $schema?: string;
     /**
-     * The complete set of labels the task should have after the call. Any label currently on the task that is not in this list is removed; any label in the list that is not yet on the task is added. You must be able to see every label you attach.
+     * The complete set of labels the ticket should have after the call. Any label currently on the ticket that is not in this list is removed; any label in the list that is not yet on the ticket is added. You must be able to see every label you attach.
      */
     labels?: Array<Label> | null;
 };
 
-export type LabelWithTaskId = {
+export type LabelWithTicketId = {
     /**
      * A timestamp when this label was created. You cannot change this value.
      */
@@ -987,7 +987,7 @@ export type LabelWithTaskId = {
      */
     readonly id?: number;
     /**
-     * The title of the label. You'll see this one on tasks associated with it.
+     * The title of the label. You'll see this one on tickets associated with it.
      */
     title?: string;
     /**
@@ -1355,13 +1355,13 @@ export type Overview = {
      */
     readonly shares?: ShareCounts;
     /**
-     * Total number of tasks.
-     */
-    readonly tasks?: number;
-    /**
      * Total number of teams.
      */
     readonly teams?: number;
+    /**
+     * Total number of tickets.
+     */
+    readonly tickets?: number;
     /**
      * Total number of user accounts.
      */
@@ -1452,12 +1452,12 @@ export type PaginatedInviteLinkTeam = {
     total_pages?: number;
 };
 
-export type PaginatedLabelWithTaskId = {
+export type PaginatedLabelWithTicketId = {
     /**
      * A URL to the JSON Schema for this object.
      */
     readonly $schema?: string;
-    items?: Array<LabelWithTaskId> | null;
+    items?: Array<LabelWithTicketId> | null;
     page?: number;
     per_page?: number;
     total?: number;
@@ -1524,42 +1524,6 @@ export type PaginatedSession = {
     total_pages?: number;
 };
 
-export type PaginatedTask = {
-    /**
-     * A URL to the JSON Schema for this object.
-     */
-    readonly $schema?: string;
-    items?: Array<Task> | null;
-    page?: number;
-    per_page?: number;
-    total?: number;
-    total_pages?: number;
-};
-
-export type PaginatedTaskAttachment = {
-    /**
-     * A URL to the JSON Schema for this object.
-     */
-    readonly $schema?: string;
-    items?: Array<TaskAttachment> | null;
-    page?: number;
-    per_page?: number;
-    total?: number;
-    total_pages?: number;
-};
-
-export type PaginatedTaskComment = {
-    /**
-     * A URL to the JSON Schema for this object.
-     */
-    readonly $schema?: string;
-    items?: Array<TaskComment> | null;
-    page?: number;
-    per_page?: number;
-    total?: number;
-    total_pages?: number;
-};
-
 export type PaginatedTeam = {
     /**
      * A URL to the JSON Schema for this object.
@@ -1578,6 +1542,42 @@ export type PaginatedTeamWithPermission = {
      */
     readonly $schema?: string;
     items?: Array<TeamWithPermission> | null;
+    page?: number;
+    per_page?: number;
+    total?: number;
+    total_pages?: number;
+};
+
+export type PaginatedTicket = {
+    /**
+     * A URL to the JSON Schema for this object.
+     */
+    readonly $schema?: string;
+    items?: Array<Ticket> | null;
+    page?: number;
+    per_page?: number;
+    total?: number;
+    total_pages?: number;
+};
+
+export type PaginatedTicketAttachment = {
+    /**
+     * A URL to the JSON Schema for this object.
+     */
+    readonly $schema?: string;
+    items?: Array<TicketAttachment> | null;
+    page?: number;
+    per_page?: number;
+    total?: number;
+    total_pages?: number;
+};
+
+export type PaginatedTicketComment = {
+    /**
+     * A URL to the JSON Schema for this object.
+     */
+    readonly $schema?: string;
+    items?: Array<TicketComment> | null;
     page?: number;
     per_page?: number;
     total?: number;
@@ -1620,12 +1620,12 @@ export type PaginatedTrashedProject = {
     total_pages?: number;
 };
 
-export type PaginatedTrashedTask = {
+export type PaginatedTrashedTicket = {
     /**
      * A URL to the JSON Schema for this object.
      */
     readonly $schema?: string;
-    items?: Array<TrashedTask> | null;
+    items?: Array<TrashedTicket> | null;
     page?: number;
     per_page?: number;
     total?: number;
@@ -1703,16 +1703,16 @@ export type PreviewResult = {
      */
     readonly $schema?: string;
     /**
-     * The first few tasks that would be imported with the given config.
+     * The first few tickets that would be imported with the given config.
      */
-    tasks?: Array<PreviewTask> | null;
+    tickets?: Array<PreviewTicket> | null;
     /**
      * The total number of data rows in the file.
      */
     total_rows?: number;
 };
 
-export type PreviewTask = {
+export type PreviewTicket = {
     description?: string;
     done?: boolean;
     due_date?: string;
@@ -1762,7 +1762,7 @@ export type Project = {
      */
     readonly id?: number;
     /**
-     * The project short identifier, unique among the projects its creator can access. Used to build task identifiers (e.g. PROJ-123).
+     * The project short identifier, unique among the projects its creator can access. Used to build ticket identifiers (e.g. PROJ-123).
      */
     identifier?: string;
     /**
@@ -1790,7 +1790,7 @@ export type Project = {
      */
     parent_project_id?: number | null;
     /**
-     * The position of this project when listing all projects. See the tasks.position property for how positions work.
+     * The position of this project when listing all projects. See the tickets.position property for how positions work.
      */
     position?: number;
     /**
@@ -1821,11 +1821,11 @@ export type ProjectCount = {
      */
     sub_projects?: number;
     /**
-     * Tasks in the project and its sub-projects, not counting tasks already in the trash.
+     * Tickets in the project and its sub-projects, not counting tickets already in the trash.
      */
-    tasks?: number;
+    tickets?: number;
     /**
-     * Time entries on the project, its sub-projects or their tasks.
+     * Time entries on the project, its sub-projects or their tickets.
      */
     time_entries?: number;
     /**
@@ -1891,7 +1891,7 @@ export type ProjectReadBody = {
      */
     readonly id?: number;
     /**
-     * The project short identifier, unique among the projects its creator can access. Used to build task identifiers (e.g. PROJ-123).
+     * The project short identifier, unique among the projects its creator can access. Used to build ticket identifiers (e.g. PROJ-123).
      */
     identifier?: string;
     /**
@@ -1919,7 +1919,7 @@ export type ProjectReadBody = {
      */
     parent_project_id?: number | null;
     /**
-     * The position of this project when listing all projects. See the tasks.position property for how positions work.
+     * The position of this project when listing all projects. See the tickets.position property for how positions work.
      */
     position?: number;
     /**
@@ -1977,7 +1977,7 @@ export type ProjectView = {
      */
     bucket_configuration?: Array<ProjectViewBucketConfiguration> | null;
     /**
-     * The bucket configuration mode. One of none, manual or filter. manual lets you move tasks between buckets; filter creates a bucket per filter.
+     * The bucket configuration mode. One of none, manual or filter. manual lets you move tickets between buckets; filter creates a bucket per filter.
      */
     bucket_configuration_mode?: 'none' | 'manual' | 'filter';
     /**
@@ -1985,17 +1985,17 @@ export type ProjectView = {
      */
     readonly created?: string;
     /**
-     * The id of the bucket new tasks without a bucket are added to. Defaults to the leftmost bucket.
+     * The id of the bucket new tickets without a bucket are added to. Defaults to the leftmost bucket.
      */
     default_bucket_id?: number;
     /**
-     * The id of the done bucket. Tasks moved here are marked done, and tasks marked done are moved here.
+     * The id of the done bucket. Tickets moved here are marked done, and tickets marked done are moved here.
      */
     done_bucket_id?: number;
     /**
-     * The filter query used to match tasks shown in this view. Combine conditions with && or || (not and/or) and group them with parentheses. Operators: =, !=, >, >=, <, <=, like, in, not in. See https://vikunja.io/docs/filters.
+     * The filter query used to match tickets shown in this view. Combine conditions with && or || (not and/or) and group them with parentheses. Operators: =, !=, >, >=, <, <=, like, in, not in. See https://vikunja.io/docs/filters.
      */
-    filter?: TaskCollection;
+    filter?: TicketCollection;
     /**
      * The unique, numeric id of this view. Set by the server.
      */
@@ -2024,9 +2024,9 @@ export type ProjectView = {
 
 export type ProjectViewBucketConfiguration = {
     /**
-     * The filter query that decides which tasks land in this bucket. Combine conditions with && or || (not and/or) and group them with parentheses. Operators: =, !=, >, >=, <, <=, like, in, not in. See https://vikunja.io/docs/filters.
+     * The filter query that decides which tickets land in this bucket. Combine conditions with && or || (not and/or) and group them with parentheses. Operators: =, !=, >, >=, <, <=, like, in, not in. See https://vikunja.io/docs/filters.
      */
-    filter?: TaskCollection;
+    filter?: TicketCollection;
     /**
      * The title of the bucket this configuration creates.
      */
@@ -2043,7 +2043,7 @@ export type ProjectViewReadBody = {
      */
     bucket_configuration?: Array<ProjectViewBucketConfiguration> | null;
     /**
-     * The bucket configuration mode. One of none, manual or filter. manual lets you move tasks between buckets; filter creates a bucket per filter.
+     * The bucket configuration mode. One of none, manual or filter. manual lets you move tickets between buckets; filter creates a bucket per filter.
      */
     bucket_configuration_mode?: 'none' | 'manual' | 'filter';
     /**
@@ -2051,17 +2051,17 @@ export type ProjectViewReadBody = {
      */
     readonly created?: string;
     /**
-     * The id of the bucket new tasks without a bucket are added to. Defaults to the leftmost bucket.
+     * The id of the bucket new tickets without a bucket are added to. Defaults to the leftmost bucket.
      */
     default_bucket_id?: number;
     /**
-     * The id of the done bucket. Tasks moved here are marked done, and tasks marked done are moved here.
+     * The id of the done bucket. Tickets moved here are marked done, and tickets marked done are moved here.
      */
     done_bucket_id?: number;
     /**
-     * The filter query used to match tasks shown in this view. Combine conditions with && or || (not and/or) and group them with parentheses. Operators: =, !=, >, >=, <, <=, like, in, not in. See https://vikunja.io/docs/filters.
+     * The filter query used to match tickets shown in this view. Combine conditions with && or || (not and/or) and group them with parentheses. Operators: =, !=, >, >=, <, <=, like, in, not in. See https://vikunja.io/docs/filters.
      */
-    filter?: TaskCollection;
+    filter?: TicketCollection;
     /**
      * The unique, numeric id of this view. Set by the server.
      */
@@ -2201,9 +2201,9 @@ export type SavedFilter = {
      */
     description?: string;
     /**
-     * The task filter query and collection options this saved filter wraps.
+     * The ticket filter query and collection options this saved filter wraps.
      */
-    filters?: TaskCollection;
+    filters?: TicketCollection;
     /**
      * The unique, numeric id of this saved filter.
      */
@@ -2240,9 +2240,9 @@ export type SavedFilterReadBody = {
      */
     description?: string;
     /**
-     * The task filter query and collection options this saved filter wraps.
+     * The ticket filter query and collection options this saved filter wraps.
      */
-    filters?: TaskCollection;
+    filters?: TicketCollection;
     /**
      * The unique, numeric id of this saved filter.
      */
@@ -2352,9 +2352,9 @@ export type Subscription = {
      */
     readonly created?: string;
     /**
-     * The kind of entity this subscription is for. Either project or task; derived server-side from the request path.
+     * The kind of entity this subscription is for. Either project or ticket; derived server-side from the request path.
      */
-    readonly entity?: 'project' | 'task';
+    readonly entity?: 'project' | 'ticket';
     /**
      * The numeric id of the subscribed entity; taken from the request path.
      */
@@ -2382,527 +2382,6 @@ export type Totp = {
      * The otpauth:// url, generated by the server, used to enroll the user in an authenticator app.
      */
     readonly url?: string;
-};
-
-export type Task = {
-    /**
-     * A URL to the JSON Schema for this object.
-     */
-    readonly $schema?: string;
-    /**
-     * The users assigned to this task. Read-only here; use the task-assignee endpoints to change assignments.
-     */
-    readonly assignees?: Array<User> | null;
-    /**
-     * The task's attachments. Read-only here; use the attachment endpoints to add or remove them.
-     */
-    readonly attachments?: Array<TaskAttachment> | null;
-    /**
-     * The bucket the task is in. Only populated when the task is accessed via a view with buckets. To move a task between buckets, the new bucket must be in the same view as the old one.
-     */
-    bucket_id?: number;
-    /**
-     * The task's buckets across all views. Only present when requested via the buckets expand option.
-     */
-    readonly buckets?: Array<Bucket> | null;
-    /**
-     * The number of comments on this task. Only present when requested via the comment_count expand option.
-     */
-    readonly comment_count?: number;
-    /**
-     * The task's first 50 comments. Only present when requested via the comments expand option.
-     */
-    readonly comments?: Array<TaskComment> | null;
-    /**
-     * The id of the attachment used as this task's cover image, or 0 for none.
-     */
-    cover_image_attachment_id?: number;
-    /**
-     * When this task was created. Set by the server; ignored on write.
-     */
-    readonly created?: string;
-    /**
-     * The user who created this task. Set by the server.
-     */
-    readonly created_by?: User;
-    /**
-     * When this task was soft-deleted. Soft-deleted tasks are kept for 30 days before they are removed permanently.
-     */
-    readonly deleted_at?: string;
-    /**
-     * The user who moved this task to the trash. Only present on soft-deleted tasks, and absent there for tasks deleted before this was recorded.
-     */
-    readonly deleted_by?: User;
-    description?: string;
-    done?: boolean;
-    /**
-     * When the task was marked as done. Set by the server; ignored on write.
-     */
-    readonly done_at?: string;
-    due_date?: string;
-    end_date?: string;
-    /**
-     * The task color as a hex string without the leading '#'.
-     */
-    hex_color?: string;
-    /**
-     * The unique, numeric id of this task.
-     */
-    readonly id?: number;
-    /**
-     * The textual task identifier, derived from the project identifier and the task index (e.g. "PROJ-12").
-     */
-    readonly identifier?: string;
-    /**
-     * The per-project task index, assigned by the server.
-     */
-    readonly index?: number;
-    /**
-     * Whether the requesting user has favorited this task. Per-user, so it differs between callers.
-     */
-    is_favorite?: boolean;
-    /**
-     * Whether the task is unread for the requesting user. Only present when requested via the is_unread expand option.
-     */
-    readonly is_unread?: boolean;
-    /**
-     * The labels on this task. Read-only here; use the label-task endpoints to add or remove labels.
-     */
-    readonly labels?: Array<Label> | null;
-    /**
-     * How far the task is from done, between 0 and 1.
-     */
-    percent_done?: number;
-    /**
-     * The task's position, saved per view. Only non-zero when the task is fetched through a view endpoint; use the task-position endpoint to change it.
-     */
-    readonly position?: number;
-    /**
-     * The task's stored position in each view of its project. Only present in create and duplicate responses.
-     */
-    readonly positions?: Array<TaskPosition> | null;
-    priority?: number;
-    /**
-     * The id of the project this task belongs to. On create it is taken from the URL; on update, setting it to a different project moves the task (requires write access to the target project).
-     */
-    project_id?: number;
-    /**
-     * Reactions on this task. Only present when requested via the reactions expand option.
-     */
-    readonly reactions?: {
-        [key: string]: Array<User> | null;
-    };
-    /**
-     * Related tasks grouped by relation kind. Read-only here; use the task-relation endpoints to change relations.
-     */
-    readonly related_tasks?: {
-        [key: string]: Array<Task> | null;
-    };
-    reminders?: Array<TaskReminder> | null;
-    /**
-     * The interval in seconds this task repeats. When set, marking the task done re-opens it and bumps its reminders and due date by this amount.
-     */
-    repeat_after?: number;
-    /**
-     * How the task repeats when marked done: 0 = after repeat_after seconds, 1 = monthly (ignores repeat_after), 2 = from the current date rather than the last set date.
-     */
-    repeat_mode?: number;
-    start_date?: string;
-    /**
-     * The requesting user's subscription to this task. Read-only here; use the subscription endpoints to change it. Only present when reading a single task.
-     */
-    readonly subscription?: Subscription;
-    /**
-     * The number of time entries on this task. Only present when requested via the time_entries_count expand option.
-     */
-    readonly time_entries_count?: number;
-    /**
-     * The task title. This is what you'll see in the project.
-     */
-    title?: string;
-    /**
-     * When this task was last updated. Set by the server; ignored on write.
-     */
-    readonly updated?: string;
-};
-
-export type TaskAssginee = {
-    /**
-     * A URL to the JSON Schema for this object.
-     */
-    readonly $schema?: string;
-    /**
-     * A timestamp when this assignment was created. You cannot change this value.
-     */
-    readonly created?: string;
-    /**
-     * The id of the user to assign to the task. The user must have access to the task's project.
-     */
-    user_id?: number;
-};
-
-export type TaskAttachment = {
-    /**
-     * A timestamp when this attachment was uploaded. You cannot change this value.
-     */
-    readonly created?: string;
-    /**
-     * The user who uploaded this attachment.
-     */
-    readonly created_by?: User;
-    /**
-     * Metadata of the uploaded file (name, mime type, size). The bytes are fetched from the download endpoint, not this field.
-     */
-    readonly file?: File;
-    /**
-     * The unique, numeric id of this attachment.
-     */
-    readonly id?: number;
-    /**
-     * The id of the task this attachment belongs to. Taken from the URL, not the body.
-     */
-    readonly task_id?: number;
-};
-
-export type TaskBucket = {
-    /**
-     * A URL to the JSON Schema for this object.
-     */
-    readonly $schema?: string;
-    /**
-     * The resolved target bucket, including its updated task count.
-     */
-    readonly bucket?: Bucket;
-    /**
-     * The bucket to move the task into. On /api/v2 this is taken from the URL; a value in the body is ignored.
-     */
-    bucket_id?: number;
-    /**
-     * The view the bucket belongs to. On /api/v2 this is taken from the URL; a value in the body is ignored.
-     */
-    project_view_id?: number;
-    /**
-     * The task as it stands after the move, reflecting any done-state change.
-     */
-    readonly task?: Task;
-    /**
-     * The id of the task to place in the bucket.
-     */
-    task_id?: number;
-};
-
-export type TaskCollection = {
-    /**
-     * The filter query to match tasks by, e.g. "done = false && due_date < now+7d". Combine conditions with && or || (not and/or) and group them with parentheses. Operators: =, !=, >, >=, <, <=, like, in, not in. See https://vikunja.io/docs/filters.
-     */
-    filter?: string;
-    /**
-     * If true, the result also includes tasks whose filtered field is null.
-     */
-    filter_include_nulls?: boolean;
-    include_subprojects?: boolean;
-    /**
-     * The order for each sort_by field, either asc or desc. Defaults to asc.
-     */
-    order_by?: Array<string> | null;
-    /**
-     * A search term to match tasks by their title or description. A plain number also matches a task's number: either the index shown in the UI or the id from the task URL. "#12" only matches the index.
-     */
-    s?: string;
-    /**
-     * The fields to sort by, for example done or priority. The special value relevance sorts by search relevance (most relevant first, requires s; ignored when the database cannot score the query).
-     */
-    sort_by?: Array<string> | null;
-};
-
-export type TaskComment = {
-    /**
-     * A URL to the JSON Schema for this object.
-     */
-    readonly $schema?: string;
-    /**
-     * The user who wrote the comment. Set from the authenticated user on create; ignored on write.
-     */
-    readonly author?: User;
-    /**
-     * The comment text. May contain HTML; mentions are parsed and notify the mentioned users.
-     */
-    comment?: string;
-    /**
-     * A timestamp when this comment was created. You cannot change this value.
-     */
-    readonly created?: string;
-    /**
-     * The unique, numeric id of this comment.
-     */
-    readonly id?: number;
-    /**
-     * The reactions on this comment, keyed by reaction value. Managed through the reactions endpoints, not by writing here.
-     */
-    readonly reactions?: {
-        [key: string]: Array<User> | null;
-    };
-    /**
-     * A timestamp when this comment was last updated. You cannot change this value.
-     */
-    readonly updated?: string;
-};
-
-export type TaskCommentReadBody = {
-    /**
-     * A URL to the JSON Schema for this object.
-     */
-    readonly $schema?: string;
-    /**
-     * The user who wrote the comment. Set from the authenticated user on create; ignored on write.
-     */
-    readonly author?: User;
-    /**
-     * The comment text. May contain HTML; mentions are parsed and notify the mentioned users.
-     */
-    comment?: string;
-    /**
-     * A timestamp when this comment was created. You cannot change this value.
-     */
-    readonly created?: string;
-    /**
-     * The unique, numeric id of this comment.
-     */
-    readonly id?: number;
-    /**
-     * The maximum permission the requesting user has on this comment's parent task (0=read, 1=read/write, 2=admin). Editing or deleting a comment also requires being its author, so this can over-state what the user may do to the comment.
-     */
-    readonly max_permission?: number;
-    /**
-     * The reactions on this comment, keyed by reaction value. Managed through the reactions endpoints, not by writing here.
-     */
-    readonly reactions?: {
-        [key: string]: Array<User> | null;
-    };
-    /**
-     * A timestamp when this comment was last updated. You cannot change this value.
-     */
-    readonly updated?: string;
-};
-
-export type TaskDuplicate = {
-    /**
-     * A URL to the JSON Schema for this object.
-     */
-    readonly $schema?: string;
-    /**
-     * The newly created duplicate task, populated by the server in the response.
-     */
-    readonly duplicated_task?: Task;
-};
-
-export type TaskPosition = {
-    /**
-     * A URL to the JSON Schema for this object.
-     */
-    readonly $schema?: string;
-    /**
-     * The task's sort position within the view, as a float so a task can be placed between any two others. To drop a task between two neighbours, set this to their midpoint. Values below the minimum spacing trigger a server-side recalculation of all positions in the view, so the stored value may differ from what you sent.
-     */
-    position?: number;
-    /**
-     * The id of the project view this position applies to. Positions are stored per view, so the same task has an independent position in each of its project's views. A view of an ancestor project (except kanban) is accepted too, for tasks listed there through include_subprojects.
-     */
-    project_view_id?: number;
-    /**
-     * The numeric id of the task this position belongs to. Taken from the URL; ignored in the request body.
-     */
-    readonly task_id?: number;
-};
-
-export type TaskReadBodyBody = {
-    /**
-     * A URL to the JSON Schema for this object.
-     */
-    readonly $schema?: string;
-    /**
-     * A confirmation message.
-     */
-    readonly message?: string;
-};
-
-export type TaskReadOneBody = {
-    /**
-     * A URL to the JSON Schema for this object.
-     */
-    readonly $schema?: string;
-    /**
-     * The users assigned to this task. Read-only here; use the task-assignee endpoints to change assignments.
-     */
-    readonly assignees?: Array<User> | null;
-    /**
-     * The task's attachments. Read-only here; use the attachment endpoints to add or remove them.
-     */
-    readonly attachments?: Array<TaskAttachment> | null;
-    /**
-     * The bucket the task is in. Only populated when the task is accessed via a view with buckets. To move a task between buckets, the new bucket must be in the same view as the old one.
-     */
-    bucket_id?: number;
-    /**
-     * The task's buckets across all views. Only present when requested via the buckets expand option.
-     */
-    readonly buckets?: Array<Bucket> | null;
-    /**
-     * The number of comments on this task. Only present when requested via the comment_count expand option.
-     */
-    readonly comment_count?: number;
-    /**
-     * The task's first 50 comments. Only present when requested via the comments expand option.
-     */
-    readonly comments?: Array<TaskComment> | null;
-    /**
-     * The id of the attachment used as this task's cover image, or 0 for none.
-     */
-    cover_image_attachment_id?: number;
-    /**
-     * When this task was created. Set by the server; ignored on write.
-     */
-    readonly created?: string;
-    /**
-     * The user who created this task. Set by the server.
-     */
-    readonly created_by?: User;
-    /**
-     * When this task was soft-deleted. Soft-deleted tasks are kept for 30 days before they are removed permanently.
-     */
-    readonly deleted_at?: string;
-    /**
-     * The user who moved this task to the trash. Only present on soft-deleted tasks, and absent there for tasks deleted before this was recorded.
-     */
-    readonly deleted_by?: User;
-    description?: string;
-    done?: boolean;
-    /**
-     * When the task was marked as done. Set by the server; ignored on write.
-     */
-    readonly done_at?: string;
-    due_date?: string;
-    end_date?: string;
-    /**
-     * The task color as a hex string without the leading '#'.
-     */
-    hex_color?: string;
-    /**
-     * The unique, numeric id of this task.
-     */
-    readonly id?: number;
-    /**
-     * The textual task identifier, derived from the project identifier and the task index (e.g. "PROJ-12").
-     */
-    readonly identifier?: string;
-    /**
-     * The per-project task index, assigned by the server.
-     */
-    readonly index?: number;
-    /**
-     * Whether the requesting user has favorited this task. Per-user, so it differs between callers.
-     */
-    is_favorite?: boolean;
-    /**
-     * Whether the task is unread for the requesting user. Only present when requested via the is_unread expand option.
-     */
-    readonly is_unread?: boolean;
-    /**
-     * The labels on this task. Read-only here; use the label-task endpoints to add or remove labels.
-     */
-    readonly labels?: Array<Label> | null;
-    /**
-     * The maximum permission the requesting user has on this task (0=read, 1=read/write, 2=admin).
-     */
-    readonly max_permission?: number;
-    /**
-     * How far the task is from done, between 0 and 1.
-     */
-    percent_done?: number;
-    /**
-     * The task's position, saved per view. Only non-zero when the task is fetched through a view endpoint; use the task-position endpoint to change it.
-     */
-    readonly position?: number;
-    /**
-     * The task's stored position in each view of its project. Only present in create and duplicate responses.
-     */
-    readonly positions?: Array<TaskPosition> | null;
-    priority?: number;
-    /**
-     * The id of the project this task belongs to. On create it is taken from the URL; on update, setting it to a different project moves the task (requires write access to the target project).
-     */
-    project_id?: number;
-    /**
-     * Reactions on this task. Only present when requested via the reactions expand option.
-     */
-    readonly reactions?: {
-        [key: string]: Array<User> | null;
-    };
-    /**
-     * Related tasks grouped by relation kind. Read-only here; use the task-relation endpoints to change relations.
-     */
-    readonly related_tasks?: {
-        [key: string]: Array<Task> | null;
-    };
-    reminders?: Array<TaskReminder> | null;
-    /**
-     * The interval in seconds this task repeats. When set, marking the task done re-opens it and bumps its reminders and due date by this amount.
-     */
-    repeat_after?: number;
-    /**
-     * How the task repeats when marked done: 0 = after repeat_after seconds, 1 = monthly (ignores repeat_after), 2 = from the current date rather than the last set date.
-     */
-    repeat_mode?: number;
-    start_date?: string;
-    /**
-     * The requesting user's subscription to this task. Read-only here; use the subscription endpoints to change it. Only present when reading a single task.
-     */
-    readonly subscription?: Subscription;
-    /**
-     * The number of time entries on this task. Only present when requested via the time_entries_count expand option.
-     */
-    readonly time_entries_count?: number;
-    /**
-     * The task title. This is what you'll see in the project.
-     */
-    title?: string;
-    /**
-     * When this task was last updated. Set by the server; ignored on write.
-     */
-    readonly updated?: string;
-};
-
-export type TaskRelation = {
-    /**
-     * A URL to the JSON Schema for this object.
-     */
-    readonly $schema?: string;
-    /**
-     * A timestamp when this relation was created. You cannot change this value.
-     */
-    readonly created?: string;
-    /**
-     * The user who created this relation.
-     */
-    readonly created_by?: User;
-    /**
-     * The id of the other task this relation points to.
-     */
-    other_task_id?: number;
-    /**
-     * The kind of relation, describing the direction from the base task to the other task (e.g. subtask, blocking, related). The inverse relation is created automatically.
-     */
-    relation_kind?: 'subtask' | 'parenttask' | 'related' | 'duplicateof' | 'duplicates' | 'blocking' | 'blocked' | 'precedes' | 'follows' | 'copiedfrom' | 'copiedto';
-    /**
-     * The id of the base task. Set from the URL path; ignored in the request body.
-     */
-    readonly task_id?: number;
-};
-
-export type TaskReminder = {
-    relative_period?: number;
-    relative_to?: string;
-    reminder?: string;
 };
 
 export type Team = {
@@ -3115,6 +2594,527 @@ export type TeamWithPermission = {
     readonly updated?: string;
 };
 
+export type Ticket = {
+    /**
+     * A URL to the JSON Schema for this object.
+     */
+    readonly $schema?: string;
+    /**
+     * The users assigned to this ticket. Read-only here; use the ticket-assignee endpoints to change assignments.
+     */
+    readonly assignees?: Array<User> | null;
+    /**
+     * The ticket's attachments. Read-only here; use the attachment endpoints to add or remove them.
+     */
+    readonly attachments?: Array<TicketAttachment> | null;
+    /**
+     * The bucket the ticket is in. Only populated when the ticket is accessed via a view with buckets. To move a ticket between buckets, the new bucket must be in the same view as the old one.
+     */
+    bucket_id?: number;
+    /**
+     * The ticket's buckets across all views. Only present when requested via the buckets expand option.
+     */
+    readonly buckets?: Array<Bucket> | null;
+    /**
+     * The number of comments on this ticket. Only present when requested via the comment_count expand option.
+     */
+    readonly comment_count?: number;
+    /**
+     * The ticket's first 50 comments. Only present when requested via the comments expand option.
+     */
+    readonly comments?: Array<TicketComment> | null;
+    /**
+     * The id of the attachment used as this ticket's cover image, or 0 for none.
+     */
+    cover_image_attachment_id?: number;
+    /**
+     * When this ticket was created. Set by the server; ignored on write.
+     */
+    readonly created?: string;
+    /**
+     * The user who created this ticket. Set by the server.
+     */
+    readonly created_by?: User;
+    /**
+     * When this ticket was soft-deleted. Soft-deleted tickets are kept for 30 days before they are removed permanently.
+     */
+    readonly deleted_at?: string;
+    /**
+     * The user who moved this ticket to the trash. Only present on soft-deleted tickets, and absent there for tickets deleted before this was recorded.
+     */
+    readonly deleted_by?: User;
+    description?: string;
+    done?: boolean;
+    /**
+     * When the ticket was marked as done. Set by the server; ignored on write.
+     */
+    readonly done_at?: string;
+    due_date?: string;
+    end_date?: string;
+    /**
+     * The ticket color as a hex string without the leading '#'.
+     */
+    hex_color?: string;
+    /**
+     * The unique, numeric id of this ticket.
+     */
+    readonly id?: number;
+    /**
+     * The textual ticket identifier, derived from the project identifier and the ticket index (e.g. "PROJ-12").
+     */
+    readonly identifier?: string;
+    /**
+     * The per-project ticket index, assigned by the server.
+     */
+    readonly index?: number;
+    /**
+     * Whether the requesting user has favorited this ticket. Per-user, so it differs between callers.
+     */
+    is_favorite?: boolean;
+    /**
+     * Whether the ticket is unread for the requesting user. Only present when requested via the is_unread expand option.
+     */
+    readonly is_unread?: boolean;
+    /**
+     * The labels on this ticket. Read-only here; use the label-ticket endpoints to add or remove labels.
+     */
+    readonly labels?: Array<Label> | null;
+    /**
+     * How far the ticket is from done, between 0 and 1.
+     */
+    percent_done?: number;
+    /**
+     * The ticket's position, saved per view. Only non-zero when the ticket is fetched through a view endpoint; use the ticket-position endpoint to change it.
+     */
+    readonly position?: number;
+    /**
+     * The ticket's stored position in each view of its project. Only present in create and duplicate responses.
+     */
+    readonly positions?: Array<TicketPosition> | null;
+    priority?: number;
+    /**
+     * The id of the project this ticket belongs to. On create it is taken from the URL; on update, setting it to a different project moves the ticket (requires write access to the target project).
+     */
+    project_id?: number;
+    /**
+     * Reactions on this ticket. Only present when requested via the reactions expand option.
+     */
+    readonly reactions?: {
+        [key: string]: Array<User> | null;
+    };
+    /**
+     * Related tickets grouped by relation kind. Read-only here; use the ticket-relation endpoints to change relations.
+     */
+    readonly related_tickets?: {
+        [key: string]: Array<Ticket> | null;
+    };
+    reminders?: Array<TicketReminder> | null;
+    /**
+     * The interval in seconds this ticket repeats. When set, marking the ticket done re-opens it and bumps its reminders and due date by this amount.
+     */
+    repeat_after?: number;
+    /**
+     * How the ticket repeats when marked done: 0 = after repeat_after seconds, 1 = monthly (ignores repeat_after), 2 = from the current date rather than the last set date.
+     */
+    repeat_mode?: number;
+    start_date?: string;
+    /**
+     * The requesting user's subscription to this ticket. Read-only here; use the subscription endpoints to change it. Only present when reading a single ticket.
+     */
+    readonly subscription?: Subscription;
+    /**
+     * The number of time entries on this ticket. Only present when requested via the time_entries_count expand option.
+     */
+    readonly time_entries_count?: number;
+    /**
+     * The ticket title. This is what you'll see in the project.
+     */
+    title?: string;
+    /**
+     * When this ticket was last updated. Set by the server; ignored on write.
+     */
+    readonly updated?: string;
+};
+
+export type TicketAssginee = {
+    /**
+     * A URL to the JSON Schema for this object.
+     */
+    readonly $schema?: string;
+    /**
+     * A timestamp when this assignment was created. You cannot change this value.
+     */
+    readonly created?: string;
+    /**
+     * The id of the user to assign to the ticket. The user must have access to the ticket's project.
+     */
+    user_id?: number;
+};
+
+export type TicketAttachment = {
+    /**
+     * A timestamp when this attachment was uploaded. You cannot change this value.
+     */
+    readonly created?: string;
+    /**
+     * The user who uploaded this attachment.
+     */
+    readonly created_by?: User;
+    /**
+     * Metadata of the uploaded file (name, mime type, size). The bytes are fetched from the download endpoint, not this field.
+     */
+    readonly file?: File;
+    /**
+     * The unique, numeric id of this attachment.
+     */
+    readonly id?: number;
+    /**
+     * The id of the ticket this attachment belongs to. Taken from the URL, not the body.
+     */
+    readonly ticket_id?: number;
+};
+
+export type TicketBucket = {
+    /**
+     * A URL to the JSON Schema for this object.
+     */
+    readonly $schema?: string;
+    /**
+     * The resolved target bucket, including its updated ticket count.
+     */
+    readonly bucket?: Bucket;
+    /**
+     * The bucket to move the ticket into. On /api/v2 this is taken from the URL; a value in the body is ignored.
+     */
+    bucket_id?: number;
+    /**
+     * The view the bucket belongs to. On /api/v2 this is taken from the URL; a value in the body is ignored.
+     */
+    project_view_id?: number;
+    /**
+     * The ticket as it stands after the move, reflecting any done-state change.
+     */
+    readonly ticket?: Ticket;
+    /**
+     * The id of the ticket to place in the bucket.
+     */
+    ticket_id?: number;
+};
+
+export type TicketCollection = {
+    /**
+     * The filter query to match tickets by, e.g. "done = false && due_date < now+7d". Combine conditions with && or || (not and/or) and group them with parentheses. Operators: =, !=, >, >=, <, <=, like, in, not in. See https://vikunja.io/docs/filters.
+     */
+    filter?: string;
+    /**
+     * If true, the result also includes tickets whose filtered field is null.
+     */
+    filter_include_nulls?: boolean;
+    include_subprojects?: boolean;
+    /**
+     * The order for each sort_by field, either asc or desc. Defaults to asc.
+     */
+    order_by?: Array<string> | null;
+    /**
+     * A search term to match tickets by their title or description. A plain number also matches a ticket's number: either the index shown in the UI or the id from the ticket URL. "#12" only matches the index.
+     */
+    s?: string;
+    /**
+     * The fields to sort by, for example done or priority. The special value relevance sorts by search relevance (most relevant first, requires s; ignored when the database cannot score the query).
+     */
+    sort_by?: Array<string> | null;
+};
+
+export type TicketComment = {
+    /**
+     * A URL to the JSON Schema for this object.
+     */
+    readonly $schema?: string;
+    /**
+     * The user who wrote the comment. Set from the authenticated user on create; ignored on write.
+     */
+    readonly author?: User;
+    /**
+     * The comment text. May contain HTML; mentions are parsed and notify the mentioned users.
+     */
+    comment?: string;
+    /**
+     * A timestamp when this comment was created. You cannot change this value.
+     */
+    readonly created?: string;
+    /**
+     * The unique, numeric id of this comment.
+     */
+    readonly id?: number;
+    /**
+     * The reactions on this comment, keyed by reaction value. Managed through the reactions endpoints, not by writing here.
+     */
+    readonly reactions?: {
+        [key: string]: Array<User> | null;
+    };
+    /**
+     * A timestamp when this comment was last updated. You cannot change this value.
+     */
+    readonly updated?: string;
+};
+
+export type TicketCommentReadBody = {
+    /**
+     * A URL to the JSON Schema for this object.
+     */
+    readonly $schema?: string;
+    /**
+     * The user who wrote the comment. Set from the authenticated user on create; ignored on write.
+     */
+    readonly author?: User;
+    /**
+     * The comment text. May contain HTML; mentions are parsed and notify the mentioned users.
+     */
+    comment?: string;
+    /**
+     * A timestamp when this comment was created. You cannot change this value.
+     */
+    readonly created?: string;
+    /**
+     * The unique, numeric id of this comment.
+     */
+    readonly id?: number;
+    /**
+     * The maximum permission the requesting user has on this comment's parent ticket (0=read, 1=read/write, 2=admin). Editing or deleting a comment also requires being its author, so this can over-state what the user may do to the comment.
+     */
+    readonly max_permission?: number;
+    /**
+     * The reactions on this comment, keyed by reaction value. Managed through the reactions endpoints, not by writing here.
+     */
+    readonly reactions?: {
+        [key: string]: Array<User> | null;
+    };
+    /**
+     * A timestamp when this comment was last updated. You cannot change this value.
+     */
+    readonly updated?: string;
+};
+
+export type TicketDuplicate = {
+    /**
+     * A URL to the JSON Schema for this object.
+     */
+    readonly $schema?: string;
+    /**
+     * The newly created duplicate ticket, populated by the server in the response.
+     */
+    readonly duplicated_ticket?: Ticket;
+};
+
+export type TicketPosition = {
+    /**
+     * A URL to the JSON Schema for this object.
+     */
+    readonly $schema?: string;
+    /**
+     * The ticket's sort position within the view, as a float so a ticket can be placed between any two others. To drop a ticket between two neighbours, set this to their midpoint. Values below the minimum spacing trigger a server-side recalculation of all positions in the view, so the stored value may differ from what you sent.
+     */
+    position?: number;
+    /**
+     * The id of the project view this position applies to. Positions are stored per view, so the same ticket has an independent position in each of its project's views. A view of an ancestor project (except kanban) is accepted too, for tickets listed there through include_subprojects.
+     */
+    project_view_id?: number;
+    /**
+     * The numeric id of the ticket this position belongs to. Taken from the URL; ignored in the request body.
+     */
+    readonly ticket_id?: number;
+};
+
+export type TicketReadBodyBody = {
+    /**
+     * A URL to the JSON Schema for this object.
+     */
+    readonly $schema?: string;
+    /**
+     * A confirmation message.
+     */
+    readonly message?: string;
+};
+
+export type TicketReadOneBody = {
+    /**
+     * A URL to the JSON Schema for this object.
+     */
+    readonly $schema?: string;
+    /**
+     * The users assigned to this ticket. Read-only here; use the ticket-assignee endpoints to change assignments.
+     */
+    readonly assignees?: Array<User> | null;
+    /**
+     * The ticket's attachments. Read-only here; use the attachment endpoints to add or remove them.
+     */
+    readonly attachments?: Array<TicketAttachment> | null;
+    /**
+     * The bucket the ticket is in. Only populated when the ticket is accessed via a view with buckets. To move a ticket between buckets, the new bucket must be in the same view as the old one.
+     */
+    bucket_id?: number;
+    /**
+     * The ticket's buckets across all views. Only present when requested via the buckets expand option.
+     */
+    readonly buckets?: Array<Bucket> | null;
+    /**
+     * The number of comments on this ticket. Only present when requested via the comment_count expand option.
+     */
+    readonly comment_count?: number;
+    /**
+     * The ticket's first 50 comments. Only present when requested via the comments expand option.
+     */
+    readonly comments?: Array<TicketComment> | null;
+    /**
+     * The id of the attachment used as this ticket's cover image, or 0 for none.
+     */
+    cover_image_attachment_id?: number;
+    /**
+     * When this ticket was created. Set by the server; ignored on write.
+     */
+    readonly created?: string;
+    /**
+     * The user who created this ticket. Set by the server.
+     */
+    readonly created_by?: User;
+    /**
+     * When this ticket was soft-deleted. Soft-deleted tickets are kept for 30 days before they are removed permanently.
+     */
+    readonly deleted_at?: string;
+    /**
+     * The user who moved this ticket to the trash. Only present on soft-deleted tickets, and absent there for tickets deleted before this was recorded.
+     */
+    readonly deleted_by?: User;
+    description?: string;
+    done?: boolean;
+    /**
+     * When the ticket was marked as done. Set by the server; ignored on write.
+     */
+    readonly done_at?: string;
+    due_date?: string;
+    end_date?: string;
+    /**
+     * The ticket color as a hex string without the leading '#'.
+     */
+    hex_color?: string;
+    /**
+     * The unique, numeric id of this ticket.
+     */
+    readonly id?: number;
+    /**
+     * The textual ticket identifier, derived from the project identifier and the ticket index (e.g. "PROJ-12").
+     */
+    readonly identifier?: string;
+    /**
+     * The per-project ticket index, assigned by the server.
+     */
+    readonly index?: number;
+    /**
+     * Whether the requesting user has favorited this ticket. Per-user, so it differs between callers.
+     */
+    is_favorite?: boolean;
+    /**
+     * Whether the ticket is unread for the requesting user. Only present when requested via the is_unread expand option.
+     */
+    readonly is_unread?: boolean;
+    /**
+     * The labels on this ticket. Read-only here; use the label-ticket endpoints to add or remove labels.
+     */
+    readonly labels?: Array<Label> | null;
+    /**
+     * The maximum permission the requesting user has on this ticket (0=read, 1=read/write, 2=admin).
+     */
+    readonly max_permission?: number;
+    /**
+     * How far the ticket is from done, between 0 and 1.
+     */
+    percent_done?: number;
+    /**
+     * The ticket's position, saved per view. Only non-zero when the ticket is fetched through a view endpoint; use the ticket-position endpoint to change it.
+     */
+    readonly position?: number;
+    /**
+     * The ticket's stored position in each view of its project. Only present in create and duplicate responses.
+     */
+    readonly positions?: Array<TicketPosition> | null;
+    priority?: number;
+    /**
+     * The id of the project this ticket belongs to. On create it is taken from the URL; on update, setting it to a different project moves the ticket (requires write access to the target project).
+     */
+    project_id?: number;
+    /**
+     * Reactions on this ticket. Only present when requested via the reactions expand option.
+     */
+    readonly reactions?: {
+        [key: string]: Array<User> | null;
+    };
+    /**
+     * Related tickets grouped by relation kind. Read-only here; use the ticket-relation endpoints to change relations.
+     */
+    readonly related_tickets?: {
+        [key: string]: Array<Ticket> | null;
+    };
+    reminders?: Array<TicketReminder> | null;
+    /**
+     * The interval in seconds this ticket repeats. When set, marking the ticket done re-opens it and bumps its reminders and due date by this amount.
+     */
+    repeat_after?: number;
+    /**
+     * How the ticket repeats when marked done: 0 = after repeat_after seconds, 1 = monthly (ignores repeat_after), 2 = from the current date rather than the last set date.
+     */
+    repeat_mode?: number;
+    start_date?: string;
+    /**
+     * The requesting user's subscription to this ticket. Read-only here; use the subscription endpoints to change it. Only present when reading a single ticket.
+     */
+    readonly subscription?: Subscription;
+    /**
+     * The number of time entries on this ticket. Only present when requested via the time_entries_count expand option.
+     */
+    readonly time_entries_count?: number;
+    /**
+     * The ticket title. This is what you'll see in the project.
+     */
+    title?: string;
+    /**
+     * When this ticket was last updated. Set by the server; ignored on write.
+     */
+    readonly updated?: string;
+};
+
+export type TicketRelation = {
+    /**
+     * A URL to the JSON Schema for this object.
+     */
+    readonly $schema?: string;
+    /**
+     * A timestamp when this relation was created. You cannot change this value.
+     */
+    readonly created?: string;
+    /**
+     * The user who created this relation.
+     */
+    readonly created_by?: User;
+    /**
+     * The id of the other ticket this relation points to.
+     */
+    other_ticket_id?: number;
+    /**
+     * The kind of relation, describing the direction from the base ticket to the other ticket (e.g. subticket, blocking, related). The inverse relation is created automatically.
+     */
+    relation_kind?: 'subticket' | 'parentticket' | 'related' | 'duplicateof' | 'duplicates' | 'blocking' | 'blocked' | 'precedes' | 'follows' | 'copiedfrom' | 'copiedto';
+    /**
+     * The id of the base ticket. Set from the URL path; ignored in the request body.
+     */
+    readonly ticket_id?: number;
+};
+
+export type TicketReminder = {
+    relative_period?: number;
+    relative_to?: string;
+    reminder?: string;
+};
+
 export type TimeEntry = {
     /**
      * A URL to the JSON Schema for this object.
@@ -3137,11 +3137,11 @@ export type TimeEntry = {
      */
     readonly id?: number;
     /**
-     * Whether the entry's task or project is in the trash. Such entries are read-only; while a project is in the trash, only their author sees them.
+     * Whether the entry's ticket or project is in the trash. Such entries are read-only; while a project is in the trash, only their author sees them.
      */
     readonly in_trash?: boolean;
     /**
-     * The project this entry is attached to directly; 0 means none. At most one of task_id / project_id may be set. Entries without task and project are only visible to their author.
+     * The project this entry is attached to directly; 0 means none. At most one of ticket_id / project_id may be set. Entries without ticket and project are only visible to their author.
      */
     project_id?: number;
     /**
@@ -3149,13 +3149,13 @@ export type TimeEntry = {
      */
     start_time?: string;
     /**
-     * The attached task with its details. Omitted when there is no task or the caller cannot read it.
+     * The attached ticket with its details. Omitted when there is no ticket or the caller cannot read it.
      */
-    readonly task?: Task;
+    readonly ticket?: Ticket;
     /**
-     * The task this entry is attached to; 0 means none. At most one of task_id / project_id may be set. On update, omitting both keeps the current container; sending either replaces it.
+     * The ticket this entry is attached to; 0 means none. At most one of ticket_id / project_id may be set. On update, omitting both keeps the current container; sending either replaces it.
      */
-    task_id?: number;
+    ticket_id?: number;
     /**
      * A timestamp when this time entry was last updated. You cannot change this value.
      */
@@ -3188,7 +3188,7 @@ export type TimeEntryReadBody = {
      */
     readonly id?: number;
     /**
-     * Whether the entry's task or project is in the trash. Such entries are read-only; while a project is in the trash, only their author sees them.
+     * Whether the entry's ticket or project is in the trash. Such entries are read-only; while a project is in the trash, only their author sees them.
      */
     readonly in_trash?: boolean;
     /**
@@ -3196,7 +3196,7 @@ export type TimeEntryReadBody = {
      */
     readonly max_permission?: number;
     /**
-     * The project this entry is attached to directly; 0 means none. At most one of task_id / project_id may be set. Entries without task and project are only visible to their author.
+     * The project this entry is attached to directly; 0 means none. At most one of ticket_id / project_id may be set. Entries without ticket and project are only visible to their author.
      */
     project_id?: number;
     /**
@@ -3204,13 +3204,13 @@ export type TimeEntryReadBody = {
      */
     start_time?: string;
     /**
-     * The attached task with its details. Omitted when there is no task or the caller cannot read it.
+     * The attached ticket with its details. Omitted when there is no ticket or the caller cannot read it.
      */
-    readonly task?: Task;
+    readonly ticket?: Ticket;
     /**
-     * The task this entry is attached to; 0 means none. At most one of task_id / project_id may be set. On update, omitting both keeps the current container; sending either replaces it.
+     * The ticket this entry is attached to; 0 means none. At most one of ticket_id / project_id may be set. On update, omitting both keeps the current container; sending either replaces it.
      */
-    task_id?: number;
+    ticket_id?: number;
     /**
      * A timestamp when this time entry was last updated. You cannot change this value.
      */
@@ -3386,7 +3386,7 @@ export type TrashedProject = {
      */
     readonly id?: number;
     /**
-     * The project short identifier, unique among the projects its creator can access. Used to build task identifiers (e.g. PROJ-123).
+     * The project short identifier, unique among the projects its creator can access. Used to build ticket identifiers (e.g. PROJ-123).
      */
     identifier?: string;
     /**
@@ -3414,7 +3414,7 @@ export type TrashedProject = {
      */
     parent_project_id?: number | null;
     /**
-     * The position of this project when listing all projects. See the tasks.position property for how positions work.
+     * The position of this project when listing all projects. See the tickets.position property for how positions work.
      */
     position?: number;
     /**
@@ -3458,144 +3458,144 @@ export type TrashedSubProject = {
     title?: string;
 };
 
-export type TrashedTask = {
+export type TrashedTicket = {
     /**
-     * The users assigned to this task. Read-only here; use the task-assignee endpoints to change assignments.
+     * The users assigned to this ticket. Read-only here; use the ticket-assignee endpoints to change assignments.
      */
     readonly assignees?: Array<User> | null;
     /**
-     * The task's attachments. Read-only here; use the attachment endpoints to add or remove them.
+     * The ticket's attachments. Read-only here; use the attachment endpoints to add or remove them.
      */
-    readonly attachments?: Array<TaskAttachment> | null;
+    readonly attachments?: Array<TicketAttachment> | null;
     /**
-     * The bucket the task is in. Only populated when the task is accessed via a view with buckets. To move a task between buckets, the new bucket must be in the same view as the old one.
+     * The bucket the ticket is in. Only populated when the ticket is accessed via a view with buckets. To move a ticket between buckets, the new bucket must be in the same view as the old one.
      */
     bucket_id?: number;
     /**
-     * The task's buckets across all views. Only present when requested via the buckets expand option.
+     * The ticket's buckets across all views. Only present when requested via the buckets expand option.
      */
     readonly buckets?: Array<Bucket> | null;
     /**
-     * Whether the requesting user may permanently delete this task, which needs admin access to its project. Write access is enough to see and restore it.
+     * Whether the requesting user may permanently delete this ticket, which needs admin access to its project. Write access is enough to see and restore it.
      */
     readonly can_delete_permanently?: boolean;
     /**
-     * The number of comments on this task. Only present when requested via the comment_count expand option.
+     * The number of comments on this ticket. Only present when requested via the comment_count expand option.
      */
     readonly comment_count?: number;
     /**
-     * The task's first 50 comments. Only present when requested via the comments expand option.
+     * The ticket's first 50 comments. Only present when requested via the comments expand option.
      */
-    readonly comments?: Array<TaskComment> | null;
+    readonly comments?: Array<TicketComment> | null;
     /**
-     * The id of the attachment used as this task's cover image, or 0 for none.
+     * The id of the attachment used as this ticket's cover image, or 0 for none.
      */
     cover_image_attachment_id?: number;
     /**
-     * When this task was created. Set by the server; ignored on write.
+     * When this ticket was created. Set by the server; ignored on write.
      */
     readonly created?: string;
     /**
-     * The user who created this task. Set by the server.
+     * The user who created this ticket. Set by the server.
      */
     readonly created_by?: User;
     /**
-     * When this task was soft-deleted. Soft-deleted tasks are kept for 30 days before they are removed permanently.
+     * When this ticket was soft-deleted. Soft-deleted tickets are kept for 30 days before they are removed permanently.
      */
     readonly deleted_at?: string;
     /**
-     * The user who moved this task to the trash. Only present on soft-deleted tasks, and absent there for tasks deleted before this was recorded.
+     * The user who moved this ticket to the trash. Only present on soft-deleted tickets, and absent there for tickets deleted before this was recorded.
      */
     readonly deleted_by?: User;
     description?: string;
     done?: boolean;
     /**
-     * When the task was marked as done. Set by the server; ignored on write.
+     * When the ticket was marked as done. Set by the server; ignored on write.
      */
     readonly done_at?: string;
     due_date?: string;
     end_date?: string;
     /**
-     * The task color as a hex string without the leading '#'.
+     * The ticket color as a hex string without the leading '#'.
      */
     hex_color?: string;
     /**
-     * The unique, numeric id of this task.
+     * The unique, numeric id of this ticket.
      */
     readonly id?: number;
     /**
-     * The textual task identifier, derived from the project identifier and the task index (e.g. "PROJ-12").
+     * The textual ticket identifier, derived from the project identifier and the ticket index (e.g. "PROJ-12").
      */
     readonly identifier?: string;
     /**
-     * The per-project task index, assigned by the server.
+     * The per-project ticket index, assigned by the server.
      */
     readonly index?: number;
     /**
-     * Whether the requesting user has favorited this task. Per-user, so it differs between callers.
+     * Whether the requesting user has favorited this ticket. Per-user, so it differs between callers.
      */
     is_favorite?: boolean;
     /**
-     * Whether the task is unread for the requesting user. Only present when requested via the is_unread expand option.
+     * Whether the ticket is unread for the requesting user. Only present when requested via the is_unread expand option.
      */
     readonly is_unread?: boolean;
     /**
-     * The labels on this task. Read-only here; use the label-task endpoints to add or remove labels.
+     * The labels on this ticket. Read-only here; use the label-ticket endpoints to add or remove labels.
      */
     readonly labels?: Array<Label> | null;
     /**
-     * How far the task is from done, between 0 and 1.
+     * How far the ticket is from done, between 0 and 1.
      */
     percent_done?: number;
     /**
-     * The task's position, saved per view. Only non-zero when the task is fetched through a view endpoint; use the task-position endpoint to change it.
+     * The ticket's position, saved per view. Only non-zero when the ticket is fetched through a view endpoint; use the ticket-position endpoint to change it.
      */
     readonly position?: number;
     /**
-     * The task's stored position in each view of its project. Only present in create and duplicate responses.
+     * The ticket's stored position in each view of its project. Only present in create and duplicate responses.
      */
-    readonly positions?: Array<TaskPosition> | null;
+    readonly positions?: Array<TicketPosition> | null;
     priority?: number;
     /**
-     * The id of the project this task belongs to. On create it is taken from the URL; on update, setting it to a different project moves the task (requires write access to the target project).
+     * The id of the project this ticket belongs to. On create it is taken from the URL; on update, setting it to a different project moves the ticket (requires write access to the target project).
      */
     project_id?: number;
     /**
-     * Reactions on this task. Only present when requested via the reactions expand option.
+     * Reactions on this ticket. Only present when requested via the reactions expand option.
      */
     readonly reactions?: {
         [key: string]: Array<User> | null;
     };
     /**
-     * Related tasks grouped by relation kind. Read-only here; use the task-relation endpoints to change relations.
+     * Related tickets grouped by relation kind. Read-only here; use the ticket-relation endpoints to change relations.
      */
-    readonly related_tasks?: {
-        [key: string]: Array<Task> | null;
+    readonly related_tickets?: {
+        [key: string]: Array<Ticket> | null;
     };
-    reminders?: Array<TaskReminder> | null;
+    reminders?: Array<TicketReminder> | null;
     /**
-     * The interval in seconds this task repeats. When set, marking the task done re-opens it and bumps its reminders and due date by this amount.
+     * The interval in seconds this ticket repeats. When set, marking the ticket done re-opens it and bumps its reminders and due date by this amount.
      */
     repeat_after?: number;
     /**
-     * How the task repeats when marked done: 0 = after repeat_after seconds, 1 = monthly (ignores repeat_after), 2 = from the current date rather than the last set date.
+     * How the ticket repeats when marked done: 0 = after repeat_after seconds, 1 = monthly (ignores repeat_after), 2 = from the current date rather than the last set date.
      */
     repeat_mode?: number;
     start_date?: string;
     /**
-     * The requesting user's subscription to this task. Read-only here; use the subscription endpoints to change it. Only present when reading a single task.
+     * The requesting user's subscription to this ticket. Read-only here; use the subscription endpoints to change it. Only present when reading a single ticket.
      */
     readonly subscription?: Subscription;
     /**
-     * The number of time entries on this task. Only present when requested via the time_entries_count expand option.
+     * The number of time entries on this ticket. Only present when requested via the time_entries_count expand option.
      */
     readonly time_entries_count?: number;
     /**
-     * The task title. This is what you'll see in the project.
+     * The ticket title. This is what you'll see in the project.
      */
     title?: string;
     /**
-     * When this task was last updated. Set by the server; ignored on write.
+     * When this ticket was last updated. Set by the server; ignored on write.
      */
     readonly updated?: string;
 };
@@ -3787,7 +3787,7 @@ export type UserGeneralSettings = {
      */
     readonly $schema?: string;
     /**
-     * Project a task is filed under when created without an explicit project.
+     * Project a ticket is filed under when created without an explicit project.
      */
     default_project_id?: number;
     /**
@@ -3799,7 +3799,7 @@ export type UserGeneralSettings = {
      */
     discoverable_by_name?: boolean;
     /**
-     * If enabled, sends email reminders of tasks to the user.
+     * If enabled, sends email reminders of tickets to the user.
      */
     email_reminders_enabled?: boolean;
     /**
@@ -3821,15 +3821,15 @@ export type UserGeneralSettings = {
      */
     name?: string;
     /**
-     * If enabled, the user gets an email for their overdue tasks each morning.
+     * If enabled, the user gets an email for their overdue tickets each morning.
      */
-    overdue_tasks_reminders_enabled?: boolean;
+    overdue_tickets_reminders_enabled?: boolean;
     /**
-     * The time the daily overdue-tasks summary is sent, as HH:MM.
+     * The time the daily overdue-tickets summary is sent, as HH:MM.
      */
-    overdue_tasks_reminders_time?: string;
+    overdue_tickets_reminders_time?: string;
     /**
-     * The user's time zone, used to send task reminders in their local time.
+     * The user's time zone, used to send ticket reminders in their local time.
      */
     timezone?: string;
     /**
@@ -4106,13 +4106,13 @@ export type VikunjaInfos = {
      */
     public_teams_enabled?: boolean;
     /**
-     * Whether task attachments are enabled.
+     * Whether ticket attachments are enabled.
      */
-    task_attachments_enabled?: boolean;
+    ticket_attachments_enabled?: boolean;
     /**
-     * Whether task comments are enabled.
+     * Whether ticket comments are enabled.
      */
-    task_comments_enabled?: boolean;
+    ticket_comments_enabled?: boolean;
     /**
      * Whether TOTP two-factor authentication is enabled.
      */
@@ -4180,7 +4180,7 @@ export type ApiTokenWritable = {
      */
     owner_id?: number;
     /**
-     * The permissions this token has. Possible values are available via the /routes endpoint and consist of the keys of the list from that endpoint. For example, if the token should be able to read all tasks as well as update existing tasks, you should add {"tasks":["read_all","update"]}.
+     * The permissions this token has. Possible values are available via the /routes endpoint and consist of the keys of the list from that endpoint. For example, if the token should be able to read all tickets as well as update existing tickets, you should add {"tickets":["read_all","update"]}.
      */
     permissions?: {
         [key: string]: Array<string> | null;
@@ -4236,7 +4236,7 @@ export type AdminUserWritable = {
 
 export type AdminUserSettingsBodyWritable = {
     /**
-     * Project a task is filed under when created without an explicit project.
+     * Project a ticket is filed under when created without an explicit project.
      */
     default_project_id?: number;
     /**
@@ -4248,7 +4248,7 @@ export type AdminUserSettingsBodyWritable = {
      */
     discoverable_by_name?: boolean;
     /**
-     * If enabled, sends email reminders of tasks to the user.
+     * If enabled, sends email reminders of tickets to the user.
      */
     email_reminders_enabled?: boolean;
     /**
@@ -4264,15 +4264,15 @@ export type AdminUserSettingsBodyWritable = {
      */
     name?: string;
     /**
-     * If enabled, the user gets an email for their overdue tasks each morning.
+     * If enabled, the user gets an email for their overdue tickets each morning.
      */
-    overdue_tasks_reminders_enabled?: boolean;
+    overdue_tickets_reminders_enabled?: boolean;
     /**
-     * The time the daily overdue-tasks summary is sent, as HH:MM.
+     * The time the daily overdue-tickets summary is sent, as HH:MM.
      */
-    overdue_tasks_reminders_time?: string;
+    overdue_tickets_reminders_time?: string;
     /**
-     * The user's time zone, used to send task reminders in their local time.
+     * The user's time zone, used to send ticket reminders in their local time.
      */
     timezone?: string;
     /**
@@ -4289,7 +4289,7 @@ export type AttachmentUploadResultWritable = {
     /**
      * The attachments that were created successfully.
      */
-    success?: Array<TaskAttachmentWritable> | null;
+    success?: Array<TicketAttachmentWritable> | null;
 };
 
 export type AuthLinkShareRequestWritable = {
@@ -4383,12 +4383,12 @@ export type BucketWritable = {
     limit?: number;
     position?: number;
     project_view_id?: number;
-    tasks?: Array<TaskWritable> | null;
+    tickets?: Array<TicketWritable> | null;
     title?: string;
     updated?: string;
 };
 
-export type BucketsWithTasksBodyBodyWritable = {
+export type BucketsWithTicketsBodyBodyWritable = {
     items?: Array<BucketWritable> | null;
     /**
      * The number of buckets returned.
@@ -4398,31 +4398,31 @@ export type BucketsWithTasksBodyBodyWritable = {
 
 export type BulkAssigneesWritable = {
     /**
-     * The full set of users to assign to the task. This replaces the task's current assignees: users not in this list are unassigned. Pass an empty array to unassign everyone. Each user must have access to the task's project.
+     * The full set of users to assign to the ticket. This replaces the ticket's current assignees: users not in this list are unassigned. Pass an empty array to unassign everyone. Each user must have access to the ticket's project.
      */
     assignees?: Array<UserWritable> | null;
 };
 
-export type BulkTaskWritable = {
+export type BulkTicketWritable = {
     /**
-     * The names of the task fields to apply from values; only these fields are written, the rest of each task is left untouched. Besides the task columns, assignees, reminders and is_favorite may be named. At least one field is required.
+     * The names of the ticket fields to apply from values; only these fields are written, the rest of each ticket is left untouched. Besides the ticket columns, assignees, reminders and is_favorite may be named. At least one field is required.
      */
     fields?: Array<string> | null;
     /**
-     * The ids of the tasks to update. The user needs write access to every project these tasks belong to, or the whole request is rejected.
+     * The ids of the tickets to update. The user needs write access to every project these tickets belong to, or the whole request is rejected.
      */
-    task_ids?: Array<number> | null;
+    ticket_ids?: Array<number> | null;
     /**
-     * The task carrying the values to set. Only the fields named in fields are read from it and applied to every task.
+     * The ticket carrying the values to set. Only the fields named in fields are read from it and applied to every ticket.
      */
-    values?: TaskWritable;
+    values?: TicketWritable;
 };
 
-export type BulkTaskCreationWritable = {
+export type BulkTicketCreationWritable = {
     /**
-     * The tasks to create. Each entry accepts the same fields as the single-task create endpoint. Creation is atomic: if one task is invalid, none are created.
+     * The tickets to create. Each entry accepts the same fields as the single-ticket create endpoint. Creation is atomic: if one ticket is invalid, none are created.
      */
-    tasks?: Array<TaskWritable> | null;
+    tickets?: Array<TicketWritable> | null;
 };
 
 export type CallbackWritable = {
@@ -4589,7 +4589,7 @@ export type LabelWritable = {
      */
     hex_color?: string;
     /**
-     * The title of the label. You'll see this one on tasks associated with it.
+     * The title of the label. You'll see this one on tickets associated with it.
      */
     title?: string;
 };
@@ -4604,26 +4604,26 @@ export type LabelReadBodyWritable = {
      */
     hex_color?: string;
     /**
-     * The title of the label. You'll see this one on tasks associated with it.
+     * The title of the label. You'll see this one on tickets associated with it.
      */
     title?: string;
 };
 
-export type LabelTaskWritable = {
+export type LabelTicketWritable = {
     /**
-     * The id of the label to associate with the task.
+     * The id of the label to associate with the ticket.
      */
     label_id?: number;
 };
 
-export type LabelTaskBulkWritable = {
+export type LabelTicketBulkWritable = {
     /**
-     * The complete set of labels the task should have after the call. Any label currently on the task that is not in this list is removed; any label in the list that is not yet on the task is added. You must be able to see every label you attach.
+     * The complete set of labels the ticket should have after the call. Any label currently on the ticket that is not in this list is removed; any label in the list that is not yet on the ticket is added. You must be able to see every label you attach.
      */
     labels?: Array<LabelWritable> | null;
 };
 
-export type LabelWithTaskIdWritable = {
+export type LabelWithTicketIdWritable = {
     /**
      * The label description.
      */
@@ -4633,7 +4633,7 @@ export type LabelWithTaskIdWritable = {
      */
     hex_color?: string;
     /**
-     * The title of the label. You'll see this one on tasks associated with it.
+     * The title of the label. You'll see this one on tickets associated with it.
      */
     title?: string;
 };
@@ -4815,8 +4815,8 @@ export type PaginatedInviteLinkTeamWritable = {
     total_pages?: number;
 };
 
-export type PaginatedLabelWithTaskIdWritable = {
-    items?: Array<LabelWithTaskIdWritable> | null;
+export type PaginatedLabelWithTicketIdWritable = {
+    items?: Array<LabelWithTicketIdWritable> | null;
     page?: number;
     per_page?: number;
     total?: number;
@@ -4863,30 +4863,6 @@ export type PaginatedSessionWritable = {
     total_pages?: number;
 };
 
-export type PaginatedTaskWritable = {
-    items?: Array<TaskWritable> | null;
-    page?: number;
-    per_page?: number;
-    total?: number;
-    total_pages?: number;
-};
-
-export type PaginatedTaskAttachmentWritable = {
-    items?: Array<TaskAttachmentWritable> | null;
-    page?: number;
-    per_page?: number;
-    total?: number;
-    total_pages?: number;
-};
-
-export type PaginatedTaskCommentWritable = {
-    items?: Array<TaskCommentWritable> | null;
-    page?: number;
-    per_page?: number;
-    total?: number;
-    total_pages?: number;
-};
-
 export type PaginatedTeamWritable = {
     items?: Array<TeamWritable> | null;
     page?: number;
@@ -4897,6 +4873,30 @@ export type PaginatedTeamWritable = {
 
 export type PaginatedTeamWithPermissionWritable = {
     items?: Array<TeamWithPermissionWritable> | null;
+    page?: number;
+    per_page?: number;
+    total?: number;
+    total_pages?: number;
+};
+
+export type PaginatedTicketWritable = {
+    items?: Array<TicketWritable> | null;
+    page?: number;
+    per_page?: number;
+    total?: number;
+    total_pages?: number;
+};
+
+export type PaginatedTicketAttachmentWritable = {
+    items?: Array<TicketAttachmentWritable> | null;
+    page?: number;
+    per_page?: number;
+    total?: number;
+    total_pages?: number;
+};
+
+export type PaginatedTicketCommentWritable = {
+    items?: Array<TicketCommentWritable> | null;
     page?: number;
     per_page?: number;
     total?: number;
@@ -4927,8 +4927,8 @@ export type PaginatedTrashedProjectWritable = {
     total_pages?: number;
 };
 
-export type PaginatedTrashedTaskWritable = {
-    items?: Array<TrashedTaskWritable> | null;
+export type PaginatedTrashedTicketWritable = {
+    items?: Array<TrashedTicketWritable> | null;
     page?: number;
     per_page?: number;
     total?: number;
@@ -4978,9 +4978,9 @@ export type PasswordTokenRequestWritable = {
 
 export type PreviewResultWritable = {
     /**
-     * The first few tasks that would be imported with the given config.
+     * The first few tickets that would be imported with the given config.
      */
-    tasks?: Array<PreviewTask> | null;
+    tickets?: Array<PreviewTicket> | null;
     /**
      * The total number of data rows in the file.
      */
@@ -4997,7 +4997,7 @@ export type ProjectWritable = {
      */
     hex_color?: string;
     /**
-     * The project short identifier, unique among the projects its creator can access. Used to build task identifiers (e.g. PROJ-123).
+     * The project short identifier, unique among the projects its creator can access. Used to build ticket identifiers (e.g. PROJ-123).
      */
     identifier?: string;
     /**
@@ -5013,7 +5013,7 @@ export type ProjectWritable = {
      */
     parent_project_id?: number | null;
     /**
-     * The position of this project when listing all projects. See the tasks.position property for how positions work.
+     * The position of this project when listing all projects. See the tickets.position property for how positions work.
      */
     position?: number;
     /**
@@ -5028,11 +5028,11 @@ export type ProjectCountWritable = {
      */
     sub_projects?: number;
     /**
-     * Tasks in the project and its sub-projects, not counting tasks already in the trash.
+     * Tickets in the project and its sub-projects, not counting tickets already in the trash.
      */
-    tasks?: number;
+    tickets?: number;
     /**
-     * Time entries on the project, its sub-projects or their tasks.
+     * Time entries on the project, its sub-projects or their tickets.
      */
     time_entries?: number;
     /**
@@ -5062,7 +5062,7 @@ export type ProjectReadBodyWritable = {
      */
     hex_color?: string;
     /**
-     * The project short identifier, unique among the projects its creator can access. Used to build task identifiers (e.g. PROJ-123).
+     * The project short identifier, unique among the projects its creator can access. Used to build ticket identifiers (e.g. PROJ-123).
      */
     identifier?: string;
     /**
@@ -5078,7 +5078,7 @@ export type ProjectReadBodyWritable = {
      */
     parent_project_id?: number | null;
     /**
-     * The position of this project when listing all projects. See the tasks.position property for how positions work.
+     * The position of this project when listing all projects. See the tickets.position property for how positions work.
      */
     position?: number;
     /**
@@ -5104,21 +5104,21 @@ export type ProjectViewWritable = {
      */
     bucket_configuration?: Array<ProjectViewBucketConfiguration> | null;
     /**
-     * The bucket configuration mode. One of none, manual or filter. manual lets you move tasks between buckets; filter creates a bucket per filter.
+     * The bucket configuration mode. One of none, manual or filter. manual lets you move tickets between buckets; filter creates a bucket per filter.
      */
     bucket_configuration_mode?: 'none' | 'manual' | 'filter';
     /**
-     * The id of the bucket new tasks without a bucket are added to. Defaults to the leftmost bucket.
+     * The id of the bucket new tickets without a bucket are added to. Defaults to the leftmost bucket.
      */
     default_bucket_id?: number;
     /**
-     * The id of the done bucket. Tasks moved here are marked done, and tasks marked done are moved here.
+     * The id of the done bucket. Tickets moved here are marked done, and tickets marked done are moved here.
      */
     done_bucket_id?: number;
     /**
-     * The filter query used to match tasks shown in this view. Combine conditions with && or || (not and/or) and group them with parentheses. Operators: =, !=, >, >=, <, <=, like, in, not in. See https://vikunja.io/docs/filters.
+     * The filter query used to match tickets shown in this view. Combine conditions with && or || (not and/or) and group them with parentheses. Operators: =, !=, >, >=, <, <=, like, in, not in. See https://vikunja.io/docs/filters.
      */
-    filter?: TaskCollection;
+    filter?: TicketCollection;
     /**
      * The position of this view in the project's list of views. Views are sorted ascending by this value.
      */
@@ -5139,21 +5139,21 @@ export type ProjectViewReadBodyWritable = {
      */
     bucket_configuration?: Array<ProjectViewBucketConfiguration> | null;
     /**
-     * The bucket configuration mode. One of none, manual or filter. manual lets you move tasks between buckets; filter creates a bucket per filter.
+     * The bucket configuration mode. One of none, manual or filter. manual lets you move tickets between buckets; filter creates a bucket per filter.
      */
     bucket_configuration_mode?: 'none' | 'manual' | 'filter';
     /**
-     * The id of the bucket new tasks without a bucket are added to. Defaults to the leftmost bucket.
+     * The id of the bucket new tickets without a bucket are added to. Defaults to the leftmost bucket.
      */
     default_bucket_id?: number;
     /**
-     * The id of the done bucket. Tasks moved here are marked done, and tasks marked done are moved here.
+     * The id of the done bucket. Tickets moved here are marked done, and tickets marked done are moved here.
      */
     done_bucket_id?: number;
     /**
-     * The filter query used to match tasks shown in this view. Combine conditions with && or || (not and/or) and group them with parentheses. Operators: =, !=, >, >=, <, <=, like, in, not in. See https://vikunja.io/docs/filters.
+     * The filter query used to match tickets shown in this view. Combine conditions with && or || (not and/or) and group them with parentheses. Operators: =, !=, >, >=, <, <=, like, in, not in. See https://vikunja.io/docs/filters.
      */
-    filter?: TaskCollection;
+    filter?: TicketCollection;
     /**
      * The position of this view in the project's list of views. Views are sorted ascending by this value.
      */
@@ -5210,9 +5210,9 @@ export type SavedFilterWritable = {
      */
     description?: string;
     /**
-     * The task filter query and collection options this saved filter wraps.
+     * The ticket filter query and collection options this saved filter wraps.
      */
-    filters?: TaskCollection;
+    filters?: TicketCollection;
     /**
      * If true, the filter shows up in the Favorites pseudo-project alongside favorite projects.
      */
@@ -5229,9 +5229,9 @@ export type SavedFilterReadBodyWritable = {
      */
     description?: string;
     /**
-     * The task filter query and collection options this saved filter wraps.
+     * The ticket filter query and collection options this saved filter wraps.
      */
-    filters?: TaskCollection;
+    filters?: TicketCollection;
     /**
      * If true, the filter shows up in the Favorites pseudo-project alongside favorite projects.
      */
@@ -5240,164 +5240,6 @@ export type SavedFilterReadBodyWritable = {
      * The title of the filter.
      */
     title?: string;
-};
-
-export type TaskWritable = {
-    /**
-     * The bucket the task is in. Only populated when the task is accessed via a view with buckets. To move a task between buckets, the new bucket must be in the same view as the old one.
-     */
-    bucket_id?: number;
-    /**
-     * The id of the attachment used as this task's cover image, or 0 for none.
-     */
-    cover_image_attachment_id?: number;
-    description?: string;
-    done?: boolean;
-    due_date?: string;
-    end_date?: string;
-    /**
-     * The task color as a hex string without the leading '#'.
-     */
-    hex_color?: string;
-    /**
-     * Whether the requesting user has favorited this task. Per-user, so it differs between callers.
-     */
-    is_favorite?: boolean;
-    /**
-     * How far the task is from done, between 0 and 1.
-     */
-    percent_done?: number;
-    priority?: number;
-    /**
-     * The id of the project this task belongs to. On create it is taken from the URL; on update, setting it to a different project moves the task (requires write access to the target project).
-     */
-    project_id?: number;
-    reminders?: Array<TaskReminder> | null;
-    /**
-     * The interval in seconds this task repeats. When set, marking the task done re-opens it and bumps its reminders and due date by this amount.
-     */
-    repeat_after?: number;
-    /**
-     * How the task repeats when marked done: 0 = after repeat_after seconds, 1 = monthly (ignores repeat_after), 2 = from the current date rather than the last set date.
-     */
-    repeat_mode?: number;
-    start_date?: string;
-    /**
-     * The task title. This is what you'll see in the project.
-     */
-    title?: string;
-};
-
-export type TaskAssgineeWritable = {
-    /**
-     * The id of the user to assign to the task. The user must have access to the task's project.
-     */
-    user_id?: number;
-};
-
-export type TaskAttachmentWritable = {
-    [key: string]: never;
-};
-
-export type TaskBucketWritable = {
-    /**
-     * The bucket to move the task into. On /api/v2 this is taken from the URL; a value in the body is ignored.
-     */
-    bucket_id?: number;
-    /**
-     * The view the bucket belongs to. On /api/v2 this is taken from the URL; a value in the body is ignored.
-     */
-    project_view_id?: number;
-    /**
-     * The id of the task to place in the bucket.
-     */
-    task_id?: number;
-};
-
-export type TaskCommentWritable = {
-    /**
-     * The comment text. May contain HTML; mentions are parsed and notify the mentioned users.
-     */
-    comment?: string;
-};
-
-export type TaskCommentReadBodyWritable = {
-    /**
-     * The comment text. May contain HTML; mentions are parsed and notify the mentioned users.
-     */
-    comment?: string;
-};
-
-export type TaskDuplicateWritable = {
-    [key: string]: never;
-};
-
-export type TaskPositionWritable = {
-    /**
-     * The task's sort position within the view, as a float so a task can be placed between any two others. To drop a task between two neighbours, set this to their midpoint. Values below the minimum spacing trigger a server-side recalculation of all positions in the view, so the stored value may differ from what you sent.
-     */
-    position?: number;
-    /**
-     * The id of the project view this position applies to. Positions are stored per view, so the same task has an independent position in each of its project's views. A view of an ancestor project (except kanban) is accepted too, for tasks listed there through include_subprojects.
-     */
-    project_view_id?: number;
-};
-
-export type TaskReadOneBodyWritable = {
-    /**
-     * The bucket the task is in. Only populated when the task is accessed via a view with buckets. To move a task between buckets, the new bucket must be in the same view as the old one.
-     */
-    bucket_id?: number;
-    /**
-     * The id of the attachment used as this task's cover image, or 0 for none.
-     */
-    cover_image_attachment_id?: number;
-    description?: string;
-    done?: boolean;
-    due_date?: string;
-    end_date?: string;
-    /**
-     * The task color as a hex string without the leading '#'.
-     */
-    hex_color?: string;
-    /**
-     * Whether the requesting user has favorited this task. Per-user, so it differs between callers.
-     */
-    is_favorite?: boolean;
-    /**
-     * How far the task is from done, between 0 and 1.
-     */
-    percent_done?: number;
-    priority?: number;
-    /**
-     * The id of the project this task belongs to. On create it is taken from the URL; on update, setting it to a different project moves the task (requires write access to the target project).
-     */
-    project_id?: number;
-    reminders?: Array<TaskReminder> | null;
-    /**
-     * The interval in seconds this task repeats. When set, marking the task done re-opens it and bumps its reminders and due date by this amount.
-     */
-    repeat_after?: number;
-    /**
-     * How the task repeats when marked done: 0 = after repeat_after seconds, 1 = monthly (ignores repeat_after), 2 = from the current date rather than the last set date.
-     */
-    repeat_mode?: number;
-    start_date?: string;
-    /**
-     * The task title. This is what you'll see in the project.
-     */
-    title?: string;
-};
-
-export type TaskRelationWritable = {
-    /**
-     * The id of the other task this relation points to.
-     */
-    other_task_id?: number;
-    /**
-     * The kind of relation, describing the direction from the base task to the other task (e.g. subtask, blocking, related). The inverse relation is created automatically.
-     */
-    relation_kind?: 'subtask' | 'parenttask' | 'related' | 'duplicateof' | 'duplicates' | 'blocking' | 'blocked' | 'precedes' | 'follows' | 'copiedfrom' | 'copiedto';
 };
 
 export type TeamWritable = {
@@ -5474,6 +5316,164 @@ export type TeamWithPermissionWritable = {
     name?: string;
 };
 
+export type TicketWritable = {
+    /**
+     * The bucket the ticket is in. Only populated when the ticket is accessed via a view with buckets. To move a ticket between buckets, the new bucket must be in the same view as the old one.
+     */
+    bucket_id?: number;
+    /**
+     * The id of the attachment used as this ticket's cover image, or 0 for none.
+     */
+    cover_image_attachment_id?: number;
+    description?: string;
+    done?: boolean;
+    due_date?: string;
+    end_date?: string;
+    /**
+     * The ticket color as a hex string without the leading '#'.
+     */
+    hex_color?: string;
+    /**
+     * Whether the requesting user has favorited this ticket. Per-user, so it differs between callers.
+     */
+    is_favorite?: boolean;
+    /**
+     * How far the ticket is from done, between 0 and 1.
+     */
+    percent_done?: number;
+    priority?: number;
+    /**
+     * The id of the project this ticket belongs to. On create it is taken from the URL; on update, setting it to a different project moves the ticket (requires write access to the target project).
+     */
+    project_id?: number;
+    reminders?: Array<TicketReminder> | null;
+    /**
+     * The interval in seconds this ticket repeats. When set, marking the ticket done re-opens it and bumps its reminders and due date by this amount.
+     */
+    repeat_after?: number;
+    /**
+     * How the ticket repeats when marked done: 0 = after repeat_after seconds, 1 = monthly (ignores repeat_after), 2 = from the current date rather than the last set date.
+     */
+    repeat_mode?: number;
+    start_date?: string;
+    /**
+     * The ticket title. This is what you'll see in the project.
+     */
+    title?: string;
+};
+
+export type TicketAssgineeWritable = {
+    /**
+     * The id of the user to assign to the ticket. The user must have access to the ticket's project.
+     */
+    user_id?: number;
+};
+
+export type TicketAttachmentWritable = {
+    [key: string]: never;
+};
+
+export type TicketBucketWritable = {
+    /**
+     * The bucket to move the ticket into. On /api/v2 this is taken from the URL; a value in the body is ignored.
+     */
+    bucket_id?: number;
+    /**
+     * The view the bucket belongs to. On /api/v2 this is taken from the URL; a value in the body is ignored.
+     */
+    project_view_id?: number;
+    /**
+     * The id of the ticket to place in the bucket.
+     */
+    ticket_id?: number;
+};
+
+export type TicketCommentWritable = {
+    /**
+     * The comment text. May contain HTML; mentions are parsed and notify the mentioned users.
+     */
+    comment?: string;
+};
+
+export type TicketCommentReadBodyWritable = {
+    /**
+     * The comment text. May contain HTML; mentions are parsed and notify the mentioned users.
+     */
+    comment?: string;
+};
+
+export type TicketDuplicateWritable = {
+    [key: string]: never;
+};
+
+export type TicketPositionWritable = {
+    /**
+     * The ticket's sort position within the view, as a float so a ticket can be placed between any two others. To drop a ticket between two neighbours, set this to their midpoint. Values below the minimum spacing trigger a server-side recalculation of all positions in the view, so the stored value may differ from what you sent.
+     */
+    position?: number;
+    /**
+     * The id of the project view this position applies to. Positions are stored per view, so the same ticket has an independent position in each of its project's views. A view of an ancestor project (except kanban) is accepted too, for tickets listed there through include_subprojects.
+     */
+    project_view_id?: number;
+};
+
+export type TicketReadOneBodyWritable = {
+    /**
+     * The bucket the ticket is in. Only populated when the ticket is accessed via a view with buckets. To move a ticket between buckets, the new bucket must be in the same view as the old one.
+     */
+    bucket_id?: number;
+    /**
+     * The id of the attachment used as this ticket's cover image, or 0 for none.
+     */
+    cover_image_attachment_id?: number;
+    description?: string;
+    done?: boolean;
+    due_date?: string;
+    end_date?: string;
+    /**
+     * The ticket color as a hex string without the leading '#'.
+     */
+    hex_color?: string;
+    /**
+     * Whether the requesting user has favorited this ticket. Per-user, so it differs between callers.
+     */
+    is_favorite?: boolean;
+    /**
+     * How far the ticket is from done, between 0 and 1.
+     */
+    percent_done?: number;
+    priority?: number;
+    /**
+     * The id of the project this ticket belongs to. On create it is taken from the URL; on update, setting it to a different project moves the ticket (requires write access to the target project).
+     */
+    project_id?: number;
+    reminders?: Array<TicketReminder> | null;
+    /**
+     * The interval in seconds this ticket repeats. When set, marking the ticket done re-opens it and bumps its reminders and due date by this amount.
+     */
+    repeat_after?: number;
+    /**
+     * How the ticket repeats when marked done: 0 = after repeat_after seconds, 1 = monthly (ignores repeat_after), 2 = from the current date rather than the last set date.
+     */
+    repeat_mode?: number;
+    start_date?: string;
+    /**
+     * The ticket title. This is what you'll see in the project.
+     */
+    title?: string;
+};
+
+export type TicketRelationWritable = {
+    /**
+     * The id of the other ticket this relation points to.
+     */
+    other_ticket_id?: number;
+    /**
+     * The kind of relation, describing the direction from the base ticket to the other ticket (e.g. subticket, blocking, related). The inverse relation is created automatically.
+     */
+    relation_kind?: 'subticket' | 'parentticket' | 'related' | 'duplicateof' | 'duplicates' | 'blocking' | 'blocked' | 'precedes' | 'follows' | 'copiedfrom' | 'copiedto';
+};
+
 export type TimeEntryWritable = {
     /**
      * An optional comment describing the logged time.
@@ -5484,7 +5484,7 @@ export type TimeEntryWritable = {
      */
     end_time?: string | null;
     /**
-     * The project this entry is attached to directly; 0 means none. At most one of task_id / project_id may be set. Entries without task and project are only visible to their author.
+     * The project this entry is attached to directly; 0 means none. At most one of ticket_id / project_id may be set. Entries without ticket and project are only visible to their author.
      */
     project_id?: number;
     /**
@@ -5492,9 +5492,9 @@ export type TimeEntryWritable = {
      */
     start_time?: string;
     /**
-     * The task this entry is attached to; 0 means none. At most one of task_id / project_id may be set. On update, omitting both keeps the current container; sending either replaces it.
+     * The ticket this entry is attached to; 0 means none. At most one of ticket_id / project_id may be set. On update, omitting both keeps the current container; sending either replaces it.
      */
-    task_id?: number;
+    ticket_id?: number;
 };
 
 export type TimeEntryReadBodyWritable = {
@@ -5507,7 +5507,7 @@ export type TimeEntryReadBodyWritable = {
      */
     end_time?: string | null;
     /**
-     * The project this entry is attached to directly; 0 means none. At most one of task_id / project_id may be set. Entries without task and project are only visible to their author.
+     * The project this entry is attached to directly; 0 means none. At most one of ticket_id / project_id may be set. Entries without ticket and project are only visible to their author.
      */
     project_id?: number;
     /**
@@ -5515,9 +5515,9 @@ export type TimeEntryReadBodyWritable = {
      */
     start_time?: string;
     /**
-     * The task this entry is attached to; 0 means none. At most one of task_id / project_id may be set. On update, omitting both keeps the current container; sending either replaces it.
+     * The ticket this entry is attached to; 0 means none. At most one of ticket_id / project_id may be set. On update, omitting both keeps the current container; sending either replaces it.
      */
-    task_id?: number;
+    ticket_id?: number;
 };
 
 export type TokenRequestWritable = {
@@ -5575,7 +5575,7 @@ export type TrashedProjectWritable = {
      */
     hex_color?: string;
     /**
-     * The project short identifier, unique among the projects its creator can access. Used to build task identifiers (e.g. PROJ-123).
+     * The project short identifier, unique among the projects its creator can access. Used to build ticket identifiers (e.g. PROJ-123).
      */
     identifier?: string;
     /**
@@ -5591,7 +5591,7 @@ export type TrashedProjectWritable = {
      */
     parent_project_id?: number | null;
     /**
-     * The position of this project when listing all projects. See the tasks.position property for how positions work.
+     * The position of this project when listing all projects. See the tickets.position property for how positions work.
      */
     position?: number;
     /**
@@ -5600,13 +5600,13 @@ export type TrashedProjectWritable = {
     title?: string;
 };
 
-export type TrashedTaskWritable = {
+export type TrashedTicketWritable = {
     /**
-     * The bucket the task is in. Only populated when the task is accessed via a view with buckets. To move a task between buckets, the new bucket must be in the same view as the old one.
+     * The bucket the ticket is in. Only populated when the ticket is accessed via a view with buckets. To move a ticket between buckets, the new bucket must be in the same view as the old one.
      */
     bucket_id?: number;
     /**
-     * The id of the attachment used as this task's cover image, or 0 for none.
+     * The id of the attachment used as this ticket's cover image, or 0 for none.
      */
     cover_image_attachment_id?: number;
     description?: string;
@@ -5614,34 +5614,34 @@ export type TrashedTaskWritable = {
     due_date?: string;
     end_date?: string;
     /**
-     * The task color as a hex string without the leading '#'.
+     * The ticket color as a hex string without the leading '#'.
      */
     hex_color?: string;
     /**
-     * Whether the requesting user has favorited this task. Per-user, so it differs between callers.
+     * Whether the requesting user has favorited this ticket. Per-user, so it differs between callers.
      */
     is_favorite?: boolean;
     /**
-     * How far the task is from done, between 0 and 1.
+     * How far the ticket is from done, between 0 and 1.
      */
     percent_done?: number;
     priority?: number;
     /**
-     * The id of the project this task belongs to. On create it is taken from the URL; on update, setting it to a different project moves the task (requires write access to the target project).
+     * The id of the project this ticket belongs to. On create it is taken from the URL; on update, setting it to a different project moves the ticket (requires write access to the target project).
      */
     project_id?: number;
-    reminders?: Array<TaskReminder> | null;
+    reminders?: Array<TicketReminder> | null;
     /**
-     * The interval in seconds this task repeats. When set, marking the task done re-opens it and bumps its reminders and due date by this amount.
+     * The interval in seconds this ticket repeats. When set, marking the ticket done re-opens it and bumps its reminders and due date by this amount.
      */
     repeat_after?: number;
     /**
-     * How the task repeats when marked done: 0 = after repeat_after seconds, 1 = monthly (ignores repeat_after), 2 = from the current date rather than the last set date.
+     * How the ticket repeats when marked done: 0 = after repeat_after seconds, 1 = monthly (ignores repeat_after), 2 = from the current date rather than the last set date.
      */
     repeat_mode?: number;
     start_date?: string;
     /**
-     * The task title. This is what you'll see in the project.
+     * The ticket title. This is what you'll see in the project.
      */
     title?: string;
 };
@@ -5739,7 +5739,7 @@ export type UserExportPasswordBodyBodyWritable = {
 
 export type UserGeneralSettingsWritable = {
     /**
-     * Project a task is filed under when created without an explicit project.
+     * Project a ticket is filed under when created without an explicit project.
      */
     default_project_id?: number;
     /**
@@ -5751,7 +5751,7 @@ export type UserGeneralSettingsWritable = {
      */
     discoverable_by_name?: boolean;
     /**
-     * If enabled, sends email reminders of tasks to the user.
+     * If enabled, sends email reminders of tickets to the user.
      */
     email_reminders_enabled?: boolean;
     /**
@@ -5767,15 +5767,15 @@ export type UserGeneralSettingsWritable = {
      */
     name?: string;
     /**
-     * If enabled, the user gets an email for their overdue tasks each morning.
+     * If enabled, the user gets an email for their overdue tickets each morning.
      */
-    overdue_tasks_reminders_enabled?: boolean;
+    overdue_tickets_reminders_enabled?: boolean;
     /**
-     * The time the daily overdue-tasks summary is sent, as HH:MM.
+     * The time the daily overdue-tickets summary is sent, as HH:MM.
      */
-    overdue_tasks_reminders_time?: string;
+    overdue_tickets_reminders_time?: string;
     /**
-     * The user's time zone, used to send task reminders in their local time.
+     * The user's time zone, used to send ticket reminders in their local time.
      */
     timezone?: string;
     /**
@@ -5950,13 +5950,13 @@ export type VikunjaInfosWritable = {
      */
     public_teams_enabled?: boolean;
     /**
-     * Whether task attachments are enabled.
+     * Whether ticket attachments are enabled.
      */
-    task_attachments_enabled?: boolean;
+    ticket_attachments_enabled?: boolean;
     /**
-     * Whether task comments are enabled.
+     * Whether ticket comments are enabled.
      */
-    task_comments_enabled?: boolean;
+    ticket_comments_enabled?: boolean;
     /**
      * Whether TOTP two-factor authentication is enabled.
      */
@@ -6986,7 +6986,7 @@ export type LabelsListResponses = {
     /**
      * OK
      */
-    200: PaginatedLabelWithTaskId;
+    200: PaginatedLabelWithTicketId;
 };
 
 export type LabelsListResponse = LabelsListResponses[keyof LabelsListResponses];
@@ -8751,212 +8751,6 @@ export type SharesReadResponses = {
 
 export type SharesReadResponse = SharesReadResponses[keyof SharesReadResponses];
 
-export type ProjectTasksListData = {
-    body?: never;
-    path: {
-        /**
-         * The numeric id of the project.
-         */
-        project: number;
-    };
-    query?: {
-        /**
-         * 1-based page number.
-         */
-        page?: number;
-        /**
-         * Items per page. Defaults to the instance's configured maximum (service.maxitemsperpage, reported as max_items_per_page by /info) and is silently capped at it; asking for more is not an error.
-         */
-        per_page?: number;
-        /**
-         * Search query; filters the list to items matching this string.
-         */
-        q?: string;
-        /**
-         * Filter query to match tasks by, e.g. "done = false && due_date < now+7d". Combine conditions with && or || (not and/or) and group them with parentheses. Operators: =, !=, >, >=, <, <=, like, in, not in. See https://vikunja.io/docs/filters.
-         */
-        filter?: string;
-        /**
-         * Timezone used to resolve relative date filters like "now".
-         */
-        filter_timezone?: string;
-        /**
-         * If true, also include tasks whose filtered field is null.
-         */
-        filter_include_nulls?: boolean;
-        /**
-         * If true, also returns tasks from all descendant subprojects the user can access. Ignored outside a concrete project, in kanban views and for link shares. Their position in this view is stored separately from the one in their own project's views.
-         */
-        include_subprojects?: boolean;
-        /**
-         * Fields to sort by (e.g. done, priority). Repeatable; pair positionally with order_by. The special value relevance sorts by search relevance (most relevant first, requires s; ignored when the database cannot score the query).
-         */
-        sort_by?: Array<string> | null;
-        /**
-         * Sort order per sort_by field, asc or desc. Repeatable; defaults to asc.
-         */
-        order_by?: Array<string> | null;
-        /**
-         * Embed extra, more expensive data per task. Repeatable.
-         */
-        expand?: Array<'subtasks' | 'buckets' | 'reactions' | 'comments' | 'comment_count' | 'time_entries_count' | 'is_unread'> | null;
-        /**
-         * How rich-text fields are exchanged. See the API description.
-         */
-        format?: 'html' | 'markdown';
-    };
-    url: '/projects/{project}/tasks';
-};
-
-export type ProjectTasksListErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type ProjectTasksListError = ProjectTasksListErrors[keyof ProjectTasksListErrors];
-
-export type ProjectTasksListResponses = {
-    /**
-     * OK
-     */
-    200: PaginatedTask;
-};
-
-export type ProjectTasksListResponse = ProjectTasksListResponses[keyof ProjectTasksListResponses];
-
-export type TasksCreateData = {
-    body: TaskWritable;
-    path: {
-        /**
-         * The numeric id of the project to create the task in.
-         */
-        project: number;
-    };
-    query?: {
-        /**
-         * How rich-text fields are exchanged. See the API description.
-         */
-        format?: 'html' | 'markdown';
-    };
-    url: '/projects/{project}/tasks';
-};
-
-export type TasksCreateErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TasksCreateError = TasksCreateErrors[keyof TasksCreateErrors];
-
-export type TasksCreateResponses = {
-    /**
-     * Created
-     */
-    201: Task;
-};
-
-export type TasksCreateResponse = TasksCreateResponses[keyof TasksCreateResponses];
-
-export type TasksBulkCreateData = {
-    body: BulkTaskCreationWritable;
-    path: {
-        /**
-         * The numeric id of the project to create the tasks in.
-         */
-        project: number;
-    };
-    query?: {
-        /**
-         * How rich-text fields are exchanged. See the API description.
-         */
-        format?: 'html' | 'markdown';
-    };
-    url: '/projects/{project}/tasks/bulk';
-};
-
-export type TasksBulkCreateErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TasksBulkCreateError = TasksBulkCreateErrors[keyof TasksBulkCreateErrors];
-
-export type TasksBulkCreateResponses = {
-    /**
-     * Created
-     */
-    201: BulkTaskCreation;
-};
-
-export type TasksBulkCreateResponse = TasksBulkCreateResponses[keyof TasksBulkCreateResponses];
-
-export type TasksReadByIndexData = {
-    body?: never;
-    headers?: {
-        /**
-         * Succeeds if the server's resource matches one of the passed values.
-         */
-        'If-Match'?: Array<string> | null;
-        /**
-         * Succeeds if the server's resource matches none of the passed values. On writes, the special value * may be used to match any existing value.
-         */
-        'If-None-Match'?: Array<string> | null;
-        /**
-         * Succeeds if the server's resource date is more recent than the passed date.
-         */
-        'If-Modified-Since'?: string;
-        /**
-         * Succeeds if the server's resource date is older or the same as the passed date.
-         */
-        'If-Unmodified-Since'?: string;
-    };
-    path: {
-        /**
-         * A numeric project id or a textual project identifier (e.g. "PROJ").
-         */
-        project: string;
-        /**
-         * The per-project task index.
-         */
-        index: number;
-    };
-    query?: {
-        /**
-         * Embed extra data per task. Repeatable.
-         */
-        expand?: Array<'subtasks' | 'buckets' | 'reactions' | 'comments' | 'comment_count' | 'time_entries_count' | 'is_unread'> | null;
-        /**
-         * How rich-text fields are exchanged. See the API description.
-         */
-        format?: 'html' | 'markdown';
-    };
-    url: '/projects/{project}/tasks/by-index/{index}';
-};
-
-export type TasksReadByIndexErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TasksReadByIndexError = TasksReadByIndexErrors[keyof TasksReadByIndexErrors];
-
-export type TasksReadByIndexResponses = {
-    /**
-     * OK
-     */
-    200: TaskReadOneBody;
-};
-
-export type TasksReadByIndexResponse = TasksReadByIndexResponses[keyof TasksReadByIndexResponses];
-
 export type ProjectTeamsListData = {
     body?: never;
     path: {
@@ -9079,6 +8873,212 @@ export type ProjectTeamsUpdateResponses = {
 };
 
 export type ProjectTeamsUpdateResponse = ProjectTeamsUpdateResponses[keyof ProjectTeamsUpdateResponses];
+
+export type ProjectTicketsListData = {
+    body?: never;
+    path: {
+        /**
+         * The numeric id of the project.
+         */
+        project: number;
+    };
+    query?: {
+        /**
+         * 1-based page number.
+         */
+        page?: number;
+        /**
+         * Items per page. Defaults to the instance's configured maximum (service.maxitemsperpage, reported as max_items_per_page by /info) and is silently capped at it; asking for more is not an error.
+         */
+        per_page?: number;
+        /**
+         * Search query; filters the list to items matching this string.
+         */
+        q?: string;
+        /**
+         * Filter query to match tickets by, e.g. "done = false && due_date < now+7d". Combine conditions with && or || (not and/or) and group them with parentheses. Operators: =, !=, >, >=, <, <=, like, in, not in. See https://vikunja.io/docs/filters.
+         */
+        filter?: string;
+        /**
+         * Timezone used to resolve relative date filters like "now".
+         */
+        filter_timezone?: string;
+        /**
+         * If true, also include tickets whose filtered field is null.
+         */
+        filter_include_nulls?: boolean;
+        /**
+         * If true, also returns tickets from all descendant subprojects the user can access. Ignored outside a concrete project, in kanban views and for link shares. Their position in this view is stored separately from the one in their own project's views.
+         */
+        include_subprojects?: boolean;
+        /**
+         * Fields to sort by (e.g. done, priority). Repeatable; pair positionally with order_by. The special value relevance sorts by search relevance (most relevant first, requires s; ignored when the database cannot score the query).
+         */
+        sort_by?: Array<string> | null;
+        /**
+         * Sort order per sort_by field, asc or desc. Repeatable; defaults to asc.
+         */
+        order_by?: Array<string> | null;
+        /**
+         * Embed extra, more expensive data per ticket. Repeatable.
+         */
+        expand?: Array<'subtickets' | 'buckets' | 'reactions' | 'comments' | 'comment_count' | 'time_entries_count' | 'is_unread'> | null;
+        /**
+         * How rich-text fields are exchanged. See the API description.
+         */
+        format?: 'html' | 'markdown';
+    };
+    url: '/projects/{project}/tickets';
+};
+
+export type ProjectTicketsListErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type ProjectTicketsListError = ProjectTicketsListErrors[keyof ProjectTicketsListErrors];
+
+export type ProjectTicketsListResponses = {
+    /**
+     * OK
+     */
+    200: PaginatedTicket;
+};
+
+export type ProjectTicketsListResponse = ProjectTicketsListResponses[keyof ProjectTicketsListResponses];
+
+export type TicketsCreateData = {
+    body: TicketWritable;
+    path: {
+        /**
+         * The numeric id of the project to create the ticket in.
+         */
+        project: number;
+    };
+    query?: {
+        /**
+         * How rich-text fields are exchanged. See the API description.
+         */
+        format?: 'html' | 'markdown';
+    };
+    url: '/projects/{project}/tickets';
+};
+
+export type TicketsCreateErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketsCreateError = TicketsCreateErrors[keyof TicketsCreateErrors];
+
+export type TicketsCreateResponses = {
+    /**
+     * Created
+     */
+    201: Ticket;
+};
+
+export type TicketsCreateResponse = TicketsCreateResponses[keyof TicketsCreateResponses];
+
+export type TicketsBulkCreateData = {
+    body: BulkTicketCreationWritable;
+    path: {
+        /**
+         * The numeric id of the project to create the tickets in.
+         */
+        project: number;
+    };
+    query?: {
+        /**
+         * How rich-text fields are exchanged. See the API description.
+         */
+        format?: 'html' | 'markdown';
+    };
+    url: '/projects/{project}/tickets/bulk';
+};
+
+export type TicketsBulkCreateErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketsBulkCreateError = TicketsBulkCreateErrors[keyof TicketsBulkCreateErrors];
+
+export type TicketsBulkCreateResponses = {
+    /**
+     * Created
+     */
+    201: BulkTicketCreation;
+};
+
+export type TicketsBulkCreateResponse = TicketsBulkCreateResponses[keyof TicketsBulkCreateResponses];
+
+export type TicketsReadByIndexData = {
+    body?: never;
+    headers?: {
+        /**
+         * Succeeds if the server's resource matches one of the passed values.
+         */
+        'If-Match'?: Array<string> | null;
+        /**
+         * Succeeds if the server's resource matches none of the passed values. On writes, the special value * may be used to match any existing value.
+         */
+        'If-None-Match'?: Array<string> | null;
+        /**
+         * Succeeds if the server's resource date is more recent than the passed date.
+         */
+        'If-Modified-Since'?: string;
+        /**
+         * Succeeds if the server's resource date is older or the same as the passed date.
+         */
+        'If-Unmodified-Since'?: string;
+    };
+    path: {
+        /**
+         * A numeric project id or a textual project identifier (e.g. "PROJ").
+         */
+        project: string;
+        /**
+         * The per-project ticket index.
+         */
+        index: number;
+    };
+    query?: {
+        /**
+         * Embed extra data per ticket. Repeatable.
+         */
+        expand?: Array<'subtickets' | 'buckets' | 'reactions' | 'comments' | 'comment_count' | 'time_entries_count' | 'is_unread'> | null;
+        /**
+         * How rich-text fields are exchanged. See the API description.
+         */
+        format?: 'html' | 'markdown';
+    };
+    url: '/projects/{project}/tickets/by-index/{index}';
+};
+
+export type TicketsReadByIndexErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketsReadByIndexError = TicketsReadByIndexErrors[keyof TicketsReadByIndexErrors];
+
+export type TicketsReadByIndexResponses = {
+    /**
+     * OK
+     */
+    200: TicketReadOneBody;
+};
+
+export type TicketsReadByIndexResponse = TicketsReadByIndexResponses[keyof TicketsReadByIndexResponses];
 
 export type ProjectUsersListData = {
     body?: never;
@@ -9501,7 +9501,7 @@ export type BucketsCreateResponses = {
 
 export type BucketsCreateResponse = BucketsCreateResponses[keyof BucketsCreateResponses];
 
-export type ProjectViewBucketsTasksListData = {
+export type ProjectViewBucketsTicketsListData = {
     body?: never;
     path: {
         /**
@@ -9527,7 +9527,7 @@ export type ProjectViewBucketsTasksListData = {
          */
         q?: string;
         /**
-         * Filter query to match tasks by, e.g. "done = false && due_date < now+7d". Combine conditions with && or || (not and/or) and group them with parentheses. Operators: =, !=, >, >=, <, <=, like, in, not in. See https://vikunja.io/docs/filters.
+         * Filter query to match tickets by, e.g. "done = false && due_date < now+7d". Combine conditions with && or || (not and/or) and group them with parentheses. Operators: =, !=, >, >=, <, <=, like, in, not in. See https://vikunja.io/docs/filters.
          */
         filter?: string;
         /**
@@ -9535,11 +9535,11 @@ export type ProjectViewBucketsTasksListData = {
          */
         filter_timezone?: string;
         /**
-         * If true, also include tasks whose filtered field is null.
+         * If true, also include tickets whose filtered field is null.
          */
         filter_include_nulls?: boolean;
         /**
-         * If true, also returns tasks from all descendant subprojects the user can access. Ignored outside a concrete project, in kanban views and for link shares. Their position in this view is stored separately from the one in their own project's views.
+         * If true, also returns tickets from all descendant subprojects the user can access. Ignored outside a concrete project, in kanban views and for link shares. Their position in this view is stored separately from the one in their own project's views.
          */
         include_subprojects?: boolean;
         /**
@@ -9551,34 +9551,34 @@ export type ProjectViewBucketsTasksListData = {
          */
         order_by?: Array<string> | null;
         /**
-         * Embed extra, more expensive data per task. Repeatable.
+         * Embed extra, more expensive data per ticket. Repeatable.
          */
-        expand?: Array<'subtasks' | 'buckets' | 'reactions' | 'comments' | 'comment_count' | 'time_entries_count' | 'is_unread'> | null;
+        expand?: Array<'subtickets' | 'buckets' | 'reactions' | 'comments' | 'comment_count' | 'time_entries_count' | 'is_unread'> | null;
         /**
          * How rich-text fields are exchanged. See the API description.
          */
         format?: 'html' | 'markdown';
     };
-    url: '/projects/{project}/views/{view}/buckets/tasks';
+    url: '/projects/{project}/views/{view}/buckets/tickets';
 };
 
-export type ProjectViewBucketsTasksListErrors = {
+export type ProjectViewBucketsTicketsListErrors = {
     /**
      * Error
      */
     default: VikunjaErrorModel;
 };
 
-export type ProjectViewBucketsTasksListError = ProjectViewBucketsTasksListErrors[keyof ProjectViewBucketsTasksListErrors];
+export type ProjectViewBucketsTicketsListError = ProjectViewBucketsTicketsListErrors[keyof ProjectViewBucketsTicketsListErrors];
 
-export type ProjectViewBucketsTasksListResponses = {
+export type ProjectViewBucketsTicketsListResponses = {
     /**
      * OK
      */
-    200: BucketsWithTasksBodyBody;
+    200: BucketsWithTicketsBodyBody;
 };
 
-export type ProjectViewBucketsTasksListResponse = ProjectViewBucketsTasksListResponses[keyof ProjectViewBucketsTasksListResponses];
+export type ProjectViewBucketsTicketsListResponse = ProjectViewBucketsTicketsListResponses[keyof ProjectViewBucketsTicketsListResponses];
 
 export type BucketsDeleteData = {
     body?: never;
@@ -9638,36 +9638,36 @@ export type BucketsUpdateResponses = {
 
 export type BucketsUpdateResponse = BucketsUpdateResponses[keyof BucketsUpdateResponses];
 
-export type TaskBucketUpdateData = {
-    body: TaskBucketWritable;
+export type TicketBucketUpdateData = {
+    body: TicketBucketWritable;
     path: {
         project: number;
         view: number;
         bucket: number;
     };
     query?: never;
-    url: '/projects/{project}/views/{view}/buckets/{bucket}/tasks';
+    url: '/projects/{project}/views/{view}/buckets/{bucket}/tickets';
 };
 
-export type TaskBucketUpdateErrors = {
+export type TicketBucketUpdateErrors = {
     /**
      * Error
      */
     default: VikunjaErrorModel;
 };
 
-export type TaskBucketUpdateError = TaskBucketUpdateErrors[keyof TaskBucketUpdateErrors];
+export type TicketBucketUpdateError = TicketBucketUpdateErrors[keyof TicketBucketUpdateErrors];
 
-export type TaskBucketUpdateResponses = {
+export type TicketBucketUpdateResponses = {
     /**
      * OK
      */
-    200: TaskBucket;
+    200: TicketBucket;
 };
 
-export type TaskBucketUpdateResponse = TaskBucketUpdateResponses[keyof TaskBucketUpdateResponses];
+export type TicketBucketUpdateResponse = TicketBucketUpdateResponses[keyof TicketBucketUpdateResponses];
 
-export type ProjectViewTasksListData = {
+export type ProjectViewTicketsListData = {
     body?: never;
     path: {
         /**
@@ -9693,7 +9693,7 @@ export type ProjectViewTasksListData = {
          */
         q?: string;
         /**
-         * Filter query to match tasks by, e.g. "done = false && due_date < now+7d". Combine conditions with && or || (not and/or) and group them with parentheses. Operators: =, !=, >, >=, <, <=, like, in, not in. See https://vikunja.io/docs/filters.
+         * Filter query to match tickets by, e.g. "done = false && due_date < now+7d". Combine conditions with && or || (not and/or) and group them with parentheses. Operators: =, !=, >, >=, <, <=, like, in, not in. See https://vikunja.io/docs/filters.
          */
         filter?: string;
         /**
@@ -9701,11 +9701,11 @@ export type ProjectViewTasksListData = {
          */
         filter_timezone?: string;
         /**
-         * If true, also include tasks whose filtered field is null.
+         * If true, also include tickets whose filtered field is null.
          */
         filter_include_nulls?: boolean;
         /**
-         * If true, also returns tasks from all descendant subprojects the user can access. Ignored outside a concrete project, in kanban views and for link shares. Their position in this view is stored separately from the one in their own project's views.
+         * If true, also returns tickets from all descendant subprojects the user can access. Ignored outside a concrete project, in kanban views and for link shares. Their position in this view is stored separately from the one in their own project's views.
          */
         include_subprojects?: boolean;
         /**
@@ -9717,34 +9717,34 @@ export type ProjectViewTasksListData = {
          */
         order_by?: Array<string> | null;
         /**
-         * Embed extra, more expensive data per task. Repeatable.
+         * Embed extra, more expensive data per ticket. Repeatable.
          */
-        expand?: Array<'subtasks' | 'buckets' | 'reactions' | 'comments' | 'comment_count' | 'time_entries_count' | 'is_unread'> | null;
+        expand?: Array<'subtickets' | 'buckets' | 'reactions' | 'comments' | 'comment_count' | 'time_entries_count' | 'is_unread'> | null;
         /**
          * How rich-text fields are exchanged. See the API description.
          */
         format?: 'html' | 'markdown';
     };
-    url: '/projects/{project}/views/{view}/tasks';
+    url: '/projects/{project}/views/{view}/tickets';
 };
 
-export type ProjectViewTasksListErrors = {
+export type ProjectViewTicketsListErrors = {
     /**
      * Error
      */
     default: VikunjaErrorModel;
 };
 
-export type ProjectViewTasksListError = ProjectViewTasksListErrors[keyof ProjectViewTasksListErrors];
+export type ProjectViewTicketsListError = ProjectViewTicketsListErrors[keyof ProjectViewTicketsListErrors];
 
-export type ProjectViewTasksListResponses = {
+export type ProjectViewTicketsListResponses = {
     /**
      * OK
      */
-    200: PaginatedTask;
+    200: PaginatedTicket;
 };
 
-export type ProjectViewTasksListResponse = ProjectViewTasksListResponses[keyof ProjectViewTasksListResponses];
+export type ProjectViewTicketsListResponse = ProjectViewTicketsListResponses[keyof ProjectViewTicketsListResponses];
 
 export type WebhooksListData = {
     body?: never;
@@ -9957,9 +9957,9 @@ export type SubscriptionsDeleteData = {
     body?: never;
     path: {
         /**
-         * The kind of entity to (un)subscribe from. Either project or task.
+         * The kind of entity to (un)subscribe from. Either project or ticket.
          */
-        entity: 'project' | 'task';
+        entity: 'project' | 'ticket';
         /**
          * The numeric id of the entity to (un)subscribe from.
          */
@@ -9991,9 +9991,9 @@ export type SubscriptionsCreateData = {
     body?: never;
     path: {
         /**
-         * The kind of entity to (un)subscribe from. Either project or task.
+         * The kind of entity to (un)subscribe from. Either project or ticket.
          */
-        entity: 'project' | 'task';
+        entity: 'project' | 'ticket';
         /**
          * The numeric id of the entity to (un)subscribe from.
          */
@@ -10020,1258 +10020,6 @@ export type SubscriptionsCreateResponses = {
 };
 
 export type SubscriptionsCreateResponse = SubscriptionsCreateResponses[keyof SubscriptionsCreateResponses];
-
-export type TasksListData = {
-    body?: never;
-    path?: never;
-    query?: {
-        /**
-         * 1-based page number.
-         */
-        page?: number;
-        /**
-         * Items per page. Defaults to the instance's configured maximum (service.maxitemsperpage, reported as max_items_per_page by /info) and is silently capped at it; asking for more is not an error.
-         */
-        per_page?: number;
-        /**
-         * Search query; filters the list to items matching this string.
-         */
-        q?: string;
-        /**
-         * Filter query to match tasks by, e.g. "done = false && due_date < now+7d". Combine conditions with && or || (not and/or) and group them with parentheses. Operators: =, !=, >, >=, <, <=, like, in, not in. See https://vikunja.io/docs/filters.
-         */
-        filter?: string;
-        /**
-         * Timezone used to resolve relative date filters like "now".
-         */
-        filter_timezone?: string;
-        /**
-         * If true, also include tasks whose filtered field is null.
-         */
-        filter_include_nulls?: boolean;
-        /**
-         * If true, also returns tasks from all descendant subprojects the user can access. Ignored outside a concrete project, in kanban views and for link shares. Their position in this view is stored separately from the one in their own project's views.
-         */
-        include_subprojects?: boolean;
-        /**
-         * Fields to sort by (e.g. done, priority). Repeatable; pair positionally with order_by. The special value relevance sorts by search relevance (most relevant first, requires s; ignored when the database cannot score the query).
-         */
-        sort_by?: Array<string> | null;
-        /**
-         * Sort order per sort_by field, asc or desc. Repeatable; defaults to asc.
-         */
-        order_by?: Array<string> | null;
-        /**
-         * Embed extra, more expensive data per task. Repeatable.
-         */
-        expand?: Array<'subtasks' | 'buckets' | 'reactions' | 'comments' | 'comment_count' | 'time_entries_count' | 'is_unread'> | null;
-        /**
-         * How rich-text fields are exchanged. See the API description.
-         */
-        format?: 'html' | 'markdown';
-    };
-    url: '/tasks';
-};
-
-export type TasksListErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TasksListError = TasksListErrors[keyof TasksListErrors];
-
-export type TasksListResponses = {
-    /**
-     * OK
-     */
-    200: PaginatedTask;
-};
-
-export type TasksListResponse = TasksListResponses[keyof TasksListResponses];
-
-export type TasksBulkUpdateData = {
-    body: BulkTaskWritable;
-    path?: never;
-    query?: {
-        /**
-         * How rich-text fields are exchanged. See the API description.
-         */
-        format?: 'html' | 'markdown';
-    };
-    url: '/tasks/bulk';
-};
-
-export type TasksBulkUpdateErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TasksBulkUpdateError = TasksBulkUpdateErrors[keyof TasksBulkUpdateErrors];
-
-export type TasksBulkUpdateResponses = {
-    /**
-     * OK
-     */
-    200: BulkTask;
-};
-
-export type TasksBulkUpdateResponse = TasksBulkUpdateResponses[keyof TasksBulkUpdateResponses];
-
-export type TasksTrashEmptyData = {
-    body?: never;
-    path?: never;
-    query?: {
-        /**
-         * Also purge tasks other users moved to the trash.
-         */
-        include_others?: boolean;
-    };
-    url: '/tasks/deleted';
-};
-
-export type TasksTrashEmptyErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TasksTrashEmptyError = TasksTrashEmptyErrors[keyof TasksTrashEmptyErrors];
-
-export type TasksTrashEmptyResponses = {
-    /**
-     * No Content
-     */
-    204: void;
-};
-
-export type TasksTrashEmptyResponse = TasksTrashEmptyResponses[keyof TasksTrashEmptyResponses];
-
-export type TasksTrashListData = {
-    body?: never;
-    path?: never;
-    query?: {
-        /**
-         * 1-based page number.
-         */
-        page?: number;
-        /**
-         * Items per page. Defaults to the instance's configured maximum (service.maxitemsperpage, reported as max_items_per_page by /info) and is silently capped at it; asking for more is not an error.
-         */
-        per_page?: number;
-        /**
-         * How rich-text fields are exchanged. See the API description.
-         */
-        format?: 'html' | 'markdown';
-    };
-    url: '/tasks/deleted';
-};
-
-export type TasksTrashListErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TasksTrashListError = TasksTrashListErrors[keyof TasksTrashListErrors];
-
-export type TasksTrashListResponses = {
-    /**
-     * OK
-     */
-    200: PaginatedTrashedTask;
-};
-
-export type TasksTrashListResponse = TasksTrashListResponses[keyof TasksTrashListResponses];
-
-export type TasksTrashCountData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/tasks/deleted/count';
-};
-
-export type TasksTrashCountErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TasksTrashCountError = TasksTrashCountErrors[keyof TasksTrashCountErrors];
-
-export type TasksTrashCountResponses = {
-    /**
-     * OK
-     */
-    200: TrashCount;
-};
-
-export type TasksTrashCountResponse = TasksTrashCountResponses[keyof TasksTrashCountResponses];
-
-export type TaskTimeEntriesListData = {
-    body?: never;
-    path: {
-        task_id: number;
-    };
-    query?: {
-        /**
-         * 1-based page number.
-         */
-        page?: number;
-        /**
-         * Items per page. Defaults to the instance's configured maximum (service.maxitemsperpage, reported as max_items_per_page by /info) and is silently capped at it; asking for more is not an error.
-         */
-        per_page?: number;
-        /**
-         * Search query; filters the list to items matching this string.
-         */
-        q?: string;
-    };
-    url: '/tasks/{task_id}/time-entries';
-};
-
-export type TaskTimeEntriesListErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TaskTimeEntriesListError = TaskTimeEntriesListErrors[keyof TaskTimeEntriesListErrors];
-
-export type TaskTimeEntriesListResponses = {
-    /**
-     * OK
-     */
-    200: PaginatedTimeEntry;
-};
-
-export type TaskTimeEntriesListResponse = TaskTimeEntriesListResponses[keyof TaskTimeEntriesListResponses];
-
-export type TasksDeleteData = {
-    body?: never;
-    path: {
-        task: number;
-    };
-    query?: never;
-    url: '/tasks/{task}';
-};
-
-export type TasksDeleteErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TasksDeleteError = TasksDeleteErrors[keyof TasksDeleteErrors];
-
-export type TasksDeleteResponses = {
-    /**
-     * No Content
-     */
-    204: void;
-};
-
-export type TasksDeleteResponse = TasksDeleteResponses[keyof TasksDeleteResponses];
-
-export type TasksReadData = {
-    body?: never;
-    headers?: {
-        /**
-         * Succeeds if the server's resource matches one of the passed values.
-         */
-        'If-Match'?: Array<string> | null;
-        /**
-         * Succeeds if the server's resource matches none of the passed values. On writes, the special value * may be used to match any existing value.
-         */
-        'If-None-Match'?: Array<string> | null;
-        /**
-         * Succeeds if the server's resource date is more recent than the passed date.
-         */
-        'If-Modified-Since'?: string;
-        /**
-         * Succeeds if the server's resource date is older or the same as the passed date.
-         */
-        'If-Unmodified-Since'?: string;
-    };
-    path: {
-        /**
-         * The numeric id of the task.
-         */
-        task: number;
-    };
-    query?: {
-        /**
-         * Embed extra data per task. Repeatable.
-         */
-        expand?: Array<'subtasks' | 'buckets' | 'reactions' | 'comments' | 'comment_count' | 'time_entries_count' | 'is_unread'> | null;
-        /**
-         * How rich-text fields are exchanged. See the API description.
-         */
-        format?: 'html' | 'markdown';
-    };
-    url: '/tasks/{task}';
-};
-
-export type TasksReadErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TasksReadError = TasksReadErrors[keyof TasksReadErrors];
-
-export type TasksReadResponses = {
-    /**
-     * OK
-     */
-    200: TaskReadOneBody;
-};
-
-export type TasksReadResponse = TasksReadResponses[keyof TasksReadResponses];
-
-export type PatchTasksReadData = {
-    body: Array<JsonPatchOp> | null;
-    path: {
-        task: number;
-    };
-    query?: never;
-    url: '/tasks/{task}';
-};
-
-export type PatchTasksReadErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type PatchTasksReadError = PatchTasksReadErrors[keyof PatchTasksReadErrors];
-
-export type PatchTasksReadResponses = {
-    /**
-     * OK
-     */
-    200: Task;
-};
-
-export type PatchTasksReadResponse = PatchTasksReadResponses[keyof PatchTasksReadResponses];
-
-export type TasksUpdateData = {
-    body: TaskReadOneBodyWritable;
-    path: {
-        task: number;
-    };
-    query?: {
-        /**
-         * How rich-text fields are exchanged. See the API description.
-         */
-        format?: 'html' | 'markdown';
-    };
-    url: '/tasks/{task}';
-};
-
-export type TasksUpdateErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TasksUpdateError = TasksUpdateErrors[keyof TasksUpdateErrors];
-
-export type TasksUpdateResponses = {
-    /**
-     * OK
-     */
-    200: Task;
-};
-
-export type TasksUpdateResponse = TasksUpdateResponses[keyof TasksUpdateResponses];
-
-export type TaskAssigneesListData = {
-    body?: never;
-    path: {
-        task: number;
-    };
-    query?: {
-        /**
-         * 1-based page number.
-         */
-        page?: number;
-        /**
-         * Items per page. Defaults to the instance's configured maximum (service.maxitemsperpage, reported as max_items_per_page by /info) and is silently capped at it; asking for more is not an error.
-         */
-        per_page?: number;
-        /**
-         * Search query; filters the list to items matching this string.
-         */
-        q?: string;
-    };
-    url: '/tasks/{task}/assignees';
-};
-
-export type TaskAssigneesListErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TaskAssigneesListError = TaskAssigneesListErrors[keyof TaskAssigneesListErrors];
-
-export type TaskAssigneesListResponses = {
-    /**
-     * OK
-     */
-    200: PaginatedUser;
-};
-
-export type TaskAssigneesListResponse = TaskAssigneesListResponses[keyof TaskAssigneesListResponses];
-
-export type TaskAssigneesCreateData = {
-    body: TaskAssgineeWritable;
-    path: {
-        task: number;
-    };
-    query?: never;
-    url: '/tasks/{task}/assignees';
-};
-
-export type TaskAssigneesCreateErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TaskAssigneesCreateError = TaskAssigneesCreateErrors[keyof TaskAssigneesCreateErrors];
-
-export type TaskAssigneesCreateResponses = {
-    /**
-     * Created
-     */
-    201: TaskAssginee;
-};
-
-export type TaskAssigneesCreateResponse = TaskAssigneesCreateResponses[keyof TaskAssigneesCreateResponses];
-
-export type TaskAssigneesBulkData = {
-    body: BulkAssigneesWritable;
-    path: {
-        task: number;
-    };
-    query?: never;
-    url: '/tasks/{task}/assignees/bulk';
-};
-
-export type TaskAssigneesBulkErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TaskAssigneesBulkError = TaskAssigneesBulkErrors[keyof TaskAssigneesBulkErrors];
-
-export type TaskAssigneesBulkResponses = {
-    /**
-     * OK
-     */
-    200: BulkAssignees;
-};
-
-export type TaskAssigneesBulkResponse = TaskAssigneesBulkResponses[keyof TaskAssigneesBulkResponses];
-
-export type TaskAssigneesDeleteData = {
-    body?: never;
-    path: {
-        task: number;
-        user: number;
-    };
-    query?: never;
-    url: '/tasks/{task}/assignees/{user}';
-};
-
-export type TaskAssigneesDeleteErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TaskAssigneesDeleteError = TaskAssigneesDeleteErrors[keyof TaskAssigneesDeleteErrors];
-
-export type TaskAssigneesDeleteResponses = {
-    /**
-     * No Content
-     */
-    204: void;
-};
-
-export type TaskAssigneesDeleteResponse = TaskAssigneesDeleteResponses[keyof TaskAssigneesDeleteResponses];
-
-export type TaskAttachmentsListData = {
-    body?: never;
-    path: {
-        /**
-         * The id of the task whose attachments to list.
-         */
-        task: number;
-    };
-    query?: {
-        /**
-         * 1-based page number.
-         */
-        page?: number;
-        /**
-         * Items per page. Defaults to the instance's configured maximum (service.maxitemsperpage, reported as max_items_per_page by /info) and is silently capped at it; asking for more is not an error.
-         */
-        per_page?: number;
-        /**
-         * Search query; filters the list to items matching this string.
-         */
-        q?: string;
-    };
-    url: '/tasks/{task}/attachments';
-};
-
-export type TaskAttachmentsListErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TaskAttachmentsListError = TaskAttachmentsListErrors[keyof TaskAttachmentsListErrors];
-
-export type TaskAttachmentsListResponses = {
-    /**
-     * OK
-     */
-    200: PaginatedTaskAttachment;
-};
-
-export type TaskAttachmentsListResponse = TaskAttachmentsListResponses[keyof TaskAttachmentsListResponses];
-
-export type TaskAttachmentsUploadData = {
-    body: {
-        files: Array<Blob | File>;
-    };
-    path: {
-        /**
-         * The id of the task to attach the files to.
-         */
-        task: number;
-    };
-    query?: never;
-    url: '/tasks/{task}/attachments';
-};
-
-export type TaskAttachmentsUploadErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TaskAttachmentsUploadError = TaskAttachmentsUploadErrors[keyof TaskAttachmentsUploadErrors];
-
-export type TaskAttachmentsUploadResponses = {
-    /**
-     * Created
-     */
-    201: AttachmentUploadResult;
-};
-
-export type TaskAttachmentsUploadResponse = TaskAttachmentsUploadResponses[keyof TaskAttachmentsUploadResponses];
-
-export type TaskAttachmentsDeleteData = {
-    body?: never;
-    path: {
-        /**
-         * The id of the task the attachment belongs to.
-         */
-        task: number;
-        /**
-         * The id of the attachment to delete.
-         */
-        attachment: number;
-    };
-    query?: never;
-    url: '/tasks/{task}/attachments/{attachment}';
-};
-
-export type TaskAttachmentsDeleteErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TaskAttachmentsDeleteError = TaskAttachmentsDeleteErrors[keyof TaskAttachmentsDeleteErrors];
-
-export type TaskAttachmentsDeleteResponses = {
-    /**
-     * No Content
-     */
-    204: void;
-};
-
-export type TaskAttachmentsDeleteResponse = TaskAttachmentsDeleteResponses[keyof TaskAttachmentsDeleteResponses];
-
-export type TaskAttachmentsDownloadData = {
-    body?: never;
-    path: {
-        /**
-         * The id of the task the attachment belongs to.
-         */
-        task: number;
-        /**
-         * The id of the attachment to download.
-         */
-        attachment: number;
-    };
-    query?: never;
-    url: '/tasks/{task}/attachments/{attachment}';
-};
-
-export type TaskAttachmentsDownloadErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TaskAttachmentsDownloadError = TaskAttachmentsDownloadErrors[keyof TaskAttachmentsDownloadErrors];
-
-export type TaskAttachmentsDownloadResponses = {
-    /**
-     * The attachment file bytes. The Content-Type header carries the file's mime type.
-     */
-    200: Blob | File;
-};
-
-export type TaskAttachmentsDownloadResponse = TaskAttachmentsDownloadResponses[keyof TaskAttachmentsDownloadResponses];
-
-export type TaskAttachmentsPreviewData = {
-    body?: never;
-    path: {
-        /**
-         * The id of the task the attachment belongs to.
-         */
-        task: number;
-        /**
-         * The id of the attachment to preview.
-         */
-        attachment: number;
-    };
-    query: {
-        /**
-         * The width of the preview: sm=100px, md=200px, lg=400px, xl=800px. Smaller images are not upscaled.
-         */
-        size: 'sm' | 'md' | 'lg' | 'xl';
-    };
-    url: '/tasks/{task}/attachments/{attachment}/preview';
-};
-
-export type TaskAttachmentsPreviewErrors = {
-    /**
-     * The attachment has no preview (code 4038), or size is missing or invalid.
-     */
-    422: VikunjaErrorModel;
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TaskAttachmentsPreviewError = TaskAttachmentsPreviewErrors[keyof TaskAttachmentsPreviewErrors];
-
-export type TaskAttachmentsPreviewResponses = {
-    /**
-     * The preview image bytes.
-     */
-    200: Blob | File;
-};
-
-export type TaskAttachmentsPreviewResponse = TaskAttachmentsPreviewResponses[keyof TaskAttachmentsPreviewResponses];
-
-export type TaskCommentsListData = {
-    body?: never;
-    path: {
-        task: number;
-    };
-    query?: {
-        /**
-         * Sort order by creation time: 'asc' (oldest first, default) or 'desc' (newest first).
-         */
-        order_by?: 'asc' | 'desc';
-        /**
-         * How rich-text fields are exchanged. See the API description.
-         */
-        format?: 'html' | 'markdown';
-        /**
-         * 1-based page number.
-         */
-        page?: number;
-        /**
-         * Items per page. Defaults to the instance's configured maximum (service.maxitemsperpage, reported as max_items_per_page by /info) and is silently capped at it; asking for more is not an error.
-         */
-        per_page?: number;
-        /**
-         * Search query; filters the list to items matching this string.
-         */
-        q?: string;
-    };
-    url: '/tasks/{task}/comments';
-};
-
-export type TaskCommentsListErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TaskCommentsListError = TaskCommentsListErrors[keyof TaskCommentsListErrors];
-
-export type TaskCommentsListResponses = {
-    /**
-     * OK
-     */
-    200: PaginatedTaskComment;
-};
-
-export type TaskCommentsListResponse = TaskCommentsListResponses[keyof TaskCommentsListResponses];
-
-export type TaskCommentsCreateData = {
-    body: TaskCommentWritable;
-    path: {
-        task: number;
-    };
-    query?: {
-        /**
-         * How rich-text fields are exchanged. See the API description.
-         */
-        format?: 'html' | 'markdown';
-    };
-    url: '/tasks/{task}/comments';
-};
-
-export type TaskCommentsCreateErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TaskCommentsCreateError = TaskCommentsCreateErrors[keyof TaskCommentsCreateErrors];
-
-export type TaskCommentsCreateResponses = {
-    /**
-     * Created
-     */
-    201: TaskComment;
-};
-
-export type TaskCommentsCreateResponse = TaskCommentsCreateResponses[keyof TaskCommentsCreateResponses];
-
-export type TaskCommentsDeleteData = {
-    body?: never;
-    path: {
-        task: number;
-        commentid: number;
-    };
-    query?: never;
-    url: '/tasks/{task}/comments/{commentid}';
-};
-
-export type TaskCommentsDeleteErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TaskCommentsDeleteError = TaskCommentsDeleteErrors[keyof TaskCommentsDeleteErrors];
-
-export type TaskCommentsDeleteResponses = {
-    /**
-     * No Content
-     */
-    204: void;
-};
-
-export type TaskCommentsDeleteResponse = TaskCommentsDeleteResponses[keyof TaskCommentsDeleteResponses];
-
-export type TaskCommentsReadData = {
-    body?: never;
-    headers?: {
-        /**
-         * Succeeds if the server's resource matches one of the passed values.
-         */
-        'If-Match'?: Array<string> | null;
-        /**
-         * Succeeds if the server's resource matches none of the passed values. On writes, the special value * may be used to match any existing value.
-         */
-        'If-None-Match'?: Array<string> | null;
-        /**
-         * Succeeds if the server's resource date is more recent than the passed date.
-         */
-        'If-Modified-Since'?: string;
-        /**
-         * Succeeds if the server's resource date is older or the same as the passed date.
-         */
-        'If-Unmodified-Since'?: string;
-    };
-    path: {
-        task: number;
-        commentid: number;
-    };
-    query?: {
-        /**
-         * How rich-text fields are exchanged. See the API description.
-         */
-        format?: 'html' | 'markdown';
-    };
-    url: '/tasks/{task}/comments/{commentid}';
-};
-
-export type TaskCommentsReadErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TaskCommentsReadError = TaskCommentsReadErrors[keyof TaskCommentsReadErrors];
-
-export type TaskCommentsReadResponses = {
-    /**
-     * OK
-     */
-    200: TaskCommentReadBody;
-};
-
-export type TaskCommentsReadResponse = TaskCommentsReadResponses[keyof TaskCommentsReadResponses];
-
-export type PatchTaskCommentsReadData = {
-    body: Array<JsonPatchOp> | null;
-    path: {
-        task: number;
-        commentid: number;
-    };
-    query?: never;
-    url: '/tasks/{task}/comments/{commentid}';
-};
-
-export type PatchTaskCommentsReadErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type PatchTaskCommentsReadError = PatchTaskCommentsReadErrors[keyof PatchTaskCommentsReadErrors];
-
-export type PatchTaskCommentsReadResponses = {
-    /**
-     * OK
-     */
-    200: TaskComment;
-};
-
-export type PatchTaskCommentsReadResponse = PatchTaskCommentsReadResponses[keyof PatchTaskCommentsReadResponses];
-
-export type TaskCommentsUpdateData = {
-    body: TaskCommentReadBodyWritable;
-    path: {
-        task: number;
-        commentid: number;
-    };
-    query?: {
-        /**
-         * How rich-text fields are exchanged. See the API description.
-         */
-        format?: 'html' | 'markdown';
-    };
-    url: '/tasks/{task}/comments/{commentid}';
-};
-
-export type TaskCommentsUpdateErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TaskCommentsUpdateError = TaskCommentsUpdateErrors[keyof TaskCommentsUpdateErrors];
-
-export type TaskCommentsUpdateResponses = {
-    /**
-     * OK
-     */
-    200: TaskComment;
-};
-
-export type TaskCommentsUpdateResponse = TaskCommentsUpdateResponses[keyof TaskCommentsUpdateResponses];
-
-export type TasksDuplicateData = {
-    body?: never;
-    path: {
-        /**
-         * The numeric id of the task to duplicate.
-         */
-        task: number;
-    };
-    query?: never;
-    url: '/tasks/{task}/duplicate';
-};
-
-export type TasksDuplicateErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TasksDuplicateError = TasksDuplicateErrors[keyof TasksDuplicateErrors];
-
-export type TasksDuplicateResponses = {
-    /**
-     * Created
-     */
-    201: TaskDuplicate;
-};
-
-export type TasksDuplicateResponse = TasksDuplicateResponses[keyof TasksDuplicateResponses];
-
-export type TaskLabelsListData = {
-    body?: never;
-    path: {
-        task: number;
-    };
-    query?: {
-        /**
-         * 1-based page number.
-         */
-        page?: number;
-        /**
-         * Items per page. Defaults to the instance's configured maximum (service.maxitemsperpage, reported as max_items_per_page by /info) and is silently capped at it; asking for more is not an error.
-         */
-        per_page?: number;
-        /**
-         * Search query; filters the list to items matching this string.
-         */
-        q?: string;
-    };
-    url: '/tasks/{task}/labels';
-};
-
-export type TaskLabelsListErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TaskLabelsListError = TaskLabelsListErrors[keyof TaskLabelsListErrors];
-
-export type TaskLabelsListResponses = {
-    /**
-     * OK
-     */
-    200: PaginatedLabelWithTaskId;
-};
-
-export type TaskLabelsListResponse = TaskLabelsListResponses[keyof TaskLabelsListResponses];
-
-export type TaskLabelsCreateData = {
-    body: LabelTaskWritable;
-    path: {
-        task: number;
-    };
-    query?: never;
-    url: '/tasks/{task}/labels';
-};
-
-export type TaskLabelsCreateErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TaskLabelsCreateError = TaskLabelsCreateErrors[keyof TaskLabelsCreateErrors];
-
-export type TaskLabelsCreateResponses = {
-    /**
-     * Created
-     */
-    201: LabelTask;
-};
-
-export type TaskLabelsCreateResponse = TaskLabelsCreateResponses[keyof TaskLabelsCreateResponses];
-
-export type TaskLabelsBulkReplaceData = {
-    body: LabelTaskBulkWritable;
-    path: {
-        /**
-         * The numeric id of the task whose labels to replace.
-         */
-        task: number;
-    };
-    query?: never;
-    url: '/tasks/{task}/labels/bulk';
-};
-
-export type TaskLabelsBulkReplaceErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TaskLabelsBulkReplaceError = TaskLabelsBulkReplaceErrors[keyof TaskLabelsBulkReplaceErrors];
-
-export type TaskLabelsBulkReplaceResponses = {
-    /**
-     * OK
-     */
-    200: LabelTaskBulk;
-};
-
-export type TaskLabelsBulkReplaceResponse = TaskLabelsBulkReplaceResponses[keyof TaskLabelsBulkReplaceResponses];
-
-export type TaskLabelsDeleteData = {
-    body?: never;
-    path: {
-        task: number;
-        label: number;
-    };
-    query?: never;
-    url: '/tasks/{task}/labels/{label}';
-};
-
-export type TaskLabelsDeleteErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TaskLabelsDeleteError = TaskLabelsDeleteErrors[keyof TaskLabelsDeleteErrors];
-
-export type TaskLabelsDeleteResponses = {
-    /**
-     * No Content
-     */
-    204: void;
-};
-
-export type TaskLabelsDeleteResponse = TaskLabelsDeleteResponses[keyof TaskLabelsDeleteResponses];
-
-export type TasksDeletePermanentlyData = {
-    body?: never;
-    path: {
-        /**
-         * The numeric id of the task.
-         */
-        task: number;
-    };
-    query?: never;
-    url: '/tasks/{task}/permanent';
-};
-
-export type TasksDeletePermanentlyErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TasksDeletePermanentlyError = TasksDeletePermanentlyErrors[keyof TasksDeletePermanentlyErrors];
-
-export type TasksDeletePermanentlyResponses = {
-    /**
-     * No Content
-     */
-    204: void;
-};
-
-export type TasksDeletePermanentlyResponse = TasksDeletePermanentlyResponses[keyof TasksDeletePermanentlyResponses];
-
-export type TasksPositionUpdateData = {
-    body: TaskPositionWritable;
-    path: {
-        /**
-         * The numeric id of the task whose position to set.
-         */
-        task: number;
-    };
-    query?: never;
-    url: '/tasks/{task}/position';
-};
-
-export type TasksPositionUpdateErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TasksPositionUpdateError = TasksPositionUpdateErrors[keyof TasksPositionUpdateErrors];
-
-export type TasksPositionUpdateResponses = {
-    /**
-     * OK
-     */
-    200: TaskPosition;
-};
-
-export type TasksPositionUpdateResponse = TasksPositionUpdateResponses[keyof TasksPositionUpdateResponses];
-
-export type TasksMarkReadData = {
-    body?: never;
-    path: {
-        /**
-         * The numeric id of the task to mark as read.
-         */
-        task: number;
-    };
-    query?: never;
-    url: '/tasks/{task}/read';
-};
-
-export type TasksMarkReadErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TasksMarkReadError = TasksMarkReadErrors[keyof TasksMarkReadErrors];
-
-export type TasksMarkReadResponses = {
-    /**
-     * OK
-     */
-    200: TaskReadBodyBody;
-};
-
-export type TasksMarkReadResponse = TasksMarkReadResponses[keyof TasksMarkReadResponses];
-
-export type TasksRelationsCreateData = {
-    body: TaskRelationWritable;
-    path: {
-        /**
-         * The numeric id of the base task to relate from.
-         */
-        task: number;
-    };
-    query?: never;
-    url: '/tasks/{task}/relations';
-};
-
-export type TasksRelationsCreateErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TasksRelationsCreateError = TasksRelationsCreateErrors[keyof TasksRelationsCreateErrors];
-
-export type TasksRelationsCreateResponses = {
-    /**
-     * Created
-     */
-    201: TaskRelation;
-};
-
-export type TasksRelationsCreateResponse = TasksRelationsCreateResponses[keyof TasksRelationsCreateResponses];
-
-export type TasksRelationsDeleteData = {
-    body?: never;
-    path: {
-        /**
-         * The numeric id of the base task.
-         */
-        task: number;
-        /**
-         * The kind of the relation to remove.
-         */
-        relationKind: 'subtask' | 'parenttask' | 'related' | 'duplicateof' | 'duplicates' | 'blocking' | 'blocked' | 'precedes' | 'follows' | 'copiedfrom' | 'copiedto';
-        /**
-         * The numeric id of the other task in the relation.
-         */
-        otherTask: number;
-    };
-    query?: never;
-    url: '/tasks/{task}/relations/{relationKind}/{otherTask}';
-};
-
-export type TasksRelationsDeleteErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TasksRelationsDeleteError = TasksRelationsDeleteErrors[keyof TasksRelationsDeleteErrors];
-
-export type TasksRelationsDeleteResponses = {
-    /**
-     * No Content
-     */
-    204: void;
-};
-
-export type TasksRelationsDeleteResponse = TasksRelationsDeleteResponses[keyof TasksRelationsDeleteResponses];
-
-export type TasksRestoreData = {
-    body?: never;
-    path: {
-        /**
-         * The numeric id of the task.
-         */
-        task: number;
-    };
-    query?: {
-        /**
-         * How rich-text fields are exchanged. See the API description.
-         */
-        format?: 'html' | 'markdown';
-    };
-    url: '/tasks/{task}/restore';
-};
-
-export type TasksRestoreErrors = {
-    /**
-     * Error
-     */
-    default: VikunjaErrorModel;
-};
-
-export type TasksRestoreError = TasksRestoreErrors[keyof TasksRestoreErrors];
-
-export type TasksRestoreResponses = {
-    /**
-     * OK
-     */
-    200: Task;
-};
-
-export type TasksRestoreResponse = TasksRestoreResponses[keyof TasksRestoreResponses];
 
 export type TeamsListData = {
     body?: never;
@@ -11574,6 +10322,1258 @@ export type TeamsMembersToggleAdminResponses = {
 
 export type TeamsMembersToggleAdminResponse = TeamsMembersToggleAdminResponses[keyof TeamsMembersToggleAdminResponses];
 
+export type TicketsListData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * 1-based page number.
+         */
+        page?: number;
+        /**
+         * Items per page. Defaults to the instance's configured maximum (service.maxitemsperpage, reported as max_items_per_page by /info) and is silently capped at it; asking for more is not an error.
+         */
+        per_page?: number;
+        /**
+         * Search query; filters the list to items matching this string.
+         */
+        q?: string;
+        /**
+         * Filter query to match tickets by, e.g. "done = false && due_date < now+7d". Combine conditions with && or || (not and/or) and group them with parentheses. Operators: =, !=, >, >=, <, <=, like, in, not in. See https://vikunja.io/docs/filters.
+         */
+        filter?: string;
+        /**
+         * Timezone used to resolve relative date filters like "now".
+         */
+        filter_timezone?: string;
+        /**
+         * If true, also include tickets whose filtered field is null.
+         */
+        filter_include_nulls?: boolean;
+        /**
+         * If true, also returns tickets from all descendant subprojects the user can access. Ignored outside a concrete project, in kanban views and for link shares. Their position in this view is stored separately from the one in their own project's views.
+         */
+        include_subprojects?: boolean;
+        /**
+         * Fields to sort by (e.g. done, priority). Repeatable; pair positionally with order_by. The special value relevance sorts by search relevance (most relevant first, requires s; ignored when the database cannot score the query).
+         */
+        sort_by?: Array<string> | null;
+        /**
+         * Sort order per sort_by field, asc or desc. Repeatable; defaults to asc.
+         */
+        order_by?: Array<string> | null;
+        /**
+         * Embed extra, more expensive data per ticket. Repeatable.
+         */
+        expand?: Array<'subtickets' | 'buckets' | 'reactions' | 'comments' | 'comment_count' | 'time_entries_count' | 'is_unread'> | null;
+        /**
+         * How rich-text fields are exchanged. See the API description.
+         */
+        format?: 'html' | 'markdown';
+    };
+    url: '/tickets';
+};
+
+export type TicketsListErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketsListError = TicketsListErrors[keyof TicketsListErrors];
+
+export type TicketsListResponses = {
+    /**
+     * OK
+     */
+    200: PaginatedTicket;
+};
+
+export type TicketsListResponse = TicketsListResponses[keyof TicketsListResponses];
+
+export type TicketsBulkUpdateData = {
+    body: BulkTicketWritable;
+    path?: never;
+    query?: {
+        /**
+         * How rich-text fields are exchanged. See the API description.
+         */
+        format?: 'html' | 'markdown';
+    };
+    url: '/tickets/bulk';
+};
+
+export type TicketsBulkUpdateErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketsBulkUpdateError = TicketsBulkUpdateErrors[keyof TicketsBulkUpdateErrors];
+
+export type TicketsBulkUpdateResponses = {
+    /**
+     * OK
+     */
+    200: BulkTicket;
+};
+
+export type TicketsBulkUpdateResponse = TicketsBulkUpdateResponses[keyof TicketsBulkUpdateResponses];
+
+export type TicketsTrashEmptyData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Also purge tickets other users moved to the trash.
+         */
+        include_others?: boolean;
+    };
+    url: '/tickets/deleted';
+};
+
+export type TicketsTrashEmptyErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketsTrashEmptyError = TicketsTrashEmptyErrors[keyof TicketsTrashEmptyErrors];
+
+export type TicketsTrashEmptyResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type TicketsTrashEmptyResponse = TicketsTrashEmptyResponses[keyof TicketsTrashEmptyResponses];
+
+export type TicketsTrashListData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * 1-based page number.
+         */
+        page?: number;
+        /**
+         * Items per page. Defaults to the instance's configured maximum (service.maxitemsperpage, reported as max_items_per_page by /info) and is silently capped at it; asking for more is not an error.
+         */
+        per_page?: number;
+        /**
+         * How rich-text fields are exchanged. See the API description.
+         */
+        format?: 'html' | 'markdown';
+    };
+    url: '/tickets/deleted';
+};
+
+export type TicketsTrashListErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketsTrashListError = TicketsTrashListErrors[keyof TicketsTrashListErrors];
+
+export type TicketsTrashListResponses = {
+    /**
+     * OK
+     */
+    200: PaginatedTrashedTicket;
+};
+
+export type TicketsTrashListResponse = TicketsTrashListResponses[keyof TicketsTrashListResponses];
+
+export type TicketsTrashCountData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/tickets/deleted/count';
+};
+
+export type TicketsTrashCountErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketsTrashCountError = TicketsTrashCountErrors[keyof TicketsTrashCountErrors];
+
+export type TicketsTrashCountResponses = {
+    /**
+     * OK
+     */
+    200: TrashCount;
+};
+
+export type TicketsTrashCountResponse = TicketsTrashCountResponses[keyof TicketsTrashCountResponses];
+
+export type TicketTimeEntriesListData = {
+    body?: never;
+    path: {
+        ticket_id: number;
+    };
+    query?: {
+        /**
+         * 1-based page number.
+         */
+        page?: number;
+        /**
+         * Items per page. Defaults to the instance's configured maximum (service.maxitemsperpage, reported as max_items_per_page by /info) and is silently capped at it; asking for more is not an error.
+         */
+        per_page?: number;
+        /**
+         * Search query; filters the list to items matching this string.
+         */
+        q?: string;
+    };
+    url: '/tickets/{ticket_id}/time-entries';
+};
+
+export type TicketTimeEntriesListErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketTimeEntriesListError = TicketTimeEntriesListErrors[keyof TicketTimeEntriesListErrors];
+
+export type TicketTimeEntriesListResponses = {
+    /**
+     * OK
+     */
+    200: PaginatedTimeEntry;
+};
+
+export type TicketTimeEntriesListResponse = TicketTimeEntriesListResponses[keyof TicketTimeEntriesListResponses];
+
+export type TicketsDeleteData = {
+    body?: never;
+    path: {
+        ticket: number;
+    };
+    query?: never;
+    url: '/tickets/{ticket}';
+};
+
+export type TicketsDeleteErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketsDeleteError = TicketsDeleteErrors[keyof TicketsDeleteErrors];
+
+export type TicketsDeleteResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type TicketsDeleteResponse = TicketsDeleteResponses[keyof TicketsDeleteResponses];
+
+export type TicketsReadData = {
+    body?: never;
+    headers?: {
+        /**
+         * Succeeds if the server's resource matches one of the passed values.
+         */
+        'If-Match'?: Array<string> | null;
+        /**
+         * Succeeds if the server's resource matches none of the passed values. On writes, the special value * may be used to match any existing value.
+         */
+        'If-None-Match'?: Array<string> | null;
+        /**
+         * Succeeds if the server's resource date is more recent than the passed date.
+         */
+        'If-Modified-Since'?: string;
+        /**
+         * Succeeds if the server's resource date is older or the same as the passed date.
+         */
+        'If-Unmodified-Since'?: string;
+    };
+    path: {
+        /**
+         * The numeric id of the ticket.
+         */
+        ticket: number;
+    };
+    query?: {
+        /**
+         * Embed extra data per ticket. Repeatable.
+         */
+        expand?: Array<'subtickets' | 'buckets' | 'reactions' | 'comments' | 'comment_count' | 'time_entries_count' | 'is_unread'> | null;
+        /**
+         * How rich-text fields are exchanged. See the API description.
+         */
+        format?: 'html' | 'markdown';
+    };
+    url: '/tickets/{ticket}';
+};
+
+export type TicketsReadErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketsReadError = TicketsReadErrors[keyof TicketsReadErrors];
+
+export type TicketsReadResponses = {
+    /**
+     * OK
+     */
+    200: TicketReadOneBody;
+};
+
+export type TicketsReadResponse = TicketsReadResponses[keyof TicketsReadResponses];
+
+export type PatchTicketsReadData = {
+    body: Array<JsonPatchOp> | null;
+    path: {
+        ticket: number;
+    };
+    query?: never;
+    url: '/tickets/{ticket}';
+};
+
+export type PatchTicketsReadErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type PatchTicketsReadError = PatchTicketsReadErrors[keyof PatchTicketsReadErrors];
+
+export type PatchTicketsReadResponses = {
+    /**
+     * OK
+     */
+    200: Ticket;
+};
+
+export type PatchTicketsReadResponse = PatchTicketsReadResponses[keyof PatchTicketsReadResponses];
+
+export type TicketsUpdateData = {
+    body: TicketReadOneBodyWritable;
+    path: {
+        ticket: number;
+    };
+    query?: {
+        /**
+         * How rich-text fields are exchanged. See the API description.
+         */
+        format?: 'html' | 'markdown';
+    };
+    url: '/tickets/{ticket}';
+};
+
+export type TicketsUpdateErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketsUpdateError = TicketsUpdateErrors[keyof TicketsUpdateErrors];
+
+export type TicketsUpdateResponses = {
+    /**
+     * OK
+     */
+    200: Ticket;
+};
+
+export type TicketsUpdateResponse = TicketsUpdateResponses[keyof TicketsUpdateResponses];
+
+export type TicketAssigneesListData = {
+    body?: never;
+    path: {
+        ticket: number;
+    };
+    query?: {
+        /**
+         * 1-based page number.
+         */
+        page?: number;
+        /**
+         * Items per page. Defaults to the instance's configured maximum (service.maxitemsperpage, reported as max_items_per_page by /info) and is silently capped at it; asking for more is not an error.
+         */
+        per_page?: number;
+        /**
+         * Search query; filters the list to items matching this string.
+         */
+        q?: string;
+    };
+    url: '/tickets/{ticket}/assignees';
+};
+
+export type TicketAssigneesListErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketAssigneesListError = TicketAssigneesListErrors[keyof TicketAssigneesListErrors];
+
+export type TicketAssigneesListResponses = {
+    /**
+     * OK
+     */
+    200: PaginatedUser;
+};
+
+export type TicketAssigneesListResponse = TicketAssigneesListResponses[keyof TicketAssigneesListResponses];
+
+export type TicketAssigneesCreateData = {
+    body: TicketAssgineeWritable;
+    path: {
+        ticket: number;
+    };
+    query?: never;
+    url: '/tickets/{ticket}/assignees';
+};
+
+export type TicketAssigneesCreateErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketAssigneesCreateError = TicketAssigneesCreateErrors[keyof TicketAssigneesCreateErrors];
+
+export type TicketAssigneesCreateResponses = {
+    /**
+     * Created
+     */
+    201: TicketAssginee;
+};
+
+export type TicketAssigneesCreateResponse = TicketAssigneesCreateResponses[keyof TicketAssigneesCreateResponses];
+
+export type TicketAssigneesBulkData = {
+    body: BulkAssigneesWritable;
+    path: {
+        ticket: number;
+    };
+    query?: never;
+    url: '/tickets/{ticket}/assignees/bulk';
+};
+
+export type TicketAssigneesBulkErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketAssigneesBulkError = TicketAssigneesBulkErrors[keyof TicketAssigneesBulkErrors];
+
+export type TicketAssigneesBulkResponses = {
+    /**
+     * OK
+     */
+    200: BulkAssignees;
+};
+
+export type TicketAssigneesBulkResponse = TicketAssigneesBulkResponses[keyof TicketAssigneesBulkResponses];
+
+export type TicketAssigneesDeleteData = {
+    body?: never;
+    path: {
+        ticket: number;
+        user: number;
+    };
+    query?: never;
+    url: '/tickets/{ticket}/assignees/{user}';
+};
+
+export type TicketAssigneesDeleteErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketAssigneesDeleteError = TicketAssigneesDeleteErrors[keyof TicketAssigneesDeleteErrors];
+
+export type TicketAssigneesDeleteResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type TicketAssigneesDeleteResponse = TicketAssigneesDeleteResponses[keyof TicketAssigneesDeleteResponses];
+
+export type TicketAttachmentsListData = {
+    body?: never;
+    path: {
+        /**
+         * The id of the ticket whose attachments to list.
+         */
+        ticket: number;
+    };
+    query?: {
+        /**
+         * 1-based page number.
+         */
+        page?: number;
+        /**
+         * Items per page. Defaults to the instance's configured maximum (service.maxitemsperpage, reported as max_items_per_page by /info) and is silently capped at it; asking for more is not an error.
+         */
+        per_page?: number;
+        /**
+         * Search query; filters the list to items matching this string.
+         */
+        q?: string;
+    };
+    url: '/tickets/{ticket}/attachments';
+};
+
+export type TicketAttachmentsListErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketAttachmentsListError = TicketAttachmentsListErrors[keyof TicketAttachmentsListErrors];
+
+export type TicketAttachmentsListResponses = {
+    /**
+     * OK
+     */
+    200: PaginatedTicketAttachment;
+};
+
+export type TicketAttachmentsListResponse = TicketAttachmentsListResponses[keyof TicketAttachmentsListResponses];
+
+export type TicketAttachmentsUploadData = {
+    body: {
+        files: Array<Blob | File>;
+    };
+    path: {
+        /**
+         * The id of the ticket to attach the files to.
+         */
+        ticket: number;
+    };
+    query?: never;
+    url: '/tickets/{ticket}/attachments';
+};
+
+export type TicketAttachmentsUploadErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketAttachmentsUploadError = TicketAttachmentsUploadErrors[keyof TicketAttachmentsUploadErrors];
+
+export type TicketAttachmentsUploadResponses = {
+    /**
+     * Created
+     */
+    201: AttachmentUploadResult;
+};
+
+export type TicketAttachmentsUploadResponse = TicketAttachmentsUploadResponses[keyof TicketAttachmentsUploadResponses];
+
+export type TicketAttachmentsDeleteData = {
+    body?: never;
+    path: {
+        /**
+         * The id of the ticket the attachment belongs to.
+         */
+        ticket: number;
+        /**
+         * The id of the attachment to delete.
+         */
+        attachment: number;
+    };
+    query?: never;
+    url: '/tickets/{ticket}/attachments/{attachment}';
+};
+
+export type TicketAttachmentsDeleteErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketAttachmentsDeleteError = TicketAttachmentsDeleteErrors[keyof TicketAttachmentsDeleteErrors];
+
+export type TicketAttachmentsDeleteResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type TicketAttachmentsDeleteResponse = TicketAttachmentsDeleteResponses[keyof TicketAttachmentsDeleteResponses];
+
+export type TicketAttachmentsDownloadData = {
+    body?: never;
+    path: {
+        /**
+         * The id of the ticket the attachment belongs to.
+         */
+        ticket: number;
+        /**
+         * The id of the attachment to download.
+         */
+        attachment: number;
+    };
+    query?: never;
+    url: '/tickets/{ticket}/attachments/{attachment}';
+};
+
+export type TicketAttachmentsDownloadErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketAttachmentsDownloadError = TicketAttachmentsDownloadErrors[keyof TicketAttachmentsDownloadErrors];
+
+export type TicketAttachmentsDownloadResponses = {
+    /**
+     * The attachment file bytes. The Content-Type header carries the file's mime type.
+     */
+    200: Blob | File;
+};
+
+export type TicketAttachmentsDownloadResponse = TicketAttachmentsDownloadResponses[keyof TicketAttachmentsDownloadResponses];
+
+export type TicketAttachmentsPreviewData = {
+    body?: never;
+    path: {
+        /**
+         * The id of the ticket the attachment belongs to.
+         */
+        ticket: number;
+        /**
+         * The id of the attachment to preview.
+         */
+        attachment: number;
+    };
+    query: {
+        /**
+         * The width of the preview: sm=100px, md=200px, lg=400px, xl=800px. Smaller images are not upscaled.
+         */
+        size: 'sm' | 'md' | 'lg' | 'xl';
+    };
+    url: '/tickets/{ticket}/attachments/{attachment}/preview';
+};
+
+export type TicketAttachmentsPreviewErrors = {
+    /**
+     * The attachment has no preview (code 4038), or size is missing or invalid.
+     */
+    422: VikunjaErrorModel;
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketAttachmentsPreviewError = TicketAttachmentsPreviewErrors[keyof TicketAttachmentsPreviewErrors];
+
+export type TicketAttachmentsPreviewResponses = {
+    /**
+     * The preview image bytes.
+     */
+    200: Blob | File;
+};
+
+export type TicketAttachmentsPreviewResponse = TicketAttachmentsPreviewResponses[keyof TicketAttachmentsPreviewResponses];
+
+export type TicketCommentsListData = {
+    body?: never;
+    path: {
+        ticket: number;
+    };
+    query?: {
+        /**
+         * Sort order by creation time: 'asc' (oldest first, default) or 'desc' (newest first).
+         */
+        order_by?: 'asc' | 'desc';
+        /**
+         * How rich-text fields are exchanged. See the API description.
+         */
+        format?: 'html' | 'markdown';
+        /**
+         * 1-based page number.
+         */
+        page?: number;
+        /**
+         * Items per page. Defaults to the instance's configured maximum (service.maxitemsperpage, reported as max_items_per_page by /info) and is silently capped at it; asking for more is not an error.
+         */
+        per_page?: number;
+        /**
+         * Search query; filters the list to items matching this string.
+         */
+        q?: string;
+    };
+    url: '/tickets/{ticket}/comments';
+};
+
+export type TicketCommentsListErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketCommentsListError = TicketCommentsListErrors[keyof TicketCommentsListErrors];
+
+export type TicketCommentsListResponses = {
+    /**
+     * OK
+     */
+    200: PaginatedTicketComment;
+};
+
+export type TicketCommentsListResponse = TicketCommentsListResponses[keyof TicketCommentsListResponses];
+
+export type TicketCommentsCreateData = {
+    body: TicketCommentWritable;
+    path: {
+        ticket: number;
+    };
+    query?: {
+        /**
+         * How rich-text fields are exchanged. See the API description.
+         */
+        format?: 'html' | 'markdown';
+    };
+    url: '/tickets/{ticket}/comments';
+};
+
+export type TicketCommentsCreateErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketCommentsCreateError = TicketCommentsCreateErrors[keyof TicketCommentsCreateErrors];
+
+export type TicketCommentsCreateResponses = {
+    /**
+     * Created
+     */
+    201: TicketComment;
+};
+
+export type TicketCommentsCreateResponse = TicketCommentsCreateResponses[keyof TicketCommentsCreateResponses];
+
+export type TicketCommentsDeleteData = {
+    body?: never;
+    path: {
+        ticket: number;
+        commentid: number;
+    };
+    query?: never;
+    url: '/tickets/{ticket}/comments/{commentid}';
+};
+
+export type TicketCommentsDeleteErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketCommentsDeleteError = TicketCommentsDeleteErrors[keyof TicketCommentsDeleteErrors];
+
+export type TicketCommentsDeleteResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type TicketCommentsDeleteResponse = TicketCommentsDeleteResponses[keyof TicketCommentsDeleteResponses];
+
+export type TicketCommentsReadData = {
+    body?: never;
+    headers?: {
+        /**
+         * Succeeds if the server's resource matches one of the passed values.
+         */
+        'If-Match'?: Array<string> | null;
+        /**
+         * Succeeds if the server's resource matches none of the passed values. On writes, the special value * may be used to match any existing value.
+         */
+        'If-None-Match'?: Array<string> | null;
+        /**
+         * Succeeds if the server's resource date is more recent than the passed date.
+         */
+        'If-Modified-Since'?: string;
+        /**
+         * Succeeds if the server's resource date is older or the same as the passed date.
+         */
+        'If-Unmodified-Since'?: string;
+    };
+    path: {
+        ticket: number;
+        commentid: number;
+    };
+    query?: {
+        /**
+         * How rich-text fields are exchanged. See the API description.
+         */
+        format?: 'html' | 'markdown';
+    };
+    url: '/tickets/{ticket}/comments/{commentid}';
+};
+
+export type TicketCommentsReadErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketCommentsReadError = TicketCommentsReadErrors[keyof TicketCommentsReadErrors];
+
+export type TicketCommentsReadResponses = {
+    /**
+     * OK
+     */
+    200: TicketCommentReadBody;
+};
+
+export type TicketCommentsReadResponse = TicketCommentsReadResponses[keyof TicketCommentsReadResponses];
+
+export type PatchTicketCommentsReadData = {
+    body: Array<JsonPatchOp> | null;
+    path: {
+        ticket: number;
+        commentid: number;
+    };
+    query?: never;
+    url: '/tickets/{ticket}/comments/{commentid}';
+};
+
+export type PatchTicketCommentsReadErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type PatchTicketCommentsReadError = PatchTicketCommentsReadErrors[keyof PatchTicketCommentsReadErrors];
+
+export type PatchTicketCommentsReadResponses = {
+    /**
+     * OK
+     */
+    200: TicketComment;
+};
+
+export type PatchTicketCommentsReadResponse = PatchTicketCommentsReadResponses[keyof PatchTicketCommentsReadResponses];
+
+export type TicketCommentsUpdateData = {
+    body: TicketCommentReadBodyWritable;
+    path: {
+        ticket: number;
+        commentid: number;
+    };
+    query?: {
+        /**
+         * How rich-text fields are exchanged. See the API description.
+         */
+        format?: 'html' | 'markdown';
+    };
+    url: '/tickets/{ticket}/comments/{commentid}';
+};
+
+export type TicketCommentsUpdateErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketCommentsUpdateError = TicketCommentsUpdateErrors[keyof TicketCommentsUpdateErrors];
+
+export type TicketCommentsUpdateResponses = {
+    /**
+     * OK
+     */
+    200: TicketComment;
+};
+
+export type TicketCommentsUpdateResponse = TicketCommentsUpdateResponses[keyof TicketCommentsUpdateResponses];
+
+export type TicketsDuplicateData = {
+    body?: never;
+    path: {
+        /**
+         * The numeric id of the ticket to duplicate.
+         */
+        ticket: number;
+    };
+    query?: never;
+    url: '/tickets/{ticket}/duplicate';
+};
+
+export type TicketsDuplicateErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketsDuplicateError = TicketsDuplicateErrors[keyof TicketsDuplicateErrors];
+
+export type TicketsDuplicateResponses = {
+    /**
+     * Created
+     */
+    201: TicketDuplicate;
+};
+
+export type TicketsDuplicateResponse = TicketsDuplicateResponses[keyof TicketsDuplicateResponses];
+
+export type TicketLabelsListData = {
+    body?: never;
+    path: {
+        ticket: number;
+    };
+    query?: {
+        /**
+         * 1-based page number.
+         */
+        page?: number;
+        /**
+         * Items per page. Defaults to the instance's configured maximum (service.maxitemsperpage, reported as max_items_per_page by /info) and is silently capped at it; asking for more is not an error.
+         */
+        per_page?: number;
+        /**
+         * Search query; filters the list to items matching this string.
+         */
+        q?: string;
+    };
+    url: '/tickets/{ticket}/labels';
+};
+
+export type TicketLabelsListErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketLabelsListError = TicketLabelsListErrors[keyof TicketLabelsListErrors];
+
+export type TicketLabelsListResponses = {
+    /**
+     * OK
+     */
+    200: PaginatedLabelWithTicketId;
+};
+
+export type TicketLabelsListResponse = TicketLabelsListResponses[keyof TicketLabelsListResponses];
+
+export type TicketLabelsCreateData = {
+    body: LabelTicketWritable;
+    path: {
+        ticket: number;
+    };
+    query?: never;
+    url: '/tickets/{ticket}/labels';
+};
+
+export type TicketLabelsCreateErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketLabelsCreateError = TicketLabelsCreateErrors[keyof TicketLabelsCreateErrors];
+
+export type TicketLabelsCreateResponses = {
+    /**
+     * Created
+     */
+    201: LabelTicket;
+};
+
+export type TicketLabelsCreateResponse = TicketLabelsCreateResponses[keyof TicketLabelsCreateResponses];
+
+export type TicketLabelsBulkReplaceData = {
+    body: LabelTicketBulkWritable;
+    path: {
+        /**
+         * The numeric id of the ticket whose labels to replace.
+         */
+        ticket: number;
+    };
+    query?: never;
+    url: '/tickets/{ticket}/labels/bulk';
+};
+
+export type TicketLabelsBulkReplaceErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketLabelsBulkReplaceError = TicketLabelsBulkReplaceErrors[keyof TicketLabelsBulkReplaceErrors];
+
+export type TicketLabelsBulkReplaceResponses = {
+    /**
+     * OK
+     */
+    200: LabelTicketBulk;
+};
+
+export type TicketLabelsBulkReplaceResponse = TicketLabelsBulkReplaceResponses[keyof TicketLabelsBulkReplaceResponses];
+
+export type TicketLabelsDeleteData = {
+    body?: never;
+    path: {
+        ticket: number;
+        label: number;
+    };
+    query?: never;
+    url: '/tickets/{ticket}/labels/{label}';
+};
+
+export type TicketLabelsDeleteErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketLabelsDeleteError = TicketLabelsDeleteErrors[keyof TicketLabelsDeleteErrors];
+
+export type TicketLabelsDeleteResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type TicketLabelsDeleteResponse = TicketLabelsDeleteResponses[keyof TicketLabelsDeleteResponses];
+
+export type TicketsDeletePermanentlyData = {
+    body?: never;
+    path: {
+        /**
+         * The numeric id of the ticket.
+         */
+        ticket: number;
+    };
+    query?: never;
+    url: '/tickets/{ticket}/permanent';
+};
+
+export type TicketsDeletePermanentlyErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketsDeletePermanentlyError = TicketsDeletePermanentlyErrors[keyof TicketsDeletePermanentlyErrors];
+
+export type TicketsDeletePermanentlyResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type TicketsDeletePermanentlyResponse = TicketsDeletePermanentlyResponses[keyof TicketsDeletePermanentlyResponses];
+
+export type TicketsPositionUpdateData = {
+    body: TicketPositionWritable;
+    path: {
+        /**
+         * The numeric id of the ticket whose position to set.
+         */
+        ticket: number;
+    };
+    query?: never;
+    url: '/tickets/{ticket}/position';
+};
+
+export type TicketsPositionUpdateErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketsPositionUpdateError = TicketsPositionUpdateErrors[keyof TicketsPositionUpdateErrors];
+
+export type TicketsPositionUpdateResponses = {
+    /**
+     * OK
+     */
+    200: TicketPosition;
+};
+
+export type TicketsPositionUpdateResponse = TicketsPositionUpdateResponses[keyof TicketsPositionUpdateResponses];
+
+export type TicketsMarkReadData = {
+    body?: never;
+    path: {
+        /**
+         * The numeric id of the ticket to mark as read.
+         */
+        ticket: number;
+    };
+    query?: never;
+    url: '/tickets/{ticket}/read';
+};
+
+export type TicketsMarkReadErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketsMarkReadError = TicketsMarkReadErrors[keyof TicketsMarkReadErrors];
+
+export type TicketsMarkReadResponses = {
+    /**
+     * OK
+     */
+    200: TicketReadBodyBody;
+};
+
+export type TicketsMarkReadResponse = TicketsMarkReadResponses[keyof TicketsMarkReadResponses];
+
+export type TicketsRelationsCreateData = {
+    body: TicketRelationWritable;
+    path: {
+        /**
+         * The numeric id of the base ticket to relate from.
+         */
+        ticket: number;
+    };
+    query?: never;
+    url: '/tickets/{ticket}/relations';
+};
+
+export type TicketsRelationsCreateErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketsRelationsCreateError = TicketsRelationsCreateErrors[keyof TicketsRelationsCreateErrors];
+
+export type TicketsRelationsCreateResponses = {
+    /**
+     * Created
+     */
+    201: TicketRelation;
+};
+
+export type TicketsRelationsCreateResponse = TicketsRelationsCreateResponses[keyof TicketsRelationsCreateResponses];
+
+export type TicketsRelationsDeleteData = {
+    body?: never;
+    path: {
+        /**
+         * The numeric id of the base ticket.
+         */
+        ticket: number;
+        /**
+         * The kind of the relation to remove.
+         */
+        relationKind: 'subticket' | 'parentticket' | 'related' | 'duplicateof' | 'duplicates' | 'blocking' | 'blocked' | 'precedes' | 'follows' | 'copiedfrom' | 'copiedto';
+        /**
+         * The numeric id of the other ticket in the relation.
+         */
+        otherTicket: number;
+    };
+    query?: never;
+    url: '/tickets/{ticket}/relations/{relationKind}/{otherTicket}';
+};
+
+export type TicketsRelationsDeleteErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketsRelationsDeleteError = TicketsRelationsDeleteErrors[keyof TicketsRelationsDeleteErrors];
+
+export type TicketsRelationsDeleteResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type TicketsRelationsDeleteResponse = TicketsRelationsDeleteResponses[keyof TicketsRelationsDeleteResponses];
+
+export type TicketsRestoreData = {
+    body?: never;
+    path: {
+        /**
+         * The numeric id of the ticket.
+         */
+        ticket: number;
+    };
+    query?: {
+        /**
+         * How rich-text fields are exchanged. See the API description.
+         */
+        format?: 'html' | 'markdown';
+    };
+    url: '/tickets/{ticket}/restore';
+};
+
+export type TicketsRestoreErrors = {
+    /**
+     * Error
+     */
+    default: VikunjaErrorModel;
+};
+
+export type TicketsRestoreError = TicketsRestoreErrors[keyof TicketsRestoreErrors];
+
+export type TicketsRestoreResponses = {
+    /**
+     * OK
+     */
+    200: Ticket;
+};
+
+export type TicketsRestoreResponse = TicketsRestoreResponses[keyof TicketsRestoreResponses];
+
 export type TimeEntriesListData = {
     body?: never;
     path?: never;
@@ -11591,7 +11591,7 @@ export type TimeEntriesListData = {
          */
         q?: string;
         /**
-         * Filter entries with the task filter syntax over user_id, task_id, project_id, start_time and end_time — e.g. "project_id = 5 && start_time > now-7d". Use end_time = null to match running timers, project_id = null for entries without task or project, and task_id = null for entries not on a task.
+         * Filter entries with the ticket filter syntax over user_id, ticket_id, project_id, start_time and end_time — e.g. "project_id = 5 && start_time > now-7d". Use end_time = null to match running timers, project_id = null for entries without ticket or project, and ticket_id = null for entries not on a ticket.
          */
         filter?: string;
         /**
@@ -13353,9 +13353,9 @@ export type ReactionsListData = {
     body?: never;
     path: {
         /**
-         * The kind of entity being reacted to. Either tasks or comments (task comments).
+         * The kind of entity being reacted to. Either tickets or comments (ticket comments).
          */
-        entitykind: 'tasks' | 'comments';
+        entitykind: 'tickets' | 'comments';
         /**
          * The numeric id of the entity being reacted to.
          */
@@ -13389,9 +13389,9 @@ export type ReactionsCreateData = {
     body: ReactionWritable;
     path: {
         /**
-         * The kind of entity being reacted to. Either tasks or comments (task comments).
+         * The kind of entity being reacted to. Either tickets or comments (ticket comments).
          */
-        entitykind: 'tasks' | 'comments';
+        entitykind: 'tickets' | 'comments';
         /**
          * The numeric id of the entity being reacted to.
          */
@@ -13423,9 +13423,9 @@ export type ReactionsDeleteData = {
     body: ReactionWritable;
     path: {
         /**
-         * The kind of entity being reacted to. Either tasks or comments (task comments).
+         * The kind of entity being reacted to. Either tickets or comments (ticket comments).
          */
-        entitykind: 'tasks' | 'comments';
+        entitykind: 'tickets' | 'comments';
         /**
          * The numeric id of the entity being reacted to.
          */

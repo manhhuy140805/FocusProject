@@ -68,15 +68,15 @@ func TestProjectView_Update(t *testing.T) {
 			"done_bucket_id":            buckets[2].ID,
 		}, false)
 
-		taskCount, err := s2.Where("project_id = ?", view.ProjectID).Count(&Task{})
+		ticketCount, err := s2.Where("project_id = ?", view.ProjectID).Count(&Ticket{})
 		require.NoError(t, err)
-		assert.Positive(t, taskCount)
+		assert.Positive(t, ticketCount)
 
-		taskBuckets := []*TaskBucket{}
-		err = s2.Where("project_view_id = ?", view.ID).Find(&taskBuckets)
+		ticketBuckets := []*TicketBucket{}
+		err = s2.Where("project_view_id = ?", view.ID).Find(&ticketBuckets)
 		require.NoError(t, err)
-		assert.Len(t, taskBuckets, int(taskCount))
-		for _, tb := range taskBuckets {
+		assert.Len(t, ticketBuckets, int(ticketCount))
+		for _, tb := range ticketBuckets {
 			assert.Equal(t, buckets[0].ID, tb.BucketID)
 		}
 	})
@@ -205,7 +205,7 @@ func TestProjectView_Update(t *testing.T) {
 			ViewKind:                ProjectViewKindKanban,
 			BucketConfigurationMode: BucketConfigurationModeFilter,
 			BucketConfiguration: []*ProjectViewBucketConfiguration{
-				{Title: "Open", Filter: &TaskCollection{Filter: "done = false"}},
+				{Title: "Open", Filter: &TicketCollection{Filter: "done = false"}},
 			},
 		}
 		require.NoError(t, view.Update(s, u))
@@ -239,8 +239,8 @@ func TestProjectView_Update(t *testing.T) {
 			ViewKind:                ProjectViewKindKanban,
 			BucketConfigurationMode: BucketConfigurationModeFilter,
 			BucketConfiguration: []*ProjectViewBucketConfiguration{
-				{Title: "Open", Filter: &TaskCollection{Filter: "done = false"}},
-				{Title: "Done", Filter: &TaskCollection{Filter: "done = true"}},
+				{Title: "Open", Filter: &TicketCollection{Filter: "done = false"}},
+				{Title: "Done", Filter: &TicketCollection{Filter: "done = true"}},
 			},
 		}
 		require.NoError(t, view.Update(s, u))
@@ -274,7 +274,7 @@ func TestProjectView_Update(t *testing.T) {
 
 		bucketsBefore, err := s.Where("project_view_id = ?", 4).Count(&Bucket{})
 		require.NoError(t, err)
-		taskBucketsBefore, err := s.Where("project_view_id = ?", 4).Count(&TaskBucket{})
+		ticketBucketsBefore, err := s.Where("project_view_id = ?", 4).Count(&TicketBucket{})
 		require.NoError(t, err)
 
 		view := &ProjectView{
@@ -295,19 +295,19 @@ func TestProjectView_Update(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, bucketsBefore, bucketsAfter)
 
-		taskBucketsAfter, err := s2.Where("project_view_id = ?", 4).Count(&TaskBucket{})
+		ticketBucketsAfter, err := s2.Where("project_view_id = ?", 4).Count(&TicketBucket{})
 		require.NoError(t, err)
-		assert.Equal(t, taskBucketsBefore, taskBucketsAfter)
+		assert.Equal(t, ticketBucketsBefore, ticketBucketsAfter)
 	})
 
-	t.Run("saved filter view backfills tasks and positions", func(t *testing.T) {
+	t.Run("saved filter view backfills tickets and positions", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
 		defer s.Close()
 
 		sf := &SavedFilter{
 			Title:   "backfill filter",
-			Filters: &TaskCollection{Filter: "done = false"},
+			Filters: &TicketCollection{Filter: "done = false"},
 		}
 		require.NoError(t, sf.Create(s, u))
 
@@ -318,9 +318,9 @@ func TestProjectView_Update(t *testing.T) {
 		require.NoError(t, err)
 		require.True(t, exists)
 
-		_, err = s.Where("project_view_id = ?", view.ID).Delete(&TaskBucket{})
+		_, err = s.Where("project_view_id = ?", view.ID).Delete(&TicketBucket{})
 		require.NoError(t, err)
-		_, err = s.Where("project_view_id = ?", view.ID).Delete(&TaskPosition{})
+		_, err = s.Where("project_view_id = ?", view.ID).Delete(&TicketPosition{})
 		require.NoError(t, err)
 
 		view.ViewKind = ProjectViewKindList
@@ -333,11 +333,11 @@ func TestProjectView_Update(t *testing.T) {
 
 		s2 := db.NewSession()
 		defer s2.Close()
-		taskBucketCount, err := s2.Where("project_view_id = ?", view.ID).Count(&TaskBucket{})
+		ticketBucketCount, err := s2.Where("project_view_id = ?", view.ID).Count(&TicketBucket{})
 		require.NoError(t, err)
-		assert.Positive(t, taskBucketCount)
+		assert.Positive(t, ticketBucketCount)
 
-		positionCount, err := s2.Where("project_view_id = ? AND position != 0", view.ID).Count(&TaskPosition{})
+		positionCount, err := s2.Where("project_view_id = ? AND position != 0", view.ID).Count(&TicketPosition{})
 		require.NoError(t, err)
 		assert.Positive(t, positionCount)
 	})
@@ -354,7 +354,7 @@ func TestProjectView_Update(t *testing.T) {
 			ViewKind:                ProjectViewKindKanban,
 			BucketConfigurationMode: BucketConfigurationModeFilter,
 			BucketConfiguration: []*ProjectViewBucketConfiguration{
-				{Title: "Open", Filter: &TaskCollection{Filter: "done = false"}},
+				{Title: "Open", Filter: &TicketCollection{Filter: "done = false"}},
 			},
 		}
 		err := view.Update(s, u)
@@ -380,7 +380,7 @@ func TestProjectView_Update(t *testing.T) {
 			ViewKind:                ProjectViewKindKanban,
 			BucketConfigurationMode: BucketConfigurationModeFilter,
 			BucketConfiguration: []*ProjectViewBucketConfiguration{
-				{Title: "Broken", Filter: &TaskCollection{Filter: "nonexistingfield = true"}},
+				{Title: "Broken", Filter: &TicketCollection{Filter: "nonexistingfield = true"}},
 			},
 		}
 		err := view.Update(s, u)
@@ -424,11 +424,11 @@ func TestProjectView_Update(t *testing.T) {
 		err := view.Update(s, u)
 		require.NoError(t, err)
 
-		taskWhileList := &Task{
-			Title:     "task created while the view was a list",
+		ticketWhileList := &Ticket{
+			Title:     "ticket created while the view was a list",
 			ProjectID: 1,
 		}
-		err = taskWhileList.Create(s, u)
+		err = ticketWhileList.Create(s, u)
 		require.NoError(t, err)
 
 		view.ViewKind = ProjectViewKindKanban
@@ -445,8 +445,8 @@ func TestProjectView_Update(t *testing.T) {
 		assert.Equal(t, int64(3), bucketCount)
 
 		assert.NotZero(t, view.DefaultBucketID)
-		db.AssertExists(t, "task_buckets", map[string]interface{}{
-			"task_id":         taskWhileList.ID,
+		db.AssertExists(t, "ticket_buckets", map[string]interface{}{
+			"ticket_id":       ticketWhileList.ID,
 			"project_view_id": view.ID,
 			"bucket_id":       view.DefaultBucketID,
 		}, false)
@@ -480,45 +480,45 @@ func TestProjectView_Update(t *testing.T) {
 	})
 }
 
-func TestProjectView_InsertTaskBuckets(t *testing.T) {
+func TestProjectView_InsertTicketBuckets(t *testing.T) {
 	u := &user.User{ID: 1}
 
-	// Tasks 2 and 47 both belong to project 1, but only task 2 is placed in
+	// Tickets 2 and 47 both belong to project 1, but only ticket 2 is placed in
 	// view 4 by the fixtures.
-	t.Run("already placed task does not conflict", func(t *testing.T) {
+	t.Run("already placed ticket does not conflict", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
 		defer s.Close()
 
-		err := insertTaskBuckets(s, 4, 1, []int64{2, 47})
+		err := insertTicketBuckets(s, 4, 1, []int64{2, 47})
 		require.NoError(t, err)
 		require.NoError(t, s.Commit())
 
 		s2 := db.NewSession()
 		defer s2.Close()
 
-		count, err := s2.Where("task_id = ? AND project_view_id = ?", 2, 4).Count(&TaskBucket{})
+		count, err := s2.Where("ticket_id = ? AND project_view_id = ?", 2, 4).Count(&TicketBucket{})
 		require.NoError(t, err)
 		assert.EqualValues(t, 1, count)
 
-		existing := &TaskBucket{}
-		_, err = s2.Where("task_id = ? AND project_view_id = ?", 2, 4).Get(existing)
+		existing := &TicketBucket{}
+		_, err = s2.Where("ticket_id = ? AND project_view_id = ?", 2, 4).Get(existing)
 		require.NoError(t, err)
 		assert.EqualValues(t, 3, existing.BucketID, "the existing placement must win")
 
-		added := &TaskBucket{}
-		exists, err := s2.Where("task_id = ? AND project_view_id = ?", 47, 4).Get(added)
+		added := &TicketBucket{}
+		exists, err := s2.Where("ticket_id = ? AND project_view_id = ?", 47, 4).Get(added)
 		require.NoError(t, err)
 		require.True(t, exists)
 		assert.EqualValues(t, 1, added.BucketID)
 	})
 
-	t.Run("switch to kanban with a task already placed", func(t *testing.T) {
+	t.Run("switch to kanban with a ticket already placed", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
 		defer s.Close()
 
-		_, err := s.Insert(&TaskBucket{TaskID: 1, BucketID: 1, ProjectViewID: 1})
+		_, err := s.Insert(&TicketBucket{TicketID: 1, BucketID: 1, ProjectViewID: 1})
 		require.NoError(t, err)
 
 		view := &ProjectView{
@@ -534,7 +534,7 @@ func TestProjectView_InsertTaskBuckets(t *testing.T) {
 		s2 := db.NewSession()
 		defer s2.Close()
 
-		count, err := s2.Where("task_id = ? AND project_view_id = ?", 1, 1).Count(&TaskBucket{})
+		count, err := s2.Where("ticket_id = ? AND project_view_id = ?", 1, 1).Count(&TicketBucket{})
 		require.NoError(t, err)
 		assert.EqualValues(t, 1, count)
 	})
@@ -549,7 +549,7 @@ func TestProjectView_SavedFilterWithBucketIDFilter(t *testing.T) {
 
 	sf := &SavedFilter{
 		Title:   "bucket filter",
-		Filters: &TaskCollection{Filter: "bucket_id = 1"},
+		Filters: &TicketCollection{Filter: "bucket_id = 1"},
 	}
 	require.NoError(t, sf.Create(s, u))
 
@@ -622,7 +622,7 @@ func TestValidateProjectViewFilters(t *testing.T) {
 		}
 	}
 	validConfig := func() *ProjectViewBucketConfiguration {
-		return &ProjectViewBucketConfiguration{Title: "b", Filter: &TaskCollection{Filter: "done = true"}}
+		return &ProjectViewBucketConfiguration{Title: "b", Filter: &TicketCollection{Filter: "done = true"}}
 	}
 
 	t.Run("valid configuration", func(t *testing.T) {

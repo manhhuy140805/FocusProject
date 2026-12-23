@@ -13,15 +13,15 @@ Vikunja is a self-hosted to-do app: a Go API, a Vue frontend, and native desktop
 Trust model:
 
 - **The admin is fully trusted.** They control the config, the database, the OIDC provider, and whatever the server sends to browsers.
-- **Users are authenticated but don't trust each other.** Access to everything (tasks, comments, attachments, buckets, views) comes from project permissions (read, write, admin), granted through user shares, team shares, or link shares.
+- **Users are authenticated but don't trust each other.** Access to everything (tickets, comments, attachments, buckets, views) comes from project permissions (read, write, admin), granted through user shares, team shares, or link shares.
 - **Anonymous visitors** can only reach login, registration, password reset, link-share authentication, and public instance info.
 
 ## What we care about
 
-- One user reading or changing another user's projects, tasks, or anything attached to them.
+- One user reading or changing another user's projects, tickets, or anything attached to them.
 - A read-only member gaining write or admin permissions.
 - Bypassing authentication: passwords, TOTP, OIDC, API tokens, link shares, CalDAV/feed BasicAuth, session refresh.
-- Stored XSS through user content (task titles, descriptions, comments, project descriptions) in the frontend or in emails.
+- Stored XSS through user content (ticket titles, descriptions, comments, project descriptions) in the frontend or in emails.
 - SSRF through outgoing requests (webhooks, avatar downloads, migration imports) while `outgoingrequests.allownonroutableips` is off.
 - File handling: attachments, avatar uploads, and imports (path traversal, decompression bombs, size limit bypass).
 - Resource exhaustion that one unauthenticated request or a cheap authenticated one can trigger.
@@ -40,7 +40,7 @@ These come in regularly. Don't report them unless you can show impact beyond wha
 
 **CSRF on CalDAV or feeds.** These routes send no CORS headers, and every state-changing CalDAV method is non-simple, so the browser's preflight blocks cross-origin writes. GET requests change nothing, and their responses can't be read cross-origin.
 
-**A permission check looks missing in a handler.** Permission checks (`CanRead`, `CanUpdate`, ...) run before the handler and derive from the parent project or task. Only report this with a request that succeeds against a running instance.
+**A permission check looks missing in a handler.** Permission checks (`CanRead`, `CanUpdate`, ...) run before the handler and derive from the parent project or ticket. Only report this with a request that succeeds against a running instance.
 
 **EXIF metadata in attachments.** Files are stored exactly as uploaded, on purpose.
 

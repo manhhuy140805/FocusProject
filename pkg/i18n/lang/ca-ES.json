@@ -70,7 +70,7 @@
 				}
 			}
 		},
-		"task": {
+		"ticket": {
 			"reminder": {
 				"subject": "Recordatori per a \"%[1]s\" (%[2]s)",
 				"message": "Aquest és un recordatori amistós de la tasca \"%[1]s\" (%[2]s)."
@@ -159,7 +159,7 @@
 			"have_nice_day": "Que tinguis un bon dia!",
 			"copy_url": "Si el botó de dalt no funciona, copia l'URL de sota i enganxa-la a la barra d'adreces del teu navegador:",
 			"actions": {
-				"open_task": "Obre la tasca a Vikunja",
+				"open_ticket": "Obre la tasca a Vikunja",
 				"open_vikunja": "Obre Vikunja",
 				"open_project": "Obre el projecte",
 				"open_team": "Obre l'equip",
@@ -173,7 +173,7 @@
 				"left_comment": "%[1]s ha deixat un comentari",
 				"mentioned_you_comment": "%[1]s t'ha esmentat en un comentari",
 				"mentioned_you": "%[1]s t'ha esmentat",
-				"mentioned_you_new_task": "%[1]s t'ha esmentat en una nova tasca"
+				"mentioned_you_new_ticket": "%[1]s t'ha esmentat en una nova tasca"
 			}
 		}
 	},

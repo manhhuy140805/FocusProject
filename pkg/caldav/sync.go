@@ -41,8 +41,8 @@ func (i *CalendarInfo) SyncToken() string {
 
 type Changes struct {
 	Calendar *CalendarInfo
-	Changed  []*models.Task
-	Deleted  []*models.Task
+	Changed  []*models.Ticket
+	Deleted  []*models.Ticket
 }
 
 // GetChanges lists every object for an empty token.
@@ -53,20 +53,20 @@ func GetChanges(cal Calendar, a web.Auth, token string) (*Changes, error) {
 		return nil, err
 	}
 
-	// Before the tasks: a change in between then shows up again in the next delta instead of never.
+	// Before the tickets: a change in between then shows up again in the next delta instead of never.
 	info, err := describe(s, cal, a)
 	if err != nil {
 		return nil, err
 	}
 
 	if token == "" {
-		tasks, err := cal.Tasks(s, a)
+		tickets, err := cal.Tickets(s, a)
 		if err != nil {
 			return nil, err
 		}
 		return &Changes{
 			Calendar: info,
-			Changed:  tasks,
+			Changed:  tickets,
 		}, nil
 	}
 
@@ -79,27 +79,27 @@ func GetChanges(cal Calendar, a web.Auth, token string) (*Changes, error) {
 	if token != info.SyncToken() && time.Since(since) > models.TrashRetention {
 		return nil, fmt.Errorf("%w: older than the trash retention", ErrInvalidSyncToken)
 	}
-	// Checked before loading the tasks: clients poll with such tokens forever.
+	// Checked before loading the tickets: clients poll with such tokens forever.
 	deleted, err := cal.DeletedSince(s, since)
 	if err != nil {
 		return nil, err
 	}
 
-	tasks, err := cal.Tasks(s, a)
+	tickets, err := cal.Tickets(s, a)
 	if err != nil {
 		return nil, err
 	}
-	// Inclusive: tokens have second granularity. A re-reported task keeps its ETag, so clients skip it.
-	var changed []*models.Task
-	current := make(map[string]bool, len(tasks))
-	for _, t := range tasks {
+	// Inclusive: tokens have second granularity. A re-reported ticket keeps its ETag, so clients skip it.
+	var changed []*models.Ticket
+	current := make(map[string]bool, len(tickets))
+	for _, t := range tickets {
 		if !t.Updated.Before(since) || !t.Created.Before(since) {
 			changed = append(changed, t)
 		}
 		current[t.UID] = true
 	}
 	// A UID deleted and created again names an object that exists.
-	deleted = slices.DeleteFunc(deleted, func(t *models.Task) bool { return current[t.UID] })
+	deleted = slices.DeleteFunc(deleted, func(t *models.Ticket) bool { return current[t.UID] })
 	return &Changes{
 		Calendar: info,
 		Changed:  changed,

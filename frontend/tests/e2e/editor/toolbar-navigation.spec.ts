@@ -1,6 +1,6 @@
 import type {Page} from '@playwright/test'
 import {test, expect} from '../../support/fixtures'
-import {TaskFactory} from '../../factories/task'
+import {TicketFactory} from '../../factories/ticket'
 import {ProjectFactory} from '../../factories/project'
 
 test.describe('Editor toolbar keyboard navigation', () => {
@@ -9,15 +9,15 @@ test.describe('Editor toolbar keyboard navigation', () => {
 	})
 
 	test('roving tabindex: arrow keys move between buttons, Tab leaves the toolbar', async ({authenticatedPage: page}) => {
-		const tasks = await TaskFactory.create(1, {
+		const tickets = await TicketFactory.create(1, {
 			id: 1,
 			description: '<p>some text</p>',
 		})
 
-		await page.goto(`/tasks/${tasks[0].id}`)
+		await page.goto(`/tickets/${tickets[0].id}`)
 		await page.waitForLoadState('networkidle')
 
-		const description = page.locator('.task-view .details.content.description')
+		const description = page.locator('.ticket-view .details.content.description')
 
 		// Entering edit mode is what renders (v-show) the toolbar.
 		const editButton = description.locator('.tiptap button.done-edit').filter({hasText: 'Edit'})
@@ -64,15 +64,15 @@ test.describe('Editor toolbar overflow menu', () => {
 
 	async function openNarrowEditor(page: Page) {
 		await page.setViewportSize({width: 375, height: 667})
-		const tasks = await TaskFactory.create(1, {
+		const tickets = await TicketFactory.create(1, {
 			id: 1,
 			description: '<p>some text</p>',
 		})
 
-		await page.goto(`/tasks/${tasks[0].id}`)
+		await page.goto(`/tickets/${tickets[0].id}`)
 		await page.waitForLoadState('networkidle')
 
-		const description = page.locator('.task-view .details.content.description')
+		const description = page.locator('.ticket-view .details.content.description')
 		const editButton = description.locator('.tiptap button.done-edit').filter({hasText: 'Edit'})
 		await expect(editButton).toBeVisible({timeout: 10000})
 		await editButton.click()

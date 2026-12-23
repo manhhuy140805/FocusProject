@@ -31,7 +31,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// Completed tasks paginate forever, one new task per page.
+// Completed tickets paginate forever, one new ticket per page.
 func fakeTodoist(t *testing.T, syncBody string) {
 	t.Helper()
 	prevAllowNonRoutable := config.OutgoingRequestsAllowNonRoutableIPs.GetBool()

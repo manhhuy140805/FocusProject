@@ -43,41 +43,41 @@ func TestGetThreadID(t *testing.T) {
 		if hostname, err := os.Hostname(); err == nil && hostname != "" {
 			expectedDomain = hostname
 		}
-		assert.Equal(t, "<task-123@"+expectedDomain+">", threadID)
+		assert.Equal(t, "<ticket-123@"+expectedDomain+">", threadID)
 	})
 
 	t.Run("simple domain without port", func(t *testing.T) {
 		config.ServicePublicURL.Set("https://vikunja.example.com")
 		threadID := getThreadID(456)
-		assert.Equal(t, "<task-456@vikunja.example.com>", threadID)
+		assert.Equal(t, "<ticket-456@vikunja.example.com>", threadID)
 	})
 
 	t.Run("domain with standard HTTPS port", func(t *testing.T) {
 		config.ServicePublicURL.Set("https://vikunja.example.com:443")
 		threadID := getThreadID(789)
 		// Should strip port to create valid RFC 5322 domain
-		assert.Equal(t, "<task-789@vikunja.example.com>", threadID)
+		assert.Equal(t, "<ticket-789@vikunja.example.com>", threadID)
 	})
 
 	t.Run("domain with non-standard port", func(t *testing.T) {
 		config.ServicePublicURL.Set("http://localhost:8080")
 		threadID := getThreadID(999)
 		// Should strip port to create valid RFC 5322 domain
-		assert.Equal(t, "<task-999@localhost>", threadID)
+		assert.Equal(t, "<ticket-999@localhost>", threadID)
 	})
 
 	t.Run("domain with port 3456", func(t *testing.T) {
 		config.ServicePublicURL.Set("http://vikunja.local:3456")
 		threadID := getThreadID(111)
 		// Should strip port to create valid RFC 5322 domain
-		assert.Equal(t, "<task-111@vikunja.local>", threadID)
+		assert.Equal(t, "<ticket-111@vikunja.local>", threadID)
 	})
 
 	t.Run("IP address with port", func(t *testing.T) {
 		config.ServicePublicURL.Set("http://192.168.1.100:8080")
 		threadID := getThreadID(222)
 		// Should strip port to create valid RFC 5322 domain
-		assert.Equal(t, "<task-222@192.168.1.100>", threadID)
+		assert.Equal(t, "<ticket-222@192.168.1.100>", threadID)
 	})
 
 	t.Run("invalid URL falls back to default", func(t *testing.T) {
@@ -87,26 +87,26 @@ func TestGetThreadID(t *testing.T) {
 		if hostname, err := os.Hostname(); err == nil && hostname != "" {
 			expectedDomain = hostname
 		}
-		assert.Equal(t, "<task-333@"+expectedDomain+">", threadID)
+		assert.Equal(t, "<ticket-333@"+expectedDomain+">", threadID)
 	})
 
 	t.Run("URL with path", func(t *testing.T) {
 		config.ServicePublicURL.Set("https://example.com:9000/vikunja")
 		threadID := getThreadID(444)
 		// Should use hostname without port
-		assert.Equal(t, "<task-444@example.com>", threadID)
+		assert.Equal(t, "<ticket-444@example.com>", threadID)
 	})
 }
 
-func TestUndoneTasksOverdueNotification_TitleIsMarkdownEscaped(t *testing.T) {
+func TestUndoneTicketsOverdueNotification_TitleIsMarkdownEscaped(t *testing.T) {
 	originalPublicURL := config.ServicePublicURL.GetString()
 	t.Cleanup(func() { config.ServicePublicURL.Set(originalPublicURL) })
 	config.ServicePublicURL.Set("https://vikunja.example.com/")
 
 	maliciousTitle := "bad](https://evil.com) [click here"
-	n := &UndoneTasksOverdueNotification{
+	n := &UndoneTicketsOverdueNotification{
 		User: &user.User{ID: 1, Name: "alice", Username: "alice"},
-		Assigned: map[int64]*Task{
+		Assigned: map[int64]*Ticket{
 			42: {ID: 42, Title: maliciousTitle, ProjectID: 7, DueDate: time.Now().Add(-1 * time.Hour)},
 		},
 		Projects: map[int64]*Project{
@@ -129,40 +129,40 @@ func TestUndoneTasksOverdueNotification_TitleIsMarkdownEscaped(t *testing.T) {
 		"malicious URL must not be rendered as an anchor")
 	assert.NotContains(t, opts.HTMLMessage, `src="https://evil.com`,
 		"malicious URL must not be rendered as an image")
-	assert.Contains(t, opts.HTMLMessage, "https://vikunja.example.com/tasks/42",
-		"legitimate task link must still render")
-	// Exactly one anchor to the task — the injection must not create a
+	assert.Contains(t, opts.HTMLMessage, "https://vikunja.example.com/tickets/42",
+		"legitimate ticket link must still render")
+	// Exactly one anchor to the ticket — the injection must not create a
 	// second one. Vikunja templates also render the Action link, but this
-	// notification has no Action for the individual task.
-	assert.Equal(t, 1, strings.Count(opts.HTMLMessage, `<a href="https://vikunja.example.com/tasks/42`),
-		"expected exactly one anchor to the task")
+	// notification has no Action for the individual ticket.
+	assert.Equal(t, 1, strings.Count(opts.HTMLMessage, `<a href="https://vikunja.example.com/tickets/42`),
+		"expected exactly one anchor to the ticket")
 	// The malicious title text must still be displayed as literal text
 	// (goldmark will render the backslash escapes as the original characters).
 	assert.Contains(t, opts.HTMLMessage, "bad](https://evil.com) [click here",
 		"malicious title must render as literal text")
 }
 
-func TestUndoneTasksOverdueNotification_Sections(t *testing.T) {
+func TestUndoneTicketsOverdueNotification_Sections(t *testing.T) {
 	originalPublicURL := config.ServicePublicURL.GetString()
 	t.Cleanup(func() { config.ServicePublicURL.Set(originalPublicURL) })
 	config.ServicePublicURL.Set("https://vikunja.example.com/")
 
 	projects := map[int64]*Project{7: {ID: 7, Title: "My Project"}}
-	assigned := map[int64]*Task{
-		1: {ID: 1, Title: "Assigned task", ProjectID: 7, DueDate: time.Now().Add(-1 * time.Hour)},
+	assigned := map[int64]*Ticket{
+		1: {ID: 1, Title: "Assigned ticket", ProjectID: 7, DueDate: time.Now().Add(-1 * time.Hour)},
 	}
-	followed := map[int64]*Task{
-		2: {ID: 2, Title: "Followed task", ProjectID: 7, DueDate: time.Now().Add(-2 * time.Hour)},
+	followed := map[int64]*Ticket{
+		2: {ID: 2, Title: "Followed ticket", ProjectID: 7, DueDate: time.Now().Add(-2 * time.Hour)},
 	}
 
-	render := func(t *testing.T, n *UndoneTasksOverdueNotification) string {
+	render := func(t *testing.T, n *UndoneTicketsOverdueNotification) string {
 		opts, err := notifications.RenderMail(n.ToMail("en"), "en")
 		require.NoError(t, err)
 		return opts.HTMLMessage
 	}
 
 	t.Run("both sections", func(t *testing.T) {
-		html := render(t, &UndoneTasksOverdueNotification{
+		html := render(t, &UndoneTicketsOverdueNotification{
 			User:     &user.User{ID: 1, Name: "alice", Username: "alice"},
 			Assigned: assigned,
 			Followed: followed,
@@ -170,115 +170,115 @@ func TestUndoneTasksOverdueNotification_Sections(t *testing.T) {
 		})
 
 		assert.Contains(t, html, "<strong>Assigned to you</strong>")
-		assert.Contains(t, html, "<strong>Tasks you follow</strong>")
-		assert.Contains(t, html, "https://vikunja.example.com/tasks/1")
-		assert.Contains(t, html, "https://vikunja.example.com/tasks/2")
-		assert.Less(t, strings.Index(html, "Assigned to you"), strings.Index(html, "Tasks you follow"))
+		assert.Contains(t, html, "<strong>Tickets you follow</strong>")
+		assert.Contains(t, html, "https://vikunja.example.com/tickets/1")
+		assert.Contains(t, html, "https://vikunja.example.com/tickets/2")
+		assert.Less(t, strings.Index(html, "Assigned to you"), strings.Index(html, "Tickets you follow"))
 	})
 
 	t.Run("assigned only", func(t *testing.T) {
-		html := render(t, &UndoneTasksOverdueNotification{
+		html := render(t, &UndoneTicketsOverdueNotification{
 			User:     &user.User{ID: 1, Name: "alice", Username: "alice"},
 			Assigned: assigned,
 			Projects: projects,
 		})
 
 		assert.Contains(t, html, "<strong>Assigned to you</strong>")
-		assert.NotContains(t, html, "Tasks you follow")
+		assert.NotContains(t, html, "Tickets you follow")
 	})
 
 	t.Run("followed only", func(t *testing.T) {
-		html := render(t, &UndoneTasksOverdueNotification{
+		html := render(t, &UndoneTicketsOverdueNotification{
 			User:     &user.User{ID: 1, Name: "alice", Username: "alice"},
 			Followed: followed,
 			Projects: projects,
 		})
 
 		assert.NotContains(t, html, "Assigned to you")
-		assert.Contains(t, html, "<strong>Tasks you follow</strong>")
+		assert.Contains(t, html, "<strong>Tickets you follow</strong>")
 	})
 }
 
-func TestTaskCommentNotification_ToTitle(t *testing.T) {
+func TestTicketCommentNotification_ToTitle(t *testing.T) {
 	doer := &user.User{ID: 1, Name: "alice", Username: "alice"}
-	task := &Task{ID: 42, Title: "Take out trash", Index: 7}
+	ticket := &Ticket{ID: 42, Title: "Take out trash", Index: 7}
 
 	t.Run("regular comment", func(t *testing.T) {
-		n := &TaskCommentNotification{Doer: doer, Task: task, Mentioned: false}
+		n := &TicketCommentNotification{Doer: doer, Ticket: ticket, Mentioned: false}
 		title := n.ToTitle("en")
 		assert.Contains(t, title, "Take out trash")
 		assert.NotContains(t, title, "alice", "regular comment title should not mention the doer")
 	})
 
 	t.Run("mention switches title", func(t *testing.T) {
-		n := &TaskCommentNotification{Doer: doer, Task: task, Mentioned: true}
+		n := &TicketCommentNotification{Doer: doer, Ticket: ticket, Mentioned: true}
 		title := n.ToTitle("en")
 		assert.Contains(t, title, "alice", "mentioned title should mention the doer")
 		assert.Contains(t, title, "Take out trash")
 	})
 
 	t.Run("regular and mentioned produce different titles", func(t *testing.T) {
-		regular := (&TaskCommentNotification{Doer: doer, Task: task, Mentioned: false}).ToTitle("en")
-		mentioned := (&TaskCommentNotification{Doer: doer, Task: task, Mentioned: true}).ToTitle("en")
+		regular := (&TicketCommentNotification{Doer: doer, Ticket: ticket, Mentioned: false}).ToTitle("en")
+		mentioned := (&TicketCommentNotification{Doer: doer, Ticket: ticket, Mentioned: true}).ToTitle("en")
 		assert.NotEqual(t, regular, mentioned)
 	})
 }
 
-func TestTaskAssignedNotification_ToTitle(t *testing.T) {
+func TestTicketAssignedNotification_ToTitle(t *testing.T) {
 	doer := &user.User{ID: 1, Name: "alice", Username: "alice"}
 	assignee := &user.User{ID: 2, Name: "bob", Username: "bob"}
 	third := &user.User{ID: 3, Name: "carol", Username: "carol"}
-	task := &Task{ID: 42, Title: "Take out trash", Index: 7}
+	ticket := &Ticket{ID: 42, Title: "Take out trash", Index: 7}
 
 	t.Run("to assignee themself", func(t *testing.T) {
-		n := &TaskAssignedNotification{Doer: doer, Task: task, Assignee: assignee, Target: assignee}
+		n := &TicketAssignedNotification{Doer: doer, Ticket: ticket, Assignee: assignee, Target: assignee}
 		title := n.ToTitle("en")
 		assert.Contains(t, title, "Take out trash")
 	})
 
 	t.Run("doer assigned to themself", func(t *testing.T) {
-		n := &TaskAssignedNotification{Doer: doer, Task: task, Assignee: doer, Target: third}
+		n := &TicketAssignedNotification{Doer: doer, Ticket: ticket, Assignee: doer, Target: third}
 		title := n.ToTitle("en")
 		assert.Contains(t, title, "alice")
 	})
 
 	t.Run("doer assigned someone else, target is third party", func(t *testing.T) {
-		n := &TaskAssignedNotification{Doer: doer, Task: task, Assignee: assignee, Target: third}
+		n := &TicketAssignedNotification{Doer: doer, Ticket: ticket, Assignee: assignee, Target: third}
 		title := n.ToTitle("en")
 		assert.Contains(t, title, "bob")
 	})
 
 	t.Run("three branches produce three distinct titles", func(t *testing.T) {
-		a := (&TaskAssignedNotification{Doer: doer, Task: task, Assignee: assignee, Target: assignee}).ToTitle("en")
-		b := (&TaskAssignedNotification{Doer: doer, Task: task, Assignee: doer, Target: third}).ToTitle("en")
-		c := (&TaskAssignedNotification{Doer: doer, Task: task, Assignee: assignee, Target: third}).ToTitle("en")
+		a := (&TicketAssignedNotification{Doer: doer, Ticket: ticket, Assignee: assignee, Target: assignee}).ToTitle("en")
+		b := (&TicketAssignedNotification{Doer: doer, Ticket: ticket, Assignee: doer, Target: third}).ToTitle("en")
+		c := (&TicketAssignedNotification{Doer: doer, Ticket: ticket, Assignee: assignee, Target: third}).ToTitle("en")
 		assert.NotEqual(t, a, b)
 		assert.NotEqual(t, a, c)
 		assert.NotEqual(t, b, c)
 	})
 }
 
-func TestUserMentionedInTaskNotification_ToTitle(t *testing.T) {
+func TestUserMentionedInTicketNotification_ToTitle(t *testing.T) {
 	doer := &user.User{ID: 1, Name: "alice", Username: "alice"}
-	task := &Task{ID: 42, Title: "Take out trash", Index: 7}
+	ticket := &Ticket{ID: 42, Title: "Take out trash", Index: 7}
 
-	t.Run("existing task", func(t *testing.T) {
-		n := &UserMentionedInTaskNotification{Doer: doer, Task: task, IsNew: false}
+	t.Run("existing ticket", func(t *testing.T) {
+		n := &UserMentionedInTicketNotification{Doer: doer, Ticket: ticket, IsNew: false}
 		title := n.ToTitle("en")
 		assert.Contains(t, title, "alice")
 		assert.Contains(t, title, "Take out trash")
 	})
 
-	t.Run("new task", func(t *testing.T) {
-		n := &UserMentionedInTaskNotification{Doer: doer, Task: task, IsNew: true}
+	t.Run("new ticket", func(t *testing.T) {
+		n := &UserMentionedInTicketNotification{Doer: doer, Ticket: ticket, IsNew: true}
 		title := n.ToTitle("en")
 		assert.Contains(t, title, "alice")
 		assert.Contains(t, title, "Take out trash")
 	})
 
-	t.Run("new task and existing task produce different titles", func(t *testing.T) {
-		existing := (&UserMentionedInTaskNotification{Doer: doer, Task: task, IsNew: false}).ToTitle("en")
-		newOne := (&UserMentionedInTaskNotification{Doer: doer, Task: task, IsNew: true}).ToTitle("en")
+	t.Run("new ticket and existing ticket produce different titles", func(t *testing.T) {
+		existing := (&UserMentionedInTicketNotification{Doer: doer, Ticket: ticket, IsNew: false}).ToTitle("en")
+		newOne := (&UserMentionedInTicketNotification{Doer: doer, Ticket: ticket, IsNew: true}).ToTitle("en")
 		assert.NotEqual(t, existing, newOne)
 	})
 }
@@ -290,7 +290,7 @@ func TestReminderDueNotification_TitleIsMarkdownEscaped(t *testing.T) {
 
 	n := &ReminderDueNotification{
 		User:    &user.User{ID: 1, Name: "alice", EmailRemindersEnabled: true},
-		Task:    &Task{ID: 99, Title: "![](https://evil.com/track.png)"},
+		Ticket:  &Ticket{ID: 99, Title: "![](https://evil.com/track.png)"},
 		Project: &Project{ID: 1, Title: "proj"},
 	}
 

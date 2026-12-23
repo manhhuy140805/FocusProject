@@ -150,8 +150,8 @@ func (*BucketConfigurationModeKind) Schema(_ huma.Registry) *huma.Schema {
 }
 
 type ProjectViewBucketConfiguration struct {
-	Title  string          `json:"title" doc:"The title of the bucket this configuration creates."`
-	Filter *TaskCollection `json:"filter" doc:"The filter query that decides which tasks land in this bucket. Combine conditions with && or || (not and/or) and group them with parentheses. Operators: =, !=, >, >=, <, <=, like, in, not in. See https://vikunja.io/docs/filters."`
+	Title  string            `json:"title" doc:"The title of the bucket this configuration creates."`
+	Filter *TicketCollection `json:"filter" doc:"The filter query that decides which tickets land in this bucket. Combine conditions with && or || (not and/or) and group them with parentheses. Operators: =, !=, >, >=, <, <=, like, in, not in. See https://vikunja.io/docs/filters."`
 }
 
 type ProjectView struct {
@@ -164,19 +164,19 @@ type ProjectView struct {
 	// The kind of this view. Can be `list`, `gantt`, `table` or `kanban`.
 	ViewKind ProjectViewKind `xorm:"not null" json:"view_kind" swaggertype:"string" enums:"list,gantt,table,kanban" doc:"The kind of this view. One of list, gantt, table or kanban."`
 
-	// The filter query to match tasks by. Check out https://vikunja.io/docs/filters for a full explanation.
-	Filter *TaskCollection `xorm:"json null default null" query:"filter" json:"filter" doc:"The filter query used to match tasks shown in this view. Combine conditions with && or || (not and/or) and group them with parentheses. Operators: =, !=, >, >=, <, <=, like, in, not in. See https://vikunja.io/docs/filters."`
+	// The filter query to match tickets by. Check out https://vikunja.io/docs/filters for a full explanation.
+	Filter *TicketCollection `xorm:"json null default null" query:"filter" json:"filter" doc:"The filter query used to match tickets shown in this view. Combine conditions with && or || (not and/or) and group them with parentheses. Operators: =, !=, >, >=, <, <=, like, in, not in. See https://vikunja.io/docs/filters."`
 	// The position of this view in the list. The list of all views will be sorted by this parameter.
 	Position float64 `xorm:"double null" json:"position" doc:"The position of this view in the project's list of views. Views are sorted ascending by this value."`
 
-	// The bucket configuration mode. Can be `none`, `manual` or `filter`. `manual` allows to move tasks between buckets as you normally would. `filter` creates buckets based on a filter for each bucket.
-	BucketConfigurationMode BucketConfigurationModeKind `xorm:"default 0" json:"bucket_configuration_mode" swaggertype:"string" enums:"none,manual,filter" doc:"The bucket configuration mode. One of none, manual or filter. manual lets you move tasks between buckets; filter creates a bucket per filter."`
+	// The bucket configuration mode. Can be `none`, `manual` or `filter`. `manual` allows to move tickets between buckets as you normally would. `filter` creates buckets based on a filter for each bucket.
+	BucketConfigurationMode BucketConfigurationModeKind `xorm:"default 0" json:"bucket_configuration_mode" swaggertype:"string" enums:"none,manual,filter" doc:"The bucket configuration mode. One of none, manual or filter. manual lets you move tickets between buckets; filter creates a bucket per filter."`
 	// When the bucket configuration mode is not `manual`, this field holds the options of that configuration.
 	BucketConfiguration []*ProjectViewBucketConfiguration `xorm:"json" json:"bucket_configuration" doc:"When the bucket configuration mode is filter, holds the title and filter of each bucket."`
-	// The ID of the bucket where new tasks without a bucket are added to. By default, this is the leftmost bucket in a view.
-	DefaultBucketID int64 `xorm:"bigint INDEX null" json:"default_bucket_id" doc:"The id of the bucket new tasks without a bucket are added to. Defaults to the leftmost bucket."`
-	// If tasks are moved to the done bucket, they are marked as done. If they are marked as done individually, they are moved into the done bucket.
-	DoneBucketID int64 `xorm:"bigint INDEX null" json:"done_bucket_id" doc:"The id of the done bucket. Tasks moved here are marked done, and tasks marked done are moved here."`
+	// The ID of the bucket where new tickets without a bucket are added to. By default, this is the leftmost bucket in a view.
+	DefaultBucketID int64 `xorm:"bigint INDEX null" json:"default_bucket_id" doc:"The id of the bucket new tickets without a bucket are added to. Defaults to the leftmost bucket."`
+	// If tickets are moved to the done bucket, they are marked as done. If they are marked as done individually, they are moved into the done bucket.
+	DoneBucketID int64 `xorm:"bigint INDEX null" json:"done_bucket_id" doc:"The id of the done bucket. Tickets moved here are marked done, and tickets marked done are moved here."`
 
 	// A timestamp when this view was updated. You cannot change this value.
 	Updated time.Time `xorm:"updated not null" json:"updated" readOnly:"true" doc:"A timestamp when this view was last updated. You cannot change this value."`
@@ -288,12 +288,12 @@ func (pv *ProjectView) Delete(s *xorm.Session, _ web.Auth) (err error) {
 		return
 	}
 
-	_, err = s.Where("project_view_id = ?", pv.ID).Delete(&TaskBucket{})
+	_, err = s.Where("project_view_id = ?", pv.ID).Delete(&TicketBucket{})
 	if err != nil {
 		return
 	}
 
-	_, err = s.Where("project_view_id = ?", pv.ID).Delete(&TaskPosition{})
+	_, err = s.Where("project_view_id = ?", pv.ID).Delete(&TicketPosition{})
 	return
 }
 
@@ -314,7 +314,7 @@ func (pv *ProjectView) Create(s *xorm.Session, a web.Auth) (err error) {
 	return createProjectView(s, pv, a, true, true)
 }
 
-// Each filter bucket costs one task query per kanban read.
+// Each filter bucket costs one ticket query per kanban read.
 const maxBucketConfigurations = 50
 
 func validateProjectViewFilters(p *ProjectView) (err error) {
@@ -323,7 +323,7 @@ func validateProjectViewFilters(p *ProjectView) (err error) {
 	}
 
 	if p.Filter != nil && p.Filter.Filter != "" {
-		_, err = getTaskFiltersFromFilterString(p.Filter.Filter, p.Filter.FilterTimezone)
+		_, err = getTicketFiltersFromFilterString(p.Filter.Filter, p.Filter.FilterTimezone)
 		if err != nil {
 			return
 		}
@@ -335,7 +335,7 @@ func validateProjectViewFilters(p *ProjectView) (err error) {
 				return InvalidFieldErrorWithMessage([]string{"bucket_configuration"}, "Every bucket configuration needs a filter.")
 			}
 			if configuration.Filter.Filter != "" {
-				_, err = getTaskFiltersFromFilterString(configuration.Filter.Filter, configuration.Filter.FilterTimezone)
+				_, err = getTicketFiltersFromFilterString(configuration.Filter.Filter, configuration.Filter.FilterTimezone)
 				if err != nil {
 					return
 				}
@@ -420,7 +420,7 @@ func bucketProjectViewID(s *xorm.Session, bucketID int64) (viewID int64, exists 
 	return
 }
 
-func createProjectView(s *xorm.Session, p *ProjectView, a web.Auth, createBacklogBucket bool, addExistingTasksToView bool) (err error) {
+func createProjectView(s *xorm.Session, p *ProjectView, a web.Auth, createBacklogBucket bool, addExistingTicketsToView bool) (err error) {
 	normalizeBucketConfigurationMode(p)
 
 	err = validateProjectViewFilters(p)
@@ -444,20 +444,20 @@ func createProjectView(s *xorm.Session, p *ProjectView, a web.Auth, createBacklo
 	}
 
 	if p.ViewKind == ProjectViewKindKanban && createBacklogBucket && p.BucketConfigurationMode == BucketConfigurationModeManual {
-		err = createDefaultKanbanBuckets(s, a, p, addExistingTasksToView)
+		err = createDefaultKanbanBuckets(s, a, p, addExistingTicketsToView)
 		if err != nil {
 			return
 		}
 	}
 
-	if addExistingTasksToView {
-		return RecalculateTaskPositions(s, p, a)
+	if addExistingTicketsToView {
+		return RecalculateTicketPositions(s, p, a)
 	}
 
 	return
 }
 
-func createDefaultKanbanBuckets(s *xorm.Session, a web.Auth, p *ProjectView, addExistingTasksToView bool) (err error) {
+func createDefaultKanbanBuckets(s *xorm.Session, a web.Auth, p *ProjectView, addExistingTicketsToView bool) (err error) {
 	backlog := &Bucket{
 		ProjectViewID: p.ID,
 		Title:         "To-Do",
@@ -495,8 +495,8 @@ func createDefaultKanbanBuckets(s *xorm.Session, a web.Auth, p *ProjectView, add
 		return
 	}
 
-	if addExistingTasksToView {
-		_, err = addTasksToView(s, p, backlog.ID)
+	if addExistingTicketsToView {
+		_, err = addTicketsToView(s, p, backlog.ID)
 		if err != nil {
 			return
 		}
@@ -505,25 +505,25 @@ func createDefaultKanbanBuckets(s *xorm.Session, a web.Auth, p *ProjectView, add
 	return
 }
 
-func addTasksToView(s *xorm.Session, pv *ProjectView, bucketID int64) (added int, err error) {
-	taskIDs, err := tasksWithoutBucketInView(s, pv)
+func addTicketsToView(s *xorm.Session, pv *ProjectView, bucketID int64) (added int, err error) {
+	ticketIDs, err := ticketsWithoutBucketInView(s, pv)
 	if err != nil {
 		return 0, err
 	}
 
-	if err = insertTaskBuckets(s, pv.ID, bucketID, taskIDs); err != nil {
+	if err = insertTicketBuckets(s, pv.ID, bucketID, ticketIDs); err != nil {
 		return 0, err
 	}
 
-	return len(taskIDs), nil
+	return len(ticketIDs), nil
 }
 
-// insertTaskBuckets places tasks in a bucket, keeping rows whose
-// (task_id, project_view_id) pair already exists. Callers determine the missing
-// tasks with a separate select, so a concurrent transaction can place one of
+// insertTicketBuckets places tickets in a bucket, keeping rows whose
+// (ticket_id, project_view_id) pair already exists. Callers determine the missing
+// tickets with a separate select, so a concurrent transaction can place one of
 // them in the meantime; the existing row is then the newer state and a plain
 // insert would fail on the unique index.
-func insertTaskBuckets(s *xorm.Session, viewID, bucketID int64, taskIDs []int64) (err error) {
+func insertTicketBuckets(s *xorm.Session, viewID, bucketID int64, ticketIDs []int64) (err error) {
 	// Keep statements well below the parameter limits of all supported databases.
 	const batchSize = 100
 
@@ -533,24 +533,24 @@ func insertTaskBuckets(s *xorm.Session, viewID, bucketID int64, taskIDs []int64)
 		// keys, unlike INSERT IGNORE which would swallow unrelated errors too.
 		onConflict = "ON DUPLICATE KEY UPDATE bucket_id = bucket_id"
 	} else {
-		onConflict = "ON CONFLICT (task_id, project_view_id) DO NOTHING"
+		onConflict = "ON CONFLICT (ticket_id, project_view_id) DO NOTHING"
 	}
 
 	// Raw SQL bypasses xorm's bean-based table-name handling, so qualify the
 	// table ourselves to honor a configured postgres schema (database.schema).
-	table := s.Engine().TableName(&TaskBucket{}, true)
+	table := s.Engine().TableName(&TicketBucket{}, true)
 
-	for start := 0; start < len(taskIDs); start += batchSize {
-		batch := taskIDs[start:min(start+batchSize, len(taskIDs))]
+	for start := 0; start < len(ticketIDs); start += batchSize {
+		batch := ticketIDs[start:min(start+batchSize, len(ticketIDs))]
 
 		placeholders := make([]string, 0, len(batch))
 		args := make([]interface{}, 1, len(batch)*3+1)
-		for _, taskID := range batch {
+		for _, ticketID := range batch {
 			placeholders = append(placeholders, "(?, ?, ?)")
-			args = append(args, taskID, bucketID, viewID)
+			args = append(args, ticketID, bucketID, viewID)
 		}
 
-		args[0] = "INSERT INTO " + table + " (task_id, bucket_id, project_view_id) VALUES " + strings.Join(placeholders, ", ") + " " + onConflict
+		args[0] = "INSERT INTO " + table + " (ticket_id, bucket_id, project_view_id) VALUES " + strings.Join(placeholders, ", ") + " " + onConflict
 
 		_, err = s.Exec(args...)
 		if err != nil {
@@ -561,30 +561,30 @@ func insertTaskBuckets(s *xorm.Session, viewID, bucketID int64, taskIDs []int64)
 	return nil
 }
 
-func tasksWithoutBucketInView(s *xorm.Session, pv *ProjectView) (taskIDs []int64, err error) {
+func ticketsWithoutBucketInView(s *xorm.Session, pv *ProjectView) (ticketIDs []int64, err error) {
 	if filterID := GetSavedFilterIDFromProjectID(pv.ProjectID); filterID > 0 {
 		sf, err := GetSavedFilterSimpleByID(s, filterID)
 		if err != nil {
 			return nil, err
 		}
 
-		return filteredTasksWithoutBucketInView(s, pv.ID, sf)
+		return filteredTicketsWithoutBucketInView(s, pv.ID, sf)
 	}
 
-	return taskIDsWithoutBucketInView(s, pv.ID, builder.Eq{"tasks.project_id": pv.ProjectID}, false)
+	return ticketIDsWithoutBucketInView(s, pv.ID, builder.Eq{"tickets.project_id": pv.ProjectID}, false)
 }
 
-// Saved filter views have no project of their own, their task set only exists
+// Saved filter views have no project of their own, their ticket set only exists
 // once the filter is evaluated.
-func filteredTasksWithoutBucketInView(s *xorm.Session, viewID int64, sf *SavedFilter) (taskIDs []int64, err error) {
-	filterCond, joinTaskBuckets, err := parseFilterCond(sf.Filters.Filter, sf.Filters.FilterTimezone, sf.Filters.FilterIncludeNulls)
+func filteredTicketsWithoutBucketInView(s *xorm.Session, viewID int64, sf *SavedFilter) (ticketIDs []int64, err error) {
+	filterCond, joinTicketBuckets, err := parseFilterCond(sf.Filters.Filter, sf.Filters.FilterTimezone, sf.Filters.FilterIncludeNulls)
 	if err != nil {
 		return nil, err
 	}
 
-	// The filter alone matches tasks across the whole instance, restrict it to
+	// The filter alone matches tickets across the whole instance, restrict it to
 	// what its owner can actually see.
-	projects, err := getRelevantProjectsFromCollection(s, &user.User{ID: sf.OwnerID}, &TaskCollection{})
+	projects, err := getRelevantProjectsFromCollection(s, &user.User{ID: sf.OwnerID}, &TicketCollection{})
 	if err != nil {
 		return nil, err
 	}
@@ -593,49 +593,49 @@ func filteredTasksWithoutBucketInView(s *xorm.Session, viewID int64, sf *SavedFi
 		projectIDs = append(projectIDs, p.ID)
 	}
 
-	return taskIDsWithoutBucketInView(s, viewID, builder.And(
-		builder.In("tasks.project_id", projectIDs),
+	return ticketIDsWithoutBucketInView(s, viewID, builder.And(
+		builder.In("tickets.project_id", projectIDs),
 		filterCond,
-	), joinTaskBuckets)
+	), joinTicketBuckets)
 }
 
-func taskIDsMatching(s *xorm.Session, cond builder.Cond) (taskIDs []int64, err error) {
-	return findTaskIDs(s.Table("tasks"), cond)
+func ticketIDsMatching(s *xorm.Session, cond builder.Cond) (ticketIDs []int64, err error) {
+	return findTicketIDs(s.Table("tickets"), cond)
 }
 
-// taskIDsMatchingInView is for conditions built by convertFiltersToDBFilterCond which
-// resolve bucket_id against task_buckets, only in scope through this join.
-func taskIDsMatchingInView(s *xorm.Session, viewID int64, cond builder.Cond) (taskIDs []int64, err error) {
-	return findTaskIDs(
-		s.Table("tasks").Join("LEFT", "task_buckets", "task_buckets.task_id = tasks.id AND task_buckets.project_view_id = ?", viewID),
+// ticketIDsMatchingInView is for conditions built by convertFiltersToDBFilterCond which
+// resolve bucket_id against ticket_buckets, only in scope through this join.
+func ticketIDsMatchingInView(s *xorm.Session, viewID int64, cond builder.Cond) (ticketIDs []int64, err error) {
+	return findTicketIDs(
+		s.Table("tickets").Join("LEFT", "ticket_buckets", "ticket_buckets.ticket_id = tickets.id AND ticket_buckets.project_view_id = ?", viewID),
 		cond,
 	)
 }
 
 // Selecting ids instead of beans means xorm adds no soft-delete condition of its own.
-func findTaskIDs(query *xorm.Session, cond builder.Cond) (taskIDs []int64, err error) {
-	taskIDs = []int64{}
+func findTicketIDs(query *xorm.Session, cond builder.Cond) (ticketIDs []int64, err error) {
+	ticketIDs = []int64{}
 	err = query.
 		Where(cond).
-		And(taskNotDeletedCond("tasks")).
-		Cols("tasks.id").
-		Find(&taskIDs)
+		And(ticketNotDeletedCond("tickets")).
+		Cols("tickets.id").
+		Find(&ticketIDs)
 	return
 }
 
-func taskIDsWithoutBucketInView(s *xorm.Session, viewID int64, cond builder.Cond, joinTaskBuckets bool) (taskIDs []int64, err error) {
+func ticketIDsWithoutBucketInView(s *xorm.Session, viewID int64, cond builder.Cond, joinTicketBuckets bool) (ticketIDs []int64, err error) {
 	cond = builder.And(
 		cond,
-		builder.NotIn("tasks.id", builder.
-			Select("task_id").
-			From("task_buckets").
+		builder.NotIn("tickets.id", builder.
+			Select("ticket_id").
+			From("ticket_buckets").
 			Where(builder.Eq{"project_view_id": viewID})),
 	)
 
-	if joinTaskBuckets {
-		return taskIDsMatchingInView(s, viewID, cond)
+	if joinTicketBuckets {
+		return ticketIDsMatchingInView(s, viewID, cond)
 	}
-	return taskIDsMatching(s, cond)
+	return ticketIDsMatching(s, cond)
 }
 
 // Update is the handler to update a project view
@@ -722,13 +722,13 @@ func syncManualKanbanBuckets(s *xorm.Session, a web.Auth, pv, oldView *ProjectVi
 		return
 	}
 
-	// Tasks created while the view was not a kanban view are not in any bucket yet
-	added, err := addTasksToView(s, pv, pv.DefaultBucketID)
+	// Tickets created while the view was not a kanban view are not in any bucket yet
+	added, err := addTicketsToView(s, pv, pv.DefaultBucketID)
 	if err != nil || added == 0 {
 		return err
 	}
 
-	return RecalculateTaskPositions(s, pv, a)
+	return RecalculateTicketPositions(s, pv, a)
 }
 
 // Clients may omit both ids, restore them from the previous state unless the
@@ -824,7 +824,7 @@ func GetProjectViewByID(s *xorm.Session, id int64) (view *ProjectView, err error
 func DefaultProjectViews(createDefaultListFilter bool) []*ProjectView {
 	list := &ProjectView{Title: "List", ViewKind: ProjectViewKindList, Position: 100}
 	if createDefaultListFilter {
-		list.Filter = &TaskCollection{Filter: "done = false"}
+		list.Filter = &TicketCollection{Filter: "done = false"}
 	}
 	return []*ProjectView{
 		list,

@@ -6,7 +6,7 @@ import en from '@/i18n/lang/en.json'
 
 const copy = vi.fn()
 vi.mock('@/composables/useCopyToClipboard', () => ({useCopyToClipboard: () => copy}))
-const endpoint = 'https://tasks.example.com/api/v2/mcp'
+const endpoint = 'https://tickets.example.com/api/v2/mcp'
 const token = 'tk_test_secret'
 let wrapper: VueWrapper
 function mountGuide() {

@@ -32,9 +32,9 @@ describe('keyboard shortcuts help data', () => {
 		})
 	})
 
-	it('uses the centralized due date shortcut for the task detail help entry', () => {
-		const shortcut = getShortcut('keyboardShortcuts.task.dueDate', 'keyboardShortcuts.task.title')
-		const expected = shortcutBindingToDisplay(SHORTCUTS.taskDetail.dueDate)
+	it('uses the centralized due date shortcut for the ticket detail help entry', () => {
+		const shortcut = getShortcut('keyboardShortcuts.ticket.dueDate', 'keyboardShortcuts.ticket.title')
+		const expected = shortcutBindingToDisplay(SHORTCUTS.ticketDetail.dueDate)
 
 		expect(shortcut.keys).toEqual(expected.keys)
 		expect(shortcut.combination).toEqual(expected.combination)

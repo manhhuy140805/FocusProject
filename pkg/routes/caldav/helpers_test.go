@@ -60,14 +60,14 @@ func projectParams(projectID int64) echo.PathValues {
 	}}
 }
 
-func taskParams(projectID int64, uid string) echo.PathValues {
+func ticketParams(projectID int64, uid string) echo.PathValues {
 	return echo.PathValues{
 		{
 			Name:  "project",
 			Value: strconv.FormatInt(projectID, 10),
 		},
 		{
-			Name:  "task",
+			Name:  "ticket",
 			Value: uid + ".ics",
 		},
 	}

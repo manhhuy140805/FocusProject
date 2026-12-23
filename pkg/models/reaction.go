@@ -29,7 +29,7 @@ import (
 type ReactionKind int
 
 const (
-	ReactionKindTask = iota
+	ReactionKindTicket = iota
 	ReactionKindComment
 )
 
@@ -43,7 +43,7 @@ type Reaction struct {
 
 	// The id of the entity you're reacting to
 	EntityID int64 `xorm:"bigint not null INDEX" json:"-" param:"entityid"`
-	// The entity kind which you're reacting to. Can be 0 for task, 1 for comment.
+	// The entity kind which you're reacting to. Can be 0 for ticket, 1 for comment.
 	EntityKind       ReactionKind `xorm:"bigint not null INDEX" json:"-"`
 	EntityKindString string       `xorm:"-" json:"-" param:"entitykind"`
 
@@ -66,12 +66,12 @@ type ReactionMap map[string][]*user.User
 // ReadAll gets all reactions for an entity
 // @Summary Get all reactions for an entity
 // @Description Returns all reactions for an entity
-// @tags task
+// @tags ticket
 // @Accept json
 // @Produce json
 // @Security JWTKeyAuth
 // @Param id path int true "Entity ID"
-// @Param kind path int true "The kind of the entity. Can be either `tasks` or `comments` for task comments"
+// @Param kind path int true "The kind of the entity. Can be either `tickets` or `comments` for ticket comments"
 // @Success 200 {array} models.ReactionMap "The reactions"
 // @Failure 403 {object} web.HTTPError "The user does not have access to the entity"
 // @Failure 500 {object} models.Message "Internal error"
@@ -94,7 +94,7 @@ func (r *Reaction) ReadAll(s *xorm.Session, a web.Auth, _ string, _ int, _ int) 
 	return reactions[r.EntityID], len(reactions[r.EntityID]), int64(len(reactions[r.EntityID])), nil
 }
 
-func getReactionsForEntityIDs(s *xorm.Session, entityKind ReactionKind, entityIDs []int64) (reactionsWithTasks map[int64]ReactionMap, err error) {
+func getReactionsForEntityIDs(s *xorm.Session, entityKind ReactionKind, entityIDs []int64) (reactionsWithTickets map[int64]ReactionMap, err error) {
 
 	where := builder.And(
 		builder.Eq{"entity_kind": entityKind},
@@ -121,7 +121,7 @@ func getReactionsForEntityIDs(s *xorm.Session, entityKind ReactionKind, entityID
 		return
 	}
 
-	reactionsWithTasks = make(map[int64]ReactionMap)
+	reactionsWithTickets = make(map[int64]ReactionMap)
 	for _, reaction := range reactions {
 		// Rows written before user deletion cleaned up reactions, or by link shares, point at no user.
 		u, userExists := users[reaction.UserID]
@@ -129,11 +129,11 @@ func getReactionsForEntityIDs(s *xorm.Session, entityKind ReactionKind, entityID
 			continue
 		}
 
-		if _, taskExists := reactionsWithTasks[reaction.EntityID]; !taskExists {
-			reactionsWithTasks[reaction.EntityID] = make(ReactionMap)
+		if _, ticketExists := reactionsWithTickets[reaction.EntityID]; !ticketExists {
+			reactionsWithTickets[reaction.EntityID] = make(ReactionMap)
 		}
 
-		reactionsWithTasks[reaction.EntityID][reaction.Value] = append(reactionsWithTasks[reaction.EntityID][reaction.Value], u)
+		reactionsWithTickets[reaction.EntityID][reaction.Value] = append(reactionsWithTickets[reaction.EntityID][reaction.Value], u)
 	}
 
 	return
@@ -142,12 +142,12 @@ func getReactionsForEntityIDs(s *xorm.Session, entityKind ReactionKind, entityID
 // Delete removes the user's own reaction
 // @Summary Removes the user's reaction
 // @Description Removes the reaction of that user on that entity.
-// @tags task
+// @tags ticket
 // @Accept json
 // @Produce json
 // @Security JWTKeyAuth
 // @Param id path int true "Entity ID"
-// @Param kind path int true "The kind of the entity. Can be either `tasks` or `comments` for task comments"
+// @Param kind path int true "The kind of the entity. Can be either `tickets` or `comments` for ticket comments"
 // @Param project body models.Reaction true "The reaction you want to add to the entity."
 // @Success 200 {object} models.Message "The reaction was successfully removed."
 // @Failure 403 {object} web.HTTPError "The user does not have access to the entity"
@@ -162,7 +162,7 @@ func (r *Reaction) Delete(s *xorm.Session, a web.Auth) (err error) {
 	}
 	r.UserID = u.ID
 
-	if err = r.lockTaskForWrite(s, a); err != nil {
+	if err = r.lockTicketForWrite(s, a); err != nil {
 		return err
 	}
 
@@ -174,12 +174,12 @@ func (r *Reaction) Delete(s *xorm.Session, a web.Auth) (err error) {
 // Create adds a new reaction to an entity
 // @Summary Add a reaction to an entity
 // @Description Add a reaction to an entity. Will do nothing if the reaction already exists.
-// @tags task
+// @tags ticket
 // @Accept json
 // @Produce json
 // @Security JWTKeyAuth
 // @Param id path int true "Entity ID"
-// @Param kind path int true "The kind of the entity. Can be either `tasks` or `comments` for task comments"
+// @Param kind path int true "The kind of the entity. Can be either `tickets` or `comments` for ticket comments"
 // @Param project body models.Reaction true "The reaction you want to add to the entity."
 // @Success 201 {object} models.Reaction "The created reaction"
 // @Failure 403 {object} web.HTTPError "The user does not have access to the entity"
@@ -192,7 +192,7 @@ func (r *Reaction) Create(s *xorm.Session, a web.Auth) (err error) {
 	}
 	r.UserID = u.ID
 
-	if err = r.lockTaskForWrite(s, a); err != nil {
+	if err = r.lockTicketForWrite(s, a); err != nil {
 		return err
 	}
 
@@ -211,11 +211,11 @@ func (r *Reaction) Create(s *xorm.Session, a web.Auth) (err error) {
 	return
 }
 
-func (r *Reaction) lockTaskForWrite(s *xorm.Session, a web.Auth) error {
-	t, err := r.getTask(s)
+func (r *Reaction) lockTicketForWrite(s *xorm.Session, a web.Auth) error {
+	t, err := r.getTicket(s)
 	if err != nil {
 		return err
 	}
-	_, err = lockTaskForWrite(s, a, t.ID)
+	_, err = lockTicketForWrite(s, a, t.ID)
 	return err
 }

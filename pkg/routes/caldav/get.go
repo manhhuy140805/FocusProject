@@ -29,11 +29,11 @@ import (
 
 const (
 	contentTypeCollection = "text/calendar"
-	contentTypeTask       = "text/calendar; component=vcalendar"
+	contentTypeTicket     = "text/calendar; component=vcalendar"
 )
 
 func getEmptyCalendar[T target](c *echo.Context, _ *user.User, _ T) error {
-	return writeCalendar(c, contentTypeTask, "", time.Time{}, "")
+	return writeCalendar(c, contentTypeTicket, "", time.Time{}, "")
 }
 
 func getCollection(c *echo.Context, u *user.User, t collectionTarget) error {
@@ -47,24 +47,24 @@ func getCollection(c *echo.Context, u *user.User, t collectionTarget) error {
 		return err
 	}
 
-	tasks, err := caldavpkg.ListObjects(calendar, u)
+	tickets, err := caldavpkg.ListObjects(calendar, u)
 	if err != nil {
 		return err
 	}
 	// RFC 5545 §3.6 requires a VCALENDAR to hold a component.
 	var body string
-	if len(tasks) > 0 {
-		body = caldavpkg.RenderCalendar(project, tasks)
+	if len(tickets) > 0 {
+		body = caldavpkg.RenderCalendar(project, tickets)
 	}
 	return c.Blob(http.StatusOK, contentTypeCollection, []byte(body))
 }
 
-func getTask(c *echo.Context, u *user.User, t taskTarget) error {
-	task, err := caldavpkg.GetObject(t.collection.calendar, u, t.uid)
+func getTicket(c *echo.Context, u *user.User, t ticketTarget) error {
+	ticket, err := caldavpkg.GetObject(t.collection.calendar, u, t.uid)
 	if err != nil {
 		return err
 	}
-	return writeCalendar(c, contentTypeTask, caldavpkg.TaskETag(task), task.Updated, caldavpkg.RenderTask(task))
+	return writeCalendar(c, contentTypeTicket, caldavpkg.TicketETag(ticket), ticket.Updated, caldavpkg.RenderTicket(ticket))
 }
 
 func writeCalendar(c *echo.Context, contentType, etag string, modified time.Time, body string) error {

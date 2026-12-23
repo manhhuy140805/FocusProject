@@ -82,7 +82,7 @@ describe('project view queries', () => {
 		expect(views.map(view => view.id)).toEqual([3, 1, 2])
 	})
 
-	it('creates a complete draft with the default task filter', () => {
+	it('creates a complete draft with the default ticket filter', () => {
 		expect(createProjectViewDraft()).toEqual({
 			title: '',
 			view_kind: 'list',

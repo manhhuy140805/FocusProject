@@ -103,14 +103,14 @@ func (c *MigratorWeb) Detect(ctx *echo.Context) error {
 
 // Preview generates a preview of the import
 // @Summary Preview CSV import
-// @Description Generates a preview of the first 5 tasks that would be imported with the given configuration.
+// @Description Generates a preview of the first 5 tickets that would be imported with the given configuration.
 // @tags migration
 // @Accept multipart/form-data
 // @Produce json
 // @Security JWTKeyAuth
 // @Param import formData file true "The CSV file to preview"
 // @Param config formData string true "The import configuration JSON"
-// @Success 200 {object} PreviewResult "Preview of tasks to import"
+// @Success 200 {object} PreviewResult "Preview of tickets to import"
 // @Failure 400 {object} models.Message "Invalid CSV file or configuration"
 // @Failure 500 {object} models.Message "Internal server error"
 // @Router /migration/csv/preview [put]
@@ -151,7 +151,7 @@ func (c *MigratorWeb) Preview(ctx *echo.Context) error {
 
 // Migrate imports the CSV file
 // @Summary Import CSV file
-// @Description Imports tasks from a CSV file into Vikunja with the provided configuration.
+// @Description Imports tickets from a CSV file into Vikunja with the provided configuration.
 // @tags migration
 // @Accept multipart/form-data
 // @Produce json

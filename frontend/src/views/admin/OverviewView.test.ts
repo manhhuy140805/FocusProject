@@ -23,7 +23,7 @@ vi.mock('@/client/queries/admin', async () => {
 				return {
 					users: 6,
 					projects: 3,
-					tasks: 128,
+					tickets: 128,
 					teams: 2,
 					shares: {link_shares: 3, team_shares: 5, user_shares: 7},
 					license: {licensed: true},

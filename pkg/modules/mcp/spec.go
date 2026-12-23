@@ -54,7 +54,7 @@ const formatParamDescription = "Rich-text format for description fields: html (d
 
 const formatArgHint = "Pass format=markdown to exchange rich-text fields as Markdown."
 
-const serverInstructions = `Rich-text fields (task and project descriptions, comments) are HTML by default. Pass format: "markdown" on read, list and update tools to exchange them as GFM Markdown.
+const serverInstructions = `Rich-text fields (ticket and project descriptions, comments) are HTML by default. Pass format: "markdown" on read, list and update tools to exchange them as GFM Markdown.
 Read and list tools return every field by default; pass fields to get only the ones you need.
 Filter queries combine conditions with && and ||, not "and"/"or". Call ` + toolFilterSyntax + ` for the full filter syntax.`
 
@@ -123,8 +123,8 @@ func buildToolSpec(oapi *huma.OpenAPI, op *huma.Operation) (*toolSpec, error) {
 		}
 		if op.Method == http.MethodPost {
 			required = append(required, requiredByValidTag(oapi, op)...)
-			// Task creation requires a title in model logic, outside valid tags.
-			if op.OperationID == "tasks-create" {
+			// Ticket creation requires a title in model logic, outside valid tags.
+			if op.OperationID == "tickets-create" {
 				required = append(required, "title")
 			}
 		}

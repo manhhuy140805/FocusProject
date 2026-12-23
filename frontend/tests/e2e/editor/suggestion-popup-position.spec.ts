@@ -1,15 +1,15 @@
 import {test, expect} from '../../support/fixtures'
 import {ProjectFactory} from '../../factories/project'
-import {TaskFactory} from '../../factories/task'
+import {TicketFactory} from '../../factories/ticket'
 import {BucketFactory} from '../../factories/bucket'
 import {createDefaultViews} from '../project/prepareProjects'
 
 async function openDescriptionEditor(page) {
-	const editButton = page.locator('.task-view .details.content.description .tiptap button.done-edit').filter({hasText: 'Edit'})
+	const editButton = page.locator('.ticket-view .details.content.description .tiptap button.done-edit').filter({hasText: 'Edit'})
 	await expect(editButton).toBeVisible({timeout: 10000})
 	await editButton.click()
 
-	const editor = page.locator('.task-view .details.content.description [contenteditable="true"]').first()
+	const editor = page.locator('.ticket-view .details.content.description [contenteditable="true"]').first()
 	await expect(editor).toBeVisible({timeout: 10000})
 	return editor
 }
@@ -27,14 +27,14 @@ test.describe('Suggestion popup positioning', () => {
 	})
 
 	test('the popup is anchored to the suggestion text', async ({authenticatedPage: page}) => {
-		const tasks = await TaskFactory.create(1, {
+		const tickets = await TicketFactory.create(1, {
 			id: 1,
 			project_id: projectId,
 			description: 'x',
 			index: 1,
 		})
 
-		await page.goto(`/tasks/${tasks[0].id}`)
+		await page.goto(`/tickets/${tickets[0].id}`)
 		await page.waitForLoadState('networkidle')
 
 		const editor = await openDescriptionEditor(page)
@@ -59,7 +59,7 @@ test.describe('Suggestion popup positioning', () => {
 	})
 
 	test('the popup follows the text when the page scrolls', async ({authenticatedPage: page}) => {
-		const tasks = await TaskFactory.create(1, {
+		const tickets = await TicketFactory.create(1, {
 			id: 2,
 			project_id: projectId,
 			description: '<p>filler line</p>'.repeat(40),
@@ -67,7 +67,7 @@ test.describe('Suggestion popup positioning', () => {
 		})
 
 		await page.setViewportSize({width: 1280, height: 600})
-		await page.goto(`/tasks/${tasks[0].id}`)
+		await page.goto(`/tickets/${tickets[0].id}`)
 		await page.waitForLoadState('networkidle')
 
 		const editor = await openDescriptionEditor(page)
@@ -86,7 +86,7 @@ test.describe('Suggestion popup positioning', () => {
 
 		// Hover the visible suggestion anchor instead of the editor's
 		// center: with a long description in the per-section scroll layout,
-		// the element's center can sit behind the pinned task header.
+		// the element's center can sit behind the pinned ticket header.
 		await page.mouse.move(anchorBefore!.x + 10, anchorBefore!.y + 10)
 		await page.mouse.wheel(0, -200)
 		await page.waitForTimeout(600)
@@ -113,14 +113,14 @@ test.describe('Suggestion popup positioning', () => {
 	})
 
 	test('Escape closes the popup without discarding the unsaved edit', async ({authenticatedPage: page}) => {
-		const tasks = await TaskFactory.create(1, {
+		const tickets = await TicketFactory.create(1, {
 			id: 1,
 			project_id: projectId,
 			description: 'x',
 			index: 1,
 		})
 
-		await page.goto(`/tasks/${tasks[0].id}`)
+		await page.goto(`/tickets/${tickets[0].id}`)
 		await page.waitForLoadState('networkidle')
 
 		const editor = await openDescriptionEditor(page)

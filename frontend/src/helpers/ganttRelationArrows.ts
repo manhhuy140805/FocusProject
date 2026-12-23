@@ -1,4 +1,4 @@
-import type {TaskResponse} from '@/client/queries/tasks'
+import type {TicketResponse} from '@/client/queries/tickets'
 
 export interface GanttBarPosition {
 	x: number       // left edge x position
@@ -8,8 +8,8 @@ export interface GanttBarPosition {
 }
 
 export interface GanttArrow {
-	fromTaskId: number
-	toTaskId: number
+	fromTicketId: number
+	toTicketId: number
 	startX: number
 	startY: number
 	endX: number
@@ -24,28 +24,28 @@ const ARROW_COLORS: Record<string, string> = {
 }
 
 /**
- * Builds arrow data for dependency relations between visible Gantt tasks.
+ * Builds arrow data for dependency relations between visible Gantt tickets.
  * Only processes `blocking` and `precedes` directions to avoid duplicates.
  */
 export function buildRelationArrows(
-	tasks: Map<number, TaskResponse>,
+	tickets: Map<number, TicketResponse>,
 	positions: Map<number, GanttBarPosition>,
 	hiddenToAncestor: Map<number, number>,
 ): GanttArrow[] {
 	const arrows: GanttArrow[] = []
 	const seen = new Set<string>()
 
-	for (const [taskId, task] of tasks) {
+	for (const [ticketId, ticket] of tickets) {
 		const sourceKinds = ['blocking', 'precedes'] as const
 
 		for (const kind of sourceKinds) {
-			const relatedTasks = task.related_tasks[kind] ?? []
+			const relatedTickets = ticket.related_tickets[kind] ?? []
 
-			for (const related of relatedTasks) {
-				let fromId = taskId
+			for (const related of relatedTickets) {
+				let fromId = ticketId
 				let toId = related.id
 
-				// Re-route hidden tasks to their visible ancestor
+				// Re-route hidden tickets to their visible ancestor
 				if (hiddenToAncestor.has(fromId)) {
 					fromId = hiddenToAncestor.get(fromId)!
 				}
@@ -68,8 +68,8 @@ export function buildRelationArrows(
 				const toPos = positions.get(toId)!
 
 				arrows.push({
-					fromTaskId: fromId,
-					toTaskId: toId,
+					fromTicketId: fromId,
+					toTicketId: toId,
 					startX: fromPos.x + fromPos.width,
 					startY: fromPos.y,
 					endX: toPos.x,
@@ -88,17 +88,17 @@ const PREFERRED_SPREAD_PX = 6
 const MAX_TOTAL_SPREAD_PX = 24
 
 /**
- * When multiple arrows share the same source or target task,
+ * When multiple arrows share the same source or target ticket,
  * offset their Y positions so they don't overlap visually.
  * The spread is capped to stay within the row height.
  */
 function spreadOverlappingArrows(arrows: GanttArrow[]): GanttArrow[] {
-	spreadByKey(arrows, 'fromTaskId', 'startY')
-	spreadByKey(arrows, 'toTaskId', 'endY')
+	spreadByKey(arrows, 'fromTicketId', 'startY')
+	spreadByKey(arrows, 'toTicketId', 'endY')
 	return arrows
 }
 
-function spreadByKey(arrows: GanttArrow[], groupKey: 'fromTaskId' | 'toTaskId', yKey: 'startY' | 'endY') {
+function spreadByKey(arrows: GanttArrow[], groupKey: 'fromTicketId' | 'toTicketId', yKey: 'startY' | 'endY') {
 	const groups = new Map<number, GanttArrow[]>()
 	for (const arrow of arrows) {
 		const id = arrow[groupKey]

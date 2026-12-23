@@ -144,7 +144,7 @@ func convertMarkdownToHTML(input string) (string, error) {
 	return richtext.CommonMarkToHTML([]byte(input))
 }
 
-func convertWekanToVikunja(board *wekanBoard) []*models.ProjectWithTasksAndBuckets {
+func convertWekanToVikunja(board *wekanBoard) []*models.ProjectWithTicketsAndBuckets {
 	// Build lookup maps
 	labelsByID := make(map[string]wekanLabel, len(board.Labels))
 	for _, l := range board.Labels {
@@ -207,11 +207,11 @@ func convertWekanToVikunja(board *wekanBoard) []*models.ProjectWithTasksAndBucke
 		})
 	}
 
-	// Convert cards to tasks
-	tasks := make([]*models.TaskWithComments, 0, len(board.Cards))
+	// Convert cards to tickets
+	tickets := make([]*models.TicketWithComments, 0, len(board.Cards))
 	for _, card := range board.Cards {
-		task := &models.TaskWithComments{
-			Task: models.Task{
+		ticket := &models.TicketWithComments{
+			Ticket: models.Ticket{
 				Title:    card.Title,
 				Position: card.Sort,
 				Done:     card.Archived,
@@ -223,17 +223,17 @@ func convertWekanToVikunja(board *wekanBoard) []*models.ProjectWithTasksAndBucke
 			html, err := convertMarkdownToHTML(card.Description)
 			if err != nil {
 				log.Errorf("[WeKan migration] Error converting description to HTML for card %s: %s", card.ID, err.Error())
-				task.Description = card.Description
+				ticket.Description = card.Description
 			} else {
-				task.Description = html
+				ticket.Description = html
 			}
 		}
 
 		if card.StartAt != nil {
-			task.StartDate = *card.StartAt
+			ticket.StartDate = *card.StartAt
 		}
 		if card.DueAt != nil {
-			task.DueDate = *card.DueAt
+			ticket.DueDate = *card.DueAt
 		}
 
 		// Labels
@@ -250,17 +250,17 @@ func convertWekanToVikunja(board *wekanBoard) []*models.ProjectWithTasksAndBucke
 
 			hexColor := wekanColorMap[label.Color]
 
-			task.Labels = append(task.Labels, &models.Label{
+			ticket.Labels = append(ticket.Labels, &models.Label{
 				Title:    title,
 				HexColor: hexColor,
 			})
 		}
 
-		// Checklists → append to description as HTML task list
+		// Checklists → append to description as HTML ticket list
 		// This follows the same pattern as the Trello importer.
 		if checklists, ok := checklistsByCardID[card.ID]; ok {
 			var desc strings.Builder
-			desc.WriteString(task.Description)
+			desc.WriteString(ticket.Description)
 			for _, cl := range checklists {
 				items, hasItems := checklistItemsByChecklistID[cl.ID]
 				if !hasItems || len(items) == 0 {
@@ -277,7 +277,7 @@ func convertWekanToVikunja(board *wekanBoard) []*models.ProjectWithTasksAndBucke
 				}
 				desc.WriteString("</ul>")
 			}
-			task.Description = desc.String()
+			ticket.Description = desc.String()
 		}
 
 		// Comments
@@ -290,14 +290,14 @@ func convertWekanToVikunja(board *wekanBoard) []*models.ProjectWithTasksAndBucke
 				} else {
 					commentText = commentHTML
 				}
-				tc := &models.TaskComment{
+				tc := &models.TicketComment{
 					Comment: commentText,
 				}
 				if c.CreatedAt != nil {
 					tc.Created = *c.CreatedAt
 					tc.Updated = *c.CreatedAt
 				}
-				task.Comments = append(task.Comments, tc)
+				ticket.Comments = append(ticket.Comments, tc)
 			}
 		}
 
@@ -309,7 +309,7 @@ func convertWekanToVikunja(board *wekanBoard) []*models.ProjectWithTasksAndBucke
 					log.Errorf("[WeKan migration] Error decoding attachment %s on card %s: %s", a.ID, card.ID, err.Error())
 					continue
 				}
-				task.Attachments = append(task.Attachments, &models.TaskAttachment{
+				ticket.Attachments = append(ticket.Attachments, &models.TicketAttachment{
 					File: &files.File{
 						Name:        a.Name,
 						Mime:        a.Type,
@@ -320,7 +320,7 @@ func convertWekanToVikunja(board *wekanBoard) []*models.ProjectWithTasksAndBucke
 			}
 		}
 
-		tasks = append(tasks, task)
+		tickets = append(tickets, ticket)
 	}
 
 	title := board.Title
@@ -328,15 +328,15 @@ func convertWekanToVikunja(board *wekanBoard) []*models.ProjectWithTasksAndBucke
 		title = "Imported WeKan Board"
 	}
 
-	project := &models.ProjectWithTasksAndBuckets{
+	project := &models.ProjectWithTicketsAndBuckets{
 		Project: models.Project{
 			Title: title,
 		},
-		Tasks:   tasks,
+		Tickets: tickets,
 		Buckets: buckets,
 	}
 
-	return []*models.ProjectWithTasksAndBuckets{project}
+	return []*models.ProjectWithTicketsAndBuckets{project}
 }
 
 func parseWekanJSON(r io.Reader) (*wekanBoard, error) {
@@ -438,8 +438,8 @@ func (m *Migrator) Name() string {
 }
 
 // Migrate takes a WeKan board JSON export and imports it into Vikunja.
-// @Summary Import all projects, tasks etc. from a WeKan board export
-// @Description Imports all projects, tasks, labels, checklists, comments, and attachments from a WeKan board JSON export into Vikunja.
+// @Summary Import all projects, tickets etc. from a WeKan board export
+// @Description Imports all projects, tickets, labels, checklists, comments, and attachments from a WeKan board JSON export into Vikunja.
 // @tags migration
 // @Accept x-www-form-urlencoded
 // @Produce json

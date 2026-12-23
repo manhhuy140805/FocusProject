@@ -65,7 +65,7 @@
 				}
 			}
 		},
-		"task": {
+		"ticket": {
 			"reminder": {
 				"subject": "Rappel pour \"%[1]s\" (%[2]s)",
 				"message": "Ceci est un petit rappel de la tâche \"%[1]s\" (%[2]s)."

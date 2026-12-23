@@ -14,8 +14,8 @@ import type {QuickAddPrefill} from '@/helpers/quickAddPrefill'
 
 const sdk = vi.hoisted(() => ({
 	teamsList: vi.fn(async () => ({data: {items: []}})),
-	tasksList: vi.fn(async () => ({data: {items: []}})),
-	tasksReadByIndex: vi.fn(async () => ({data: {}})),
+	ticketsList: vi.fn(async () => ({data: {items: []}})),
+	ticketsReadByIndex: vi.fn(async () => ({data: {}})),
 	labelsList: vi.fn(async () => ({data: {items: [], total_pages: 1}})),
 	projectsList: vi.fn(async () => ({data: {items: [], total_pages: 1}})),
 	projectsRead: vi.fn(async () => ({data: {id: 1, title: 'Test'}})),
@@ -48,7 +48,7 @@ async function mountQuickActions(
 		history: createMemoryHistory(),
 		routes: [
 			{path: '/', name: 'home', component: StubView},
-			{path: '/upcoming', name: 'tasks.range', component: StubView},
+			{path: '/upcoming', name: 'tickets.range', component: StubView},
 			{path: '/projects', name: 'projects.index', component: StubView},
 			{path: '/settings', name: 'user.settings', component: StubView},
 			{path: '/admin', name: 'admin.overview', component: StubView},
@@ -78,7 +78,7 @@ async function mountQuickActions(
 				QuickAddMagic: true,
 				Icon: true,
 				XLabel: true,
-				SingleTaskInlineReadonly: true,
+				SingleTicketInlineReadonly: true,
 			},
 			directives: {focus: {}},
 			config: {
@@ -145,7 +145,7 @@ describe('QuickActions', () => {
 		expect(useBaseStore().quickActionsActive).toBe(false)
 	})
 
-	it('opens the new task command with a prefill', async () => {
+	it('opens the new ticket command with a prefill', async () => {
 		const {wrapper, errors} = await mountQuickActions(null, {title: 'Page', url: 'https://example.com', description: ''})
 
 		expect(errors).toEqual([])
@@ -153,10 +153,10 @@ describe('QuickActions', () => {
 		expect(wrapper.get('.prefill-description').text()).toContain('https://example.com')
 	})
 
-	it('hands the new task command to the create modal', async () => {
+	it('hands the new ticket command to the create modal', async () => {
 		const {wrapper, errors} = await mountQuickActions(null)
 
-		await commandButton(wrapper, 'New task').trigger('click')
+		await commandButton(wrapper, 'New ticket').trigger('click')
 		await flushPromises()
 
 		const input = wrapper.get('input.input')
@@ -167,8 +167,8 @@ describe('QuickActions', () => {
 		const baseStore = useBaseStore()
 		expect(errors).toEqual([])
 		expect(baseStore.quickActionsActive).toBe(false)
-		expect(baseStore.createTaskActive).toBe(true)
-		expect(baseStore.createTaskPrefill?.title).toBe('Plan the sprint')
+		expect(baseStore.createTicketActive).toBe(true)
+		expect(baseStore.createTicketPrefill?.title).toBe('Plan the sprint')
 	})
 
 	it('renders the command menu with filter chips, navigation and theme commands', async () => {
@@ -176,7 +176,7 @@ describe('QuickActions', () => {
 
 		expect(errors).toEqual([])
 		expect(wrapper.find('.filter-chips').exists()).toBe(true)
-		expect(wrapper.findAll('.filter-chip').map(chip => chip.text())).toEqual(['All', 'Tasks', 'Projects', 'Teams'])
+		expect(wrapper.findAll('.filter-chip').map(chip => chip.text())).toEqual(['All', 'Tickets', 'Projects', 'Teams'])
 
 		const text = wrapper.text()
 		expect(text).toContain('Navigate: Dashboard')
@@ -197,7 +197,7 @@ describe('QuickActions', () => {
 		await flushPromises()
 
 		expect(errors).toEqual([])
-		expect(router.currentRoute.value.name).toBe('tasks.range')
+		expect(router.currentRoute.value.name).toBe('tickets.range')
 		expect(useBaseStore().quickActionsActive).toBe(false)
 	})
 
@@ -215,11 +215,11 @@ describe('QuickActions', () => {
 	it('filters results with the segmented chips', async () => {
 		const {wrapper, errors} = await mountQuickActions(null)
 
-		const tasksChip = wrapper.findAll('.filter-chip').find(chip => chip.text() === 'Tasks')!
-		await tasksChip.trigger('click')
+		const ticketsChip = wrapper.findAll('.filter-chip').find(chip => chip.text() === 'Tickets')!
+		await ticketsChip.trigger('click')
 
 		expect(errors).toEqual([])
-		expect(tasksChip.attributes('aria-pressed')).toBe('true')
+		expect(ticketsChip.attributes('aria-pressed')).toBe('true')
 		expect(wrapper.text()).not.toContain('Navigate: Dashboard')
 	})
 
@@ -243,7 +243,7 @@ describe('QuickActions', () => {
 		await buttons[0].trigger('keyup', {key: 'Enter'})
 		await flushPromises()
 
-		expect(wrapper.get('.active-cmd').text()).toContain('New task')
+		expect(wrapper.get('.active-cmd').text()).toContain('New ticket')
 	})
 
 	it('returns focus to the search input when Escape is pressed on a result', async () => {
@@ -294,11 +294,11 @@ describe('QuickActions', () => {
 		expect(wrapper.find('.shortcut-hints').exists()).toBe(false)
 		expect(wrapper.text()).not.toContain('Navigate: Dashboard')
 		expect(wrapper.text()).not.toContain('Theme: Dark')
-		expect(wrapper.text()).toContain('New task')
+		expect(wrapper.text()).toContain('New ticket')
 	})
 
-	it('resolves a ticket-code query to its task', async () => {
-		sdk.tasksReadByIndex.mockImplementation(async () => ({
+	it('resolves a ticket-code query to its ticket', async () => {
+		sdk.ticketsReadByIndex.mockImplementation(async () => ({
 			data: {id: 126, title: 'Fix login redirect', project_id: 3, index: 126, identifier: 'CNF-126', done: false},
 		}))
 		const {wrapper, errors} = await mountQuickActions(null)
@@ -306,9 +306,9 @@ describe('QuickActions', () => {
 		await wrapper.get('input.input').setValue('CNF-126')
 		await flushPromises()
 
-		expect(sdk.tasksReadByIndex).toHaveBeenCalledWith({path: {project: 'CNF', index: 126}})
-		const taskRows = wrapper.findAllComponents({name: 'SingleTaskInlineReadonly'})
-		expect(taskRows.some(row => (row.props('task') as {title?: string} | undefined)?.title === 'Fix login redirect')).toBe(true)
+		expect(sdk.ticketsReadByIndex).toHaveBeenCalledWith({path: {project: 'CNF', index: 126}})
+		const ticketRows = wrapper.findAllComponents({name: 'SingleTicketInlineReadonly'})
+		expect(ticketRows.some(row => (row.props('ticket') as {title?: string} | undefined)?.title === 'Fix login redirect')).toBe(true)
 		expect(errors).toEqual([])
 	})
 
@@ -318,7 +318,7 @@ describe('QuickActions', () => {
 		await wrapper.get('input.input').setValue('just some words')
 		await flushPromises()
 
-		expect(sdk.tasksReadByIndex).not.toHaveBeenCalled()
+		expect(sdk.ticketsReadByIndex).not.toHaveBeenCalled()
 		expect(errors).toEqual([])
 	})
 })

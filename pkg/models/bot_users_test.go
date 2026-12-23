@@ -283,21 +283,21 @@ func TestBotUser_OwnerSerializedOnCreatedBy(t *testing.T) {
 		assert.Contains(t, string(j), `"bot_owner":{"id":21,`)
 		assert.NotContains(t, string(j), "user_bot_owner_a@example.com")
 	})
-	t.Run("task", func(t *testing.T) {
+	t.Run("ticket", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
 		defer s.Close()
 
-		created := &Task{Title: "bot task", ProjectID: 1, CreatedByID: 23, Index: 999}
+		created := &Ticket{Title: "bot ticket", ProjectID: 1, CreatedByID: 23, Index: 999}
 		_, err := s.Insert(created)
 		require.NoError(t, err)
 
-		task := &Task{ID: created.ID}
-		require.NoError(t, task.ReadOne(s, &user.User{ID: 1}))
-		require.NotNil(t, task.CreatedBy)
-		require.NotNil(t, task.CreatedBy.BotOwner)
-		assert.Equal(t, int64(21), task.CreatedBy.BotOwner.ID)
-		j, err := json.Marshal(task.CreatedBy)
+		ticket := &Ticket{ID: created.ID}
+		require.NoError(t, ticket.ReadOne(s, &user.User{ID: 1}))
+		require.NotNil(t, ticket.CreatedBy)
+		require.NotNil(t, ticket.CreatedBy.BotOwner)
+		assert.Equal(t, int64(21), ticket.CreatedBy.BotOwner.ID)
+		j, err := json.Marshal(ticket.CreatedBy)
 		require.NoError(t, err)
 		assert.Contains(t, string(j), `"bot_owner":{"id":21,`)
 	})
@@ -306,9 +306,9 @@ func TestBotUser_OwnerSerializedOnCreatedBy(t *testing.T) {
 		s := db.NewSession()
 		defer s.Close()
 
-		task := &Task{ID: 1}
-		require.NoError(t, task.ReadOne(s, &user.User{ID: 1}))
-		j, err := json.Marshal(task)
+		ticket := &Ticket{ID: 1}
+		require.NoError(t, ticket.ReadOne(s, &user.User{ID: 1}))
+		j, err := json.Marshal(ticket)
 		require.NoError(t, err)
 		assert.NotContains(t, string(j), "bot_owner")
 	})

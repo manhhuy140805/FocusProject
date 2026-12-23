@@ -9,13 +9,13 @@ import en from '@/i18n/lang/en.json'
 const i18n = createI18n({legacy: false, locale: 'en', messages: {en}})
 
 function mountWithDraft(draft: string) {
-	localStorage.setItem('editorDraft-task-comment-1', draft)
+	localStorage.setItem('editorDraft-ticket-comment-1', draft)
 	const text = ref('')
 	const Parent = defineComponent({
 		setup: () => () => h(TipTap, {
 			modelValue: text.value,
 			'onUpdate:modelValue': (v: string) => { text.value = v },
-			storageKey: 'task-comment-1',
+			storageKey: 'ticket-comment-1',
 		}),
 	})
 	return mount(Parent, {global: {plugins: [i18n]}, attachTo: document.body})

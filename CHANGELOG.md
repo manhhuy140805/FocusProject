@@ -23,14 +23,14 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 * *(backgrounds)* Cap the page number for the featured unsplash collection
 * *(backgrounds)* Clear backgrounds that point at files used elsewhere
 * *(caldav)* Reject non-VTODO and unparsable resources with 403 instead of 500
-* *(caldav)* Apply calendar-query filters to tasks
+* *(caldav)* Apply calendar-query filters to tickets
 * *(caldav)* Invalidate sync tokens after permanent deletion
 * *(caldav)* Build iCalendar output linearly, cap reminders and titles
 * *(caldav)* Only parse calendar bodies for PUT after access checks
 * *(caldav)* Render a resource's content once per request
 * *(caldav)* Answer requested props and multiget hrefs once
 * *(caldav)* Answer rejected bodies on unreadable projects with 404
-* *(caldav)* Answer task validation errors with 403 instead of 500
+* *(caldav)* Answer ticket validation errors with 403 instead of 500
 * *(cli)* Invalidate sessions when resetting a password directly
 * *(cli)* Discard events after a failed user deletion
 * *(colors)* Use colorblind-safe preset and random label colors
@@ -46,7 +46,7 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 * *(events)* Allow new handlers while draining
 * *(events)* Record link shares as doer on relation, attachment and comment events
 * *(export)* Only replace the export file pointer if it is unchanged
-* *(export)* Export related tasks as references
+* *(export)* Export related tickets as references
 * *(filters)* Treat search terms containing operator substrings as search
 * *(filters)* Omit filter expression from invalid filter HTTP error (#4306)
 * *(filters)* Measure filter nesting with the parser's own scanner
@@ -55,9 +55,9 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 * *(frontend)* Match go-datemath in the datemath evaluator
 * *(frontend)* Keep floating buttons above the bottom banners
 * *(frontend)* Render favorites project description as text
-* *(frontend)* Restore task cards to kanban boards
+* *(frontend)* Restore ticket cards to kanban boards
 * *(frontend)* Preserve distinct toasts with actions
-* *(frontend)* Show project trash details when opening a task
+* *(frontend)* Show project trash details when opening a ticket
 * *(frontend)* Synchronize reusable password fields with their model
 * *(frontend)* Avoid a fragment directive on the week-start selector
 * *(frontend)* Keep the shared clock independent of component hooks
@@ -66,9 +66,9 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 * *(gantt)* Memoize derived child dates to avoid exponential traversal
 * *(images)* Stop accepting TIFF uploads
 * *(images)* Limit the side length of decoded images
-* *(kanban)* Auto-scroll the board while dragging a task to off-screen buckets
+* *(kanban)* Auto-scroll the board while dragging a ticket to off-screen buckets
 * *(kanban)* Mark full buckets with an icon, not only red count
-* *(kanban)* Expand collapsed buckets while dragging a task over them
+* *(kanban)* Expand collapsed buckets while dragging a ticket over them
 * *(link-shares)* Hide creator emails in the share list
 * *(mail)* Only expose the mail queue once the mailer started and bound enqueueing
 * *(mcp)* Forward fields body argument on tools without projection
@@ -77,15 +77,15 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 * *(migration)* Don't reuse a stale OAuth code when migrating again
 * *(migration)* Explain blocked private planka hosts
 * *(migration)* Recreate webhooks table missing its core columns
-* *(migration)* Subscribe creators and assignees to their existing tasks
+* *(migration)* Subscribe creators and assignees to their existing tickets
 * *(migration)* Check filters.json item limit before decoding saved filters
-* *(migration)* Skip null positions and task buckets on import
+* *(migration)* Skip null positions and ticket buckets on import
 * *(migration)* Clean up stored import blobs when the import panics
-* *(migration)* Count views and per-view task positions in import item limit
+* *(migration)* Count views and per-view ticket positions in import item limit
 * *(migration)* Cap views per project on import
 * *(migration)* Mask credentials in urls of failed migration errors
 * *(migration)* Import repeated planka lists and cards only once
-* *(migration)* Cap planka names copied into every task and comment
+* *(migration)* Cap planka names copied into every ticket and comment
 * *(migration)* Reject repeated csv column mappings, cap labels per row
 * *(notifications)* Add type icons and restyle toasts like in-app messages
 * *(notifications)* Space toasts out and span them across mobile screens
@@ -102,10 +102,10 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 * *(projects)* Archive duplicates after copying attachments
 * *(projects)* Never take the background from a project create request
 * *(projects)* Only respread positions of projects the user can write
-* *(quick-actions)* Create the task instead of opening a lone search result
+* *(quick-actions)* Create the ticket instead of opening a lone search result
 * *(reminders)* Skip disabled subscribers
 * *(reminders)* Only remind subscribers
-* *(reminders)* Limit overdue task events to the recipient's projects
+* *(reminders)* Limit overdue ticket events to the recipient's projects
 * *(richtext)* Don't resolve mentions of other users' bots
 * *(richtext)* Bound the cells tables expand to during conversion
 * *(richtext)* Render markdown tables with minimal cell padding
@@ -118,21 +118,21 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 * *(shortcuts)* Respect Latin keyboard layouts
 * *(shortcuts)* Ignore keydown events that are not KeyboardEvents
 * *(subscriptions)* Subscribe creators and assignees regardless of project subscriptions
-* *(tasks)* Mark overdue dates with an icon, not only red text
-* *(tasks)* Drop the dash before due dates in task rows
-* *(tasks)* Only return positions of the task's own project views
-* *(tasks)* Expand shared subtasks only once in the project list
-* *(tasks)* Cap the number of tasks visited by the relation cycle check
-* *(tasks)* Only create import relations between tasks of the imported batch
-* *(tasks)* Recheck write permission when a task moved between check and locked update
-* *(tasks)* Preserve project trash details in task errors
-* *(tasks)* Recheck write permission under the row lock before deleting a task
-* *(tasks)* Recheck write permission and view fit under the row lock for bucket and position moves
-* *(tasks)* Recheck child writes and relation endpoints under row locks
-* *(tasks)* Lock views before tasks and recheck restores
-* *(tasks)* Keep the deleting user's data out of the task deleted event
+* *(tickets)* Mark overdue dates with an icon, not only red text
+* *(tickets)* Drop the dash before due dates in ticket rows
+* *(tickets)* Only return positions of the ticket's own project views
+* *(tickets)* Expand shared subtickets only once in the project list
+* *(tickets)* Cap the number of tickets visited by the relation cycle check
+* *(tickets)* Only create import relations between tickets of the imported batch
+* *(tickets)* Recheck write permission when a ticket moved between check and locked update
+* *(tickets)* Preserve project trash details in ticket errors
+* *(tickets)* Recheck write permission under the row lock before deleting a ticket
+* *(tickets)* Recheck write permission and view fit under the row lock for bucket and position moves
+* *(tickets)* Recheck child writes and relation endpoints under row locks
+* *(tickets)* Lock views before tickets and recheck restores
+* *(tickets)* Keep the deleting user's data out of the ticket deleted event
 * *(teams)* Only sync external team memberships of the current issuer
-* *(time-tracking)* Match task detail section header to related tasks
+* *(time-tracking)* Match ticket detail section header to related tickets
 * *(time-tracking)* Stop running timer at a backdated new timer's start
 * *(time-tracking)* End completed entries spanning a backdated timer's start
 * *(time-tracking)* Show running timer comment below its status
@@ -215,18 +215,18 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 * *(db)* Detect unaccent extension on postgres
 * *(db)* Make ILIKE accent-insensitive when unaccent is available
 * *(frontend)* Add balancedRows helper to split items into even rows
-* *(frontend)* Mark task done and go back with Shift+T
+* *(frontend)* Mark ticket done and go back with Shift+T
 * *(frontend)* Add datemath evaluator
 * *(frontend)* Render configurable legal links
 * *(frontend)* Show bot owner in bot badge tooltip
-* *(frontend)* Open task glance tooltip instantly right after another one closed
+* *(frontend)* Open ticket glance tooltip instantly right after another one closed
 * *(frontend)* Log and edit private time entries
-* *(frontend)* Support read-only task rows
-* *(frontend)* Add task trash queries and cache invalidation
+* *(frontend)* Support read-only ticket rows
+* *(frontend)* Add ticket trash queries and cache invalidation
 * *(frontend)* Show trashed time entries read-only
-* *(frontend)* Add the task trash page
-* *(frontend)* Offer undo after deleting a task
-* *(frontend)* Show task trash restore notices
+* *(frontend)* Add the ticket trash page
+* *(frontend)* Offer undo after deleting a ticket
+* *(frontend)* Show ticket trash restore notices
 * *(frontend)* Handle project count queries independently
 * *(frontend)* Add project trash queries and cache updates
 * *(frontend)* Add the project trash page
@@ -252,19 +252,19 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 * *(projects)* Exclude trashed projects from instance counts
 * *(projects)* Audit and announce permanent project deletion
 * *(projects)* Count trash and preserve other users deletions
-* *(pwa)* Register a share target for creating tasks
+* *(pwa)* Register a share target for creating tickets
 * *(quick-add-magic)* Parse spelled out relative dates like "in two weeks"
-* *(table)* Add quick-add task input below the table view
-* *(tasks)* Allow disabling AddTask autofocus
-* *(tasks)* Prefill quick add from home query params
-* *(tasks)* Record who moves tasks to trash
-* *(tasks)* Add task trash lifecycle and permissions
-* *(tasks)* Audit and announce task trash events
+* *(table)* Add quick-add ticket input below the table view
+* *(tickets)* Allow disabling AddTicket autofocus
+* *(tickets)* Prefill quick add from home query params
+* *(tickets)* Record who moves tickets to trash
+* *(tickets)* Add ticket trash lifecycle and permissions
+* *(tickets)* Audit and announce ticket trash events
 * *(time-tracking)* Show who tracked each time entry
 * *(time-tracking)* Hint when starting a timer backdates the running one
 * *(time-tracking)* Hint when a backdated timer ends completed entries
-* *(time-tracking)* Show and stop running timer on its task
-* *(time-tracking)* Preserve time logged against trashed tasks
+* *(time-tracking)* Show and stop running timer on its ticket
+* *(time-tracking)* Preserve time logged against trashed tickets
 * *(time-tracking)* Support entries without a container
 * *(user)* Attach bot owner to bot users in central loaders
 * *(user)* Lock account after 10 failed password attempts
@@ -275,7 +275,7 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 * *(webhooks)* Allow selecting all events or a whole event group
 * Add basic auth config for health endpoints ([f77a1f9](f77a1f9ea0eea523f8a99a4f63f0bd95c57edda2))
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * *(client)* Regenerate frontend client for time entry create docs
 * *(dev)* Run paseo worktree setup inside devenv
@@ -288,7 +288,7 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 * *(frontend)* Regenerate the identity preview API client
 * *(i18n)* Update translations via Crowdin
 * *(plugins)* Regenerate the yaegi symbols for the identity endpoints
-* Generate task trash client and plugin symbols ([75721bb](75721bb82e8ae8c0c2f8da7b61ae9d54eae6f1c9))
+* Generate ticket trash client and plugin symbols ([75721bb](75721bb82e8ae8c0c2f8da7b61ae9d54eae6f1c9))
 * Generate project trash client and plugin symbols ([d72e623](d72e623b7492226a789886f35cb0a346094a2bd9))
 * Mark generated frontend client as linguist-generated ([87e19fb](87e19fbbfd00ce2171bfb40d8f6f951b72360e8a))
 
@@ -301,10 +301,10 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 
 ### Performance
 
-* *(filters)* Look up matching tasks by id set when pruning filter kanban views
-* *(migration)* Check the imported task hierarchy for cycles once instead of per relation
+* *(filters)* Look up matching tickets by id set when pruning filter kanban views
+* *(migration)* Check the imported ticket hierarchy for cycles once instead of per relation
 * *(projects)* Insert rebuilt project ancestors in batches
-* *(tasks)* Index task relations by other task and kind
+* *(tickets)* Index ticket relations by other ticket and kind
 
 ### Refactor
 
@@ -313,7 +313,7 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 * *(frontend)* Share deleted-item attribution labels
 * *(frontend)* Share the view switch wrapper
 * *(frontend)* Handle project trash errors per query
-* *(frontend)* Share task and project trash notices
+* *(frontend)* Share ticket and project trash notices
 * *(frontend)* Share trash list actions and state
 * *(frontend)* Resolve the default view before delete navigation
 * *(frontend)* Share loaded-user guards for admin and TOTP settings
@@ -324,9 +324,9 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 * *(projects)* Build trash queries with the query builder
 * *(quick-add-magic)* Share number word parsing with repeat parser
 * *(routes)* Extract config-driven basic auth from metrics
-* *(tasks)* Extract hierarchy edge helper for the import cycle check
-* *(tasks)* Extract task view placement
-* *(tasks)* Extract locked write-permission recheck into lockTaskForWrite
+* *(tickets)* Extract hierarchy edge helper for the import cycle check
+* *(tickets)* Extract ticket view placement
+* *(tickets)* Extract locked write-permission recheck into lockTicketForWrite
 * *(time-tracking)* Extract elapsed timer into useElapsed
 * *(trash)* Share the retention setting
 * *(user)* Extract account lockout from TOTP failure handling
@@ -337,23 +337,23 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 
 * *(frontend)* Give the bottom banners the toast shadow
 * *(projects)* Simplify and format project trash code
-* *(tasks)* Format literals and trim comments
+* *(tickets)* Format literals and trim comments
 
 ### Testing
 
 * *(api)* Cover NUL rejection in comment bodies on v1 and v2
 * *(e2e)* Cover searching a filtered list view for a term containing "in"
 * *(e2e)* Cover linked identity login, retries and duplicate rejection
-* *(frontend)* Cover task trash and kanban undo
+* *(frontend)* Cover ticket trash and kanban undo
 * *(frontend)* Cover the OpenID callback login flow
-* *(kanban)* Wait for the task card to be actionable before dragging it off screen
+* *(kanban)* Wait for the ticket card to be actionable before dragging it off screen
 * *(openid)* Pin callback login behaviour with a signing mock IdP
 * *(openid)* Count code exchanges in the mock IdP
 * *(projects)* Cover purge retention and stored invariants
 * *(projects)* Share trash admin and webhook test setup
-* *(table)* Cover creating tasks from the table view
-* *(tasks)* Grant write access where tests move tasks out of unwritable projects
-* *(tasks)* Cover race move to writable project and bulk update race
+* *(table)* Cover creating tickets from the table view
+* *(tickets)* Grant write access where tests move tickets out of unwritable projects
+* *(tickets)* Cover race move to writable project and bulk update race
 * *(user)* Assert lockout event and notification
 * Pin error values for filter nesting and relation hierarchy limits ([294aad0](294aad055f407ddcd4913d94cb43e6253d5af904))
 
@@ -418,9 +418,9 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 * *(files)* Store local blobs 0600 in 0700 directories
 * *(files)* Drop the file row when storing its content fails
 * *(filters)* Hint at && and || when a filter value contains and/or
-* *(filters)* Populate task cache in filter view cron
+* *(filters)* Populate ticket cache in filter view cron
 * *(frontend)* Show 'just now' for timestamps within the last minute
-* *(frontend)* Cache created tasks with their view position
+* *(frontend)* Cache created tickets with their view position
 * *(frontend)* Close project settings dialogs opened without history
 * *(frontend)* Apply the history fallback to the remaining route dialogs
 * *(frontend)* Stop color picker from echoing model changes as updates
@@ -439,8 +439,8 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 * *(kanban)* Retry a cover once when the server is busy
 * *(kanban)* Cap manual buckets at 100 per view
 * *(kanban)* Reject bucket actions through another view's url
-* *(kanban)* Only move tasks into buckets of their own project's view
-* *(kanban)* Never dispatch the task object bound from a bucket move body
+* *(kanban)* Only move tickets into buckets of their own project's view
+* *(kanban)* Never dispatch the ticket object bound from a bucket move body
 * *(ldap)* Match legacy group members against the ldap username
 * *(ldap)* Keep the login when storing the synced avatar fails
 * *(migration)* Skip indexes on mysql text columns instead of aborting
@@ -469,7 +469,7 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 * *(quick-add-magic)* Do not parse date ranges as due date
 * *(reactions)* Never return a null user in a reaction list
 * *(reactions)* Remove reactions whose user does not exist
-* *(reminders)* Exclude bot users from task reminder recipients
+* *(reminders)* Exclude bot users from ticket reminder recipients
 * *(reminders)* Skip overdue webhook events when no webhook subscribes to them
 * *(reminders)* Keep dispatching overdue events to plugin listeners
 * *(routes)* Log route template instead of raw request URI
@@ -478,13 +478,13 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 * *(sentry)* Handle cyclic objects when redacting events
 * *(sentry)* Only report resource load failures from our own origin
 * *(systemd)* Set UMask=0077 in vikunja.service
-* *(tasks)* Strip the leading # from hex_color before saving an update
-* *(tasks)* Don't clear assignees on bulk updates that don't name them
-* *(tasks)* Don't clear reminders on bulk updates that don't name them
-* *(tasks)* Don't change favorites on bulk updates that don't name them
-* *(tasks)* Reject bulk updates without fields
-* *(tasks)* Clamp day when advancing a monthly repeating task by one month (#4107)
-* *(tasks)* Dedup task ids in bulk update
+* *(tickets)* Strip the leading # from hex_color before saving an update
+* *(tickets)* Don't clear assignees on bulk updates that don't name them
+* *(tickets)* Don't clear reminders on bulk updates that don't name them
+* *(tickets)* Don't change favorites on bulk updates that don't name them
+* *(tickets)* Reject bulk updates without fields
+* *(tickets)* Clamp day when advancing a monthly repeating ticket by one month (#4107)
+* *(tickets)* Dedup ticket ids in bulk update
 * *(teams)* Ignore client-set external_id on team create and update
 * *(teams)* Require membership for team self-removal
 * *(time-tracking)* Start timer at chosen start time
@@ -504,7 +504,7 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 * *(veans)* Request renamed bucket permission keys for bot tokens
 * *(views)* Reject bucket configurations without a filter
 * *(views)* Cap filter bucket configurations at 50
-* *(webhooks)* Route task events by the stored task and load payloads as the webhook creator
+* *(webhooks)* Route ticket events by the stored ticket and load payloads as the webhook creator
 * *(webhooks)* Require project write access to list webhook targets
 * *(webhooks)* Derive user- vs project-level webhooks from the route, never the body
 * Use vite default build target ([0437395](04373954353c22b78f552044ad551e1407a92f24))
@@ -549,13 +549,13 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 
 ### Features
 
-* *(api)* Return per-view positions from task create
+* *(api)* Return per-view positions from ticket create
 * *(attachments)* Encode opaque previews as jpeg
 * *(attachments)* Add a repair command for the previews older versions left in keyvalue
 * *(attachments)* Fail a v2 preview request that cannot produce a preview
 * *(attachments)* Serve v2 previews from their own route
 * *(attachments)* Always return the original from the v2 download route
-- **BREAKING**: the v2 attachment download route ignores preview_size. Request previews from GET /tasks/{task}/attachments/{attachment}/preview?size= instead.
+- **BREAKING**: the v2 attachment download route ignores preview_size. Request previews from GET /tickets/{ticket}/attachments/{attachment}/preview?size= instead.
 * *(auth)* Sync provider avatars in the background after login
 * *(avatar)* Store every avatar as a centered square
 - **BREAKING**: store every avatar as a centered square
@@ -576,16 +576,16 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 * *(time-tracking)* Add formatTimeRange helper
 * *(time-tracking)* Show date in time entry list
 * *(veans)* Store frontend url in .veans.yml
-* *(veans)* Include web ui url in task output
-* *(veans)* Teach agents to reference tasks as pill links
+* *(veans)* Include web ui url in ticket output
+* *(veans)* Teach agents to reference tickets as pill links
 * *(veans)* Backfill frontend_url in existing .veans.yml
 * *(veans)* Add trust store and gate for server origins
 * *(veans)* Trust the server typed during init
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * *(ci)* Bump golangci-lint to v2.14.0
-* *(frontend)* Regenerate API client for bulk task fields doc
+* *(frontend)* Regenerate API client for bulk ticket fields doc
 * *(frontend)* Regenerate API client for filter docs
 * *(frontend)* Regenerate api client
 * *(i18n)* Update translations via Crowdin
@@ -643,7 +643,7 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 
 ### Bug Fixes
 
-* *(a11y)* Open task datepickers when activating date fields
+* *(a11y)* Open ticket datepickers when activating date fields
 * *(a11y)* Focus the first date shortcut with a visible ring
 * *(a11y)* Support keyboard navigation and confirmation in date shortcuts
 * *(a11y)* Keep loading buttons focusable instead of natively disabling them
@@ -717,9 +717,9 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 * *(editor)* Narrow DOM targets and checkbox click events
 * *(editor)* Keep double-clicked text in place and put the cursor there
 * *(errors)* Update the attachment size webtest and yaegi symbols for the moved codes
-* *(feeds)* Set target on task assigned notifications in atom feed
+* *(feeds)* Set target on ticket assigned notifications in atom feed
 * *(files)* Map ErrFileDoesNotExist to a 404 http error
-* *(files)* Move ErrCodeFileIsTooLarge off the task sort param code
+* *(files)* Move ErrCodeFileIsTooLarge off the ticket sort param code
 - **BREAKING**: uploading a file larger than the configured limit now returns 4035 instead of 4013.
 * *(filters)* Keep date filter boundaries inside the driver's year range
 * *(filters)* Highlight unquoted date, label and project values
@@ -769,11 +769,11 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 * *(frontend)* Don't report broken images inside user content
 * *(frontend)* Hold sidebar project list updates until a drag ends
 * *(frontend)* Handle the pop sound play() rejection (#4030)
-* *(frontend)* Delay task loading spinners for fast requests
+* *(frontend)* Delay ticket loading spinners for fast requests
 * *(frontend)* Delay project, filter, sharing and time entry spinners
 * *(frontend)* Delay spinners inside shared input and card components
-* *(frontend)* Keep kanban add-task input disabled while the create is in flight
-* *(frontend)* Delay task detail partial and quick actions spinners
+* *(frontend)* Keep kanban add-ticket input disabled while the create is in flight
+* *(frontend)* Delay ticket detail partial and quick actions spinners
 * *(frontend)* Delay webhook, sharing and project background spinners
 * *(frontend)* Delay admin, team, label and session spinners
 * *(frontend)* Hide token creation on disabled bots
@@ -786,19 +786,19 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 * *(i18n)* Type lowercase Day.js locale keys
 * *(i18n)* Pass typed interpolation objects and plural counts
 * *(i18n)* Derive the message schema from English translations
-* *(import)* Create imported tasks in one batch with preserved indexes
+* *(import)* Create imported tickets in one batch with preserved indexes
 * *(inputs)* Retain numeric multiselect result indexes
 * *(inputs)* Type emoji picker component and element refs
-* *(kanban)* Do not crash when moving a task into a bucket that is not loaded
-* *(kanban)* Resolve the moved task by its id when dropping it
+* *(kanban)* Do not crash when moving a ticket into a bucket that is not loaded
+* *(kanban)* Resolve the moved ticket by its id when dropping it
 * *(kanban)* Resolve the moved bucket by its id when dropping it
 * *(kanban)* Don't write a bucket update into a board that was replaced
-* *(kanban)* Keep bucket footer out of the task scroll container
-* *(kanban)* Keep the add task button under the bucket content (#3888)
-* *(kanban)* Move tasks into saved filter done bucket when done elsewhere
+* *(kanban)* Keep bucket footer out of the ticket scroll container
+* *(kanban)* Keep the add ticket button under the bucket content (#3888)
+* *(kanban)* Move tickets into saved filter done bucket when done elsewhere
 * *(kanban)* Type drag events timers and debug flag
-* *(labels)* Remove task associations when deleting a label
-* *(list)* Resolve the dropped task by its id when saving its position
+* *(labels)* Remove ticket associations when deleting a label
+* *(list)* Resolve the dropped ticket by its id when saving its position
 * *(mage)* Create the frontend dist placeholder for test and worktree targets
 * *(mage)* Run webtests in test:filter instead of silently skipping them
 * *(metrics)* Don't log an error for every unauthenticated request
@@ -814,7 +814,7 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 * *(migration)* Move zip/empty file error codes off the api token codes
 - **BREAKING**: a failed import now returns 14011 instead of 14001 and 14012 instead of 14002.
 * *(migration)* Return 400 instead of 500 for broken vikunja exports
-* *(migration)* Preserve todoist task descriptions (#3819)
+* *(migration)* Preserve todoist ticket descriptions (#3819)
 * *(migration)* Leave subscriptions unique index to its dedupe migration
 * *(migration)* Answer 412 instead of 500 when a migration claim collides
 * *(migration)* Judge an abandoned claim by a heartbeat, not by start time
@@ -823,7 +823,7 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 * *(migration)* Run file imports in the background
 * *(migration)* Keep a queued import upload out of the storage quota
 * *(migration)* Remove the partial blob of a failed import upload write
-* *(migration)* Clean up label_tasks rows orphaned by deleted labels
+* *(migration)* Clean up label_tickets rows orphaned by deleted labels
 * *(migration)* Route Trello API requests through the outgoing client
 * *(multiselect)* Keep multiple value an array while a create is pending
 * *(notifications)* Narrow unknown errors without crashing
@@ -842,7 +842,7 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 * *(quick-actions)* Handle a null current project
 * *(quick-actions)* Type keyboard shortcut events
 * *(ratelimit)* Don't log an error for unauthenticated requests
-* *(reminders)* Skip inactive assignees when collecting task users
+* *(reminders)* Skip inactive assignees when collecting ticket users
 * *(reminders)* Show due reminders in notifications without email
 * *(restore)* Restore empty json column values as NULL
 * *(restore)* Convert numeric bools when restoring into postgres
@@ -866,27 +866,27 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 * *(sharing)* List what is deleted when removing project access
 * *(sharing)* Call the shared entity a project in the remove dialog
 * *(shortcuts)* Narrow event targets and type test listeners
-* *(table)* Show priorities for completed tasks
+* *(table)* Show priorities for completed tickets
 * *(table)* Preserve sort field types when filtering columns
-* *(task)* Tolerate partial tasks when preparing a task for the api
-* *(task)* Do not replace the related tasks of the task being saved
-* *(task)* Type the related task entries in processModel
-* *(task)* Remove duplicate close button in task detail modal
-* *(task)* Make modal close button readable on task card
-* *(task)* Cancel the debounced scroll-container lookup when the detail view unmounts
-* *(tasks)* Stop mapTasksDeep from descending into the updated task
-* *(tasks)* Keep cached related tasks one level deep like the API
-* *(tasks)* Retain inferred task draft defaults
-* *(tasks)* Type optional task color styles
-* *(tasks)* Keep id as the final sort tie-breaker
-* *(tasks)* Narrow caught task creation errors
-* *(tasks)* Handle absent bucket and deferred date values
-* *(tasks)* Handle absent repeat task values
-* *(tasks)* Type task links and guard optional list fields
-* *(tasks)* Align overview date and event types
-* *(tasks)* Preserve detail draft types and narrow history state
-* *(tasks)* Return no tasks when a search has no project scope
-* *(tasks)* Skip position recalculation for views without projects
+* *(ticket)* Tolerate partial tickets when preparing a ticket for the api
+* *(ticket)* Do not replace the related tickets of the ticket being saved
+* *(ticket)* Type the related ticket entries in processModel
+* *(ticket)* Remove duplicate close button in ticket detail modal
+* *(ticket)* Make modal close button readable on ticket card
+* *(ticket)* Cancel the debounced scroll-container lookup when the detail view unmounts
+* *(tickets)* Stop mapTicketsDeep from descending into the updated ticket
+* *(tickets)* Keep cached related tickets one level deep like the API
+* *(tickets)* Retain inferred ticket draft defaults
+* *(tickets)* Type optional ticket color styles
+* *(tickets)* Keep id as the final sort tie-breaker
+* *(tickets)* Narrow caught ticket creation errors
+* *(tickets)* Handle absent bucket and deferred date values
+* *(tickets)* Handle absent repeat ticket values
+* *(tickets)* Type ticket links and guard optional list fields
+* *(tickets)* Align overview date and event types
+* *(tickets)* Preserve detail draft types and narrow history state
+* *(tickets)* Return no tickets when a search has no project scope
+* *(tickets)* Skip position recalculation for views without projects
 * *(teams)* Order team list by relevance and id before paginating
 * *(teams)* Clamp an out-of-range team list page
 * *(test)* Rebuild project_ancestors when the testing API resets projects
@@ -898,7 +898,7 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 * *(types)* Import reactive value types from Vue
 * *(ui)* Avoid expanding icon unions in prop defaults
 * *(ui)* Register buttons without expanding component unions
-* *(upcoming)* Reload tasks when date filter toggles change
+* *(upcoming)* Reload tickets when date filter toggles change
 * *(user)* Move ErrCodeOpenIDCustomScopeMalformed off the username code
 - **BREAKING**: a malformed OIDC custom scope now returns 1038 instead of 1022.
 * *(user)* Give ErrCodeTOTPPasscodeUsed a unique error code
@@ -914,21 +914,21 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 * *(utils)* Stop exempting direct requests to the proxy address from the SSRF guard
 * *(validation)* Parse v2 request body errors
 * *(views)* Preserve saved sort restoration during navigation
-* *(views)* Load tasks after restoring the saved query
+* *(views)* Load tickets after restoring the saved query
 * *(webhooks)* Add stable id ordering to Webhook.ReadAll
 * *(websocket)* Type the first-connection timer so clearTimeout accepts it
 * *(websocket)* Check the session and close sockets on revocation
 * *(websocket)* Refresh an expired token before reconnecting
 * Don't report failed webhook deliveries to sentry ([8dcd71d](8dcd71db73ebc7466b0a00fb49b0742ed9910a9a))
 * Return 404 instead of 500 when a stored file is missing from disk ([fe52d4e](fe52d4e23ee41975a8caea33c6ebedb2e2a8eb89))
-* Fall back to full recalculation when updating a task position ([2069759](206975997f2301fd1ae183ac9cbdf63e26901ac5))
+* Fall back to full recalculation when updating a ticket position ([2069759](206975997f2301fd1ae183ac9cbdf63e26901ac5))
 * Unwrap wrapped domain errors in the http error handler ([c7bd8ba](c7bd8ba20912af3f083cd2d4be031a3690bf095c))
 * Unwrap wrapped domain errors in attachment upload results ([79083df](79083df2ea9dd21559184ff614d8a1771d206eac))
-* Lock project views before writing task positions on create ([d20d4da](d20d4da86797f10bf36ef49b9f37d21dd6dd4546))
-* Lock project views before writing task positions on update and delete ([2a0f16a](2a0f16a96770c08283cc1f5aa6c1934b6fd12494))
-* Lock project views before writing task positions in saved filter sync ([33e82a9](33e82a956d49c1e0e69c78c32abf8b3b37128fea))
-* Lock project views before deleting a project's task positions ([a9a9945](a9a9945bc88a18c7818c521c8ded47424bd7f8bc))
-* Lock views before repairing task positions ([72844bf](72844bf71587d75aa72e492c3d9c3c09d03d6b91))
+* Lock project views before writing ticket positions on create ([d20d4da](d20d4da86797f10bf36ef49b9f37d21dd6dd4546))
+* Lock project views before writing ticket positions on update and delete ([2a0f16a](2a0f16a96770c08283cc1f5aa6c1934b6fd12494))
+* Lock project views before writing ticket positions in saved filter sync ([33e82a9](33e82a956d49c1e0e69c78c32abf8b3b37128fea))
+* Lock project views before deleting a project's ticket positions ([a9a9945](a9a9945bc88a18c7818c521c8ded47424bd7f8bc))
+* Lock views before repairing ticket positions ([72844bf](72844bf71587d75aa72e492c3d9c3c09d03d6b91))
 
 ### Dependencies
 
@@ -1029,7 +1029,7 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 * *(agents)* Cover shared helper PRs, stack layers and i18n-safe renames
 * *(agents)* Apply the one-entry-per-line literal rule to frontend code
 * *(agents)* Record the v2 error shape, response normalization and patch-only boards
-* *(agents)* Add e2e cache, drag fixture and sdk mock rules from the task migration review
+* *(agents)* Add e2e cache, drag fixture and sdk mock rules from the ticket migration review
 * *(agents)* Fixup targets, cascade rebases and pre-merge squash for stacks
 * *(agents)* Point secret-bearing mutations at useSecretMutation
 * *(agents)* Describe the generated-client frontend conventions
@@ -1056,7 +1056,7 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 * *(admin)* Show the capped-results hint in the admin pickers
 * *(admin)* Show the capped-results hint in the admin project owner filter
 * *(api)* Generate canonical v2 frontend client
-* *(api)* Redirect historical task indexes on v2
+* *(api)* Redirect historical ticket indexes on v2
 * *(api)* Read the current user's general settings on v2
 * *(api-tokens)* Verify tokens by indexed sha256 instead of pbkdf2
 * *(api-tokens)* Add the mcp:access scope and permission helpers
@@ -1074,7 +1074,7 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 * *(frontend)* Filter and sort the admin project list
 * *(frontend)* Add useDelayedLoading composable
 * *(gantt)* Show tooltip with full title on bars too narrow for their label
-* *(i18n)* Add section headings for the overdue tasks mail
+* *(i18n)* Add section headings for the overdue tickets mail
 * *(invites)* Add admin-managed user invite links
 * *(license)* Add user_invites feature
 * *(link-sharing)* Add generated queries and share helpers
@@ -1096,15 +1096,15 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 * *(project-sharing)* Add generated membership queries and mutations
 * *(projects)* Maintain a project_ancestors closure table
 * *(queries)* Support optimistic updates in contextMutationOptions
-* *(quick-add)* Set first due date for repeating tasks without a date
-* *(reminders)* Track whether a task user is an assignee
+* *(quick-add)* Set first due date for repeating tickets without a date
+* *(reminders)* Track whether a ticket user is an assignee
 * *(reminders)* Split overdue mail into assigned and followed sections
 * *(routes)* Serve the MCP endpoint at /api/v2/mcp
 * *(sentry)* Derive a stable fingerprint from an error
 * *(settings)* Add MCP tokens and client connection guides
-* *(task)* Improve relation task search results (#3711)
-* *(tasks)* Add task index counters and historical aliases
-* *(tasks)* Allocate task indexes from the per-project counter
+* *(ticket)* Improve relation ticket search results (#3711)
+* *(tickets)* Add ticket index counters and historical aliases
+* *(tickets)* Allocate ticket indexes from the per-project counter
 * *(teams)* Add generated queries and fenced membership mutations
 * *(tokens)* Support supplied routes and locked permissions
 * *(ui)* Add a bottom sheet variant to Modal
@@ -1114,7 +1114,7 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 * *(websocket)* Re-authenticate open sockets with a renewed token
 * Add /.well-known/change-password redirect ([5cb2838](5cb283802452ee1baf69e83686eaaee279740574))
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * *(ai)* Make vikunja skills generally available
 * *(client)* Regenerate for the user settings read and patch
@@ -1138,7 +1138,7 @@ All releases can be found on https://code.vikunja.io/vikunja/releases.
 * *(other)* Update auth.go
 * *(other)* [skip ci] Updated swagger docs
 * *(other)* [skip ci] Updated yaegi symbols
-* *(other)* Keep TaskModel.created and updated as plain Dates
+* *(other)* Keep TicketModel.created and updated as plain Dates
 * *(other)* Refactor comment for NewReadSession function
 
 Updated the comment for NewReadSession to clarify its behavior regarding transaction handling and connection pooling.
@@ -1151,14 +1151,14 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(db)* Default connection lifetime 30 min instead of 10 s
 * *(db)* Match the leading SQL keyword without regexps
 * *(db)* Scan WITH statements for write verbs without a regexp
-* *(db)* Memoize single-row task, project and user lookups per session
+* *(db)* Memoize single-row ticket, project and user lookups per session
 * *(db)* Read handlers and token auth run without a transaction
 * *(log)* Skip formatting database log lines the level would drop
 * *(projects)* Store the parent of top-level projects as null
 * *(projects)* Partial index on parent_project_id for child projects (#3777)
 * *(projects)* Resolve project access and ancestors through project_ancestors
 * *(subscriptions)* Bind entity and user ids as parameters instead of literals (#3776)
-* *(tasks)* Index (project_id, done, due_date) instead of (done, due_date)
+* *(tickets)* Index (project_id, done, due_date) instead of (done, due_date)
 
 ### Refactor
 
@@ -1178,7 +1178,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(api-tokens)* Delete legacy resource stack
 * *(api-tokens)* Query token lists page by page
 * *(api-tokens)* Paginate the token settings and bot token lists
-* *(api-v2)* Rename the projecttask path parameter to task
+* *(api-v2)* Rename the projectticket path parameter to ticket
 * *(attachments)* Add generated queries and cache mutations
 * *(attachments)* Switch consumers to generated types (mechanical)
 * *(attachments)* Activate query-owned uploads and previews
@@ -1233,7 +1233,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(export)* Delete the legacy export service
 * *(filters)* Reopen the date picker instead of ignoring clicks
 * *(frontend)* Migrate labels to v2 client
-* *(frontend)* Consolidate task identifier display
+* *(frontend)* Consolidate ticket identifier display
 * *(frontend)* Use UserAvatar in User.vue
 * *(frontend)* Use UserAvatar in Comments.vue
 * *(frontend)* Use UserAvatar in the app header
@@ -1245,7 +1245,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(frontend)* Pass raw loading flags to self-delaying components
 * *(frontend)* Drop the repeated rate limit check around ApiConfig
 * *(gantt)* Replace the flatpickr range input with DateRangeInput
-* *(helpers)* Extract getScrollParent from task detail view
+* *(helpers)* Extract getScrollParent from ticket detail view
 * *(humabridge)* Export the echo-context accessor
 * *(kanban)* Add bucket mutations and scoped pagination
 * *(labels)* Move cache writes into mutation options
@@ -1262,7 +1262,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(migrators)* Use generated credential body (mechanical)
 * *(migrators)* Subscribe views and background polling to v2 queries
 * *(migrators)* Remove legacy migration services
-* *(models)* Load tasks by id through the memoized GetTaskByIDSimple
+* *(models)* Load tickets by id through the memoized GetTicketByIDSimple
 * *(models)* Drop the unused GetProjectsByIDs
 - **BREAKING**: drop the unused GetProjectsByIDs
 * *(multiselect)* Give the create option its own slot
@@ -1302,7 +1302,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(queries)* Let comments and time entries use the server page size
 * *(reactions)* Add generated mutations and immutable updates
 * *(reactions)* Switch consumers to generated types (mechanical)
-* *(reactions)* Reconcile task reactions without refetching
+* *(reactions)* Reconcile ticket reactions without refetching
 * *(reactions)* Delete legacy reaction layers
 * *(saved-filters)* Migrate saved filters to v2 client
 * *(saved-filters)* Fence saved filter mutations through contextMutationOptions
@@ -1319,27 +1319,27 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(sharing)* Add a shared list for user and team project shares
 * *(sharing)* Add user and team sharing components
 * *(sharing)* Remove UserTeam component
-* *(subscriptions)* Toggle project and task subscriptions through v2
-* *(subscriptions)* Move task subscriptions into query mutations
+* *(subscriptions)* Toggle project and ticket subscriptions through v2
+* *(subscriptions)* Move ticket subscriptions into query mutations
 * *(subscriptions)* Switch to generated fields (mechanical)
-* *(subscriptions)* Remove adapters and wire task mutations
+* *(subscriptions)* Remove adapters and wire ticket mutations
 * *(subscriptions)* Delete legacy subscription model and type
-* *(tasks)* Use the native picker for due dates, reminders and postponing
-* *(tasks)* Create quick-add labels through the label mutation
-* *(tasks)* Extract task domain helpers
-* *(tasks)* Add task and board query definitions
-* *(tasks)* Reconcile task detail list and board caches
-* *(tasks)* Add generated task mutations and optimistic moves
-* *(tasks)* Switch consumers to generated types (mechanical)
-* *(tasks)* Activate query-owned tasks and boards
-* *(tasks)* Retire legacy task and kanban stacks
-* *(tasks)* Extract quick-add orchestration into useQuickAddTask
-* *(tasks)* Switch quick-add consumers to useQuickAddTask
-* *(tasks)* Give each task consumer the mutations it triggers
-* *(tasks)* Let task rows own only the mutations they trigger
-* *(tasks)* Remove the useTaskActions facade
-* *(tasks)* Opt task reads out of the global error toast
-* *(tasks)* Remove unused Zod repeat schema
+* *(tickets)* Use the native picker for due dates, reminders and postponing
+* *(tickets)* Create quick-add labels through the label mutation
+* *(tickets)* Extract ticket domain helpers
+* *(tickets)* Add ticket and board query definitions
+* *(tickets)* Reconcile ticket detail list and board caches
+* *(tickets)* Add generated ticket mutations and optimistic moves
+* *(tickets)* Switch consumers to generated types (mechanical)
+* *(tickets)* Activate query-owned tickets and boards
+* *(tickets)* Retire legacy ticket and kanban stacks
+* *(tickets)* Extract quick-add orchestration into useQuickAddTicket
+* *(tickets)* Switch quick-add consumers to useQuickAddTicket
+* *(tickets)* Give each ticket consumer the mutations it triggers
+* *(tickets)* Let ticket rows own only the mutations they trigger
+* *(tickets)* Remove the useTicketActions facade
+* *(tickets)* Opt ticket reads out of the global error toast
+* *(tickets)* Remove unused Zod repeat schema
 * *(teams)* Use generated team types and fields (mechanical)
 * *(teams)* Read live memberships and preserve edit drafts
 * *(teams)* Move team selectors to query subscriptions
@@ -1374,9 +1374,9 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(webhooks)* Remove legacy resource stack
 * *(webhooks)* Key the webhook list by page instead of fetching every page
 * *(websocket)* Reconcile server events through query mutations
-* *(websocket)* Connect task and timer cache events
+* *(websocket)* Connect ticket and timer cache events
 * *(websocket)* Track connection state as a single status
-* Split deleteStaleFilterTasks into collect and delete ([7c11e71](7c11e71430b5afba59b564eb07755c688de948d4))
+* Split deleteStaleFilterTickets into collect and delete ([7c11e71](7c11e71430b5afba59b564eb07755c688de948d4))
 
 ### Styling
 
@@ -1432,7 +1432,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(frontend)* Assert the archive modal keeps its document title
 * *(frontend)* Type the api token create mock parameter
 * *(frontend)* Cover UserAvatar and avatar cache invalidation
-* *(frontend)* Wait for the delayed task row spinner
+* *(frontend)* Wait for the delayed ticket row spinner
 * *(kanban)* Cover saving the position of a dropped bucket
 * *(kanban)* Cover bucket paging and metadata updates
 * *(link-sharing)* Cover cached shares and view-specific URLs
@@ -1450,10 +1450,10 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(projects)* Insert raw test projects through one helper that writes their ancestors
 * *(queries)* Pin optimistic and toast fencing for contextMutationOptions
 * *(ratelimit)* Align basic auth rate limit webtests to a fresh window
-* *(reactions)* Pin generated requests and task cache updates
+* *(reactions)* Pin generated requests and ticket cache updates
 * *(reminders)* Exercise the subscriber pass in the IsAssignee test
 * *(reminders)* Include reminders exactly at the cron tick
-* *(reminders)* Exclude notifications for completed tasks
+* *(reminders)* Exclude notifications for completed tickets
 * *(richtext)* Detect capitalization-only edits
 * *(richtext)* Normalize CRLF in code blocks
 * *(saved-filters)* Cover editing and deleting a saved filter end to end
@@ -1463,14 +1463,14 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(sessions)* Cover paging and revoking the last row of a page
 * *(settings)* Pin cache ownership and persisted preferences
 * *(settings)* Cover a setting changed elsewhere while the form is open
-* *(subscriptions)* Pin task subscription cache updates
-* *(tasks)* Pin extracted task domain behavior
-* *(tasks)* Pin query scope and board pagination
-* *(tasks)* Cover reconciliation across task caches
-* *(tasks)* Pin mutation writes rollback and partial bulk results
-* *(tasks)* Verify query-backed consumers and navigation
-* *(tasks)* Verify v2 writes and persisted board edits
-* *(tasks)* Pin the loading state of a task list row
+* *(subscriptions)* Pin ticket subscription cache updates
+* *(tickets)* Pin extracted ticket domain behavior
+* *(tickets)* Pin query scope and board pagination
+* *(tickets)* Cover reconciliation across ticket caches
+* *(tickets)* Pin mutation writes rollback and partial bulk results
+* *(tickets)* Verify query-backed consumers and navigation
+* *(tickets)* Verify v2 writes and persisted board edits
+* *(tickets)* Pin the loading state of a ticket list row
 * *(teams)* Cover pagination membership and cache lifecycle
 * *(teams)* Verify member changes and preserve open drafts
 * *(teams)* Pin paged list and first-page search requests
@@ -1505,7 +1505,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(a11y)* Announce the description save state
 * *(a11y)* Give password fields a prose placeholder
 * *(a11y)* Label the link share password fields
-* *(api)* Enforce token scopes for task expansions
+* *(api)* Enforce token scopes for ticket expansions
 * *(api tokens)* Don't audit autopatch's internal dispatch legs
 * *(api/v1)* Validate the email update body and report the mailer-dependent message
 * *(api/v2)* Don't require read_one for autopatch's internal GET
@@ -1520,14 +1520,14 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(auth)* Reject bot accounts during OIDC fallback
 * *(auth)* Hide enabled totp secrets
 * *(button)* Restore shadow and wrap prop defaults
-* *(caldav)* Don't duplicate a task when a client PUTs a stale href
+* *(caldav)* Don't duplicate a ticket when a client PUTs a stale href
 * *(caldav)* Keep pseudo collection hrefs and reads inside their own collection
 * *(caldav)* Let the permission check decide what a collection accepts
 * *(caldav)* Force a full resync for pseudo collections
 * *(caldav)* Stop advertising writes clients cannot make
-* *(caldav)* Encode task uids in hrefs instead of interpolating them raw (#3560)
+* *(caldav)* Encode ticket uids in hrefs instead of interpolating them raw (#3560)
 * *(caldav)* Stop answering requests out of process-wide state
-* *(caldav)* Authorize task relations
+* *(caldav)* Authorize ticket relations
 * *(ci)* Bump LLM-action fork pin to root-container fix (#3430)
 * *(ci)* Set repo for auto-merge label workflow via env
 * *(ci)* Restore preview builds for fork PRs behind an approval gate
@@ -1548,7 +1548,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(files)* Bound S3 storage calls with the caller's context
 * *(filters)* Bound expression complexity
 * *(frontend)* Keep focus in the multiselect input after selecting an option
-* *(frontend)* Don't duplicate subtasks as top-level rows in saved filter list views
+* *(frontend)* Don't duplicate subtickets as top-level rows in saved filter list views
 * *(frontend)* Show confirmation notice when registration requires email verification
 * *(frontend)* Don't overlap project color with drag handle on touch capable desktops
 * *(frontend)* Redeem email confirmation link while logged in
@@ -1576,7 +1576,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(migration)* Don't fail todoist migration on undownloadable attachments
 * *(migration)* Map exported assignees to the importing user instead of failing
 * *(migration)* Don't panic on events for unregistered migrators
-* *(migration)* Keep imported tasks done when they are placed in an imported bucket
+* *(migration)* Keep imported tickets done when they are placed in an imported bucket
 * *(migration)* Cascade archived state to descendants on structure import
 * *(migration)* Serialize imports per user
 * *(migration)* Cap csv rows while decoding
@@ -1585,7 +1585,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(migration)* Reload conflicting claims after rollback
 * *(modal)* Make the fullscreen variant closable on every viewport
 * *(notifications)* Retry subscriber notifications instead of dropping them on error
-* *(notifications)* Include the project prefix in task identifiers (#3538)
+* *(notifications)* Include the project prefix in ticket identifiers (#3538)
 * *(openid)* Pin token endpoint auth method instead of probing (#3607)
 * *(packaging)* Restart the service on package upgrades
 * *(packaging)* Run the postinstall script on apk and arch upgrades
@@ -1619,17 +1619,17 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(sharing)* Restrict team attachment visibility
 * *(static)* Don't unescape already-decoded request paths (#3437)
 * *(subscriptions)* Don't let implicit subscribes lift an explicit opt-out
-* *(tasks)* Don't wrap reminders into the past when repeating from current date
-* *(tasks)* Keep task attribute icons on the same line as a wrapped title
-* *(tasks)* Vertically center the assignee avatar in the task row
-* *(tasks)* Center color bubble, label tag and avatar on the task row line
-* *(tasks)* Remove double spacing between assignee avatar and username
-* *(tasks)* Scope saved filter view updates to filters that can see the task
-* *(tasks)* Hide assignee email addresses
-* *(tasks)* Authorize both sides of relation deletion
-* *(tasks)* Restrict subtask expansion by access
-* *(tasks)* Require access for favorites
-* *(tasks)* Validate position target views
+* *(tickets)* Don't wrap reminders into the past when repeating from current date
+* *(tickets)* Keep ticket attribute icons on the same line as a wrapped title
+* *(tickets)* Vertically center the assignee avatar in the ticket row
+* *(tickets)* Center color bubble, label tag and avatar on the ticket row line
+* *(tickets)* Remove double spacing between assignee avatar and username
+* *(tickets)* Scope saved filter view updates to filters that can see the ticket
+* *(tickets)* Hide assignee email addresses
+* *(tickets)* Authorize both sides of relation deletion
+* *(tickets)* Restrict subticket expansion by access
+* *(tickets)* Require access for favorites
+* *(tickets)* Validate position target views
 * *(teams)* Preserve members across list responses (#3486)
 * *(user)* Keep email confirmation status after registration
 * *(user)* Keep old email active until new one is confirmed
@@ -1751,7 +1751,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 
 ### Features
 
-* *(a11y)* Show task glance tooltip on keyboard focus, dismiss with Escape
+* *(a11y)* Show ticket glance tooltip on keyboard focus, dismiss with Escape
 * *(a11y)* Close popups with Escape
 * *(admin)* Port GET /admin/users to /api/v2 (#3676)
 * *(api/v2)* Expose pending email, add cancel and resend endpoints
@@ -1764,8 +1764,8 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(cmd)* Add --config flag to pin the config file (#3652)
 * *(db)* Memoize per-session data and drop it on the first write
 * *(doctor)* Report service.rootpath in the configuration group
-* *(editor)* Add helper to parse task ids from same-origin task urls
-* *(editor)* Add taskLink node rendered as a task pill
+* *(editor)* Add helper to parse ticket ids from same-origin ticket urls
+* *(editor)* Add ticketLink node rendered as a ticket pill
 * *(frontend)* Show pending email change with resend and cancel
 * *(frontend)* Add planka migration form
 * *(frontend)* Refresh the token via /api/v2 with a v1 fallback
@@ -1778,13 +1778,13 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(migration)* Fetch planka projects and boards
 * *(migration)* Convert planka data to vikunja structure
 * *(migration)* Add planka migrator routes on v2
-* *(notifications)* Notify subscribers when a task is created
+* *(notifications)* Notify subscribers when a ticket is created
 * *(notifications)* Add clearing stored notifications (#2735)
 * *(subscriptions)* Add muted column to subscriptions
 * *(subscriptions)* Allow unsubscribing from an inherited subscription
 * *(subscriptions)* Enforce one subscription row per user and entity
-* *(tasks)* Subscribe task creator to their own task
-* *(tasks)* Audio attachment preview
+* *(tickets)* Subscribe ticket creator to their own ticket
+* *(tickets)* Audio attachment preview
 * *(user)* Add pending_email column
 * *(user)* Notify the current address when an email change is requested
 * *(user)* Add shared bot identity helpers
@@ -1793,16 +1793,16 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * Drop columns for real in SQLite migrations ([88e8bcf](88e8bcf250d8c25dce8744b57e9994a441d06750))
 * Expose database connection pool stats as prometheus metrics ([263c24f](263c24f0b7d97959927c68a9aef6e37c763cb2ef))
 * Show relative time in api token expiry notifications ([7d91052](7d910529766a905247278aaa663d22ba8e1d33f1))
-* Add shared task cache with service-level invalidation ([7d84f71](7d84f7189a05128593b04f528b70cb7514f76593))
+* Add shared ticket cache with service-level invalidation ([7d84f71](7d84f7189a05128593b04f528b70cb7514f76593))
 * Add default due time settings (#3433) ([d71301f](d71301ff0cef2b84e25c016eebd18151bc3fb40e))
-* Filter tasks by creator username (#2916) ([07927c5](07927c5b4fa945c24443df445019e9a0c84af340))
+* Filter tickets by creator username (#2916) ([07927c5](07927c5b4fa945c24443df445019e9a0c84af340))
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * *(devenv)* Provide go 1.27.0 and golangci-lint 2.13.0 in dev shell
 * *(i18n)* Update translations via Crowdin
 * *(lint)* Ban replacing a session context outside pkg/db
-* *(tasks)* Drop redundant comments
+* *(tickets)* Drop redundant comments
 * Bump go to 1.27.0 ([c80aac2](c80aac2a99a592783e4bf1f5ef2f0103f05fda07))
 * Bump golangci-lint to v2.13.0 ([8d6e0e5](8d6e0e55fcf82f8ab883877c4d003e6f0eac29e4))
 * Regenerate yaegi symbols ([e38f210](e38f2106604adb3b81eacc5941c8ef3790283323))
@@ -1818,13 +1818,13 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 
 ### Performance
 
-* *(labels)* List a user's labels without joining label_tasks
+* *(labels)* List a user's labels without joining label_tickets
 * *(projects)* Resolve a user's project access in one query per request
 * *(projects)* Resolve project permissions from the access memo
 * *(projects)* Filter accessible projects through the memo
 * *(projects)* List a user's projects from the memo instead of recursive CTEs
-* *(tasks)* Only use DISTINCT when a join can multiply rows
-* *(tasks)* Add composite index on (done, due_date)
+* *(tickets)* Only use DISTINCT when a join can multiply rows
+* *(tickets)* Add composite index on (done, due_date)
 
 ### Refactor
 
@@ -1858,7 +1858,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(e2e)* Cover registration flow when email confirmation is required
 * *(e2e)* Spy on v2 refresh endpoint
 * *(e2e)* Make team owner a fixture member
-* *(editor)* Run task link tests against the real editor extension config
+* *(editor)* Run ticket link tests against the real editor extension config
 * *(files)* Restore the storage global after InitFileHandler
 * *(files)* Cover Ensure and ValidateBasePath per backend
 * *(frontend)* Cover delete modal close race and double submit guard
@@ -1868,7 +1868,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(projects)* Assert search stays within the accessible set
 * *(routes)* Cover the v2 unauthenticated rate limit
 * *(subscriptions)* Cover the opt-out paths and the rows they leave behind
-* *(tasks)* Cover saved filter view scoping, access paths and filter edge cases
+* *(tickets)* Cover saved filter view scoping, access paths and filter edge cases
 * *(views)* Cover restoring persisted sort into the url query
 * Ensure previous pagination button on first page does not navigate to negative page ([0db7607](0db760752fe48be26f9e3bc600af11ada506a0ed))
 * Cover the doctor database checks ([363813f](363813f3bbd2a3b9eaaeb51244d71cb9af2da82e))
@@ -1893,7 +1893,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(caldav)* Return 404 for principal sub-paths and foreign usernames (#3371)
 * *(caldav)* Remove double trailing slash from current-user-principal href
 * *(caldav)* Don't wipe fields the parser doesn't understand on update
-* *(caldav)* Anchor RELATED=END alarm triggers on due date when the task has one
+* *(caldav)* Anchor RELATED=END alarm triggers on due date when the ticket has one
 * *(caldav)* Report completion status from Done instead of done_at
 * *(caldav)* Stop corrupting percent signs in REPORT responses
 * *(ci)* Tag preview images with the PR head sha
@@ -1910,24 +1910,24 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(filter)* Don't rewrite in/not in/like inside quoted values
 * *(filters)* Skip saved filters owned by disabled users
 * *(filters)* Don't let one filter fail the whole filter view maintenance
-* *(frontend)* Route to not-found on forbidden task instead of blank shell
+* *(frontend)* Route to not-found on forbidden ticket instead of blank shell
 * *(frontend)* Don't reload page on first service worker install
 * *(frontend)* Force rel=noopener on links in project descriptions
 * *(gravatar)* Route avatar requests through the SSRF-safe http client
 * *(labels)* Allow attaching labels via inherited child-project access (#3374)
 * *(license)* Refuse redirects and use the SSRF-safe http client for checks
 * *(mage)* Scaffold new migrations with partialSync
-* *(migration)* Seed task positions for exports without order information
+* *(migration)* Seed ticket positions for exports without order information
 * *(migration)* Stop existing-table struct syncs from dropping indexes
 * *(migration)* Recreate indexes dropped by partial-struct sync migrations
 * *(migration)* Detect sqlite indexes created with lowercase SQL (#3354)
 * *(migration)* Prevent stack overflow on ticktick parentId cycles
-* *(migration)* Abort import on unexpected task creation error
+* *(migration)* Abort import on unexpected ticket creation error
 * *(migration)* Repair kanban views without a bucket configuration mode
 * *(migration/csv)* Cap CSV import buffer to the configured upload limit
 * *(models)* Use ILIKE for the team search count query
 * *(models)* Write back dates rescheduled by repeat logic under restricted column updates
-* *(notifications)* Deliver task deleted notifications again
+* *(notifications)* Deliver ticket deleted notifications again
 * *(notifications)* Don't notify subscribers who lost access to the entity
 * *(notifications)* Check project access when reading notifications
 * *(notifications)* Require a persisted notification to declare its project
@@ -2049,20 +2049,20 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 
 ### Features
 
-* *(api/v2)* Add bulk task creation endpoint
+* *(api/v2)* Add bulk ticket creation endpoint
 * *(audit)* Audit full personal data export requests
 * *(desktop)* Add a Content Security Policy to the app window (#3351)
 * *(dev)* Add paseo config
 * *(mage)* Add generate:yaegi-symbols and check:yaegi-symbols targets
-* *(tasks)* Calculate top-of-view positions per batch
-* *(tasks)* Generalize task creation to batches
-* *(tasks)* Add BulkTaskCreation model
-* *(tasks)* Update saved-filter views once per creation batch
-* *(tasks)* Add bulk creation to the task service
-* *(tasks)* Add bulk quick-add creation to the task store
-* *(tasks)* Create quick-add tasks through the bulk endpoint
+* *(tickets)* Calculate top-of-view positions per batch
+* *(tickets)* Generalize ticket creation to batches
+* *(tickets)* Add BulkTicketCreation model
+* *(tickets)* Update saved-filter views once per creation batch
+* *(tickets)* Add bulk creation to the ticket service
+* *(tickets)* Add bulk quick-add creation to the ticket store
+* *(tickets)* Create quick-add tickets through the bulk endpoint
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * *(i18n)* Update translations via Crowdin
 * Cleanup dead code ([1e081d3](1e081d34a7107302f05d614ba8233297a5d68319))
@@ -2077,7 +2077,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 
 ### Performance
 
-* *(tasks)* Index task_positions on (project_view_id, position)
+* *(tickets)* Index ticket_positions on (project_view_id, position)
 
 ### Refactor
 
@@ -2087,7 +2087,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 ### Testing
 
 * *(api-tokens)* Match permission checkbox name exactly
-* *(e2e)* Cover multiline creation order and subtasks
+* *(e2e)* Cover multiline creation order and subtickets
 * *(models)* Restore notification faking after user delete tests
 * *(ratelimit)* Assert exact statuses instead of absence of 500
 * Guard schema-link creation for all v2 response types ([f02df25](f02df25510827fda377e9e40bdc2b7bc06ae66d1))
@@ -2099,9 +2099,9 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 
 ### Bug Fixes
 
-* *(a11y)* Make list view task links keyboard focusable and openable with Enter
+* *(a11y)* Make list view ticket links keyboard focusable and openable with Enter
 * *(a11y)* Show a visible focus ring on checkboxes and other focusable controls
-* *(a11y)* Make task title keyboard editable
+* *(a11y)* Make ticket title keyboard editable
 * *(a11y)* Pick label text color by actual WCAG contrast ratio
 * *(a11y)* Fix light theme contrast of success and danger text
 * *(a11y)* Make kanban cards reachable and openable by keyboard
@@ -2115,16 +2115,16 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(a11y)* Un-nest the attachment rows
 * *(a11y)* Keep the auth hero heading readable with a gradient scrim
 * *(a11y)* Label the bucket selector with its purpose and current bucket
-* *(a11y)* Announce comment and attachment counts on task cards and rows
+* *(a11y)* Announce comment and attachment counts on ticket cards and rows
 * *(a11y)* Make the editor toolbar a single tab stop with roving focus
 * *(admin)* Reload created user before returning in admin create handler
 * *(ai)* Correct snake_case in json instructions
 * *(api)* Uppercase project identifier before by-index lookup
 * *(api)* Close the user data export reader after download
 * *(api)* Export api-token permission groups in snake_case
-* *(api)* Return 200 instead of 500 when listing attachments on a task with none
+* *(api)* Return 200 instead of 500 when listing attachments on a ticket with none
 * *(api)* Derive API-token ownership from a verified user principal (GHSA-vvcv-vpph-h844)
-* *(api)* Reject link shares on reaction and task-read endpoints (consistency; GHSA-vvcv-vpph-h844)
+* *(api)* Reject link shares on reaction and ticket-read endpoints (consistency; GHSA-vvcv-vpph-h844)
 * *(api/docs)* Make redoc load docs.json from public URL
 * *(api/docs)* Use Base in redoc template
 * *(api/v2)* Publish OpenAPI Servers and make schemas publicly fetchable
@@ -2147,7 +2147,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(api/v2)* Return ErrProjectDoesNotExist for unknown project identifiers
 * *(api/v2)* Gate /register at registration time, not per request
 * *(api/v2)* Close export reader when commit fails before streaming
-* *(assignees)* Resolve 500 error when reading task assignees
+* *(assignees)* Resolve 500 error when reading ticket assignees
 * *(assignees)* Use db.ILIKE helper for assignee search count query
 * *(attachments)* Keep blob mime type so pdf previews open inline (#3157)
 * *(audit)* Handle reopen failure after a failed rotation
@@ -2163,7 +2163,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(auth)* Preserve desktop authorize URL when not signed in (#2944)
 * *(auth)* Link OIDC username fallback on preferred_username, not just sub (#2945)
 * *(auth)* Dedupe and retry token refresh to prevent spurious logouts (#2948)
-* *(auth)* Allow api tokens to access global v2 task list endpoint
+* *(auth)* Allow api tokens to access global v2 ticket list endpoint
 * *(auth)* Use binddn as group sync dn instead of userbind
 * *(auth)* Require verified email before OIDC email-fallback account linking (GHSA-xv7q-fvmc-jx96)
 * *(auth)* Reject API tokens at the OAuth authorize endpoint (GHSA-v3p6-34mc-hj7v)
@@ -2211,14 +2211,14 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(desktop)* Set the main window icon on Linux
 * *(desktop)* Register vikunja-desktop:// scheme handler for AppImage (#3203)
 * *(docker)* Make /tmp world-writable so exports work under any UID
-* *(editor)* Render floating popups inside the task dialog (Kanban popup)
-* *(editor)* Render link prompt inside the task dialog so it works in the Kanban popup (#2940)
-* *(editor)* Make link prompt a sub-modal — Escape cancels it without closing the task dialog
+* *(editor)* Render floating popups inside the ticket dialog (Kanban popup)
+* *(editor)* Render link prompt inside the ticket dialog so it works in the Kanban popup (#2940)
+* *(editor)* Make link prompt a sub-modal — Escape cancels it without closing the ticket dialog
 * *(events)* Build event doers without re-fetching the user
 * *(events)* Handle nil auth when building event doers
 * *(export)* Treat a missing export meta row as no export in the status
 * *(files)* Never cache file downloads in v1 or v2
-* *(filter)* Accept non-zero-padded dates in task filters
+* *(filter)* Accept non-zero-padded dates in ticket filters
 * *(filters)* Resolve relative and absolute date filters in UTC (#3181) 🤖🤖🤖 (#3229)
 * *(frontend)* Render editor popups inside modal dialog top-layer
 * *(frontend)* Guard caldav and totp settings routes when disabled
@@ -2232,8 +2232,8 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(frontend)* Focus quick actions input after modal opens
 * *(frontend)* Respect user's 12h/24h time format in date pickers
 * *(frontend)* Extend checkbox hit target to 44x44
-* *(frontend)* Skip task detail on label and checkbox clicks
-* *(frontend)* Scope checkbox hit-area pseudo to the task row
+* *(frontend)* Skip ticket detail on label and checkbox clicks
+* *(frontend)* Scope checkbox hit-area pseudo to the ticket row
 * *(frontend)* Ensure text color inherits in filter autocomplete component
 * *(frontend)* Prevent avatar layout shift while loading
 * *(frontend)* Wrap notifications in Teleport to appear above modals for #2744
@@ -2245,13 +2245,13 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(frontend/kanban)* Honor server bucket redirect on drag (#2618)
 * *(frontend/oidc)* Prefix frontend base to redirect URL
 * *(frontend/vite)* Configure vite dev proxy to handle frontend path
-* *(gantt)* Preserve horizontal scroll when focusing a task bar
-* *(kanban)* Prevent task taps from leaking through the sticky add-task footer on touch devices
-* *(kanban)* Count tasks in bucket, not filter total, for saved-filter bucket limits
-* *(kanban)* Upsert race condition in kanban task bucket sync (#2938)
-* *(kanban)* Authorize body task_id when moving a task into a bucket (GHSA-5pg6-m483-7vrg)
+* *(gantt)* Preserve horizontal scroll when focusing a ticket bar
+* *(kanban)* Prevent ticket taps from leaking through the sticky add-ticket footer on touch devices
+* *(kanban)* Count tickets in bucket, not filter total, for saved-filter bucket limits
+* *(kanban)* Upsert race condition in kanban ticket bucket sync (#2938)
+* *(kanban)* Authorize body ticket_id when moving a ticket into a bucket (GHSA-5pg6-m483-7vrg)
 * *(kanban)* Prevent cross-tenant bucket relocation via project_view_id mass-assignment (GHSA-569v-q83c-3j3g)
-* *(kanban)* Pin link-share task collection view to the share's project (GHSA-rj9j-8772-4h6c)
+* *(kanban)* Pin link-share ticket collection view to the share's project (GHSA-rj9j-8772-4h6c)
 * *(keyvalue)* Treat undecodable cached values as a cache miss
 * *(labels)* Report owner-level max_permission
 * *(labels)* Explain why link-share users can't create labels (#3233)
@@ -2259,7 +2259,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(link-sharing)* Resolve share read permission via project id so by-id reads work
 * *(migration)* Reuse existing labels on re-import
 * *(migration)* Tolerate non-numeric values in TickTick CSV exports
-* *(migration)* Don't drop TickTick tasks sharing a malformed id
+* *(migration)* Don't drop TickTick tickets sharing a malformed id
 * *(migration)* Fail loudly if a deduplicated position pair has no row
 * *(modal)* Open dialog reliably in electron desktop
 * *(modal)* Clear stale data-closing flag when re-opened mid-close
@@ -2283,30 +2283,30 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(print)* Hide reaction create button
 * *(project)* Replace CAST(... AS int) with CASE WHEN for MySQL 8 compat
 * *(projects)* Enforce write permission on target parent when duplicating a project (GHSA-f27p-pw2p-9pr4)
-* *(quick-add)* Don't abort task creation when a label can't be created (#3232)
+* *(quick-add)* Don't abort ticket creation when a label can't be created (#3232)
 * *(relations)* Correctly position quick add magic hint (#2766)
 * *(routes)* Set Cache-Control: no-store on /api/v2 too
 * *(routes)* Apply rate-limit and metrics middleware to /api/v2
 * *(routes)* Generate request IDs at the start of the middleware chain
-* *(search)* Mirror ParadeDB BM25 matching into the subtask parent search condition
+* *(search)* Mirror ParadeDB BM25 matching into the subticket parent search condition
 * *(security)* Clear plaintext user tokens for reset/confirm/deletion (GHSA-r6w9-259g-gwrv)
 * *(security)* Hash password-reset, email-confirm and deletion tokens at rest (GHSA-r6w9-259g-gwrv)
 * *(security)* Require Admin to detach a project from its parent (GHSA-44v6-7fxq-vgf4)
 * *(security)* Reject cross-project views in ProjectView Can{Delete,Update} (GHSA-gg93-x632-9ccv)
 * *(static)* Correct the API_URL value to replace in index.html
-* *(task)* Print styles
-* *(task)* Don't drop the list-view done save during the check animation
-* *(task)* Recurring tasks return to original bucket when no default is set (#2806)
-* *(task-comments)* Derive update event doer from authenticated user
-* *(tasks)* Let getCommentUrl handle frontendUrl including sub-path
-* *(tasks)* Disable task glance tooltip on touch devices
-* *(tasks)* Prevent duplicate task_positions rows and stale identifiers
-* *(tasks)* Add labels sequentially when the backend db serializes writes
-* *(tasks)* Reset description checklist when a recurring task recurs (#2941)
-* *(tasks)* Show filter-matched subtasks whose parent is filtered out (#2952)
-* *(tasks)* Prevent position race conditions with atomic upserts and locking (#3098)
-* *(tasks)* Bump project and task updated times when task sub-entities change
-* *(tasks)* Make subtask root condition NULL-safe and search-aware (#3197)
+* *(ticket)* Print styles
+* *(ticket)* Don't drop the list-view done save during the check animation
+* *(ticket)* Recurring tickets return to original bucket when no default is set (#2806)
+* *(ticket-comments)* Derive update event doer from authenticated user
+* *(tickets)* Let getCommentUrl handle frontendUrl including sub-path
+* *(tickets)* Disable ticket glance tooltip on touch devices
+* *(tickets)* Prevent duplicate ticket_positions rows and stale identifiers
+* *(tickets)* Add labels sequentially when the backend db serializes writes
+* *(tickets)* Reset description checklist when a recurring ticket recurs (#2941)
+* *(tickets)* Show filter-matched subtickets whose parent is filtered out (#2952)
+* *(tickets)* Prevent position race conditions with atomic upserts and locking (#3098)
+* *(tickets)* Bump project and ticket updated times when ticket sub-entities change
+* *(tickets)* Make subticket root condition NULL-safe and search-aware (#3197)
 * *(time-tracking)* Reject inverted time-entry intervals
 * *(time-tracking)* Cap smart-fill start at now so the range is never inverted
 * *(tooltip)* Show tooltips in top layer when inside modal dialog
@@ -2314,7 +2314,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(user)* Skip last-admin guard when target is already unreachable
 * *(user)* Correct week_start validation range
 * *(user)* Stop double-encoding FrontendSettings on UpdateUser (#2793)
-* *(veans)* Preserve unsent task fields on update via PATCH (#2962)
+* *(veans)* Preserve unsent ticket fields on update via PATCH (#2962)
 * *(views)* Persist list/table sort across sidebar navigation (#2778)
 * *(webhook)* Use same casing for basic auth fields (#2688)
 * Fatal with clear message when keyvalue type is redis but redis is not enabled ([85cfadc](85cfadc5b0ffb3e00a560489905b8a9840503664))
@@ -2332,7 +2332,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * Embed frontend assets with names starting with _ or . ([568b367](568b36716426ef819fa830c556dd945a5c6e7668))
 * Dispatch pending events in admin handlers ([39bbf8d](39bbf8d006953addb34d4a49a2d1c0dc46947f11))
 * Only audit denied admin access for confirmed non-admins ([7217604](72176040106152e83e58c9212ce719b52d5f9015))
-* Use correct label for imported tasks 'project' ([d8b4b49](d8b4b49016eefe6cde8b0e9e77a1d58311884d5b))
+* Use correct label for imported tickets 'project' ([d8b4b49](d8b4b49016eefe6cde8b0e9e77a1d58311884d5b))
 * Hide license-gated routes from api token scope list (#3216) ([e2c09d5](e2c09d593ca92ab582ce605f711ce4e8e7ac063a))
 * Interpolate dynamic values into translated error toasts ([f388015](f388015ddaa82915197183fbed35d6a31d5bc381))
 * Disable echo group 404 auto-registration to keep pre-5.3.0 routing behavior ([f76e405](f76e405b6cf3a3399487b59a9b180fd9da454fca))
@@ -2582,27 +2582,27 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(api/v2)* Annotate TeamMember fields for the v2 schema
 * *(api/v2)* Tag project team share fields for the v2 schema
 * *(api/v2)* Tag bulk assignee fields for the v2 schema
-* *(api/v2)* Tag task bucket fields for the v2 schema
+* *(api/v2)* Tag ticket bucket fields for the v2 schema
 * *(api/v2)* Tag project duplication fields for the v2 schema
-* *(api/v2)* Tag bulk task fields for the v2 schema
-* *(api/v2)* Tag task relation fields for the v2 schema
+* *(api/v2)* Tag bulk ticket fields for the v2 schema
+* *(api/v2)* Tag ticket relation fields for the v2 schema
 * *(api/v2)* Tag reaction fields for the v2 schema
-* *(api/v2)* Tag task position fields for the v2 schema
+* *(api/v2)* Tag ticket position fields for the v2 schema
 * *(api/v2)* Tag bulk label fields for the v2 schema
-* *(api/v2)* Tag task fields for the v2 schema
-* *(api/v2)* Tag task attachment fields for the v2 schema
+* *(api/v2)* Tag ticket fields for the v2 schema
+* *(api/v2)* Tag ticket attachment fields for the v2 schema
 * *(api/v2)* Tag CalDAV token fields for the v2 schema
 * *(api/v2)* Tag TOTP fields for the v2 schema
 * *(audit)* Add package documentation
 * *(frontend)* Document styles architecture and token system
 * *(models)* Add doc and readOnly tags to Session fields for v2
 * *(models)* Tag APIToken fields for v2 OpenAPI reflection
-* *(models)* Tag TaskAssignee fields for the v2 schema
+* *(models)* Tag TicketAssignee fields for the v2 schema
 * *(search)* Describe the actual constant-score relevance semantics
 * *(skills)* Hint at readOnly tags for server-controlled v2 fields
 * *(skills)* Document v2 self-registration pattern
 * *(skills)* Note v2 query params must be direct fields on the handler input
-* *(task-comments)* Trim comments to the non-obvious why
+* *(ticket-comments)* Trim comments to the non-obvious why
 * *(veans)* Add README with quick-start guide
 * *(veans)* AGENTS.md cheat sheet for coding agents
 * *(webhooks)* Version-qualify the events endpoint link in the events field doc
@@ -2626,7 +2626,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(a11y)* Associate form errors with input fields
 * *(a11y)* Add labels to color picker and sort select
 * *(a11y)* Fix heading hierarchy across pages
-* *(a11y)* Add descriptive labels to task checkboxes
+* *(a11y)* Add descriptive labels to ticket checkboxes
 * *(a11y)* Associate errors with inputs in FormInput and FormSelect
 * *(admin)* Add /admin route group and overview endpoint
 * *(admin)* Add users/projects list endpoints and is_admin patch
@@ -2637,9 +2637,9 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(admin)* Wire up /admin route group with all endpoints
 * *(agents)* Add crudable skill for CRUDable + permissions guidance
 * *(agents)* Add migration skill for DB migration safety
-* *(api)* Add GET /projects/:project/tasks/by-index/:index endpoint
+* *(api)* Add GET /projects/:project/tickets/by-index/:index endpoint
 * *(api)* Bot token support via /tokens CRUD and bot_users_enabled flag
-* *(api)* Accept project identifier in by-index task route
+* *(api)* Accept project identifier in by-index ticket route
 * *(api)* Lowercase project identifier before by-index lookup
 * *(api)* Add v2 markdown conversion helpers
 * *(api)* Exchange rich-text fields as markdown on v2
@@ -2649,24 +2649,24 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(api/v2)* Port Label to per-operation Huma handlers
 * *(api/v2)* Serve Scalar docs UI at /api/v2/docs
 * *(api/v2)* Preserve Vikunja numeric error code in problem+json
-* *(api/v2)* Add task duplicate action (#2815)
+* *(api/v2)* Add ticket duplicate action (#2815)
 * *(api/v2)* Add project view routes
 * *(api/v2)* Gate admin routes by feature + instance admin
 * *(api/v2)* Serve user avatars
 * *(api/v2)* Upload user avatar via multipart
 * *(api/v2)* Add team CRUD endpoints
-* *(api/v2)* Add nested task comment CRUD
+* *(api/v2)* Add nested ticket comment CRUD
 * *(api/v2)* Add shared conditional read helper and document list params
 * *(api/v2)* Report max_permission on label and project-view reads
 * *(api/v2)* Add Project CRUD on /api/v2
-* *(api/v2)* Report max_permission on task comment reads
+* *(api/v2)* Report max_permission on ticket comment reads
 * *(api/v2)* Report max_permission on team reads
 * *(api/v2)* Add session list/delete on /api/v2
-* *(api/v2)* Add task labels (create/list/delete) on /api/v2
+* *(api/v2)* Add ticket labels (create/list/delete) on /api/v2
 * *(api/v2)* Add API token list/create/delete on /api/v2
 * *(api/v2)* Add bot user CRUD on /api/v2
 * *(api/v2)* Add link sharing (create/read/list/delete)
-* *(api/v2)* Add task assignees (create/list/delete) on /api/v2
+* *(api/v2)* Add ticket assignees (create/list/delete) on /api/v2
 * *(api/v2)* Add project webhooks CRUD on /api/v2
 * *(api/v2)* Enforce validation centrally in the Register wrapper
 * *(api/v2)* Return 422 with invalid_fields for validation errors
@@ -2677,22 +2677,22 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(api/v2)* Add team members (add/remove/admin-toggle) on /api/v2
 * *(api/v2)* Add project team shares CRUD on /api/v2
 * *(api/v2)* Add bulk assignee replacement on /api/v2
-* *(api/v2)* Add task read-status marking on /api/v2
-* *(api/v2)* Add kanban task-bucket moves on /api/v2
+* *(api/v2)* Add ticket read-status marking on /api/v2
+* *(api/v2)* Add kanban ticket-bucket moves on /api/v2
 * *(api/v2)* Add project duplication on /api/v2
-* *(api/v2)* Add bulk task updates on /api/v2
-* *(api/v2)* Add task relations on /api/v2
+* *(api/v2)* Add bulk ticket updates on /api/v2
+* *(api/v2)* Add ticket relations on /api/v2
 * *(api/v2)* Add reactions on /api/v2
-* *(api/v2)* Add task position updates on /api/v2
+* *(api/v2)* Add ticket position updates on /api/v2
 * *(api/v2)* Add bulk label replacement on /api/v2
-* *(api/v2)* Add task CRUD on /api/v2
-* *(api/v2)* Add task attachments on /api/v2
+* *(api/v2)* Add ticket CRUD on /api/v2
+* *(api/v2)* Add ticket attachments on /api/v2
 * *(api/v2)* Add CalDAV tokens on /api/v2
 * *(api/v2)* Add TOTP 2FA on /api/v2
 * *(api/v2)* Add user webhooks on /api/v2
 * *(api/v2)* Add user account-deletion flow on /api/v2
 * *(api/v2)* Add user account/settings on /api/v2
-* *(api/v2)* Add task collection (task lists) on /api/v2
+* *(api/v2)* Add ticket collection (ticket lists) on /api/v2
 * *(api/v2)* Port OAuth migrators (Todoist, Trello, Microsoft To-Do)
 * *(api/v2)* Add admin actions on /api/v2
 * *(api/v2)* Add project background endpoints
@@ -2728,9 +2728,9 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(avatar)* Use distinct marble palette for bot users
 * *(build)* Add centralized release magefile module
 * *(caldav)* Reject basic auth for bot users
-* *(caldav)* Serialize task descriptions as markdown
+* *(caldav)* Serialize ticket descriptions as markdown
 * *(caldav)* Emit STATUS:NEEDS-ACTION for incomplete todos
-* *(caldav)* Implement RFC 6578 sync-collection REPORT to sync task deletions
+* *(caldav)* Implement RFC 6578 sync-collection REPORT to sync ticket deletions
 * *(ci)* Add multi-architecture support for OS package builds (#2610)
 * *(ci)* Add publish-repos job for OS package repository metadata
 * *(ci)* Sign RPM packages with GPG via nfpm
@@ -2759,8 +2759,8 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(events)* Carry request metadata onto dispatched event messages
 * *(events)* Add auth boundary events
 * *(filters)* Add Tomorrow option to date range dropdown
-* *(filters)* Generate open task saved filter on user creation
-* *(filters)* Translate My Open Tasks title in frontend
+* *(filters)* Generate open ticket saved filter on user creation
+* *(filters)* Translate My Open Tickets title in frontend
 * *(frontend)* Add FormInput primitive component
 * *(frontend)* Add FormSelect primitive component
 * *(frontend)* Add FormCheckbox primitive component
@@ -2768,7 +2768,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(frontend)* Introduce TimeDisplay component
 * *(frontend)* Add bot user model support and badge
 * *(frontend)* Add bot settings page and services
-* *(frontend)* Apply quick add magic when creating related tasks
+* *(frontend)* Apply quick add magic when creating related tickets
 * *(frontend)* Add Atom feed settings page and notifications discovery (#2760)
 * *(frontend)* Preload assignee list on click with current user first (#2704)
 * *(i18n)* Add strings for quick add default reminders
@@ -2790,11 +2790,11 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(middleware)* Add RequireFeature and RequireSiteAdmin 404 gates
 * *(middleware)* Normalize PHP-style array query params
 * *(migration)* Add bot_owner_id column to users
-* *(migration)* Import recurring tasks from todoist
+* *(migration)* Import recurring tickets from todoist
 * *(migration/wekan)* Import attachments from board export
 * *(models)* Add BotUser CRUD wrapper
 * *(models)* Accept v2 PATCH as alias for PUT in API token matcher
-* *(models)* Let TaskCollection force a flat task list
+* *(models)* Let TicketCollection force a flat ticket list
 * *(oauth2server)* Accept loopback redirect URIs
 * *(packaging)* Add systemd security hardening to service
 * *(permissions)* Site admins bypass all Can* checks (license-gated)
@@ -2815,17 +2815,17 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(settings)* Add quickAddDefaultReminders field to frontend settings
 * *(settings)* Surface quick add default reminders in user settings
 * *(sharing)* Sort team members by display name in UI and by ID in API (#2784)
-* *(task)* Move new comment form to match sort order (#2789)
-* *(tasks)* Add GetTaskByProjectAndIndex resolver
-* *(tasks)* Enforce unique (project_id, index) via migration
-* *(tasks)* Apply default reminders to quick-add tasks with due date
-* *(tasks)* Soft-delete tasks with permanent deletion after 30 days (#3119)
+* *(ticket)* Move new comment form to match sort order (#2789)
+* *(tickets)* Add GetTicketByProjectAndIndex resolver
+* *(tickets)* Enforce unique (project_id, index) via migration
+* *(tickets)* Apply default reminders to quick-add tickets with due date
+* *(tickets)* Soft-delete tickets with permanent deletion after 30 days (#3119)
 * *(time-tracking)* Add the time_entries table migration
 * *(time-tracking)* Add the time_entries model
-* *(time-tracking)* Filter time entries with the task DSL
+* *(time-tracking)* Filter time entries with the ticket DSL
 * *(time-tracking)* Expose time entries on the v2 API
 * *(time-tracking)* Dispatch time-entry events
-* *(time-tracking)* Count tracked time entries per task
+* *(time-tracking)* Count tracked time entries per ticket
 * *(time-tracking)* Broadcast timer changes over websocket
 * *(time-tracking)* Let clients subscribe to timer events
 * *(time-tracking)* Add the v2 time-entry service
@@ -2836,7 +2836,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(time-tracking)* Add the timer badge
 * *(time-tracking)* Show a running-elsewhere badge in the header
 * *(time-tracking)* Add the sidebar navigation entry
-* *(time-tracking)* Add the task-detail time-tracking section
+* *(time-tracking)* Add the ticket-detail time-tracking section
 * *(time-tracking)* Add the time-tracking view
 * *(time-tracking)* Configure the smart-fill start time in settings
 * *(time-tracking)* Add favicon indicator for active time tracking sessions (#2937)
@@ -2891,7 +2891,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * Audit admin user and project mutations ([6f21c57](6f21c57c78a5ce1058a93e73e3019d8979acdf16))
 * Audit admin reads and denied admin access ([3a666da](3a666da860aa85f0bf954fd14d3aa2ede5c816a5))
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * *(a11y)* Add lint rule flagging icon-only buttons without accessible name
 * *(agents)* Remove CRUSH.md
@@ -2936,7 +2936,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 
 ### Performance
 
-* *(tasks)* Batch task position existence check into one query
+* *(tickets)* Batch ticket position existence check into one query
 
 ### Refactor
 
@@ -2945,7 +2945,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(api/v2)* Register upload route as RegisterAvatarUploadRoutes
 * *(api/v2)* Self-register resource routes via init() registry
 * *(api/v2)* Align project max_permission to the shared embed pattern
-* *(api/v2)* Dedup task collection query params via exported embed
+* *(api/v2)* Dedup ticket collection query params via exported embed
 * *(api/v2)* Dedup the admin user-mutation handlers
 * *(api_tokens)* Preserve pre-set OwnerID in Create
 * *(audit)* Move package docs into entry.go
@@ -2989,19 +2989,19 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(handler)* Extract DoDelete from DeleteWeb
 * *(handler)* Return domain error for forbidden instead of echo.HTTPError
 * *(license)* Return typed feature slice for JSON encoding
-* *(magefile)* Consolidate api+frontend translation checks into one task
+* *(magefile)* Consolidate api+frontend translation checks into one ticket
 * *(metrics)* Count entities on demand with a TTL cache
 * *(metrics)* Drop the user count listener
-* *(metrics)* Drop the project/task/team/attachment count listeners
+* *(metrics)* Drop the project/ticket/team/attachment count listeners
 * *(metrics)* Drop inline file count tracking
 * *(migration)* Extract file/CSV migrate orchestration into shared funcs
 * *(models)* Remove *Arr helper fields now handled by normalizer
 * *(notifications)* Refresh users via an explicit type switch
 * *(projects)* Use getAllProjectsForUser in getProjectsToDelete (#2616)
 * *(register)* Use models.RegisterUser helper
-* *(reminders)* Make Reminders.vue take ITaskReminder[] directly
-* *(task-attachment)* Share upload+download via pkg/web/files for v1+v2
-* *(tasks)* Drop in-memory task dedup, rely on unique index
+* *(reminders)* Make Reminders.vue take ITicketReminder[] directly
+* *(ticket-attachment)* Share upload+download via pkg/web/files for v1+v2
+* *(tickets)* Drop in-memory ticket dedup, rely on unique index
 * *(testing)* Extract e2e fixture reset/truncate into shared package
 * *(time-tracking)* Drop the now-redundant duration clamp in the entry list
 * *(user)* Remove the now-empty listeners file
@@ -3011,7 +3011,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(webhooks)* Mask write-only credentials in the model so create/update never echo them
 * Update reprepro-dist-conf for multi-arch with stable and unstable suites ([540beef](540beefabcc74f00b69bd23d455d765e390509fb))
 * Drop Release.* from project magefiles and point Dockerfile at build/ ([304fe55](304fe55da70e1dfbae4f800b93e0307df390fa4a))
-* Extract preprocessFilterString from task filter parsing ([26c067c](26c067cc3899ac77ea4bc3ba2250b71d4a5cb864))
+* Extract preprocessFilterString from ticket filter parsing ([26c067c](26c067cc3899ac77ea4bc3ba2250b71d4a5cb864))
 
 ### Testing
 
@@ -3028,13 +3028,13 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(api/v2)* Port full v1 project view coverage
 * *(api/v2)* Port full v1 admin projects coverage
 * *(api/v2)* Prove author-only comment restriction with a writer non-author
-* *(api/v2)* Port full v1 task comment coverage (permission matrix, IDOR, search)
+* *(api/v2)* Port full v1 ticket comment coverage (permission matrix, IDOR, search)
 * *(api/v2)* Port full v1 avatar coverage to TestAvatar
-* *(api/v2)* Port full v1 TaskDuplicate coverage
+* *(api/v2)* Port full v1 TicketDuplicate coverage
 * *(api/v2)* Port full v1 project coverage (permission matrix, archived)
 * *(api/v2)* Isolate project tests per-handler, not via shared harness
 * *(api/v2)* Strengthen project max_permission assertions
-* *(api/v2)* Assert task comment max_permission and per-caller ETag
+* *(api/v2)* Assert ticket comment max_permission and per-caller ETag
 * *(api/v2)* Assert team max_permission + etag reflects permission
 * *(api/v2)* Assert both ETags non-empty in team permission test
 * *(api/v2)* Webhook CRUD permission matrix and config gate
@@ -3047,7 +3047,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(api/v2)* Cover v2 login, logout and OIDC gating
 * *(audit)* Cover listener pipeline, license gating and rotation
 * *(auth)* Cover env-var string booleans for oidc providers (#2599)
-* *(e2e)* Mirror task id to index in TaskFactory
+* *(e2e)* Mirror ticket id to index in TicketFactory
 * *(e2e)* Cover quick add auto-attaching default reminders
 * *(e2e)* Add user settings nav helper
 * *(e2e)* Add SessionFactory with sha256 token hashing
@@ -3073,7 +3073,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(e2e)* Cover attachment deletion
 * *(e2e)* Assert readers cannot delete attachments
 * *(e2e)* Cover recurrence preset buttons
-* *(e2e)* Assert recurring task regenerates on complete
+* *(e2e)* Assert recurring ticket regenerates on complete
 * *(e2e)* Cover monthly repeat mode UI
 * *(e2e)* Drop unused authenticatedPage from recurrence beforeEach
 * *(e2e)* Add TeamProjectFactory
@@ -3088,25 +3088,25 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(e2e)* Use ISOString for date seeding to prevent timezone parsing errors
 * *(e2e)* Cover comment replies end-to-end
 * *(e2e)* Seed hashed user tokens in TokenFactory (GHSA-r6w9-259g-gwrv)
-* *(e2e/kanban)* Cover recurring task drag to done bucket (#2618)
+* *(e2e/kanban)* Cover recurring ticket drag to done bucket (#2618)
 * *(e2e/kanban)* Seed the view only once with done_bucket_id
 * *(editor)* Add e2e for emoji autocomplete
 * *(frontend)* Update form primitive tests for admin input usage
-* *(kanban)* Cover moveTaskToBucket
+* *(kanban)* Cover moveTicketToBucket
 * *(keyvalue)* Cover RememberFor TTL caching
 * *(metrics)* Verify counts are read from the right table
 * *(middleware)* Lock in array-param order preservation
 * *(modal)* Cover open race for #2590
 * *(project)* Pin archived propagation aggregation in ReadAll CTE
 * *(search)* Pin ParadeDB matching contract with a behavioral test suite
-* *(tasks)* Pin subtask root placement for fuzzy search and multi-parent scopes
+* *(tickets)* Pin subticket root placement for fuzzy search and multi-parent scopes
 * *(time-tracking)* Cover the time_entries model
 * *(time-tracking)* Cover the v2 time-entry routes
 * *(time-tracking)* Add end-to-end coverage
 * *(trello)* Serve testimage from local server instead of vikunja.io
 * *(trello)* Drop redundant BackgroundImage assignment in getTestBoard
 * *(user)* Add tests for updating week start day and verifying date picker behavior
-* *(veans)* Add e2e suite covering init, tasks, claim, prime flows
+* *(veans)* Add e2e suite covering init, tickets, claim, prime flows
 * *(veans)* Pin runUpdate's call-order invariants
 * *(veans)* Cover credential-store hardening invariants
 * *(veans)* Cover the stable error-envelope contract
@@ -3128,23 +3128,23 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(caldav)* Resolve lint issues in caldavtests package
 * *(caldav)* Skip tests for known CalDAV bugs and fix timing issues
 * *(caldav)* Escape user-controlled strings per RFC 5545 in VCALENDAR output
-* *(caldav)* Enforce task read authorization on GetTasksByUIDs
-* *(caldav)* Reject GetResource when URL project mismatches task project
+* *(caldav)* Enforce ticket read authorization on GetTicketsByUIDs
+* *(caldav)* Reject GetResource when URL project mismatches ticket project
 * *(caldav)* Enforce URL project match in GetResourcesByList
 * *(ci)* Use actual docker meta tags for preview comment SHA links
 * *(desktop)* Use stored URL instead of window.API_URL in template
 * *(e2e)* Truncate bucket data in bucket-select tests
-* *(e2e)* Seed project in empty-tasks overview test
+* *(e2e)* Seed project in empty-tickets overview test
 * *(files)* Derive file size from reader at creation boundary
 * *(frontend)* Prevent drag handle from overlapping project color in sidebar
 * *(gantt)* Ensure chart container fills viewport width for narrow date ranges
 * *(gantt)* Isolate chart stacking context so date picker renders above it
-* *(gantt)* Use reactive date range in Flatpickr config to prevent reset on task update
-* *(gantt)* Preserve query parameters when closing task modal
-* *(kanban)* Route repeating tasks to default bucket when dropped on done (#2573)
-* *(kanban)* Skip upsert when repeating task already in default bucket (#2573)
+* *(gantt)* Use reactive date range in Flatpickr config to prevent reset on ticket update
+* *(gantt)* Preserve query parameters when closing ticket modal
+* *(kanban)* Route repeating tickets to default bucket when dropped on done (#2573)
+* *(kanban)* Skip upsert when repeating ticket already in default bucket (#2573)
 * *(labels)* Correct broken access-control query for label reads (GHSA-hj5c-mhh2-g7jq)
-* *(labels)* Derive label max permission from accessible tasks only
+* *(labels)* Derive label max permission from accessible tickets only
 * *(mail)* Set RFC 5322 compliant Message-ID using public URL domain
 * *(mail)* Fall back to os.Hostname() before hardcoded domain
 * *(mail)* Guard log calls in GetMailDomain and fix hostname-dependent tests
@@ -3154,16 +3154,16 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(migration)* Compute attachment size from content during import
 * *(migration)* Bound per-entry zip cap by configured files.maxsize
 * *(notifications)* Escape markdown in user-controlled strings in email lines
-* *(overview)* Disable checkbox for read-only tasks on overview page
+* *(overview)* Disable checkbox for read-only tickets on overview page
 * *(project)* Remove non-existent columns from UpdateProject column list
 * *(security)* Enforce HTTP method and path in scoped API token matcher
 * *(security)* Validate link share JWTs against DB on every request
 * *(security)* Persist TOTP lockout across login rollback
 * *(security)* Move reparent Admin gate into UpdateProject
-* *(tasks)* Include tasks with deleted parents in subtask-expanded queries
-* *(tasks)* Route repeating tasks to default bucket when marked done (#2573)
-* *(tasks)* Vertically center checkbox in project task row
-* *(tasks)* Replace O(n) loop in repeating-task handler with arithmetic
+* *(tickets)* Include tickets with deleted parents in subticket-expanded queries
+* *(tickets)* Route repeating tickets to default bucket when marked done (#2573)
+* *(tickets)* Vertically center checkbox in project ticket row
+* *(tickets)* Replace O(n) loop in repeating-ticket handler with arithmetic
 * *(webhook)* Return error from sendWebhookPayload on non-2xx responses
 * *(webhook)* Dispatch one delivery event per webhook (#2569)
 * *(webhook)* Return error from delivery listener on nil payload
@@ -3173,25 +3173,25 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * Ignore saved homepage filter when browsing by label ([fd4f7ac](fd4f7accc3fe216382da9bcf5a775674711d13e8))
 * Propagate is_archived from parent to child projects in ReadAll CTE ([e3045df](e3045dfd00059145bede25274c1a9f42ba4f8f02))
 * Support merge queue in issue-closed-comment workflow ([752ae42](752ae428790dfb060e5f29f7a6c884a9ada8830b))
-* Sort TickTick tasks so parents come before children ([9b1c52e](9b1c52e9e30d89f9ebcc5f0cffa3934fada6db6a))
+* Sort TickTick tickets so parents come before children ([9b1c52e](9b1c52e9e30d89f9ebcc5f0cffa3934fada6db6a))
 * Add ORDER BY to ListUsers query for deterministic ordering ([39e1665](39e16653aaa4aebcef76d11002b3b832c68bb7d2))
 * Add proper autocomplete and name attributes to email update form ([cdd46c0](cdd46c0d6c31fd53b161a7a722dd5b8c8f7e7a55))
 * Add position conflict resolution for batch-inserted positions ([c6e7992](c6e79926f00e36ea993bc7a8fa9317bb79159d79))
-* Detect and resolve position conflicts during task creation ([0c3d010](0c3d01099f7927311e0a5b57691292f429eb6d4c))
+* Detect and resolve position conflicts during ticket creation ([0c3d010](0c3d01099f7927311e0a5b57691292f429eb6d4c))
 * Use InDelta for float comparison in tests ([104c8ea](104c8eadaeec1c0df082ac09d0b83b51cc1da582))
-* Show subtasks in saved filter views regardless of parent presence ([d895053](d895053d2eb9a14b344bb557bfd4ecf2fbe78089))
-* Pass saved filter context to subtask visibility check ([841b458](841b458a5f59fc0b45d5851f23fbc5077a82e5ff))
+* Show subtickets in saved filter views regardless of parent presence ([d895053](d895053d2eb9a14b344bb557bfd4ecf2fbe78089))
+* Pass saved filter context to subticket visibility check ([841b458](841b458a5f59fc0b45d5851f23fbc5077a82e5ff))
 * Move truncateAll to apiContext fixture and fix view ID conflicts ([4888b1d](4888b1d8ca3bbdd70e2c47dc8fd2dc856937e06a))
 * Make apiContext auto-fixture and fix remaining view ID conflicts ([adcc74b](adcc74b056823f691039dafcfa2fdf995ec516e9))
 * Use recursive CTE in accessibleProjectIDsSubquery for inherited project permissions ([ac76bce](ac76bce5cd0f99de8d96b1d67946685e0a6481dd))
 * Derive workbox version from package.json at build time ([10e7d25](10e7d2532ea060606b30a69eb2a954a0fb8f645c))
 * Register gob types and use RememberValue for avatar and unsplash cache ([59b047f](59b047f76a866824988fa28e260b82024bed22b4))
-* Use RememberValue for task attachment preview cache ([0f54dc4](0f54dc43d0f4946b32c61c4915d05223bb238339))
+* Use RememberValue for ticket attachment preview cache ([0f54dc4](0f54dc43d0f4946b32c61c4915d05223bb238339))
 * Update publiccode.yml to current version v2.2.2 ([f775f7d](f775f7de7946fea43f46954248ee23b70cbf5906))
 * Reset SSO avatar provider to default when picture claim is removed ([a5fb01c](a5fb01cc3d00653ed61ec4b96bdc2b3e2d94d706))
 * Use assert.Empty instead of assert.Equal for empty string check ([119d7df](119d7df79665f22b73f6a1af8777e077e998b37d))
 * Update user list test expectations for new fixture user ([c5450fb](c5450fb55f5192508638cbb3a6956438452a712e))
-* Catch ErrNeedsFullRecalculation in task creation position conflict resolution ([2014343](20143435579c4b3c3a1cf18337f2227848db963d))
+* Catch ErrNeedsFullRecalculation in ticket creation position conflict resolution ([2014343](20143435579c4b3c3a1cf18337f2227848db963d))
 * Batch delete conditions in filter view cron to avoid SQLite expression depth limit ([bfdcea6](bfdcea6bd2aa66dc9f35d2f12e6dfe0cf09b3408))
 * Add timeouts to Gravatar, Unsplash, and SSRF-safe HTTP clients ([699c766](699c766049131eff16bce1c005d12cb7cba76de0))
 * Reset checkAuth debounce in linkShareAuth to prevent redirect loop ([1d3a234](1d3a234b0537968076cb9eb4fdb61ce1b276b899))
@@ -3230,7 +3230,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(helpers)* Explain djb2 seed constant in stringHash
 * *(shortcuts)* Show platform-aware delete key in keyboard shortcuts panel
 * Rewrite CONTRIBUTING.md with setup, workflow, and style guides ([58d086d](58d086d5532457cb35fa4bc9ac12674c849b6d8b))
-* Correct task comment endpoint description and title (#2498) ([23415c5](23415c57aa7c56305e32ee1339c7766a494a4d2e))
+* Correct ticket comment endpoint description and title (#2498) ([23415c5](23415c57aa7c56305e32ee1339c7766a494a4d2e))
 
 ### Features
 
@@ -3240,13 +3240,13 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(auth)* Prompt for TOTP code in the OIDC callback flow
 * *(desktop)* Add preload script for quick entry window
 * *(desktop)* Add quick entry window, global shortcut, and system tray
-* *(desktop)* Open task in main window with Ctrl/Cmd+Enter
+* *(desktop)* Open ticket in main window with Ctrl/Cmd+Enter
 * *(desktop)* Configurable shortcut, --quick-entry CLI arg, show-main-window IPC
 * *(frontend)* Add useQuickAddMode composable for quick-add detection
 * *(frontend)* Add QuickAddOverlay component for quick-entry window
 * *(frontend)* Route quick-add mode to QuickAddOverlay in App.vue
 * *(frontend)* Adapt QuickActions for quick-add mode behavior
-* *(frontend)* Listen for cross-window task creation via BroadcastChannel
+* *(frontend)* Listen for cross-window ticket creation via BroadcastChannel
 * *(frontend)* Add configurable quick entry shortcut setting
 * *(helpers)* Add deterministic stringHash for stable daily selection
 * *(home)* Rotate greetings from a deterministic per-user daily pool
@@ -3266,9 +3266,9 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(plugins)* Add example plugin
 * *(sort)* Add sorting popup for list view
 * *(sort)* Persist sort selection to URL query parameter
-* *(task)* Allow changing bucket from task detail view (#2233)
-* *(tasks)* Use platform-aware delete shortcut on task detail view
-* *(tasks)* Cap repeat_after at 10 years to harden repeating-task handler
+* *(ticket)* Allow changing bucket from ticket detail view (#2233)
+* *(tickets)* Use platform-aware delete shortcut on ticket detail view
+* *(tickets)* Cap repeat_after at 10 years to harden repeating-ticket handler
 * *(user)* Add option to hide last viewed projects on overview page (#2429)
 * *(webhook)* Add WebhookDeliveryEvent for per-webhook fan out
 * *(webhook)* Add WebhookDeliveryListener for per-webhook delivery
@@ -3304,7 +3304,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * Show close-tab message after OAuth redirect ([495f34f](495f34f60e208234bbec582467b58de3a4bc6af2))
 * Update application icons for desktop build (#2516) ([831e4f2](831e4f29d1e388f4f4191f5c20b38b6d8435b78b))
 * Add tooltip to readonly checkbox explaining why it's not clickable ([a57cbd3](a57cbd3e51dd58d0534bbd470ca31b267b791fbc))
-* Add inline PDF viewer for task attachments (#2541) ([f5752b9](f5752b97e9f1293696232f197bd8684f3e782d1e))
+* Add inline PDF viewer for ticket attachments (#2541) ([f5752b9](f5752b97e9f1293696232f197bd8684f3e782d1e))
 * Remove flexsearch dependency and replace with simple string filtering (#2542) ([0834d19](0834d19f9c5f22ed1d00bb68292c69e9566e6620))
 * Add TruncateAllTables function for e2e test isolation ([6a3dd8b](6a3dd8b28132d17858171ff35adbcb7910761675))
 * Add DELETE /test/all endpoint to truncate all tables ([e9a26b9](e9a26b908865587172fbd4be8ad7b047d1bef64f))
@@ -3313,7 +3313,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * Add generic RememberValue[T] for type-safe keyvalue caching ([e2de681](e2de681b71af23e595073fd2fda8e8a28eaa7954))
 * Update publiccode.yml automatically during release ([415d5d2](415d5d23ad785fb71e2a32d7d004a31a9ebc56cc))
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * *(ci)* Update nix update PR message [skip ci]
 * *(desktop)* Add dev command to build and copy
@@ -3338,16 +3338,16 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(files)* Derive attachment size from content in sibling callers
 * *(mail)* Use CryptoRandomString for Message-ID generation
 * *(models)* Use shared GetMailDomain in getThreadID
-* *(tasks)* Add moveTaskToDefaultBuckets helper (#2573)
+* *(tickets)* Add moveTicketToDefaultBuckets helper (#2573)
 * Use xorm's TableInfo to resolve table names ([8567808](85678082f92bb4ed2ad3f1872e2461aadf11fa84))
-* Rename parseTaskText module to quickAddMagic ([44d01a0](44d01a0f82eebc36b6299baefc912660e649e9ff))
+* Rename parseTicketText module to quickAddMagic ([44d01a0](44d01a0f82eebc36b6299baefc912660e649e9ff))
 * Extract shared RefreshSession helper ([7a258f6](7a258f67c7bc248ea2a8573553cef023b9bd3468))
 * Extract shared API token validation into ValidateTokenAndGetOwner ([9884d93](9884d933fc543c7881b3d9be26bc932cd67001e3))
 * Use embed fs for redoc UI and update to latest version ([111090d](111090d12c7319ab7124548f33c1cff013a36ae3))
 * Replace Modal div-based implementation with native dialog element ([cef03cb](cef03cb2a02cbc6d2b0aec11de0e3aefe44e9eb3))
 * Use nested map for position conflict tracking ([ce3e56f](ce3e56f1927273b6115dc6a09b248352919572ab))
 * Move plan file instead of copying in prepare-worktree ([a7bc3d6](a7bc3d6497e5e3dfa2e6832d34bdeafe9c097af7))
-* Use per-view IN clause for filter task deletion instead of batching ([17a97ca](17a97cacfabcfd0d2bf91e660f71c3b99158d566))
+* Use per-view IN clause for filter ticket deletion instead of batching ([17a97ca](17a97cacfabcfd0d2bf91e660f71c3b99158d566))
 
 ### Styling
 
@@ -3364,21 +3364,21 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(caldav)* Add authentication and permission tests
 * *(caldav)* Add sync semantics tests (ETag, CTag, conditional requests)
 * *(caldav)* Add client compatibility and bug reproduction tests
-* *(caldav)* Add relation and subtask tests (RFC 5545 §3.8.4.5)
+* *(caldav)* Add relation and subticket tests (RFC 5545 §3.8.4.5)
 * *(caldav)* Add VTODO field round-trip tests (RFC 5545 §3.6.2)
 * *(e2e)* Add test for read-only checkbox on overview page
 * *(e2e)* Relax home greeting assertions for rotating pool
 * *(fixtures)* Add child project for reparent escalation tests
-* *(gantt)* Add e2e test for date range preservation after task modal close
-* *(kanban)* Add failing test for repeating task bucket routing on done (#2573)
+* *(gantt)* Add e2e test for date range preservation after ticket modal close
+* *(kanban)* Add failing test for repeating ticket bucket routing on done (#2573)
 * *(migration)* Add WeKan migration tests and fixture
 * *(migration)* Regression test for forged attachment size
 * *(plugins)* Add yaegi plugin integration tests
 * *(project)* Add regression tests for reparent privilege escalation
 * *(project)* Fix ParadeDB search expectation for fixture child
 * *(security)* Webtest that a deleted link share rejects its still-valid JWT
-* *(tasks)* Add failing test for repeating task bucket routing via Task.Update (#2573)
-* *(tasks)* Add DoS regression test for ancient repeating due dates
+* *(tickets)* Add failing test for repeating ticket bucket routing via Ticket.Update (#2573)
+* *(tickets)* Add DoS regression test for ancient repeating due dates
 * *(todoist)* Serve attachment from local test server
 * *(user)* Cover TOTP lockout persistence and password-reset unlock
 * *(webhook)* Add failing test for #2569 sibling webhook blocking
@@ -3389,14 +3389,14 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(webtests)* Add end-to-end TOTP lockout test
 * Update expected results for archived project propagation ([13be01d](13be01de9f05e3992a9b2e222f00f896014147e0))
 * Add failing test for TickTick child-before-parent CSV order ([c496364](c49636430f9da3ecb24626b1a2f9178bae28af05))
-* Add test for deeply nested TickTick task ordering ([112e486](112e4863147ed35c1de9fab23cb014f64f032b0e))
+* Add test for deeply nested TickTick ticket ordering ([112e486](112e4863147ed35c1de9fab23cb014f64f032b0e))
 * Add tests for OAuth 2.0 authorization flow ([649043a](649043aceb0efaf5575327b26829260a83087dfc))
 * Add integration tests for CalDAV API token auth ([194bec8](194bec8b9ff12142ca57ef36fa034218e6f8f2b2))
 * Verify caldav permission group appears in /routes ([390957b](390957b3f5d7790d0ecbe3dde68b388632da7118))
 * Add tests for API token expiry notifications and cron ([6b225bb](6b225bb0bae1bda574c89c5fb0f597a8a112666a))
 * Add WebSocket e2e tests ([4cd7908](4cd79088d1b971d974a44cd82b1542edde91682c))
 * Assert position existence instead of conditional skip ([a628c99](a628c990062da7d76091ad11a432eef753d2804e))
-* Add failing tests for subtask visibility in filtered views ([616ac8b](616ac8b95fdebd1884b73dc7c0af41a1af1afe9f))
+* Add failing tests for subticket visibility in filtered views ([616ac8b](616ac8b95fdebd1884b73dc7c0af41a1af1afe9f))
 * Remove obsolete invalid-cache-type test for avatar upload ([c166eff](c166eff95fca24852839a546d8314ac487e974db))
 * Verify background removal preserves project title ([7679034](76790348f7282fab0a1d115151b9802f315725e8))
 * Add tests for SSO avatar provider reset on empty picture URL ([1065bdd](1065bdd84ced09506f7fdc02405134ea58f8a29b))
@@ -3428,14 +3428,14 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(user)* Use getUser directly for uniqueness checks in UpdateUser
 * *(user)* Use unique error code for ErrCodeAccountLocked
 * Remove small class from preset label ([652eb9b](652eb9bba3701b72cbb26f5e60f7fc559c452eb7))
-* Include kanban bucket move permission in tasks preset ([0085772](0085772b63b12747b804a7caac2ab4c846b664b3))
+* Include kanban bucket move permission in tickets preset ([0085772](0085772b63b12747b804a7caac2ab4c846b664b3))
 * Prevent TOTP passcode reuse within validity window ([5f06e1d](5f06e1dce56ca2b1845c9adb7aacab8777296e1f))
 * Update TOTP reuse test to use user10 matching rebased fixture ([acafa6d](acafa6db10b238dae5b66851cc2c5dedbd51bbd1))
 * Add TTL-based expiry and cleanup for used TOTP passcode entries ([0f98c19](0f98c19ab66215200facebd8fac58d5aedc8c0ef))
 * Check child project's own IsArchived flag in CheckIsArchived ([d0606ea](d0606eadea06669326f9f39747d2fc49191c2e69))
 * Update ParadeDB search test count for new fixture ([595002b](595002bf96556e9f1d16fb4e2016d16d7a2e2564))
-* Filter related tasks by project access to prevent cross-project info disclosure ([67a4778](67a47787fa12ff61ff80be0c79032bec71e3e63d))
-* Prevent attachment IDOR by validating task_id in ReadOne (GHSA-jfmm-mjcp-8wq2) ([b8edc8f](b8edc8f17f47222e439bbac8725758a02782e943))
+* Filter related tickets by project access to prevent cross-project info disclosure ([67a4778](67a47787fa12ff61ff80be0c79032bec71e3e63d))
+* Prevent attachment IDOR by validating ticket_id in ReadOne (GHSA-jfmm-mjcp-8wq2) ([b8edc8f](b8edc8f17f47222e439bbac8725758a02782e943))
 * Prevent link share IDOR by validating project_id in Delete and ReadOne ([654d2c7](654d2c7042f912f662bb49e05b7f9bb74e6ae1b4))
 * Prevent SSRF via OpenID Connect avatar download (GHSA-g9xj-752q-xh63) ([363aa66](363aa6642352b08fc8bc6aaff2f3a550393af1cf))
 * Prevent SSRF via migration file attachment URLs (GHSA-g66v-54v9-52pr) ([9329774](93297742236e3d33af72c993e5da960db01d259e))
@@ -3467,7 +3467,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * Add outgoingrequests config keys for centralized SSRF protection ([f96b53f](f96b53fe998e9a7484507d4a31dd79f86dd556c6))
 * Add shared SSRF-safe HTTP client utility ([0266fff](0266fffad2fcf9a81c2eb3d0466734633fdf7fb7))
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * *(ci)* Update golangci-lint to v2.10.1
 * *(i18n)* Update translations via Crowdin
@@ -3480,7 +3480,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(user)* Export IsErrUserStatusError for use across packages
 * Reorganize quick add magic into focused modules ([cb81cf1](cb81cf1aa83d006ac83f74556c1b195f22a1335f))
 * Add accessibleProjectIDsSubquery helper for project-level authz filtering ([e2683bb](e2683bb2bcffa879054474e702ea8c2c405c8b8d))
-* Use accessibleProjectIDsSubquery in addBucketsToTasks ([833f2ae](833f2aec006ac0f6643c41872e45dd79220b9174))
+* Use accessibleProjectIDsSubquery in addBucketsToTickets ([833f2ae](833f2aec006ac0f6643c41872e45dd79220b9174))
 * Use shared SSRF-safe HTTP client in webhook code ([e5a1c05](e5a1c057719dd768e5101787830dce585aeaf460))
 
 ### Testing
@@ -3492,22 +3492,22 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * Verify disabled user's API token is rejected ([e4379ef](e4379eff108b4061d39a63dbe7a60fd6ab2793a7))
 * Verify disabled user is rejected via CalDAV auth ([8b614a4](8b614a4cb3226a9816da6ec46b81b2234e88760a))
 * Verify GetUserByID rejects disabled users and returns user with error ([525f5ee](525f5ee407b74db31d0476882a89d359641f83a6))
-* Add cross-project task relation fixture for authz test ([589d2a5](589d2a55561601d26c043db6c8b33893ce738ccc))
-* Add failing test for cross-project task relation info disclosure ([50c3eeb](50c3eebd235896fce0984a242c97385bc77458c4))
-* Add attachment fixture on inaccessible task for IDOR test ([b2c3c36](b2c3c36b6fdf05caefd223067ec7d1ebdf7d66fd))
-* Add IDOR test for task attachment ReadOne (GHSA-jfmm-mjcp-8wq2) ([3111f3d](3111f3d70ce08764b18f887b1824205b9f133503))
+* Add cross-project ticket relation fixture for authz test ([589d2a5](589d2a55561601d26c043db6c8b33893ce738ccc))
+* Add failing test for cross-project ticket relation info disclosure ([50c3eeb](50c3eebd235896fce0984a242c97385bc77458c4))
+* Add attachment fixture on inaccessible ticket for IDOR test ([b2c3c36](b2c3c36b6fdf05caefd223067ec7d1ebdf7d66fd))
+* Add IDOR test for ticket attachment ReadOne (GHSA-jfmm-mjcp-8wq2) ([3111f3d](3111f3d70ce08764b18f887b1824205b9f133503))
 * Use new outgoingrequests config keys in SSRF tests ([d4d88c0](d4d88c0f5935c51a8f9c0b205e9b517537792228))
 * Remove redundant webhook SSRF tests ([848a4e7](848a4e7f0757bc6a18bcdbc0205f23fe226a1866))
 * Add BasicAuth credentials to webhook fixture ([094ff5f](094ff5f1efe403df5c5e63ba99144cddff293059))
 * Add failing test for webhook BasicAuth credential exposure ([751ab2c](751ab2c63505119d9c3b1f458100147d26f49b94))
 * Update user count assertions for new locked user fixture ([c1418c1](c1418c1619b15fb9a9707ab4820528e087ddd354))
-* Add failing tests for quote-escaped task text parsing ([8538b4c](8538b4c885d03789061161772233ea60be8bbe37))
+* Add failing tests for quote-escaped ticket text parsing ([8538b4c](8538b4c885d03789061161772233ea60be8bbe37))
 
 ## [2.2.0] - 2026-03-20
 
 ### Bug Fixes
 
-* *(attachments)* Sync kanban store and task ref on attachment changes
+* *(attachments)* Sync kanban store and ticket ref on attachment changes
 * *(auth)* Use SameSite=None for refresh token cookie to fix desktop app
 * *(auth)* Make SameSite=None conditional on HTTPS for refresh cookie
 * *(caldav)* Eliminate nested db session in CalDAV auth
@@ -3523,11 +3523,11 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(desktop)* Block same-window navigation to external origins
 * *(docker)* Remove COPY for deleted patches directory
 * *(e2e)* Drain event handlers and stop browser between tests
-* *(events)* Defer task event dispatch until after transaction commit
-* *(events)* Defer event dispatch for task sub-entities
+* *(events)* Defer ticket event dispatch until after transaction commit
+* *(events)* Defer event dispatch for ticket sub-entities
 * *(events)* Defer event dispatch for project operations
 * *(events)* Defer event dispatch for team operations
-* *(events)* Defer event dispatch for user creation and task positions
+* *(events)* Defer event dispatch for user creation and ticket positions
 * *(events)* Dispatch pending events in CalDAV handlers after commit
 * *(events)* Dispatch pending events in migration and export handlers
 * *(frontend)* Add horizontal overflow handling to tables on mobile
@@ -3537,7 +3537,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(gantt)* Update relation arrows in real-time during drag and resize
 * *(gantt)* Make relation arrows smaller and dash precedes lines
 * *(gantt)* Spread overlapping relation arrows at shared endpoints
-* *(gantt)* Improve parent task bar styling and visual grouping
+* *(gantt)* Improve parent ticket bar styling and visual grouping
 * *(gantt)* Make collapse/expand triangle smaller
 * *(gantt)* Move parent diamonds outward with stroke and remove hover effect
 * *(gantt)* Only set hasDerivedDates when children have actual dates
@@ -3550,22 +3550,22 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(nav)* Project drag handle position
 * *(shortcuts)* Resolve lint errors in shortcut module
 * *(shortcuts)* Track active sequences explicitly to prevent misfires
-* *(tasks)* Support both expand and expand[] query parameter formats (#2415)
+* *(tickets)* Support both expand and expand[] query parameter formats (#2415)
 * *(test)* Update mobile kanban test to use close button instead of back button
 * *(views)* Assign default position when creating new project views
-* Use MinPositionSpacing threshold in calculateNewPositionForTask (#2320) ([3ca4913](3ca4913fcb6dc287adec552dd62024a3b63f477a))
+* Use MinPositionSpacing threshold in calculateNewPositionForTicket (#2320) ([3ca4913](3ca4913fcb6dc287adec552dd62024a3b63f477a))
 * Remove invalidateAvatarCache call that broke request deduplication (#2317) ([7297682](7297682cadae3e2c48f2a09d20a6191b561c1eeb))
 * Add /tmp directory to Docker image to fix data export ([84d563c](84d563c51b6cd15000f4af6e058362c5e45c8dc2))
 * Update old kolaente.dev URLs to code.vikunja.io (#2342) ([a160048](a160048cc3259773405654746117bf6dc0565eee))
 * Validate default settings timezone on startup (#2345) ([40bcf2b](40bcf2b36f777c6338a40581a472333974770c93))
 * Correct package.json indentation after dependency removal ([f8763d8](f8763d812e2a7c7f9b2d28ff3e502693419f859e))
-* Remove duplicate close button on mobile task detail view ([8a4f3a9](8a4f3a916f2eae71f0106c42d257b5ee4dc77928))
+* Remove duplicate close button on mobile ticket detail view ([8a4f3a9](8a4f3a916f2eae71f0106c42d257b5ee4dc77928))
 * Prevent nil pointer panic in mention notification listeners ([18f1687](18f16878a84952cf5d0ddb583385dc340d1f5ff3))
 * Only drop Vikunja-owned tables in WipeEverything ([14e2c95](14e2c95a830eb4206390a58f85b4bc49068f23cd))
 * Only dump Vikunja-owned tables ([cd7d405](cd7d40583aaa43e1d9445e9f54ea81d14eb12232))
-* Remove debug log statements from task duplicate ([6da0f68](6da0f685624c66806027070d537648be9b100e29))
+* Remove debug log statements from ticket duplicate ([6da0f68](6da0f685624c66806027070d537648be9b100e29))
 * Close source file handle when duplicating attachments ([7aad96b](7aad96b1991a981245cc119bce189de327ea36ce))
-* Preserve cover image when duplicating task ([9c23e19](9c23e196440830d0b94ca18bfb1002a0db27b54c))
+* Preserve cover image when duplicating ticket ([9c23e19](9c23e196440830d0b94ca18bfb1002a0db27b54c))
 * Allow browser caching for file downloads (#2349) ([54d9775](54d977532e9e9a99281bc56965583d07f3913b21))
 * Handle deleted user in saved filter view event listener ([7288483](72884838790db52852c8643ab17be5f6fc0067f0))
 * Include remote IP address in HTTP request logs ([f9cb0a2](f9cb0a2de1d7ed64aa04f74f4209f117ea60186f))
@@ -3591,9 +3591,9 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * Update test expectations for new disabled user fixture ([89923eb](89923ebe7090038c57ee3ad23eca86858c9c2eca))
 * Reject images exceeding 50M pixels before decode ([af61d0f](af61d0f1a0d6e9394546d2d64dff043cfbe641f7))
 * Adapt image preview DoS protection to new FileStorage interface ([be0aaa7](be0aaa70601af919f68fa1153f76bcf6335bc0b5))
-* Verify comment belongs to task in URL to prevent IDOR ([bc6d843](bc6d843ed4df82a6c89f10aa676a7a33d27bf2fd))
+* Verify comment belongs to ticket in URL to prevent IDOR ([bc6d843](bc6d843ed4df82a6c89f10aa676a7a33d27bf2fd))
 * Require CanUpdate for project background deletion ([f066eb3](f066eb3ea4d1648ef925a745836e48a71b600a5f))
-* Only enforce task_id check when TaskID is provided ([4941961](49419619bd0052bdd7e727404a9284acd928a903))
+* Only enforce ticket_id check when TicketID is provided ([4941961](49419619bd0052bdd7e727404a9284acd928a903))
 * Use require.Error instead of assert.Error for error assertions ([b7a1408](b7a14080983d2781e1428be9b77fae319e7788e4))
 * Reject CalDAV basic auth when TOTP is enabled ([cdf5d30](cdf5d30a425d032f749b78b98b828f25ad882615))
 * Use user10 instead of user1 for TOTP fixture to avoid breaking login tests ([659e73a](659e73af05af154dda315d025e8b3a12705e4a7e))
@@ -3642,11 +3642,11 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(config)* Add webhooks.allownonroutableips setting
 * *(events)* Add DispatchOnCommit/DispatchPending for deferred event dispatch
 * *(frontend)* Upgrade Tailwind CSS from v3 to v4
-* *(frontend)* Highlight overdue tasks consistently (#958)
-* *(gantt)* Add expand=subtasks to Gantt API params
-* *(gantt)* Add task tree builder utility for hierarchy
+* *(frontend)* Highlight overdue tickets consistently (#958)
+* *(gantt)* Add expand=subtickets to Gantt API params
+* *(gantt)* Add ticket tree builder utility for hierarchy
 * *(gantt)* Add dependency arrow data builder
-* *(gantt)* Integrate task tree into Gantt rendering with collapse
+* *(gantt)* Integrate ticket tree into Gantt rendering with collapse
 * *(gantt)* Add collapse/expand chevron and indent indicators
 * *(gantt)* Render parent summary bars with diamond endpoints
 * *(gantt)* Create arrow SVG overlay component for relations
@@ -3662,11 +3662,11 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * Add table registration to db package ([d26936f](d26936f869c8489b06b0d9377af489236765a9e1))
 * Register Vikunja tables with db package at init ([3dd2ba4](3dd2ba4aa4309b589e809621de2ecee89ee54159))
 * Add RegisteredTableNames helper to db package ([0a8534d](0a8534ded9fca162fb1721a86d835677b30f2cdb))
-* Add task duplicate backend model and tests ([d8f3a96](d8f3a96b06fc40d4b30954cc71a3bb43890f8cfc))
-* Register task duplicate API route ([77fdf1b](77fdf1b84b27f80f4f332a26e9d7cf1ad032f211))
-* Add task duplicate frontend model and service ([52bee37](52bee379d417d37b21b3d6f0cac8e67f83716925))
-* Add duplicateTask action to task store ([2014d50](2014d50b953f86fb5a66bf32c74035b8d42c2e7a))
-* Add duplicate button to task detail view ([6c9407c](6c9407c58f4ed01c0eac37aa51e7939cd5a11a1d))
+* Add ticket duplicate backend model and tests ([d8f3a96](d8f3a96b06fc40d4b30954cc71a3bb43890f8cfc))
+* Register ticket duplicate API route ([77fdf1b](77fdf1b84b27f80f4f332a26e9d7cf1ad032f211))
+* Add ticket duplicate frontend model and service ([52bee37](52bee379d417d37b21b3d6f0cac8e67f83716925))
+* Add duplicateTicket action to ticket store ([2014d50](2014d50b953f86fb5a66bf32c74035b8d42c2e7a))
+* Add duplicate button to ticket detail view ([6c9407c](6c9407c58f4ed01c0eac37aa51e7939cd5a11a1d))
 * Bypass discoverability settings for external team members ([28b913f](28b913f29f812ef51f3b8fe967d5560c1d8ed927))
 * Add InitEventsForTesting and Unfake for real event dispatch in tests ([1b1e8e5](1b1e8e5b19e9dd32a0d6089759d18c81883f8ffc))
 * Add mage test:e2e-api target for e2e API tests ([24b800d](24b800d48d27a90447bfb9765f23093e5b9bde41))
@@ -3681,7 +3681,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * Add service.ipextractionmethod and service.trustedproxies config options ([26324a7](26324a740a73d19748eea3c745c74f91f60cc86b))
 * Add StatusAccountLocked user status for TOTP lockouts ([f42a045](f42a045bdc175fbffee4f8ee9592fa8dfedbc8aa))
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * *(dev)* Update devenv
 * *(i18n)* Update translations via Crowdin
@@ -3695,7 +3695,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 
 ### Refactor
 
-* *(attachments)* Read from task prop instead of global store
+* *(attachments)* Read from ticket prop instead of global store
 * *(attachments)* Return uploaded attachments instead of writing to store
 * *(attachments)* Use local state instead of global attachment store
 * *(attachments)* Remove global attachment store
@@ -3703,8 +3703,8 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(shortcuts)* Update v-shortcut values to event.code format
 * *(shortcuts)* Replace eventToHotkeyString with eventToShortcutString
 * *(shortcuts)* Use event.code for raw keyboard handlers
-* Batch label inserts during task duplication ([e07eeed](e07eeed21156ab2bdc6c02aceede9cbc91468a28))
-* Use TaskRelation.Create for copy relation ([692357a](692357a648367f1beb9ba192e3ed3425f8648893))
+* Batch label inserts during ticket duplication ([e07eeed](e07eeed21156ab2bdc6c02aceede9cbc91468a28))
+* Use TicketRelation.Create for copy relation ([692357a](692357a648367f1beb9ba192e3ed3425f8648893))
 * Move ListUsers tests from pkg/user to pkg/models ([54c7c4a](54c7c4aef2fbdf7d4c04630d75cd36a0d121daec))
 * Enable golangci-lint on magefile, fix errors ([cea8c78](cea8c7807d060e0a187c37c80ba42d02d4aa7637))
 * Fix contextcheck lint errors on magefile by passing mage context ([0a1104b](0a1104b75ce1a6fcadb0cd0678400cf3585a0eb1))
@@ -3725,16 +3725,16 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(webhooks)* Add SSRF protection tests
 * *(webhooks)* Allow non-routable IPs in E2E tests
 * Update event assertions to work with deferred dispatch ([f516bbe](f516bbe560a7b2a0d348e71ecdab00229c5cf554))
-* Add web integration tests for task duplication ([4d494ba](4d494ba442b7bc6b4d7d06a3a3919f8d1bc6e066))
+* Add web integration tests for ticket duplication ([4d494ba](4d494ba442b7bc6b4d7d06a3a3919f8d1bc6e066))
 * Add user 11 to external team 14 for discoverability tests ([64e455a](64e455a613134b74c5734570eef19f3631253738))
 * Add tests for external team user discoverability bypass ([3a73016](3a730165bc15f0fa2593aa8961e27192e93fcafb))
 * Verify email masking for external team name search ([0661789](06617891fafa7c73c1c7110d404cb0a76812842d))
 * Add e2e API test package with webhook pipeline verification ([1f3509b](1f3509bf27a9102ac96578d441d3731fb444dfa9))
-* Add fixture task with compound word for prefix search testing ([275f714](275f714224cc93f0f9cd7b4590ba2b07a79398e4))
+* Add fixture ticket with compound word for prefix search testing ([275f714](275f714224cc93f0f9cd7b4590ba2b07a79398e4))
 * Add web tests for prefix/substring search (#2346) ([892b38b](892b38b3b696e024e673dba3c0e302d5afa714fe))
 * Rewrite MultiFieldSearch tests with SQL output verification ([ee2723d](ee2723d9cf3c603bd22be9e5411d67f1c9f38799))
 * Call real MultiFieldSearch function and branch on db engine ([e6cbd67](e6cbd67ab52e92afadeaf0e9b3dbd96de3b3e1c1))
-* Add task #48 to expected results in feature tests ([3568aaa](3568aaacee6d102ec8b749409cb1c8ca73c096f8))
+* Add ticket #48 to expected results in feature tests ([3568aaa](3568aaacee6d102ec8b749409cb1c8ca73c096f8))
 * Adjust ParadeDB search tests for fuzzy prefix match broadening ([6268c48](6268c48f15955d812c6a569edb9c2d56e454fc27))
 * Fix lint and adjust project search test for ParadeDB fuzzy matching ([b69705e](b69705e64bc45b93a834f877936aea5a7886bd9a))
 * Add result count assertions for ParadeDB search tests ([c7c63e8](c7c63e8eadb174d163516590ec5c7ed945670cd5))
@@ -3742,13 +3742,13 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * Fix ParadeDB project search count to 27 ([d36ac9d](d36ac9ddda5ddbc781a06017ee6d45ff2f8a45d8))
 * Add tests for conversational email system ([aacf650](aacf650ec2c2817447107043620989d1b4c72130))
 * Add e2e tests for user-level webhooks ([05cc65f](05cc65fe9e4fa448cda437d58480a9f3f19d69ed))
-* Add web tests for bulk label task endpoint ([675dfb3](675dfb3ea47dd882de7e49ab1b0ace79a5e8bb9b))
+* Add web tests for bulk label ticket endpoint ([675dfb3](675dfb3ea47dd882de7e49ab1b0ace79a5e8bb9b))
 * Add failing test for bulk label API token route registration ([554593c](554593cdb6bc0d31a1809c4b969b4fda9423edc3))
 * Add FileStat assertion to validate storage path in attachment test ([17eccd8](17eccd848fd8688cd18f5dd46d1beb2c6ce96442))
 * Add tests for disabled user password reset prevention ([241b0e8](241b0e80b6d9e91cda1f03a9e3a6368710d1fe36))
 * Add web test for disabled user password reset rejection ([2260d76](2260d763b56290fcf8bfe5a9acfdee1a4332a65e))
 * Add failing test for image preview with oversized dimensions ([f7592e2](f7592e2cfdc11fb06441007a4fb1d2ca5a2f1c5a))
-* Add failing test for task comment IDOR ([2da8925](2da89258e53068253dcf8ef17d4dad141dba7d31))
+* Add failing test for ticket comment IDOR ([2da8925](2da89258e53068253dcf8ef17d4dad141dba7d31))
 * Add failing test for project background delete with read-only access ([f60f3af](f60f3af70b6d8258dd342a9ac15b71f48326e9af))
 * Add TOTP fixture data for user1 ([27ef92b](27ef92b9bf36f437b151df13f801a504e73bddc8))
 * Add failing test for CalDAV 2FA bypass via basic auth ([bda16e7](bda16e770fa76f212d15b1faec5c83f9046a0bb3))
@@ -3778,7 +3778,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(checklist)* Show green progress circle when all checkboxes are done
 * *(multiselect)* Add green plus icon and always-visible hint to create option
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * *(i18n)* Update translations via Crowdin
 * Add opensourcefinder verification ([1eccb0e](1eccb0edb2e04ca2ba0b86eed3ba2b22510db385))
@@ -3796,9 +3796,9 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(build)* Add osusergo tag to plugin build
 * *(build)* Use absolute path for zip output in release
 * *(db)* Validate table names and quote identifiers in raw SQL
-* *(gantt)* Render done tasks with strikethrough and reduced opacity
-* *(gantt)* Sync task updates from detail view back to gantt chart
-* *(gantt)* Only persist dates that actually exist on partial-date tasks
+* *(gantt)* Render done tickets with strikethrough and reduced opacity
+* *(gantt)* Sync ticket updates from detail view back to gantt chart
+* *(gantt)* Only persist dates that actually exist on partial-date tickets
 * *(migration)* Make migration from Microsoft Todo work for those with previously migrated wunderlist accounts (#2126)
 * *(migration)* Reject zip entries with path traversal in vikunja-file import
 * *(migration)* Limit zip entry read size to prevent decompression bombs
@@ -3811,12 +3811,12 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(restore)* Limit zip entry read size to prevent decompression bombs
 * *(restore)* Pre-validate all table data JSON before wiping database
 * *(restore)* Extract preValidateTableData to reduce cyclomatic complexity
-* *(task)* Require explicit confirmation before saving reminders
-* *(task)* Disable Confirm button when no date is selected in absolute reminder picker
-* *(tasks)* Show drag handle icon on mobile devices (#2286)
+* *(ticket)* Require explicit confirmation before saving reminders
+* *(ticket)* Disable Confirm button when no date is selected in absolute reminder picker
+* *(tickets)* Show drag handle icon on mobile devices (#2286)
 * *(test)* Update existing reminder tests to click Confirm after date selection
-* *(tests)* Update web test assertions for new task47 fixture
-* *(tests)* Properly assert sort order including task47 in web tests
+* *(tests)* Update web test assertions for new ticket47 fixture
+* *(tests)* Properly assert sort order including ticket47 in web tests
 * Use DelPrefix in upload avatar FlushCache to clear all cached sizes ([79d0942](79d0942780269ffe423ab1333453ab3e940de0a2))
 * Reset group permission checkboxes when creating a new API token ([30e53db](30e53dbd9f6429cd3a6c7255cab0cef5ad422e1b))
 * Wrap API tokens table rows in thead and tbody elements ([b66b75f](b66b75f5be8c836758a2a68feb70de9c41371392))
@@ -3827,7 +3827,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * Merge AND-joined sub-table filters into single EXISTS subquery ([c034e43](c034e431cbdfb9c3bf0a99f7f025e2b30f6123c5))
 * Only merge range comparators in sub-table filter grouping ([1943d69](1943d6993cac80d3f441ebccdea5613f4f60ca83))
 * Don't show export ready message when no export exists ([7862651](7862651b125e37fff854f614eb839b8084c07122))
-* Clamp gantt bar title position when task starts before visible range ([df05c51](df05c51457ed2fede2071358d5e3f2663581fc4f))
+* Clamp gantt bar title position when ticket starts before visible range ([df05c51](df05c51457ed2fede2071358d5e3f2663581fc4f))
 * Break long continuous strings in editor to prevent overflow ([bc2f7e5](bc2f7e5840b9a880b1a961c03cdf029dbf379f06))
 * Fix API_URL trailing slash and remove CORS env var overrides in test:e2e ([51a9f9c](51a9f9c9f8b3a41b875a5c33ac7751cd28f2da7a))
 * Use preview:dev for correct dist dir and kill process groups in test:e2e ([d008512](d00851292defebad0cc28defa603983cc7138550))
@@ -3837,13 +3837,13 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * Keep token expiry in sync when skipping setUser from JWT ([65806df](65806df60577813dff0a6e1888d220e14a2249c0))
 * Reset throttle on logout so checkAuth clears auth state ([4cee2cf](4cee2cf128aa9e99cb5f78a6ec19090df6155812))
 * Detect and store mime type when creating file attachments ([519f66a](519f66a51f519a33751e88fc66be6f0cc5a9a436))
-* Add Content-Disposition attachment header to task attachment downloads ([4915f53](4915f535d0a815698ce1af43491b13b6683ec527))
+* Add Content-Disposition attachment header to ticket attachment downloads ([4915f53](4915f535d0a815698ce1af43491b13b6683ec527))
 * Fall back to application/octet-stream when the file has no mime type stored ([c6370bb](c6370bb7396d3eb0b68a83728a1681985f1f8660))
 * Escape attachment download filename ([d222d45](d222d4502acdf9d235880d3675d2dcf7f18e1d85))
 * Load file content before generating attachment preview ([1ccc8dc](1ccc8dce3added764cda9eeec49359e1912ac0cd))
-* Treat archived TickTick tasks as done during import ([249b651](249b651692dfe6ab1afd6097a380e0cc65b5519c))
+* Treat archived TickTick tickets as done during import ([249b651](249b651692dfe6ab1afd6097a380e0cc65b5519c))
 * Prevent browser from caching API responses ([a13ecbd](a13ecbd3cc2caff7c4c5b9d5f2a74c6d95b51807))
-* Show tasks spanning entire gantt date range ([56eb5d3](56eb5d3740eef6b067b539185af4844255305466))
+* Show tickets spanning entire gantt date range ([56eb5d3](56eb5d3740eef6b067b539185af4844255305466))
 * Prevent cursor reset when typing in filter input (#2287) ([f7a93e4](f7a93e4ca3c83a58fd037df6548be7c20c42aa09))
 * Wait for router before dismissing loading screen ([7c04d44](7c04d44e2e0fb91c16c10d6a75f57f73cd70f011))
 * Replace tx.Sync() with explicit ALTER TABLE in webhooks migration ([b1534f1](b1534f1cc827cd213d1f36372e010abe7e4ca886))
@@ -3909,16 +3909,16 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(auth)* Allow LDAP authentication with anonymous bind (#2226)
 * *(cli)* Reorganize repair commands under unified 'vikunja repair' parent (#2300)
 * *(comments)* Support order_by query parameter in comments API
-* *(comments)* Add sort order toggle for task comments
+* *(comments)* Add sort order toggle for ticket comments
 * *(dev)* Print commit statistics during tag-release
 * *(frontend)* Make dev server port configurable via VIKUNJA_FRONTEND_PORT env var
 * *(frontend)* Use Password component in password update settings
 * *(gantt)* Add dateType field to GanttBarModel meta
-* *(gantt)* Handle tasks with partial dates in transformation and filtering
+* *(gantt)* Handle tickets with partial dates in transformation and filtering
 * *(gantt)* Render partial-date bars with gradient fade effect
-* *(gantt)* Update API filter to fetch tasks with due_date or end_date
+* *(gantt)* Update API filter to fetch tickets with due_date or end_date
 * *(gantt)* Add i18n strings for partial-date accessibility
-* *(gantt)* Update drag/resize to handle partial-date task updates
+* *(gantt)* Update drag/resize to handle partial-date ticket updates
 * *(gantt)* Right-align text for endOnly partial-date bars
 * Use credentials when accessing PWA manifest (#2218) ([b196c98](b196c986cd110f286f318a86b6818c7e097c471d))
 * Add eslint-plugin-depend to frontend ([2fe66c8](2fe66c89446c969d3c966b864224c787b6b797cd))
@@ -3927,13 +3927,13 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * Toggle test verbosity based on Mage verbose flag ([fc0e0f5](fc0e0f5ea07650c0db1d9e06cbcf4fd3ffee42cc))
 * Add optional project column to table view (#2182) ([48074d2](48074d23584544869f5ccdbe62cf6203c6b08b57))
 * Add discard and reload confirmation modal (#2154) ([bf8138e](bf8138ec3c08778006332063bee29459fec534a1))
-* Clickable task notifications (#2258) ([8fd256a](8fd256a5d98838ac5a9c0f8ecc166901c4107de5))
+* Clickable ticket notifications (#2258) ([8fd256a](8fd256a5d98838ac5a9c0f8ecc166901c4107de5))
 * Add mage test:e2e for isolated end-to-end testing ([c5ae797](c5ae7974e1b4ed6138afd1a0fd6c97cce159511c))
 * Add repair-file-mime-types CLI command ([55c122f](55c122fb42f4a8946b0a532fb98dcdbd152a973c))
-* Add TaskReminderFiredEvent and TaskOverdueEvent types ([e04c1a3](e04c1a3d2e85f7ddb7b678c4ee80e2799200c10b))
+* Add TicketReminderFiredEvent and TicketOverdueEvent types ([e04c1a3](e04c1a3d2e85f7ddb7b678c4ee80e2799200c10b))
 * Register reminder and overdue events for webhooks ([83dc753](83dc7537c4f975c9cd873bdcd3a3ba235d33f7b2))
-* Dispatch TaskReminderFiredEvent from reminder cron ([626e731](626e731ae4fe481188abc7d2c3475d0e995ecbe8))
-* Dispatch TaskOverdueEvent from overdue cron ([54aacd3](54aacd370773e18fc2176bf3e85bc01c2b697459))
+* Dispatch TicketReminderFiredEvent from reminder cron ([626e731](626e731ae4fe481188abc7d2c3475d0e995ecbe8))
+* Dispatch TicketOverdueEvent from overdue cron ([54aacd3](54aacd370773e18fc2176bf3e85bc01c2b697459))
 * Add sessions table migration ([04e6047](04e60472b78d0000a4ac2a41a846100ee6b095e0))
 * Add jwtttlshort config key for session tokens ([a6bdeb6](a6bdeb67b01ee171cb0bef2fad3f489c94c6170d))
 * Add Session model with CRUD, permissions, and cleanup cron ([b3d0b2f](b3d0b2f6971387bb202dd428b07b072172fbcaf2))
@@ -3942,7 +3942,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * Add RepairOrphanedProjects function ([ad307a3](ad307a3499e9c8821c384c9842eb8dfab25f38b4))
 * Add repair-projects CLI command ([71657fc](71657fce30cf43aae8f2b15a9bf949e2727ee328))
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * *(ci)* Update golangci-lint from v2.6.0 to v2.9.0
 * *(dev)* Add sample config to gitignore
@@ -3979,11 +3979,11 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(api)* Add tests for password validation in reset and update flows
 * *(comments)* Add e2e tests for comment sort order
 * *(e2e)* Add Playwright test for avatar cache invalidation
-* *(task)* Add e2e tests for reminder confirm-before-save behavior
+* *(ticket)* Add e2e tests for reminder confirm-before-save behavior
 * Add failing test for upload avatar FlushCache ([c93fa1b](c93fa1b4ae1e78537a21d7563534a571b43c86ea))
-* Add task #47 with reminders outside window for bug #2245 ([6733ac4](6733ac4e225ec6b75f680c6a69c4ec8e8020236b))
+* Add ticket #47 with reminders outside window for bug #2245 ([6733ac4](6733ac4e225ec6b75f680c6a69c4ec8e8020236b))
 * Add failing test for sub-table filter multi-row matching bug #2245 ([cd72231](cd722315025ed74f949d3fd53ec8d3447518570d))
-* Update expected task index after adding task #47 fixture ([d1901f4](d1901f46c31ad9f88612c25a42f068648bb4d80d))
+* Update expected ticket index after adding ticket #47 fixture ([d1901f4](d1901f46c31ad9f88612c25a42f068648bb4d80d))
 * Add OR-joined reminder filter regression test ([a93f6bf](a93f6bf1603bb4db7acdbdb3bb8f8358bec750bd))
 * Add unit tests for getDisplayName ([1dc625f](1dc625f9e867f3469a4d602857c64f3f1ba6bc07))
 * Add session lifecycle tests ([2ef693a](2ef693a7cf0280b70cc4fe8fa532241cdda0e86c))
@@ -4010,7 +4010,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(files)* Seek to start before writing for consistent behavior
 * *(log)* Write each log category to its own file (#2206)
 * *(nav)* Show shared sub-projects in sidebar when the parent is inaccessible (#2176)
-* *(task)* Use DOMParser in task glance tooltip description preview
+* *(ticket)* Use DOMParser in ticket glance tooltip description preview
 * Add touch CSS properties to list view for mobile drag-and-drop ([b741c2d](b741c2d8911c05506f4e30215b7a1b5a8d699476))
 * Restrict numeric date regex matching to text boundaries (#2195) ([a82efa0](a82efa01b54df7cee4887ed8716d7ec6d897f2ce))
 * Allow middle-of-text dates when followed by time expressions (#2195) ([3f0bf71](3f0bf71d30833b8800a0430d7780801badfd7be9))
@@ -4042,7 +4042,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * Add matchDateAtBoundary() helper for position-aware date matching (#2195) ([1013305](1013305fc616ae3276ffdac8de6fdd8a27ef02fe))
 * Add UNSIGNED-PAYLOAD config option for S3-compatible stores (#2205) ([b6974ff](b6974ffcfd1147b7c1b1b2bc67c836172abda083))
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * *(ci)* Add debugging around release signing
 * *(i18n)* Update translations via Crowdin
@@ -4088,7 +4088,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * Add required checkbox to confirm issue search before submission ([d61caab](d61caab168f8649598f21df438716e9257cefe59))
 * Add vikunja doctor command for diagnostic checks (#2165) ([3aa1e90](3aa1e90d7f9b40be78e9b5aa047010d1558f7eb7))
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * Use correct repo and issue url ([72a928d](72a928dcce62699262fdbf6051abfd633633ea60))
 
@@ -4119,7 +4119,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(filter)* Correct filter autocomplete for project names with spaces (#2012)
 * *(filters)* Ensure saved filter views never have position=0 (#1996)
 * *(filters)* Preserve IsFavorite for saved filters in ReadOne (#2031)
-* *(frontend)* Require 1s press-and-hold to drag tasks on mobile (#1987)
+* *(frontend)* Require 1s press-and-hold to drag tickets on mobile (#1987)
 * *(frontend)* Prevent parent project field from jumping back when cleared (#2071)
 * *(frontend)* Make FormField value binding conditional
 * *(frontend)* Make v-focus directive work with wrapper components
@@ -4127,11 +4127,11 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(frontend)* Expose focus method on FormField component
 * *(frontend)* Preserve numeric type in FormField v-model
 * *(kanban)* Move comment count right before assignees
-* *(kanban)* Make sure only one task input field can be visible at the same time
+* *(kanban)* Make sure only one ticket input field can be visible at the same time
 * *(kanban)* Done label spacing
 * *(mail)* Disable queue when mailer disabled (#2069)
 * *(menu)* Alignment of projects and subprojects in sidebar (#1974)
-* *(positions)* Detect and repair duplicate task positions automatically (#1998)
+* *(positions)* Detect and repair duplicate ticket positions automatically (#1998)
 * *(project)* Do not access find on current project views when none are provided
 * *(project)* Don't focus project identifier
 * *(project)* Error `can't access property "isArchived", V.value is null` when opening list view of some projects
@@ -4139,9 +4139,9 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(reaction)* Use the actual button element to compute rect, not the vue component
 * *(register)* Explicitely check for username valid === true
 * *(reminders)* Only send reminders to active users
-* *(task)* Done button styling
-* *(tasks)* Make sure all users get overdue reminder mails (#1901)
-* *(tasks)* Do not create label wrapper component when no labels are present
+* *(ticket)* Done button styling
+* *(tickets)* Make sure all users get overdue reminder mails (#1901)
+* *(tickets)* Do not create label wrapper component when no labels are present
 * *(test)* Include response body in error
 * *(test)* Replace project creation in history test with for loop
 * *(tests)* Unskip and fix Playwright E2E tests (#1973)
@@ -4153,7 +4153,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * Escape backticks and special chars in commit message for GitHub Action (#1928) ([30104fb](30104fb7495e913349a586c88af1d333101957ea))
 * Deduplicate gravatar fetches to respect rate limits (#1955) ([542626f](542626fa7f1f2188b6b9085c77cf0867114923ec))
 * Prevent emoji picker from closing when clicking search input (#1959) ([798ffc0](798ffc058270f007fe6689c281c628fa19d6ca39))
-* Ensure API consistency for /tasks and empty array responses (#1988) ([0b3decd](0b3decd869a9368c8f780d5d00094373c3b23670))
+* Ensure API consistency for /tickets and empty array responses (#1988) ([0b3decd](0b3decd869a9368c8f780d5d00094373c3b23670))
 * Validate coordinates before elementsFromPoint on Firefox mobile (#1992) ([9bc6703](9bc67032c3f4495b4de788134f557cc16bd0a1fb))
 * Handle mixed-format bucket configurations in migration (#2033) ([6f0b685](6f0b685e383938faf709887c8e83e2ff3151acfc))
 * Remove redundant button class ([672d92a](672d92a3e47c7d8ac330289d8f44a41f2aa1653a))
@@ -4306,21 +4306,21 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(frontend)* Add loading prop to FormField component
 * *(frontend)* Expose id via scoped slot in FormField
 * *(frontend)* Preserve Gantt date range when switching views (#2141)
-* *(kanban)* Reorder items on kanban task card
-* *(kanban)* Add setting to always show bucket task count (#1966)
+* *(kanban)* Reorder items on kanban ticket card
+* *(kanban)* Add setting to always show bucket ticket count (#1966)
 * *(migration/todoist)* Migrate from Sync API v9 to API v1 (#2072)
 * *(quick add magic)* Add more test cases
-* *(tasks)* Move tasks between projects with drag and drop (#1945)
-* *(tasks)* Scroll to bottom in task detail view when comments are available (#1995)
+* *(tickets)* Move tickets between projects with drag and drop (#1945)
+* *(tickets)* Scroll to bottom in ticket detail view when comments are available (#1995)
 * Added background brightness setting (#1915) ([a0a8111](a0a8111acb3bafb20df3f9bdca66f47eae1f0a74))
 * Add --preserve-config flag to restore command (#1939) ([0a78f76](0a78f7608a324ca2eb8cf56380bf92eab380aa82))
 * Format user mentions with display names in email notifications (#1930) ([fb7764d](fb7764d9f1cbad72fe54fbe37ece042979076150))
 * Make sidebar resizable (#1965) ([1288d0a](1288d0a99c72145c45a5a0c104c6d6c3995f60e6))
-* Add shortcut to quickly copy task identifier, title and url to clipboard (#2028) ([6afb166](6afb166dd209193670bf114ae81631f22eb864c4))
+* Add shortcut to quickly copy ticket identifier, title and url to clipboard (#2028) ([6afb166](6afb166dd209193670bf114ae81631f22eb864c4))
 * Merge duplicate notifications (#2056) ([0ebecb9](0ebecb99ba449f5bf8bf1e98be471185b3f695c6))
 * Add configurable gravatar-compatible base URL (#2083) ([c5969d9](c5969d9898ba25ab32875a2784a397e7c6dadf08))
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * *(agents)* Clarify playwright for e2e tests
 * *(agents)* Clarify dev server port [skip ci]
@@ -4332,7 +4332,7 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(docker)* Cleanup space for docker preview build
 * *(form)* Add autocomplete attributes to a few fields
 * *(i18n)* Update translations via Crowdin
-* *(task)* Do not try to cancel debounce handler
+* *(ticket)* Do not try to cancel debounce handler
 * *(team)* Add disabled prop to NewTeam checkbox
 * *(tests)* Remove Cypress, use Playwright exclusively (#1976)
 * Rename docker pr build to preview ([b47e201](b47e20159fa23c2f551a149f41e23d6ad4d4d98b))
@@ -4404,26 +4404,26 @@ Updated the comment for NewReadSession to clarify its behavior regarding transac
 * *(editor)* Prevent upload overlay from intercepting text drag operations (#1890)
 * *(editor)* Preserve consecutive whitespace in comments in TipTap (#1893)
 * *(editor)* Close only editor when pressing escape
-* *(events)* Only trigger task.updated once when marking task done
+* *(events)* Only trigger ticket.updated once when marking ticket done
 * *(filter)* Check date boundary after timezone conversion
-* *(filter)* Don't duplicate subtasks in list view
+* *(filter)* Don't duplicate subtickets in list view
 * *(filter)* Restore cursor position when making changes
 * *(filters)* Support project filter in parentheses (#1647)
 * *(filters)* Handle multiple projects correctly in parsing, fixing autocomplete
-* *(kanban)* Repeating tasks dates won't update when moved in done bucket (#1638)
+* *(kanban)* Repeating tickets dates won't update when moved in done bucket (#1638)
 * *(migration)* Add retry to migration request helper
 * *(migration)* Return proper error message when request fails
 * *(project)* Correctly set last project when navigating from a saved filter (#1642)
-* *(reminders)* Refactor and check permissions when fetching task users
+* *(reminders)* Refactor and check permissions when fetching ticket users
 * *(rtl)* Put the menu to the correct side on rtl languages
 * *(rtl)* Make sure modals are centered
 * *(rtl)* Correct spacing for user avatar menu
 * *(sharing)* Make editing link share comments work
 * *(sharing)* Use the highest team sharing permission when sharing the same project with multiple teams (#1894)
 * *(table)* Label spacing when wrapping
-* *(task)* Go back to project or saved filter, depending on where the user came from
-* *(task)* Slash menu appearing behind modals (#1752)
-* *(test)* Prune leftover task duplicates
+* *(ticket)* Go back to project or saved filter, depending on where the user came from
+* *(ticket)* Slash menu appearing behind modals (#1752)
+* *(test)* Prune leftover ticket duplicates
 * *(test)* Set cypress api url when running tests locally
 * *(test)* Correctly set fixed time in login test
 * *(user)* Race condition during email confirmation (#1575)
@@ -4439,20 +4439,20 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Prevent keyboard events during IME composition (#1535) ([d7d3078](d7d3078de5a25a20c8938818dd5c4b675c71a3d4))
 * Correct case-sensitivity in duedate time parsing (#1613) ([c2e224d](c2e224dbb19ece72e72711d069704eefa9eae124))
 * Style lint ([28f9e5b](28f9e5b83b375aefd8a5a8cb9945a3c531dbad1c))
-* Task.comment.deleted triggers panic in event listener which sends webhook (#1621) ([db6b82a](db6b82a002b61558fb9010b18f2d372a4f451576))
+* Ticket.comment.deleted triggers panic in event listener which sends webhook (#1621) ([db6b82a](db6b82a002b61558fb9010b18f2d372a4f451576))
 * Restore quick add magic modal close button on mobile (#1622) ([dd245cf](dd245cf35ef2b98dd9e80990710978a4cb4bb966))
-* Preserve link share hash on task back navigation (#1623) ([0c602d1](0c602d10b82b3ca86acda7c6a8c1cbfbc908d7b7))
+* Preserve link share hash on ticket back navigation (#1623) ([0c602d1](0c602d10b82b3ca86acda7c6a8c1cbfbc908d7b7))
 * Correctly set database path on windows (#1616) ([7da2942](7da2942ca6481995059dc194ea7ed1bfd1b91250))
 * Cleanup team memberships, assignments and subscriptions when users lose access to a project ([9358954](9358954c9043d305c639fa76fb764c60b6da5e2d))
 * Prevent duplicate CreateEdit submissions (#1541) ([4383948](438394827592d4a44d853779680db0bdca8ad512))
-* Show cross-project subtasks in List view (#1649) ([2977a11](2977a11a2ca6e305a5d34d194575c995b6351498))
+* Show cross-project subtickets in List view (#1649) ([2977a11](2977a11a2ca6e305a5d34d194575c995b6351498))
 * 403 http error code on failed login (#1756) ([f83bd60](f83bd60915840d3241e18d9fd9b2cb6c0d6e8621))
 * Properly quote email sender names containing @ symbols (#1768) ([4fe0763](4fe07630107e6653b9292f7b8da27a2e2a155cbe))
 * Migrate Sentry integration to SDK v8 API (#1769) ([e424689](e424689ed9dc0760798c5a4d6018a15d67ab8d2e))
 * Ignore filter_include_nulls from views ([22fc19c](22fc19cd246b178e92c13e5c1044c4517b4e596a))
 * Downgrade tiptap to v3.8.0 to resolve editor crash (#1806) ([409edb8](409edb82c62399afd7acd47a551191cbda72615a))
 * Prevent date picker from selecting past times at hour breakpoints (#1814) ([7cd3f69](7cd3f69096b5c4ce0c3e9d8566b61310a78258b8))
-* Correctly store fetched task positions ([411cfbe](411cfbef92d6662b226f41b4b2e3b9a84138ea46))
+* Correctly store fetched ticket positions ([411cfbe](411cfbef92d6662b226f41b4b2e3b9a84138ea46))
 * Lint ([14c7bd8](14c7bd88f2e76bf1975676e93e26ccfbe312b3a0))
 * HTML entity double-escaping in email notifications (#1829) ([7729a3d](7729a3dcad2a512304dfd270a4b4092a5321a649))
 * Always allow dropping files ([3f1f92c](3f1f92c410f549662b5c116d17680e2bbd438bff))
@@ -4734,23 +4734,23 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(ci)* Update Docker PR push build strategy for forked PRs (#1812)
 * *(editor)* Automatically save draft comments locally (#1868)
 * Add S3 file storage support (#1688) ([bc1368a](bc1368abcc2c2e4aaf8bad50d080dc622299cafe))
-* Enable user mentions in task description & comments (#1754) ([43a5ae1](43a5ae13096fa454889d48698abfd429572f4d5f))
+* Enable user mentions in ticket description & comments (#1754) ([43a5ae1](43a5ae13096fa454889d48698abfd429572f4d5f))
 * Show avatar for mentioned users ([435d029](435d029f33e4b0d38c72b378288abc81a56d5f64))
-* Add comment count to tasks (#1771) ([01a84dd](01a84dd2d5de8548ddaec9d3236e0ccd61aadf68))
+* Add comment count to tickets (#1771) ([01a84dd](01a84dd2d5de8548ddaec9d3236e0ccd61aadf68))
 * Allow setting dark custom logo ([dcfd096](dcfd0965889e2c6a92d617c6c05c15aec4d3646b))
 * Replace PNG-based initials avatar with SVG generation (#1802) ([9c81afb](9c81afb7b29833e4fa4a025df06d3d3b3c312137))
 * Add PR Docker image builds for x86_64 (#1810) ([cf8ad52](cf8ad52a27485655bb79453e6dc361e89abb9faf))
 * Add time display with configurable format (12h/24h) to non-relative date formats (#1807) ([650fb94](650fb949782fd9d5256d6a8d994e5389d767b0ca))
-* Add clickable labels on Labels page for task filtering (#1825) ([6903bb6](6903bb67c71c3cc865d5af3ea885f23a8bf51e1a))
-* Add thread IDs to task notification emails for client-side threading (#1826) ([f2a1348](f2a1348c5182c0c96ff9c8695b0450da85ef3d9e))
+* Add clickable labels on Labels page for ticket filtering (#1825) ([6903bb6](6903bb67c71c3cc865d5af3ea885f23a8bf51e1a))
+* Add thread IDs to ticket notification emails for client-side threading (#1826) ([f2a1348](f2a1348c5182c0c96ff9c8695b0450da85ef3d9e))
 * Hide link share creation form by default in sharing dialogue (#1827) ([25827f4](25827f432ea36286ee0f7768750b06047dd90570))
 * Display assignee names on mobile for accessibility (#1828) ([d057afb](d057afb7810266472abbd3fe303b0172d8de0d7d))
 * Restrict attachment drop to files ([85fc8ff](85fc8fffd4b4210ff1f709cf99ebabdaa3ee9ee9))
-* Show task card preview when hovering over task title in list and table view (#1863) ([2bc2311](2bc2311212a2d3b1c8497c202ed96cda2b326136))
-* Task unread tracking (#1857) ([7dddc5d](7dddc5dfa2ea82e883da8daa4deaf5eb3d4aa382))
+* Show ticket card preview when hovering over ticket title in list and table view (#1863) ([2bc2311](2bc2311212a2d3b1c8497c202ed96cda2b326136))
+* Ticket unread tracking (#1857) ([7dddc5d](7dddc5dfa2ea82e883da8daa4deaf5eb3d4aa382))
 * Migrate cypress e2e tests to playwright (#1739) ([51512c1](51512c1cb41111496912e80c4cb64618dcc1d108))
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * *(ci)* Use github app to handle issue closed comments
 * *(ci)* Add debug log
@@ -4779,37 +4779,37 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(filter)* Don't crash when filtering for labels in (#1333)
 * *(filter)* Add close button for filter popup on mobile with accurate spacing (#1466)
 * *(filter)* Ensure filter query param is added to the page correctly (#1471)
-* *(filters)* Initialize task positions for saved filters (#1477)
+* *(filters)* Initialize ticket positions for saved filters (#1477)
 * *(filters)* Persist url filter query across views (#1482)
 * *(frontend)* Add missing permission translation keys (#1320)
 * *(frontend)* Hide drag handle for fixed project lists (#1421)
-* *(kanban)* Update task on board when changing details
-* *(kanban)* Guard task modal race conditions (#1472)
+* *(kanban)* Update ticket on board when changing details
+* *(kanban)* Guard ticket modal race conditions (#1472)
 * *(link share)* Add better error handling, ensure projects are shown  (#1481)
 * *(multiselect)* Do not try getting label when value is undefined
-* *(task)* Set project after loading task details
-* *(task)* Priority label task link spacing (#1322)
-* *(task)* Default to medium priority when none is configured
-* *(task)* Only load first comments page when loading comments with task
-* *(task)* Update task comment when switching between related tasks
-* *(task)* Autosave description when closing task modal
-* *(task)* Ensure done_at can never be set by user (#1461)
-* *(task)* Only save description when clicking away if it actually changed
-* *(task)* Preserve done timestamp when moving tasks between projects (#1470)
-* *(task)* Provide back button when opening task detail (#1475)
+* *(ticket)* Set project after loading ticket details
+* *(ticket)* Priority label ticket link spacing (#1322)
+* *(ticket)* Default to medium priority when none is configured
+* *(ticket)* Only load first comments page when loading comments with ticket
+* *(ticket)* Update ticket comment when switching between related tickets
+* *(ticket)* Autosave description when closing ticket modal
+* *(ticket)* Ensure done_at can never be set by user (#1461)
+* *(ticket)* Only save description when clicking away if it actually changed
+* *(ticket)* Preserve done timestamp when moving tickets between projects (#1470)
+* *(ticket)* Provide back button when opening ticket detail (#1475)
 * *(user)* Do not reject 2fa for local users
 * Set test fixture in e2e test ([c1ce330](c1ce33019c5e8bdfb7d07c657799255b3a53c41e))
 * Use correct filepath ([fd8a36c](fd8a36c9bb89b1510906cad805ca782956a42e9e))
 * Require publicurl when cors enabled (#1351) ([e29561e](e29561e49c3cedfdac18d0301019863bb50ceced))
-* Stop event propagation for clicks inside the DeferTask popup (#1338) ([07d6630](07d66308910dc53f597a5f8b197eef49cb269d0e))
-* Prevent null history.state errors in modal routing and task navigation (#1368) ([14e1bd2](14e1bd2f55f28407482120af8e675fa8566f3cb3))
-* Fix(task): do not parse task comment reactions so that they actually appear([3baf6cd](3baf6cd477f62eccb43854f20fa1dfeab05c454d))
+* Stop event propagation for clicks inside the DeferTicket popup (#1338) ([07d6630](07d66308910dc53f597a5f8b197eef49cb269d0e))
+* Prevent null history.state errors in modal routing and ticket navigation (#1368) ([14e1bd2](14e1bd2f55f28407482120af8e675fa8566f3cb3))
+* Fix(ticket): do not parse ticket comment reactions so that they actually appear([3baf6cd](3baf6cd477f62eccb43854f20fa1dfeab05c454d))
 * Mobile device  minimum width (#1337) ([fda440b](fda440bd0818c58996160bda4bca08a8195dbc1f))
 * Show error when user list filter is empty (#1372) ([bd310f5](bd310f50ad05fe4263b44853e9a8721dd93ba346))
 * Bypass Typesense in user export (#1385) ([15ea381](15ea38183cc99b87006dd8767abcefe78fe1d0cd))
 * Remove leftover console.log ([12842a5](12842a5e3573b7279cbe52697e86e106d8b938fb))
-* Show pagination controls for task comments (#1413) ([bd74733](bd7473363226720cb7d1778e78082f1f8ea86166))
-* Reload list view when marking recurring task done (#1457) ([6914bad](6914badeb7cfa2cdef1ebfb620d303ab396de32d))
+* Show pagination controls for ticket comments (#1413) ([bd74733](bd7473363226720cb7d1778e78082f1f8ea86166))
+* Reload list view when marking recurring ticket done (#1457) ([6914bad](6914badeb7cfa2cdef1ebfb620d303ab396de32d))
 * Guard saved filter requests (#1462) ([4353b1e](4353b1e9c7dde177308ca2dfea436adfbacbac0e))
 
 ### Dependencies
@@ -4905,12 +4905,12 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(gantt)* Natural day-boundary rounding in Gantt chart (#1476)
 * *(i18n)* Add pluralization rules for Russian (#1334)
 * *(kanban)* Allow folding done column by clicking green checkmarks in Kanban view (#1393)
-* *(task)* Make default project relation configurable
+* *(ticket)* Make default project relation configurable
 * Use variable fonts ([f01f2af](f01f2af4cf5a7862803349c1990e326e95b01f09))
 * Add subsets for all supported languages ([eb676ae](eb676aebef4864e12827c4e9c51f3d561cd29cdf))
 * Share logic for bulk update (#1456) ([db12367](db123674a7ece09022e4e1f4d48e72c5b5539b85))
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * *(dev)* Update devenv
 * *(i18n)* Update translations via Crowdin
@@ -4949,7 +4949,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 
 ### Bug Fixes
 
-* *(a11y)* Add inline task labels
+* *(a11y)* Add inline ticket labels
 * *(a11y)* Add keyboard shortcuts button label
 * *(a11y)* Add labels menu items
 * *(a11y)* Add labels to comment interactions
@@ -4958,7 +4958,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(a11y)* Add labels to project description label
 * *(a11y)* Add labels to reaction button
 * *(a11y)* Add notification icon label
-* *(a11y)* Add task input label
+* *(a11y)* Add ticket input label
 * *(a11y)* Hide unfocusable buttons
 * *(api)* Allow api tokens to retrieve the user who created the token
 * *(api)* Return 404 response when using a token and the route does not exist
@@ -5050,7 +5050,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(dev)* Enable go hardening workaround
 * *(dev)* Ensure frontend assets before compile in magefile (#992)
 * *(dev)* Ignore utils lint case
-* *(dev)* Zed frontend task
+* *(dev)* Zed frontend ticket
 * *(docker)* Use pnpm install directly
 * *(docs)* Clarify team member username instead of id
 * *(docs)* Improve swagger output by setting swaggertype and enums (#705)
@@ -5060,26 +5060,26 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(editor)* Make pasting a file work again
 * *(editor)* Pasted link capturing trailing text (#912)
 * *(editor)* Prevent links from extending after space (#1059)
-* *(editor)* Restore the current value, not the one from a previous task
+* *(editor)* Restore the current value, not the one from a previous ticket
 * *(editor)* Upload image via toolbar button
 * *(events)* Do not crash filter event handler when triggered by a link share user
 * *(events)* Report async errors via Sentry
 * *(export)* Update only current user export file id
-* *(favorites)* Do not return subtasks on favorites page
+* *(favorites)* Do not return subtickets on favorites page
 * *(files)* Configure the files path in files init instead of globally
 * *(files)* Only use service rootpath for files when the files path is not absolute
 * *(files)* Use absolute path everywhere
-* *(filter)* Correctly create task positions during filter creation
+* *(filter)* Correctly create ticket positions during filter creation
 * *(filter)* Correctly replace quoted values
 * *(filter)* Correctly use user time zone when filtering for date fields
 * *(filter)* Do not override filter include nulls query
 * *(filter)* Do not replace labels keyword when the value is 'label'
-* *(filter)* Do not show tasks in filter results when they are filtered out by labels
+* *(filter)* Do not show tickets in filter results when they are filtered out by labels
 * *(filter)* Do not try to set timezone when doer does not exist
 * *(filter)* Don't treat ' ' as label value
 * *(filter)* Don't treat word value in filter value as operator
 * *(filter)* Highlight multiple labels multiple times
-* *(filter)* Make sure tasks are in a correct bucket and position when they are part of a date filter
+* *(filter)* Make sure tickets are in a correct bucket and position when they are part of a date filter
 * *(filter)* Use correct syntax for not in query in typesense
 * *(filter)* Validate fields before using them
 * *(filters)* Change assertion based on the environment
@@ -5090,21 +5090,21 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(filters)* Do not crash when paginating bucket with empty filter
 * *(filters)* Do not replace filter or project values when the id value resolves to undefined
 * *(filters)* Explicitly search in json when using postgres
-* *(filters)* Ignore invalid task fields when recomputing task positions
+* *(filters)* Ignore invalid ticket fields when recomputing ticket positions
 * *(filters)* Immediately propagate changes
 * *(filters)* Increase year value when using mysql and year < 1
 * *(filters)* Make sure year is always at least 1
-* *(filters)* Prevent position and bucket ID overriding position of existing tasks
+* *(filters)* Prevent position and bucket ID overriding position of existing tickets
 * *(filters)* Return more details when the provided filter time zone is invalid
 * *(filters)* Use correct filter string instead of object
 * *(filters)* Validate filter expression when creating or updating filter
-* *(frontend)* Mark only clicked task item (#891)
+* *(frontend)* Mark only clicked ticket item (#891)
 * *(gantt)* Reload the gantt chart when switching between projects
-* *(home)* Explicitly use filter for tasks on home page when one is set
+* *(home)* Explicitly use filter for tickets on home page when one is set
 * *(i18n)* Add hr-HR to dayjs import languages
 * *(i18n)* Add missing translations
 * *(i18n)* Add translation for favorite project description
-* *(i18n)* Adjust task strings
+* *(i18n)* Adjust ticket strings
 * *(i18n)* Capitalize Bulgarian label (#2784)
 * *(i18n)* Change casing of Ukrainian language in selector
 * *(i18n)* Make notification settings link translatable
@@ -5122,30 +5122,30 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(kanban)* Correctly paginate filtered kanban buckets
 * *(kanban)* Correctly set default bucket id when duplicating project
 * *(kanban)* Disable create button when bucket limit is reached
-* *(kanban)* Do not allow creating tasks in full bucket
-* *(kanban)* Do not allow creating tasks in full bucket in frontend
-* *(kanban)* Do not close task input after creating tasks
+* *(kanban)* Do not allow creating tickets in full bucket
+* *(kanban)* Do not allow creating tickets in full bucket in frontend
+* *(kanban)* Do not close ticket input after creating tickets
 * *(kanban)* Do not mark first bucked as done bucket in filter bucket mode
 * *(kanban)* Do not set bucket when it is null
 * *(kanban)* Do not set filter by default
-* *(kanban)* Increase dates when moving a task into the done bucket
-* *(kanban)* Load full task when moving task between buckets
+* *(kanban)* Increase dates when moving a ticket into the done bucket
+* *(kanban)* Load full ticket when moving ticket between buckets
 * *(kanban)* Make bucket query fixed per-view (#1007)
 * *(kanban)* Make kanban full width on mobile
-* *(kanban)* Make loading tasks for a bucket work
-* *(kanban)* Make task creation loading spinner actually visible
-* *(kanban)* Mark tasks done when creating them in the done bucket
-* *(kanban)* Only stop adding tasks when a limit is set
+* *(kanban)* Make loading tickets for a bucket work
+* *(kanban)* Make ticket creation loading spinner actually visible
+* *(kanban)* Mark tickets done when creating them in the done bucket
+* *(kanban)* Only stop adding tickets when a limit is set
 * *(kanban)* Save updated position to store
-* *(kanban)* Set new bucket id on task after moving it
-* *(kanban)* Use full updated kanban bucket when moving task
+* *(kanban)* Set new bucket id on ticket after moving it
+* *(kanban)* Use full updated kanban bucket when moving ticket
 * *(label)* Ignore existing ID during creation
 * *(labels)* Correctly fall back to variable colors when no label color is set (#1124)
 * *(labels)* Only show each label once
 * *(labels)* Remove input interactivity when label edit is disabled
 * *(labels)* Test error assertion
-* *(labels)* Trigger task updated for bulk label task update
-* *(labels)* Trigger task.updated event when removing a label from a task
+* *(labels)* Trigger ticket updated for bulk label ticket update
+* *(labels)* Trigger ticket.updated event when removing a label from a ticket
 * *(ldap)* Crop avatar when syncing
 * *(ldap)* Return meaningful error when providing wrong credentials
 * *(ldap)* Update user name and email during login
@@ -5158,13 +5158,13 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(migration)* Check if the provided file is a valid csv before importing
 * *(migration)* Check if uploaded csv is empty
 * *(migration)* Detect header lines in csv file when importing from TickTick (#937)
-* *(migration)* Do not crash when relating a task to itself
+* *(migration)* Do not crash when relating a ticket to itself
 * *(migration)* Do not fail when an attachment is too large
 * *(migration)* Ensure project background gets exported and imported
 * *(migration)* Fetch members when they do not exist
 * *(migration)* Handle file errors in frontend
-* *(migration)* Make sure tasks are associated to the correct view and bucket for data imported from Vikunja dump
-* *(migration)* Reset buckets before creating related tasks so that they are actually created (#1015)
+* *(migration)* Make sure tickets are associated to the correct view and bucket for data imported from Vikunja dump
+* *(migration)* Reset buckets before creating related tickets so that they are actually created (#1015)
 * *(migration)* Return proper error when uploaded file is not a zip file
 * *(modal)* Do not prevent scrolling on mobile
 * *(modal)* Make scrolling on iOS Safari work
@@ -5172,20 +5172,20 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(modal)* Make sure multiple modals are stacked on top of each other
 * *(multiselect)* Make selectPlaceholder optional
 * *(notifications)* Handle user mentioned notification
-* *(notifications)* Only add project subscription as task subscription when the user is not already subscribed to the task
+* *(notifications)* Only add project subscription as ticket subscription when the user is not already subscribed to the ticket
 * *(notifications)* Test assertion
 * *(openid)* Check different provider types
 * *(openid)* Lint
 * *(openid)* Log error when config is still using array value
 * *(openid)* Manually fetch providers
 * *(password)* Validate password before sending request to api
-* *(positions)* Directly look in the database to fetch tasks when recalculating their position
+* *(positions)* Directly look in the database to fetch tickets when recalculating their position
 * *(project)* Add position in test fixtures
 * *(project)* Correctly handle invalid project id error
 * *(project)* Correctly migrate old project view filters
 * *(project)* Correctly set done bucket after duplicating project
 * *(project)* Make order stable in duplicate test
-* *(project)* Only show create task cta when the user has permission to write to the project
+* *(project)* Only show create ticket cta when the user has permission to write to the project
 * *(project)* Permission query on mysql
 * *(project)* Reset id before creating
 * *(project)* Restructure project drag handle
@@ -5195,7 +5195,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(projects)* (un-)archive child projects when archiving parent (#775)
 * *(projects)* Adjust test assumptions
 * *(projects)* Check with the current user if they have access to the project
-* *(projects)* Correctly calculate the number of tasks and projects to delete
+* *(projects)* Correctly calculate the number of tickets and projects to delete
 * *(projects)* Correctly check inherited permissions
 * *(projects)* Description not visible on mobile
 * *(projects)* Do not hide 6th project on project overview
@@ -5206,11 +5206,11 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(projects)* Return list of projects when accessing as link share
 * *(projects)* Trigger only single mutation
 * *(quick actions)* Add close button on mobile
-* *(quick actions)* Always allow creating a new project or task, regardless of context
+* *(quick actions)* Always allow creating a new project or ticket, regardless of context
 * *(quick actions)* Do not space between elements on mobile
 * *(quick actions)* Quote label when it contains spaces (#1013)
 * *(quick actions)* Show saved filters in search results
-* *(quick actions)* Use default project when creating a new task via quick add magic without specifying a project
+* *(quick actions)* Use default project when creating a new ticket via quick add magic without specifying a project
 * *(release)* Use openrc for alpine (#1016)
 * *(reminders)* Notify subscribed users as well
 * *(restore)* Make sure all json columns are properly restored
@@ -5221,54 +5221,54 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(rtl)* Keyboard shortcuts trigger position
 * *(rtl)* Make header work
 * *(rtl)* Modal positioning
-* *(rtl)* Task add input layout
+* *(rtl)* Ticket add input layout
 * *(rtl)* User dropdown spacing
-* *(saved filters)* Check permissions when accessing tasks of a filter
+* *(saved filters)* Check permissions when accessing tickets of a filter
 * *(service worker)* Use correct workbox version
 * *(settings)* Move time zone selection to dropdown
 * *(settings)* Properly align checkboxes
 * *(settings)* Space input and label evenly
 * *(settings)* Use correct test assertion (#1217)
-* *(subscription)* Always return task subscription when subscribed to task and project
-* *(subscriptions)* Cleanup and simplify fetching subscribers for tasks and projects logic
+* *(subscription)* Always return ticket subscription when subscribed to ticket and project
+* *(subscriptions)* Cleanup and simplify fetching subscribers for tickets and projects logic
 * *(subscriptions)* Correctly inherit subscriptions
-* *(subscriptions)* Do not panic when a task does not have a subscription
-* *(subscriptions)* Ignore task subscription when the user is subscribed to the project
+* *(subscriptions)* Do not panic when a ticket does not have a subscription
+* *(subscriptions)* Ignore ticket subscription when the user is subscribed to the project
 * *(table)* Make sorting for two-word properties work
-* *(task)* Add task to filter view after it was updated
-* *(task)* Add tasks table prefix for sort order (#1003)
-* *(task)* Align task title on mobile popup
-* *(task)* Ambiguous description search (#1032)
-* *(task)* Cleanup old task positions and task buckets when adding an updated or created task to filter
-* *(task)* Correctly validate all task fields
-* *(task)* Cyclomatic complexity
-* *(task)* Do not allow moving a task to the project the task already belongs to
-* *(task)* Do not allow saving an empty description
-* *(task)* Do not show close button when the task was not opened via modal
-* *(task)* Do not update all project_view ids
-* *(task)* Dragging and dropping on mobile
-* *(task)* Improve task delete modal on mobile
-* *(task)* Make print styles work when printing task detail view from kanban
-* *(task)* Make sure task comment url only contains one slash
-* *(task)* Mark related task as done from the task detail view
-* *(task)* Move task into new kanban bucket when moving between projects
-* *(task)* Multiple overlapping defer due date popups
-* *(task)* Open focused task when pressing enter
-* *(task)* Open related task in popup when the other task was opened in a popup
-* *(task)* Paginate task comments
-* *(task)* Set current project after moving a task
-* *(task)* Set done at date when moving a task to the done bucket
-* *(task)* Show new due date immediately after deferring in list view
-* *(task)* Specify task index when creating multiple tasks at once
-* *(tasks)* Add new task only once to list when added
-* *(tasks)* Also delete corresponding task positions (#2840)
-* *(tasks)* Ambiguous done column in task sorting (#1011)
-* *(tasks)* Creating subtasks with quick add magic should show up once
-* *(tasks)* Default reminder to current date
-* *(tasks)* Do not show import hint when using a filter as home tasks and already imported
-* *(tasks)* Hide add button text on tablet
-* *(tasks)* Prefix created and updated columns when sorting by them
-* *(tasks)* Subtasks missing in list view (#1000)
+* *(ticket)* Add ticket to filter view after it was updated
+* *(ticket)* Add tickets table prefix for sort order (#1003)
+* *(ticket)* Align ticket title on mobile popup
+* *(ticket)* Ambiguous description search (#1032)
+* *(ticket)* Cleanup old ticket positions and ticket buckets when adding an updated or created ticket to filter
+* *(ticket)* Correctly validate all ticket fields
+* *(ticket)* Cyclomatic complexity
+* *(ticket)* Do not allow moving a ticket to the project the ticket already belongs to
+* *(ticket)* Do not allow saving an empty description
+* *(ticket)* Do not show close button when the ticket was not opened via modal
+* *(ticket)* Do not update all project_view ids
+* *(ticket)* Dragging and dropping on mobile
+* *(ticket)* Improve ticket delete modal on mobile
+* *(ticket)* Make print styles work when printing ticket detail view from kanban
+* *(ticket)* Make sure ticket comment url only contains one slash
+* *(ticket)* Mark related ticket as done from the ticket detail view
+* *(ticket)* Move ticket into new kanban bucket when moving between projects
+* *(ticket)* Multiple overlapping defer due date popups
+* *(ticket)* Open focused ticket when pressing enter
+* *(ticket)* Open related ticket in popup when the other ticket was opened in a popup
+* *(ticket)* Paginate ticket comments
+* *(ticket)* Set current project after moving a ticket
+* *(ticket)* Set done at date when moving a ticket to the done bucket
+* *(ticket)* Show new due date immediately after deferring in list view
+* *(ticket)* Specify ticket index when creating multiple tickets at once
+* *(tickets)* Add new ticket only once to list when added
+* *(tickets)* Also delete corresponding ticket positions (#2840)
+* *(tickets)* Ambiguous done column in ticket sorting (#1011)
+* *(tickets)* Creating subtickets with quick add magic should show up once
+* *(tickets)* Default reminder to current date
+* *(tickets)* Do not show import hint when using a filter as home tickets and already imported
+* *(tickets)* Hide add button text on tablet
+* *(tickets)* Prefix created and updated columns when sorting by them
+* *(tickets)* Subtickets missing in list view (#1000)
 * *(team)* Do not allow leaving exernal teams
 * *(test)* Cypress test selector
 * *(test)* Formatting
@@ -5281,17 +5281,17 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(test)* Wait for redirect
 * *(tests)* Faker usage
 * *(types)* Readd DOM.Iterable types
-* *(typesense)* Add new tasks to typesense properly
-* *(typesense)* Fetch task comments without permission check
+* *(typesense)* Add new tickets to typesense properly
+* *(typesense)* Fetch ticket comments without permission check
 * *(typesense)* Force position to always be float instead of auto-inferring
-* *(typesense)* Index tasks one by one
-* *(typesense)* Make sure task positions are recreated properly when updating them
+* *(typesense)* Index tickets one by one
+* *(typesense)* Make sure ticket positions are recreated properly when updating them
 * *(typesense)* Only fail silently when a project was not found during indexing
 * *(typesense)* Use emplace instead of upsert to update documents
 * *(typesense)* Use typesense bulk insert, log all errors
-* *(typesense)* Use upsert instead of emplace when updating tasks in typesense
+* *(typesense)* Use upsert instead of emplace when updating tickets in typesense
 * *(typing)* Ensure HTMLElement refs (#918)
-* *(typo)* Simpl -> Simple -> GetProjectsMapSimpleByTaskIDs (#2906)
+* *(typo)* Simpl -> Simple -> GetProjectsMapSimpleByTicketIDs (#2906)
 * *(user)* Do not allow changing name in settings when the user originates from an external auth provider
 * *(user)* Do not create user with existing id
 * *(user)* Ensure deletion tokens can only be used by the user who created them
@@ -5299,14 +5299,14 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(user)* Show medium priority by default
 * *(user)* Use correct link for user deletion
 * *(users)* Refresh initials avatar refresh after name change (#1047)
-* *(view)* Add unique index for task buckets (#1005)
-* *(view)* Correctly get paginated task results
+* *(view)* Add unique index for ticket buckets (#1005)
+* *(view)* Correctly get paginated ticket results
 * *(view)* Correctly resolve bucket filter when paginating
 * *(view)* Correctly resolve label for filtered views or buckets
 * *(view)* Do not crash when saving a view
 * *(views)* Add migration for filtered kanban buckets
-* *(views)* Delete task buckets and task positions as well when deleting a view
-* *(views)* Do not create task bucket and task position entries when duplicating a project
+* *(views)* Delete ticket buckets and ticket positions as well when deleting a view
+* *(views)* Do not create ticket bucket and ticket position entries when duplicating a project
 * *(views)* Enable search in bucket filters
 * *(views)* Make searching in view filters work
 * *(webhook)* Do not fail to send webhook when loading the project fails
@@ -5315,15 +5315,15 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Add canRemove prop ([9d985f7](9d985f7e962b44ec0f8c8fe41e9c3653a198fe81))
 * Add close button to keyboard shortcut button ([adaafaf](adaafafe9000b0acb1063dd8de5b026340af12f8))
 * Add greater unicode range to font subset ([aea2f70](aea2f708d34ef0b0a87caefaeb842a1c0bbf1b83))
-* Add migration for non-unique task buckets ([159961b](159961b5e0461d784eb91b73fe4ab91649d7f410))
+* Add migration for non-unique ticket buckets ([159961b](159961b5e0461d784eb91b73fe4ab91649d7f410))
 * Add missing error messages to translations ([398d0c7](398d0c7ab500fa5027c013da9201d6b640173f38))
 * Add newline at end of line (#827) ([bb9dc03](bb9dc03351acbc763d25dfb3d241c8a88c98cb98))
 * Add test:e2e-nix command to make running cypress in devenv work ([2395c22](2395c22ad8baae19792d208b00bd6caa8f7a2b69))
-* Adjust benchmark so that it only checks the task fetching ([e7f5142](e7f5142e3d890b4c63d5e48d896f9f713e824f5b))
+* Adjust benchmark so that it only checks the ticket fetching ([e7f5142](e7f5142e3d890b4c63d5e48d896f9f713e824f5b))
 * Adjust test for project view ([3ada7b6](3ada7b657b2721b40272ae63c159f0fb28de7da7))
-* Allow setting task/project color to black ([12eb913](12eb91365ac1a0f80f371bee4eb44866c7dbda2a))
+* Allow setting ticket/project color to black ([12eb913](12eb91365ac1a0f80f371bee4eb44866c7dbda2a))
 * Always add public url to allowed cors origins ([842e7f5](842e7f524b37218a4a24b05da094daf3bcb2dcb5))
-* Ambiguous title column in task search (#1012) ([f9b31ab](f9b31ab4bf0aff0daa30235528129911eb8e4f77))
+* Ambiguous title column in ticket search (#1012) ([f9b31ab](f9b31ab4bf0aff0daa30235528129911eb8e4f77))
 * Check if all required keys are available when parsing openid configuration ([4512045](4512045cbfccbf872dfa8ab322aa62a86ccf5ca0))
 * Close modals by pressing escape (#932) ([5823688](58236884ddf4531ed3ce7f441c665d2f6e9030f8))
 * Comment typo and misspellings ([d48d88d](d48d88d4423f1d19eb85c2f58f2c9baeef641bd4))
@@ -5343,15 +5343,15 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Deprecated import in useTitle ([c7e708c](c7e708cf7d0f485fafc2cdca6bf7884f20bda72c))
 * Disable 368 releases ([6fe22ab](6fe22aba395fa3ee7dde241014addf3d51c062d2))
 * Do not fail to load projects without views via link share ([9eb5c62](9eb5c62b0122e4ab0f8e5d12480b248712ebf64e))
-* Do not prefix tasks all the time ([3ad5797](3ad57973077a7e2143d3c0c820b0aae3c48a07dc))
-* Do not try to reindex tasks into typesense when it is not set up ([8ab3873](8ab387396d2337fdc1ea54851dbcfbb0721c910b))
+* Do not prefix tickets all the time ([3ad5797](3ad57973077a7e2143d3c0c820b0aae3c48a07dc))
+* Do not try to reindex tickets into typesense when it is not set up ([8ab3873](8ab387396d2337fdc1ea54851dbcfbb0721c910b))
 * Don't panic when using api token when not correctly put into context (#1119) ([42534cd](42534cdd79c02ff7d73ff023c3b681ac810c5730))
 * Download badge in readme ([4238a5f](4238a5f6a3324ff26b86c893c09dcc38c7089c10))
 * Emit for DatepickerWithValues ([fb91e73](fb91e73a3c9d0324b1c9fd6559a47190de5e8b58))
 * Error message check on mysql ([29107e9](29107e9865a4a2aeaf3818b09c6a5639704117db))
 * Error reporting ([9219f70](9219f7032ef41b6832c9a8f5e7d717fa53cc7be2))
 * Fix "null" in project views (#1158)
-* Fix(tasks): do not return subtasks multiple times when they are related to multiple tasks
+* Fix(tickets): do not return subtickets multiple times when they are related to multiple tickets
 * Gantt reset button ([4532cdf](4532cdfa006d86f25ffaacbfe8833bacdb5b172c))
 * Generate config in ci ([8776465](8776465fa20b3d9892f1914637a8ee577e351bcb))
 * Git ignore all dist folders ([8bada3e](8bada3e96710f30aff55b336b4bf79b3ad4b4e89))
@@ -5377,17 +5377,17 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Log correct response status ([388af80](388af80ece203a3f5d2cdcbb5ca73fa9fb219270))
 * Lowlight imports for v3 ([a61e2d0](a61e2d064d18c99c298d3a84b9de39fd24ce3638))
 * Make search in saved filter work ([624907a](624907ad6a8a4aff771051eef428dcfd317c8e22))
-* Make sure task text items are flex ([0c5c385](0c5c385a862d6154a441214fdaf166e1da704d14))
+* Make sure ticket text items are flex ([0c5c385](0c5c385a862d6154a441214fdaf166e1da704d14))
 * Make user data export download return 404 for nonexistent files  (#1227) ([7762d77](7762d7746e2a1815e9c7c30fd4525e970265ecbb))
 * Markdown spelling ([d79a601](d79a60183d7b2e3692314557b30192d2e66105e4))
 * Method name ([47538ca](47538ca8103ede8f7b686cfa61b3e312c76eff3a))
-* MySQL constraint violations returning HTTP 500 instead of 400 for task bucket duplicates (#1154) ([9712dbe](9712dbe2ab53ad0021f7d9373c032ab1f11b32ab))
+* MySQL constraint violations returning HTTP 500 instead of 400 for ticket bucket duplicates (#1154) ([9712dbe](9712dbe2ab53ad0021f7d9373c032ab1f11b32ab))
 * Normalize frontend version string (#1289) ([7371f77](7371f7729edd9f2b7b07d4c84c01af758ff828e4))
 * Only pass filter string from view to popup ([85823b3](85823b3e9747d4ab1c60b8b3b76220a1d8030e4f))
 * Open keyboard shortcuts by pressing ? (#928) ([3e7c009](3e7c0099c88212f48285ec6a5ff75323f35854b9))
 * Panic on restoring with numeric position fields (#1089) ([ecc95e9](ecc95e9139aec70a6f483457b1d6cf46a2998b26))
 * Param type (#895) ([508cdf0](508cdf027cdc1c3e65f4442d1337bfd900f642a9))
-* Partial fix to allow list tasks in ios reminders app (#2717) ([84dbc5f](84dbc5fd8467418be6390f4fe9eee9abdc50bf45))
+* Partial fix to allow list tickets in ios reminders app (#2717) ([84dbc5f](84dbc5fd8467418be6390f4fe9eee9abdc50bf45))
 * Pass pointer when fetching provider ([2b497e6](2b497e62650c925db98f6d27791989c265575ae7))
 * Pin xgo to 1.22.x ([de1eac5](de1eac5d368b17b22cc649476e866f0ecbf94c92))
 * Postcss-easing-gradient types ([6d3a30c](6d3a30c799ac8db3ee0e3de83560ebd39b354517))
@@ -5402,24 +5402,24 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Remove dompurify stub types ([13d52c7](13d52c721df576c7a507f71967644887a37e4f52))
 * Remove fmt output in token check ([efff695](efff6955c5ec267cd3ce3e7821285b8e364b785f))
 * Remove postcss-easings type ([c52b7ef](c52b7efc970e88a2bb8009da90118e5fc3c669a3))
-* Remove second notification on undo task update (#1060) ([4090b13](4090b1377237367f064c8580e51f7171ff631409))
+* Remove second notification on undo ticket update (#1060) ([4090b13](4090b1377237367f064c8580e51f7171ff631409))
 * Remove unused import ([3e46457](3e46457c03d1496141ceb66aa505979e9fa4e8f0))
 * Reset id before creating ([c252c8f](c252c8f0cd1c09a74b564e67a855cca4cd436585))
 * ResetEmptyTitleError (#2889) ([07df606](07df606c68e486d430ee835625e9a2946734dc6a))
 * Return correct mimetype for openapi docs.json ([44b3e46](44b3e463255765ef85f35385aa4b42069b3af9d8))
 * Return meaningful error message when selecting an invalid timezone ([65df9e5](65df9e5ef9c25619dae96f039b7b78f7a703f193))
-* Show 404 on task detail page when the task does not exist (#1014) ([0f3da11](0f3da11bc43d7cc3432d6ac25bb295c141d909a0))
+* Show 404 on ticket detail page when the ticket does not exist (#1014) ([0f3da11](0f3da11bc43d7cc3432d6ac25bb295c141d909a0))
 * Show close button on mobile popups ([ce57d85](ce57d85f04eca3ee1f797deff37d730ff18ed6fc))
 * Specify cols when upgrading ([942c2e4](942c2e4af6eb6040e287d34d92061a40c3dbffa3))
 * Start server when listening on socket ([b85befb](b85befb86abd6dc5bfb09d9ebaee8a736d1688e6))
-* Strip label syntax with parentheses from task title (#1300) ([fc55563](fc55563dddb160a30ebbe69e9058a2f357483060))
+* Strip label syntax with parentheses from ticket title (#1300) ([fc55563](fc55563dddb160a30ebbe69e9058a2f357483060))
 * Style issues ([63319e1](63319e19adb5f82675d2c4d46747a95055eb8a9b))
 * Subscription should only be visible for the user who subscribed  (#1183) ([e108374](e10837476ae2d7d8653eba7d6de22fd98302eea1))
 * Swagger docs ([9aa197b](9aa197b196fdbbb5787494dd87c490ce23010866))
 * Switch to wine electron builder ([2693419](26934199594f33e24f62462d9beeb8dde3c4d09b))
 * TOTP account lock notification typo (#858) ([8632bd2](8632bd2063daecad205e63766d43791c3fc4e464))
-* Task overdue at the same time as the notification ([8d8406d](8d8406df0582e7347517a8ea251abcde40c55b3d))
-* TaskCollection types (#754) ([a62ac80](a62ac800c4a52aeb0407a0d2a4dceb7ffbd75247))
+* Ticket overdue at the same time as the notification ([8d8406d](8d8406df0582e7347517a8ea251abcde40c55b3d))
+* TicketCollection types (#754) ([a62ac80](a62ac800c4a52aeb0407a0d2a4dceb7ffbd75247))
 * Test selector ([c5b82fc](c5b82fc591c9056758eafeeae7f23c9652e8fb7f))
 * Textarea autosize for LanguageTool ([7ef1e0a](7ef1e0a3e564ae245efc56b0b2764d2561d2929a))
 * TipTap reactive prop destructuring ([30daf08](30daf08b54c9f2612a0c33bd06c65a41d5bd7f83))
@@ -6241,7 +6241,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Clarify enabled providers ([003db05](003db05b66c086b42001e27269de3ac4e9593144))
 * Clarify licensing (#894) ([bcfe6d2](bcfe6d241d3ad5c38cf7361839d7013a58f421e0))
 * Clarify migrators ([b9cdc9f](b9cdc9fbe516493ea976b935eea9877f7c59adfe))
-* Clarify return value of /tasks ([debdcd4](debdcd4dd3fa6a9da847562a11e73e7510f2671d))
+* Clarify return value of /tickets ([debdcd4](debdcd4dd3fa6a9da847562a11e73e7510f2671d))
 * Clarify typesense url protocol ([d046599](d0465991928c49c219e7c7d9e97582e5e7e3d61b))
 * Correctly document providers in config ([c5a97ef](c5a97ef0a353e7f9a2da7521e36e31108274f99b))
 * Delete caldav token uses DELETE instead of GET ([9efdde8](9efdde8f1a325666ae70cdab87d2cb1fccbf5227))
@@ -6294,7 +6294,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(ci)* Use docker image when testing with cypress parallel
 * *(ci)* Use slightly smaller runner to build binaries
 * *(ci)* Use xgo cache between binary builds
-* *(cli)* Add cli command to delete orphan task positions
+* *(cli)* Add cli command to delete orphan ticket positions
 * *(cmd)* Allow to specify custom filename for dump command (#2775)
 * *(config)* Only read file sub-keys from files
 * *(dev)* Add devcontainers configuration
@@ -6307,19 +6307,19 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(dump)* Add flag to allow specifying dump path
 * *(editor)* Add message to list of allowed link protocols (#1284)
 * *(editor)* Support custom protocol for links
-* *(event)* Simplify dispatching task updated event from only a task id
-* *(filter)* Allow dragging tasks in saved filter
+* *(event)* Simplify dispatching ticket updated event from only a ticket id
+* *(filter)* Allow dragging tickets in saved filter
 * *(filter)* Automatically focus filter input when opening filter popup
 * *(filter)* Rebuild filter input component
 * *(filter)* Use new filter input component in view edit
 * *(filters)* Add "not in" operator for filters
-* *(filters)* Allow filtering by created and updated task fields
+* *(filters)* Allow filtering by created and updated ticket fields
 * *(filters)* Show when the current view has a filter as well and both will be used
 * *(frontend)* Balance heading text (#952)
 * *(frontend)* Improve generics in multiselect dropdown (#920)
 * *(frontend)* Improve route filter generics (#953)
 * *(gantt)* Rebuild the gantt chart (#1001)
-* *(home)* Correctly check if tasks exist before showing import hint
+* *(home)* Correctly check if tickets exist before showing import hint
 * *(i18n)* Add Bulgarian for language selection
 * *(i18n)* Add Finnish translation for selection
 * *(i18n)* Add Hebrew translation for selection
@@ -6331,7 +6331,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(i18n)* Automatically set language during registration
 * *(i18n)* Make overdue reminder translations more explicit (#761)
 * *(i18n)* Use plural translations in humanize duration
-* *(kanban)* Add debug option to show task position on card
+* *(kanban)* Add debug option to show ticket position on card
 * *(kanban)* Create To-Do, Doing, Done buckets when creating a new kanban view
 * *(kanban)* Show project on kanban card if it's not the same as the current one
 * *(labels)* Show priority labels based on minimum priority setting (#3075)
@@ -6352,21 +6352,21 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(projects)* Add support for ParadeDB when searching for project
 * *(projects)* Optionally return max right when querying all projects
 * *(rtl)* Basic rtl layout for rtl languages
-* *(rtl)* Mirror task description icon
+* *(rtl)* Mirror ticket description icon
 * *(settings)* Restructure general settings view
 * *(settings)* Show extra settings links on user settings page
 * *(settings)* Show save button only when something was changed
 * *(sharing)* Add config so that users only find members of their teams
-* *(table view)* Require ctrl-click to sort by multiple task properties (#950)
-* *(task)* Always insert new tasks at the top
-* *(task)* Autosave description on route leave (#1140)
-* *(task)* Cancel editing task title with escape (#2730)
-* *(task)* Expand reactions via parameter
-* *(task)* Use focus-visible for task focus styles
-* *(tasks)* Add parameter to expand comments on a task
-* *(tasks)* Add support for ParadeDB when searching tasks
-* *(tasks)* Fetch comments with the task
-* *(test)* Add benchmark for task search (#963)
+* *(table view)* Require ctrl-click to sort by multiple ticket properties (#950)
+* *(ticket)* Always insert new tickets at the top
+* *(ticket)* Autosave description on route leave (#1140)
+* *(ticket)* Cancel editing ticket title with escape (#2730)
+* *(ticket)* Expand reactions via parameter
+* *(ticket)* Use focus-visible for ticket focus styles
+* *(tickets)* Add parameter to expand comments on a ticket
+* *(tickets)* Add support for ParadeDB when searching tickets
+* *(tickets)* Fetch comments with the ticket
+* *(test)* Add benchmark for ticket search (#963)
 * *(test)* Add e2e tests for openid (#1178)
 * *(ts)* Improve module declarations (#957)
 * *(user)* Add avatar cache flushing (#1041)
@@ -6377,10 +6377,10 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Add Korean translation for selection ([6ee6b2f](6ee6b2ffeec4b38d5eff827990e80c39e5c8fd9a))
 * Add display setting for dates (#1192) ([b444cf8](b444cf8d4310d833bd00afee3814174496251b9c))
 * Add email filter to user list command (#973) ([34a5196](34a5196a05ee2b16019a032fe7535a9f6a8f8c1e))
-* Add expand property to read one task ([333e35e](333e35e648fb49ed74002a4f6ce50293c20fdebd))
+* Add expand property to read one ticket ([333e35e](333e35e648fb49ed74002a4f6ce50293c20fdebd))
 * Add generic types to multiselect (#2618) ([b7fc293](b7fc29327a5bfe8c69b99e10e8f91b0afed67235))
 * Add install-e2e-binaries input flag for frontend setup composite action (#878) ([7d954cd](7d954cd5bf451c8cfcba6da99252fc30774e3a52))
-* Add keyboard shortcut to open project from task detail (#940) ([9bab44d](9bab44d5ded326abc25009621cbe1169fcd456a3))
+* Add keyboard shortcut to open project from ticket detail (#940) ([9bab44d](9bab44d5ded326abc25009621cbe1169fcd456a3))
 * Add keyvalue.Remember function ([c7a9838](c7a98386c2b18b77264c0f76cdca3dde717e50f7))
 * Add logical utils ([d290f2e](d290f2e99c74962263e19b71faa844c7339366e1))
 * Add logo change toggle setting (#1031) ([bddba86](bddba8646db5077f9771e89d86bc5f8960564b94))
@@ -6407,7 +6407,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Do not load notifications while in the background ([c35c70e](c35c70e71ff378b6b877d0422ca66277f6e3f59a))
 * Docker layer cache (#808) ([865a764](865a7640da809378abc6a02190d6d43e29d1e183))
 * Don't log all headers when debug log is enabled ([ea42fef](ea42fef2dad3cb88f54b2fdc8be7d984a5e2d254))
-* Downscaled image previews for task attachments (#2541) ([75ce261](75ce261f740051f6feb30dc200066f945e88ce95))
+* Downscaled image previews for ticket attachments (#2541) ([75ce261](75ce261f740051f6feb30dc200066f945e88ce95))
 * Enable cors by default for desktop app (#904) ([433b8b9](433b8b9115e81aac364ea7261ccfdfaa5652c948))
 * Expand buckets ([7f6cb1e](7f6cb1e06e846aa41fd810ea2d370a3b3e1e374e))
 * Explicit pnpm ci args (#755) ([ac244d3](ac244d3915197168ea8c7ca7e9688971e2a7cf91))
@@ -6433,7 +6433,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Move to slog for logging ([ca83ad1](ca83ad1f984fe5177e76f1822caed4789a7ed66b))
 * Move useProjectBackground to composables ([44c659a](44c659aa34e80a16af38e232894e32f42ef2270f))
 * Only build sourcemaps for sentry ([cf6836f](cf6836f8570f2d13c12d764d1940a64d661f582a))
-* Permalinks for task comments (#2442) ([5f9d0fe](5f9d0fe763dcbee3273e0f90b84aa35dca091f9d))
+* Permalinks for ticket comments (#2442) ([5f9d0fe](5f9d0fe763dcbee3273e0f90b84aa35dca091f9d))
 * Preferably award admin access to project users with write access on user deletion (#2772) ([1f76a8b](1f76a8bb641024bd0c5722976ec7fd0f6dafce49))
 * Reactive flatpicker language (#2628) ([79071a1](79071a19096650348ce580c787fb6db12d31ef3b))
 * Remove 'frontend-dependencies' step ([1c2cdf9](1c2cdf9240556b1acb7dfc8f54b32ec03de19936))
@@ -6477,9 +6477,9 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Use withDefaults in Description (#2453) ([e9a932e](e9a932e0f04de9a9ecda22410a1d7507c6d09d83))
 * Validate expand api parameter ([bc0c0b1](bc0c0b103fe183d948816f722efec606452ca401))
 * WithDefaults for Flatpickr ([289bb73](289bb73e9ec7e63b04cb2e903c1296c15b7b7639))
-* WithDefaults for RelatedTasks ([70e027a](70e027a84e50e4586afc75cf7222097692aa282f))
+* WithDefaults for RelatedTickets ([70e027a](70e027a84e50e4586afc75cf7222097692aa282f))
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 
 * *(attachments)* Refactor building image preview
@@ -6505,7 +6505,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(desktop)* Remove unused connect-history-api-fallback (#948)
 * *(dev)* Add sass-embedded patchelf script alias to devenv
 * *(dev)* Add test:all mage command
-* *(dev)* Add zed tasks
+* *(dev)* Add zed tickets
 * *(dev)* Insert final newline
 * *(dev)* Replace old fonts when updating
 * *(dev)* Update devenv
@@ -6522,7 +6522,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(filter)* Remove old filter input component
 * *(frontend)* Enforce tab indentation
 * *(frontend)* Migrate vue component options (#917)
-* *(i18n)* Improve overdue task emails translation
+* *(i18n)* Improve overdue ticket emails translation
 * *(i18n)* Update translations via Crowdin
 * *(logging)* Simplify log template string
 * *(magefile)* Use tx.Sync instead of Sync2
@@ -6534,9 +6534,9 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(projects)* Only pass users to checks
 * *(renovate)* Update github actions only once a month
 * *(subscription)* Return subscription entity type using json Marshaler
-* *(tasks)* Add more details to error message
-* *(tasks)* Add more details to error message
-* *(tasks)* Move drag options to direct attributes instead of v-bind
+* *(tickets)* Add more details to error message
+* *(tickets)* Add more details to error message
+* *(tickets)* Move drag options to direct attributes instead of v-bind
 * *(test)* Cleanup and improve e2e tests
 * *(typesense)* Add more debug logging
 * *(user)* Refactor invalidating upload avatar cache
@@ -6556,12 +6556,12 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * 0.24.4 release preperation ([ca048d0](ca048d07f9a1cc66215b771e0cc0e2c848c84e93))
 * 0.24.5 release preperation ([3c13d3b](3c13d3b63536d0735da450a61cb09c6b527bc457))
 * Add Bug type to bug issue template ([9cef2c4](9cef2c4c97098bf187bd5eb11abb710993d2cbb5))
-* Add dateFrom and dateTo props with undefined defaults in ShowTasks component ([0a1a67f](0a1a67f2486d203c0e24ddee05b355efe8b3121b))
+* Add dateFrom and dateTo props with undefined defaults in ShowTickets component ([0a1a67f](0a1a67f2486d203c0e24ddee05b355efe8b3121b))
 * Add debug logging around provider failure ([bbd3567](bbd3567e43a18c05730fbe260c4bd5cb8f9ce72b))
 * Add go and direnv to recommended vscode extensions ([89f78cd](89f78cd36970fb38df4e6e6ebffcc62d7c63968a))
 * Add missing eof newlines (#969) ([5b9d4fc](5b9d4fcc720fe65548ab6c3f7c974c12b28d13af))
 * Add more debug logging when returning error ([4ea3c01](4ea3c01b5f4903db62b7e32c9a5bef68a8b12ed8))
-* Adjust comment about bucketless tasks (#1004) ([57dfdc5](57dfdc5168f53a094c24505966303a6d0c60ea9a))
+* Adjust comment about bucketless tickets (#1004) ([57dfdc5](57dfdc5168f53a094c24505966303a6d0c60ea9a))
 * Allow v-html in FilterInput ([1830695](18306956ae829afa6db54a11f5db02f522029d4b))
 * Cleanup ([e1893ff](e1893ff5732275986871bf6d9a53415157182ce3))
 * Cleanup unused helper ([22579df](22579dffae4f7adf9b7a5f5405b9e74da387b5c2))
@@ -6581,7 +6581,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Do not set default for required value in ProjectCardGrid ([b6435ad](b6435ad23f11f002cab3a96cec246a68dc70a4a8))
 * Do not set default for required value in Subscription ([4e6a272](4e6a272a0f2b77993480328d125b3c7c36755c41))
 * Do not set defaults for required props in Heading ([93d2021](93d20216e266097ade38d3d70f23cd7f76e52824))
-* Do not set defaults for required props in RelatedTasks ([a71b6b6](a71b6b6ab3a68d7938e4e86ba61dac049caaa715))
+* Do not set defaults for required props in RelatedTickets ([a71b6b6](a71b6b6ab3a68d7938e4e86ba61dac049caaa715))
 * Enable debugging workaround in devenv ([92c58ab](92c58ab32faee4c2821a1161158c2d4cb3ddce57))
 * Explicit function origin (#2945) ([f76970b](f76970b5a33c100d89f990a09482b68242c5d533))
 * Fix comment ([1f3eb8f](1f3eb8f2a319e49cfb94fe6957950749040cbcf6))
@@ -6653,7 +6653,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 ### Bug Fixes
 
 * *(attachments)* Check permissions when accessing all attachments
-* *(saved filters)* Check permissions when accessing tasks of a filter
+* *(saved filters)* Check permissions when accessing tickets of a filter
 * Pin xgo to 1.22.x ([87b2aac](87b2aaccb8cdcbe1ecb6092951a0bfe224ad7006))
 * Upgrade xgo ([19b63c8](19b63c86c51f67614b867c75a58cda1774685edd))
 * Upgrade xgo docker image everywhere ([04b40f8](04b40f8a7dcd01a86ddb8b27596073d1e50f9e97))
@@ -6661,7 +6661,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Disable 368 releases ([73db10f](73db10fb02268e07d29842493df55f4d645ac503))
   - **BREAKING**: disable 368 releases
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * Sign drone config ([17c4878](17c487875b5771c0971ee8bf030807171de2dddc))
 * Go mod tidy ([9639025](96390257e0911089ae33a9565e8be7fa954c772c))
@@ -6674,11 +6674,11 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(checkbox)* Use sibling css selector instead of has
 * *(files)* Only use service rootpath for files when the files path is not absolute
 * *(filters)* Explicitly search in json when using postgres
-* *(task)* Paginate task comments
-* *(task)* Do not show close button when the task was not opened via modal
-* *(task)* Improve task delete modal on mobile
+* *(ticket)* Paginate ticket comments
+* *(ticket)* Do not show close button when the ticket was not opened via modal
+* *(ticket)* Improve ticket delete modal on mobile
 * *(test)* Use correct selector for modal header
-* Partial fix to allow list tasks in ios reminders app (#2717)
+* Partial fix to allow list tickets in ios reminders app (#2717)
 * *(attachments)* Revert "chore(attachments): refactor building image preview"
 
 ### Dependencies
@@ -6714,29 +6714,29 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(auth)* Restrict max password length to 72 bytes
 * *(caldav)* Make sure colors are correctly saved and returned
 * *(caldav)* Reject invalid project id with error 400
-* *(editor)* Restore the current value, not the one from a previous task
+* *(editor)* Restore the current value, not the one from a previous ticket
 * *(files)* Use absolute path everywhere
 * *(filter)* Do not replace labels keyword when the value is 'label'
-* *(filter)* Make sure tasks are in a correct bucket and position when they are part of a date filter
+* *(filter)* Make sure tickets are in a correct bucket and position when they are part of a date filter
 * *(filters)* Immediately propagate changes
 * *(filters)* Do not replace filter or project values when the id value resolves to undefined
 * *(filters)* Correctly transform and populate saved filter when creating and editing
-* *(home)* Explicitly use filter for tasks on home page when one is set
+* *(home)* Explicitly use filter for tickets on home page when one is set
 * *(kanban)* Save updated position to store
-* *(kanban)* Make task creation loading spinner actually visible
+* *(kanban)* Make ticket creation loading spinner actually visible
 * *(kanban)* Make kanban full width on mobile
 * *(kanban)* Do not mark first bucked as done bucket in filter bucket mode
 * *(kanban)* Correctly paginate filtered kanban buckets
 * *(label)* Ignore existing ID during creation
-* *(labels)* Trigger task.updated event when removing a label from a task
+* *(labels)* Trigger ticket.updated event when removing a label from a ticket
 * *(labels)* Test error assertion
 * *(labels)* Remove input interactivity when label edit is disabled
-* *(labels)* Trigger task updated for bulk label task update
+* *(labels)* Trigger ticket updated for bulk label ticket update
 * *(modal)* Make sure modal and its content scrolls properly on mobile
 * *(modal)* Do not prevent scrolling on mobile
 * *(modal)* Make scrolling on iOS Safari work
 * *(multiselect)* Make selectPlaceholder optional
-* *(notifications)* Only add project subscription as task subscription when the user is not already subscribed to the task
+* *(notifications)* Only add project subscription as ticket subscription when the user is not already subscribed to the ticket
 * *(password)* Validate password before sending request to api
 * *(project)* Show description in title attribute without html
 * *(project)* Reset id before creating
@@ -6744,36 +6744,36 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(projects)* Description not visible on mobile
 * *(reminders)* Notify subscribed users as well
 * *(service worker)* Use correct workbox version
-* *(subscription)* Always return task subscription when subscribed to task and project
-* *(subscriptions)* Ignore task subscription when the user is subscribed to the project
+* *(subscription)* Always return ticket subscription when subscribed to ticket and project
+* *(subscriptions)* Ignore ticket subscription when the user is subscribed to the project
 * *(subscriptions)* Correctly inherit subscriptions
-* *(subscriptions)* Cleanup and simplify fetching subscribers for tasks and projects logic
-* *(subscriptions)* Do not panic when a task does not have a subscription
+* *(subscriptions)* Cleanup and simplify fetching subscribers for tickets and projects logic
+* *(subscriptions)* Do not panic when a ticket does not have a subscription
 * *(table)* Make sorting for two-word properties work
-* *(task)* Set done at date when moving a task to the done bucket
-* *(task)* Specify task index when creating multiple tasks at once
-* *(task)* Cyclomatic complexity
-* *(task)* Make print styles work when printing task detail view from kanban
-* *(task)* Multiple overlapping defer due date popups
-* *(task)* Align task title on mobile popup
-* *(task)* Dragging and dropping on mobile
-* *(task)* Add task to filter view after it was updated
-* *(task)* Cleanup old task positions and task buckets when adding an updated or created task to filter
-* *(task)* Mark related task as done from the task detail view
-* *(task)* Open focused task when pressing enter
+* *(ticket)* Set done at date when moving a ticket to the done bucket
+* *(ticket)* Specify ticket index when creating multiple tickets at once
+* *(ticket)* Cyclomatic complexity
+* *(ticket)* Make print styles work when printing ticket detail view from kanban
+* *(ticket)* Multiple overlapping defer due date popups
+* *(ticket)* Align ticket title on mobile popup
+* *(ticket)* Dragging and dropping on mobile
+* *(ticket)* Add ticket to filter view after it was updated
+* *(ticket)* Cleanup old ticket positions and ticket buckets when adding an updated or created ticket to filter
+* *(ticket)* Mark related ticket as done from the ticket detail view
+* *(ticket)* Open focused ticket when pressing enter
 * *(test)* Cypress test selector
 * *(typesense)* Only fail silently when a project was not found during indexing
-* *(typesense)* Add new tasks to typesense properly
-* *(typesense)* Make sure task positions are recreated properly when updating them
+* *(typesense)* Add new tickets to typesense properly
+* *(typesense)* Make sure ticket positions are recreated properly when updating them
 * *(typesense)* Use emplace instead of upsert to update documents
-* *(typesense)* Index tasks one by one
+* *(typesense)* Index tickets one by one
 * *(typesense)* Force position to always be float instead of auto-inferring
 * *(typesense)* Use typesense bulk insert, log all errors
 * *(user)* Do not create user with existing id
 * *(view)* Do not crash when saving a view
 * *(view)* Correctly resolve label for filtered views or buckets
 * *(view)* Correctly resolve bucket filter when paginating
-* *(view)* Correctly get paginated task results
+* *(view)* Correctly get paginated ticket results
 * *(views)* Add migration for filtered kanban buckets* Lint ([53d62d3](53d62d35f4488940a96d755de93ded64b8ac34a3))
 * Reset id before creating ([93f7dd6](93f7dd611ad288a149f5da5463867d224334815f))
 * Test selector ([063aa7a](063aa7afec717c3ed05be9d2ca73bde3d0bd8d35))
@@ -6846,11 +6846,11 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 
 ### Features
 
-* *(event)* Simplify dispatching task updated event from only a task id
+* *(event)* Simplify dispatching ticket updated event from only a ticket id
 * *(navigation)* Use focus-visible for nav items
-* *(task)* Use focus-visible for task focus styles
+* *(ticket)* Use focus-visible for ticket focus styles
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * *(attachments)* Refactor building image preview
 * *(devenv)* Do not install cypress on darwin
@@ -6873,7 +6873,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(logging)* Simplify log template string
 * *(magefile)* Use tx.Sync instead of Sync2
 * *(subscription)* Return subscription entity type using json Marshaler
-* *(tasks)* Move drag options to direct attributes instead of v-bind
+* *(tickets)* Move drag options to direct attributes instead of v-bind
 * *(typesense)* Add more debug logging
 * *(web)* Move web handler package to Vikunja
 * *(web)* Remove unused echo context
@@ -6900,13 +6900,13 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(i18n)* Change casing of Ukrainian language in selector
 * *(kanban)* Always make cover image full width
 * *(mail)* Do not fail testmail command when the connection could not be closed.
-* *(migration)* Make sure tasks are associated to the correct view and bucket for data imported from Vikunja dump
+* *(migration)* Make sure tickets are associated to the correct view and bucket for data imported from Vikunja dump
 * *(migration)* Ensure project background gets exported and imported
 * *(projects)* Trigger only single mutation
-* *(task)* Do not allow moving a task to the project the task already belongs to
-* *(task)* Set current project after moving a task
-* *(task)* Move task into new kanban bucket when moving between projects
-* *(views)* Do not create task bucket and task position entries when duplicating a project* Emit for DatepickerWithValues ([3aaf363](3aaf3634134a6989337bad02ac99a9329d33b17f))
+* *(ticket)* Do not allow moving a ticket to the project the ticket already belongs to
+* *(ticket)* Set current project after moving a ticket
+* *(ticket)* Move ticket into new kanban bucket when moving between projects
+* *(views)* Do not create ticket bucket and ticket position entries when duplicating a project* Emit for DatepickerWithValues ([3aaf363](3aaf3634134a6989337bad02ac99a9329d33b17f))
 * Textarea autosize for LanguageTool ([d9f5555](d9f555554e5ecfa9d1243c565e2f42c77f7a7597))
 * Remove console log ([0ca43dc](0ca43dc147acd04d9f9b566325ccde0a5782680f))
 
@@ -6933,7 +6933,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Switch from nix flakes to devenv ([73f923b](73f923bc47d32a6a9a689e461901295b07646ebf))
 
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * *(i18n)* Update translations via Crowdin
 * Remove lodash.debounce ([fc780a9](fc780a90ae856038db73d3ad63fcdd5627211c36))
@@ -6950,43 +6950,43 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 
 * *(api tokens)* Show error message when the user tries to create an api token without at least one permission selected
 * *(filter)* Make sure filter values are properly escaped before executing them
-* *(filters)* Add task to buckets of saved filters when creating the task
-* *(filters)* Add tasks to filter buckets when updating the filter
+* *(filters)* Add ticket to buckets of saved filters when creating the ticket
+* *(filters)* Add tickets to filter buckets when updating the filter
 * *(filters)* Do not create a default filter for list view when creating a saved filter
 * *(filters)* Immediately emit filter query when editing saved filter
 * *(filters)* Make sure filters are replaced case-insensitively before filtering on the server
-* *(filters)* Only insert task buckets and positions when there are any
-* *(filters)* Reload tasks silently when marking one done in the list
+* *(filters)* Only insert ticket buckets and positions when there are any
+* *(filters)* Reload tickets silently when marking one done in the list
 * *(filters)* Show actual error message from api when the filter query is invalid
 * *(filters)* Trim spaces when parsing filter values
-* *(kanban)* Dispatch task updated event when task is moved between buckets
-* *(kanban)* Dispatch task updated event when task position is updated
-* *(kanban)* Do not allow to create new tasks in saved filter
-* *(kanban)* Do not move repeating task into a different bucket
-* *(kanban)* Make sure tasks which changed their done status are moved around in buckets
-* *(kanban)* Move repeating task back to old bucket when moved to the done bucket
-* *(kanban)* Move task to done bucket in all views when moved to done bucket in one view
-* *(kanban)* Move task to done bucket when it was marked done from the task detail view
-* *(kanban)* Put task into correct bucket when creating via kanban board
-* *(kanban)* Update task done status after moving it into done bucket
+* *(kanban)* Dispatch ticket updated event when ticket is moved between buckets
+* *(kanban)* Dispatch ticket updated event when ticket position is updated
+* *(kanban)* Do not allow to create new tickets in saved filter
+* *(kanban)* Do not move repeating ticket into a different bucket
+* *(kanban)* Make sure tickets which changed their done status are moved around in buckets
+* *(kanban)* Move repeating ticket back to old bucket when moved to the done bucket
+* *(kanban)* Move ticket to done bucket in all views when moved to done bucket in one view
+* *(kanban)* Move ticket to done bucket when it was marked done from the ticket detail view
+* *(kanban)* Put ticket into correct bucket when creating via kanban board
+* *(kanban)* Update ticket done status after moving it into done bucket
 * *(kanban)* Use correct assertion in the test
 * *(kanban)* Use correct text color for deletion button
-* *(migration)* Correctly set bucket for related tasks
+* *(migration)* Correctly set bucket for related tickets
 * *(migration)* Failed migration typo
 * *(migration)* Revert to old path for migration routing
 * *(project)* Do not use project id of nil project in error
 * *(projects)* Do not create backlog bucket when duplicating views
 * *(projects)* Do not create buckets in the original project when duplicating a project
-* *(quick add magic)* Create the task even when it only contains quick add magic keywords
+* *(quick add magic)* Create the ticket even when it only contains quick add magic keywords
 * *(settings)* Overflow of select on mobile
-* *(task)* Use backdropView prop
-* *(tasks)* Do not use typesense modified options to search with database
-* *(tasks)* Explicitly add task position to select statement when looking up tasks with Typesense
-* *(tasks)* Limit to max 250 entries when using typesense
+* *(ticket)* Use backdropView prop
+* *(tickets)* Do not use typesense modified options to search with database
+* *(tickets)* Explicitly add ticket position to select statement when looking up tickets with Typesense
+* *(tickets)* Limit to max 250 entries when using typesense
 * *(translation)* TOTP casing
-* *(typesense)* Do not crash after creating a project when tasks are not yet indexed
+* *(typesense)* Do not crash after creating a project when tickets are not yet indexed
 * *(typesense)* Do not use modified opts for db fallback search
-* *(typesense)* Reindex tasks when their position changed
+* *(typesense)* Reindex tickets when their position changed
 * *(vscode)* I18n-ally locales path* ProjectSearch default value ([f08039b](f08039b23c1ff8ca208f5c5911f788780ecc80ee))
 * Add info log message when starting to run migrations ([5e36bf7](5e36bf797e99d99f83cb084f8c1707d994d0559f))
 * Add missing disabled prop ([ed0ef38](ed0ef385e9ba34524d3309bec87eeb44d9dba471))
@@ -7045,7 +7045,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Remove PropTypes helper from ProjectSettingsEdit ([85889ff](85889fff5603f0b7c7a0f833cae7c32610eeede4))
 * Remove eslint rule vue/no-required-prop-with-default ([df1f805](df1f805294e34f8bfaaf60ea65f18cabbd932d9c))
 * Remove props destructuring ProjectSettingsViews ([20bdb01](20bdb011877fe17fe5c266eafe77b96dce1646d9))
-* Remove props destructuring for DeferTask ([46aa2ff](46aa2fff0f01bf233e4edd39e6675c358c488794))
+* Remove props destructuring for DeferTicket ([46aa2ff](46aa2fff0f01bf233e4edd39e6675c358c488794))
 * Remove props destructuring for Filters ([3ff56d7](3ff56d79874d013ad97c8635fd580edf95290b39))
 * Remove props destructuring for ProjectView ([553a97f](553a97f03de3e16593c006ca4a9043fadf5d6a6f))
 * Remove props destructuring for ProjectWrapper ([38744df](38744dfd5db0acb53ae03db5e2021265876df2f7))
@@ -7059,9 +7059,9 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Remove props destructuring from ProjectKanban ([5af908b](5af908b2e5508712004ee1c702915e4def0ca007))
 * Remove props destructuring from ProjectList ([0c70aed](0c70aedeb1a5ca05db3cc2b87138d28427eac959))
 * Remove props destructuring from ProjectTable ([99e90c0](99e90c0b02561f1c7b8f49b93ece11b878137e48))
-* Remove props destructuring from ShowTasks ([d02c349](d02c349231f29326511755dcae5003d3b3c01ca0))
-* Remove props destructuring from SingleTaskInProject ([a15831e](a15831eb33b5104e19f0b85b882dd8ec5336ba62))
-* Remove props destructuring from TaskDetailView ([a10f9ca](a10f9ca22580f6fcc435f152776867b380d5be6c))
+* Remove props destructuring from ShowTickets ([d02c349](d02c349231f29326511755dcae5003d3b3c01ca0))
+* Remove props destructuring from SingleTicketInProject ([a15831e](a15831eb33b5104e19f0b85b882dd8ec5336ba62))
+* Remove props destructuring from TicketDetailView ([a10f9ca](a10f9ca22580f6fcc435f152776867b380d5be6c))
 * Remove props destructuring from ViewEditForm ([2f92e40](2f92e407ccf42892675dc1583dfa057474cb2489))
 * Remove unnecessary prop from Card ([1eb1aa2](1eb1aa257574733894f865913a4bb173e22774ea))
 * Rename TheNavigation to AppHeader ([43e38fa](43e38fae17d987d96820dcdfd936fcf8d11899ff))
@@ -7095,7 +7095,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * WithDefaults for EditAssignees ([f1481d7](f1481d702cc426cddfeda0edae6a6cd06d9f3380))
 * WithDefaults for Multiselect ([413d1f9](413d1f9ad7e9ba0234d81a1564745cd03d9f1044))
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * *(i18n)* Update translations via Crowdin
 * *(popup)* Trigger close function directly
@@ -7116,8 +7116,8 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(auth)* Use (issuer, name) to check for uniqueness of oidc teams (#2152)
 * *(auth)* Log user out when the current account does not exist
 * *(backgrounds)* Return full project after uploading image
-* *(buckets)* Return correct task count for tasks in buckets
-* *(caldav)* Return more than 1000 tasks
+* *(buckets)* Return correct ticket count for tickets in buckets
+* *(caldav)* Return more than 1000 tickets
 * *(caldav)* Check if vtodo contains any components
 * *(caldav)* Do not crash for wrong parameters
 * *(ci)* Enable cors for api testing
@@ -7128,7 +7128,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(ci)* Escape bash script for drone variable substitution
 * *(ci)* Run test db in memory
 * *(ci)* Sign drone config
-* *(ci)* Exclude tasks from cron runs
+* *(ci)* Exclude tickets from cron runs
 * *(comments)* Order comments by created timestamp instead of id
 * *(comments)* Do not use whitespace as gap
 * *(datepicker)* Emit date value changes as soon as they happen
@@ -7140,17 +7140,17 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(docs)* Correctly document filter query usage
 * *(dump)* Do not export files which do not exist in storage
 * *(dump)* Only allow imports from the same version they were dumped on
-* *(editor)* Ensure task list clicks are only fired once
-* *(editor)* Set default id of tasklist items
-* *(editor)* Revert task list dependence on ids
+* *(editor)* Ensure ticket list clicks are only fired once
+* *(editor)* Set default id of ticketlist items
+* *(editor)* Revert ticket list dependence on ids
 * *(editor)* Don't allow image upload when it's not possible to do it
 * *(editor)* Do not use Tiptap to open links when clicking on them, use the browser native attributes instead
 * *(editor)* Do not prevent shift+enter to add a line break in text
 * *(editor)* Use colors from color scheme to render table cells
-* *(export)* Make export work with project views and new task positions
+* *(export)* Make export work with project views and new ticket positions
 * *(extensions)* Remove typescript-vue-plugin from recommendations (#2353)
 * *(favorites)* Make favorites work with configurable views
-* *(favorites)* Allow marking favorite tasks as done from favorites pseudo project
+* *(favorites)* Allow marking favorite tickets as done from favorites pseudo project
 * *(filter)* Make sure single filter condition works
 * *(filter)* Don't crash on empty filter
 * *(filter)* Allow filtering on "in" condition
@@ -7191,7 +7191,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(filters)* Don't escape valid escaped in queries
 * *(filters)* Invalid filter range when converting dates to strings
 * *(filters)* Replace project titles at the match position, not anywhere in the filter string
-* *(filters)* Set default filter value to only undone tasks
+* *(filters)* Set default filter value to only undone tickets
 * *(filters)* Rework filter popup button
 * *(filters)* Lint
 * *(filters)* Persist filters in url
@@ -7204,7 +7204,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(filters)* Enclose values with a slash in them as strings so that date math values work
 * *(filters)* Always show filter values in a readable color
 * *(filters)* Always persist filter or search in query path and load it correctly into filter query input when loading the page
-* *(filters)* Explicitly use `tasks.id` as task id filter column
+* *(filters)* Explicitly use `tickets.id` as ticket id filter column
 * *(filters)* Do not match partial labels
 * *(filters)* Allow managing views for saved filters
 * *(gantt)* Use color variables for gantt header so that it works in dark mode
@@ -7214,19 +7214,19 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(i18n)* Typo
 * *(i18n)* Adjust tests from 34780daab0af0c088d6484d5fa0ddfba01471e8b
 * *(i18n)* Remove duplicate key
-* *(kanban)* Pass active filters down to task lazy loading
+* *(kanban)* Pass active filters down to ticket lazy loading
 * *(kanban)* Reset done and default bucket when the bucket itself is deleted
-* *(kanban)* Do not use the bucket id saved on the task
+* *(kanban)* Do not use the bucket id saved on the ticket
 * *(kanban)* Remove unused function
-* *(kanban)* Make sure all saved taskBucket positions are saved with their project view id
+* *(kanban)* Make sure all saved ticketBucket positions are saved with their project view id
 * *(kanban)* Save done and default bucket on the view and not on the project
 * *(kanban)* Do not focus kanban board
 * *(kanban)* Do not add bottom spacing to view
-* *(kanban)* Do not focus on task list in bucket when clicking on a task
+* *(kanban)* Do not focus on ticket list in bucket when clicking on a ticket
 * *(kanban)* Fetch project and view when checking permissions
 * *(kanban)* Remove leftovers of kanban_position property
 * *(labels)* Make sure labels are aligned in the middle
-* *(labels)* Allow link shares to add existing labels to a task
+* *(labels)* Allow link shares to add existing labels to a ticket
 * *(logo)* Use correct month for pride logo change
 * *(logo)* Add width and height to pride logo svg
 * *(metrics)* Typo
@@ -7243,9 +7243,9 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(migration)* Trello: only fetch attachments when the card actually has attachments
 * *(migration)* Import card comments from Trello when migrating
 * *(migration)* Invalid field in organization struct
-* *(migration)* Import task comments with original timestamps
+* *(migration)* Import ticket comments with original timestamps
 * *(migration)* Remove buckets table name when dropping index
-* *(migration)* Ensure tasks are put into the correct bucket when migrating from todoist
+* *(migration)* Ensure tickets are put into the correct bucket when migrating from todoist
 * *(migration)* Put "Import from other services" in settings
 * *(modal)* Do not set p in modal card as flex
 * *(navigation)* Do not hide shadows of dropdown menu
@@ -7258,14 +7258,14 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(project)* Don't allow archival or deletion of default projects in UI
 * *(project)* Check for project nesting cycles with a single recursive cte instead of a loop
 * *(project)* Typo in table name
-* *(project)* Correctly show the number of tasks and projects when deleting a project
+* *(project)* Correctly show the number of tickets and projects when deleting a project
 * *(project)* Load full project after creating a project
 * *(project)* Save the last 6 projects in history, show only 5 on desktop
 * *(project)* Return the full project when setting a background
 * *(project)* Remove child projects from state when deleting a project
 * *(project)* Do not crash when views were not loaded yet
 * *(project)* Delete all related entities when deleting a project
-* *(project)* Do not crash when duplicating a project with no tasks
+* *(project)* Do not crash when duplicating a project with no tickets
 * *(project)* Return full project after duplicating it
 * *(project)* Add more spacing between filter button and view switcher on mobile
 * *(project)* Bottom spacing in list view
@@ -7279,7 +7279,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(projects)* Allow arbitrary nesting of new projects
 * *(projects)* Do not return parent project id of parents where the user does not have access
 * *(projects)* Do not return parent project id when authenticating as link share
-* *(quick actions)* Do not allow creating a task when the current project is a saved filter
+* *(quick actions)* Do not allow creating a ticket when the current project is a saved filter
 * *(quick add magic)* Parse full month name as month, do not replace only the abbreviation
 * *(quick add magic)* Assume today when no date was specified with time
 * *(reactions)* Do not enable reaction picker when the current user does not have write access
@@ -7294,72 +7294,72 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(sentry)* Do not send api errors to sentry
 * *(sharing)* Show user display name and avatar when displaying search results
 * *(table view)* Do not sort table column fields when the field in question is hidden
-* *(task)* Move done tasks to the done bucket when they are moved between projects and the new project has a done bucket
-* *(task)* Navigate back to project when the project was the last page in the history the user visited
-* *(task)* Clear timeout for description save when closing the task detail
-* *(task)* Do not crash when loading a task if parent projects are not loaded
-* *(task)* Show repeating indicator in task list for monthly repeating tasks
-* *(task)* Only count unique tasks in a bucket when checking bucket limit
-* *(task)* Do not require admin permission to move tasks between buckets
-* *(task)* Do not try to set bucket for filtered bucket configuration
-* *(task)* Show correct success message when marking a repeating task as done
-* *(task)* Do not move task dates when undoing a repeated task
-* *(tasklist)* Migrate old tasklist format
-* *(tasks)* Sort done tasks last in relations
-* *(tasks)* Correctly show different project in related tasks
-* *(tasks)* Use correct filter query when filtering
-* *(tasks)* Index and order by task position when using typesense
-* *(tasks)* Make fetching tasks in buckets via typesense work
-* *(tasks)* Ambiguous column name error when fetching favorite tasks
-* *(tasks)* Do not crash when order by id and position
-* *(tasks)* Tests
-* *(tasks)* Clarify usage of repeating modes available in quick add magic.
+* *(ticket)* Move done tickets to the done bucket when they are moved between projects and the new project has a done bucket
+* *(ticket)* Navigate back to project when the project was the last page in the history the user visited
+* *(ticket)* Clear timeout for description save when closing the ticket detail
+* *(ticket)* Do not crash when loading a ticket if parent projects are not loaded
+* *(ticket)* Show repeating indicator in ticket list for monthly repeating tickets
+* *(ticket)* Only count unique tickets in a bucket when checking bucket limit
+* *(ticket)* Do not require admin permission to move tickets between buckets
+* *(ticket)* Do not try to set bucket for filtered bucket configuration
+* *(ticket)* Show correct success message when marking a repeating ticket as done
+* *(ticket)* Do not move ticket dates when undoing a repeated ticket
+* *(ticketlist)* Migrate old ticketlist format
+* *(tickets)* Sort done tickets last in relations
+* *(tickets)* Correctly show different project in related tickets
+* *(tickets)* Use correct filter query when filtering
+* *(tickets)* Index and order by ticket position when using typesense
+* *(tickets)* Make fetching tickets in buckets via typesense work
+* *(tickets)* Ambiguous column name error when fetching favorite tickets
+* *(tickets)* Do not crash when order by id and position
+* *(tickets)* Tests
+* *(tickets)* Clarify usage of repeating modes available in quick add magic.
 * *(teams)* Use the same color for border between teams in list
 * *(teams)* Do not show leave button for OIDC teams (#2181)
 * *(teams)* Fix duplicate teams being shown when new public team visibility feature is enabled (#2187)
 * *(test)* Use correct selector in Cypress test
 * *(test)* Correctly mock localstorage in unit tests
 * *(test)* Visit one more project in project history test
-* *(test)* Add task to bucket in test
+* *(test)* Add ticket to bucket in test
 * *(test)* Cast result before comparing
 * *(tests)* Make filter tests work again
-* *(tests)* Do not try to create tasks with bucket_id
+* *(tests)* Do not try to create tickets with bucket_id
 * *(ts)* Align with create-vue setup
 * *(typesense)* Fix reindexing views and positions in typesense
-* *(typesense)* Make fetching task positions per view more efficient
+* *(typesense)* Make fetching ticket positions per view more efficient
 * *(typesense)* Correctly incorporate existing filter when it is empty
-* *(typesense)* Only return distinct tasks once
-* *(typesense)* Correctly join task position table when sorting by it
+* *(typesense)* Only return distinct tickets once
+* *(typesense)* Correctly join ticket position table when sorting by it
 * *(typesense)* Do not try to sort by position when searching in a saved filter
-* *(typesense)* Correctly index assignee changes on tasks
-* *(views)* Correctly fetch project when fetching tasks
+* *(typesense)* Correctly index assignee changes on tickets
+* *(views)* Correctly fetch project when fetching tickets
 * *(views)* Do not break filters when combining them with view filters
-* *(views)* Make gantt view load tasks again
-* *(views)* Make table view load tasks again
-* *(views)* Make fetching tasks in kanban buckets through view actually work
+* *(views)* Make gantt view load tickets again
+* *(views)* Make table view load tickets again
+* *(views)* Make fetching tickets in kanban buckets through view actually work
 * *(views)* Fetch buckets through view
-* *(views)* Return tasks in their buckets
-* *(views)* Return buckets when fetching tasks via kanban view
-* *(views)* Return tasks directly or in buckets, no matter if accessing via user or link share
+* *(views)* Return tickets in their buckets
+* *(views)* Return buckets when fetching tickets via kanban view
+* *(views)* Return tickets directly or in buckets, no matter if accessing via user or link share
 * *(views)* Make no initial view work in the frontend
-* *(views)* Move to new project view when moving tasks
+* *(views)* Move to new project view when moving tickets
 * *(views)* Do not load views async
-* *(views)* Get tasks in saved filter
-* *(views)* Make setting task position in saved filters work
+* *(views)* Get tickets in saved filter
+* *(views)* Make setting ticket position in saved filters work
 * *(views)* Make bucket creation work again
 * *(views)* Make bucket edit work
-* *(views)* Do not return kanban tasks multiple times
+* *(views)* Do not return kanban tickets multiple times
 * *(views)* Make parsing work
 * *(views)* View deletion
 * *(views)* Create view
 * *(views)* Set correct default view
 * *(views)* Set current project after modifying views
 * *(views)* Make kanban tests work again
-* *(views)* Move all tasks to the default bucket when deleting a bucket
+* *(views)* Move all tickets to the default bucket when deleting a bucket
 * *(views)* Duplicate all views and related entities when duplicating a project
 * *(views)* Update test fixtures for new structure
 * *(views)* Test assertions
-* *(views)* Count task buckets
+* *(views)* Count ticket buckets
 * *(views)* Return correct error
 * *(views)* Integration tests
 * *(views)* Import
@@ -7367,9 +7367,9 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(views)* Lint
 * *(views)* Make tests for project history kind of work again
 * *(views)* Tests for kanban and gantt views
-* *(views)* Correctly pass project id when loading more tasks in kanban views
-* *(views)* Return only tasks when the bucket id was already specified
-* *(views)* Reset bucket when moving tasks between projects
+* *(views)* Correctly pass project id when loading more tickets in kanban views
+* *(views)* Return only tickets when the bucket id was already specified
+* *(views)* Reset bucket when moving tickets between projects
 * *(views)* Make kanban cypress tests work again
 * *(views)* Make list cypress tests work again
 * *(views)* Always redirect to the first view when none was specified
@@ -7377,10 +7377,10 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(views)* Correctly save and retrieve last accessed project views
 * *(views)* Make link share cypress tests work again
 * *(views)* Make overview cypress tests work again
-* *(views)* Make task cypress tests work again
+* *(views)* Make ticket cypress tests work again
 * *(views)* Kanban test assertions
-* *(views)* Update done status of recurring tasks
-* *(views)* Include order by fields in distinct clause when sorting by task position
+* *(views)* Update done status of recurring tickets
+* *(views)* Include order by fields in distinct clause when sorting by ticket position
 * *(views)* Stable assertion for bucket in tests
 * *(views)* Redirect to project after authenticating with a link share
 * *(views)* Intercept request
@@ -7400,9 +7400,9 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(views)* Only allow project admins to manage views
 * *(views)* Transform bucket configurations
 * *(views)* Edit views with filters
-* *(views)* Do not allow moving tasks or editing board when bucket mode is filter
+* *(views)* Do not allow moving tickets or editing board when bucket mode is filter
 * *(views)* Move bucket update to extra endpoint
-	- **BREAKING**: The bucket id of the task model is now only used internally and will not trigger a change in buckets when updating the task.
+	- **BREAKING**: The bucket id of the ticket model is now only used internally and will not trigger a change in buckets when updating the ticket.
 * *(vue)* ToValue instead of unref
 * *(webhook)* Log errors in webhook response
 * *(webhooks)* Fire webhooks set on parent projects as well* Never return frontend on routes starting with /api ([641fec1](641fec12157504b8ed2935ba9943828662a725f9))
@@ -7421,7 +7421,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Lint ([6f51b56](6f51b565895edd75ca26d96c08af26d85ce38f3a))
 * Pick first available view if currently configured view got deleted (#2235) ([c4d3d99](c4d3d99cd49aa65d602327abcc5f848d81d6da4e))
 * Do not try to fetch nonexistent bucket ([037022e](037022e8570f9b7b0d3053e2b20057b8f5630803))
-* Update task in typesense when adding a label or assignee to them ([5213006](521300613f24f2ed585ca7da49a02b58f7d77fb8))
+* Update ticket in typesense when adding a label or assignee to them ([5213006](521300613f24f2ed585ca7da49a02b58f7d77fb8))
 * Lint ([1cd5dd2](1cd5dd2b2fc06731c70721a42ca93966449fa3d2))
 * Drop bucket index before recreating it ([ca33c0b](ca33c0b2bcaf9de018cecca1051bc4c3b176ce61))
 * Lint ([af3b0bb](af3b0bbea1f31725910011a57bf8db81b8d73e43))
@@ -7736,7 +7736,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(XButton)* Merge script blocks
 * *(api)* All usable routes behind authentication now have permissions
 * *(api)* Add bulk endpoints to api tokens
-* *(api tokens)* Add task attachment to api scopes
+* *(api tokens)* Add ticket attachment to api scopes
 * *(auth)* Update team name in Vikunja when it was changed in the openid provider
 * *(backgrounds)* Resize images to a maximum of 4K
 * *(ci)* Rename unstable desktop packages
@@ -7782,7 +7782,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(components)* Align component name casing Comments
 * *(components)* Align component name casing CreatedUpdated
 * *(components)* Align component name casing DateTableCell
-* *(components)* Align component name casing DeferTask
+* *(components)* Align component name casing DeferTicket
 * *(components)* Align component name casing Description
 * *(components)* Align component name casing EditAssignees
 * *(components)* Align component name casing EditLabels
@@ -7796,14 +7796,14 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(components)* Align component name casing PrioritySelect
 * *(components)* Align component name casing ProjectSearch
 * *(components)* Align component name casing QuickAddMagic
-* *(components)* Align component name casing RelatedTasks
+* *(components)* Align component name casing RelatedTickets
 * *(components)* Align component name casing ReminderDetail
 * *(components)* Align component name casing ReminderPeriod
 * *(components)* Align component name casing Reminders
 * *(components)* Align component name casing RepeatAfter
-* *(components)* Align component name casing SingleTaskInlineReadonly
-* *(components)* Align component name casing SingleTaskInProject
-* *(components)* Align component name casing AddTask
+* *(components)* Align component name casing SingleTicketInlineReadonly
+* *(components)* Align component name casing SingleTicketInProject
+* *(components)* Align component name casing AddTicket
 * *(components)* Align component name casing ProjectSettings
 * *(docker)* Use scratch as base image
 	- **BREAKING**: use scratch as base image
@@ -7846,17 +7846,17 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(i18n)* Add Ukrainian for language selection in UI
 * *(kanban)* Debounce bucket limit setting
 * *(kanban)* Do not remove focus from the input after creating a new bucket
-* *(kanban)* Set task position to 0 (top) when it is moved into the done bucket automatically after marking it done
+* *(kanban)* Set ticket position to 0 (top) when it is moved into the done bucket automatically after marking it done
 * *(migration)* Notify the user when a migration failed
 * *(migration)* Trello organization based migration (#2211)
 * *(migration)* Include non upload attachments from Trello (#2261)
 * *(navigation)* Persist project open state in navigation
 * *(registration)* Improve username and password validation
 * *(subscription)* Use a recursive cte to fetch subscriptions of parent projects
-* *(task)* Show attachment preview for image attachments (#2266)
-* *(tasks)* Make done at column available for selection in table view
-* *(tasks)* Expand subtasks (#2345)
-* *(tasks)* Add tests for moving a task out of the done bucket
+* *(ticket)* Show attachment preview for image attachments (#2266)
+* *(tickets)* Make done at column available for selection in table view
+* *(tickets)* Expand subtickets (#2345)
+* *(tickets)* Add tests for moving a ticket out of the done bucket
 * *(teams)* Add public flags to teams to allow easier sharing with other teams (#2179)
 * *(typesense)* Move partial reindex to a flag instead of a separate command
 * *(views)* Add new model and migration
@@ -7864,24 +7864,24 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(views)* Add new default views for filters
 * *(views)* Return views with their projects
 * *(views)* Create default 4 default view for projects
-* *(views)* Return tasks in a view
+* *(views)* Return tickets in a view
 * *(views)* Create default views when creating a filter
 * *(views)* Do not override filters in view
 * *(views)* Use project id when fetching views
 * *(views)* Add bucket configuration mode
 * *(views)* (un)marshal custom project view mode types
-* *(views)* Return tasks in buckets by view
-	- **BREAKING**: tasks in their bucket are now only retrievable via their view. The /project/:id/buckets endpoint now only returns the buckets for that project, which is more in line with the other endpoints
-* *(views)* Move task position handling to its own crud entity
-	- **BREAKING**: the position of tasks now can't be updated anymore via the task update endpoint. Instead, there is a new endpoint which takes the project view into account as well.
-* *(views)* Sort tasks by their position relative to the view they're in
+* *(views)* Return tickets in buckets by view
+	- **BREAKING**: tickets in their bucket are now only retrievable via their view. The /project/:id/buckets endpoint now only returns the buckets for that project, which is more in line with the other endpoints
+* *(views)* Move ticket position handling to its own crud entity
+	- **BREAKING**: the position of tickets now can't be updated anymore via the ticket update endpoint. Instead, there is a new endpoint which takes the project view into account as well.
+* *(views)* Sort tickets by their position relative to the view they're in
 * *(views)* Decouple buckets from projects
 * *(views)* Decouple bucket CRUD from projects
 	- **BREAKING**: decouple bucket CRUD from projects
 * *(views)* Move done and default bucket setting to view
 	- **BREAKING**: move done and default bucket setting to view
-* *(views)* Decouple bucket <-> task relationship
-	- **BREAKING**: decouple bucket <-> task relationship
+* *(views)* Decouple bucket <-> ticket relationship
+	- **BREAKING**: decouple bucket <-> ticket relationship
 * *(views)* Make updating a bucket work again
 	- **BREAKING**: make updating a bucket work again
 * *(views)* Only update the bucket when necessary
@@ -7890,14 +7890,14 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(views)* Save position in Typesense
 * *(views)* Save view and position in Typesense
 * *(views)* Sort by position
-* *(views)* Fetch tasks via view context when accessing them through views
+* *(views)* Fetch tickets via view context when accessing them through views
 * *(views)* Generate swagger docs
-* *(views)* Save task position
-* *(views)* Return position when retrieving tasks
-* *(views)* Save task position in list view
+* *(views)* Save ticket position
+* *(views)* Return position when retrieving tickets
+* *(views)* Save ticket position in list view
 * *(views)* Load views when navigating with link share
-* *(views)* Create task bucket relation when creating a new bucket
-* *(views)* Show tasks on kanban board in saved filter
+* *(views)* Create ticket bucket relation when creating a new bucket
+* *(views)* Show tickets on kanban board in saved filter
 * *(views)* Crud in frontend
 * *(views)* Hide view switcher when there is only one view
 * *(views)* Lint
@@ -7908,7 +7908,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Fetch all projects with a recursive cte instead of recursive query ([6b1e674](6b1e67485bda84e9229fc57bac3782aa598240ef))
 * Assign users to teams via OIDC claims (#1393) ([ed4da96](ed4da96ab15fe11ced9383f7e7a25329207472ab))
 * Nest api token permissions under their parents ([67f5551](67f55510bf70afbd0c82477004428549dfc35df9))
-* Emoji reactions for tasks and comments (#2196) ([a5c51d4](a5c51d4b1ebf0a6bde33c0004c00eca5e0321038))
+* Emoji reactions for tickets and comments (#2196) ([a5c51d4](a5c51d4b1ebf0a6bde33c0004c00eca5e0321038))
 * Decouple views from projects (#2217) ([7230db1](7230db160355c6b67c3586bf7bf6da57444c76cb))
 * New login image ([2d084c0](2d084c091ef759964ad31b19fc4bc7ac17b12d60))
 * Do not save language on the server when in demo mode ([e1dcf2e](e1dcf2e8591c3a7482ba35b243ef1b2c88505420))
@@ -7939,7 +7939,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Remove props destructuring ProjectsNavigationItem ([4bd9c79](4bd9c79912dea02a2766134ad763e48106784e7d))
 * Use defineOptions for Loadings.vue ([ff2644d](ff2644d1c516c31b3a90c95f3b71d25394ae2c13))
 * Use withDefaults for ProjectSearch ([bd32f7a](bd32f7aef58fddedd7cffb864719c51038f94ea3))
-* Remove props destructuring from SingleTaskInlineReadonly ([7c9f0b8](7c9f0b8ada6aeb3a06e5a7a6ccc754cffbe13f0b))
+* Remove props destructuring from SingleTicketInlineReadonly ([7c9f0b8](7c9f0b8ada6aeb3a06e5a7a6ccc754cffbe13f0b))
 * Use withDefaults for Card ([5b0ce4e](5b0ce4e01c98feff5636a0fbad1b5c6457b31493))
 * Use defineProps types for ProjectSettingsDropdown ([9e266f1](9e266f1e36dc1dab7ecab684f15177378bbb888b))
 * Use defineProps types for ChecklistSummary ([1dbd8b6](1dbd8b6c3748fe4684f8ed716fb5e51f47e0108c))
@@ -7950,10 +7950,10 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Improve ProjectSettingsEdit reactivity ([fb449d7](fb449d7b29de9b5281368beab6f12d57b7f74901))
 * Remove props destructuring EditorToolbar ([516f507](516f507ac42ec831189cd5b367ccd22c676401ae))
 * Remove props destructuring from ProjectCard ([8a2c74a](8a2c74a702492d496d331f3bb8f9e2e1161667d4))
-* Use withDefaults for AddTask ([7db9e64](7db9e64053d27de408a307637986e41ed6359508))
+* Use withDefaults for AddTicket ([7db9e64](7db9e64053d27de408a307637986e41ed6359508))
 
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * *(auth)* Refactor openid team creation
 * *(auth)* Add oidc suffix to openid team name in db
@@ -8066,11 +8066,11 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(progress)* Cleanup unused css
 * *(progress)* Less rounding
 * *(reminders)* Set reminder date on datepicker when editing a reminder
-* *(task)* Make sure the drag handle is shown as intended
-* *(task)* Move cover image setter to store
-* *(task)* Remove default task color
-* *(tasks)* Check for cycles during creation of task relations and prevent them
-* *(tasks)* Show any errors happening during task load
+* *(ticket)* Make sure the drag handle is shown as intended
+* *(ticket)* Move cover image setter to store
+* *(ticket)* Remove default ticket color
+* *(tickets)* Check for cycles during creation of ticket relations and prevent them
+* *(tickets)* Show any errors happening during ticket load
 * *(tests)* Adjust gantt rows identifier
 * *(webhook)* Fetch all event details before sending the webhook
 
@@ -8140,7 +8140,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(deps)* Update typescript-eslint monorepo to v4.29.3 (#676)
 * *(deps)* Update typescript-eslint monorepo to v4.30.0 (#691)
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * *(Expandable)* Spelling ⛈
 * *(deps)* Move renovate config
@@ -8151,21 +8151,21 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 
 ### Bug Fixes
 
-* *(api)* Make sure permission to read all tasks work for reading all tasks per project
+* *(api)* Make sure permission to read all tickets work for reading all tickets per project
 * *(assignees)* Improve wording for assignee emails
 * *(assignees)* Prevent double notifications for assignees
-* *(assignees)* Subscribe assigned users directly to the task, not async
-* *(assignees)* Make sure task assignee created event contains the full task
+* *(assignees)* Subscribe assigned users directly to the ticket, not async
+* *(assignees)* Make sure ticket assignee created event contains the full ticket
 * *(auth)* Don't reset user settings when updating name or email from external auth provider
-* *(migration)* Ignore tasks with empty titles
+* *(migration)* Ignore tickets with empty titles
 * *(openid)* Use the calculated redirect url when authenticating with openid providers
 * *(projects)* Don't remove parent project id if the parent project is available in the same run
 * *(relations)* Don't allow creating relations which already exist
 * *(subscriptions)* Don't crash when a project is already deleted
-* *(task)* Delete the task after all related attributes to prevent task not found errors
-* *(typesense)* Update tasks in Typesense directly when the change happened
+* *(ticket)* Delete the ticket after all related attributes to prevent ticket not found errors
+* *(typesense)* Update tickets in Typesense directly when the change happened
 * *(user)* Make disable command actually work
-* *(webhooks)* Make sure all events with tasks have the full task* Create webhooks table for fresh installation ([09696ae](09696aec1bea647a5bfc7be16b31054626d721e4))
+* *(webhooks)* Make sure all events with tickets have the full ticket* Create webhooks table for fresh installation ([09696ae](09696aec1bea647a5bfc7be16b31054626d721e4))
 * Lint ([2c84688](2c84688a4013a816eca02caabba8c634a03d3d57))
 * Convert everything which looks like an url to a <a href html element ([27a5f68](27a5f6862b1748ec10ca9282e0fe1a64f9ccf910))
 * Update function signatures ([4d48d81](4d48d814c95244f21454219c1004b6298744e076))
@@ -8198,7 +8198,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 
 * *(reminders)* Persist reminders in the db
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * Check if import zip contains a VERSION file ([ec6e3e9](ec6e3e99e0d6f2d8a9c889c7261e0d16b4ebea7d))
 * Rename function ([0d24ba1](0d24ba12bb85078afd8c821bae61926fd81f163e))
@@ -8210,14 +8210,14 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(api tokens)* Make sure read one routes show up in routes endpoint
 * *(api tokens)* Test
 * *(api tokens)* Lint
-* *(api tokens)* Make sure task create routes are available to use with the api
-  - **BREAKING**: The api route to create a new task is now /projects/:project/tasks instead of /projects/:project
+* *(api tokens)* Make sure ticket create routes are available to use with the api
+  - **BREAKING**: The api route to create a new ticket is now /projects/:project/tickets instead of /projects/:project
 * *(build)* Don't run go mod commands when generating swagger docs
 * *(build)* Don't generate swagger files when building
 * *(build)* Don't require swagger to build
 * *(build)* Don't remove swagger files when running build:clean step
-* *(caldav)* Check for related tasks synced back from a caldav client
-* *(caldav)* Do not update dates of tasks when repositioning them (#1605)
+* *(caldav)* Check for related tickets synced back from a caldav client
+* *(caldav)* Do not update dates of tickets when repositioning them (#1605)
 * *(ci)* Don't generate swagger docs in ci
 * *(ci)* Use the same go image for everything
 * *(ci)* Don't try to install when linting
@@ -8230,13 +8230,13 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(filters)* Make "in" filter comparator work with Typesense
 * *(import)* Don't fail when importing from dev exports
 * *(import)* Ignore duplicate project identifier
-* *(import)* Resolve task relations by old task ids
+* *(import)* Resolve ticket relations by old ticket ids
 * *(import)* Correctly set child project relations
-* *(import)* Create related tasks without an id
+* *(import)* Create related tickets without an id
 * *(import)* Make sure importing works if parent / child projects are created in a different order
 * *(kanban)* Don't prevent setting a different bucket as done bucket
 * *(kanban)* Create missing kanban buckets (#1601)
-* *(kanban)* Filter for tasks in buckets by assignee should not modify the filter directly
+* *(kanban)* Filter for tickets in buckets by assignee should not modify the filter directly
 * *(labels)* Make sure labels of shared sub projects are usable
 * *(migration)* Use string for todoist project note id
 * *(migration)* Make sub project hierarchy work when importing from other services
@@ -8250,7 +8250,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(projects)* Delete child projects when deleting a project
 * *(reminders)* Make sure reminders are only sent once per user
 * *(swagger)* Add generated swagger docs to repo
-* *(task)* Remove task relation in the other direction as well
+* *(ticket)* Remove ticket relation in the other direction as well
 * *(test)* Don't check for error
 * *(tests)* Use string IDs in Todoist test
 * *(tests)* Remove duplicate projects from assertions
@@ -8258,12 +8258,12 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(typesense)* Upsert one document at a time
 * *(typesense)* Add more error logging
 * *(typesense)* Add more error logging
-* *(typesense)* Pass the correct user when fetching task comments
+* *(typesense)* Pass the correct user when fetching ticket comments
 * *(typesense)* Upsert all documents at once
 * *(typesense)* Explicitly create typesense sync table
-* *(typesense)* Don't try to index tasks if there are none
+* *(typesense)* Don't try to index tickets if there are none
 * *(typesense)* Add typesense sync to initial structs
-* *(typesense)* Make sure searching works when no task has a comment at index time
+* *(typesense)* Make sure searching works when no ticket has a comment at index time
 * *(typesense)* Getting all data from typesense
 * *(typesense)* Correctly convert date values for typesense
 * *(user)* Don't crash when attempting to change a user's password
@@ -8277,7 +8277,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(webhooks)* Add created by user object when creating a webhook
 * *(webhooks)* Send application/json header* Typo ([49d8713](49d87133885b4fa660c300fc38768bd91f56340e))
 * Lint ([29317b9](29317b980e68b7e10b127e7e93afff1dd56ace3e))
-* Order by clause in task comments ([5811d2a](5811d2a13b5a1017cdd0b393599ffe01db95e836))
+* Order by clause in ticket comments ([5811d2a](5811d2a13b5a1017cdd0b393599ffe01db95e836))
 * Lint ([e4c7112](e4c71123ef91480d41284288bee38939cd17ae39))
 * Validate usernames on registration ([11810c9](11810c9b3e1a4bb4c5fc1f4a3ac44e8552f6a937))
 * Lint ([d6db498](d6db49885383ed3e4f98acf649dc302ed1411ccd))
@@ -8387,7 +8387,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(api tokens)* Move token validation middleware to new function
 * *(api tokens)* Properly hash tokens
 * *(api)* Enable notifications for api token routes
-* *(caldav)* Add support for subtasks (i.e. `RELATED-TO` property) in CalDAV (#1634)
+* *(caldav)* Add support for subtickets (i.e. `RELATED-TO` property) in CalDAV (#1634)
 * *(cli)* Added --confirm/-c argument when deleting users to bypass prompt (#86)
 * *(docs)* Update sample config and docs about Typesense config
 * *(metrics)* Add active link share logins
@@ -8397,14 +8397,14 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(notifications)* Add endpoint to mark all notifications as read
 * *(notify)* Don't notify disabled users
 * *(reminders)* Include project in reminder notification
-* *(tasks)* Add periodic resync of updated tasks to Typesense
-* *(tasks)* Add searching via typesense
-* *(tasks)* Add typesense indexing
-* *(tasks)* Allow filtering for reminders, assignees and labels with Typesense
-* *(tasks)* Find tasks by their identifier when searching with Typesense
-* *(tasks)* Make sorting and filtering work with Typesense
-* *(tasks)* Remove deleted tasks from Typesense
-* *(typesense)* Add new tasks to typesense directly when they are created
+* *(tickets)* Add periodic resync of updated tickets to Typesense
+* *(tickets)* Add searching via typesense
+* *(tickets)* Add typesense indexing
+* *(tickets)* Allow filtering for reminders, assignees and labels with Typesense
+* *(tickets)* Find tickets by their identifier when searching with Typesense
+* *(tickets)* Make sorting and filtering work with Typesense
+* *(tickets)* Remove deleted tickets from Typesense
+* *(typesense)* Add new tickets to typesense directly when they are created
 * *(webhooks)* Add basic crud actions for webhooks
 * *(webhooks)* Add basic sending of webhooks
 * *(webhooks)* Add created by user object when returning all webhooks
@@ -8419,7 +8419,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(webhooks)* Add timeout config option
 * *(webhooks)* Expose whether webhooks are enabled
 * *(webhooks)* Prevent link shares from managing webhooks
-* *(webhooks)* Register task and project events as webhook
+* *(webhooks)* Register ticket and project events as webhook
 * *(webhooks)* Set user agent header to Vikunja
 * *(webhooks)* Validate events and target url* Search improvements (#1598) ([6f825fa](6f825fa4133a3200dab8a46faa2932cf5633263c))
 * Accept hex values which start with a # ([a1ea77f](a1ea77f7519efe7696bce018814071cbabaaa62c))
@@ -8435,7 +8435,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Webhooks (#1624) ([4d9baa3](4d9baa38d0861c082aa21713744927d520750fd6))
 
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * *(api tokens)* Add swagger docs about api token auth
 * *(api tokens)* Remove updated date from tokens as it can't be updated anyway
@@ -8443,8 +8443,8 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(caldav)* Improve trimming .ics file ending
 * *(ci)* Sign drone config
 * *(ci)* Use golangci-lint docker image for lint step
-* *(tasks)* Better error messages when indexing tasks into Typesense
-* *(test)* Add task deleted assertion to project deletion test
+* *(tickets)* Better error messages when indexing tickets into Typesense
+* *(test)* Add ticket deleted assertion to project deletion test
 * *(webhooks)* Remove WebhookEvent interface
 * *(webhooks)* Reuse webhook client
 * *(webhooks)* Simplify registering webhook events* Remove year from copyright headers ([e518fb1](e518fb1191c0a21180f91bf2defcef80e26f02a7))
@@ -8468,7 +8468,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(api)* License (#1457)
 * *(build)* Make sure the docker image can access go tools
 * *(caldav)* Do not create label if it exists by title (#1444)
-* *(caldav)* Incoming tasks do not get correct time zone (#1455)
+* *(caldav)* Incoming tickets do not get correct time zone (#1455)
 * *(ci)* Pipeline dependency
 * *(cli)* Rename user project command
 * *(docker)* Don't chown everything in Vikunja's default root folder
@@ -8478,11 +8478,11 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(docs)* Semver link (#1470)
 * *(filter)* Don't try to get the real subscription for a saved filter project
 * *(filters)* Return all filters with all projects, not grouped under a pseudo project
-* *(filters)* Sorting tasks from filters
+* *(filters)* Sorting tickets from filters
 * *(image)* Json type of struct property (#1469)
 * *(import)* Don't try to load a nonexistent attachment file
 * *(lint)* Disable misspell linter on redoc
-* *(migration)* Don't try to fetch task details of tasks whose projects are deleted
+* *(migration)* Don't try to fetch ticket details of tickets whose projects are deleted
 * *(migration)* Enable insert from structure work recursively
 * *(migration)* Make file migration work with new structure
 * *(migration)* Remove unused is_deleted flag from Todoist api response
@@ -8503,7 +8503,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(projects)* Delete project in the correct order
 * *(projects)* Don't allow making a project child of itself
 * *(projects)* Don't check if new projects are archived
-* *(projects)* Don't fail to fetch a task if there's a broken subscription record associated to it
+* *(projects)* Don't fail to fetch a ticket if there's a broken subscription record associated to it
 * *(projects)* Don't return child projects twice
 * *(projects)* Don't try to share for nonexisting namespace
 * *(projects)* Permission check now works
@@ -8513,15 +8513,15 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(projects)* Return subprojects which were shared from another user
 * *(saved filters)* Don't let query parameters override saved sorting parameters
 * *(spelling)* In config sample (#1489)
-* *(task)* Don't build partial task identifier
-* *(task)* Don't try to return a project identifier if there is no project
-* *(tasks)* Don't check for namespaces in filters
-* *(tasks)* Get all tasks from parent projects
-* *(tasks)* Make sure task deleted notification actually has information about the deleted task
-* *(tasks)* Read all tests
-* *(tasks)* Return a correct task identifier if the list does not have a good one set
-* *(tasks)* Sql for overdue reminders
-* *(tasks)* Task relation test
+* *(ticket)* Don't build partial ticket identifier
+* *(ticket)* Don't try to return a project identifier if there is no project
+* *(tickets)* Don't check for namespaces in filters
+* *(tickets)* Get all tickets from parent projects
+* *(tickets)* Make sure ticket deleted notification actually has information about the deleted ticket
+* *(tickets)* Read all tests
+* *(tickets)* Return a correct ticket identifier if the list does not have a good one set
+* *(tickets)* Sql for overdue reminders
+* *(tickets)* Ticket relation test
 * *(test)* Adjust fixture bucket and list ids
 * *(test)* Adjust fixture id
 * *(test)* Fixtures
@@ -8530,23 +8530,23 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(tests)* Make the tests compile again
 * *(tests)* Permission tests for parent projects
 * *(tests)* Subscription test fixtures
-* *(tests)* Task collection fixtures
-* *(tests)* Task permissions from parents
+* *(tests)* Ticket collection fixtures
+* *(tests)* Ticket permissions from parents
 * Accept for migrations ([8edbca3](8edbca39cf9d771645d6feb05ee94eebc6403cbf))
 * Add missing error code ([f2d943f](f2d943f5c4f1b13ef565692b893da05c6669c6d0))
 * Add missing license header ([f4e12da](f4e12dab273474c0eb27f59c00faa828bb86522c))
-* Align "ID" param for Delete and Update method of Task model ([b6d5605](b6d5605ef6b2799f939d016b1572b3d43e857d4d))
-* Align "otherTaskID" param for Delete method of TaskRelation model ([ac377a7](ac377a7a5d708ef7543d99f716ceaa1ee8502649))
+* Align "ID" param for Delete and Update method of Ticket model ([b6d5605](b6d5605ef6b2799f939d016b1572b3d43e857d4d))
+* Align "otherTicketID" param for Delete method of TicketRelation model ([ac377a7](ac377a7a5d708ef7543d99f716ceaa1ee8502649))
 * Align namespaceID param ([7ada82e](7ada82ea926556ae39d106dc85d5a05f3c1c8cd3))
-* Align task ID param ([f76bb2b](f76bb2b4a9c8a3b53bc73d0913ba94bba350f5da))
+* Align ticket ID param ([f76bb2b](f76bb2b4a9c8a3b53bc73d0913ba94bba350f5da))
 * Check if usernames contain spaces when creating a new user ([672fb35](672fb35bcbb47e4c0331813aa837fee28f372471))
 * Compile errors ([a21bff3](a21bff3ffb8497d6e1b6c3bb50d9a9b2469f4eb0))
 * Correctly pass unix socket to xorm ([7ad256f](7ad256f6cd3e15aeafce2bc29c28c458c3abdc0a))
 * Docs auth openID method ([4f7d69a](4f7d69a108a2836e90b3c7ffe7f05247d80bfb85))
-* Don't get favorite task projects filter multiple times ([a51bbd1](a51bbd1159fb1ada5980a5b27972ccf1404641af))
+* Don't get favorite ticket projects filter multiple times ([a51bbd1](a51bbd1159fb1ada5980a5b27972ccf1404641af))
 * Don't send bad request errors to sentry ([c0c523f](c0c523f0a8c83eb164febbc508ac98142d572d7a))
 * Don't try to load subscriptions for nonexistent projects ([b519462](b5194624e021360ccdec20cb58bba57c23028c3f))
-* Fetch all tasks for all projects ([353279c](353279cbff8fd6fa6b1bb81a8726a7a5a1b6b623))
+* Fetch all tickets for all projects ([353279c](353279cbff8fd6fa6b1bb81a8726a7a5a1b6b623))
 * ILIKE helper ([dff4e01](dff4e01327907d42bf0b20a20912e5e9c69dd23e))
 * Lint ([50c922b](50c922b7d1135b8f75478b89502fe0bb4c39547f))
 * Lint ([ad06903](ad0690369f39dab3683ac5ef7664bd765fa1cb18))
@@ -8673,7 +8673,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(caldav)* Sync Reminders / VALARM (#1415)
 * *(docs)* Change order of sections in nav (#1471)
 * *(docs)* Various improvements
-* *(kanban)* Return the total task count per bucket
+* *(kanban)* Return the total ticket count per bucket
 * *(migration)* Ignore namespace changes
 * *(migration)* Use new structure for migration
 * *(projects)* Add parent project, migrate namespaces
@@ -8683,7 +8683,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(projects)* Don't allow deleting or archiving the default project
 * *(projects)* Get all projects recursively
 * *(projects)* Remove namespaces
-* *(projects)* Return a favorites pseudo project when the user has favorite tasks
+* *(projects)* Return a favorites pseudo project when the user has favorite tickets
 * *(subscriptions)* Make sure all subscriptions are inherited properly
 * *(users)* Don't hide user email if it was the search request* Rename lists to projects ([349e6a5](349e6a59050a0beba82a7f626c2f72f6b8c88dde))
 * Add logging options to mailer settings ([9590b82](9590b82c11852666524eeab562988226574a1b1c))
@@ -8705,7 +8705,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Rename lists to projects everywhere (#1318) ([869d4a3](869d4a336cb122df894acf040e02b6b2ba786fdb))
 
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * *(changelog)* Fix spelling
 * *(docs)* Add info about `/buckets` sorting
@@ -8770,24 +8770,24 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(list)* Return lists for a namespace id even if that namespace is deleted
 * *(list)* When list background is removed, delete file from file system and DB (#1372)
 * *(mailer)* Forcessl config (#60)
-* *(migration)* Use Todoist v9 api to migrate tasks from them
+* *(migration)* Use Todoist v9 api to migrate tickets from them
 * *(migration)* Import TickTick data by column name instead of index (#1356)
 * *(migration)* Use the proper authorization method for Todoist's api, fix issues with importing deleted items
 * *(migration)* Remove unused todoist parameters
 * *(migration)* Todoist pagination now avoids too many loops
-* *(migration)* Don't try to add nonexistent tasks as related
+* *(migration)* Don't try to add nonexistent tickets as related
 * *(migration)* Make sure trello checklists are properly imported
-* *(reminders)* Overdue tasks join condition
-* *(reminders)* Make sure an overdue reminder is sent when there is only one overdue task
-* *(reminders)* Prevent duplicate reminders when updating task details
+* *(reminders)* Overdue tickets join condition
+* *(reminders)* Make sure an overdue reminder is sent when there is only one overdue ticket
+* *(reminders)* Prevent duplicate reminders when updating ticket details
 * *(restore)* Check if we're really dealing with a string
-* *(task)* Make sure the task's last updated timestamp is always updated when related entities changed
-* *(task)* Correctly load tasks by id and uuid in caldav
-* *(tasks)* Don't include undone overdue tasks from archived lists or namespaces in notification mails
-* *(tasks)* Don't reset the kanban bucket when updating a task and not providing one
-* *(tasks)* Don't set a repeating task done when moving it do the done bucket
-* *(tasks)* Recalculate position of all tasks in a list or bucket when it would hit 0
-* *(tasks)* Make sure tasks are sorted by position before recalculating them
+* *(ticket)* Make sure the ticket's last updated timestamp is always updated when related entities changed
+* *(ticket)* Correctly load tickets by id and uuid in caldav
+* *(tickets)* Don't include undone overdue tickets from archived lists or namespaces in notification mails
+* *(tickets)* Don't reset the kanban bucket when updating a ticket and not providing one
+* *(tickets)* Don't set a repeating ticket done when moving it do the done bucket
+* *(tickets)* Recalculate position of all tickets in a list or bucket when it would hit 0
+* *(tickets)* Make sure tickets are sorted by position before recalculating them
 * *(user)* Make reset the user's name to empty actually work
 * Swagger docs ([96b5e93](96b5e933796275e87f3007e31db0623688dbdb3a))
 * Restore notifications table from dump when it already had the correct format ([8c67be5](8c67be558f697ab52740c51ab453092c0f8f7c14))
@@ -8886,7 +8886,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 ### Features
 
 * *(background)* Add Last-Modified header (#1376)
-* *(caldav)* Add support for repeating tasks
+* *(caldav)* Add support for repeating tickets
 * *(caldav)* Export Labels to CalDAV (#1409)
 * *(caldav)* Import caldav categories as Labels (#1413)
 * *(migrators)* Remove wunderlist (#1346)
@@ -8898,11 +8898,11 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
   - **BREAKING**: events log level is now off unless explicitly enabled
 
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * *(docs)* Adjust docs about frontend docker container
 * *(docs)* Remove sponsors
-* *(task)* Add test to check if a task's reminders are duplicated
+* *(ticket)* Add test to check if a ticket's reminders are duplicated
 * Remove custom gitea bug template in favor of githubs ([4fa45bf](4fa45bf9dcbaa8a41a53fc2305c4c2c1aa15691c))
 * 0.20.2 release preparations ([d19fc80](d19fc80b8be08673136d84e10187cadb293822bf))
 * Update funding links ([aa25ccd](aa25ccdc917684583a9bff4b7cb272004386f0fa))
@@ -8932,16 +8932,16 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(export)* Ignore file size for export files
 * *(list)* Return lists for a namespace id even if that namespace is deleted
 * *(mailer)* Forcessl config (#60)
-* *(migration)* Use Todoist v9 api to migrate tasks from them
+* *(migration)* Use Todoist v9 api to migrate tickets from them
 * *(migration)* Import TickTick data by column name instead of index (#1356)
 * *(migration)* Use the proper authorization method for Todoist's api, fix issues with importing deleted items
-* *(reminders)* Overdue tasks join condition
-* *(reminders)* Make sure an overdue reminder is sent when there is only one overdue task
-* *(reminders)* Prevent duplicate reminders when updating task details
+* *(reminders)* Overdue tickets join condition
+* *(reminders)* Make sure an overdue reminder is sent when there is only one overdue ticket
+* *(reminders)* Prevent duplicate reminders when updating ticket details
 * *(restore)* Check if we're really dealing with a string
-* *(tasks)* Don't include undone overdue tasks from archived lists or namespaces in notification mails
-* *(tasks)* Don't reset the kanban bucket when updating a task and not providing one
-* *(tasks)* Don't set a repeating task done when moving it do the done bucket
+* *(tickets)* Don't include undone overdue tickets from archived lists or namespaces in notification mails
+* *(tickets)* Don't reset the kanban bucket when updating a ticket and not providing one
+* *(tickets)* Don't set a repeating ticket done when moving it do the done bucket
 * *(user)* Make reset the user's name to empty actually work* Swagger docs ([41c9e3f](41c9e3f9a47280887b56941280904aea6ef31f85))
 * Restore notifications table from dump when it already had the correct format ([15811fd](15811fd4d4485cd25cf8d2f8fdd04ebfea8e6663))
 
@@ -8989,7 +8989,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(release)* Use compressed binaries for package releases
 * Use docker buildx to build multiarch images ([9bd6795](9bd6795266fd54ae42664c20ed7633ac7daf6199))
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * Remove custom gitea bug template in favor of githubs ([7b1e1c7](7b1e1c79e358f3fcecb217259491f016402cdcc7))
 
@@ -9008,8 +9008,8 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(filters)* Try parsing dates without time
 * *(filters)* Try parsing invalid dates like 2022-11-1
 * *(metrics)* Make currently active users actually work
-* *(task)* Duplicate reminders when adding different ones between winter / summer time
-* *(tasks)* Allow sorting by task index* Make sure task indexes are calculated correctly when moving tasks between lists ([c495096](c4950964443a9bffc4cdd8fc25004ad951520f20))
+* *(ticket)* Duplicate reminders when adding different ones between winter / summer time
+* *(tickets)* Allow sorting by ticket index* Make sure ticket indexes are calculated correctly when moving tickets between lists ([c495096](c4950964443a9bffc4cdd8fc25004ad951520f20))
 * Look for the default bucket based on the position instead of the index ([622f2f0](622f2f0562bd8e3a5c97ec0b001c646a33a86c2b))
 * Usage with postgres over unix socket (#1308) ([641a9da](641a9da93d24a18d6cbad2929eea1be6c1e0d0b2))
 
@@ -9047,17 +9047,17 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(migration)* Expose ticktick migrator to /info
 * *(migration)* Make sure importing works when the csv file has errors and don't try to parse empty values as dates
 * *(namespaces)* Add list subscriptions (#1254)
-* *(todoist)* Properly import all done tasks* Properly log extra message ([c194797](c19479757a20d72484b4e071b45055746ff2b67e))
+* *(todoist)* Properly import all done tickets* Properly log extra message ([c194797](c19479757a20d72484b4e071b45055746ff2b67e))
 * Don't try to compress riscv64 binaries in releases ([d8f387f](d8f387f7967ffb94035de2fcfc4578247ae1023e))
-* Preserve dates for repeating tasks (#47) ([090c671](090c67138a16258480b866b05c6fdc2e02d12c89))
-* Tasks with the same assignee as doer should not appear twice in overdue task mails ([45defeb](45defebcf435cade4b72763236e1e2dfdac770cc))
+* Preserve dates for repeating tickets (#47) ([090c671](090c67138a16258480b866b05c6fdc2e02d12c89))
+* Tickets with the same assignee as doer should not appear twice in overdue ticket mails ([45defeb](45defebcf435cade4b72763236e1e2dfdac770cc))
 * Don't allow setting a list namespace to 0 ([96ed1e3](96ed1e33e38beec1bb1ab0813074b035dd02fade))
 * Make sure pseudo namespaces and lists always have the current user as owner ([878d19b](878d19beb81869392e33a8ffc1ec247d1cf1e4d6))
 * Use connection string for postgres ([fcb205a](fcb205a842a4e828e6e933339b23f5aa8b297125))
 * Make sure user searches are always case-insensitive ([c076f73](c076f73a87bc9b39b17389e25d0186ab71aa24bf))
 * Make cover image id actually updatable ([0e1904d](0e1904d50b8576a2e9ea5812314aa3c8f304edb5))
 * Make cover image id actually updatable ([0eb4709](0eb47096db02ceb5032c7439b3b901fbadd0d1bb))
-* Make sure a user can only be assigned once to a task ([008908e](008908eb49eeb50a554c416422feb3b465efa165))
+* Make sure a user can only be assigned once to a ticket ([008908e](008908eb49eeb50a554c416422feb3b465efa165))
 * Make sure list subscriptions are set correctly when their namespace has a subscription already ([2fc690a](2fc690a783f5b702fad71da627aa616017727f56))
 
 
@@ -9118,8 +9118,8 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(migration)* Add TickTick migrator
 * *(migration)* Add routes for TickTick migrator
 * *(migration)* Generate swagger docs
-* *(task)* Add cover image attachment id property
-* *(task)* Add cover image attachment id property (#1263)* Add sponsor to readme (realm) ([f814dd0](f814dd03eb7f1ae08ea67ae0e3e89b8b4e684ce3))
+* *(ticket)* Add cover image attachment id property
+* *(ticket)* Add cover image attachment id property (#1263)* Add sponsor to readme (realm) ([f814dd0](f814dd03eb7f1ae08ea67ae0e3e89b8b4e684ce3))
 * Upgrade xorm ([b1fd13b](b1fd13bbcbc551d1bbfe78d91fe6209369709df5))
 * Upgrade xorm ([4323803](4323803fd6801e21121eac0d9f9cd62879f090f7))
 * Upgrade xorm (#1197) ([5341918](53419180be386d675b4513e7ec70aca85b5ac99b))
@@ -9127,12 +9127,12 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Remove gitea issue template so that only the form is used ([ce621ee](ce621ee5d6b47a0776628073bbd53312a97d116b))
 * Add gitea issue template ([0612f4d](0612f4d0e03fbe85018f51056c4833557e78cd3f))
 * Provide default user settings for new users via config ([5a40100](5a40100ac5be33d2cbce3c25e355d4036b9b4d3f))
-* Add proper checks and errors to see if an attachment belongs to the task it's being used as cover image in ([631a265](631a265d2de9a6196faf28574023fc3cdcc0bfc7))
+* Add proper checks and errors to see if an attachment belongs to the ticket it's being used as cover image in ([631a265](631a265d2de9a6196faf28574023fc3cdcc0bfc7))
 * Allow a user to remove themselves from a team ([b8769c7](b8769c746ceddc9818f91d6a8a404293ea2e837e))
 * TickTick migrator (#1273) ([df2e36c](df2e36c2a378d4bd1b81d959da180b6e9b9a37b9))
 
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * Upgrade echo ([86ee827](86ee8273bce36c7b4767a34e0d878d63b37ea1b4))
 * Go mod tidy ([903b8ff](903b8ff43871234f41f706d571ee2caaba5f4232))
@@ -9204,7 +9204,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(restore)* Properly decode notifications json data
 * *(restore)* Make sure to reset sequences after importing a dump when using postgres
 * *(restore)* Use the correct initial migration* Generate swagger docs ([4de8ec5](4de8ec56a62caef22c2061376383de1fe53ca4c3))
-* Make sure the full task is available in notifications ([c2b6119](c2b6119434e6e806785d2c259c3ca3d25496ec75))
+* Make sure the full ticket is available in notifications ([c2b6119](c2b6119434e6e806785d2c259c3ca3d25496ec75))
 * Don't try to load the namespace of a list if it is a shared list ([d7e47a2](d7e47a28d4bb04d4c7c3ed85a263134180da447a))
 * Correctly load and pass the user when deleting it ([50b65a5](50b65a517da6869dc6a48fec40323e254ba4c032))
 * Updating a list might remove its background ([cf05de1](cf05de19b317bd99c30de4c6a149a0d8a4ff4f49))
@@ -9212,7 +9212,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Importing trello attachments ([c3e0e64](c3e0e6405a634894a30dbf9c0506d1691ae4d443))
 * Lint ([0b77625](0b7762590f6a0a82090ef74e9e7e32b37142d343))
 * Deleting users with no namespaces ([f8a0a7e](f8a0a7e9539a44b2f790a08eb1b03028b56eaac3))
-* Importing tasks from todoist without a due time set ([fd0d462](fd0d462bf4dd8225c67ba34958e5148f6167d264))
+* Importing tickets from todoist without a due time set ([fd0d462](fd0d462bf4dd8225c67ba34958e5148f6167d264))
 * User deletion never happens ([72d3c54](72d3c54efd3dda6ae846a069415688391cb1c9ae))
 * User deletion reminder emails counting up ([f581885](f581885e65ada15439ec02f1d18d825b03581523))
 * User not actually deleted ([70e005e](70e005e7ce5cf1dd25ec9ddfde3cfbbd258fadb6))
@@ -9220,7 +9220,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Friendly name not getting synced on first login from openid ([190a9f2](190a9f2a4c1a59bc68b839c465bb2536532c0e96))
 * Importing archived lists or namespaces ([8bb3f8d](8bb3f8d37c78dc704ff4316c750e143528151b48))
 * Lint ([a31086a](a31086a7a9ca7723f61a826bccbea125243478f1))
-* Microsoft todo migration not importing all tasks ([43f1daf](43f1daf40c388a0aa40f7fd6a8db4c78308d4efd))
+* Microsoft todo migration not importing all tickets ([43f1daf](43f1daf40c388a0aa40f7fd6a8db4c78308d4efd))
 * Clarify which config file is used on startup ([44aaf0a](44aaf0a4eccebb1d1a25f5563e928bd1bb82d351))
 * Disabling logging completely now works ([22e3f24](22e3f242a396aa9cf54e9426077816f97a0da36f))
 * Restoring dumps with no config file saved in them ([8bf2254](8bf2254f4b87446ab0a39080cb0b7d32ccec7c0a))
@@ -9234,7 +9234,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Broken link (#27) ([96e519e](96e519ea96c9537222d0b455037e11fbe9660c31))
 * Add more methods to figure out the current binary location ([9845fcc](9845fcc1708431f8f736d36e7e19a1067b0e0e52))
 * Set derived default values only after reading config from file or env ([f5ebada](f5ebada91351faf1e5602f0260908defaaabd810))
-* Sort tasks logically and consistent across dbms (#1177) ([e52c45d](e52c45d5aabb74ea7b472e8d5b44491cdd7e9489))
+* Sort tickets logically and consistent across dbms (#1177) ([e52c45d](e52c45d5aabb74ea7b472e8d5b44491cdd7e9489))
 * VIKUNJA_SERVICE_JWT_SECRET should be VIKUNJA_SERVICE_JWTSECRET (#1184) ([172a621](172a6214d7c30278017129b950339c78a6ddb7bc))
 * Add missing migration ([d837f8a](d837f8a6248b5ff2700a4bfc300d7f9d466cb918))
 * Revert renaming Attachments to Embeds everywhere ([c62e26b](c62e26b6fe9d9f362fcfb1df2d5664d7f6854c31))
@@ -9244,7 +9244,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Go mod tidy ([951d74b](951d74b272b1e881faa10095f47b6598bb076273))
 * Prevent logging openid provider errors twice ([25ffa1b](25ffa1bc2e2f1108f20b0336708d2410bb61c9e1))
 * Remove credential escaping for postgres connections to allow for passwords with special characters ([230478a](230478aae947c86f4c6f1f251dcb30aeb1293283))
-* Cycles in tasks array when memory caching was enabled ([f5a4c13](f5a4c136fbca6fc5770476e6de8d81173f007df2))
+* Cycles in tickets array when memory caching was enabled ([f5a4c13](f5a4c136fbca6fc5770476e6de8d81173f007df2))
 * Add missing error check ([5cc4927](5cc4927b9ef97667bf763772beb36225fdbeded8))
 * Properly set tls config for mailer ([5743a4a](5743a4afe51de221beeeabe66552ae4d92eed1a6))
 * Return 9:00 as default time for reminders if none was set ([79b3167](79b31673e2a79eaa124976840e85757d2bebb887))
@@ -9462,7 +9462,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * *(docs)* Add details of using NGINX Proxy Manager to the Reverse Proxy docs (#13)
 * *(docs)* Add versions explanation
 * *(mail)* Don't try to authenticate when no username and password was provided* Add better error logs for mage commands ([bb086eb](bb086eb9f87669f844c283d42ea9ca9f3f5a7877))
-* Expose if task comments are enabled or not in /info ([ae8db17](ae8db176db57fa6176e00b87924f70352332ca66))
+* Expose if ticket comments are enabled or not in /info ([ae8db17](ae8db176db57fa6176e00b87924f70352332ca66))
 * Improve account deletion email grammar (#1006) ([dcb52c0](dcb52c00f1c6b3217e2b508d7799fc83adb3b055))
 * Add more debug logging when deleting users ([8f55af0](8f55af07c936218487ec94e65c6673fbddd0cdb5))
 * Don't require a password for data export from users authenticated with third-party auth ([9eca971](9eca971c938699d481915fb6e14c765aea1fa3b5))
@@ -9484,17 +9484,17 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Add caldav tokens (#1065) ([e4b50e8](e4b50e84a44f809cc829c2fdb6f52b03b40a367b))
 * Ability to serve static files (#1174) ([acaa850](acaa85083f2bebbc67608ae0f454ed5e9a3ef8a0))
 * Restrict max avatar size ([2f25b48](2f25b48869f59256bf7d692c4486c64c30b85e5e))
-* Send overdue tasks email notification at 9:00 in the user's time zone ([7eb3b96](7eb3b96a4465ca6648572b07c506c06f2c28c375))
-* Add setting to change overdue tasks reminder email time ([8869adf](8869adfc276f674b686bf68f949d7efbb417e55b))
-* Allow only the authors of task comments to edit them ([01271c4](01271c4c0111b3b040dcb9a0d502d31078ad6d4b))
+* Send overdue tickets email notification at 9:00 in the user's time zone ([7eb3b96](7eb3b96a4465ca6648572b07c506c06f2c28c375))
+* Add setting to change overdue tickets reminder email time ([8869adf](8869adfc276f674b686bf68f949d7efbb417e55b))
+* Allow only the authors of ticket comments to edit them ([01271c4](01271c4c0111b3b040dcb9a0d502d31078ad6d4b))
 * Migrate away from gomail ([30e0e98](30e0e98f7738e36698990523377f47edcbf6806c))
 * Embed the vikunja logo as inline attachment ([f4f8450](f4f8450d166f1a836eea202dd0340d2156d3dfe9))
 * Use embed fs directly to embed the logo in mails ([73c4c39](73c4c399e5d610bb713f1e9feab543e0425ee959))
-* Use actual uuids for tasks ([62325de](62325de9cd5da5b70987081956a28e7baa907081))
+* Use actual uuids for tickets ([62325de](62325de9cd5da5b70987081956a28e7baa907081))
 * Add issue template ([117f6b3](117f6b38e1d35c09f2657975ea75dcfedcd8425d))
 
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * *(ci)* Use latest version of s3 plugin
 * *(ci)* Sign drone config
@@ -9529,9 +9529,9 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Don't try to export items which do not have a parent
 * fix(deps): update golang.org/x/sys commit hash to 6f6e228 (#970)
 * fix(deps): update golang.org/x/sys commit hash to c212e73 (#971)
-* Fix exporting tasks from archived lists
+* Fix exporting tickets from archived lists
 * Fix lint
-* Fix tasks not exported
+* Fix tickets not exported
 * Fix tmp export file created in the wrong path
 
 ## [0.18.0] - 2021-09-05
@@ -9542,14 +9542,14 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Add menu link to Vikunja Cloud in docs
 * Add more logging and better error messages for openid authentication + clarify docs
 * Add more logging for test data api endpoint
-* Add searching for tasks by index
+* Add searching for tickets by index
 * Add setting for first day of the week
 * Add support of Unix socket (#912)
 * Add truncate parameter to test fixtures setup
 * Notify the user after three failed login attempts
-* Reorder tasks, lists and kanban buckets (#923)
+* Reorder tickets, lists and kanban buckets (#923)
 * Send a notification on failed TOTP
-* Task mentions (#926)
+* Ticket mentions (#926)
 * Try to get more information about the user when authenticating with openid
 * User account deletion (#937)
 * User Data Export and import (#967)
@@ -9557,8 +9557,8 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 ### Changed
 
 * Allow running migration 20210711173657 multiple times to fix issues when it didn't completely run through previously
-* Better logging for errors while importing a bunch of tasks
-* Change task title to TEXT instead of varchar(250) to allow for longer task titles
+* Better logging for errors while importing a bunch of tickets
+* Change ticket title to TEXT instead of varchar(250) to allow for longer ticket titles
 * Disable the user account after 10 failed password attempts
 * Docs: Add a note about default password
 * Docs: Add another youtube tutorial
@@ -9599,25 +9599,25 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Fix importing archived projects and done items from todoist
 * Fix jwt middleware
 * Fix lint
-* Fix mapping task priorities from Vikunja to calDAV
+* Fix mapping ticket priorities from Vikunja to calDAV
 * Fix moving the done bucket around
 * Fix old references to master in docs
 * Fix panic on invalid smtp config
 * Fix parsing openid config when using a json config file
 * Fix saving pointer values to memory keyvalue
-* Fix saving reminders of repeating tasks
+* Fix saving reminders of repeating tickets
 * Fix setting a saved filter as favorite
-* Fix setting task favorite status of related tasks
+* Fix setting ticket favorite status of related tickets
 * Fix setting up keyvalue storage in tests
 * Fix swagger docs for create requests
-* Fix task relations not getting properly cleaned up when deleting them
+* Fix ticket relations not getting properly cleaned up when deleting them
 * Fix tests & lint
-* Make sure a bucket exists or use the default bucket when importing tasks
-* Make sure all associated entities of a task are deleted when the task is deleted
-* Make sure list / task favorites are set per user, not per entity (#915)
+* Make sure a bucket exists or use the default bucket when importing tickets
+* Make sure all associated entities of a ticket are deleted when the ticket is deleted
+* Make sure list / ticket favorites are set per user, not per entity (#915)
 * Make sure the configured frontend url always has a / at the end
 * Refactor & fix storing struct-values in redis keyvalue
-* Todoist migration: don't panic if no reminder was found for task
+* Todoist migration: don't panic if no reminder was found for ticket
 
 ### Dependency updates
 
@@ -9709,15 +9709,15 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Add link share password authentication (#831)
 * Add names for link shares (#829)
 * Add notifications package for easy sending of notifications (#779)
-* Add reminders for overdue tasks (#832)
-* Add repeat monthly setting for tasks (#834)
+* Add reminders for overdue tickets (#832)
+* Add repeat monthly setting for tickets (#834)
 * Add security information to readme
 * Add separate docker manifest file for latest docker images
 * Add systemd service file to linux packages
-* Add test for moving a task to another list
+* Add test for moving a ticket to another list
 * Enable searching users by full email or name
 * Expose tls parameter of Go MySQL driver to config file (#855)
-* Pagingation for tasks in kanban buckets (#805)
+* Pagingation for tickets in kanban buckets (#805)
 
 ### Changed
 
@@ -9731,22 +9731,22 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Cleanup old docs themes submodule
 * Disable deb repo in drone
 * Don't keep old releases from os packages when releasing for master
-* Don't try to get users for tasks if no tasks were found when looking for reminders
+* Don't try to get users for tickets if no tickets were found when looking for reminders
 * Explicitly add docker build step for latest
 * Explicitly check if there are Ids before trying to get items by a list of Ids
-* Improve duration format of overdue tasks in reminders
+* Improve duration format of overdue tickets in reminders
 * Improve loading labels performance (#824)
-* Improve sending overdue task reminders by only sending one for all overdue tasks
+* Improve sending overdue ticket reminders by only sending one for all overdue tickets
 * Make sure all tables are properly pluralized
-* Only send reminders for undone tasks
+* Only send reminders for undone tickets
 * Re-Enable migration test steps in pipeline
 * Refactor getting all namespaces
 * Remove unused tools from tools.go
 * Run all lint checks at once
 * Send a notification to the user when they are added to the list
 * Show empty avatar when the user was not found
-* Subscribe a user to a task when they are assigned to it
-* Subscriptions and notifications for namespaces, tasks and lists (#786)
+* Subscribe a user to a ticket when they are assigned to it
+* Subscriptions and notifications for namespaces, tickets and lists (#786)
 * Switch building the docs to download the theme instead of building
 * Switch telegram notifications to matrix notifications
 * Temporarily disable migration step
@@ -9762,18 +9762,18 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Fix build
 * Fix checking list rights when accessing a bucket
 * Fix /dav/principals/*/ throwing a server error when accessed with GET instead of PROPFIND (#769)
-* Fix deleting task relations
+* Fix deleting ticket relations
 * Fix docs
 * Fix drone file
 * Fix due dates with times when migrating from todoist
 * Fix event error handler retrying infinitely
-* Fix filter for task index
+* Fix filter for ticket index
 * Fix getting lists for shared, favorite and saved lists namespace
 * Fix getting user info from /user endpoint for link shares
 * Fix IncrBy and DecrBy in memory keyvalue implementation if there was no value set previously
 * Fix lint
 * Fix matrix notify room id
-* Fix moving repeating tasks to the done bucket
+* Fix moving repeating tickets to the done bucket
 * Fix multiarch docker image building
 * Fix not able to make saved filters favorite
 * Fix notifications table not being created on initial setup
@@ -9886,28 +9886,28 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Add Microsoft Todo migration (#737)
 * Add name field to users
 * Add support for migrating todoist boards (#732)
-* Add task filter for assignees (#746)
-* Add task filter for labels (#747)
-* Add task filter for lists and namespaces (#748)
-* Add task filter for reminders (#745)
-* Add task filters for kanban
+* Add ticket filter for assignees (#746)
+* Add ticket filter for labels (#747)
+* Add ticket filter for lists and namespaces (#748)
+* Add ticket filter for reminders (#745)
+* Add ticket filters for kanban
 * Add testing endpoint to reset db tables (#716)
-* Add tests for sending task reminders (#757)
+* Add tests for sending ticket reminders (#757)
 * Add trello migration (#734)
 * Authentication with OpenID Connect providers (#713)
 
 ### Fixed
 
-* Fix completion status in DAV for OpenTasks and multiline descriptions (#697)
-* Fix docs about caldav tasks.org
+* Fix completion status in DAV for OpenTickets and multiline descriptions (#697)
+* Fix docs about caldav tickets.org
 * Fix drone badge in README
 * Fix getting current user when updating avatar or user name
 * Fix go header lint
 * Fix /info endpoint 500 error when no openid providers were configured
 * Fix missing auto increments from b0d4902406 on mysql
-* Fix not possible to create tasks if metrics were enabled
+* Fix not possible to create tickets if metrics were enabled
 * Fix password reset without a reseet token
-* Fix task updated timestamp not being updated in the response after updating a task
+* Fix ticket updated timestamp not being updated in the response after updating a ticket
 
 ### Changed
 
@@ -9918,8 +9918,8 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Make sure all int64 db fields are using bigint when actually storing the data (#741)
 * Make sure a password reset token can be used only once
 * Make the debian repo structure for buster instead of stretch
-* Refactor adding more details to tasks (#739)
-* Simplify updating task reminders
+* Refactor adding more details to tickets (#739)
+* Simplify updating ticket reminders
 * Update code header template
 * Update github.com/gordonklaus/ineffassign commit hash to 3b93a88 (#701)
 * Update github.com/gordonklaus/ineffassign commit hash to 8eed68e (#755)
@@ -9971,7 +9971,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 
 ### Fixed
 
-* Fix not possible to create tasks if metrics were enabled
+* Fix not possible to create tickets if metrics were enabled
 
 ## [0.15.0] - 2020-10-19
 
@@ -9980,7 +9980,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Add app support info for DAV (#692)
 * Add better tests for namespaces
 * Add caldav enabled/disabled to /info endpoint
-* Add checks if tasks exist in maps before trying to access them
+* Add checks if tickets exist in maps before trying to access them
 * Add config option to force ssl connections to connect with the mailer
 * Add dav proxy directions to example proxy configurations
 * Add docs about using vikunja with utf-8 characters
@@ -9995,7 +9995,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Add util function to move files
 * Disable gocyclo for migration modules
 * Favorite lists (#654)
-* Favorite tasks (#653)
+* Favorite tickets (#653)
 * Generate config docs from sample config (#684)
 * Kanban bucket limits (#652)
 * Key-Value Storages (#674)
@@ -10008,8 +10008,8 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 ### Fixed
 
 * Cleanup references to make
-* Don't add a subtask to the top level of tasks to not add it twice in the list
-* Fetch tasks for caldav lists (#641)
+* Don't add a subticket to the top level of tickets to not add it twice in the list
+* Fetch tickets for caldav lists (#641)
 * Fix building for darwin with mage
 * Fix creating lists with non ascii characters (#607)
 * Fix decoding active users from redis
@@ -10039,13 +10039,13 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Make sure to require admin rights when modifying list/namespace users to be consistent with teams
 * Make sure we have git installed when building os packages
 * Make sure we have go installed when building os packages (for build step dependencies)
-* Only check if a bucket limit is exceeded when moving a task between buckets
+* Only check if a bucket limit is exceeded when moving a ticket between buckets
 * Only try to download attachments from todoist when there is a url
 * Pin telegram notification plugin in drone
 * Regenerate swagger docs
 * Skip directories when moving build release artefacts in drone
 * Support absolute iCal timestamps in CalDAV requests (#691)
-* Work around tasks with attachments not being duplicated
+* Work around tickets with attachments not being duplicated
 
 ### Changed
 
@@ -10115,7 +10115,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Update src.techknowlogick.com/xgo commit hash to 96de19c (#612)
 * update theme
 * Update xgo to v1.0.0+1.14.6
-* Use db sessions for task-related things (#621)
+* Use db sessions for ticket-related things (#621)
 * Use nfpm to build deb, rpm and apk packages (#689)
 
 ## [0.14.1] - 2020-07-07
@@ -10154,13 +10154,13 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Add todoist migrator to available migrators in info endpoint if it is enabled
 * Add unsplash image proxy for images and thumbnails
 * Add returning unsplash info when searching
-* Don't return all tasks when a user has no lists
+* Don't return all tickets when a user has no lists
 * Duplicate Lists (#603)
 * Enable upload backgrounds by default
 * Generate a random list identifier based on the list title
 * List Backgrounds (#568)
 * List Background upload (#582)
-* Repeat tasks after completion (#587)
+* Repeat tickets after completion (#587)
 * Restore command (#593)
 * Sentry integration (#591)
 * Todoist Migration (#566)
@@ -10168,16 +10168,16 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 ### Fixed
 
 * Ensure consistent naming of title fields (#528)
-* Ensure task dates are in the future if a task has a repeating interval (#586)
+* Ensure ticket dates are in the future if a ticket has a repeating interval (#586)
 * Fix caching of initial unsplash results per page
-* Fix case-insensitive task search for postgresql (#524)
+* Fix case-insensitive ticket search for postgresql (#524)
 * Fix docker manifest build
 * Fix docker multiarch build
 * Fix docs theme build
 * Fix getting unsplash thumbnails for non "photo-*" urls
 * Fix migration 20200425182634
 * Fix migration 20200516123847
-* Fix migration to add position to task
+* Fix migration to add position to ticket
 * Fix misspell
 * Fix namespace title not being updated
 * Fix not loading timezones on all operating systems
@@ -10189,11 +10189,11 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Fix sqlite db not working when creating a new one
 * Fix sqlite path in default config
 * Fix swagger docs
-* Fix updating the index when moving a task
+* Fix updating the index when moving a ticket
 * Prevent crashing when trying to register with an empty payload
 * Properly ping unsplash when using unsplash images
 * Return errors when dumping
-* Set the list identifier when creating a new task
+* Set the list identifier when creating a new ticket
 
 ### Changed
 
@@ -10203,14 +10203,14 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Improve metrics performance
 * Load the list when setting a background
 * Make the db timezone migration mysql compatible
-* Make the `_unix` suffix optional when sorting tasks
+* Make the `_unix` suffix optional when sorting tickets
 * Migrate all timestamps to real iso dates (#594)
 * Make sure docker images are only built when tests pass
 * Remove build date from binary
 * Remove dependencies on build step to speed up test pipeline (#521)
 * Remove go mod vendor todo from pr template now that we don't keep dependencies in the repo anymore
 * Remove migration dependency to models
-* Remove min length for labels, lists, namespaces, tasks and teams
+* Remove min length for labels, lists, namespaces, tickets and teams
 * Remove vendored dependencies
 * Reorganize cmd init functions
 * Set unsplash empty collection caching to one hour
@@ -10250,7 +10250,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 
 ### Fixed
 
-* Don't get all tasks if a user has no lists
+* Don't get all tickets if a user has no lists
 
 ## [0.13] - 2020-05-12
 
@@ -10268,26 +10268,26 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Add explanation to docs about cors
 * Add github token for renovate (#164)
 * Add gosec static analysis
-* Add moving tasks between lists (#389)
-* Add real buckets for tasks which don't have one (#446)
+* Add moving tickets between lists (#389)
+* Add real buckets for tickets which don't have one (#446)
 * Add traefik 2 example configuration
 * Configure Renovate (#159)
 * Kanban (#393)
-* Task filters (#243)
-* Task Position (#412)
+* Ticket filters (#243)
+* Ticket Position (#412)
 
 #### Fixed
 
-* Add checking and logging when trying to put a task into a nonexisting bucket
+* Add checking and logging when trying to put a ticket into a nonexisting bucket
 * Fix bucket ID being reset with no need to do so
 * Fix creating new things with a link share auth
 * Fix dependencies
 * Fix gosec in drone
 * Fix link share creation & creating admin link shares without admin rights
-* Fix moving tasks back into the empty (ID: 0) bucket
-* Fix moving tasks in buckets
-* Fix not moving its bucket when moving a task between lists
-* Fix pagination count for task collection
+* Fix moving tickets back into the empty (ID: 0) bucket
+* Fix moving tickets in buckets
+* Fix not moving its bucket when moving a ticket between lists
+* Fix pagination count for ticket collection
 * Fix parsing array style comparators by query param
 * Fix reference to reverse proxies in docs
 * Fix removing the last bucket
@@ -10295,8 +10295,8 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Fix team rights not updating for namespace rights
 * Fix tests after renaming json fields to snake_case
 * Fix total label count when getting all labels (#477)
-* Remove setting task bucket to 0
-* Task Filter Fixes (#495)
+* Remove setting ticket bucket to 0
+* Ticket Filter Fixes (#495)
 
 #### Changed
 
@@ -10374,7 +10374,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 ### Added
 
 * Add config options for cors handling (#124)
-* Add config options for task attachments (#125)
+* Add config options for ticket attachments (#125)
 * Add generate as a make dependency for make build
 * Add logging for invalid model errors (#126)
 * Add more logging to web handler methods
@@ -10382,15 +10382,15 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Add rate limit by ip for non-authenticated routes (#127)
 * Better efficiency for loading teams (#128)
 * Expand relative path ~/.config/vikunja to $HOME/.config/vikunja (#146)
-* Task Comments (#138)
+* Ticket Comments (#138)
 
 ### Fixed
 
 * Fix typo in docker-compose example (#140)
 * Fix frontend url for wunderlist migration in docs
-* Fix inserting task structure with related tasks (#142)
+* Fix inserting ticket structure with related tickets (#142)
 * Fix time zone settings not working in Docker
-* Fix updating dates when marking a task as done (#145)
+* Fix updating dates when marking a ticket as done (#145)
 * Make sure the author is returned when creating a new comment
 * Remove double user field
 
@@ -10410,27 +10410,27 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 ### Added
 
 * Migration (#120)
-* Endpoint to get tasks on a list (#108)
-* Sort Order for tasks (#110)
+* Endpoint to get tickets on a list (#108)
+* Sort Order for tickets (#110)
 * Add files volume to docker compose docs
 * Add motd config option to docs
 * Add option to disable registration (#117)
-* Add task identifier (#115)
+* Add ticket identifier (#115)
 * Add tests for md5 generation (#111)
 * Add user token renew (#113)
 
 ### Fixed
 
-* Fix new tasks not getting a new task index (#116)
+* Fix new tickets not getting a new ticket index (#116)
 * Fix owner field being null for user shared namespaces (#119)
 * Fix passing sort_by and order_by as query path arrays
-* Fix sorting tasks by bool values
-* Fix task collection tests
+* Fix sorting tickets by bool values
+* Fix ticket collection tests
 * Consistent copyright text in file headers (#112)
 
 ### Changed
 
-* Task collection improvements (#109)
+* Ticket collection improvements (#109)
 * Update copyright year (#118)
 * Update docs with a traefik configuration
 * Use redis INCRBY and DECRBY when updating metrics values (#121)
@@ -10441,13 +10441,13 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 
 ### Added
 
-* Task Attachments (#104)
-* Task Relations (#103)
-* Add endpoint to get a single task (#106)
+* Ticket Attachments (#104)
+* Ticket Relations (#103)
+* Add endpoint to get a single ticket (#106)
 * Add file volume to the docker image
 * Added extra depth to logging to correctly show the functions calling the logger in logs
 * Added more infos to a link share auth (#98)
-* Added percent done to tasks (#102)
+* Added percent done to tickets (#102)
 
 ### Fixed
 
@@ -10457,10 +10457,10 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Fixed a bug where deleting an attachment would cause a nil panic
 * Fixed building docs theme
 * Fixed error when setting max file size on 32-Bit systems
-* Fixed labels being displayed multiple times if they were associated with more than one task (#99)
+* Fixed labels being displayed multiple times if they were associated with more than one ticket (#99)
 * Fixed metrics on/off setting
-* Fixed migration for task relations
-* Fixed not getting all labels when retrieving a list with all tasks
+* Fixed migration for ticket relations
+* Fixed not getting all labels when retrieving a list with all tickets
 * Fixed panic when using link share and metrics
 * Fixed rate limit panic when authenticating with a link share auth token (#97)
 * Fixed removing reminders
@@ -10471,7 +10471,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Improve pagination (#105)
 * Moved `teams_{namespace|list}_*` to `{namespace|list}_teams_*` for better consistency (#101)
 * Refactored getting all lists for a namespace (#100)
-* Refactored getting task IDs for labels
+* Refactored getting ticket IDs for labels
 * Switched default logger to stdout instead of stderr
 * update docs theme
 
@@ -10503,7 +10503,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 
 ### Fixed
 
-* Fixed `listID` not being returned in tasks
+* Fixed `listID` not being returned in tickets
 * Fixed tests (#72)
 * Fixed metrics endpoint not working
 * Fixed check if the user really exists before updating/deleting its rights (#77)
@@ -10520,7 +10520,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Simplify structure by having less files (#86)
 * Limit the test pipeline to run only on pull requests (#89)
 * GetUser now returns a pointer (#93)
-* Refactor ListTask to Task (#92)
+* Refactor ListTicket to Ticket (#92)
 
 ## [0.7] - 2019-04-05
 
@@ -10528,7 +10528,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 
 * DB migrations (#67)
 * More cli options for Vikunja (#66 #68)
-* Use query params to sort tasks instead of url params (#61)
+* Use query params to sort tickets instead of url params (#61)
 * More config paths (#55)
 
 ### Fixed
@@ -10536,15 +10536,15 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * Fixed Priority not updating when setting it to 0
 * Fixed getting lists by namespace
 * Fixed rights check (#70 #62)
-* Fixed labels not being queried correctly on tasks
-* Fixed bulk update label tasks
+* Fixed labels not being queried correctly on tickets
+* Fixed bulk update label tickets
 
 ### Changed
 
 * Hide a user's email address everywhere (#69)
 * Refactored `canRead()` to get the list before checking rights #65
 * Let rights methods return errors (#64 #63)
-* Improved Swagger docs for label tasks
+* Improved Swagger docs for label tickets
 * Docs improvements (#58)
 * Logging Handling (#57)
 * Rights performance improvements (#54)
@@ -10561,20 +10561,20 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 * More unit tests (#34)
 * Tests can now use config files (#36)
 * Redoc for swagger ui (#39, #46)
-* Start and end dates for tasks (#40)
-* Get tasks between a date range (#41)
-* Bulk edit for tasks (#42)
+* Start and end dates for tickets (#40)
+* Get tickets between a date range (#41)
+* Bulk edit for tickets (#42)
 * More ci checks (#43)
-* Task assignees (#44, #47)
-* Task labels (#45, #48)
+* Ticket assignees (#44, #47)
+* Ticket labels (#45, #48)
 
 ### Fixed
 
-* Fixed path to get all tasks (echo bug)
+* Fixed path to get all tickets (echo bug)
 * Explicitly get the peudonamespace with all shared lists (#32)
 * Properly init tables Redis
 * unexpected EOF when using metrics (#35)
-* Task sorting in lists (#36)
+* Ticket sorting in lists (#36)
 * Various user fixes (#38)
 * Fixed a bug where updating a list would update it with the same values it had
 
@@ -10595,9 +10595,9 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 ### Added
 
 * Shared lists are now shown in a pseudonamespace with all other namespaces, has the ID -1
-* Tasks can have multiple reminders
-* Tasks can have subtasks. Subtasks are fully-fleged tasks, but not shown in the task list of a list.
-* Tasks can have priorities
+* Tickets can have multiple reminders
+* Tickets can have subtickets. Subtickets are fully-fleged tickets, but not shown in the ticket list of a list.
+* Tickets can have priorities
 
 ### Changed
 
@@ -10609,7 +10609,7 @@ Resolves https://github.com/go-vikunja/vikunja/issues/1523 ([32501bc](32501bc93b
 
 #### Added
 
-* Get all tasks for the authenticated user sorted by their due date
+* Get all tickets for the authenticated user sorted by their due date
 * CalDAV support
 * Pagination for everything which returns an array
 * Search all the things

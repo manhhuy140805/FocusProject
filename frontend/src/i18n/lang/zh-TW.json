@@ -117,8 +117,8 @@
 				"discoverableByEmail": "允許其他用户在搜索我的完整電子郵件時將我添加為團隊或項目的成員",
 				"playSoundWhenDone": "將任務標記為已完成時播放聲音",
 				"allowIconChanges": "在特定時間顯示特殊標誌",
-				"alwaysShowBucketTaskCount": "永遠顯示看板欄位的任務數量",
-				"defaultTaskRelationType": "預設任務關聯類型",
+				"alwaysShowBucketTicketCount": "永遠顯示看板欄位的任務數量",
+				"defaultTicketRelationType": "預設任務關聯類型",
 				"weekStart": "一週起始日",
 				"weekStartSunday": "星期日",
 				"weekStartMonday": "星期一",
@@ -131,7 +131,7 @@
 				"defaultProject": "默認項目",
 				"defaultView": "默認視圖",
 				"timezone": "時區",
-				"overdueTasksRemindersTime": "逾期任務提醒郵件時間",
+				"overdueTicketsRemindersTime": "逾期任務提醒郵件時間",
 				"quickAddDefaultReminders": "快速新增的預設提醒",
 				"quickAddDefaultRemindersDescription": "透過「快速新增魔術」建立且帶有到期日的每個任務，系統都會自動加入這些提醒。",
 				"quickAddDefaultRemindersHint": "請新增一個或多個相對於任務到期日的提醒。若要停用此功能，請保持空白。",
@@ -159,7 +159,7 @@
 			},
 			"sections": {
 				"personalInformation": "個人資訊",
-				"taskAndNotifications": "專案和任務",
+				"ticketAndNotifications": "專案和任務",
 				"privacy": "隱私",
 				"localization": "本地化",
 				"appearance": "外觀與行為"
@@ -393,8 +393,8 @@
 			"add": "新增",
 			"addPlaceholder": "新增任務…",
 			"empty": "此專案目前為空。",
-			"newTaskCta": "新增任務。",
-			"editTask": "編輯任務"
+			"newTicketCta": "新增任務。",
+			"editTicket": "編輯任務"
 		},
 		"gantt": {
 			"title": "甘特圖",
@@ -404,20 +404,20 @@
 			"day": "日",
 			"hour": "時",
 			"chartLabel": "專案甘特圖",
-			"taskBarsForRow": "第 {rowId} 列的任務列",
-			"taskBarLabel": "任務：{task}。從 {startDate} 到 {endDate}。{dateType}。點擊編輯，拖曳移動。",
+			"ticketBarsForRow": "第 {rowId} 列的任務列",
+			"ticketBarLabel": "任務：{ticket}。從 {startDate} 到 {endDate}。{dateType}。點擊編輯，拖曳移動。",
 			"scheduledDates": "排程日期",
 			"estimatedDates": "預估日期",
-			"resizeStartDate": "調整任務 {task} 的開始日期",
-			"resizeEndDate": "調整任務 {task} 的結束日期",
+			"resizeStartDate": "調整任務 {ticket} 的開始日期",
+			"resizeEndDate": "調整任務 {ticket} 的結束日期",
 			"timelineHeader": "時間軸",
 			"monthsRow": "月份列",
 			"daysRow": "日期列",
 			"monthLabel": "月份: {month}",
 			"dayLabel": "日期: {date}, {weekday}",
 			"dayLabelToday": "今天: {date}, {weekday}",
-			"taskAriaLabel": "任務: {task}",
-			"taskAriaLabelById": "任務 {id}"
+			"ticketAriaLabel": "任務: {ticket}",
+			"ticketAriaLabelById": "任務 {id}"
 		},
 		"table": {
 			"title": "表格",
@@ -434,9 +434,9 @@
 			"defaultBucketHint": "若建立任務時未指定分類，任務將會被加入此分類。",
 			"defaultBucketSavedSuccess": "已成功保存預設分類。",
 			"deleteLast": "無法刪除最後一個類別。",
-			"addTaskPlaceholder": "輸入新任務標題…",
-			"addTask": "新增任務",
-			"addAnotherTask": "新增另一個任務",
+			"addTicketPlaceholder": "輸入新任務標題…",
+			"addTicket": "新增任務",
+			"addAnotherTicket": "新增另一個任務",
 			"addBucket": "建立分類",
 			"addBucketPlaceholder": "輸入新的類別標題…",
 			"deleteHeaderBucket": "刪除類別",
@@ -704,8 +704,8 @@
 			"horizontalRuleTooltip": "分隔區段。",
 			"text": "文字",
 			"textTooltip": "開始輸入純文字。",
-			"taskList": "任務清單",
-			"taskListTooltip": "使用待辦清單追蹤任務。",
+			"ticketList": "任務清單",
+			"ticketListTooltip": "使用待辦清單追蹤任務。",
 			"undo": "復原",
 			"redo": "重做",
 			"placeholder": "輸入文字或按 '/' 查看更多選項…",
@@ -806,7 +806,7 @@
 			}
 		}
 	},
-	"task": {
+	"ticket": {
 		"new": "新增任務",
 		"createSuccess": "任務已成功建立。",
 		"addReminder": "新增提醒…",
@@ -822,7 +822,7 @@
 			"overdue": "顯示已過期任務",
 			"fromuntil": "從 {from} 到 {until} 的任務",
 			"select": "選擇一個日期範圍",
-			"noTasks": "沒有待辦事項 —— 祝你一天好心情！",
+			"noTickets": "沒有待辦事項 —— 祝你一天好心情！",
 			"filterByLabel": "依 {label} 標籤篩選中",
 			"clearLabelFilter": "清除標籤篩選"
 		},
@@ -859,7 +859,7 @@
 			"labels": "標籤",
 			"percentDone": "進度",
 			"priority": "優先級",
-			"relatedTasks": "相關任務",
+			"relatedTickets": "相關任務",
 			"reminders": "提醒",
 			"repeat": "重複",
 			"comment": "第 {count} 則評論 | {count} 則評論",
@@ -872,14 +872,14 @@
 		"subscription": {
 			"subscribedProject": "您已訂閱此專案，將會收到變更通知。",
 			"notSubscribedProject": "您尚未訂閱此專案，將不會收到變更通知。",
-			"subscribedTask": "您已訂閱此任務，變動時將會收到通知。",
-			"notSubscribedTask": "您未訂閱此任務，變動時將不會收到通知。",
+			"subscribedTicket": "您已訂閱此任務，變動時將會收到通知。",
+			"notSubscribedTicket": "您未訂閱此任務，變動時將不會收到通知。",
 			"subscribe": "訂閲",
 			"unsubscribe": "取消訂閲",
 			"subscribeSuccessProject": "您已訂閲此專案",
 			"unsubscribeSuccessProject": "您已取消訂閲此專案",
-			"subscribeSuccessTask": "你訂閲了此任務",
-			"unsubscribeSuccessTask": "你取消訂閲了此任務"
+			"subscribeSuccessTicket": "你訂閲了此任務",
+			"unsubscribeSuccessTicket": "你取消訂閲了此任務"
 		},
 		"attachment": {
 			"title": "附件",
@@ -960,10 +960,10 @@
 			"delete": "刪除任務關聯",
 			"deleteText1": "確定要刪除此任務關聯嗎？",
 			"select": "請選擇關聯類型",
-			"taskRequired": "請選擇一個任務或輸入一個新的任務標題。",
+			"ticketRequired": "請選擇一個任務或輸入一個新的任務標題。",
 			"kinds": {
-				"subtask": "子任務 | 所有子任務",
-				"parenttask": "上層任務 | 所有上層任務",
+				"subticket": "子任務 | 所有子任務",
+				"parentticket": "上層任務 | 所有上層任務",
 				"related": "相關任務 | 所有相關任務",
 				"copiedfrom": "複製自 | 複製自",
 				"copiedto": "複製自 | 複製自"
@@ -1046,7 +1046,7 @@
 		"title": "鍵盤快捷鍵",
 		"general": "一般",
 		"toggleMenu": "切換選單",
-		"task": {
+		"ticket": {
 			"title": "任務頁面",
 			"assign": "分配此任務給一個用户",
 			"move": "將此任務移至其他專案",
@@ -1097,18 +1097,18 @@
 	"quickActions": {
 		"commands": "命令",
 		"placeholder": "輸入指令或搜尋……",
-		"tasks": "任務",
+		"tickets": "任務",
 		"projects": "項目",
 		"teams": "團隊",
 		"labels": "標籤",
 		"newProject": "輸入新專案的標題…",
-		"createTask": "在目前專案（{title}）中建立任務",
+		"createTicket": "在目前專案（{title}）中建立任務",
 		"createProject": "建立專案",
 		"resultTypes": {
 			"command": "指令"
 		},
 		"cmds": {
-			"newTask": "新增任務",
+			"newTicket": "新增任務",
 			"newProject": "新專案",
 			"newTeam": "新增團隊"
 		}

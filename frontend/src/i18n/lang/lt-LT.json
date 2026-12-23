@@ -93,7 +93,7 @@
 				"defaultProject": "Šabloninis projektas",
 				"defaultView": "Numatytasis vaizdas",
 				"timezone": "Laiko juosta",
-				"overdueTasksRemindersTime": "Viršyto užduoties laiko priminimas el. pštu",
+				"overdueTicketsRemindersTime": "Viršyto užduoties laiko priminimas el. pštu",
 				"filterUsedOnOverview": "Išsaugotas filtras naudojamas apžvalgos puslapyje",
 				"externalUserNameChange": "Tavo vardą valdo prisijungimo tiekėjas ({provider}). Norint pakeisti, atnaujinkite pasirinkimą."
 			},
@@ -303,8 +303,8 @@
 			"add": "Pridėti",
 			"addPlaceholder": "Pridėti užduotį…",
 			"empty": "Projektas šiuo metu tuščias.",
-			"newTaskCta": "Sukurti užduotį.",
-			"editTask": "Keisti užduotį"
+			"newTicketCta": "Sukurti užduotį.",
+			"editTicket": "Keisti užduotį"
 		},
 		"gantt": {
 			"title": "Ganto diagrama",
@@ -329,9 +329,9 @@
 			"defaultBucketHint": "Kuriant užduotį ir nenurodant telkinio ji bus pridėta prie šio telkinio.",
 			"defaultBucketSavedSuccess": "Šabloninis telkinys buvo išsaugotas sėkmingai.",
 			"deleteLast": "Tu negali pašalinti paskutinio telkinio.",
-			"addTaskPlaceholder": "Įvesti naują užduoties pavadinimą…",
-			"addTask": "Pridėti užduotį",
-			"addAnotherTask": "Pridėti kitą užduotį",
+			"addTicketPlaceholder": "Įvesti naują užduoties pavadinimą…",
+			"addTicket": "Pridėti užduotį",
+			"addAnotherTicket": "Pridėti kitą užduotį",
 			"addBucket": "Sukurti telkinį",
 			"addBucketPlaceholder": "Įvesti naujo telkinio pavadinimą…",
 			"deleteHeaderBucket": "Ištrinti telkinį",
@@ -579,8 +579,8 @@
 			"horizontalRuleTooltip": "Padalinti sekciją.",
 			"text": "Tekstas",
 			"textTooltip": "Pradėkite rašyti paprastą tekstą.",
-			"taskList": "Užduočių sąrašas",
-			"taskListTooltip": "Sekti užduotis su veiklų sąrašu.",
+			"ticketList": "Užduočių sąrašas",
+			"ticketListTooltip": "Sekti užduotis su veiklų sąrašu.",
 			"undo": "Anuliuoti",
 			"redo": "Grąžinti",
 			"placeholder": "Rašykite tekstą arba spauskite '/' norėdami matyti daugiau pasirinkčių…",
@@ -681,7 +681,7 @@
 			}
 		}
 	},
-	"task": {
+	"ticket": {
 		"new": "Sukurti užduotį",
 		"createSuccess": "Užduotis buvo sėkmingai sukurta.",
 		"addReminder": "Pridėti priminimą…",
@@ -695,7 +695,7 @@
 			"overdue": "Rodyti neišpildytas užduotis",
 			"fromuntil": "Užduotys nuo {from} iki {until}",
 			"select": "Pasirinkti datos rėžį",
-			"noTasks": "Nėra darbų - Gražios dienos!"
+			"noTickets": "Nėra darbų - Gražios dienos!"
 		},
 		"detail": {
 			"chooseDueDate": "Paspauskite čia norėdami pakeisti atlikimo datą",
@@ -727,7 +727,7 @@
 			"labels": "Etiketės",
 			"percentDone": "Progresas",
 			"priority": "Prioritetas",
-			"relatedTasks": "Susijusios Užduotys",
+			"relatedTickets": "Susijusios Užduotys",
 			"reminders": "Priminimai",
 			"repeat": "Kartojimas",
 			"startDate": "Pradžios data",
@@ -738,14 +738,14 @@
 		"subscription": {
 			"subscribedProject": "Esi užsiprenumeravęs šį projektą, todėl gausi pranešimus apie pakeitimus.",
 			"notSubscribedProject": "Nesi užsiprenumeravęs projekto naujienų, todėl negausi pranešimų apie pakeitimus.",
-			"subscribedTask": "Esi užsiprenumeravęs šios užduoties naujienas, todėl gausi pranešimus apie pakeitimus.",
-			"notSubscribedTask": "Nesi užsiprenumeravęs užduoties naujienų, todėl negausi pranešimų apie pakeitimus.",
+			"subscribedTicket": "Esi užsiprenumeravęs šios užduoties naujienas, todėl gausi pranešimus apie pakeitimus.",
+			"notSubscribedTicket": "Nesi užsiprenumeravęs užduoties naujienų, todėl negausi pranešimų apie pakeitimus.",
 			"subscribe": "Užsiprenumeruoti",
 			"unsubscribe": "Nutraukti prenumeratą",
 			"subscribeSuccessProject": "Užsiprenumeravai projekto naujienas",
 			"unsubscribeSuccessProject": "Projekto naujienų atsisakyta",
-			"subscribeSuccessTask": "Užsiprenumeravai užduoties naujienas",
-			"unsubscribeSuccessTask": "Užsiprenumeravai užduoties naujienas"
+			"subscribeSuccessTicket": "Užsiprenumeravai užduoties naujienas",
+			"unsubscribeSuccessTicket": "Užsiprenumeravai užduoties naujienas"
 		},
 		"attachment": {
 			"title": "Prisegtukai",
@@ -820,10 +820,10 @@
 			"delete": "Ištrinti užduoties ryšį",
 			"deleteText1": "Ar esi tikra -s, kad nori ištrinti užduoties ryšį?",
 			"select": "Pasirinkite ryšio tipą",
-			"taskRequired": "Prašome pasirinkti užduotį arba įvesti užduoties pavadinimą.",
+			"ticketRequired": "Prašome pasirinkti užduotį arba įvesti užduoties pavadinimą.",
 			"kinds": {
-				"subtask": "Sub užduotis | Sub užduotys",
-				"parenttask": "Tėvinė Užduotis | Tėvinė Užduotis",
+				"subticket": "Sub užduotis | Sub užduotys",
+				"parentticket": "Tėvinė Užduotis | Tėvinė Užduotis",
 				"related": "Susijusi Užduotis | Susijusi Užduotis",
 				"duplicateof": "Dublikatas | Dublikatas",
 				"duplicates": "Dublikatai | Dublikatai",
@@ -941,7 +941,7 @@
 		"toggleMenu": "Išskleisti Meniu",
 		"quickSearch": "Atidaryti paiešką/greitų veiksmų juostą",
 		"then": "tada",
-		"task": {
+		"ticket": {
 			"title": "Užduočių Puslapis",
 			"done": "Pažymėti kaip padarytą / nepadarytą",
 			"assign": "Priskirti užduotį vartotojui",
@@ -1010,17 +1010,17 @@
 	"quickActions": {
 		"commands": "Nurodymai",
 		"placeholder": "Rašykite komandą arba ieškokite…",
-		"tasks": "Užduotys",
+		"tickets": "Užduotys",
 		"projects": "Projektai",
 		"teams": "Komandos",
 		"labels": "Etiketės",
 		"newProject": "Įveskite pavadinimą naujam projektui…",
-		"newTask": "Įveskite naujos užduoties pavadinimą…",
+		"newTicket": "Įveskite naujos užduoties pavadinimą…",
 		"newTeam": "Įveskite naujos komandos pavadinimą…",
-		"createTask": "Sukurti užduotį šiam projektui({title})",
+		"createTicket": "Sukurti užduotį šiam projektui({title})",
 		"createProject": "Sukurti projektą",
 		"cmds": {
-			"newTask": "Nauja užduotis",
+			"newTicket": "Nauja užduotis",
 			"newProject": "Naujas projektas",
 			"newTeam": "Nauja komanda"
 		}

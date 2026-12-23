@@ -107,18 +107,18 @@ func deleteUserDataInProjects(s *xorm.Session, userID int64, projectIDs []int64)
 		return nil
 	}
 
-	// Subquery, not an id list: one bind param per task can exceed the DB limit.
-	taskIDs := builder.Select("id").From("tasks").Where(builder.In("project_id", projectIDs))
+	// Subquery, not an id list: one bind param per ticket can exceed the DB limit.
+	ticketIDs := builder.Select("id").From("tickets").Where(builder.In("project_id", projectIDs))
 
-	_, err := s.Where(builder.In("task_id", taskIDs)).
+	_, err := s.Where(builder.In("ticket_id", ticketIDs)).
 		And("user_id = ?", userID).
-		Delete(&TaskAssginee{})
+		Delete(&TicketAssginee{})
 	if err != nil {
 		return err
 	}
 
-	_, err = s.Where(builder.In("entity_id", taskIDs)).
-		And("entity_type = ? AND user_id = ?", SubscriptionEntityTask, userID).
+	_, err = s.Where(builder.In("entity_id", ticketIDs)).
+		And("entity_type = ? AND user_id = ?", SubscriptionEntityTicket, userID).
 		Delete(&Subscription{})
 	if err != nil {
 		return err

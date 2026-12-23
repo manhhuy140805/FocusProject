@@ -27,12 +27,12 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func projectWithTask(task models.Task) []*models.ProjectWithTasksAndBuckets {
-	return []*models.ProjectWithTasksAndBuckets{
+func projectWithTicket(ticket models.Ticket) []*models.ProjectWithTicketsAndBuckets {
+	return []*models.ProjectWithTicketsAndBuckets{
 		{
 			Project: models.Project{Title: "p"},
-			Tasks: []*models.TaskWithComments{
-				{Task: task},
+			Tickets: []*models.TicketWithComments{
+				{Ticket: ticket},
 			},
 		},
 	}
@@ -43,37 +43,37 @@ func TestCheckItemLimit(t *testing.T) {
 	t.Cleanup(func() { config.MigrationMaxItems.Set(100000) })
 	var limitErr *ErrImportItemLimitExceeded
 
-	t.Run("counts nested related tasks", func(t *testing.T) {
-		nested := &models.Task{
+	t.Run("counts nested related tickets", func(t *testing.T) {
+		nested := &models.Ticket{
 			Title: "nested",
-			RelatedTasks: models.RelatedTaskMap{
-				models.RelationKindSubtask: {
+			RelatedTickets: models.RelatedTicketMap{
+				models.RelationKindSubticket: {
 					{Title: "a"},
 					{Title: "b"},
 				},
 			},
 		}
-		root := models.Task{
+		root := models.Ticket{
 			Title: "root",
-			RelatedTasks: models.RelatedTaskMap{
-				models.RelationKindSubtask: {
+			RelatedTickets: models.RelatedTicketMap{
+				models.RelationKindSubticket: {
 					nested,
 					{Title: "c"},
 				},
 			},
 		}
-		// 2 (project, task) + 2*2 (relation, task) for root + 2*2 for nested = 10
-		require.NoError(t, CheckItemLimit(projectWithTask(root)))
+		// 2 (project, ticket) + 2*2 (relation, ticket) for root + 2*2 for nested = 10
+		require.NoError(t, CheckItemLimit(projectWithTicket(root)))
 
-		nested.RelatedTasks[models.RelationKindSubtask] = append(nested.RelatedTasks[models.RelationKindSubtask], &models.Task{Title: "d"})
-		require.ErrorAs(t, CheckItemLimit(projectWithTask(root)), &limitErr)
+		nested.RelatedTickets[models.RelationKindSubticket] = append(nested.RelatedTickets[models.RelationKindSubticket], &models.Ticket{Title: "d"})
+		require.ErrorAs(t, CheckItemLimit(projectWithTicket(root)), &limitErr)
 	})
 
-	t.Run("does not count references to queued tasks as new tasks", func(t *testing.T) {
-		str := projectWithTask(models.Task{
+	t.Run("does not count references to queued tickets as new tickets", func(t *testing.T) {
+		str := projectWithTicket(models.Ticket{
 			ID:    1,
 			Title: "root",
-			RelatedTasks: models.RelatedTaskMap{
+			RelatedTickets: models.RelatedTicketMap{
 				models.RelationKindRelated: {
 					{ID: 2},
 					{ID: 2},
@@ -81,8 +81,8 @@ func TestCheckItemLimit(t *testing.T) {
 				},
 			},
 		})
-		str[0].Tasks = append(str[0].Tasks, &models.TaskWithComments{Task: models.Task{ID: 2, Title: "other"}})
-		// 3 (project, 2 tasks) + 3 relations
+		str[0].Tickets = append(str[0].Tickets, &models.TicketWithComments{Ticket: models.Ticket{ID: 2, Title: "other"}})
+		// 3 (project, 2 tickets) + 3 relations
 		require.NoError(t, CheckItemLimit(str))
 	})
 
@@ -91,7 +91,7 @@ func TestCheckItemLimit(t *testing.T) {
 		for i := range labels {
 			labels[i] = &models.Label{Title: "l"}
 		}
-		require.ErrorAs(t, CheckItemLimit(projectWithTask(models.Task{
+		require.ErrorAs(t, CheckItemLimit(projectWithTicket(models.Ticket{
 			Title:  "root",
 			Labels: labels,
 		})), &limitErr)
@@ -102,70 +102,70 @@ func TestCheckItemLimit(t *testing.T) {
 		for i := range assignees {
 			assignees[i] = &user.User{}
 		}
-		// project, task, 8 assignees
-		require.NoError(t, CheckItemLimit(projectWithTask(models.Task{Title: "root", Assignees: assignees[:8]})))
-		require.ErrorAs(t, CheckItemLimit(projectWithTask(models.Task{Title: "root", Assignees: assignees})), &limitErr)
+		// project, ticket, 8 assignees
+		require.NoError(t, CheckItemLimit(projectWithTicket(models.Ticket{Title: "root", Assignees: assignees[:8]})))
+		require.ErrorAs(t, CheckItemLimit(projectWithTicket(models.Ticket{Title: "root", Assignees: assignees})), &limitErr)
 	})
 
-	t.Run("counts reminders of related tasks", func(t *testing.T) {
-		reminders := make([]*models.TaskReminder, 7)
+	t.Run("counts reminders of related tickets", func(t *testing.T) {
+		reminders := make([]*models.TicketReminder, 7)
 		for i := range reminders {
-			reminders[i] = &models.TaskReminder{}
+			reminders[i] = &models.TicketReminder{}
 		}
-		related := &models.Task{Title: "related", Reminders: reminders}
-		root := models.Task{
-			Title:        "root",
-			RelatedTasks: models.RelatedTaskMap{models.RelationKindSubtask: {related}},
+		related := &models.Ticket{Title: "related", Reminders: reminders}
+		root := models.Ticket{
+			Title:          "root",
+			RelatedTickets: models.RelatedTicketMap{models.RelationKindSubticket: {related}},
 		}
-		// project, task, relation, related task, 6 reminders
+		// project, ticket, relation, related ticket, 6 reminders
 		related.Reminders = reminders[:6]
-		require.NoError(t, CheckItemLimit(projectWithTask(root)))
+		require.NoError(t, CheckItemLimit(projectWithTicket(root)))
 		related.Reminders = reminders
-		require.ErrorAs(t, CheckItemLimit(projectWithTask(root)), &limitErr)
+		require.ErrorAs(t, CheckItemLimit(projectWithTicket(root)), &limitErr)
 	})
 
-	t.Run("counts a task position per task and view", func(t *testing.T) {
-		withViews := func(tasks, views int) []*models.ProjectWithTasksAndBuckets {
-			p := &models.ProjectWithTasksAndBuckets{Project: models.Project{Title: "p"}}
-			for range tasks {
-				p.Tasks = append(p.Tasks, &models.TaskWithComments{Task: models.Task{Title: "t"}})
+	t.Run("counts a ticket position per ticket and view", func(t *testing.T) {
+		withViews := func(tickets, views int) []*models.ProjectWithTicketsAndBuckets {
+			p := &models.ProjectWithTicketsAndBuckets{Project: models.Project{Title: "p"}}
+			for range tickets {
+				p.Tickets = append(p.Tickets, &models.TicketWithComments{Ticket: models.Ticket{Title: "t"}})
 			}
 			for range views {
 				p.Views = append(p.Views, &models.ProjectView{})
 			}
-			return []*models.ProjectWithTasksAndBuckets{p}
+			return []*models.ProjectWithTicketsAndBuckets{p}
 		}
-		// project, 2 tasks, 2 views, 2*2 positions
+		// project, 2 tickets, 2 views, 2*2 positions
 		require.NoError(t, CheckItemLimit(withViews(2, 2)))
-		// project, 3 tasks, 2 views, 3*2 positions
+		// project, 3 tickets, 2 views, 3*2 positions
 		require.ErrorAs(t, CheckItemLimit(withViews(3, 2)), &limitErr)
 	})
 
 	t.Run("rejects too many views in a project", func(t *testing.T) {
 		config.MigrationMaxItems.Set(100000)
 		t.Cleanup(func() { config.MigrationMaxItems.Set(10) })
-		p := &models.ProjectWithTasksAndBuckets{Project: models.Project{Title: "p"}}
+		p := &models.ProjectWithTicketsAndBuckets{Project: models.Project{Title: "p"}}
 		for range maxViewsPerProject + 1 {
 			p.Views = append(p.Views, &models.ProjectView{})
 		}
 		var viewsErr *ErrImportTooManyViews
-		require.ErrorAs(t, CheckItemLimit([]*models.ProjectWithTasksAndBuckets{p}), &viewsErr)
+		require.ErrorAs(t, CheckItemLimit([]*models.ProjectWithTicketsAndBuckets{p}), &viewsErr)
 
 		p.Views = p.Views[:maxViewsPerProject]
-		require.NoError(t, CheckItemLimit([]*models.ProjectWithTasksAndBuckets{p}))
+		require.NoError(t, CheckItemLimit([]*models.ProjectWithTicketsAndBuckets{p}))
 	})
 
-	t.Run("terminates on a related task cycle", func(t *testing.T) {
-		a := &models.Task{Title: "a"}
-		b := &models.Task{
+	t.Run("terminates on a related ticket cycle", func(t *testing.T) {
+		a := &models.Ticket{Title: "a"}
+		b := &models.Ticket{
 			Title: "b",
-			RelatedTasks: models.RelatedTaskMap{
+			RelatedTickets: models.RelatedTicketMap{
 				models.RelationKindRelated: {a},
 			},
 		}
-		a.RelatedTasks = models.RelatedTaskMap{
+		a.RelatedTickets = models.RelatedTicketMap{
 			models.RelationKindRelated: {b},
 		}
-		assert.ErrorAs(t, CheckItemLimit(projectWithTask(*a)), &limitErr)
+		assert.ErrorAs(t, CheckItemLimit(projectWithTicket(*a)), &limitErr)
 	})
 }

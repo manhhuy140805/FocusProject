@@ -21,18 +21,18 @@ import (
 	"fmt"
 )
 
-// AddTaskComment posts a new comment on a task.
-func (c *Client) AddTaskComment(ctx context.Context, taskID int64, body string) (*TaskComment, error) {
-	var out TaskComment
-	if err := c.Do(ctx, "POST", fmt.Sprintf("/tasks/%d/comments", taskID), nil, &TaskComment{Comment: body}, &out); err != nil {
+// AddTicketComment posts a new comment on a ticket.
+func (c *Client) AddTicketComment(ctx context.Context, ticketID int64, body string) (*TicketComment, error) {
+	var out TicketComment
+	if err := c.Do(ctx, "POST", fmt.Sprintf("/tickets/%d/comments", ticketID), nil, &TicketComment{Comment: body}, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil
 }
 
-// ListTaskComments returns all comments on a task. The v2 comments endpoint is
-// server-paginated (TaskComment.ReadAll applies a 50-item page limit), so page
+// ListTicketComments returns all comments on a ticket. The v2 comments endpoint is
+// server-paginated (TicketComment.ReadAll applies a 50-item page limit), so page
 // through to the end instead of returning only the first page.
-func (c *Client) ListTaskComments(ctx context.Context, taskID int64) ([]*TaskComment, error) {
-	return doListAll[*TaskComment](ctx, c, fmt.Sprintf("/tasks/%d/comments", taskID))
+func (c *Client) ListTicketComments(ctx context.Context, ticketID int64) ([]*TicketComment, error) {
+	return doListAll[*TicketComment](ctx, c, fmt.Sprintf("/tickets/%d/comments", ticketID))
 }

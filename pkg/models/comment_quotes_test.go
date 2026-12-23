@@ -72,50 +72,50 @@ func TestExtractQuotedCommentIDs(t *testing.T) {
 	}
 }
 
-// notifQuery builds a where clause matching a TaskCommentNotification for a
+// notifQuery builds a where clause matching a TicketCommentNotification for a
 // given subject + recipient.
 func notifQuery(subjectID, userID int64) builder.Cond {
 	return builder.And(
 		builder.Eq{"subject_id": subjectID},
 		builder.Eq{"notifiable_id": userID},
-		builder.Eq{"name": (&TaskCommentNotification{}).Name()},
+		builder.Eq{"name": (&TicketCommentNotification{}).Name()},
 	)
 }
 
-func TestTaskComment_CommentReplies_Notifications(t *testing.T) {
+func TestTicketComment_CommentReplies_Notifications(t *testing.T) {
 	doer := &user.User{ID: 1}
 
-	// task 32 is owned by user 1 (the doer) on project 3.
+	// ticket 32 is owned by user 1 (the doer) on project 3.
 	// user 2 has access to project 3 (this is exercised by the existing
 	// "should send notifications for comment mentions" test).
 
-	t.Run("blockquote pointing at a same-task comment authored by another user notifies that user once", func(t *testing.T) {
+	t.Run("blockquote pointing at a same-ticket comment authored by another user notifies that user once", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
 		defer s.Close()
 		grantUser1WriteOnProject3(t, s)
 
-		// existing comment by user 2 on task 32
-		parent := &TaskComment{Comment: "original", TaskID: 32, AuthorID: 2}
+		// existing comment by user 2 on ticket 32
+		parent := &TicketComment{Comment: "original", TicketID: 32, AuthorID: 2}
 		_, err := s.Insert(parent)
 		require.NoError(t, err)
 
-		task, err := GetTaskByIDSimple(s, 32)
+		ticket, err := GetTicketByIDSimple(s, 32)
 		require.NoError(t, err)
 
-		tc := &TaskComment{
-			Comment: fmt.Sprintf(`<blockquote data-comment-id="%d">original</blockquote><p>thanks!</p>`, parent.ID),
-			TaskID:  32,
+		tc := &TicketComment{
+			Comment:  fmt.Sprintf(`<blockquote data-comment-id="%d">original</blockquote><p>thanks!</p>`, parent.ID),
+			TicketID: 32,
 		}
 		err = tc.Create(s, doer)
 		require.NoError(t, err)
 		require.NoError(t, s.Commit())
 
-		events.TestListener(t, &TaskCommentCreatedEvent{
-			Task:    &task,
+		events.TestListener(t, &TicketCommentCreatedEvent{
+			Ticket:  &ticket,
 			Doer:    doer,
 			Comment: tc,
-		}, &SendTaskCommentNotification{})
+		}, &SendTicketCommentNotification{})
 
 		db.AssertCount(t, "notifications", notifQuery(tc.ID, 2), 1)
 	})
@@ -126,29 +126,29 @@ func TestTaskComment_CommentReplies_Notifications(t *testing.T) {
 		defer s.Close()
 		grantUser1WriteOnProject3(t, s)
 
-		parent := &TaskComment{Comment: "original", TaskID: 32, AuthorID: 2}
+		parent := &TicketComment{Comment: "original", TicketID: 32, AuthorID: 2}
 		_, err := s.Insert(parent)
 		require.NoError(t, err)
 
-		task, err := GetTaskByIDSimple(s, 32)
+		ticket, err := GetTicketByIDSimple(s, 32)
 		require.NoError(t, err)
 
-		tc := &TaskComment{
+		tc := &TicketComment{
 			Comment: fmt.Sprintf(
 				`<p><mention-user data-id="user2">@user2</mention-user></p><blockquote data-comment-id="%d">original</blockquote>`,
 				parent.ID,
 			),
-			TaskID: 32,
+			TicketID: 32,
 		}
 		err = tc.Create(s, doer)
 		require.NoError(t, err)
 		require.NoError(t, s.Commit())
 
-		events.TestListener(t, &TaskCommentCreatedEvent{
-			Task:    &task,
+		events.TestListener(t, &TicketCommentCreatedEvent{
+			Ticket:  &ticket,
 			Doer:    doer,
 			Comment: tc,
-		}, &SendTaskCommentNotification{})
+		}, &SendTicketCommentNotification{})
 
 		db.AssertCount(t, "notifications", notifQuery(tc.ID, 2), 1)
 	})
@@ -159,69 +159,69 @@ func TestTaskComment_CommentReplies_Notifications(t *testing.T) {
 		defer s.Close()
 		grantUser1WriteOnProject3(t, s)
 
-		parentB := &TaskComment{Comment: "by B", TaskID: 32, AuthorID: 2}
+		parentB := &TicketComment{Comment: "by B", TicketID: 32, AuthorID: 2}
 		_, err := s.Insert(parentB)
 		require.NoError(t, err)
-		parentC := &TaskComment{Comment: "by C", TaskID: 32, AuthorID: 3}
+		parentC := &TicketComment{Comment: "by C", TicketID: 32, AuthorID: 3}
 		_, err = s.Insert(parentC)
 		require.NoError(t, err)
 
-		task, err := GetTaskByIDSimple(s, 32)
+		ticket, err := GetTicketByIDSimple(s, 32)
 		require.NoError(t, err)
 
-		tc := &TaskComment{
+		tc := &TicketComment{
 			Comment: fmt.Sprintf(
 				`<blockquote data-comment-id="%d">by B</blockquote><blockquote data-comment-id="%d">by C</blockquote>`,
 				parentB.ID, parentC.ID,
 			),
-			TaskID: 32,
+			TicketID: 32,
 		}
 		err = tc.Create(s, doer)
 		require.NoError(t, err)
 		require.NoError(t, s.Commit())
 
-		events.TestListener(t, &TaskCommentCreatedEvent{
-			Task:    &task,
+		events.TestListener(t, &TicketCommentCreatedEvent{
+			Ticket:  &ticket,
 			Doer:    doer,
 			Comment: tc,
-		}, &SendTaskCommentNotification{})
+		}, &SendTicketCommentNotification{})
 
 		db.AssertCount(t, "notifications", notifQuery(tc.ID, 2), 1)
 		db.AssertCount(t, "notifications", notifQuery(tc.ID, 3), 1)
 	})
 
-	t.Run("blockquote pointing at a comment on a different task contributes nothing", func(t *testing.T) {
+	t.Run("blockquote pointing at a comment on a different ticket contributes nothing", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
 		defer s.Close()
 		grantUser1WriteOnProject3(t, s)
 
-		// user 2 authored a comment on a different task (task 1, owned by user 1).
-		offTask := &TaskComment{Comment: "elsewhere", TaskID: 1, AuthorID: 2}
-		_, err := s.Insert(offTask)
+		// user 2 authored a comment on a different ticket (ticket 1, owned by user 1).
+		offTicket := &TicketComment{Comment: "elsewhere", TicketID: 1, AuthorID: 2}
+		_, err := s.Insert(offTicket)
 		require.NoError(t, err)
 
-		task, err := GetTaskByIDSimple(s, 32)
+		ticket, err := GetTicketByIDSimple(s, 32)
 		require.NoError(t, err)
 
-		tc := &TaskComment{
-			Comment: fmt.Sprintf(`<blockquote data-comment-id="%d">elsewhere</blockquote>`, offTask.ID),
-			TaskID:  32,
+		tc := &TicketComment{
+			Comment:  fmt.Sprintf(`<blockquote data-comment-id="%d">elsewhere</blockquote>`, offTicket.ID),
+			TicketID: 32,
 		}
 		err = tc.Create(s, doer)
 		require.NoError(t, err)
 		require.NoError(t, s.Commit())
 
-		events.TestListener(t, &TaskCommentCreatedEvent{
-			Task:    &task,
+		events.TestListener(t, &TicketCommentCreatedEvent{
+			Ticket:  &ticket,
 			Doer:    doer,
 			Comment: tc,
-		}, &SendTaskCommentNotification{})
+		}, &SendTicketCommentNotification{})
 
 		db.AssertMissing(t, "notifications", map[string]interface{}{
 			"subject_id":    tc.ID,
 			"notifiable_id": 2,
-			"name":          (&TaskCommentNotification{}).Name(),
+			"name":          (&TicketCommentNotification{}).Name(),
 		})
 	})
 
@@ -231,26 +231,26 @@ func TestTaskComment_CommentReplies_Notifications(t *testing.T) {
 		defer s.Close()
 		grantUser1WriteOnProject3(t, s)
 
-		task, err := GetTaskByIDSimple(s, 32)
+		ticket, err := GetTicketByIDSimple(s, 32)
 		require.NoError(t, err)
 
-		tc := &TaskComment{
-			Comment: `<blockquote data-comment-id="99999">missing</blockquote>`,
-			TaskID:  32,
+		tc := &TicketComment{
+			Comment:  `<blockquote data-comment-id="99999">missing</blockquote>`,
+			TicketID: 32,
 		}
 		err = tc.Create(s, doer)
 		require.NoError(t, err)
 		require.NoError(t, s.Commit())
 
-		events.TestListener(t, &TaskCommentCreatedEvent{
-			Task:    &task,
+		events.TestListener(t, &TicketCommentCreatedEvent{
+			Ticket:  &ticket,
 			Doer:    doer,
 			Comment: tc,
-		}, &SendTaskCommentNotification{})
+		}, &SendTicketCommentNotification{})
 
 		db.AssertMissing(t, "notifications", map[string]interface{}{
 			"subject_id": tc.ID,
-			"name":       (&TaskCommentNotification{}).Name(),
+			"name":       (&TicketCommentNotification{}).Name(),
 		})
 	})
 
@@ -260,31 +260,31 @@ func TestTaskComment_CommentReplies_Notifications(t *testing.T) {
 		defer s.Close()
 		grantUser1WriteOnProject3(t, s)
 
-		mine := &TaskComment{Comment: "by me", TaskID: 32, AuthorID: 1}
+		mine := &TicketComment{Comment: "by me", TicketID: 32, AuthorID: 1}
 		_, err := s.Insert(mine)
 		require.NoError(t, err)
 
-		task, err := GetTaskByIDSimple(s, 32)
+		ticket, err := GetTicketByIDSimple(s, 32)
 		require.NoError(t, err)
 
-		tc := &TaskComment{
-			Comment: fmt.Sprintf(`<blockquote data-comment-id="%d">by me</blockquote>`, mine.ID),
-			TaskID:  32,
+		tc := &TicketComment{
+			Comment:  fmt.Sprintf(`<blockquote data-comment-id="%d">by me</blockquote>`, mine.ID),
+			TicketID: 32,
 		}
 		err = tc.Create(s, doer)
 		require.NoError(t, err)
 		require.NoError(t, s.Commit())
 
-		events.TestListener(t, &TaskCommentCreatedEvent{
-			Task:    &task,
+		events.TestListener(t, &TicketCommentCreatedEvent{
+			Ticket:  &ticket,
 			Doer:    doer,
 			Comment: tc,
-		}, &SendTaskCommentNotification{})
+		}, &SendTicketCommentNotification{})
 
 		db.AssertMissing(t, "notifications", map[string]interface{}{
 			"subject_id":    tc.ID,
 			"notifiable_id": 1,
-			"name":          (&TaskCommentNotification{}).Name(),
+			"name":          (&TicketCommentNotification{}).Name(),
 		})
 	})
 
@@ -294,26 +294,26 @@ func TestTaskComment_CommentReplies_Notifications(t *testing.T) {
 		defer s.Close()
 		grantUser1WriteOnProject3(t, s)
 
-		task, err := GetTaskByIDSimple(s, 32)
+		ticket, err := GetTicketByIDSimple(s, 32)
 		require.NoError(t, err)
 
-		tc := &TaskComment{
-			Comment: `<blockquote data-comment-id="abc">malformed</blockquote>`,
-			TaskID:  32,
+		tc := &TicketComment{
+			Comment:  `<blockquote data-comment-id="abc">malformed</blockquote>`,
+			TicketID: 32,
 		}
 		err = tc.Create(s, doer)
 		require.NoError(t, err)
 		require.NoError(t, s.Commit())
 
-		events.TestListener(t, &TaskCommentCreatedEvent{
-			Task:    &task,
+		events.TestListener(t, &TicketCommentCreatedEvent{
+			Ticket:  &ticket,
 			Doer:    doer,
 			Comment: tc,
-		}, &SendTaskCommentNotification{})
+		}, &SendTicketCommentNotification{})
 
 		db.AssertMissing(t, "notifications", map[string]interface{}{
 			"subject_id": tc.ID,
-			"name":       (&TaskCommentNotification{}).Name(),
+			"name":       (&TicketCommentNotification{}).Name(),
 		})
 	})
 
@@ -323,29 +323,29 @@ func TestTaskComment_CommentReplies_Notifications(t *testing.T) {
 		defer s.Close()
 		grantUser1WriteOnProject3(t, s)
 
-		parent := &TaskComment{Comment: "original", TaskID: 32, AuthorID: 2}
+		parent := &TicketComment{Comment: "original", TicketID: 32, AuthorID: 2}
 		_, err := s.Insert(parent)
 		require.NoError(t, err)
 
-		task, err := GetTaskByIDSimple(s, 32)
+		ticket, err := GetTicketByIDSimple(s, 32)
 		require.NoError(t, err)
 
-		tc := &TaskComment{
+		tc := &TicketComment{
 			Comment: fmt.Sprintf(
 				`<div><section><blockquote data-comment-id="%d">deep</blockquote></section></div>`,
 				parent.ID,
 			),
-			TaskID: 32,
+			TicketID: 32,
 		}
 		err = tc.Create(s, doer)
 		require.NoError(t, err)
 		require.NoError(t, s.Commit())
 
-		events.TestListener(t, &TaskCommentCreatedEvent{
-			Task:    &task,
+		events.TestListener(t, &TicketCommentCreatedEvent{
+			Ticket:  &ticket,
 			Doer:    doer,
 			Comment: tc,
-		}, &SendTaskCommentNotification{})
+		}, &SendTicketCommentNotification{})
 
 		db.AssertCount(t, "notifications", notifQuery(tc.ID, 2), 1)
 	})

@@ -22,7 +22,7 @@
 // @description * `x-pagination-total-pages`: The total number of available pages for this request
 // @description * `x-pagination-result-count`: The number of items returned for this request.
 // @description # Permissions
-// @description All endpoints which return a single item (project, task, etc.) - no array - will also return a `x-max-permission` header with the max permission the user has on this item as an int where `0` is `Read Only`, `1` is `Read & Write` and `2` is `Admin`.
+// @description All endpoints which return a single item (project, ticket, etc.) - no array - will also return a `x-max-permission` header with the max permission the user has on this item as an int where `0` is `Read Only`, `1` is `Read & Write` and `2` is `Admin`.
 // @description This can be used to show or hide ui elements based on the permissions the user has.
 // @description # Errors
 // @description All errors have an error code and a human-readable error message in addition to the http status code. You should always check for the status code in the response, not only the http status code.
@@ -32,7 +32,7 @@
 // @description
 // @description **API Token:** You can create scoped API tokens for your user and use the token to make authenticated requests in the context of that user. The token must be provided via an `Authorization: Bearer <token>` header, similar to jwt auth. See the documentation for the `api` group to manage token creation and revocation.
 // @description
-// @description **BasicAuth:** Only used when requesting tasks via CalDAV.
+// @description **BasicAuth:** Only used when requesting tickets via CalDAV.
 // @description <!-- ReDoc-Inject: <security-definitions> -->
 // @BasePath /api/v1
 
@@ -683,13 +683,13 @@ func registerAPIRoutes(a *echo.Group, noAuthRateLimit, refreshRateLimit echo.Mid
 		a.DELETE("/projects/:project/shares/:share", projectSharingHandler.DeleteWeb)
 	}
 
-	taskCollectionHandler := &handler.WebHandler{
+	ticketCollectionHandler := &handler.WebHandler{
 		EmptyStruct: func() handler.CObject {
-			return &models.TaskCollection{}
+			return &models.TicketCollection{}
 		},
 	}
-	a.GET("/projects/:project/views/:view/tasks", taskCollectionHandler.ReadAllWeb)
-	a.GET("/projects/:project/tasks", taskCollectionHandler.ReadAllWeb)
+	a.GET("/projects/:project/views/:view/tickets", ticketCollectionHandler.ReadAllWeb)
+	a.GET("/projects/:project/tickets", ticketCollectionHandler.ReadAllWeb)
 
 	kanbanBucketHandler := &handler.WebHandler{
 		EmptyStruct: func() handler.CObject {
@@ -708,110 +708,110 @@ func registerAPIRoutes(a *echo.Group, noAuthRateLimit, refreshRateLimit echo.Mid
 	}
 	a.PUT("/projects/:projectid/duplicate", projectDuplicateHandler.CreateWeb)
 
-	taskHandler := &handler.WebHandler{
+	ticketHandler := &handler.WebHandler{
 		EmptyStruct: func() handler.CObject {
-			return &models.Task{}
+			return &models.Ticket{}
 		},
 	}
-	a.PUT("/projects/:project/tasks", taskHandler.CreateWeb)
-	a.GET("/tasks/:projecttask", taskHandler.ReadOneWeb)
-	a.GET("/projects/:project/tasks/by-index/:index", taskHandler.ReadOneWeb, ResolveProjectIdentifier())
-	a.GET("/tasks", taskCollectionHandler.ReadAllWeb)
-	a.DELETE("/tasks/:projecttask", taskHandler.DeleteWeb)
-	a.POST("/tasks/:projecttask", taskHandler.UpdateWeb)
+	a.PUT("/projects/:project/tickets", ticketHandler.CreateWeb)
+	a.GET("/tickets/:projectticket", ticketHandler.ReadOneWeb)
+	a.GET("/projects/:project/tickets/by-index/:index", ticketHandler.ReadOneWeb, ResolveProjectIdentifier())
+	a.GET("/tickets", ticketCollectionHandler.ReadAllWeb)
+	a.DELETE("/tickets/:projectticket", ticketHandler.DeleteWeb)
+	a.POST("/tickets/:projectticket", ticketHandler.UpdateWeb)
 
-	taskDuplicateHandler := &handler.WebHandler{
+	ticketDuplicateHandler := &handler.WebHandler{
 		EmptyStruct: func() handler.CObject {
-			return &models.TaskDuplicate{}
+			return &models.TicketDuplicate{}
 		},
 	}
-	a.PUT("/tasks/:projecttask/duplicate", taskDuplicateHandler.CreateWeb)
+	a.PUT("/tickets/:projectticket/duplicate", ticketDuplicateHandler.CreateWeb)
 
-	taskUnreadStatusHandler := &handler.WebHandler{
+	ticketUnreadStatusHandler := &handler.WebHandler{
 		EmptyStruct: func() handler.CObject {
-			return &models.TaskUnreadStatus{}
+			return &models.TicketUnreadStatus{}
 		},
 	}
 
-	a.POST("/tasks/:projecttask/read", taskUnreadStatusHandler.UpdateWeb)
+	a.POST("/tickets/:projectticket/read", ticketUnreadStatusHandler.UpdateWeb)
 
-	taskPositionHandler := &handler.WebHandler{
+	ticketPositionHandler := &handler.WebHandler{
 		EmptyStruct: func() handler.CObject {
-			return &models.TaskPosition{}
+			return &models.TicketPosition{}
 		},
 	}
-	a.POST("/tasks/:task/position", taskPositionHandler.UpdateWeb)
+	a.POST("/tickets/:ticket/position", ticketPositionHandler.UpdateWeb)
 
-	bulkTaskHandler := &handler.WebHandler{
+	bulkTicketHandler := &handler.WebHandler{
 		EmptyStruct: func() handler.CObject {
-			return &models.BulkTask{}
+			return &models.BulkTicket{}
 		},
 	}
-	a.POST("/tasks/bulk", bulkTaskHandler.UpdateWeb)
+	a.POST("/tickets/bulk", bulkTicketHandler.UpdateWeb)
 
-	assigneeTaskHandler := &handler.WebHandler{
+	assigneeTicketHandler := &handler.WebHandler{
 		EmptyStruct: func() handler.CObject {
-			return &models.TaskAssginee{}
+			return &models.TicketAssginee{}
 		},
 	}
-	a.PUT("/tasks/:projecttask/assignees", assigneeTaskHandler.CreateWeb)
-	a.DELETE("/tasks/:projecttask/assignees/:user", assigneeTaskHandler.DeleteWeb)
-	a.GET("/tasks/:projecttask/assignees", assigneeTaskHandler.ReadAllWeb)
+	a.PUT("/tickets/:projectticket/assignees", assigneeTicketHandler.CreateWeb)
+	a.DELETE("/tickets/:projectticket/assignees/:user", assigneeTicketHandler.DeleteWeb)
+	a.GET("/tickets/:projectticket/assignees", assigneeTicketHandler.ReadAllWeb)
 
 	bulkAssigneeHandler := &handler.WebHandler{
 		EmptyStruct: func() handler.CObject {
 			return &models.BulkAssignees{}
 		},
 	}
-	a.POST("/tasks/:projecttask/assignees/bulk", bulkAssigneeHandler.CreateWeb)
+	a.POST("/tickets/:projectticket/assignees/bulk", bulkAssigneeHandler.CreateWeb)
 
-	labelTaskHandler := &handler.WebHandler{
+	labelTicketHandler := &handler.WebHandler{
 		EmptyStruct: func() handler.CObject {
-			return &models.LabelTask{}
+			return &models.LabelTicket{}
 		},
 	}
-	a.PUT("/tasks/:projecttask/labels", labelTaskHandler.CreateWeb)
-	a.DELETE("/tasks/:projecttask/labels/:label", labelTaskHandler.DeleteWeb)
-	a.GET("/tasks/:projecttask/labels", labelTaskHandler.ReadAllWeb)
+	a.PUT("/tickets/:projectticket/labels", labelTicketHandler.CreateWeb)
+	a.DELETE("/tickets/:projectticket/labels/:label", labelTicketHandler.DeleteWeb)
+	a.GET("/tickets/:projectticket/labels", labelTicketHandler.ReadAllWeb)
 
-	bulkLabelTaskHandler := &handler.WebHandler{
+	bulkLabelTicketHandler := &handler.WebHandler{
 		EmptyStruct: func() handler.CObject {
-			return &models.LabelTaskBulk{}
+			return &models.LabelTicketBulk{}
 		},
 	}
-	a.POST("/tasks/:projecttask/labels/bulk", bulkLabelTaskHandler.CreateWeb)
+	a.POST("/tickets/:projectticket/labels/bulk", bulkLabelTicketHandler.CreateWeb)
 
-	taskRelationHandler := &handler.WebHandler{
+	ticketRelationHandler := &handler.WebHandler{
 		EmptyStruct: func() handler.CObject {
-			return &models.TaskRelation{}
+			return &models.TicketRelation{}
 		},
 	}
-	a.PUT("/tasks/:task/relations", taskRelationHandler.CreateWeb)
-	a.DELETE("/tasks/:task/relations/:relationKind/:otherTask", taskRelationHandler.DeleteWeb)
+	a.PUT("/tickets/:ticket/relations", ticketRelationHandler.CreateWeb)
+	a.DELETE("/tickets/:ticket/relations/:relationKind/:otherTicket", ticketRelationHandler.DeleteWeb)
 
-	if config.ServiceEnableTaskAttachments.GetBool() {
-		taskAttachmentHandler := &handler.WebHandler{
+	if config.ServiceEnableTicketAttachments.GetBool() {
+		ticketAttachmentHandler := &handler.WebHandler{
 			EmptyStruct: func() handler.CObject {
-				return &models.TaskAttachment{}
+				return &models.TicketAttachment{}
 			},
 		}
-		a.GET("/tasks/:task/attachments", taskAttachmentHandler.ReadAllWeb)
-		a.DELETE("/tasks/:task/attachments/:attachment", taskAttachmentHandler.DeleteWeb)
-		a.PUT("/tasks/:task/attachments", apiv1.UploadTaskAttachment)
-		a.GET("/tasks/:task/attachments/:attachment", apiv1.GetTaskAttachment)
+		a.GET("/tickets/:ticket/attachments", ticketAttachmentHandler.ReadAllWeb)
+		a.DELETE("/tickets/:ticket/attachments/:attachment", ticketAttachmentHandler.DeleteWeb)
+		a.PUT("/tickets/:ticket/attachments", apiv1.UploadTicketAttachment)
+		a.GET("/tickets/:ticket/attachments/:attachment", apiv1.GetTicketAttachment)
 	}
 
-	if config.ServiceEnableTaskComments.GetBool() {
-		taskCommentHandler := &handler.WebHandler{
+	if config.ServiceEnableTicketComments.GetBool() {
+		ticketCommentHandler := &handler.WebHandler{
 			EmptyStruct: func() handler.CObject {
-				return &models.TaskComment{}
+				return &models.TicketComment{}
 			},
 		}
-		a.GET("/tasks/:task/comments", taskCommentHandler.ReadAllWeb)
-		a.PUT("/tasks/:task/comments", taskCommentHandler.CreateWeb)
-		a.DELETE("/tasks/:task/comments/:commentid", taskCommentHandler.DeleteWeb)
-		a.POST("/tasks/:task/comments/:commentid", taskCommentHandler.UpdateWeb)
-		a.GET("/tasks/:task/comments/:commentid", taskCommentHandler.ReadOneWeb)
+		a.GET("/tickets/:ticket/comments", ticketCommentHandler.ReadAllWeb)
+		a.PUT("/tickets/:ticket/comments", ticketCommentHandler.CreateWeb)
+		a.DELETE("/tickets/:ticket/comments/:commentid", ticketCommentHandler.DeleteWeb)
+		a.POST("/tickets/:ticket/comments/:commentid", ticketCommentHandler.UpdateWeb)
+		a.GET("/tickets/:ticket/comments/:commentid", ticketCommentHandler.ReadOneWeb)
 	}
 
 	labelHandler := &handler.WebHandler{
@@ -970,13 +970,13 @@ func registerAPIRoutes(a *echo.Group, noAuthRateLimit, refreshRateLimit echo.Mid
 	a.DELETE("/projects/:project/views/:view", projectViewProvider.DeleteWeb)
 	a.POST("/projects/:project/views/:view", projectViewProvider.UpdateWeb)
 
-	// Kanban Task Bucket Relation
-	taskBucketProvider := &handler.WebHandler{
+	// Kanban Ticket Bucket Relation
+	ticketBucketProvider := &handler.WebHandler{
 		EmptyStruct: func() handler.CObject {
-			return &models.TaskBucket{}
+			return &models.TicketBucket{}
 		},
 	}
-	a.POST("/projects/:project/views/:view/buckets/:bucket/tasks", taskBucketProvider.UpdateWeb)
+	a.POST("/projects/:project/views/:view/buckets/:bucket/tickets", ticketBucketProvider.UpdateWeb)
 
 	admin := a.Group("/admin",
 		RequireFeature(license.FeatureAdminPanel),

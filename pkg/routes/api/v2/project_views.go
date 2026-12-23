@@ -79,7 +79,7 @@ func RegisterProjectViewRoutes(api huma.API) {
 	Register(api, huma.Operation{
 		OperationID: "project-views-delete",
 		Summary:     "Delete a view of a project",
-		Description: "Deletes a project view along with its buckets and task positions. Only project admins may delete it.",
+		Description: "Deletes a project view along with its buckets and ticket positions. Only project admins may delete it.",
 		Method:      http.MethodDelete,
 		Path:        "/projects/{project}/views/{view}",
 		Tags:        tags,

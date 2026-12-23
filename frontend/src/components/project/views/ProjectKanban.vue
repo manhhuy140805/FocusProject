@@ -65,7 +65,7 @@
 						v-bind="DRAG_OPTIONS"
 						:model-value="displayBuckets"
 						group="buckets"
-						:disabled="!canWrite || newTaskInputFocused || dragLocked"
+						:disabled="!canWrite || newTicketInputFocused || dragLocked"
 						tag="ul"
 						:item-key="({id}: BucketResponse) => `bucket${id}`"
 						:component-data="bucketDraggableComponentData"
@@ -127,7 +127,7 @@
 									</h2>
 									<span class="bucket-count">{{ bucket.count }}</span>
 									<span
-										v-if="bucket.limit > 0 || alwaysShowBucketTaskCount"
+										v-if="bucket.limit > 0 || alwaysShowBucketTicketCount"
 										v-tooltip="isBucketFull(bucket) ? $t('project.kanban.bucketLimitReached') : ''"
 										:class="{'is-max': isBucketFull(bucket)}"
 										class="limit"
@@ -264,32 +264,32 @@
 									aria-hidden="true"
 								/>
 								<div
-									v-if="canCreateTasks"
+									v-if="canCreateTickets"
 									class="bucket-footer"
 								>
 									<div
-										v-if="showNewTaskInput === bucket.id"
+										v-if="showNewTicketInput === bucket.id"
 										class="field"
 									>
 										<div
 											class="control"
-											:class="{'is-loading': showTaskLoading}"
+											:class="{'is-loading': showTicketLoading}"
 										>
 											<input
-												v-model="newTaskText"
+												v-model="newTicketText"
 												v-focus.always
 												class="input"
-												:disabled="initialLoading || taskLoading || undefined"
-												:placeholder="$t('project.kanban.addTaskPlaceholder')"
+												:disabled="initialLoading || ticketLoading || undefined"
+												:placeholder="$t('project.kanban.addTicketPlaceholder')"
 												type="text"
-												@focusout="toggleShowNewTaskInput(bucket.id)"
-												@focusin="() => newTaskInputFocused = true"
-												@keyup.enter="addTaskToBucket(bucket.id)"
-												@keyup.esc="toggleShowNewTaskInput(bucket.id)"
+												@focusout="toggleShowNewTicketInput(bucket.id)"
+												@focusin="() => newTicketInputFocused = true"
+												@keyup.enter="addTicketToBucket(bucket.id)"
+												@keyup.esc="toggleShowNewTicketInput(bucket.id)"
 											>
 										</div>
 										<p
-											v-if="newTaskError[bucket.id] && newTaskText === ''"
+											v-if="newTicketError[bucket.id] && newTicketText === ''"
 											class="help is-danger"
 										>
 											{{ $t('project.create.addTitleRequired') }}
@@ -303,29 +303,29 @@
 										icon="plus"
 										variant="secondary"
 										:disabled="isBucketFull(bucket)"
-										@click="toggleShowNewTaskInput(bucket.id)"
+										@click="toggleShowNewTicketInput(bucket.id)"
 									>
 										{{
-											bucket.tasks.length === 0 ? $t('project.kanban.addTask') : $t('project.kanban.addAnotherTask')
+											bucket.tickets.length === 0 ? $t('project.kanban.addTicket') : $t('project.kanban.addAnotherTicket')
 										}}
 									</XButton>
 								</div>
 
-								<div class="tasks-scroll">
-									<TaskDraggable
+								<div class="tickets-scroll">
+									<TicketDraggable
 										v-bind="DRAG_OPTIONS"
-										:handle="taskDragHandle"
+										:handle="ticketDragHandle"
 										:delay="isTouchDevice ? 300 : 1000"
-										:model-value="bucket.tasks"
-										:group="{name: 'tasks', put: shouldAcceptDrop(bucket) && !dragBucket}"
+										:model-value="bucket.tickets"
+										:group="{name: 'tickets', put: shouldAcceptDrop(bucket) && !dragBucket}"
 										:disabled="!canWrite || dragLocked"
 										:data-bucket-index="bucketIndex"
 										tag="ul"
-										:item-key="(task: TaskResponse) => `bucket${bucket.id}-task${task.id}`"
-										:component-data="getTaskDraggableTaskComponentData(bucket)"
-										@update:modelValue="(tasks) => updateTasks(bucket.id, tasks)"
-										@start="handleTaskDragStart"
-										@end="updateTaskPosition"
+										:item-key="(ticket: TicketResponse) => `bucket${bucket.id}-ticket${ticket.id}`"
+										:component-data="getTicketDraggableTicketComponentData(bucket)"
+										@update:modelValue="(tickets) => updateTickets(bucket.id, tickets)"
+										@start="handleTicketDragStart"
+										@end="updateTicketPosition"
 									>
 										<template #footer>
 											<li
@@ -355,7 +355,7 @@
 												</div>
 											</li>
 											<li
-												v-if="bucket.tasks.length === 0 && !showInitialLoading"
+												v-if="bucket.tickets.length === 0 && !showInitialLoading"
 												class="bucket-empty"
 												aria-hidden="true"
 											>
@@ -365,32 +365,32 @@
 											</li>
 										</template>
 
-										<template #item="{element: task}">
+										<template #item="{element: ticket}">
 											<li
-												class="task-item"
-												:class="{'is-pending': pendingTaskId === task.id}"
-												:data-task-id="task.id"
-												:aria-busy="pendingTaskId === task.id || undefined"
+												class="ticket-item"
+												:class="{'is-pending': pendingTicketId === ticket.id}"
+												:data-ticket-id="ticket.id"
+												:aria-busy="pendingTicketId === ticket.id || undefined"
 											>
 												<span
 													v-if="canWrite && isTouchDevice"
 													class="handle"
-													@click="openTask(task)"
+													@click="openTicket(ticket)"
 													@touchstart.passive="onHandleTouchStart"
 													@touchmove.passive="onHandleTouchMove"
 												/>
 												<KanbanCard
 													class="kanban-card"
-													:task="task"
+													:ticket="ticket"
 													:project-id="projectId"
-													:pending="pendingTaskId === task.id"
+													:pending="pendingTicketId === ticket.id"
 													:show-due-date="isVisible('dueDate')"
 													:show-labels="isVisible('labels')"
-													@taskCompletedRecurring="handleRecurringTaskCompletion"
+													@ticketCompletedRecurring="handleRecurringTicketCompletion"
 												/>
 											</li>
 										</template>
-									</TaskDraggable>
+									</TicketDraggable>
 									<div
 										class="bucket-scrollbar"
 										:class="{'is-scrolling': scrollbarScrolling[bucket.id]}"
@@ -461,8 +461,8 @@
 <script setup lang="ts">
 import {useKanban} from '@/composables/useKanban'
 import {bucketHasMore, kanbanKeys, nextBucketPage, type BucketResponse} from '@/client/queries/kanban'
-import {removeTaskFromBoard} from '@/client/queries/taskCache'
-import {useUpdateTaskPositionMutation, useMoveTaskMutation} from '@/client/queries/taskMutations'
+import {removeTicketFromBoard} from '@/client/queries/ticketCache'
+import {useUpdateTicketPositionMutation, useMoveTicketMutation} from '@/client/queries/ticketMutations'
 import {
 	useCreateBucketMutation,
 	useDeleteBucketMutation,
@@ -479,16 +479,16 @@ import type {SortableEvent} from 'sortablejs'
 
 import {PERMISSIONS as Permissions} from '@/constants/permissions'
 
-import {useQuickAddTask} from '@/composables/useQuickAddTask'
+import {useQuickAddTicket} from '@/composables/useQuickAddTicket'
 import {useDelayedLoading} from '@/composables/useDelayedLoading'
 import {useDisplayOptions} from '@/composables/useDisplayOptions'
-import {useTaskDragState} from '@/composables/useTaskDragState'
+import {useTicketDragState} from '@/composables/useTicketDragState'
 import {useAuthStore} from '@/stores/auth'
 
 import ProjectWrapper from '@/components/project/ProjectWrapper.vue'
 import FilterPopup from '@/components/project/partials/FilterPopup.vue'
 import DisplayPopup from '@/components/project/partials/DisplayPopup.vue'
-import KanbanCard from '@/components/tasks/partials/KanbanCard.vue'
+import KanbanCard from '@/components/tickets/partials/KanbanCard.vue'
 import Dropdown from '@/components/misc/Dropdown.vue'
 import DropdownItem from '@/components/misc/DropdownItem.vue'
 import ColorPicker from '@/components/input/ColorPicker.vue'
@@ -500,13 +500,13 @@ import {
 	saveCollapsedBucketState,
 } from '@/helpers/saveCollapsedBucketState'
 import {calculateItemPosition} from '@/helpers/calculateItemPosition'
-import {taskRoute} from '@/helpers/task'
+import {ticketRoute} from '@/helpers/ticket'
 
 import {getSavedFilterIdFromProjectId, isSavedFilterProject} from '@/client/queries/projects'
 import {savedFilterQuery} from '@/client/queries/savedFilters'
 import {useCurrentProject} from '@/composables/useCurrentProject'
-import {useTaskDragToProject} from '@/composables/useTaskDragToProject'
-import type {TaskFilterParams, TaskResponse} from '@/client/queries/tasks'
+import {useTicketDragToProject} from '@/composables/useTicketDragToProject'
+import type {TicketFilterParams, TicketResponse} from '@/client/queries/tickets'
 import type {ProjectView} from '@/client/generated'
 import {createProjectViewUpdate, useUpdateProjectViewMutation} from '@/client/queries/projectViews'
 
@@ -517,7 +517,7 @@ const props = defineProps<{
 	view: ProjectView,
 }>()
 const BucketDraggable = draggableFor<BucketResponse>()
-const TaskDraggable = draggableFor<TaskResponse>()
+const TicketDraggable = draggableFor<TicketResponse>()
 
 const projectId = toRef(props, 'projectId')
 
@@ -525,7 +525,7 @@ const DRAG_OPTIONS = {
 	// sortable options
 	animation: 150,
 	ghostClass: 'ghost',
-	dragClass: 'task-dragging',
+	dragClass: 'ticket-dragging',
 	delayOnTouchOnly: true,
 	delay: 1000,
 	// With native drag sortable leaves the board to the browser's auto-scroll: Chrome's edge zone is ~20px, Firefox has none.
@@ -550,39 +550,39 @@ const isCurrentProject = ({projectId: id}: {projectId: number}) => projectId.val
 const updateDefaultBucket = useUpdateProjectViewMutation(t('project.kanban.defaultBucketSavedSuccess'), isCurrentProject)
 const updateDoneBucket = useUpdateProjectViewMutation(t('project.kanban.doneBucketSavedSuccess'), isCurrentProject)
 
-const {createNewTask, isLoading: quickAddLoading} = useQuickAddTask()
-const {setDraggedTask} = useTaskDragState()
+const {createNewTicket, isLoading: quickAddLoading} = useQuickAddTicket()
+const {setDraggedTicket} = useTicketDragState()
 const authStore = useAuthStore()
 
-const alwaysShowBucketTaskCount = computed(() => authStore.settings.frontend_settings.always_show_bucket_task_count)
+const alwaysShowBucketTicketCount = computed(() => authStore.settings.frontend_settings.always_show_bucket_ticket_count)
 const {options: displayOptions, isVisible, setOptions: setDisplayOptions} = useDisplayOptions()
-const {handleTaskDropToProject} = useTaskDragToProject()
-const positionMutation = useUpdateTaskPositionMutation()
-const moveMutation = useMoveTaskMutation()
+const {handleTicketDropToProject} = useTicketDragToProject()
+const positionMutation = useUpdateTicketPositionMutation()
+const moveMutation = useMoveTicketMutation()
 // A second drag while the first drop is still saving would race its optimistic snapshot.
 const dragLocked = computed(() => moveMutation.isPending.value || positionMutation.isPending.value)
 
 const savedFilter = useQuery(computed(() => savedFilterQuery(getSavedFilterIdFromProjectId(projectId.value)))).data
 
-const taskContainerRefs = ref<{ [id: number]: HTMLElement }>({})
+const ticketContainerRefs = ref<{ [id: number]: HTMLElement }>({})
 const bucketLimitInputRef = ref<HTMLInputElement | null>(null)
 
 const drag = ref(false)
 const dragBucket = ref(false)
 const sourceBucket = ref(0)
-const pendingTaskId = ref<number | null>(null)
+const pendingTicketId = ref<number | null>(null)
 
 const showBucketDeleteModal = ref(false)
 const bucketToDelete = ref(0)
 const bucketTitleEditable = ref(false)
 
-const newTaskText = ref('')
-const showNewTaskInput = ref<number | null>(null)
+const newTicketText = ref('')
+const showNewTicketInput = ref<number | null>(null)
 
 const newBucketTitle = ref('')
 const showNewBucketInput = ref(false)
-const newTaskError = ref<{ [id: number]: boolean }>({})
-const newTaskInputFocused = ref(false)
+const newTicketError = ref<{ [id: number]: boolean }>({})
+const newTicketInputFocused = ref(false)
 
 const showSetLimitInput = ref(false)
 const showBucketColorPicker = ref<number | null>(null)
@@ -594,7 +594,7 @@ const dragExpandedBuckets = ref(new Set<number>())
 const filter = useRouteQuery('filter')
 const s = useRouteQuery('s')
 
-const params = ref<TaskFilterParams>({
+const params = ref<TicketFilterParams>({
 	sort_by: [],
 	order_by: [],
 	filter: '',
@@ -607,7 +607,7 @@ watch([filter, s], ([filterValue, sValue]) => {
 	params.value.q = String(sValue ?? '')
 }, { immediate: true })
 
-function updateFilters(newParams: TaskFilterParams) {
+function updateFilters(newParams: TicketFilterParams) {
 	// Update all params
 	params.value = { ...newParams }
 	
@@ -616,14 +616,14 @@ function updateFilters(newParams: TaskFilterParams) {
 	s.value = newParams.q || undefined
 }
 
-const getTaskDraggableTaskComponentData = computed(() => (bucket: BucketResponse) => {
+const getTicketDraggableTicketComponentData = computed(() => (bucket: BucketResponse) => {
 	return {
-		ref: (el: HTMLElement) => setTaskContainerRef(bucket.id, el),
-		onScroll: (event: Event) => handleTaskContainerScroll(bucket.id, event.target as HTMLElement),
+		ref: (el: HTMLElement) => setTicketContainerRef(bucket.id, el),
+		onScroll: (event: Event) => handleTicketContainerScroll(bucket.id, event.target as HTMLElement),
 		type: 'transition-group',
 		name: !drag.value ? 'move-card' : null,
 		class: [
-			'tasks',
+			'tickets',
 			{'dragging-disabled': !canWrite.value},
 		],
 	}
@@ -643,19 +643,19 @@ const canWrite = computed(() =>
 	project.value.max_permission > Permissions.READ &&
 	props.view.bucket_configuration_mode === 'manual',
 )
-const canCreateTasks = computed(() => canWrite.value && projectId.value > 0)
+const canCreateTickets = computed(() => canWrite.value && projectId.value > 0)
 
 const isTouchDevice = ref(false)
 if (typeof window !== 'undefined') {
 	isTouchDevice.value = !window.matchMedia('(hover: hover) and (pointer: fine)').matches
 }
-const taskDragHandle = computed(() => isTouchDevice.value ? '.handle' : undefined)
+const ticketDragHandle = computed(() => isTouchDevice.value ? '.handle' : undefined)
 
 const router = useRouter()
 const touchStartY = ref(0)
 
-function openTask(task: TaskResponse) {
-	router.push(taskRoute(task))
+function openTicket(ticket: TicketResponse) {
+	router.push(ticketRoute(ticket))
 }
 
 function onHandleTouchStart(e: TouchEvent) {
@@ -667,7 +667,7 @@ function onHandleTouchMove(e: TouchEvent) {
 
 	const currentY = e.touches[0].clientY
 	const deltaY = touchStartY.value - currentY
-	const scrollContainer = (e.target as HTMLElement).closest('.tasks') as HTMLElement | null
+	const scrollContainer = (e.target as HTMLElement).closest('.tickets') as HTMLElement | null
 	if (scrollContainer) {
 		scrollContainer.scrollTop += deltaY
 		touchStartY.value = currentY
@@ -688,8 +688,8 @@ const displayBuckets = computed<BucketResponse[]>(() => {
 		return buckets.value
 	}
 	return buckets.value.map(bucket => (
-		bucket.id === defaultId && (bucket.tasks?.length ?? 0) > 1
-			? {...bucket, tasks: [...bucket.tasks ?? []].sort((a, b) => (a.index ?? 0) - (b.index ?? 0))}
+		bucket.id === defaultId && (bucket.tickets?.length ?? 0) > 1
+			? {...bucket, tickets: [...bucket.tickets ?? []].sort((a, b) => (a.index ?? 0) - (b.index ?? 0))}
 			: bucket
 	))
 })
@@ -716,9 +716,9 @@ function updateBucket(patch: BucketPatch, mutation = updateBucketMutation) {
 const initialLoading = board.isLoading
 const projectIdWithFallback = computed<number>(() => project.value?.id || projectId.value)
 
-const taskLoading = computed(() => quickAddLoading.value || positionMutation.isPending.value)
+const ticketLoading = computed(() => quickAddLoading.value || positionMutation.isPending.value)
 const showInitialLoading = useDelayedLoading(initialLoading)
-const showTaskLoading = useDelayedLoading(() => initialLoading.value || taskLoading.value)
+const showTicketLoading = useDelayedLoading(() => initialLoading.value || ticketLoading.value)
 
 watch(
 	projectId,
@@ -731,9 +731,9 @@ watch(
 	{immediate: true},
 )
 
-function setTaskContainerRef(id: number, el: HTMLElement) {
+function setTicketContainerRef(id: number, el: HTMLElement) {
 	if (!el) return
-	taskContainerRefs.value[id] = el
+	ticketContainerRefs.value[id] = el
 }
 
 // The buckets hide their native scrollbar (it would eat card width), so a thin
@@ -753,7 +753,7 @@ function setScrollbarThumbRef(id: number, el: Element | ComponentPublicInstance 
 }
 
 function updateBucketScrollbar(id: number) {
-	const container = taskContainerRefs.value[id]
+	const container = ticketContainerRefs.value[id]
 	const thumb = scrollbarThumbRefs.value[id]
 	if (!container || !thumb) return
 	const wrapper = thumb.parentElement as HTMLElement
@@ -777,7 +777,7 @@ function updateBucketScrollbar(id: number) {
 }
 
 function onScrollbarThumbPointerDown(bucketId: number, event: PointerEvent) {
-	const container = taskContainerRefs.value[bucketId]
+	const container = ticketContainerRefs.value[bucketId]
 	const thumb = scrollbarThumbRefs.value[bucketId]
 	if (!container || !thumb || event.button !== 0) return
 	event.preventDefault()
@@ -801,15 +801,15 @@ function onScrollbarThumbPointerDown(bucketId: number, event: PointerEvent) {
 	thumb.addEventListener('pointercancel', onUp)
 }
 
-// Keep thumb geometry in sync when tasks are added, loaded or collapsed.
+// Keep thumb geometry in sync when tickets are added, loaded or collapsed.
 watch([() => board.data.value, collapsedBuckets], () => {
 	void nextTick(() => {
-		Object.keys(taskContainerRefs.value).forEach(id => updateBucketScrollbar(Number(id)))
+		Object.keys(ticketContainerRefs.value).forEach(id => updateBucketScrollbar(Number(id)))
 	})
 }, {flush: 'post'})
 
 function handleWindowResize() {
-	Object.keys(taskContainerRefs.value).forEach(id => updateBucketScrollbar(Number(id)))
+	Object.keys(ticketContainerRefs.value).forEach(id => updateBucketScrollbar(Number(id)))
 }
 onMounted(handleWindowResize)
 window.addEventListener('resize', handleWindowResize)
@@ -818,7 +818,7 @@ onBeforeUnmount(() => {
 	Object.values(scrollbarIdleTimers).forEach(clearTimeout)
 })
 
-function handleTaskContainerScroll(id: number, el: HTMLElement) {
+function handleTicketContainerScroll(id: number, el: HTMLElement) {
 	if (!el) {
 		return
 	}
@@ -835,7 +835,7 @@ function handleTaskContainerScroll(id: number, el: HTMLElement) {
 const loadingNextPageBucketId = ref<number | null>(null)
 
 function loadNextBucketPage(id: number) {
-	// Mid-drag the copy in `buckets` is one task short, which would look like a missing page.
+	// Mid-drag the copy in `buckets` is one ticket short, which would look like a missing page.
 	const bucket = board.data.value?.buckets.find(item => item.id === id)
 	if (bucketPageMutation.isPending.value || !bucket || !bucketHasMore(bucket)) return
 	loadingNextPageBucketId.value = id
@@ -850,9 +850,9 @@ function loadNextBucketPage(id: number) {
 	})
 }
 
-const loadedTaskCount = (id: number) => board.data.value?.buckets.find(bucket => bucket.id === id)?.tasks.length ?? 0
+const loadedTicketCount = (id: number) => board.data.value?.buckets.find(bucket => bucket.id === id)?.tickets.length ?? 0
 
-// A bucket without a scrollbar, e.g. after moving its tasks out, never fires the scroll that loads more.
+// A bucket without a scrollbar, e.g. after moving its tickets out, never fires the scroll that loads more.
 let fillingBuckets = false
 async function fillUnderfilledBuckets() {
 	if (fillingBuckets) return
@@ -863,7 +863,7 @@ async function fillUnderfilledBuckets() {
 		while (!drag.value) {
 			await nextTick()
 			const bucket = board.data.value?.buckets.find(item => {
-				const el = taskContainerRefs.value[item.id]
+				const el = ticketContainerRefs.value[item.id]
 				return el
 					&& !exhausted.has(item.id)
 					&& !collapsedBuckets.value[item.id]
@@ -871,11 +871,11 @@ async function fillUnderfilledBuckets() {
 					&& el.scrollHeight <= el.clientHeight
 			})
 			if (!bucket) return
-			const before = loadedTaskCount(bucket.id)
+			const before = loadedTicketCount(bucket.id)
 			const load = loadNextBucketPage(bucket.id)
 			if (!load) return
 			await load
-			if (loadedTaskCount(bucket.id) <= before) exhausted.add(bucket.id)
+			if (loadedTicketCount(bucket.id) <= before) exhausted.add(bucket.id)
 		}
 	} catch { /* Mutation reports the error. */ } finally {
 		fillingBuckets = false
@@ -883,10 +883,10 @@ async function fillUnderfilledBuckets() {
 }
 watch([() => board.data.value, drag], fillUnderfilledBuckets, {flush: 'post'})
 
-function updateTasks(bucketId: number, tasks: BucketResponse['tasks']) {
+function updateTickets(bucketId: number, tickets: BucketResponse['tickets']) {
 	if (!board.dragBuckets.value) board.startDrag()
 	board.dragBuckets.value = board.dragBuckets.value!.map(bucket => bucket.id === bucketId
-		? {...bucket, tasks}
+		? {...bucket, tickets}
 		: bucket)
 }
 
@@ -900,25 +900,25 @@ function trackDragPoint(event: DragEvent) {
 
 function bucketIndexAtLastDragPoint(): number | undefined {
 	if (lastDragPoint === null) return undefined
-	const list = document.elementFromPoint(lastDragPoint.x, lastDragPoint.y)?.closest<HTMLElement>('.tasks[data-bucket-index]')
+	const list = document.elementFromPoint(lastDragPoint.x, lastDragPoint.y)?.closest<HTMLElement>('.tickets[data-bucket-index]')
 	return list ? Number(list.dataset.bucketIndex) : undefined
 }
 
-async function updateTaskPosition(e: SortableEvent & {originalEvent?: MouseEvent}) {
+async function updateTicketPosition(e: SortableEvent & {originalEvent?: MouseEvent}) {
 	const project = projectId.value
 	const view = props.viewId
-	const taskId = Number(e.item.dataset.taskId)
-	pendingTaskId.value = Number.isFinite(taskId) ? taskId : null
+	const ticketId = Number(e.item.dataset.ticketId)
+	pendingTicketId.value = Number.isFinite(ticketId) ? ticketId : null
 	drag.value = false
 	dragExpandedBuckets.value.clear()
 	document.removeEventListener('dragover', trackDragPoint, true)
 	const pointedBucketIndex = bucketIndexAtLastDragPoint()
 	lastDragPoint = null
 	try {
-		const {moved} = await handleTaskDropToProject(e, task => {
-			// A moved task stays in a pseudo-project board (favorites, saved filters) until the board is re-read.
+		const {moved} = await handleTicketDropToProject(e, ticket => {
+			// A moved ticket stays in a pseudo-project board (favorites, saved filters) until the board is re-read.
 			if (project < 0) {
-				removeTaskFromBoard(queryClient, kanbanKeys.board(project, view, boardParams.value), task.id)
+				removeTicketFromBoard(queryClient, kanbanKeys.board(project, view, boardParams.value), ticket.id)
 			}
 		})
 		if (moved) return
@@ -929,76 +929,76 @@ async function updateTaskPosition(e: SortableEvent & {originalEvent?: MouseEvent
 			&& pointedBucketIndex !== sourceIndex
 			&& buckets.value[pointedBucketIndex] !== undefined
 		const bucket = buckets.value[droppedAcross ? pointedBucketIndex : reportedIndex]
-		const sourceTask = buckets.value[sourceIndex]?.tasks.find(task => task.id === taskId)
+		const sourceTicket = buckets.value[sourceIndex]?.tickets.find(ticket => ticket.id === ticketId)
 		if (!bucket) return
-		let index = bucket.tasks.findIndex(task => task.id === taskId)
+		let index = bucket.tickets.findIndex(ticket => ticket.id === ticketId)
 		if (droppedAcross) {
-			// Not in the target list yet: append after its last task.
-			if (!sourceTask) return
-			index = bucket.tasks.length
+			// Not in the target list yet: append after its last ticket.
+			if (!sourceTicket) return
+			index = bucket.tickets.length
 		}
 		if (index < 0) return
-		const task = droppedAcross ? sourceTask! : bucket.tasks[index]
-		const before = bucket.tasks[index - 1]
-		const after = droppedAcross ? undefined : bucket.tasks[index + 1]
+		const ticket = droppedAcross ? sourceTicket! : bucket.tickets[index]
+		const before = bucket.tickets[index - 1]
+		const after = droppedAcross ? undefined : bucket.tickets[index + 1]
 		if (bucket.id !== sourceBucket.value) {
-			const result = await moveMutation.mutateAsync({project, view, bucket: bucket.id, task})
+			const result = await moveMutation.mutateAsync({project, view, bucket: bucket.id, ticket})
 			if (result.bucket_id !== undefined && result.bucket_id !== bucket.id) return
 		}
 		await positionMutation.mutateAsync({
-			taskId: task.id,
+			ticketId: ticket.id,
 			project_view_id: view,
 			position: calculateItemPosition(before?.position ?? null, after?.position ?? null),
 		})
 
-		// Dropping at the top gives position 0, which the next task may already have.
+		// Dropping at the top gives position 0, which the next ticket may already have.
 		if (index === 0 && after?.position === 0) {
-			const afterAfter = bucket.tasks[index + 2]
+			const afterAfter = bucket.tickets[index + 2]
 			await positionMutation.mutateAsync({
-				taskId: after.id,
+				ticketId: after.id,
 				project_view_id: view,
 				position: calculateItemPosition(0, afterAfter?.position ?? null),
 			})
 		}
 	} catch { return } finally {
-		pendingTaskId.value = null
+		pendingTicketId.value = null
 		board.endDrag()
 	}
 }
 
-function toggleShowNewTaskInput(bucketId: number) {
-	if (initialLoading.value || taskLoading.value) {
+function toggleShowNewTicketInput(bucketId: number) {
+	if (initialLoading.value || ticketLoading.value) {
 		return
 	}
-	showNewTaskInput.value = showNewTaskInput.value === bucketId 
+	showNewTicketInput.value = showNewTicketInput.value === bucketId 
 		? null
 		: bucketId
-	newTaskInputFocused.value = false
+	newTicketInputFocused.value = false
 }
 
-async function addTaskToBucket(bucketId: number) {
-	if (newTaskText.value === '') {
-		newTaskError.value[bucketId] = true
+async function addTicketToBucket(bucketId: number) {
+	if (newTicketText.value === '') {
+		newTicketError.value[bucketId] = true
 		return
 	}
-	newTaskError.value[bucketId] = false
+	newTicketError.value[bucketId] = false
 
-	await createNewTask({
-		title: newTaskText.value,
+	await createNewTicket({
+		title: newTicketText.value,
 		bucket_id: bucketId,
 		project_id: projectIdWithFallback.value,
 	})
-	newTaskText.value = ''
-	scrollTaskContainerToTop(bucketId)
+	newTicketText.value = ''
+	scrollTicketContainerToTop(bucketId)
 
 	const bucket = getBucketById(bucketId)
 	if (bucket && isBucketFull(bucket)) {
-		toggleShowNewTaskInput(bucketId)
+		toggleShowNewTicketInput(bucketId)
 	}
 }
 
-function scrollTaskContainerToTop(bucketId: number) {
-	const bucketEl = taskContainerRefs.value[bucketId]
+function scrollTicketContainerToTop(bucketId: number) {
+	const bucketEl = ticketContainerRefs.value[bucketId]
 	if (!bucketEl) {
 		return
 	}
@@ -1063,11 +1063,11 @@ async function saveBucketTitle(bucketId: number, bucketTitle: string) {
 }
 
 function updateBuckets(value: BucketResponse[]) {
-	// (1) buckets get updated in store and tasks positions get invalidated
+	// (1) buckets get updated in store and tickets positions get invalidated
 	board.dragBuckets.value = value
 }
 
-function handleRecurringTaskCompletion() {
+function handleRecurringTicketCompletion() {
 	// Only reload if we're in a saved filter and the filter contains date fields
 	if (!isSavedFilterProject(project.value)) {
 		return
@@ -1079,7 +1079,7 @@ function handleRecurringTaskCompletion() {
 		savedFilterQueryString.includes('end_date')
 		
 	if (filterContainsDateFields) {
-		// Reload the kanban board to refresh tasks that now match/don't match the filter
+		// Reload the kanban board to refresh tickets that now match/don't match the filter
 		board.refetch()
 	}
 }
@@ -1192,17 +1192,17 @@ function dragstart(bucket: BucketResponse) {
 	sourceBucket.value = bucket.id
 }
 
-function handleTaskDragStart(e: SortableEvent) {
+function handleTicketDragStart(e: SortableEvent) {
 	lastDragPoint = null
 	document.addEventListener('dragover', trackDragPoint, true)
-	const taskId = Number(e.item.dataset.taskId)
+	const ticketId = Number(e.item.dataset.ticketId)
 	const bucketIndex = Number(e.from.dataset.bucketIndex)
 	const bucket = buckets.value[bucketIndex]
-	const task = bucket?.tasks.find(t => t.id === taskId)
+	const ticket = bucket?.tickets.find(t => t.id === ticketId)
 
-	if (task) {
+	if (ticket) {
 		board.startDrag()
-		setDraggedTask(task)
+		setDraggedTicket(ticket)
 	}
 	dragstart(bucket)
 }
@@ -1248,7 +1248,7 @@ function isCollapsed(bucket: BucketResponse) {
 	return collapsedBuckets.value[bucket.id] && !dragExpandedBuckets.value.has(bucket.id)
 }
 
-// Collapsed buckets hide their task list, leaving nothing to drop on.
+// Collapsed buckets hide their ticket list, leaving nothing to drop on.
 function expandWhileDragging(bucket: BucketResponse) {
 	if (drag.value && collapsedBuckets.value[bucket.id]) {
 		dragExpandedBuckets.value.add(bucket.id)
@@ -1299,7 +1299,7 @@ $crazy-height-calculation: '100vh - 4.5rem - 1.5rem - 1rem - 1.5rem - 11px';
 $filter-container-height: '1rem - #{$switch-view-height}';
 
 // Pin the kanban board to the viewport: the page itself never scrolls —
-// each bucket scrolls its own tasks and the board scrolls horizontally.
+// each bucket scrolls its own tickets and the board scrolls horizontally.
 // The app content's top padding is trimmed to a slim gap on this view so
 // the board gets the vertical space back.
 @media screen and (min-width: $bp-laptop) {
@@ -1346,7 +1346,7 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 	padding: 0 1.5rem .5rem;
 	scrollbar-color: var(--grey-300) transparent;
 
-	&:focus, .bucket .tasks:focus {
+	&:focus, .bucket .tickets:focus {
 		box-shadow: none;
 	}
 
@@ -1354,12 +1354,12 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 		cursor: grabbing;
 		user-select: none;
 
-		.bucket .tasks .task,
-		.bucket .task-item {
+		.bucket .tickets .ticket,
+		.bucket .ticket-item {
 			cursor: grabbing;
 		}
 
-		.bucket .task {
+		.bucket .ticket {
 			transition: none;
 		}
 	}
@@ -1472,14 +1472,14 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 			border-color: color-mix(in srgb, var(--accent-primary) 45%, var(--border-subtle));
 		}
 
-		.tasks-scroll {
+		.tickets-scroll {
 			position: relative;
 			flex: 1 1 auto;
 			min-block-size: 2.75rem;
 			display: flex;
 		}
 
-		.tasks {
+		.tickets {
 			flex: 1 1 auto;
 			min-block-size: 2.75rem;
 			overflow: hidden auto;
@@ -1554,12 +1554,12 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 			}
 		}
 
-		.task-item {
+		.ticket-item {
 			padding-block: .25rem;
 			padding-inline: .5rem;
 			position: relative;
 
-			&.is-pending .task {
+			&.is-pending .ticket {
 				opacity: .65;
 				cursor: progress;
 				box-shadow: none;
@@ -1630,7 +1630,7 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 				border-block-end: 0;
 			}
 
-			.tasks, .bucket-footer, .bucket-empty {
+			.tickets, .bucket-footer, .bucket-empty {
 				display: none;
 			}
 		}
@@ -1842,7 +1842,7 @@ $filter-container-height: '1rem - #{$switch-view-height}';
 }
 
 // FIXME: This does not seem to work
-.task-dragging {
+.ticket-dragging {
 	transform: rotateZ(3deg);
 	transition: transform 0.18s ease;
 }

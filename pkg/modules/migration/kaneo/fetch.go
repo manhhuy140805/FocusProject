@@ -58,13 +58,13 @@ func fetchProject(ctx context.Context, c *client, p *project) error {
 	if err := c.get(ctx, "/custom-field/project/"+p.ID+"/values", &values); err != nil {
 		return err
 	}
-	byTask := map[string][]fieldValue{}
+	byTicket := map[string][]fieldValue{}
 	for _, v := range values {
-		byTask[v.TaskID] = append(byTask[v.TaskID], v)
+		byTicket[v.TicketID] = append(byTicket[v.TicketID], v)
 	}
-	for _, t := range p.Tasks {
+	for _, t := range p.Tickets {
 		if !validID.MatchString(t.ID) {
-			return fmt.Errorf("invalid Kaneo task ID")
+			return fmt.Errorf("invalid Kaneo ticket ID")
 		}
 		if t.DescriptionDeferred {
 			var detail struct{ Description string }
@@ -73,7 +73,7 @@ func fetchProject(ctx context.Context, c *client, p *project) error {
 			}
 			t.Description = detail.Description
 		}
-		t.Fields = byTask[t.ID]
+		t.Fields = byTicket[t.ID]
 		if err := c.get(ctx, "/comment/"+t.ID, &t.Comments); err != nil {
 			return err
 		}
@@ -83,14 +83,14 @@ func fetchProject(ctx context.Context, c *client, p *project) error {
 
 type boardIndex struct {
 	columns       map[string]bool
-	tasks         map[string]*task
+	tickets       map[string]*ticket
 	labels, links map[string]bool
 }
 
 func fetchBoard(ctx context.Context, c *client, p *project) error {
-	idx := boardIndex{columns: map[string]bool{}, tasks: map[string]*task{}, labels: map[string]bool{}, links: map[string]bool{}}
+	idx := boardIndex{columns: map[string]bool{}, tickets: map[string]*ticket{}, labels: map[string]bool{}, links: map[string]bool{}}
 	for page := 1; ; page++ {
-		previous := len(p.Tasks)
+		previous := len(p.Tickets)
 		totalPages := 0
 		for related := 1; ; related++ {
 			var data boardPage
@@ -104,46 +104,46 @@ func fetchBoard(ctx context.Context, c *client, p *project) error {
 				break
 			}
 		}
-		if page >= totalPages || len(p.Tasks) == previous {
+		if page >= totalPages || len(p.Tickets) == previous {
 			return nil
 		}
 	}
 }
 
 func (idx *boardIndex) mergePage(p *project, page *boardPage) bool {
-	before := len(idx.columns) + len(idx.tasks) + len(idx.labels) + len(idx.links)
+	before := len(idx.columns) + len(idx.tickets) + len(idx.labels) + len(idx.links)
 	for _, col := range page.Data.Columns {
-		for _, t := range col.Tasks {
-			idx.mergeTask(p, t, col.Slug)
+		for _, t := range col.Tickets {
+			idx.mergeTicket(p, t, col.Slug)
 		}
 		if !idx.columns[col.Slug] {
 			idx.columns[col.Slug] = true
-			col.Tasks = nil
+			col.Tickets = nil
 			p.Columns = append(p.Columns, col)
 		}
 	}
-	for _, t := range page.Data.ArchivedTasks {
-		idx.mergeTask(p, t, "archived")
+	for _, t := range page.Data.ArchivedTickets {
+		idx.mergeTicket(p, t, "archived")
 	}
-	for _, t := range page.Data.PlannedTasks {
-		idx.mergeTask(p, t, "planned")
+	for _, t := range page.Data.PlannedTickets {
+		idx.mergeTicket(p, t, "planned")
 	}
-	return before != len(idx.columns)+len(idx.tasks)+len(idx.labels)+len(idx.links)
+	return before != len(idx.columns)+len(idx.tickets)+len(idx.labels)+len(idx.links)
 }
 
-func (idx *boardIndex) mergeTask(p *project, in *task, status string) {
+func (idx *boardIndex) mergeTicket(p *project, in *ticket, status string) {
 	if in == nil {
 		return
 	}
 	labels, links := in.Labels, in.ExternalLinks
-	dest := idx.tasks[in.ID]
+	dest := idx.tickets[in.ID]
 	if dest == nil {
 		dest = in
 		dest.Status = status
 		dest.Labels = nil
 		dest.ExternalLinks = nil
-		p.Tasks = append(p.Tasks, dest)
-		idx.tasks[in.ID] = dest
+		p.Tickets = append(p.Tickets, dest)
+		idx.tickets[in.ID] = dest
 	}
 	for _, l := range labels {
 		if !idx.labels[l.ID] {

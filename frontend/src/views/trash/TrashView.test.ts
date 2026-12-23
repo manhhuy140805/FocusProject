@@ -16,7 +16,7 @@ const i18n = createI18n({
 
 let wrapper: VueWrapper | undefined
 
-async function mountTrash(path = '/trash/tasks') {
+async function mountTrash(path = '/trash/tickets') {
 	const router = createRouter({
 		history: createMemoryHistory(),
 		routes: [
@@ -24,9 +24,9 @@ async function mountTrash(path = '/trash/tasks') {
 				path: '/trash',
 				component: TrashView,
 				children: [
-					{path: '', name: 'trash', redirect: {name: 'trash.tasks'}},
+					{path: '', name: 'trash', redirect: {name: 'trash.tickets'}},
 					{path: 'archived', name: 'trash.archived', component: StubView},
-					{path: 'tasks', name: 'trash.tasks', component: StubView},
+					{path: 'tickets', name: 'trash.tickets', component: StubView},
 					{path: 'projects', name: 'trash.projects', component: StubView},
 				],
 			},
@@ -65,7 +65,7 @@ describe('TrashView', () => {
 		expect(tabs).toHaveLength(3)
 		expect(tabs.map(tab => tab.text())).toEqual([
 			'Archived projects',
-			'Trashed tasks',
+			'Trashed tickets',
 			'Trashed projects',
 		])
 		expect(view.find('#trash-actions').exists()).toBe(true)
@@ -74,9 +74,9 @@ describe('TrashView', () => {
 	it('marks the active tab and navigates between tabs', async () => {
 		const {view, router} = await mountTrash()
 
-		const tasksTab = view.findAll('.trash-tab').find(tab => tab.text() === 'Trashed tasks')!
-		expect(tasksTab.classes()).toContain('is-active')
-		expect(tasksTab.attributes('aria-current')).toBe('page')
+		const ticketsTab = view.findAll('.trash-tab').find(tab => tab.text() === 'Trashed tickets')!
+		expect(ticketsTab.classes()).toContain('is-active')
+		expect(ticketsTab.attributes('aria-current')).toBe('page')
 
 		await view.findAll('.trash-tab')[0].trigger('click')
 		await flushPromises()

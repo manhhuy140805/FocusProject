@@ -28,7 +28,7 @@ import (
 
 func TestHexColorValidation(t *testing.T) {
 	entities := map[string]func(hex string) any{
-		"task":    func(hex string) any { return &Task{Title: "test", HexColor: hex} },
+		"ticket":  func(hex string) any { return &Ticket{Title: "test", HexColor: hex} },
 		"label":   func(hex string) any { return &Label{Title: "test", HexColor: hex} },
 		"project": func(hex string) any { return &Project{Title: "test", HexColor: hex} },
 	}

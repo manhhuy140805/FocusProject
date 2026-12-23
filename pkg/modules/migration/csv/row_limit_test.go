@@ -32,7 +32,7 @@ func buildCSV(count int) string {
 	var sb strings.Builder
 	sb.WriteString("Title,Description\n")
 	for i := 0; i < count; i++ {
-		sb.WriteString("Task,Description\n")
+		sb.WriteString("Ticket,Description\n")
 	}
 	return sb.String()
 }
@@ -88,7 +88,7 @@ func TestCSVRowLimit(t *testing.T) {
 	})
 
 	t.Run("quoted multiline rows still parse", func(t *testing.T) {
-		content := "Title,Description\nTask,\"multi\nline, content\"\n"
+		content := "Title,Description\nTicket,\"multi\nline, content\"\n"
 		headers, rows, err := parseCSV([]byte(content), ",")
 		require.NoError(t, err)
 		assert.Equal(t, []string{"Title", "Description"}, headers)
@@ -97,7 +97,7 @@ func TestCSVRowLimit(t *testing.T) {
 	})
 
 	t.Run("BOM handling still works", func(t *testing.T) {
-		content := append([]byte{0xEF, 0xBB, 0xBF}, []byte("Title,Description\nTask,Description\n")...)
+		content := append([]byte{0xEF, 0xBB, 0xBF}, []byte("Title,Description\nTicket,Description\n")...)
 		headers, _, err := parseCSV(toUTF8(content), ",")
 		require.NoError(t, err)
 		assert.Equal(t, []string{"Title", "Description"}, headers)

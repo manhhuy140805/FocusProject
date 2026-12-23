@@ -23,9 +23,9 @@ const sdk = vi.hoisted(() => ({
 		},
 	})),
 	usersAvatarGet: vi.fn(async () => ({data: ''})),
-	projectTasksList: vi.fn(),
+	projectTicketsList: vi.fn(),
 	projectUsersList: vi.fn(),
-	tasksList: vi.fn(),
+	ticketsList: vi.fn(),
 }))
 
 vi.mock('@/client/generated', () => sdk)
@@ -178,9 +178,9 @@ describe('ListProjects', () => {
 		expect(view.find('.is-archived').exists()).toBe(true)
 
 		expect(sdk.projectsList).toHaveBeenCalledTimes(1)
-		expect(sdk.projectTasksList).not.toHaveBeenCalled()
+		expect(sdk.projectTicketsList).not.toHaveBeenCalled()
 		expect(sdk.projectUsersList).not.toHaveBeenCalled()
-		expect(sdk.tasksList).not.toHaveBeenCalled()
+		expect(sdk.ticketsList).not.toHaveBeenCalled()
 	})
 
 	it('filters projects by title or identifier and shows EmptyState when search has no matches', async () => {

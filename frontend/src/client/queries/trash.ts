@@ -11,23 +11,23 @@ import {
 	projectsTrashCount,
 	projectsTrashEmpty,
 	projectsTrashList,
-	tasksDeletePermanently,
-	tasksRestore,
-	tasksTrashCount,
-	tasksTrashEmpty,
-	tasksTrashList,
+	ticketsDeletePermanently,
+	ticketsRestore,
+	ticketsTrashCount,
+	ticketsTrashEmpty,
+	ticketsTrashList,
 	type TrashCount,
 	type TrashedSubProject,
 } from '@/client/generated'
 import {contextMutationOptions} from './contextMutation'
 import {removeFromPages, toPaginated, type Paginated} from './pagination'
 import {
-	normalizeTask,
-	taskKeys,
-	taskQuery,
-	type TaskResponse,
-} from './tasks'
-import {insertTaskIntoBoards, invalidateTaskMembership} from './taskCache'
+	normalizeTicket,
+	ticketKeys,
+	ticketQuery,
+	type TicketResponse,
+} from './tickets'
+import {insertTicketIntoBoards, invalidateTicketMembership} from './ticketCache'
 import {timeEntryKeys} from './timeEntries'
 import {
 	normalizeProject,
@@ -41,19 +41,19 @@ import {removeProjectFromHistory} from '@/modules/projectHistory'
 
 export {
 	projectInTrashFromError,
-	taskInTrashFromError,
+	ticketInTrashFromError,
 	type ProjectInTrash,
-	type TaskInTrash,
+	type TicketInTrash,
 } from './trashErrors'
 
 export const trashKeys = {
 	all: ['trash'] as const,
-	tasks: ['trash', 'tasks'] as const,
-	taskList: (page: number) => ['trash', 'tasks', page] as const,
+	tickets: ['trash', 'tickets'] as const,
+	ticketList: (page: number) => ['trash', 'tickets', page] as const,
 	projects: ['trash', 'projects'] as const,
 	projectList: (page: number) => ['trash', 'projects', page] as const,
-	// Not below tasks/projects: removeFromPages expects pages there
-	taskCount: ['trash', 'count', 'tasks'] as const,
+	// Not below tickets/projects: removeFromPages expects pages there
+	ticketCount: ['trash', 'count', 'tickets'] as const,
 	projectCount: ['trash', 'count', 'projects'] as const,
 }
 
@@ -61,10 +61,10 @@ export type EmptyTrashInput = {
 	includeOthers: boolean
 }
 
-export function taskTrashCountQuery() {
+export function ticketTrashCountQuery() {
 	return queryOptions({
-		queryKey: trashKeys.taskCount,
-		queryFn: async ({signal}): Promise<TrashCount> => (await tasksTrashCount({signal})).data,
+		queryKey: trashKeys.ticketCount,
+		queryFn: async ({signal}): Promise<TrashCount> => (await ticketsTrashCount({signal})).data,
 		staleTime: 0,
 	})
 }
@@ -80,10 +80,10 @@ export function projectTrashCountQuery() {
 // Matches the server's hard-coded retention.
 export const TRASH_RETENTION_DAYS = 30
 
-export type TrashedTaskResponse = TaskResponse & {
+export type TrashedTicketResponse = TicketResponse & {
 	can_delete_permanently: boolean
 }
-export type TrashedTaskPage = Paginated<TrashedTaskResponse>
+export type TrashedTicketPage = Paginated<TrashedTicketResponse>
 export type TrashedProjectResponse = ProjectResponse & {
 	trashed_sub_projects: TrashedSubProject[]
 }
@@ -94,17 +94,17 @@ export function trashDaysLeft(deletedAt: string | Date, now = new Date()): numbe
 	return Math.max(0, Math.ceil((purgeAt - now.getTime()) / (24 * 60 * 60 * 1000)))
 }
 
-export function trashedTasksQuery(page: number) {
+export function trashedTicketsQuery(page: number) {
 	return queryOptions({
-		queryKey: trashKeys.taskList(page),
-		queryFn: async ({signal}): Promise<TrashedTaskPage> => {
-			const {data} = await tasksTrashList({query: {page}, signal})
+		queryKey: trashKeys.ticketList(page),
+		queryFn: async ({signal}): Promise<TrashedTicketPage> => {
+			const {data} = await ticketsTrashList({query: {page}, signal})
 			const paginated = toPaginated(data, page)
 			return {
 				...paginated,
-				items: paginated.items.map(task => ({
-					...normalizeTask(task),
-					can_delete_permanently: task.can_delete_permanently ?? false,
+				items: paginated.items.map(ticket => ({
+					...normalizeTicket(ticket),
+					can_delete_permanently: ticket.can_delete_permanently ?? false,
 				})),
 			}
 		},
@@ -113,7 +113,7 @@ export function trashedTasksQuery(page: number) {
 	})
 }
 
-// Deleting or restoring a task stops timers and flips in_trash on its time entries.
+// Deleting or restoring a ticket stops timers and flips in_trash on its time entries.
 function invalidateTrash(client: QueryClient) {
 	return Promise.all([
 		client.invalidateQueries({queryKey: trashKeys.all}),
@@ -121,71 +121,71 @@ function invalidateTrash(client: QueryClient) {
 	])
 }
 
-export function invalidateAfterTrashChange(client: QueryClient, taskId?: number) {
+export function invalidateAfterTrashChange(client: QueryClient, ticketId?: number) {
 	return Promise.all([
 		invalidateTrash(client),
-		invalidateTaskMembership(client, taskId, 'active'),
+		invalidateTicketMembership(client, ticketId, 'active'),
 	])
 }
 
-function removeTrashedTask(client: QueryClient, id: number) {
-	removeFromPages<TaskResponse>(client, trashKeys.tasks, task => task.id === id)
+function removeTrashedTicket(client: QueryClient, id: number) {
+	removeFromPages<TicketResponse>(client, trashKeys.tickets, ticket => ticket.id === id)
 }
 
-export function restoreTaskMutationOptions() {
+export function restoreTicketMutationOptions() {
 	return contextMutationOptions({
 		mutationFn: async (id: number, {client}) => {
-			const {data} = await tasksRestore({path: {task: id}})
+			const {data} = await ticketsRestore({path: {ticket: id}})
 			// The restore response lacks labels, assignees and the identifier the card shows.
 			try {
 				return await client.fetchQuery({
-					...taskQuery(id),
+					...ticketQuery(id),
 					staleTime: 0,
 				})
 			} catch {
-				return normalizeTask(data)
+				return normalizeTicket(data)
 			}
 		},
 		onSuccess: (restored, id, client) => {
-			removeTrashedTask(client, id)
-			// The server places restored tasks on top of every view so they show up
+			removeTrashedTicket(client, id)
+			// The server places restored tickets on top of every view so they show up
 			// on the first fetched page; the cached board is patched the same way.
-			insertTaskIntoBoards(client, restored, {placeAtTop: true})
+			insertTicketIntoBoards(client, restored, {placeAtTop: true})
 		},
 		onSettled: (id, client) => invalidateAfterTrashChange(client, id),
 		successMessage: () => i18n.global.t('trash.restoreSuccess'),
 	})
 }
 
-export function deleteTaskPermanentlyMutationOptions() {
+export function deleteTicketPermanentlyMutationOptions() {
 	return contextMutationOptions({
-		mutationFn: async (id: number) => { await tasksDeletePermanently({path: {task: id}}) },
-		onSuccess: (_data, id, client) => removeTrashedTask(client, id),
+		mutationFn: async (id: number) => { await ticketsDeletePermanently({path: {ticket: id}}) },
+		onSuccess: (_data, id, client) => removeTrashedTicket(client, id),
 		onSettled: (_id, client) => invalidateTrash(client),
 		successMessage: () => i18n.global.t('trash.deleteForeverSuccess'),
 	})
 }
 
-export function emptyTaskTrashMutationOptions() {
+export function emptyTicketTrashMutationOptions() {
 	return contextMutationOptions({
 		mutationFn: async ({includeOthers}: EmptyTrashInput) => {
-			await tasksTrashEmpty({query: {include_others: includeOthers}})
+			await ticketsTrashEmpty({query: {include_others: includeOthers}})
 		},
 		onSettled: (_input, client) => invalidateTrash(client),
 		successMessage: () => i18n.global.t('trash.emptySuccess'),
 	})
 }
 
-export function useRestoreTaskMutation() {
-	return useMutation(restoreTaskMutationOptions())
+export function useRestoreTicketMutation() {
+	return useMutation(restoreTicketMutationOptions())
 }
 
-export function useDeleteTaskPermanentlyMutation() {
-	return useMutation(deleteTaskPermanentlyMutationOptions())
+export function useDeleteTicketPermanentlyMutation() {
+	return useMutation(deleteTicketPermanentlyMutationOptions())
 }
 
-export function useEmptyTaskTrashMutation() {
-	return useMutation(emptyTaskTrashMutationOptions())
+export function useEmptyTicketTrashMutation() {
+	return useMutation(emptyTicketTrashMutationOptions())
 }
 
 // The API lists them shallowest first; show each below its parent instead.
@@ -229,10 +229,10 @@ export function trashedProjectsQuery(page: number) {
 	})
 }
 
-// A project carries its tasks and their time entries with it.
-function invalidateProjectTasks(client: QueryClient) {
+// A project carries its tickets and their time entries with it.
+function invalidateProjectTickets(client: QueryClient) {
 	return Promise.all([
-		client.invalidateQueries({queryKey: taskKeys.details}),
+		client.invalidateQueries({queryKey: ticketKeys.details}),
 		invalidateAfterTrashChange(client),
 	])
 }
@@ -240,7 +240,7 @@ function invalidateProjectTasks(client: QueryClient) {
 function invalidateAfterProjectTrashChange(client: QueryClient) {
 	return Promise.all([
 		client.invalidateQueries({queryKey: projectKeys.all}),
-		invalidateProjectTasks(client),
+		invalidateProjectTickets(client),
 	])
 }
 
@@ -259,7 +259,7 @@ export function deleteProjectMutationOptions() {
 		},
 		onSettled: (_input, client) => Promise.all([
 			client.invalidateQueries({queryKey: projectKeys.list(), refetchType: 'none'}),
-			invalidateProjectTasks(client),
+			invalidateProjectTickets(client),
 		]),
 		// No successMessage: the view toasts with an undo action.
 		toastError,

@@ -360,10 +360,10 @@ func restoreTableData(tables map[string]*zip.File) error {
 	}
 
 	floatFields := map[string][]string{
-		"buckets":        {"position"},
-		"project_views":  {"position"},
-		"projects":       {"position"},
-		"task_positions": {"position"},
+		"buckets":          {"position"},
+		"project_views":    {"position"},
+		"projects":         {"position"},
+		"ticket_positions": {"position"},
 	}
 
 	// Restore all db data

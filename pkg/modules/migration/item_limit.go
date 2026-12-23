@@ -35,13 +35,13 @@ func CheckItemCount(count int64) error {
 	return nil
 }
 
-// Each imported task gets a position row in every view.
+// Each imported ticket gets a position row in every view.
 const maxViewsPerProject = 25
 
-func CheckItemLimit(str []*models.ProjectWithTasksAndBuckets) error {
+func CheckItemLimit(str []*models.ProjectWithTicketsAndBuckets) error {
 	var count int64
-	var walk func(projects []*models.ProjectWithTasksAndBuckets) error
-	walk = func(projects []*models.ProjectWithTasksAndBuckets) error {
+	var walk func(projects []*models.ProjectWithTicketsAndBuckets) error
+	walk = func(projects []*models.ProjectWithTicketsAndBuckets) error {
 		for _, p := range projects {
 			if p == nil {
 				continue
@@ -50,15 +50,15 @@ func CheckItemLimit(str []*models.ProjectWithTasksAndBuckets) error {
 			if views > maxViewsPerProject {
 				return &ErrImportTooManyViews{MaxViews: maxViewsPerProject}
 			}
-			count += 1 + int64(len(p.Buckets)) + int64(len(p.Tasks)) + views
+			count += 1 + int64(len(p.Buckets)) + int64(len(p.Tickets)) + views
 			if err := CheckItemCount(count); err != nil {
 				return err
 			}
-			tasks, err := countTasks(p.Tasks, &count)
+			tickets, err := countTickets(p.Tickets, &count)
 			if err != nil {
 				return err
 			}
-			count += tasks * views
+			count += tickets * views
 			if err := CheckItemCount(count); err != nil {
 				return err
 			}
@@ -71,12 +71,12 @@ func CheckItemLimit(str []*models.ProjectWithTasksAndBuckets) error {
 	return walk(str)
 }
 
-// countTasks mirrors the queueing in createProjectWithEverything, so nested related tasks count too.
-// Returns how many tasks will be created.
-func countTasks(tasks []*models.TaskWithComments, count *int64) (int64, error) {
-	queued := make([]*models.Task, 0, len(tasks))
-	queuedIDs := make(map[int64]bool, len(tasks))
-	for _, t := range tasks {
+// countTickets mirrors the queueing in createProjectWithEverything, so nested related tickets count too.
+// Returns how many tickets will be created.
+func countTickets(tickets []*models.TicketWithComments, count *int64) (int64, error) {
+	queued := make([]*models.Ticket, 0, len(tickets))
+	queuedIDs := make(map[int64]bool, len(tickets))
+	for _, t := range tickets {
 		if t == nil {
 			continue
 		}
@@ -84,16 +84,16 @@ func countTasks(tasks []*models.TaskWithComments, count *int64) (int64, error) {
 		if t.Title == "" {
 			continue
 		}
-		queued = append(queued, &t.Task)
+		queued = append(queued, &t.Ticket)
 		if t.ID != 0 {
 			queuedIDs[t.ID] = true
 		}
 	}
 	for i := 0; i < len(queued); i++ {
-		task := queued[i]
-		*count += int64(len(task.Attachments)) + int64(len(task.Labels)) + int64(len(task.Assignees)) + int64(len(task.Reminders))
-		for _, relatedTasks := range task.RelatedTasks {
-			for _, related := range relatedTasks {
+		ticket := queued[i]
+		*count += int64(len(ticket.Attachments)) + int64(len(ticket.Labels)) + int64(len(ticket.Assignees)) + int64(len(ticket.Reminders))
+		for _, relatedTickets := range ticket.RelatedTickets {
+			for _, related := range relatedTickets {
 				if related == nil {
 					continue
 				}
@@ -108,7 +108,7 @@ func countTasks(tasks []*models.TaskWithComments, count *int64) (int64, error) {
 				}
 			}
 		}
-		// Also stops a pointer cycle among id-less related tasks.
+		// Also stops a pointer cycle among id-less related tickets.
 		if err := CheckItemCount(*count); err != nil {
 			return 0, err
 		}

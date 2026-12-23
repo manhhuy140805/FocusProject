@@ -55,9 +55,9 @@
 				</ProjectSettingsDropdown>
 			</div>
 			<BaseButton
-				v-tooltip="$t('project.kanban.addTask')"
+				v-tooltip="$t('project.kanban.addTicket')"
 				class="topbar-icon-button quick-create-button"
-				:aria-label="$t('project.kanban.addTask')"
+				:aria-label="$t('project.kanban.addTicket')"
 				@click="openQuickCreate"
 			>
 				<Icon icon="plus" />
@@ -167,7 +167,7 @@ const canWriteCurrentProject = computed(() =>
 const menuActive = computed(() => baseStore.menuActive)
 
 function openQuickCreate() {
-	baseStore.setCreateTaskActive(true)
+	baseStore.setCreateTicketActive(true)
 }
 
 const { isDark, setColorScheme } = useColorScheme()

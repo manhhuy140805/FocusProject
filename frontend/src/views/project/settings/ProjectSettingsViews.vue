@@ -79,7 +79,7 @@ const VIEW_ICONS: Record<string, IconProp> = {
 	list: 'list',
 	table: 'table-list',
 	kanban: 'th',
-	gantt: 'tasks',
+	gantt: 'tickets',
 }
 const VIEW_KIND_LABELS: Record<string, string> = {
 	list: 'project.list.title',

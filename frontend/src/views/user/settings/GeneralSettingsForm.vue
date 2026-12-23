@@ -35,8 +35,8 @@
 	</Card>
 
 	<Card
-		v-if="hasSection('tasks')"
-		:title="$t('user.settings.sections.taskAndNotifications')"
+		v-if="hasSection('tickets')"
+		:title="$t('user.settings.sections.ticketAndNotifications')"
 		class="general-settings section-block"
 		:loading="saving"
 	>
@@ -90,16 +90,16 @@
 				:label="$t('user.settings.general.emailReminders')"
 			/>
 			<FormCheckbox
-				v-model="settings.overdue_tasks_reminders_enabled"
+				v-model="settings.overdue_tickets_reminders_enabled"
 				:label="$t('user.settings.general.overdueReminders')"
 			/>
 			<FormField
-				v-if="settings.overdue_tasks_reminders_enabled"
-				:label="$t('user.settings.general.overdueTasksRemindersTime')"
+				v-if="settings.overdue_tickets_reminders_enabled"
+				:label="$t('user.settings.general.overdueTicketsRemindersTime')"
 				layout="two-col"
 			>
 				<FormInput
-					v-model="settings.overdue_tasks_reminders_time"
+					v-model="settings.overdue_tickets_reminders_time"
 					type="time"
 					@keyup.enter="updateSettings"
 				/>
@@ -223,12 +223,12 @@
 				/>
 			</div>
 			<FormField
-				:label="$t('user.settings.general.defaultTaskRelationType')"
+				:label="$t('user.settings.general.defaultTicketRelationType')"
 				layout="two-col"
 			>
 				<FormSelect
-					v-model="settings.frontend_settings.default_task_relation_type"
-					:options="defaultTaskRelationTypeOptions"
+					v-model="settings.frontend_settings.default_ticket_relation_type"
+					:options="defaultTicketRelationTypeOptions"
 				/>
 			</FormField>
 			<FormCheckbox
@@ -240,8 +240,8 @@
 				:label="$t('user.settings.general.allowIconChanges')"
 			/>
 			<FormCheckbox
-				v-model="settings.frontend_settings.always_show_bucket_task_count"
-				:label="$t('user.settings.general.alwaysShowBucketTaskCount')"
+				v-model="settings.frontend_settings.always_show_bucket_ticket_count"
+				:label="$t('user.settings.general.alwaysShowBucketTicketCount')"
 			/>
 			<FormCheckbox
 				v-model="settings.frontend_settings.show_kanban_card_updated"
@@ -327,7 +327,7 @@ import isEqual from 'fast-deep-equal'
 
 import {PrefixMode} from '@/modules/quickAddMagic'
 
-import ProjectSearch from '@/components/tasks/partials/ProjectSearch.vue'
+import ProjectSearch from '@/components/tickets/partials/ProjectSearch.vue'
 import Multiselect from '@/components/input/Multiselect.vue'
 import CustomTransition from '@/components/misc/CustomTransition.vue'
 import FormField from '@/components/input/FormField.vue'
@@ -342,7 +342,7 @@ import {formatDisplayDateFormat} from '@/helpers/time/formatDate'
 
 import {useProjects} from '@/composables/useProjects'
 import {useConfigStore} from '@/stores/config'
-import {taskRemindersFromSettings, type UserSettings} from '@/helpers/userSettings'
+import {ticketRemindersFromSettings, type UserSettings} from '@/helpers/userSettings'
 import {isSavedFilterProject} from '@/client/queries/projects'
 import {DEFAULT_PROJECT_VIEW_SETTINGS} from '@/constants/projectView'
 import {PRIORITIES} from '@/constants/priorities'
@@ -352,7 +352,7 @@ import {PRO_FEATURE} from '@/constants/proFeatures'
 import {RELATION_KINDS} from '@/types/IRelationKind'
 import {isDesktopApp} from '@/helpers/desktopAuth'
 import ShortcutRecorder from '@/components/misc/ShortcutRecorder.vue'
-import Reminders from '@/components/tasks/partials/Reminders.vue'
+import Reminders from '@/components/tickets/partials/Reminders.vue'
 import {REMINDER_PERIOD_RELATIVE_TO_TYPES} from '@/types/IReminderPeriodRelativeTo'
 import {SETTINGS_SECTIONS, type SettingsSection} from './settingsSections'
 
@@ -393,11 +393,11 @@ const defaultViewOptions = computed(() =>
 )
 
 const minimumPriorityOptions = computed(() => [
-	{value: PRIORITIES.LOW, label: t('task.priority.low')},
-	{value: PRIORITIES.MEDIUM, label: t('task.priority.medium')},
-	{value: PRIORITIES.HIGH, label: t('task.priority.high')},
-	{value: PRIORITIES.URGENT, label: t('task.priority.urgent')},
-	{value: PRIORITIES.DO_NOW, label: t('task.priority.doNow')},
+	{value: PRIORITIES.LOW, label: t('ticket.priority.low')},
+	{value: PRIORITIES.MEDIUM, label: t('ticket.priority.medium')},
+	{value: PRIORITIES.HIGH, label: t('ticket.priority.high')},
+	{value: PRIORITIES.URGENT, label: t('ticket.priority.urgent')},
+	{value: PRIORITIES.DO_NOW, label: t('ticket.priority.doNow')},
 ])
 
 const weekStartOptions = computed(() => [
@@ -440,10 +440,10 @@ const quickAddMagicModeOptions = computed(() =>
 	})),
 )
 
-const defaultTaskRelationTypeOptions = computed(() =>
+const defaultTicketRelationTypeOptions = computed(() =>
 	RELATION_KINDS.map(kind => ({
 		value: kind,
-		label: t(`task.relation.kinds.${kind}`, 1),
+		label: t(`ticket.relation.kinds.${kind}`, 1),
 	})),
 )
 
@@ -462,7 +462,7 @@ const savedSettings = ref(seed)
 const settings = ref(createUserSettingsDraft(seed))
 
 const quickAddDefaultReminders = computed({
-	get: () => taskRemindersFromSettings(settings.value.frontend_settings.quick_add_default_reminders),
+	get: () => ticketRemindersFromSettings(settings.value.frontend_settings.quick_add_default_reminders),
 	set: reminders => {
 		settings.value.frontend_settings.quick_add_default_reminders = reminders.map(reminder => ({
 			relative_period: reminder.relative_period,

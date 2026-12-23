@@ -44,7 +44,7 @@ type VikunjaInfos struct {
 	MaxFileSize                string    `json:"max_file_size" doc:"The maximum allowed upload size, as a human-readable string (e.g. 20MB)."`
 	MaxItemsPerPage            int       `json:"max_items_per_page" doc:"The maximum number of items a paginated endpoint returns per page."`
 	AvailableMigrators         []string  `json:"available_migrators" doc:"The migrators enabled on this instance."`
-	TaskAttachmentsEnabled     bool      `json:"task_attachments_enabled" doc:"Whether task attachments are enabled."`
+	TicketAttachmentsEnabled   bool      `json:"ticket_attachments_enabled" doc:"Whether ticket attachments are enabled."`
 	EnabledBackgroundProviders []string  `json:"enabled_background_providers" doc:"The project-background providers enabled on this instance (e.g. upload, unsplash)."`
 	TotpEnabled                bool      `json:"totp_enabled" doc:"Whether TOTP two-factor authentication is enabled."`
 	Legal                      LegalInfo `json:"legal" doc:"Links to the instance's legal documents."`
@@ -52,7 +52,7 @@ type VikunjaInfos struct {
 	AuthInfo                   AuthInfo  `json:"auth" doc:"The authentication methods enabled on this instance."`
 	EmailRemindersEnabled      bool      `json:"email_reminders_enabled" doc:"Whether email reminders are enabled."`
 	UserDeletionEnabled        bool      `json:"user_deletion_enabled" doc:"Whether users may delete their own account."`
-	TaskCommentsEnabled        bool      `json:"task_comments_enabled" doc:"Whether task comments are enabled."`
+	TicketCommentsEnabled      bool      `json:"ticket_comments_enabled" doc:"Whether ticket comments are enabled."`
 	DemoModeEnabled            bool      `json:"demo_mode_enabled" doc:"Whether this instance runs in demo mode (data is periodically reset)."`
 	WebhooksEnabled            bool      `json:"webhooks_enabled" doc:"Whether webhooks are enabled."`
 	PublicTeamsEnabled         bool      `json:"public_teams_enabled" doc:"Whether public teams are enabled."`
@@ -143,24 +143,24 @@ func BuildInfo() VikunjaInfos {
 	}
 
 	info := VikunjaInfos{
-		Version:                version.Version,
-		FrontendURL:            config.ServicePublicURL.GetString(),
-		Motd:                   config.ServiceMotd.GetString(),
-		LinkSharingEnabled:     config.ServiceEnableLinkSharing.GetBool(),
-		MaxFileSize:            config.FilesMaxSize.GetString(),
-		MaxItemsPerPage:        config.ServiceMaxItemsPerPage.GetInt(),
-		TaskAttachmentsEnabled: config.ServiceEnableTaskAttachments.GetBool(),
-		TotpEnabled:            config.ServiceEnableTotp.GetBool(),
-		CaldavEnabled:          config.ServiceEnableCaldav.GetBool(),
-		EmailRemindersEnabled:  config.ServiceEnableEmailReminders.GetBool(),
-		UserDeletionEnabled:    config.ServiceEnableUserDeletion.GetBool(),
-		TaskCommentsEnabled:    config.ServiceEnableTaskComments.GetBool(),
-		DemoModeEnabled:        config.ServiceDemoMode.GetBool(),
-		WebhooksEnabled:        config.WebhooksEnabled.GetBool(),
-		PublicTeamsEnabled:     config.ServiceEnablePublicTeams.GetBool(),
-		AllowIconChanges:       config.ServiceAllowIconChanges.GetBool(),
-		ConcurrentWrites:       config.DatabaseType.GetString() != "sqlite",
-		EnabledProFeatures:     proFeatureNames,
+		Version:                  version.Version,
+		FrontendURL:              config.ServicePublicURL.GetString(),
+		Motd:                     config.ServiceMotd.GetString(),
+		LinkSharingEnabled:       config.ServiceEnableLinkSharing.GetBool(),
+		MaxFileSize:              config.FilesMaxSize.GetString(),
+		MaxItemsPerPage:          config.ServiceMaxItemsPerPage.GetInt(),
+		TicketAttachmentsEnabled: config.ServiceEnableTicketAttachments.GetBool(),
+		TotpEnabled:              config.ServiceEnableTotp.GetBool(),
+		CaldavEnabled:            config.ServiceEnableCaldav.GetBool(),
+		EmailRemindersEnabled:    config.ServiceEnableEmailReminders.GetBool(),
+		UserDeletionEnabled:      config.ServiceEnableUserDeletion.GetBool(),
+		TicketCommentsEnabled:    config.ServiceEnableTicketComments.GetBool(),
+		DemoModeEnabled:          config.ServiceDemoMode.GetBool(),
+		WebhooksEnabled:          config.WebhooksEnabled.GetBool(),
+		PublicTeamsEnabled:       config.ServiceEnablePublicTeams.GetBool(),
+		AllowIconChanges:         config.ServiceAllowIconChanges.GetBool(),
+		ConcurrentWrites:         config.DatabaseType.GetString() != "sqlite",
+		EnabledProFeatures:       proFeatureNames,
 		AvailableMigrators: []string{
 			(&vikunja_file.FileMigrator{}).Name(),
 			(&ticktick.Migrator{}).Name(),

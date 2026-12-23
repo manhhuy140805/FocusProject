@@ -130,7 +130,7 @@ func TestBackfillFrontendURL_DoesNotFollowSymlinkOutOfRepo(t *testing.T) {
 	}
 }
 
-func TestResolveTaskID_BareNumberNotFoundExplainsIndex(t *testing.T) {
+func TestResolveTicketID_BareNumberNotFoundExplainsIndex(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"items":[],"total_pages":1}`))
@@ -139,7 +139,7 @@ func TestResolveTaskID_BareNumberNotFoundExplainsIndex(t *testing.T) {
 	rt := newTestRuntime(srv.URL)
 	rt.cfg.ProjectIdentifier = "CL"
 
-	_, err := rt.resolveTaskID(context.Background(), "25787")
+	_, err := rt.resolveTicketID(context.Background(), "25787")
 	var oe *output.Error
 	if !errors.As(err, &oe) || oe.Code != output.CodeNotFound {
 		t.Fatalf("want NOT_FOUND, got %v", err)
@@ -151,11 +151,11 @@ func TestResolveTaskID_BareNumberNotFoundExplainsIndex(t *testing.T) {
 	}
 }
 
-func TestTaskID_ByIDChecksProject(t *testing.T) {
+func TestTicketID_ByIDChecksProject(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		project := 7
-		if r.URL.Path == "/api/v2/tasks/2" {
+		if r.URL.Path == "/api/v2/tickets/2" {
 			project = 8
 		}
 		_, _ = w.Write(fmt.Appendf(nil, `{"id":1,"project_id":%d}`, project))
@@ -163,15 +163,15 @@ func TestTaskID_ByIDChecksProject(t *testing.T) {
 	t.Cleanup(srv.Close)
 	rt := newTestRuntime(srv.URL)
 
-	if id, err := rt.taskID(context.Background(), nil, 1); err != nil || id != 1 {
+	if id, err := rt.ticketID(context.Background(), nil, 1); err != nil || id != 1 {
 		t.Fatalf("own project: id=%d err=%v", id, err)
 	}
-	if _, err := rt.taskID(context.Background(), nil, 2); err == nil {
-		t.Fatal("task from another project should be rejected")
+	if _, err := rt.ticketID(context.Background(), nil, 2); err == nil {
+		t.Fatal("ticket from another project should be rejected")
 	}
 }
 
-func TestAddTaskIDFlag_Args(t *testing.T) {
+func TestAddTicketIDFlag_Args(t *testing.T) {
 	cases := []struct {
 		args    []string
 		wantErr bool
@@ -185,7 +185,7 @@ func TestAddTaskIDFlag_Args(t *testing.T) {
 	for _, tc := range cases {
 		cmd := &cobra.Command{Use: "x", RunE: func(*cobra.Command, []string) error { return nil }}
 		var id int64
-		cmd.Args = addTaskIDFlag(cmd, &id)
+		cmd.Args = addTicketIDFlag(cmd, &id)
 		cmd.SetArgs(tc.args)
 		cmd.SilenceUsage, cmd.SilenceErrors = true, true
 		if err := cmd.Execute(); (err != nil) != tc.wantErr {

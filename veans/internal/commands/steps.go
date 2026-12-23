@@ -23,9 +23,9 @@ import (
 )
 
 // steps tracks a multi-step mutation so a failure partway through reports
-// which task was already changed and what got applied.
+// which ticket was already changed and what got applied.
 type steps struct {
-	task      string
+	ticket    string
 	completed []string
 }
 
@@ -33,9 +33,9 @@ func (s *steps) done(step string) { s.completed = append(s.completed, step) }
 
 func (s *steps) fail(step string, err error) error {
 	inner := output.AsError(err)
-	msg := fmt.Sprintf("%s: %s failed: %s", s.task, step, inner.Message)
+	msg := fmt.Sprintf("%s: %s failed: %s", s.ticket, step, inner.Message)
 	if len(s.completed) > 0 {
-		msg = fmt.Sprintf("%s: %s failed after %v succeeded: %s", s.task, step, s.completed, inner.Message)
+		msg = fmt.Sprintf("%s: %s failed after %v succeeded: %s", s.ticket, step, s.completed, inner.Message)
 	}
 	if inner.Code == output.CodeAuth {
 		// Earlier steps used the same token, so this is a missing scope, not a bad token.
@@ -44,7 +44,7 @@ func (s *steps) fail(step string, err error) error {
 	return &output.Error{
 		Code:      inner.Code,
 		Message:   msg,
-		Task:      s.task,
+		Ticket:    s.ticket,
 		Completed: append([]string(nil), s.completed...),
 		Failed:    step,
 		Cause:     err,

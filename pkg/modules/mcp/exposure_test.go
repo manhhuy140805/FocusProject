@@ -44,11 +44,11 @@ func TestExposure(t *testing.T) {
 		typed bool
 	}{
 		{
-			"tasks-create",
+			"tickets-create",
 			true,
 		},
 		{
-			"task-labels-create",
+			"ticket-labels-create",
 			false,
 		},
 	} {
@@ -75,7 +75,7 @@ func TestExposure(t *testing.T) {
 		"webhooks-list",
 		"shares-read",
 		"migration-csv-migrate",
-		"task-attachments-download",
+		"ticket-attachments-download",
 		"admin-users-list",
 		"bots-create",
 		"health",
@@ -102,7 +102,7 @@ func TestExposure(t *testing.T) {
 				},
 			},
 		}
-		typed, ok := exposure("tasks-update", op)
+		typed, ok := exposure("tickets-update", op)
 		assert.Equal(t, ct == "application/merge-patch+json", ok)
 		if ok {
 			assert.True(t, typed)

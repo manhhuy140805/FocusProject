@@ -34,21 +34,21 @@
 			v-if="hasWritableProject"
 			class="dashboard-quick-create"
 		>
-			<AddTask @tasksAdded="updateTaskKey" />
-			<ImportHint v-if="tasksLoaded" />
+			<AddTicket @ticketsAdded="updateTicketKey" />
+			<ImportHint v-if="ticketsLoaded" />
 		</section>
-		<ImportHint v-else-if="tasksLoaded" />
+		<ImportHint v-else-if="ticketsLoaded" />
 
 		<section
 			v-if="projectList.hasProjects"
 			class="dashboard-metrics-section"
-			:aria-label="tFallback('home.metrics.title', 'Task metrics')"
+			:aria-label="tFallback('home.metrics.title', 'Ticket metrics')"
 		>
 			<ErrorState
 				v-if="metrics.isError.value"
 				:error="metrics.error.value"
 				:retrying="metrics.isFetching.value"
-				:message="tFallback('home.metrics.loadError', 'Could not load task metrics.')"
+				:message="tFallback('home.metrics.loadError', 'Could not load ticket metrics.')"
 				compact
 				class="dashboard-metrics-error"
 				@retry="metrics.refetch()"
@@ -82,10 +82,10 @@
 				>
 					<span class="metric-card__label">
 						<Icon
-							icon="tasks"
+							icon="tickets"
 							class="metric-card__icon"
 						/>
-						{{ tFallback('home.metrics.active', 'Active Tasks') }}
+						{{ tFallback('home.metrics.active', 'Active Tickets') }}
 					</span>
 					<strong class="metric-card__value">{{ metrics.activeCount.value }}</strong>
 				</article>
@@ -103,7 +103,7 @@
 					<strong class="metric-card__value">{{ metrics.completedCount.value }}</strong>
 				</article>
 				<RouterLink
-					:to="{name: 'tasks.range', query: {from: 'now', to: 'now+7d', showOverdue: 'true'}}"
+					:to="{name: 'tickets.range', query: {from: 'now', to: 'now+7d', showOverdue: 'true'}}"
 					class="metric-card metric-card--link"
 					:class="{'metric-card--danger': metrics.overdueCount.value > 0}"
 					data-metric="overdue"
@@ -113,12 +113,12 @@
 							icon="exclamation-circle"
 							class="metric-card__icon"
 						/>
-						{{ $t('task.detail.overdue') }}
+						{{ $t('ticket.detail.overdue') }}
 					</span>
 					<strong class="metric-card__value">{{ metrics.overdueCount.value }}</strong>
 				</RouterLink>
 				<RouterLink
-					:to="{name: 'tasks.range', query: {from: 'now', to: 'now+7d', showOverdue: 'false'}}"
+					:to="{name: 'tickets.range', query: {from: 'now', to: 'now+7d', showOverdue: 'false'}}"
 					class="metric-card metric-card--link"
 					:class="{'metric-card--accent': metrics.upcomingCount.value > 0}"
 					data-metric="upcoming"
@@ -138,7 +138,7 @@
 			v-else-if="!projectList.isLoading"
 			icon="layer-group"
 			:title="tFallback('home.empty.title', 'No projects yet')"
-			:description="tFallback('home.empty.description', 'Create a project from the sidebar to start organizing your tasks.')"
+			:description="tFallback('home.empty.description', 'Create a project from the sidebar to start organizing your tickets.')"
 			class="dashboard-empty"
 		/>
 
@@ -158,12 +158,12 @@
 				class="dashboard-activity-panel"
 			/>
 		</section>
-		<ShowTasks
+		<ShowTickets
 			v-if="projectList.hasProjects"
-			:key="showTasksKey"
+			:key="showTicketsKey"
 			:label-ids="labelIds"
-			class="show-tasks"
-			@tasksLoaded="tasksLoaded = true"
+			class="show-tickets"
+			@ticketsLoaded="ticketsLoaded = true"
 			@clearLabelFilter="handleClearLabelFilter"
 		/>
 	</div>
@@ -180,8 +180,8 @@ import ErrorState from '@/components/misc/ErrorState.vue'
 import Icon from '@/components/misc/Icon'
 import Message from '@/components/misc/Message.vue'
 import Skeleton from '@/components/misc/Skeleton.vue'
-import ShowTasks from '@/views/tasks/ShowTasks.vue'
-import AddTask from '@/components/tasks/AddTask.vue'
+import ShowTickets from '@/views/tickets/ShowTickets.vue'
+import AddTicket from '@/components/tickets/AddTicket.vue'
 import ImportHint from '@/components/home/ImportHint.vue'
 import QuickLinks from '@/components/home/QuickLinks.vue'
 import RecentsCard from '@/components/home/RecentsCard.vue'
@@ -267,7 +267,7 @@ const showRecentActivity = computed(() =>
 	authStore.authenticated && !authStore.authLinkShare,
 )
 
-const tasksLoaded = ref(false)
+const ticketsLoaded = ref(false)
 
 const deletionScheduledAt = computed(() => parseDateOrNull(authStore.info?.deletion_scheduled_at))
 
@@ -280,12 +280,12 @@ const labelIds = computed(() => {
 	return Array.isArray(labelsParam) ? labelsParam.filter((id): id is string => id !== null) : [labelsParam]
 })
 
-// This is to reload the tasks list after adding a new task through the global task add.
+// This is to reload the tickets list after adding a new ticket through the global ticket add.
 // FIXME: Should use pinia (somehow?)
-const showTasksKey = ref(0)
+const showTicketsKey = ref(0)
 
-function updateTaskKey() {
-	showTasksKey.value++
+function updateTicketKey() {
+	showTicketsKey.value++
 }
 
 function handleClearLabelFilter() {
@@ -449,7 +449,7 @@ function handleClearLabelFilter() {
 	min-inline-size: 0;
 }
 
-.show-tasks {
+.show-tickets {
 	margin-block-start: var(--space-8);
 }
 </style>

@@ -34,7 +34,7 @@ func TestSavedFilterUpdateInsertsNonZeroPosition(t *testing.T) {
 
 	sf := &SavedFilter{
 		Title:   "posfilter",
-		Filters: &TaskCollection{Filter: "id = 1"},
+		Filters: &TicketCollection{Filter: "id = 1"},
 	}
 
 	u := &user.User{ID: 1}
@@ -49,8 +49,8 @@ func TestSavedFilterUpdateInsertsNonZeroPosition(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, exists)
 
-	tp := &TaskPosition{}
-	exists, err = s.Where("project_view_id = ? AND task_id = ?", view.ID, 1).Get(tp)
+	tp := &TicketPosition{}
+	exists, err = s.Where("project_view_id = ? AND ticket_id = ?", view.ID, 1).Get(tp)
 	require.NoError(t, err)
 	require.True(t, exists)
 	assert.NotZero(t, tp.Position)
@@ -63,7 +63,7 @@ func TestCronInsertsNonZeroPosition(t *testing.T) {
 
 	sf := &SavedFilter{
 		Title:   "cronfilter",
-		Filters: &TaskCollection{Filter: "due_date > '2018-01-01T00:00:00'"},
+		Filters: &TicketCollection{Filter: "due_date > '2018-01-01T00:00:00'"},
 	}
 
 	u := &user.User{ID: 1}
@@ -75,43 +75,43 @@ func TestCronInsertsNonZeroPosition(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, exists)
 
-	task := &Task{}
-	exists, err = s.Where("id = ?", 5).Get(task)
+	ticket := &Ticket{}
+	exists, err = s.Where("id = ?", 5).Get(ticket)
 	require.NoError(t, err)
 	require.True(t, exists)
 
-	// Force the task to a zero position in this view to simulate the unhealed
-	// state. A task only ever has one position row per view, so update it if it
+	// Force the ticket to a zero position in this view to simulate the unhealed
+	// state. A ticket only ever has one position row per view, so update it if it
 	// already exists (e.g. created with the filter) instead of inserting a duplicate.
-	tp := &TaskPosition{TaskID: task.ID, ProjectViewID: view.ID, Position: 0}
-	hasPosition, err := s.Where("task_id = ? AND project_view_id = ?", task.ID, view.ID).Exist(&TaskPosition{})
+	tp := &TicketPosition{TicketID: ticket.ID, ProjectViewID: view.ID, Position: 0}
+	hasPosition, err := s.Where("ticket_id = ? AND project_view_id = ?", ticket.ID, view.ID).Exist(&TicketPosition{})
 	require.NoError(t, err)
 	if hasPosition {
-		_, err = s.Where("task_id = ? AND project_view_id = ?", task.ID, view.ID).Cols("position").Update(tp)
+		_, err = s.Where("ticket_id = ? AND project_view_id = ?", ticket.ID, view.ID).Cols("position").Update(tp)
 	} else {
 		_, err = s.Insert(tp)
 	}
 	require.NoError(t, err)
 
-	_, err = calculateNewPositionForTask(s, u, task, view)
+	_, err = calculateNewPositionForTicket(s, u, ticket, view)
 	require.NoError(t, err)
 
-	exists, err = s.Where("project_view_id = ? AND task_id = ?", view.ID, task.ID).Get(tp)
+	exists, err = s.Where("project_view_id = ? AND ticket_id = ?", view.ID, ticket.ID).Get(tp)
 	require.NoError(t, err)
 	require.True(t, exists)
 	assert.NotZero(t, tp.Position)
 }
 
-// Task 51 matches "done = false" but is soft-deleted — the bucket heal must not
+// Ticket 51 matches "done = false" but is soft-deleted — the bucket heal must not
 // resurrect it. The existing heal tests are existence-only and would pass that.
-func TestSavedFilterHealDoesNotResurrectSoftDeletedTasks(t *testing.T) {
+func TestSavedFilterHealDoesNotResurrectSoftDeletedTickets(t *testing.T) {
 	db.LoadAndAssertFixtures(t)
 	s := db.NewSession()
 	defer s.Close()
 
 	sf := &SavedFilter{
 		Title:   "no-resurrect",
-		Filters: &TaskCollection{Filter: "done = false"},
+		Filters: &TicketCollection{Filter: "done = false"},
 	}
 
 	u := &user.User{ID: 1}
@@ -119,8 +119,8 @@ func TestSavedFilterHealDoesNotResurrectSoftDeletedTasks(t *testing.T) {
 	require.NoError(t, sf.Update(s, u))
 	require.NoError(t, s.Commit())
 
-	db.AssertMissing(t, "task_buckets", map[string]interface{}{"task_id": 51})
-	db.AssertMissing(t, "task_positions", map[string]interface{}{"task_id": 51})
+	db.AssertMissing(t, "ticket_buckets", map[string]interface{}{"ticket_id": 51})
+	db.AssertMissing(t, "ticket_positions", map[string]interface{}{"ticket_id": 51})
 }
 
 func TestCronCreatesNonZeroPositions(t *testing.T) {
@@ -131,7 +131,7 @@ func TestCronCreatesNonZeroPositions(t *testing.T) {
 	// Create a saved filter
 	sf := &SavedFilter{
 		Title:   "cron-test-filter",
-		Filters: &TaskCollection{Filter: "done = false"},
+		Filters: &TicketCollection{Filter: "done = false"},
 	}
 	u := &user.User{ID: 1}
 	err := sf.Create(s, u)
@@ -144,17 +144,17 @@ func TestCronCreatesNonZeroPositions(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, exists)
 
-	// Simulate what the cron does: call RecalculateTaskPositions
-	err = RecalculateTaskPositions(s, view, u)
+	// Simulate what the cron does: call RecalculateTicketPositions
+	err = RecalculateTicketPositions(s, view, u)
 	require.NoError(t, err)
 
 	// Verify no positions are 0
-	zeroCount, err := s.Where("project_view_id = ? AND position = 0", view.ID).Count(&TaskPosition{})
+	zeroCount, err := s.Where("project_view_id = ? AND position = 0", view.ID).Count(&TicketPosition{})
 	require.NoError(t, err)
 	assert.Zero(t, zeroCount, "No positions should be 0")
 
-	// Verify all tasks have positions
-	positionCount, err := s.Where("project_view_id = ?", view.ID).Count(&TaskPosition{})
+	// Verify all tickets have positions
+	positionCount, err := s.Where("project_view_id = ?", view.ID).Count(&TicketPosition{})
 	require.NoError(t, err)
 	assert.NotZero(t, positionCount, "Should have positions")
 }
@@ -167,7 +167,7 @@ func TestFilterUpdateCreatesNonZeroPositions(t *testing.T) {
 	// Create a saved filter
 	sf := &SavedFilter{
 		Title:   "update-test-filter",
-		Filters: &TaskCollection{Filter: "done = false"},
+		Filters: &TicketCollection{Filter: "done = false"},
 	}
 	u := &user.User{ID: 1}
 	err := sf.Create(s, u)
@@ -185,20 +185,20 @@ func TestFilterUpdateCreatesNonZeroPositions(t *testing.T) {
 	require.True(t, exists)
 
 	// Verify no positions are 0
-	zeroCount, err := s.Where("project_view_id = ? AND position = 0", view.ID).Count(&TaskPosition{})
+	zeroCount, err := s.Where("project_view_id = ? AND position = 0", view.ID).Count(&TicketPosition{})
 	require.NoError(t, err)
 	assert.Zero(t, zeroCount, "No positions should be 0 after filter update")
 }
 
-func TestMultipleNewTasksGetDistinctPositions(t *testing.T) {
+func TestMultipleNewTicketsGetDistinctPositions(t *testing.T) {
 	db.LoadAndAssertFixtures(t)
 	s := db.NewSession()
 	defer s.Close()
 
-	// Create a saved filter that matches multiple tasks
+	// Create a saved filter that matches multiple tickets
 	sf := &SavedFilter{
-		Title:   "multi-task-filter",
-		Filters: &TaskCollection{Filter: "done = false"},
+		Title:   "multi-ticket-filter",
+		Filters: &TicketCollection{Filter: "done = false"},
 	}
 	u := &user.User{ID: 1}
 	err := sf.Create(s, u)
@@ -215,22 +215,22 @@ func TestMultipleNewTasksGetDistinctPositions(t *testing.T) {
 	require.True(t, exists)
 
 	// Get all positions
-	var positions []*TaskPosition
+	var positions []*TicketPosition
 	err = s.Where("project_view_id = ?", view.ID).Find(&positions)
 	require.NoError(t, err)
 
 	// Verify all positions are unique
 	seen := make(map[float64]int64)
 	for _, p := range positions {
-		if existingTaskID, exists := seen[p.Position]; exists {
-			t.Errorf("Position %f is duplicated between tasks %d and %d",
-				p.Position, existingTaskID, p.TaskID)
+		if existingTicketID, exists := seen[p.Position]; exists {
+			t.Errorf("Position %f is duplicated between tickets %d and %d",
+				p.Position, existingTicketID, p.TicketID)
 		}
-		seen[p.Position] = p.TaskID
+		seen[p.Position] = p.TicketID
 	}
 }
 
-func TestTaskFetchCreatesPositionsOnDemand(t *testing.T) {
+func TestTicketFetchCreatesPositionsOnDemand(t *testing.T) {
 	db.LoadAndAssertFixtures(t)
 	s := db.NewSession()
 	defer s.Close()
@@ -240,7 +240,7 @@ func TestTaskFetchCreatesPositionsOnDemand(t *testing.T) {
 	// Create a saved filter
 	sf := &SavedFilter{
 		Title:   "on-demand-position-filter",
-		Filters: &TaskCollection{Filter: "done = false"},
+		Filters: &TicketCollection{Filter: "done = false"},
 	}
 	err := sf.Create(s, u)
 	require.NoError(t, err)
@@ -253,43 +253,43 @@ func TestTaskFetchCreatesPositionsOnDemand(t *testing.T) {
 	require.True(t, exists)
 
 	// Delete any existing positions to simulate a fresh state (before cron runs)
-	_, err = s.Where("project_view_id = ?", view.ID).Delete(&TaskPosition{})
+	_, err = s.Where("project_view_id = ?", view.ID).Delete(&TicketPosition{})
 	require.NoError(t, err)
 
 	// Verify NO positions exist now
-	existingCount, err := s.Where("project_view_id = ?", view.ID).Count(&TaskPosition{})
+	existingCount, err := s.Where("project_view_id = ?", view.ID).Count(&TicketPosition{})
 	require.NoError(t, err)
 	assert.Zero(t, existingCount, "No positions should exist after deletion")
 
-	// Fetch tasks for the view - this should trigger on-demand position creation
-	tc := &TaskCollection{
+	// Fetch tickets for the view - this should trigger on-demand position creation
+	tc := &TicketCollection{
 		ProjectID:     view.ProjectID,
 		ProjectViewID: view.ID,
 	}
 	result, _, _, err := tc.ReadAll(s, u, "", 1, 50)
 	require.NoError(t, err)
 
-	tasks := result.([]*Task)
-	require.NotEmpty(t, tasks, "Should have tasks matching the filter")
+	tickets := result.([]*Ticket)
+	require.NotEmpty(t, tickets, "Should have tickets matching the filter")
 
-	// Verify all returned tasks have non-zero positions
-	for _, task := range tasks {
-		assert.NotZero(t, task.Position,
-			"Task %d (%s) should have non-zero position", task.ID, task.Title)
+	// Verify all returned tickets have non-zero positions
+	for _, ticket := range tickets {
+		assert.NotZero(t, ticket.Position,
+			"Ticket %d (%s) should have non-zero position", ticket.ID, ticket.Title)
 	}
 
 	// Verify positions were created in database
-	createdCount, err := s.Where("project_view_id = ?", view.ID).Count(&TaskPosition{})
+	createdCount, err := s.Where("project_view_id = ?", view.ID).Count(&TicketPosition{})
 	require.NoError(t, err)
 	assert.NotZero(t, createdCount, "Positions should have been created")
 
 	// Verify no zero positions
-	zeroCount, err := s.Where("project_view_id = ? AND position = 0", view.ID).Count(&TaskPosition{})
+	zeroCount, err := s.Where("project_view_id = ? AND position = 0", view.ID).Count(&TicketPosition{})
 	require.NoError(t, err)
 	assert.Zero(t, zeroCount, "No positions should be zero")
 }
 
-// Task indexes are only unique per project, so a saved filter view spanning several can collide on the index-derived default.
+// Ticket indexes are only unique per project, so a saved filter view spanning several can collide on the index-derived default.
 func TestSavedFilterHealEmptyViewCreatesDistinctPositions(t *testing.T) {
 	db.LoadAndAssertFixtures(t)
 	s := db.NewSession()
@@ -299,7 +299,7 @@ func TestSavedFilterHealEmptyViewCreatesDistinctPositions(t *testing.T) {
 
 	sf := &SavedFilter{
 		Title:   "empty-view-heal",
-		Filters: &TaskCollection{Filter: "done = false"},
+		Filters: &TicketCollection{Filter: "done = false"},
 	}
 	require.NoError(t, sf.Create(s, u))
 
@@ -309,26 +309,26 @@ func TestSavedFilterHealEmptyViewCreatesDistinctPositions(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, exists)
 
-	_, err = s.Where("project_view_id = ?", view.ID).Delete(&TaskPosition{})
+	_, err = s.Where("project_view_id = ?", view.ID).Delete(&TicketPosition{})
 	require.NoError(t, err)
 
-	tc := &TaskCollection{
+	tc := &TicketCollection{
 		ProjectID:     view.ProjectID,
 		ProjectViewID: view.ID,
 	}
 	_, _, _, err = tc.ReadAll(s, u, "", 1, 50)
 	require.NoError(t, err)
 
-	positions := []*TaskPosition{}
+	positions := []*TicketPosition{}
 	require.NoError(t, s.Where("project_view_id = ?", view.ID).Find(&positions))
 	require.NotEmpty(t, positions)
 
 	seen := make(map[float64]int64, len(positions))
 	for _, p := range positions {
-		assert.NotZero(t, p.Position, "task %d must not get a zero position", p.TaskID)
+		assert.NotZero(t, p.Position, "ticket %d must not get a zero position", p.TicketID)
 		other, duplicate := seen[p.Position]
-		assert.False(t, duplicate, "tasks %d and %d share position %f", other, p.TaskID, p.Position)
-		seen[p.Position] = p.TaskID
+		assert.False(t, duplicate, "tickets %d and %d share position %f", other, p.TicketID, p.Position)
+		seen[p.Position] = p.TicketID
 	}
 }
 
@@ -342,7 +342,7 @@ func TestIssue724_SortingOnFilteredViews(t *testing.T) {
 	// Create a saved filter
 	sf := &SavedFilter{
 		Title:   "issue-724-filter",
-		Filters: &TaskCollection{Filter: "done = false"},
+		Filters: &TicketCollection{Filter: "done = false"},
 	}
 	err := sf.Create(s, u)
 	require.NoError(t, err)
@@ -354,8 +354,8 @@ func TestIssue724_SortingOnFilteredViews(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, exists)
 
-	// Fetch tasks for the view (simulating what the API does)
-	tc := &TaskCollection{
+	// Fetch tickets for the view (simulating what the API does)
+	tc := &TicketCollection{
 		ProjectID:     view.ProjectID,
 		ProjectViewID: view.ID,
 	}
@@ -364,25 +364,25 @@ func TestIssue724_SortingOnFilteredViews(t *testing.T) {
 	result, _, _, err := tc.ReadAll(s, u, "", 1, 50)
 	require.NoError(t, err)
 
-	tasks := result.([]*Task)
+	tickets := result.([]*Ticket)
 
-	// Verify all returned tasks have non-zero positions
-	for _, task := range tasks {
-		assert.NotZero(t, task.Position,
-			"Task %d (%s) should have non-zero position", task.ID, task.Title)
+	// Verify all returned tickets have non-zero positions
+	for _, ticket := range tickets {
+		assert.NotZero(t, ticket.Position,
+			"Ticket %d (%s) should have non-zero position", ticket.ID, ticket.Title)
 	}
 
 	// Verify positions in database are all non-zero
-	zeroCount, err := s.Where("project_view_id = ? AND position = 0", view.ID).Count(&TaskPosition{})
+	zeroCount, err := s.Where("project_view_id = ? AND position = 0", view.ID).Count(&TicketPosition{})
 	require.NoError(t, err)
 	assert.Zero(t, zeroCount,
 		"No position=0 records should exist in database for view %d", view.ID)
 }
 
-// A task which starts matching a saved filter has no position row in the filter's views yet.
+// A ticket which starts matching a saved filter has no position row in the filter's views yet.
 // Its position must be created before the fetch query runs, so it appears at the top on the
 // very first fetch instead of landing at the bottom and jumping to the top on the next one.
-func TestSavedFilterNewTaskAtTopOnFirstFetch(t *testing.T) {
+func TestSavedFilterNewTicketAtTopOnFirstFetch(t *testing.T) {
 	db.LoadAndAssertFixtures(t)
 	s := db.NewSession()
 	defer s.Close()
@@ -391,7 +391,7 @@ func TestSavedFilterNewTaskAtTopOnFirstFetch(t *testing.T) {
 
 	sf := &SavedFilter{
 		Title:   "first-fetch-position",
-		Filters: &TaskCollection{Filter: "done = false"},
+		Filters: &TicketCollection{Filter: "done = false"},
 	}
 	require.NoError(t, sf.Create(s, u))
 
@@ -401,15 +401,15 @@ func TestSavedFilterNewTaskAtTopOnFirstFetch(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, exists)
 
-	// Position all currently matching tasks so the task created below is the only one
+	// Position all currently matching tickets so the ticket created below is the only one
 	// without a position row, as after the position cron ran.
-	require.NoError(t, RecalculateTaskPositions(s, view, u))
+	require.NoError(t, RecalculateTicketPositions(s, view, u))
 
-	task := &Task{Title: "new task matching the filter", ProjectID: 1}
-	require.NoError(t, task.Create(s, u))
+	ticket := &Ticket{Title: "new ticket matching the filter", ProjectID: 1}
+	require.NoError(t, ticket.Create(s, u))
 
-	fetchTaskIndex := func() int {
-		tc := &TaskCollection{
+	fetchTicketIndex := func() int {
+		tc := &TicketCollection{
 			ProjectID:     getProjectIDFromSavedFilterID(sf.ID),
 			ProjectViewID: view.ID,
 			SortBy:        []string{"position"},
@@ -417,24 +417,24 @@ func TestSavedFilterNewTaskAtTopOnFirstFetch(t *testing.T) {
 		}
 		result, _, _, err := tc.ReadAll(s, u, "", 1, 100)
 		require.NoError(t, err)
-		tasks, ok := result.([]*Task)
+		tickets, ok := result.([]*Ticket)
 		require.True(t, ok)
-		for i, tt := range tasks {
-			if tt.ID == task.ID {
+		for i, tt := range tickets {
+			if tt.ID == ticket.ID {
 				return i
 			}
 		}
-		t.Fatalf("task %d not found in filter results", task.ID)
+		t.Fatalf("ticket %d not found in filter results", ticket.ID)
 		return -1
 	}
 
-	first := fetchTaskIndex()
-	assert.Equal(t, 0, first, "newly matching task must be at the top on the first fetch")
-	assert.Equal(t, first, fetchTaskIndex(), "task order must not change between fetches")
+	first := fetchTicketIndex()
+	assert.Equal(t, 0, first, "newly matching ticket must be at the top on the first fetch")
+	assert.Equal(t, first, fetchTicketIndex(), "ticket order must not change between fetches")
 }
 
-// The heal must cover all matching tasks without a position, not just those on the fetched
-// page — otherwise tasks beyond the current page keep reordering until the cron runs.
+// The heal must cover all matching tickets without a position, not just those on the fetched
+// page — otherwise tickets beyond the current page keep reordering until the cron runs.
 func TestSavedFilterHealsPositionsBeyondFetchedPage(t *testing.T) {
 	db.LoadAndAssertFixtures(t)
 	s := db.NewSession()
@@ -444,7 +444,7 @@ func TestSavedFilterHealsPositionsBeyondFetchedPage(t *testing.T) {
 
 	sf := &SavedFilter{
 		Title:   "heal-all-pages",
-		Filters: &TaskCollection{Filter: "done = false"},
+		Filters: &TicketCollection{Filter: "done = false"},
 	}
 	require.NoError(t, sf.Create(s, u))
 
@@ -454,17 +454,17 @@ func TestSavedFilterHealsPositionsBeyondFetchedPage(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, exists)
 
-	require.NoError(t, RecalculateTaskPositions(s, view, u))
+	require.NoError(t, RecalculateTicketPositions(s, view, u))
 
-	newTasks := make([]*Task, 0, 3)
+	newTickets := make([]*Ticket, 0, 3)
 	for i := 0; i < 3; i++ {
-		task := &Task{Title: fmt.Sprintf("unpositioned task %d", i), ProjectID: 1}
-		require.NoError(t, task.Create(s, u))
-		newTasks = append(newTasks, task)
+		ticket := &Ticket{Title: fmt.Sprintf("unpositioned ticket %d", i), ProjectID: 1}
+		require.NoError(t, ticket.Create(s, u))
+		newTickets = append(newTickets, ticket)
 	}
 
-	// Fetch a single page smaller than the number of matching tasks
-	tc := &TaskCollection{
+	// Fetch a single page smaller than the number of matching tickets
+	tc := &TicketCollection{
 		ProjectID:     getProjectIDFromSavedFilterID(sf.ID),
 		ProjectViewID: view.ID,
 		SortBy:        []string{"position"},
@@ -473,10 +473,10 @@ func TestSavedFilterHealsPositionsBeyondFetchedPage(t *testing.T) {
 	_, _, _, err = tc.ReadAll(s, u, "", 1, 2)
 	require.NoError(t, err)
 
-	for _, task := range newTasks {
-		hasPosition, err := s.Where("task_id = ? AND project_view_id = ?", task.ID, view.ID).Exist(&TaskPosition{})
+	for _, ticket := range newTickets {
+		hasPosition, err := s.Where("ticket_id = ? AND project_view_id = ?", ticket.ID, view.ID).Exist(&TicketPosition{})
 		require.NoError(t, err)
 		assert.True(t, hasPosition,
-			"task %d must get a position row after one fetch, even when not on the fetched page", task.ID)
+			"ticket %d must get a position row after one fetch, even when not on the fetched page", ticket.ID)
 	}
 }

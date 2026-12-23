@@ -103,13 +103,13 @@ func getRouteGroupName(path string) (finalName string, filteredParts []string) {
 
 	finalName = strings.Join(filteredParts, "_")
 	switch finalName {
-	case "projects_tasks":
+	case "projects_tickets":
 		fallthrough
-	case "tasks_all":
-		return "tasks", []string{"tasks"}
-	case "projects_tasks_bulk":
-		// CollectRoutesForAPITokenUsage strips _bulk, filing this as group "tasks" + permission "create_bulk".
-		return "tasks_bulk", []string{"tasks_bulk"}
+	case "tickets_all":
+		return "tickets", []string{"tickets"}
+	case "projects_tickets_bulk":
+		// CollectRoutesForAPITokenUsage strips _bulk, filing this as group "tickets" + permission "create_bulk".
+		return "tickets_bulk", []string{"tickets_bulk"}
 	default:
 		return finalName, filteredParts
 	}
@@ -127,7 +127,7 @@ func getRouteDetail(route echo.RouteInfo) (method string, detail *RouteDetail) {
 		Method: route.Method,
 	}
 
-	// Check if path ends with a parameter (e.g., /:id, /:task, /:project)
+	// Check if path ends with a parameter (e.g., /:id, /:ticket, /:project)
 	pathParts := strings.Split(route.Path, "/")
 	lastPart := ""
 	if len(pathParts) > 0 {
@@ -179,43 +179,43 @@ func ensureAPITokenRoutesGroup(target map[string]APITokenRoute, group string) {
 // 2. HTTP method: GET, PUT, POST, DELETE matching CRUD semantics
 //
 // Standard CRUD routes have paths like:
-// - /projects, /tasks, /teams, /labels, /notifications, /webhooks, /filters, etc.
-// - /projects/:project, /tasks/:task, /teams/:team, etc.
+// - /projects, /tickets, /teams, /labels, /notifications, /webhooks, /filters, etc.
+// - /projects/:project, /tickets/:ticket, /teams/:team, etc.
 //
 // Non-CRUD routes have paths with additional segments or special paths like:
 // - /user/settings/email, /projects/:project/background, /backgrounds/unsplash/search
 func isStandardCRUDRoute(routeGroupName string, routeParts []string, _ string) bool {
 	// Standard CRUD resource groups that follow the WebHandler pattern
 	crudResources := map[string]bool{
-		"projects":             true,
-		"tasks":                true,
-		"teams":                true,
-		"labels":               true,
-		"filters":              true,
-		"notifications":        true,
-		"webhooks":             true,
-		"reactions":            true,
-		"shares":               true,
-		"buckets":              true,
-		"views":                true,
-		"assignees":            true,
-		"comments":             true,
-		"relations":            true,
-		"attachments":          true,
-		"time_entries":         true,
-		"projects_views":       true,
-		"projects_teams":       true,
-		"projects_users":       true,
-		"projects_shares":      true,
-		"projects_webhooks":    true,
-		"projects_buckets":     true,
-		"tasks_attachments":    true,
-		"tasks_assignees":      true,
-		"tasks_labels":         true,
-		"tasks_comments":       true,
-		"tasks_relations":      true,
-		"teams_members":        true,
-		"projects_views_tasks": true,
+		"projects":               true,
+		"tickets":                true,
+		"teams":                  true,
+		"labels":                 true,
+		"filters":                true,
+		"notifications":          true,
+		"webhooks":               true,
+		"reactions":              true,
+		"shares":                 true,
+		"buckets":                true,
+		"views":                  true,
+		"assignees":              true,
+		"comments":               true,
+		"relations":              true,
+		"attachments":            true,
+		"time_entries":           true,
+		"projects_views":         true,
+		"projects_teams":         true,
+		"projects_users":         true,
+		"projects_shares":        true,
+		"projects_webhooks":      true,
+		"projects_buckets":       true,
+		"tickets_attachments":    true,
+		"tickets_assignees":      true,
+		"tickets_labels":         true,
+		"tickets_comments":       true,
+		"tickets_relations":      true,
+		"teams_members":          true,
+		"projects_views_tickets": true,
 	}
 
 	// Check if this is a standard CRUD resource
@@ -292,8 +292,8 @@ func CollectRoutesForAPITokenUsage(route echo.RouteInfo, requiresJWT bool) {
 	// In Echo v5, we can no longer rely on route.Name containing "(*WebHandler)"
 	isCRUD := isStandardCRUDRoute(routeGroupName, routeParts, route.Method)
 
-	// Special case for task attachments which use custom handlers
-	isAttachmentRoute := routeGroupName == "tasks_attachments"
+	// Special case for ticket attachments which use custom handlers
+	isAttachmentRoute := routeGroupName == "tickets_attachments"
 
 	if !isCRUD && !isAttachmentRoute {
 		if len(routeParts) == 1 {
@@ -323,8 +323,8 @@ func CollectRoutesForAPITokenUsage(route echo.RouteInfo, requiresJWT bool) {
 		target[routeGroupName][method] = routeDetail
 	}
 
-	// Handle task attachments specially - they use custom handlers not WebHandler
-	if routeGroupName == "tasks_attachments" {
+	// Handle ticket attachments specially - they use custom handlers not WebHandler
+	if routeGroupName == "tickets_attachments" {
 		// PUT is upload (create), GET with :attachment param is download (read_one)
 		if route.Method == http.MethodPut {
 			target[routeGroupName]["create"] = &RouteDetail{
@@ -521,7 +521,7 @@ func GetAvailableAPIRoutesForToken(c *echo.Context) error {
 // Each permission is authoritative: the request is allowed only if the
 // stored (Path, Method) for that permission matches exactly. This closes
 // GHSA-v479-vf79-mg83 and the wider method/sub-resource confusion it
-// enabled. The one exception is the tasks.read_all quirk handled below.
+// enabled. The one exception is the tickets.read_all quirk handled below.
 // One (group, permission) pair can legitimately match both v1 and v2
 // routes; we walk apiTokenRoutes and apiTokenRoutesV2 in turn. On v2,
 // PATCH is accepted as an alias for the stored PUT on the same path
@@ -574,11 +574,11 @@ func tokenAuthorizesRoute(token *APIToken, path, method string) bool {
 					method == http.MethodPatch && rd.Path == path {
 					return true
 				}
-				// Two list endpoints share tasks.read_all but only one
+				// Two list endpoints share tickets.read_all but only one
 				// survives collection, so allow either explicitly.
-				if group == "tasks" && p == "read_all" && method == http.MethodGet &&
-					(path == "/api/v1/tasks" || path == "/api/v1/projects/:project/tasks" ||
-						path == "/api/v2/tasks" || path == "/api/v2/projects/:project/tasks") {
+				if group == "tickets" && p == "read_all" && method == http.MethodGet &&
+					(path == "/api/v1/tickets" || path == "/api/v1/projects/:project/tickets" ||
+						path == "/api/v2/tickets" || path == "/api/v2/projects/:project/tickets") {
 					return true
 				}
 			}
@@ -590,18 +590,18 @@ func tokenAuthorizesRoute(token *APIToken, path, method string) bool {
 
 // Unlisted routes ignore expand and need no expansion scopes.
 var expandScopeRoutes = map[string]bool{
-	"/api/v1/tasks":                                       true,
-	"/api/v1/tasks/:projecttask":                          true,
-	"/api/v1/projects/:project/tasks":                     true,
-	"/api/v1/projects/:project/tasks/by-index/:index":     true,
-	"/api/v1/projects/:project/views/:view/tasks":         true,
-	"/api/v1/projects/:project/views/:view/buckets":       true,
-	"/api/v2/tasks":                                       true,
-	"/api/v2/tasks/:task":                                 true,
-	"/api/v2/projects/:project/tasks":                     true,
-	"/api/v2/projects/:project/tasks/by-index/:index":     true,
-	"/api/v2/projects/:project/views/:view/tasks":         true,
-	"/api/v2/projects/:project/views/:view/buckets/tasks": true,
+	"/api/v1/tickets":                                       true,
+	"/api/v1/tickets/:projectticket":                        true,
+	"/api/v1/projects/:project/tickets":                     true,
+	"/api/v1/projects/:project/tickets/by-index/:index":     true,
+	"/api/v1/projects/:project/views/:view/tickets":         true,
+	"/api/v1/projects/:project/views/:view/buckets":         true,
+	"/api/v2/tickets":                                       true,
+	"/api/v2/tickets/:ticket":                               true,
+	"/api/v2/projects/:project/tickets":                     true,
+	"/api/v2/projects/:project/tickets/by-index/:index":     true,
+	"/api/v2/projects/:project/views/:view/tickets":         true,
+	"/api/v2/projects/:project/views/:view/buckets/tickets": true,
 }
 
 // ExpandScopeRoutes exposes the keys so pkg/webtests can assert they still match
@@ -615,20 +615,20 @@ func ExpandScopeRoutes() []string {
 }
 
 func requiredScopeForExpand(value string) (group, permission string, needsScope bool) {
-	switch TaskCollectionExpandable(value) {
-	case TaskCollectionExpandComments, TaskCollectionExpandCommentCount:
-		return "tasks_comments", "read_all", true
-	case TaskCollectionExpandReactions:
+	switch TicketCollectionExpandable(value) {
+	case TicketCollectionExpandComments, TicketCollectionExpandCommentCount:
+		return "tickets_comments", "read_all", true
+	case TicketCollectionExpandReactions:
 		return "reactions", "read_all", true
-	case TaskCollectionExpandTimeEntriesCount:
+	case TicketCollectionExpandTimeEntriesCount:
 		return "time_entries", "read_all", true
-	case TaskCollectionExpandSubtasks, TaskCollectionExpandBuckets, TaskCollectionExpandIsUnread:
+	case TicketCollectionExpandSubtickets, TicketCollectionExpandBuckets, TicketCollectionExpandIsUnread:
 		return "", "", false
 	}
 	return "", "", false
 }
 
-// Task scopes must not unlock embedded comments, reactions, or time entries (GHSA-9rg3-v78m-26q8).
+// Ticket scopes must not unlock embedded comments, reactions, or time entries (GHSA-9rg3-v78m-26q8).
 func expandScopesSatisfied(c *echo.Context, token *APIToken, path, method string) bool {
 	if method != http.MethodGet || !expandScopeRoutes[path] {
 		return true

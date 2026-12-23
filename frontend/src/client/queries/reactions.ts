@@ -4,7 +4,7 @@ import {
 	reactionsDelete,
 } from '@/client/generated'
 import type {
-	Task,
+	Ticket,
 	User,
 } from '@/client/generated'
 import {contextMutationOptions} from './contextMutation'
@@ -13,19 +13,19 @@ import {
 	mapCommentEverywhere,
 } from './comments'
 import {
-	taskKeys,
-	type TaskExpansion,
-	type TaskResponse,
-} from './tasks'
+	ticketKeys,
+	type TicketExpansion,
+	type TicketResponse,
+} from './tickets'
 
-export type ReactionUsers = NonNullable<Task['reactions']>
+export type ReactionUsers = NonNullable<Ticket['reactions']>
 type ReactionTarget = {
-	kind: 'tasks',
+	kind: 'tickets',
 	id: number,
 } | {
 	kind: 'comments',
 	id: number,
-	taskId: number,
+	ticketId: number,
 }
 export type ReactionInput = ReactionTarget & {
 	value: string,
@@ -33,7 +33,7 @@ export type ReactionInput = ReactionTarget & {
 	user: Pick<User, 'id' | 'name' | 'username'>,
 }
 
-// taskKeys.detail(id, expand) puts the expansion last.
+// ticketKeys.detail(id, expand) puts the expansion last.
 const DETAIL_KEY_EXPANSION = 3
 
 // Chips render in key order, so a toggled emoji keeps its slot instead of moving to the end.
@@ -69,17 +69,17 @@ export function setReactionMutationOptions() {
 				user: data?.user ?? input.user,
 			}
 			if (input.kind === 'comments') {
-				mapCommentEverywhere(client, input.taskId, input.id, comment => ({
+				mapCommentEverywhere(client, input.ticketId, input.id, comment => ({
 					...comment,
 					reactions: changeReaction(comment.reactions, reacted),
 				}))
 			}
-			if (input.kind === 'tasks') {
+			if (input.kind === 'tickets') {
 				// Reactions are expand-only, so patching a copy that never asked for them fakes a complete map.
-				for (const [key, cached] of client.getQueriesData<TaskResponse>({queryKey: taskKeys.details})) {
-					const expand = key[DETAIL_KEY_EXPANSION] as TaskExpansion | undefined
+				for (const [key, cached] of client.getQueriesData<TicketResponse>({queryKey: ticketKeys.details})) {
+					const expand = key[DETAIL_KEY_EXPANSION] as TicketExpansion | undefined
 					if (cached?.id !== input.id || !expand?.includes('reactions')) continue
-					client.setQueryData<TaskResponse>(key, {
+					client.setQueryData<TicketResponse>(key, {
 						...cached,
 						reactions: changeReaction(cached.reactions, reacted),
 					})
@@ -88,7 +88,7 @@ export function setReactionMutationOptions() {
 		},
 		onSettled: async (input, client) => {
 			if (input.kind !== 'comments') return
-			await client.invalidateQueries({queryKey: commentKeys.task(input.taskId)})
+			await client.invalidateQueries({queryKey: commentKeys.ticket(input.ticketId)})
 		},
 	})
 }

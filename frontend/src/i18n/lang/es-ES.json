@@ -71,7 +71,7 @@
 				"weekStartSunday": "Domingo",
 				"weekStartMonday": "Lunes",
 				"language": "Idioma",
-				"overdueTasksRemindersTime": "Hora de envío del correo electrónico de tareas pendientes",
+				"overdueTicketsRemindersTime": "Hora de envío del correo electrónico de tareas pendientes",
 				"filterUsedOnOverview": "Filtro guardado utilizado en la página de resumen"
 			},
 			"totp": {
@@ -236,7 +236,7 @@
 			"title": "Lista",
 			"add": "Añadir",
 			"empty": "Este proyecto está actualmente vacío.",
-			"editTask": "Editar Tarea"
+			"editTicket": "Editar Tarea"
 		},
 		"gantt": {
 			"title": "Gantt",
@@ -258,9 +258,9 @@
 			"doneBucketHintExtended": "Todas las tareas movidas al contenedor completado se marcarán como finalizadas automáticamente. Todas las tareas marcadas como finalizadas desde otro lugar también se moverán.",
 			"doneBucketSavedSuccess": "El contenedor completado se ha guardado correctamente.",
 			"deleteLast": "No puedes eliminar el último contenedor.",
-			"addTaskPlaceholder": "Introduce el nuevo título de la tarea…",
-			"addTask": "Añadir una tarea",
-			"addAnotherTask": "Añadir otra tarea",
+			"addTicketPlaceholder": "Introduce el nuevo título de la tarea…",
+			"addTicket": "Añadir una tarea",
+			"addAnotherTicket": "Añadir otra tarea",
 			"addBucketPlaceholder": "Introduzca el nuevo título del contenedor…",
 			"deleteHeaderBucket": "Eliminar el contenedor",
 			"deleteBucketText1": "¿Estás seguro de que quieres eliminar este contenedor?",
@@ -458,7 +458,7 @@
 			}
 		}
 	},
-	"task": {
+	"ticket": {
 		"createSuccess": "La tarea se ha creado con éxito.",
 		"doneSuccess": "La tarea fue marcada con éxito como realizada.",
 		"undoneSuccess": "La tarea fue marcada correctamente como incompleta.",
@@ -470,7 +470,7 @@
 			"overdue": "Mostrar tareas vencidas",
 			"fromuntil": "Tareas desde {from} hasta {until}",
 			"select": "Seleccionar un rango de fechas",
-			"noTasks": "Nada que hacer — ¡Que tenga un buen día!"
+			"noTickets": "Nada que hacer — ¡Que tenga un buen día!"
 		},
 		"detail": {
 			"chooseDueDate": "Clic aquí para establecer fecha de vencimiento",
@@ -502,7 +502,7 @@
 			"labels": "Etiquetas",
 			"percentDone": "Progreso",
 			"priority": "Prioridad",
-			"relatedTasks": "Tareas Relacionadas",
+			"relatedTickets": "Tareas Relacionadas",
 			"reminders": "Recordatorios",
 			"repeat": "Repetir",
 			"startDate": "Fecha de Inicio",
@@ -512,14 +512,14 @@
 		"subscription": {
 			"subscribedProject": "Actualmente estás suscrito a este proyecto y recibirás notificaciones de cambios.",
 			"notSubscribedProject": "No estás suscrito a este proyecto y no recibirás notificaciones de cambios.",
-			"subscribedTask": "Actualmente estás suscrito a esta tarea y recibirás notificaciones de cambios.",
-			"notSubscribedTask": "No estás suscrito a esta tarea y no recibirás notificaciones de cambios.",
+			"subscribedTicket": "Actualmente estás suscrito a esta tarea y recibirás notificaciones de cambios.",
+			"notSubscribedTicket": "No estás suscrito a esta tarea y no recibirás notificaciones de cambios.",
 			"subscribe": "Suscribirse",
 			"unsubscribe": "Desuscribirse",
 			"subscribeSuccessProject": "Ahora estás suscrito a este proyecto",
 			"unsubscribeSuccessProject": "Ya no estás suscrito a este proyecto",
-			"subscribeSuccessTask": "Ahora estás suscrito a esta tarea",
-			"unsubscribeSuccessTask": "Ya no estás suscrito a esta tarea"
+			"subscribeSuccessTicket": "Ahora estás suscrito a esta tarea",
+			"unsubscribeSuccessTicket": "Ya no estás suscrito a esta tarea"
 		},
 		"attachment": {
 			"title": "Adjuntos",
@@ -586,10 +586,10 @@
 			"delete": "Eliminar Relación de Tarea",
 			"deleteText1": "¿Está seguro que desea eliminar esta relación de la tarea?",
 			"select": "Selecciona un tipo de relación",
-			"taskRequired": "Por favor, seleccione una tarea o introduzca una nueva.",
+			"ticketRequired": "Por favor, seleccione una tarea o introduzca una nueva.",
 			"kinds": {
-				"subtask": "Subtarea | Subtareas",
-				"parenttask": "Tarea Padre | Tareas Padre",
+				"subticket": "Subtarea | Subtareas",
+				"parentticket": "Tarea Padre | Tareas Padre",
 				"related": "Tarea Relacionada | Tareas Relacionadas",
 				"duplicateof": "Duplicado De | Duplicados De",
 				"duplicates": "Duplica | Duplica",
@@ -702,7 +702,7 @@
 		"toggleMenu": "Alternar El Menú",
 		"quickSearch": "Abrir la barra de búsqueda/acción rápida",
 		"then": "después",
-		"task": {
+		"ticket": {
 			"title": "Página de Tarea",
 			"done": "Marcar tarea como hecha / no hecha",
 			"assign": "Asignar esta tarea a un usuario",
@@ -763,16 +763,16 @@
 	"quickActions": {
 		"commands": "Comandos",
 		"placeholder": "Escriba un comando o búsqueda…",
-		"tasks": "Tareas",
+		"tickets": "Tareas",
 		"projects": "Proyectos",
 		"teams": "Equipos",
 		"newProject": "Introduzca el título del nuevo proyecto…",
-		"newTask": "Introduzca el título de la nueva tarea…",
+		"newTicket": "Introduzca el título de la nueva tarea…",
 		"newTeam": "Introduzca el nombre del nuevo equipo…",
-		"createTask": "Crea una tarea en el proyecto actual ({title})",
+		"createTicket": "Crea una tarea en el proyecto actual ({title})",
 		"createProject": "Crear un proyecto",
 		"cmds": {
-			"newTask": "Nueva tarea",
+			"newTicket": "Nueva tarea",
 			"newProject": "Nuevo proyecto",
 			"newTeam": "Nuevo equipo"
 		}

@@ -30,14 +30,14 @@ import (
 )
 
 type attachmentUploadResult struct {
-	Success []*TaskAttachment `json:"success"`
+	Success []*TicketAttachment `json:"success"`
 	Errors  []struct {
 		Message string `json:"message"`
 	} `json:"errors"`
 }
 
-// UploadTaskAttachment uploads the file at path as an attachment to a task.
-func (c *Client) UploadTaskAttachment(ctx context.Context, taskID int64, path string) (*TaskAttachment, error) {
+// UploadTicketAttachment uploads the file at path as an attachment to a ticket.
+func (c *Client) UploadTicketAttachment(ctx context.Context, ticketID int64, path string) (*TicketAttachment, error) {
 	f, err := os.Open(path)
 	if err != nil {
 		return nil, output.Wrap(output.CodeValidation, err, "open %s: %v", path, err)
@@ -57,7 +57,7 @@ func (c *Client) UploadTaskAttachment(ctx context.Context, taskID int64, path st
 		return nil, err
 	}
 
-	apiPath := fmt.Sprintf("/tasks/%d/attachments", taskID)
+	apiPath := fmt.Sprintf("/tickets/%d/attachments", ticketID)
 	var res attachmentUploadResult
 	if err := c.send(ctx, "POST", apiPath, nil, &body, mw.FormDataContentType(), &res); err != nil {
 		return nil, err

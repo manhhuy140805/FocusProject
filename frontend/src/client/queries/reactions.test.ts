@@ -6,10 +6,10 @@ import {
 } from 'vitest'
 import {QueryClient} from '@tanstack/vue-query'
 import {
-	normalizeTask,
-	taskKeys,
-	type TaskResponse,
-} from './tasks'
+	normalizeTicket,
+	ticketKeys,
+	type TicketResponse,
+} from './tickets'
 import {setReactionMutationOptions} from './reactions'
 import {commentKeys} from './comments'
 import {error} from '@/message'
@@ -30,15 +30,15 @@ beforeEach(() => {
 })
 
 function expandedDetail(id: number) {
-	return taskKeys.detail(id, ['reactions'])
+	return ticketKeys.detail(id, ['reactions'])
 }
 
 function cachedReactions(id: number) {
-	return client.getQueryData<TaskResponse>(expandedDetail(id))?.reactions ?? {}
+	return client.getQueryData<TicketResponse>(expandedDetail(id))?.reactions ?? {}
 }
 
 it('adds only the current user and preserves other reactions', async () => {
-	client.setQueryData(expandedDetail(1), normalizeTask({
+	client.setQueryData(expandedDetail(1), normalizeTicket({
 		id: 1,
 		reactions: {
 			'👍': [{id: 2}],
@@ -53,7 +53,7 @@ it('adds only the current user and preserves other reactions', async () => {
 		},
 	}})
 	await client.getMutationCache().build(client, setReactionMutationOptions()).execute({
-		kind: 'tasks',
+		kind: 'tickets',
 		id: 1,
 		value: '👍',
 		remove: false,
@@ -64,7 +64,7 @@ it('adds only the current user and preserves other reactions', async () => {
 	})
 	expect(sdk.reactionsCreate).toHaveBeenCalledWith({
 		path: {
-			entitykind: 'tasks',
+			entitykind: 'tickets',
 			entityid: 1,
 		},
 		body: {value: '👍'},
@@ -82,13 +82,13 @@ it('adds only the current user and preserves other reactions', async () => {
 })
 
 it('removes only the caller and leaves unmounted details absent', async () => {
-	client.setQueryData(expandedDetail(1), normalizeTask({
+	client.setQueryData(expandedDetail(1), normalizeTicket({
 		id: 1,
 		reactions: {'👍': [{id: 1}, {id: 2}]},
 	}))
 	sdk.reactionsDelete.mockResolvedValue({data: undefined})
 	await client.getMutationCache().build(client, setReactionMutationOptions()).execute({
-		kind: 'tasks',
+		kind: 'tickets',
 		id: 1,
 		value: '👍',
 		remove: true,
@@ -96,7 +96,7 @@ it('removes only the caller and leaves unmounted details absent', async () => {
 	})
 	expect(sdk.reactionsDelete).toHaveBeenCalledWith({
 		path: {
-			entitykind: 'tasks',
+			entitykind: 'tickets',
 			entityid: 1,
 		},
 		body: {value: '👍'},
@@ -104,7 +104,7 @@ it('removes only the caller and leaves unmounted details absent', async () => {
 	expect(client.getQueryData(expandedDetail(1))).toMatchObject({reactions: {'👍': [{id: 2}]}})
 	const count = client.getQueryCache().getAll().length
 	await client.getMutationCache().build(client, setReactionMutationOptions()).execute({
-		kind: 'tasks',
+		kind: 'tickets',
 		id: 99,
 		value: '👍',
 		remove: true,
@@ -114,7 +114,7 @@ it('removes only the caller and leaves unmounted details absent', async () => {
 })
 
 it('keeps the emoji order stable when toggling an existing reaction', async () => {
-	client.setQueryData(expandedDetail(1), normalizeTask({
+	client.setQueryData(expandedDetail(1), normalizeTicket({
 		id: 1,
 		reactions: {
 			'🎉': [{id: 3}],
@@ -125,7 +125,7 @@ it('keeps the emoji order stable when toggling an existing reaction', async () =
 	sdk.reactionsDelete.mockResolvedValue({data: undefined})
 	sdk.reactionsCreate.mockResolvedValue({data: {value: '👍'}})
 	await client.getMutationCache().build(client, setReactionMutationOptions()).execute({
-		kind: 'tasks',
+		kind: 'tickets',
 		id: 1,
 		value: '👍',
 		remove: true,
@@ -134,7 +134,7 @@ it('keeps the emoji order stable when toggling an existing reaction', async () =
 	expect(Object.keys(cachedReactions(1))).toEqual(['🎉', '👍', '❤️'])
 	expect(cachedReactions(1)['👍']).toEqual([{id: 2}])
 	await client.getMutationCache().build(client, setReactionMutationOptions()).execute({
-		kind: 'tasks',
+		kind: 'tickets',
 		id: 1,
 		value: '👍',
 		remove: false,
@@ -145,46 +145,46 @@ it('keeps the emoji order stable when toggling an existing reaction', async () =
 })
 
 it('patches only the copies that expanded reactions', async () => {
-	const task = normalizeTask({
+	const ticket = normalizeTicket({
 		id: 1,
 		reactions: {'👍': [{id: 2}]},
 	})
-	client.setQueryData(expandedDetail(1), task)
-	client.setQueryData(taskKeys.detail(1), task)
-	client.setQueryData(taskKeys.allList({project: 1}), [task])
+	client.setQueryData(expandedDetail(1), ticket)
+	client.setQueryData(ticketKeys.detail(1), ticket)
+	client.setQueryData(ticketKeys.allList({project: 1}), [ticket])
 	sdk.reactionsCreate.mockResolvedValue({data: {
 		value: '👍',
 		user: {id: 1},
 	}})
 	await client.getMutationCache().build(client, setReactionMutationOptions()).execute({
-		kind: 'tasks',
+		kind: 'tickets',
 		id: 1,
 		value: '👍',
 		remove: false,
 		user: {id: 1},
 	})
 	expect(cachedReactions(1)).toEqual({'👍': [{id: 2}, {id: 1}]})
-	expect(client.getQueryData(taskKeys.detail(1))).toBe(task)
-	expect(client.getQueryData<TaskResponse[]>(taskKeys.allList({project: 1}))?.[0]).toBe(task)
+	expect(client.getQueryData(ticketKeys.detail(1))).toBe(ticket)
+	expect(client.getQueryData<TicketResponse[]>(ticketKeys.allList({project: 1}))?.[0]).toBe(ticket)
 	expect(client.getQueryState(expandedDetail(1))?.isInvalidated).toBe(false)
-	expect(client.getQueryState(taskKeys.detail(1))?.isInvalidated).toBe(false)
-	expect(client.getQueryState(taskKeys.allList({project: 1}))?.isInvalidated).toBe(false)
+	expect(client.getQueryState(ticketKeys.detail(1))?.isInvalidated).toBe(false)
+	expect(client.getQueryState(ticketKeys.allList({project: 1}))?.isInvalidated).toBe(false)
 })
 
-it('leaves task caches untouched for a comment reaction', async () => {
-	const task = normalizeTask({
+it('leaves ticket caches untouched for a comment reaction', async () => {
+	const ticket = normalizeTicket({
 		id: 1,
 		reactions: {'👍': [{id: 2}]},
 	})
-	client.setQueryData(taskKeys.detail(1), task)
-	client.setQueryData(taskKeys.allList({project: 1}), [task])
+	client.setQueryData(ticketKeys.detail(1), ticket)
+	client.setQueryData(ticketKeys.allList({project: 1}), [ticket])
 	sdk.reactionsCreate.mockResolvedValue({data: {
 		value: '👍',
 		user: {id: 1},
 	}})
 	await client.getMutationCache().build(client, setReactionMutationOptions()).execute({
 		kind: 'comments',
-		taskId: 1,
+		ticketId: 1,
 		id: 1,
 		value: '👍',
 		remove: false,
@@ -197,30 +197,30 @@ it('leaves task caches untouched for a comment reaction', async () => {
 		},
 		body: {value: '👍'},
 	})
-	expect(client.getQueryData(taskKeys.detail(1))).toBe(task)
-	expect(client.getQueryState(taskKeys.detail(1))?.isInvalidated).toBe(false)
-	expect(client.getQueryState(taskKeys.allList({project: 1}))?.isInvalidated).toBe(false)
+	expect(client.getQueryData(ticketKeys.detail(1))).toBe(ticket)
+	expect(client.getQueryState(ticketKeys.detail(1))?.isInvalidated).toBe(false)
+	expect(client.getQueryState(ticketKeys.allList({project: 1}))?.isInvalidated).toBe(false)
 })
 
 it('keeps the cache and toasts once when the request fails', async () => {
-	const task = normalizeTask({
+	const ticket = normalizeTicket({
 		id: 1,
 		reactions: {'👍': [{id: 2}]},
 	})
-	client.setQueryData(expandedDetail(1), task)
+	client.setQueryData(expandedDetail(1), ticket)
 	sdk.reactionsCreate.mockRejectedValue(new Error('nope'))
 	await expect(client.getMutationCache().build(client, setReactionMutationOptions()).execute({
-		kind: 'tasks',
+		kind: 'tickets',
 		id: 1,
 		value: '👍',
 		remove: false,
 		user: {id: 1},
 	})).rejects.toThrow('nope')
-	expect(client.getQueryData(expandedDetail(1))).toBe(task)
+	expect(client.getQueryData(expandedDetail(1))).toBe(ticket)
 	expect(error).toHaveBeenCalledTimes(1)
 })
 
-it('patches every cached comment page without staling the task lists', async () => {
+it('patches every cached comment page without staling the ticket lists', async () => {
 	for (const order of ['asc', 'desc'] as const) client.setQueryData(commentKeys.page(1, order, 1), {
 		items: [{
 			id: 2,
@@ -232,8 +232,8 @@ it('patches every cached comment page without staling the task lists', async () 
 		per_page: 50,
 		page: 1,
 	})
-	client.setQueryData(taskKeys.detail(1), normalizeTask({id: 1}))
-	client.setQueryData(taskKeys.list({project: 1, view: 1}), {
+	client.setQueryData(ticketKeys.detail(1), normalizeTicket({id: 1}))
+	client.setQueryData(ticketKeys.list({project: 1, view: 1}), {
 		items: [],
 		total: 0,
 		total_pages: 0,
@@ -247,7 +247,7 @@ it('patches every cached comment page without staling the task lists', async () 
 	}})
 	await client.getMutationCache().build(client, setReactionMutationOptions()).execute({
 		kind: 'comments',
-		taskId: 1,
+		ticketId: 1,
 		id: 2,
 		value: '👍',
 		remove: false,
@@ -262,7 +262,7 @@ it('patches every cached comment page without staling the task lists', async () 
 		})
 		expect(client.getQueryState(commentKeys.page(1, order, 1))?.isInvalidated).toBe(true)
 	}
-	expect(client.getQueryState(taskKeys.detail(1))?.isInvalidated).toBe(false)
-	expect(client.getQueryState(taskKeys.list({project: 1, view: 1}))?.isInvalidated).toBe(false)
+	expect(client.getQueryState(ticketKeys.detail(1))?.isInvalidated).toBe(false)
+	expect(client.getQueryState(ticketKeys.list({project: 1, view: 1}))?.isInvalidated).toBe(false)
 	expect(client.getQueryCache().getAll()).toHaveLength(count)
 })

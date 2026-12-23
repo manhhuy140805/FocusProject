@@ -49,7 +49,7 @@ func unsupportedFilter(format string, args ...any) error {
 
 // calendarFilter is the part of RFC 4791 §9.7 that VTODO clients send.
 type calendarFilter struct {
-	// All must match; without any every task does.
+	// All must match; without any every ticket does.
 	todos []todoFilter
 	// Set by a comp-filter asking for a component no object holds, e.g. VEVENT.
 	matchesNothing bool
@@ -280,7 +280,7 @@ func asciiUpper(s string) string {
 	}, s)
 }
 
-func (f calendarFilter) matches(r *taskResource) bool {
+func (f calendarFilter) matches(r *ticketResource) bool {
 	if f.matchesNothing {
 		return false
 	}
@@ -294,7 +294,7 @@ func (f calendarFilter) matches(r *taskResource) bool {
 }
 
 func (f todoFilter) matches(q *queryCandidate) bool {
-	if f.timeRange != nil && !caldavpkg.TaskDates(q.resource.task).Overlaps(f.timeRange.start, f.timeRange.end) {
+	if f.timeRange != nil && !caldavpkg.TicketDates(q.resource.ticket).Overlaps(f.timeRange.start, f.timeRange.end) {
 		return false
 	}
 	if len(f.props) == 0 {
@@ -325,7 +325,7 @@ func (f propFilter) matches(q *queryCandidate) bool {
 
 // queryCandidate parses the rendered VTODO only once a prop-filter asks for it.
 type queryCandidate struct {
-	resource *taskResource
+	resource *ticketResource
 	parsed   bool
 	// nil if the rendering does not parse.
 	props []ics.BaseProperty

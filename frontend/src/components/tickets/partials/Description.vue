@@ -1,0 +1,305 @@
+<template>
+	<div
+		class="ticket-description"
+		:class="{'d-print-none': isEmpty, 'is-read-only': !canWrite}"
+	>
+		<h2 class="ticket-section-title description-heading">
+			<span class="icon is-grey">
+				<Icon icon="align-left" />
+			</span>
+			<span class="description-heading__label">{{ $t('ticket.attributes.description') }}</span>
+			<CustomTransition name="fade">
+				<span
+					v-if="saveState === 'saving'"
+					class="save-indicator is-small is-inline-flex is-saving"
+					aria-hidden="true"
+				>
+					<span class="loader is-inline-block mie-2" />
+					{{ $t('misc.saving') }}
+				</span>
+				<span
+					v-else-if="saveState === 'saved'"
+					class="save-indicator is-small has-text-success is-saved"
+					aria-hidden="true"
+				>
+					<Icon icon="check" />
+					{{ $t('misc.saved') }}
+				</span>
+			</CustomTransition>
+		</h2>
+		<!-- Outside the h2 so the heading keeps a stable accessible name -->
+		<span
+			class="is-sr-only"
+			role="status"
+			aria-live="polite"
+		>{{ saveStateAnnouncement }}</span>
+		<Editor
+			v-model="description"
+			class="tiptap__ticket-description"
+			:is-edit-enabled="canWrite"
+			:upload-callback="uploadCallback"
+			:placeholder="$t('ticket.description.placeholder')"
+			:show-save="true"
+			edit-shortcut="KeyE"
+			:enable-discard-shortcut="true"
+			:enable-mentions="true"
+			:project-id="modelValue.project_id"
+			:storage-key="descriptionStorageKey"
+			@update:modelValue="saveWithDelay"
+			@save="save"
+		/>
+	</div>
+</template>
+
+<script setup lang="ts">
+import {ref, computed, watch, onBeforeUnmount} from 'vue'
+import {onBeforeRouteLeave} from 'vue-router'
+import {useI18n} from 'vue-i18n'
+
+import CustomTransition from '@/components/misc/CustomTransition.vue'
+import Editor from '@/components/input/AsyncEditor'
+
+import { clearEditorDraft } from '@/helpers/editorDraftStorage'
+import { isEditorContentEmpty } from '@/helpers/editorContentEmpty'
+import {generateAttachmentUrl} from '@/helpers/attachments'
+import type {Ticket as ITicket} from '@/client/generated'
+import {useUploadAttachmentsMutation} from '@/client/queries/attachments'
+import {useUpdateTicketMutation} from '@/client/queries/ticketMutations'
+
+const props = defineProps<{
+	modelValue: ITicket,
+	canWrite: boolean,
+}>()
+
+const emit = defineEmits<{
+	'update:modelValue': [value: ITicket]
+}>()
+
+const description = ref<string>('')
+const hasChanges = ref(false)
+watch(
+	() => [props.modelValue.id, props.modelValue.description] as const,
+	([id, value], previous) => {
+		if (id === previous?.[0] && hasChanges.value) return
+		description.value = value ?? ''
+		hasChanges.value = false
+	},
+	{immediate: true},
+)
+
+const saved = ref(false)
+const saving = ref(false)
+
+const updateTicket = useUpdateTicketMutation()
+
+const {t} = useI18n({useScope: 'global'})
+
+const changeTimeout = ref<ReturnType<typeof setTimeout> | null>(null)
+const savedTimeout = ref<ReturnType<typeof setTimeout> | null>(null)
+const dwellTimeout = ref<ReturnType<typeof setTimeout> | null>(null)
+
+// Saves resolve faster than "Saving…" can be read, and aria-live coalesces it away, so hold it a floor.
+const MIN_SAVING_DWELL = 500
+const dwelling = ref(false)
+
+watch(saving, isSaving => {
+	if (!isSaving) {
+		return
+	}
+
+	dwelling.value = true
+	if (dwellTimeout.value !== null) {
+		clearTimeout(dwellTimeout.value)
+	}
+	dwellTimeout.value = setTimeout(() => {
+		dwelling.value = false
+	}, MIN_SAVING_DWELL)
+})
+
+const saveState = computed(() => {
+	if (saving.value || dwelling.value) {
+		return 'saving'
+	}
+
+	if (saved.value) {
+		return 'saved'
+	}
+
+	return ''
+})
+
+// Runs from when "Saved!" reaches the screen, not from the response the floor may have delayed.
+watch(saveState, state => {
+	if (savedTimeout.value !== null) {
+		clearTimeout(savedTimeout.value)
+	}
+
+	if (state !== 'saved') {
+		return
+	}
+
+	savedTimeout.value = setTimeout(() => {
+		saved.value = false
+	}, 2000)
+})
+
+const saveStateAnnouncement = computed(() => {
+	if (saveState.value === 'saving') {
+		return t('misc.saving')
+	}
+
+	if (saveState.value === 'saved') {
+		return t('misc.saved')
+	}
+
+	return ''
+})
+
+const descriptionStorageKey = computed(() => `ticket-description-${props.modelValue.id}`)
+
+const isEmpty = computed(() => isEditorContentEmpty(description.value))
+
+async function saveWithDelay() {
+	if (description.value === props.modelValue.description) {
+		hasChanges.value = false
+		if (changeTimeout.value !== null) {
+			clearTimeout(changeTimeout.value)
+		}
+		return
+	}
+
+	hasChanges.value = true
+	if (changeTimeout.value !== null) {
+		clearTimeout(changeTimeout.value)
+	}
+
+	changeTimeout.value = setTimeout(async () => {
+		await save()
+	}, 5000)
+}
+
+onBeforeUnmount(async () => {
+	await save() // Save before unmounting to handle modal race condition
+	if (changeTimeout.value !== null) {
+		clearTimeout(changeTimeout.value)
+	}
+	if (savedTimeout.value !== null) {
+		clearTimeout(savedTimeout.value)
+	}
+	if (dwellTimeout.value !== null) {
+		clearTimeout(dwellTimeout.value)
+	}
+})
+
+onBeforeRouteLeave(() => save())
+
+async function save() {
+	if (!hasChanges.value) {
+		return
+	}
+
+	hasChanges.value = false
+	if (changeTimeout.value !== null) {
+		clearTimeout(changeTimeout.value)
+	}
+	saved.value = false
+	saving.value = true
+
+	try {
+		const updated = await updateTicket.mutateAsync({
+			...props.modelValue,
+			id: props.modelValue.id!,
+			description: description.value,
+		})
+		emit('update:modelValue', updated)
+
+		// Clear draft from localStorage when saved successfully
+		clearEditorDraft(descriptionStorageKey.value)
+
+		saved.value = true
+	} catch (error) {
+		// If the ticket was deleted (404), silently skip saving
+		if ((error as {status?: number} | null)?.status === 404) {
+			return
+		}
+		hasChanges.value = true
+		// Re-throw other errors
+		throw error
+	} finally {
+		saving.value = false
+	}
+}
+
+// the editor toasts the rejection itself, a mutation toast would duplicate it
+const uploadAttachments = useUploadAttachmentsMutation(() => false)
+
+function uploadCallback(files: File[] | FileList): Promise<string[]> {
+	const ticketId = props.modelValue.id!
+	return Promise.all(Array.from(files).map(async file => {
+		const result = await uploadAttachments.mutateAsync({
+			ticketId,
+			files: [file],
+		})
+		const [uploaded] = result.success ?? []
+		// forwarded verbatim: the editor's toast translates the error code, which a rewrapped message would lose
+		if (uploaded?.id === undefined) throw result.errors?.[0] ?? new Error('Attachment upload returned no file')
+		return generateAttachmentUrl(ticketId, uploaded.id)
+	}))
+}
+</script>
+
+<style lang="scss" scoped>
+.ticket-description {
+	padding-block: .25rem 1rem;
+	border-block-start: 1px solid transparent;
+	transition: border-color $transition;
+
+	// OpenProject-style reading density: 15px body text at 1.5 line height.
+	:deep(.tiptap__editor) {
+		font-size: .9375rem;
+		line-height: 1.5;
+	}
+
+	// The read view stays flat; editing gets a visible frame so the two modes never blur together.
+	&:has(.tiptap__wrapper-is-editing) {
+		border-block-start-color: var(--border-subtle);
+	}
+}
+
+.description-heading {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: .5rem;
+}
+
+.description-heading__label {
+	flex: 0 1 auto;
+}
+
+.save-indicator {
+	display: inline-flex;
+	align-items: center;
+	gap: .25rem;
+	padding: .05rem .5rem;
+	border: 1px solid var(--border-subtle);
+	border-radius: 100px;
+	background: var(--surface-elevated);
+	color: var(--text-secondary);
+	font-size: .75rem;
+	font-weight: 400;
+	line-height: 1.6;
+
+	&.is-saved {
+		border-color: color-mix(in srgb, var(--status-success) 40%, var(--border-subtle));
+		background: color-mix(in srgb, var(--status-success) 10%, var(--surface-elevated));
+		color: var(--status-success);
+	}
+}
+
+.tiptap__ticket-description {
+	// The exact amount of pixels we need to make the description icon align with the buttons and the form inside the editor.
+	// The icon is not exactly the same length on all sides so we need to hack our way around it.
+	margin-inline-start: 4px;
+}
+</style>

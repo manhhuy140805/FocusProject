@@ -23,15 +23,15 @@ import (
 	"code.vikunja.io/api/pkg/models"
 )
 
-func TaskETag(t *models.Task) string {
+func TicketETag(t *models.Ticket) string {
 	return `"` + strconv.FormatInt(t.ID, 10) + `-` + strconv.FormatInt(t.Updated.Unix(), 10) + `"`
 }
 
 // The ctag and sync-token derive from this, so a purge must move it too.
-func CalendarETag(p *models.Project, tasksUpdated time.Time) string {
+func CalendarETag(p *models.Project, ticketsUpdated time.Time) string {
 	latest := p.Updated
-	if tasksUpdated.After(latest) {
-		latest = tasksUpdated
+	if ticketsUpdated.After(latest) {
+		latest = ticketsUpdated
 	}
 
 	etag := strconv.FormatInt(p.ID, 10) + "-" + strconv.FormatInt(latest.Unix(), 10)
@@ -41,14 +41,14 @@ func CalendarETag(p *models.Project, tasksUpdated time.Time) string {
 	return `"` + etag + `"`
 }
 
-func RenderTask(t *models.Task) string {
-	return RenderCalendar(&models.Project{}, []*models.Task{t})
+func RenderTicket(t *models.Ticket) string {
+	return RenderCalendar(&models.Project{}, []*models.Ticket{t})
 }
 
-func RenderCalendar(p *models.Project, tasks []*models.Task) string {
-	withComments := make([]*models.TaskWithComments, 0, len(tasks))
-	for _, t := range tasks {
-		withComments = append(withComments, &models.TaskWithComments{Task: *t})
+func RenderCalendar(p *models.Project, tickets []*models.Ticket) string {
+	withComments := make([]*models.TicketWithComments, 0, len(tickets))
+	for _, t := range tickets {
+		withComments = append(withComments, &models.TicketWithComments{Ticket: *t})
 	}
-	return GetCaldavTodosForTasks(&models.ProjectWithTasksAndBuckets{Project: *p}, withComments)
+	return GetCaldavTodosForTickets(&models.ProjectWithTicketsAndBuckets{Project: *p}, withComments)
 }

@@ -54,7 +54,7 @@ import {
 	setProjectSubscriptionMutationOptions,
 	updateProjectMutationOptions,
 } from './projects'
-import {taskKeys} from './tasks'
+import {ticketKeys} from './tickets'
 import {deleteProjectMutationOptions} from './trash'
 import {ApiError} from '@/client/problem'
 import {error} from '@/message'
@@ -648,13 +648,13 @@ describe('project drafts and cache mutations', () => {
 		expect(queryClient.getQueryData(projectKeys.detail(9))).toBeUndefined()
 	})
 
-	it('patches the subscription into the cached project and marks sub projects and tasks stale without refetching the list', async () => {
+	it('patches the subscription into the cached project and marks sub projects and tickets stale without refetching the list', async () => {
 		const cached = serverProject({id: 1})
 		const child = serverProject({id: 2, parent_project_id: 1})
 		queryClient.setQueryData(listKey, {projects: [cached, child], favoriteProject: null, savedFilterProjects: []})
 		queryClient.setQueryData(projectKeys.detail(1), cached)
 		queryClient.setQueryData(projectKeys.detail(2), child)
-		queryClient.setQueryData(taskKeys.detail(5), {id: 5})
+		queryClient.setQueryData(ticketKeys.detail(5), {id: 5})
 		const subscription = {id: 7, entity: 'project', entity_id: 1} as const
 		sdk.subscriptionsCreate.mockResolvedValue({data: subscription})
 
@@ -666,7 +666,7 @@ describe('project drafts and cache mutations', () => {
 		expect(queryClient.getQueryState(listKey)?.isInvalidated).toBe(true)
 		expect(queryClient.getQueryState(projectKeys.detail(1))?.isInvalidated).toBe(true)
 		expect(queryClient.getQueryState(projectKeys.detail(2))?.isInvalidated).toBe(true)
-		expect(queryClient.getQueryState(taskKeys.detail(5))?.isInvalidated).toBe(true)
+		expect(queryClient.getQueryState(ticketKeys.detail(5))?.isInvalidated).toBe(true)
 		expect(sdk.projectsList).not.toHaveBeenCalled()
 
 		sdk.subscriptionsDelete.mockResolvedValue({data: undefined})

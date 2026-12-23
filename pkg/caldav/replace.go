@@ -25,8 +25,8 @@ import (
 )
 
 // A PUT replaces what the renderer writes, absent fields included; RRULE is never parsed, so recurrence stays server-owned.
-// A task needs a title, so an absent SUMMARY keeps the stored one, as on main.
-func replaceOwnedFields(stored *models.Task, parsed *ParsedTodo) {
+// A ticket needs a title, so an absent SUMMARY keeps the stored one, as on main.
+func replaceOwnedFields(stored *models.Ticket, parsed *ParsedTodo) {
 	if parsed.Title != "" {
 		stored.Title = parsed.Title
 	}
@@ -48,15 +48,15 @@ func replaceOwnedFields(stored *models.Task, parsed *ParsedTodo) {
 	stored.Reminders = parsed.Reminders
 }
 
-// CHILD lines only mirror the children's PARENT lines, which clients often send alone, so subtasks are replaced only when named.
-func ownedRelations(parsed *models.Task) map[models.RelationKind][]string {
+// CHILD lines only mirror the children's PARENT lines, which clients often send alone, so subtickets are replaced only when named.
+func ownedRelations(parsed *models.Ticket) map[models.RelationKind][]string {
 	owned := map[models.RelationKind][]string{
-		models.RelationKindParenttask: {},
+		models.RelationKindParentticket: {},
 	}
-	for kind, tasks := range parsed.RelatedTasks {
-		uids := make([]string, 0, len(tasks))
-		for _, task := range tasks {
-			uids = append(uids, task.UID)
+	for kind, tickets := range parsed.RelatedTickets {
+		uids := make([]string, 0, len(tickets))
+		for _, ticket := range tickets {
+			uids = append(uids, ticket.UID)
 		}
 		owned[kind] = uids
 	}

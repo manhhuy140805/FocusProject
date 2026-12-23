@@ -31,49 +31,49 @@
 								#
 							</FancyCheckbox>
 							<FancyCheckbox v-model="activeColumns.done">
-								{{ $t('task.attributes.done') }}
+								{{ $t('ticket.attributes.done') }}
 							</FancyCheckbox>
 							<FancyCheckbox v-model="activeColumns.project">
-								{{ $t('task.attributes.project') }}
+								{{ $t('ticket.attributes.project') }}
 							</FancyCheckbox>
 							<FancyCheckbox v-model="activeColumns.title">
-								{{ $t('task.attributes.title') }}
+								{{ $t('ticket.attributes.title') }}
 							</FancyCheckbox>
 							<FancyCheckbox v-model="activeColumns.priority">
-								{{ $t('task.attributes.priority') }}
+								{{ $t('ticket.attributes.priority') }}
 							</FancyCheckbox>
 							<FancyCheckbox v-model="activeColumns.labels">
-								{{ $t('task.attributes.labels') }}
+								{{ $t('ticket.attributes.labels') }}
 							</FancyCheckbox>
 							<FancyCheckbox v-model="activeColumns.assignees">
-								{{ $t('task.attributes.assignees') }}
+								{{ $t('ticket.attributes.assignees') }}
 							</FancyCheckbox>
 							<FancyCheckbox v-model="activeColumns.commentCount">
-								{{ $t('task.attributes.commentCount') }}
+								{{ $t('ticket.attributes.commentCount') }}
 							</FancyCheckbox>
 							<FancyCheckbox v-model="activeColumns.dueDate">
-								{{ $t('task.attributes.dueDate') }}
+								{{ $t('ticket.attributes.dueDate') }}
 							</FancyCheckbox>
 							<FancyCheckbox v-model="activeColumns.startDate">
-								{{ $t('task.attributes.startDate') }}
+								{{ $t('ticket.attributes.startDate') }}
 							</FancyCheckbox>
 							<FancyCheckbox v-model="activeColumns.endDate">
-								{{ $t('task.attributes.endDate') }}
+								{{ $t('ticket.attributes.endDate') }}
 							</FancyCheckbox>
 							<FancyCheckbox v-model="activeColumns.percentDone">
-								{{ $t('task.attributes.percentDone') }}
+								{{ $t('ticket.attributes.percentDone') }}
 							</FancyCheckbox>
 							<FancyCheckbox v-model="activeColumns.doneAt">
-								{{ $t('task.attributes.doneAt') }}
+								{{ $t('ticket.attributes.doneAt') }}
 							</FancyCheckbox>
 							<FancyCheckbox v-model="activeColumns.created">
-								{{ $t('task.attributes.created') }}
+								{{ $t('ticket.attributes.created') }}
 							</FancyCheckbox>
 							<FancyCheckbox v-model="activeColumns.updated">
-								{{ $t('task.attributes.updated') }}
+								{{ $t('ticket.attributes.updated') }}
 							</FancyCheckbox>
 							<FancyCheckbox v-model="activeColumns.createdBy">
-								{{ $t('task.attributes.createdBy') }}
+								{{ $t('ticket.attributes.createdBy') }}
 							</FancyCheckbox>
 						</Card>
 					</template>
@@ -82,7 +82,7 @@
 					v-if="!isSavedFilterProject({id: projectId})"
 					v-model="params"
 					:view
-					@update:modelValue="taskList.loadTasks()"
+					@update:modelValue="ticketList.loadTickets()"
 				/>
 				<DisplayPopup
 					:model-value="displayOptions"
@@ -120,24 +120,24 @@
 										v-if="activeColumns.done"
 										:aria-sort="ariaSort('done')"
 									>
-										{{ $t('task.attributes.done') }}
+										{{ $t('ticket.attributes.done') }}
 										<Sort
 											:order="sortBy.done"
-											:label="$t('task.attributes.done')"
+											:label="$t('ticket.attributes.done')"
 											@click="sort('done', $event)"
 										/>
 									</th>
 									<th v-if="activeColumns.project">
-										{{ $t('task.attributes.project') }}
+										{{ $t('ticket.attributes.project') }}
 									</th>
 									<th
 										v-if="activeColumns.title"
 										:aria-sort="ariaSort('title')"
 									>
-										{{ $t('task.attributes.title') }}
+										{{ $t('ticket.attributes.title') }}
 										<Sort
 											:order="sortBy.title"
-											:label="$t('task.attributes.title')"
+											:label="$t('ticket.attributes.title')"
 											@click="sort('title', $event)"
 										/>
 									</th>
@@ -145,41 +145,41 @@
 										v-if="activeColumns.priority && isVisible('priority')"
 										:aria-sort="ariaSort('priority')"
 									>
-										{{ $t('task.attributes.priority') }}
+										{{ $t('ticket.attributes.priority') }}
 										<Sort
 											:order="sortBy.priority"
-											:label="$t('task.attributes.priority')"
+											:label="$t('ticket.attributes.priority')"
 											@click="sort('priority', $event)"
 										/>
 									</th>
 									<th v-if="activeColumns.labels && isVisible('labels')">
-										{{ $t('task.attributes.labels') }}
+										{{ $t('ticket.attributes.labels') }}
 									</th>
 									<th v-if="activeColumns.assignees && isVisible('assignees')">
-										{{ $t('task.attributes.assignees') }}
+										{{ $t('ticket.attributes.assignees') }}
 									</th>
 									<th
 										v-if="activeColumns.dueDate && isVisible('dueDate')"
 										:aria-sort="ariaSort('due_date')"
 									>
-										{{ $t('task.attributes.dueDate') }}
+										{{ $t('ticket.attributes.dueDate') }}
 										<Sort
 											:order="sortBy.due_date"
-											:label="$t('task.attributes.dueDate')"
+											:label="$t('ticket.attributes.dueDate')"
 											@click="sort('due_date', $event)"
 										/>
 									</th>
 									<th v-if="activeColumns.commentCount">
-										{{ $t('task.attributes.commentCount') }}
+										{{ $t('ticket.attributes.commentCount') }}
 									</th>
 									<th
 										v-if="activeColumns.startDate"
 										:aria-sort="ariaSort('start_date')"
 									>
-										{{ $t('task.attributes.startDate') }}
+										{{ $t('ticket.attributes.startDate') }}
 										<Sort
 											:order="sortBy.start_date"
-											:label="$t('task.attributes.startDate')"
+											:label="$t('ticket.attributes.startDate')"
 											@click="sort('start_date', $event)"
 										/>
 									</th>
@@ -187,10 +187,10 @@
 										v-if="activeColumns.endDate"
 										:aria-sort="ariaSort('end_date')"
 									>
-										{{ $t('task.attributes.endDate') }}
+										{{ $t('ticket.attributes.endDate') }}
 										<Sort
 											:order="sortBy.end_date"
-											:label="$t('task.attributes.endDate')"
+											:label="$t('ticket.attributes.endDate')"
 											@click="sort('end_date', $event)"
 										/>
 									</th>
@@ -198,10 +198,10 @@
 										v-if="activeColumns.percentDone"
 										:aria-sort="ariaSort('percent_done')"
 									>
-										{{ $t('task.attributes.percentDone') }}
+										{{ $t('ticket.attributes.percentDone') }}
 										<Sort
 											:order="sortBy.percent_done"
-											:label="$t('task.attributes.percentDone')"
+											:label="$t('ticket.attributes.percentDone')"
 											@click="sort('percent_done', $event)"
 										/>
 									</th>
@@ -209,10 +209,10 @@
 										v-if="activeColumns.doneAt"
 										:aria-sort="ariaSort('done_at')"
 									>
-										{{ $t('task.attributes.doneAt') }}
+										{{ $t('ticket.attributes.doneAt') }}
 										<Sort
 											:order="sortBy.done_at"
-											:label="$t('task.attributes.doneAt')"
+											:label="$t('ticket.attributes.doneAt')"
 											@click="sort('done_at', $event)"
 										/>
 									</th>
@@ -220,10 +220,10 @@
 										v-if="activeColumns.created"
 										:aria-sort="ariaSort('created')"
 									>
-										{{ $t('task.attributes.created') }}
+										{{ $t('ticket.attributes.created') }}
 										<Sort
 											:order="sortBy.created"
-											:label="$t('task.attributes.created')"
+											:label="$t('ticket.attributes.created')"
 											@click="sort('created', $event)"
 										/>
 									</th>
@@ -231,15 +231,15 @@
 										v-if="activeColumns.updated"
 										:aria-sort="ariaSort('updated')"
 									>
-										{{ $t('task.attributes.updated') }}
+										{{ $t('ticket.attributes.updated') }}
 										<Sort
 											:order="sortBy.updated"
-											:label="$t('task.attributes.updated')"
+											:label="$t('ticket.attributes.updated')"
 											@click="sort('updated', $event)"
 										/>
 									</th>
 									<th v-if="activeColumns.createdBy">
-										{{ $t('task.attributes.createdBy') }}
+										{{ $t('ticket.attributes.createdBy') }}
 									</th>
 								</tr>
 							</thead>
@@ -261,16 +261,16 @@
 										</td>
 									</tr>
 								</template>
-								<!-- tasks is empty during the first load, so no rows double up. -->
+								<!-- tickets is empty during the first load, so no rows double up. -->
 								<tr
-									v-for="t in tasks"
+									v-for="t in tickets"
 									:key="t.id"
-									:data-task-id="t.id"
-									@click="openTask(t, $event)"
+									:data-ticket-id="t.id"
+									@click="openTicket(t, $event)"
 								>
 									<td v-if="activeColumns.index">
-										<RouterLink :to="taskDetailRoutes[t.id]">
-											{{ getTaskIdentifier(t) }}
+										<RouterLink :to="ticketDetailRoutes[t.id]">
+											{{ getTicketIdentifier(t) }}
 										</RouterLink>
 									</td>
 									<td v-if="activeColumns.done">
@@ -279,7 +279,7 @@
 											type="button"
 											class="table-state-toggle"
 											:class="{'is-done': t.done}"
-											:aria-label="$t('task.detail.markAsDone', {task: t.title})"
+											:aria-label="$t('ticket.detail.markAsDone', {ticket: t.title})"
 											:aria-pressed="t.done"
 											@click="toggleDone(t)"
 										>
@@ -287,7 +287,7 @@
 												:icon="t.done ? 'check-circle' : 'circle'"
 												aria-hidden="true"
 											/>
-											<span>{{ t.done ? $t('task.attributes.done') : $t('misc.open') }}</span>
+											<span>{{ t.done ? $t('ticket.attributes.done') : $t('misc.open') }}</span>
 										</button>
 										<Done
 											v-else
@@ -304,11 +304,11 @@
 										</RouterLink>
 									</td>
 									<td v-if="activeColumns.title">
-										<TaskGlanceTooltip :task="t">
-											<RouterLink :to="taskDetailRoutes[t.id]">
+										<TicketGlanceTooltip :ticket="t">
+											<RouterLink :to="ticketDetailRoutes[t.id]">
 												{{ t.title }}
 											</RouterLink>
-										</TaskGlanceTooltip>
+										</TicketGlanceTooltip>
 									</td>
 									<td v-if="activeColumns.priority && isVisible('priority')">
 										<PriorityLabel
@@ -327,7 +327,7 @@
 											<PrioritySelect
 												:model-value="t.priority ?? 0"
 												class="table-inline-select"
-												@update:modelValue="value => patchTask(t, {priority: value})"
+												@update:modelValue="value => patchTicket(t, {priority: value})"
 											/>
 										</span>
 									</td>
@@ -335,7 +335,7 @@
 										<EditLabels
 											v-if="canWrite"
 											:model-value="t.labels"
-											:task-id="t.id"
+											:ticket-id="t.id"
 											class="table-inline-labels"
 										/>
 										<Labels
@@ -348,7 +348,7 @@
 										<EditAssignees
 											v-if="canWrite"
 											:model-value="t.assignees"
-											:task-id="t.id"
+											:ticket-id="t.id"
 											:project-id="projectId"
 											class="table-inline-assignees"
 										/>
@@ -366,7 +366,7 @@
 											:model-value="t.due_date ?? null"
 											:empty-label="$t('input.datepicker.chooseDate')"
 											class="table-inline-date"
-											@update:modelValue="value => patchTask(t, {due_date: value ? value.toISOString() : ''})"
+											@update:modelValue="value => patchTicket(t, {due_date: value ? value.toISOString() : ''})"
 										/>
 										<DateTableCell
 											v-else
@@ -374,7 +374,7 @@
 										/>
 									</td>
 									<td v-if="activeColumns.commentCount">
-										<CommentCount :task="t" />
+										<CommentCount :ticket="t" />
 									</td>
 									<DateTableCell
 										v-if="activeColumns.startDate"
@@ -425,9 +425,9 @@
 						</table>
 					</div>
 
-					<AddTask
+					<AddTicket
 						v-if="canWrite"
-						class="table-view__add-task d-print-none"
+						class="table-view__add-ticket d-print-none"
 						:autofocus="false"
 					/>
 
@@ -451,34 +451,34 @@ import {useStorage} from '@vueuse/core'
 import ProjectWrapper from '@/components/project/ProjectWrapper.vue'
 import Done from '@/components/misc/Done.vue'
 import User from '@/components/misc/User.vue'
-import PriorityLabel from '@/components/tasks/partials/PriorityLabel.vue'
-import PrioritySelect from '@/components/tasks/partials/PrioritySelect.vue'
-import Labels from '@/components/tasks/partials/Labels.vue'
-import EditLabels from '@/components/tasks/partials/EditLabels.vue'
-import EditAssignees from '@/components/tasks/partials/EditAssignees.vue'
-import TaskGlanceTooltip from '@/components/tasks/partials/TaskGlanceTooltip.vue'
-import DateTableCell from '@/components/tasks/partials/DateTableCell.vue'
-import CommentCount from '@/components/tasks/partials/CommentCount.vue'
+import PriorityLabel from '@/components/tickets/partials/PriorityLabel.vue'
+import PrioritySelect from '@/components/tickets/partials/PrioritySelect.vue'
+import Labels from '@/components/tickets/partials/Labels.vue'
+import EditLabels from '@/components/tickets/partials/EditLabels.vue'
+import EditAssignees from '@/components/tickets/partials/EditAssignees.vue'
+import TicketGlanceTooltip from '@/components/tickets/partials/TicketGlanceTooltip.vue'
+import DateTableCell from '@/components/tickets/partials/DateTableCell.vue'
+import CommentCount from '@/components/tickets/partials/CommentCount.vue'
 import FancyCheckbox from '@/components/input/FancyCheckbox.vue'
 import Datepicker from '@/components/input/Datepicker.vue'
 import Icon from '@/components/misc/Icon'
-import Sort from '@/components/tasks/partials/Sort.vue'
+import Sort from '@/components/tickets/partials/Sort.vue'
 import FilterPopup from '@/components/project/partials/FilterPopup.vue'
 import DisplayPopup from '@/components/project/partials/DisplayPopup.vue'
 import Skeleton from '@/components/misc/Skeleton.vue'
 import Popup from '@/components/misc/Popup.vue'
-import AddTask from '@/components/tasks/AddTask.vue'
+import AddTicket from '@/components/tickets/AddTicket.vue'
 
-import type {SortBy} from '@/composables/useTaskList'
-import {useTaskList} from '@/composables/useTaskList'
-import type {TaskResponse} from '@/client/queries/tasks'
+import type {SortBy} from '@/composables/useTicketList'
+import {useTicketList} from '@/composables/useTicketList'
+import type {TicketResponse} from '@/client/queries/tickets'
 import type {ProjectView} from '@/client/generated'
 import {useTableSort} from '@/composables/useTableSort'
 import {useDelayedLoading} from '@/composables/useDelayedLoading'
 import {useDisplayOptions} from '@/composables/useDisplayOptions'
-import {useUpdateTaskMutation} from '@/client/queries/taskMutations'
-import AssigneeList from '@/components/tasks/partials/AssigneeList.vue'
-import {getTaskIdentifier, taskRoute} from '@/helpers/task'
+import {useUpdateTicketMutation} from '@/client/queries/ticketMutations'
+import AssigneeList from '@/components/tickets/partials/AssigneeList.vue'
+import {getTicketIdentifier, ticketRoute} from '@/helpers/ticket'
 import { camelCase } from 'change-case'
 import {isSavedFilterProject} from '@/client/queries/projects'
 import {useProjects} from '@/composables/useProjects'
@@ -540,7 +540,7 @@ function applyDisplayOrder(orderBy: string) {
 	sortBy.value = {[field]: order} as SortBy
 }
 
-const taskList = useTaskList(
+const ticketList = useTicketList(
 	() => props.projectId, 
 	() => props.viewId, 
 	sortBy.value,
@@ -555,9 +555,9 @@ const {
 	hasMore,
 	loadNextPage,
 	sortByParam,
-} = taskList
-const loading = useDelayedLoading(taskList.loading)
-const tasks: Ref<TaskResponse[]> = taskList.tasks
+} = ticketList
+const loading = useDelayedLoading(ticketList.loading)
+const tickets: Ref<TicketResponse[]> = ticketList.tickets
 
 // Lazy-load the next page when the reader approaches the end of the table.
 const loadMoreSentinel = ref<HTMLElement | null>(null)
@@ -573,18 +573,18 @@ onMounted(() => {
 })
 onBeforeUnmount(() => sentinelObserver?.disconnect())
 
-const updateTask = useUpdateTaskMutation()
+const updateTicket = useUpdateTicketMutation()
 
-type InlineTaskPatch = Partial<Pick<TaskResponse, 'done' | 'priority' | 'due_date'>>
+type InlineTicketPatch = Partial<Pick<TicketResponse, 'done' | 'priority' | 'due_date'>>
 
-async function patchTask(task: TaskResponse, patch: InlineTaskPatch) {
+async function patchTicket(ticket: TicketResponse, patch: InlineTicketPatch) {
 	try {
-		await updateTask.mutateAsync({...task, ...patch})
+		await updateTicket.mutateAsync({...ticket, ...patch})
 	} catch { /* Mutation reports the error. */ }
 }
 
-function toggleDone(task: TaskResponse) {
-	void patchTask(task, {done: !task.done})
+function toggleDone(ticket: TicketResponse) {
+	void patchTicket(ticket, {done: !ticket.done})
 }
 
 watch(
@@ -606,19 +606,19 @@ function setActiveColumnsSortParam() {
 
 const router = useRouter()
 
-const taskDetailRoutes = computed(() => Object.fromEntries(
-	tasks.value.map(task => ([
-		task.id,
-		taskRoute(task),
+const ticketDetailRoutes = computed(() => Object.fromEntries(
+	tickets.value.map(ticket => ([
+		ticket.id,
+		ticketRoute(ticket),
 	])),
 ))
 
-function openTask(task: TaskResponse, event: MouseEvent) {
+function openTicket(ticket: TicketResponse, event: MouseEvent) {
 	if (event.target instanceof HTMLElement && event.target.closest('a, button, input, select, label, [role="button"]')) {
 		return
 	}
 
-	const route = taskDetailRoutes.value[task.id]
+	const route = ticketDetailRoutes.value[ticket.id]
 	if (route) {
 		void router.push(route)
 	}
@@ -806,7 +806,7 @@ function openTask(task: TaskResponse, event: MouseEvent) {
 	}
 }
 
-.table-view__add-task {
+.table-view__add-ticket {
 	padding: var(--space-4, 1rem);
 	border-block-start: 1px solid var(--border-subtle, var(--grey-200));
 }

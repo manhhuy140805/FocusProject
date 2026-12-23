@@ -59,21 +59,21 @@ import Filters from '@/components/project/partials/Filters.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import Icon from '@/components/misc/Icon'
 
-import type {EditableTaskCollection} from '@/types/EditableTaskCollection'
-import {type TaskFilterParams} from '@/client/queries/tasks'
+import type {EditableTicketCollection} from '@/types/EditableTicketCollection'
+import {type TicketFilterParams} from '@/client/queries/tickets'
 import type {ProjectView} from '@/client/generated'
 import {useIncludeSubprojects} from '@/composables/useIncludeSubprojects'
 
 const props = defineProps<{
-	modelValue: TaskFilterParams,
+	modelValue: TicketFilterParams,
 	view?: ProjectView | DeepReadonly<ProjectView>,
 }>()
 
 const emit = defineEmits<{
-	'update:modelValue': [value: TaskFilterParams]
+	'update:modelValue': [value: TicketFilterParams]
 }>()
 
-const value = ref<EditableTaskCollection>({
+const value = ref<EditableTicketCollection>({
 	sort_by: [],
 	order_by: [],
 	filter: '',
@@ -89,7 +89,7 @@ const {
 
 watch(
 	() => props.modelValue,
-	(modelValue: TaskFilterParams) => {
+	(modelValue: TicketFilterParams) => {
 		value.value = {
 			sort_by: modelValue.sort_by ?? [],
 			order_by: modelValue.order_by ?? [],

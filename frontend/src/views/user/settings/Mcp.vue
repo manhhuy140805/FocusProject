@@ -122,7 +122,7 @@ async function deleteToken() {
 					class="mbs-4"
 					@click="done"
 				>
-					{{ t('task.attributes.done') }}
+					{{ t('ticket.attributes.done') }}
 				</XButton>
 			</template>
 			<template v-else>

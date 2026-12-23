@@ -30,7 +30,7 @@ import {useRoute, useRouter} from 'vue-router'
 import {useI18n} from 'vue-i18n'
 
 import CreateEdit from '@/components/misc/CreateEdit.vue'
-import ProjectSearch from '@/components/tasks/partials/ProjectSearch.vue'
+import ProjectSearch from '@/components/tickets/partials/ProjectSearch.vue'
 import FancyCheckbox from '@/components/input/FancyCheckbox.vue'
 import ErrorMessage from '@/components/misc/Error.vue'
 

@@ -5,7 +5,7 @@ import {QueryClient, VueQueryPlugin} from '@tanstack/vue-query'
 import {createPinia, setActivePinia} from 'pinia'
 
 const sdk = vi.hoisted(() => ({
-	tasksList: vi.fn(async (_request: {query?: Record<string, unknown>}) => ({
+	ticketsList: vi.fn(async (_request: {query?: Record<string, unknown>}) => ({
 		data: {items: [], total: 0, page: 1, per_page: 1, total_pages: 0},
 	})),
 }))
@@ -60,7 +60,7 @@ describe('useDashboardMetrics', () => {
 			username: 'alice',
 			settings: {timezone: 'Asia/Ho_Chi_Minh'},
 		} as never)
-		sdk.tasksList.mockClear()
+		sdk.ticketsList.mockClear()
 	})
 
 	it('queries all four metric counts with per_page: 1 and exact filters', async () => {
@@ -71,7 +71,7 @@ describe('useDashboardMetrics', () => {
 			[DASHBOARD_METRIC_FILTERS.upcoming]: 5,
 		}
 
-		sdk.tasksList.mockImplementation(async request => {
+		sdk.ticketsList.mockImplementation(async request => {
 			const filter = String(request?.query?.filter ?? '')
 			return {
 				data: {
@@ -89,8 +89,8 @@ describe('useDashboardMetrics', () => {
 
 		await flushPromises()
 
-		expect(sdk.tasksList).toHaveBeenCalledTimes(4)
-		for (const call of sdk.tasksList.mock.calls) {
+		expect(sdk.ticketsList).toHaveBeenCalledTimes(4)
+		for (const call of sdk.ticketsList.mock.calls) {
 			expect(call[0].query).toEqual(
 				expect.objectContaining({
 					per_page: 1,
@@ -101,7 +101,7 @@ describe('useDashboardMetrics', () => {
 			)
 		}
 
-		const calledFilters = sdk.tasksList.mock.calls.map(c => c[0].query?.filter)
+		const calledFilters = sdk.ticketsList.mock.calls.map(c => c[0].query?.filter)
 		expect(calledFilters).toEqual(
 			expect.arrayContaining([
 				DASHBOARD_METRIC_FILTERS.active,
@@ -127,18 +127,18 @@ describe('useDashboardMetrics', () => {
 		const {result} = mountMetrics(() => enabledFlag.value)
 		await flushPromises()
 
-		expect(sdk.tasksList).not.toHaveBeenCalled()
+		expect(sdk.ticketsList).not.toHaveBeenCalled()
 		expect(result.isLoading.value).toBe(false)
 
 		authStore.setAuthenticated(true)
 		enabledFlag.value = false
 		await flushPromises()
-		expect(sdk.tasksList).not.toHaveBeenCalled()
+		expect(sdk.ticketsList).not.toHaveBeenCalled()
 	})
 
 	it('exposes error state and refetches on retry', async () => {
 		const boom = new Error('Network failure')
-		sdk.tasksList.mockRejectedValueOnce(boom)
+		sdk.ticketsList.mockRejectedValueOnce(boom)
 
 		const {result} = mountMetrics()
 		await flushPromises()
@@ -146,7 +146,7 @@ describe('useDashboardMetrics', () => {
 		expect(result.isError.value).toBe(true)
 		expect(result.error.value).toBe(boom)
 
-		sdk.tasksList.mockResolvedValue({
+		sdk.ticketsList.mockResolvedValue({
 			data: {items: [], total: 7, page: 1, per_page: 1, total_pages: 1},
 		})
 		await result.refetch()

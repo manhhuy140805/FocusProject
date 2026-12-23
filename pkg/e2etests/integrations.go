@@ -149,7 +149,7 @@ func testUpdateWithUser(e *echo.Echo, t *testing.T, u *user.User, urlParams map[
 
 	hndl := handler.WebHandler{
 		EmptyStruct: func() handler.CObject {
-			return &models.Task{}
+			return &models.Ticket{}
 		},
 	}
 	err = hndl.UpdateWeb(c)

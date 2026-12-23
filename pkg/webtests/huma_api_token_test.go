@@ -119,7 +119,7 @@ func TestHumaAPIToken(t *testing.T) {
 	t.Run("Create", func(t *testing.T) {
 		t.Run("Normal - returns cleartext token once and sets owner", func(t *testing.T) {
 			rec := humaRequest(t, e, http.MethodPost, "/api/v2/tokens",
-				`{"title":"new token","permissions":{"tasks":["read_all"]},"expires_at":"2099-01-01T00:00:00Z"}`,
+				`{"title":"new token","permissions":{"tickets":["read_all"]},"expires_at":"2099-01-01T00:00:00Z"}`,
 				user1Token, "")
 			require.Equal(t, http.StatusCreated, rec.Code, "body: %s", rec.Body.String())
 
@@ -139,14 +139,14 @@ func TestHumaAPIToken(t *testing.T) {
 		t.Run("Empty title", func(t *testing.T) {
 			// v2 enforces required title at the schema level → 422.
 			rec := humaRequest(t, e, http.MethodPost, "/api/v2/tokens",
-				`{"title":"","permissions":{"tasks":["read_all"]},"expires_at":"2099-01-01T00:00:00Z"}`,
+				`{"title":"","permissions":{"tickets":["read_all"]},"expires_at":"2099-01-01T00:00:00Z"}`,
 				user1Token, "")
 			assert.Equal(t, http.StatusUnprocessableEntity, rec.Code, "body: %s", rec.Body.String())
 		})
 		t.Run("owner_id - not found when the target is not a caller-owned bot", func(t *testing.T) {
 			// user1 cannot mint a token for user2 (not a bot they own).
 			rec := humaRequest(t, e, http.MethodPost, "/api/v2/tokens",
-				`{"title":"sneaky","owner_id":2,"permissions":{"tasks":["read_all"]},"expires_at":"2099-01-01T00:00:00Z"}`,
+				`{"title":"sneaky","owner_id":2,"permissions":{"tickets":["read_all"]},"expires_at":"2099-01-01T00:00:00Z"}`,
 				user1Token, "")
 			assert.Equal(t, http.StatusNotFound, rec.Code, "body: %s", rec.Body.String())
 		})
@@ -209,7 +209,7 @@ func TestHumaAPITokenRotate(t *testing.T) {
 	require.Equal(t, http.StatusOK, listed.Code)
 	rec := humaRequest(t, e, http.MethodPost, path, "", humaTokenFor(t, &testuser2), "")
 	require.Equal(t, http.StatusForbidden, rec.Code)
-	rec = humaRequest(t, e, http.MethodGet, "/api/v2/tasks", "", old, "")
+	rec = humaRequest(t, e, http.MethodGet, "/api/v2/tickets", "", old, "")
 	require.Equal(t, http.StatusOK, rec.Code)
 
 	rec = humaRequest(t, e, http.MethodPost, path, "", owner, "")
@@ -220,9 +220,9 @@ func TestHumaAPITokenRotate(t *testing.T) {
 	}
 	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &replacement))
 	require.NotEmpty(t, replacement.Token)
-	rec = humaRequest(t, e, http.MethodGet, "/api/v2/tasks", "", replacement.Token, "")
+	rec = humaRequest(t, e, http.MethodGet, "/api/v2/tickets", "", replacement.Token, "")
 	require.Equal(t, http.StatusOK, rec.Code)
-	rec = humaRequest(t, e, http.MethodGet, "/api/v2/tasks", "", old, "")
+	rec = humaRequest(t, e, http.MethodGet, "/api/v2/tickets", "", old, "")
 	require.Equal(t, http.StatusUnauthorized, rec.Code)
 
 	rec = humaRequest(t, e, http.MethodGet, "/api/v2/tokens", "", owner, "")
@@ -231,7 +231,7 @@ func TestHumaAPITokenRotate(t *testing.T) {
 
 	botOwner := humaTokenFor(t, &testuser21)
 	rec = humaRequest(t, e, http.MethodPost, "/api/v2/tokens",
-		`{"title":"bot token","owner_id":23,"permissions":{"tasks":["read_all"]},"expires_at":"2099-01-01T00:00:00Z"}`, botOwner, "")
+		`{"title":"bot token","owner_id":23,"permissions":{"tickets":["read_all"]},"expires_at":"2099-01-01T00:00:00Z"}`, botOwner, "")
 	require.Equal(t, http.StatusCreated, rec.Code)
 	var botToken struct {
 		ID int64 `json:"id"`

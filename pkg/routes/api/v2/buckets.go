@@ -45,7 +45,7 @@ func RegisterBucketRoutes(api huma.API) {
 	Register(api, huma.Operation{
 		OperationID: "buckets-list",
 		Summary:     "List the buckets of a kanban view",
-		Description: "Returns all kanban buckets of a project view, ordered by position. Requires read access to the project. The list is not paginated by the server but is returned in the standard list envelope. To get the buckets together with their tasks, use the buckets/tasks endpoint instead.",
+		Description: "Returns all kanban buckets of a project view, ordered by position. Requires read access to the project. The list is not paginated by the server but is returned in the standard list envelope. To get the buckets together with their tickets, use the buckets/tickets endpoint instead.",
 		Method:      http.MethodGet,
 		Path:        "/projects/{project}/views/{view}/buckets",
 		Tags:        tags,
@@ -72,7 +72,7 @@ func RegisterBucketRoutes(api huma.API) {
 	Register(api, huma.Operation{
 		OperationID: "buckets-delete",
 		Summary:     "Delete a bucket of a kanban view",
-		Description: "Deletes a kanban bucket and moves its tasks to the view's default bucket; no tasks are deleted. You cannot delete the last bucket of a view (rejected with 412). Requires write access to the project.",
+		Description: "Deletes a kanban bucket and moves its tickets to the view's default bucket; no tickets are deleted. You cannot delete the last bucket of a view (rejected with 412). Requires write access to the project.",
 		Method:      http.MethodDelete,
 		Path:        "/projects/{project}/views/{view}/buckets/{bucket}",
 		Tags:        tags,

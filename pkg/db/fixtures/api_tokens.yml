@@ -4,7 +4,7 @@
   token_hash: a1813a558185d99f5197d2d549e4dd91292376aa00210229d70f77b57e165f6613fd12c1f790aa6493548cb9bceff33b45b4
   token_last_eight: 75f29d2e
   token_sha256: 29024641f2842f4b7afa2168ec25271baf80235d7a1d85b2eaf2afa343e02e5f
-  permissions: '{"tasks":["read_all","update"]}'
+  permissions: '{"tickets":["read_all","update"]}'
   expires_at: 2099-01-01 00:00:00
   owner_id: 1
   created: 2023-09-01 07:00:00
@@ -14,7 +14,7 @@
   token_salt: EtwMsqDfOA
   token_hash: 5c4d80c58947f21295064d473937709f1159ab09085eb59e38783da6032181069ec2e1d236486533b66999f9f4ac375b45f5
   token_last_eight: 235008c8
-  permissions: '{"tasks":["read_all","update"]}'
+  permissions: '{"tickets":["read_all","update"]}'
   expires_at: 2023-01-01 00:00:00
   owner_id: 1
   created: 2023-09-01 07:00:00
@@ -25,7 +25,7 @@
   token_hash: da4b9c3aa72633274c37ab3419fbfbe4c5b79310b76027ac36f85e4c5ad0c2342a1d9e1c9b72ca07ec0a66ad2ee3505539af
   token_last_eight: 0b8dcb7c
   token_sha256: 63f8ec4439e501d9b9a8387cc63d5d31e7364f18510bde8ce082f568496d8860
-  permissions: '{"tasks":["read_all","update"]}'
+  permissions: '{"tickets":["read_all","update"]}'
   expires_at: 2099-01-01 00:00:00
   owner_id: 2
   created: 2023-09-01 07:00:00
@@ -36,7 +36,7 @@
   token_hash: b33ee92606ff56201e6cdfbefab083562cb6efe9f1e187a4b1f0cf04e53d534bac52638f93be8cae1d98a5cc6fcffc500e60
   token_last_eight: 1234abcd
   token_sha256: 74a01b08ae32c1a3421c2db6765eb1190a817a4ccb98221739b818ba8d1cd12b
-  permissions: '{"tasks":["read_all"]}'
+  permissions: '{"tickets":["read_all"]}'
   expires_at: 2099-01-01 00:00:00
   owner_id: 17
   created: 2023-09-01 07:00:00
@@ -47,7 +47,7 @@
   token_hash: ee3fb2381e42ec87430519de0b59ce5fbe6ad7e0f0be40948ac28100167ed6f26fc6999f53958f589536d6291418c9419aef
   token_last_eight: "12345678"
   token_sha256: c8433b8cd343b531c4d0ad6f85c2472019a8f537522bb735a6dc5a0a56b2b82c
-  permissions: '{"tasks":["read_all"]}'
+  permissions: '{"tickets":["read_all"]}'
   expires_at: 2099-01-01 00:00:00
   owner_id: 18
   created: 2023-09-01 07:00:00
@@ -69,7 +69,7 @@
   token_hash: 844f04afac4479a690b303dbc96795f83526aba0dce11f917e918699542e7ae53f869a9d6e03e147e12350bdf1a710e09cc9
   token_last_eight: 5678efab
   token_sha256: fd88ddd3443df0e08a359b4fc1de1b5475fe42c028ca8d39319f02865fa6f7db
-  permissions: '{"tasks":["read_all"]}'
+  permissions: '{"tickets":["read_all"]}'
   expires_at: 2099-01-01 00:00:00
   owner_id: 15
   created: 2024-01-01 00:00:00
@@ -86,11 +86,11 @@
   created: 2024-01-01 00:00:00
   # token in plaintext is tk_feeds_access_token_user_0013_feed0013
 - id: 9
-  title: 'tasks read only token for user 1'
+  title: 'tickets read only token for user 1'
   token_salt: rTk4sPv8Wm
   token_hash: 2cfec15f81ffd3e2d21670488e304a06c3c0215f38a86e918c191a15fe70f0150ebee851271cf6991d6dec88a84a8882ec58
   token_last_eight: abcd1234
-  permissions: '{"tasks":["read_all"]}'
+  permissions: '{"tickets":["read_all"]}'
   expires_at: 2099-01-01 00:00:00
   owner_id: 1
   created: 2024-01-01 00:00:00
@@ -117,7 +117,7 @@
 - id: 12
   title: 'mcp access token 12 for user 1'
   token_sha256: 712e7aa42fe545bebdee529f9dff91f103b5a37ec1b864a4d88eacf52103139d
-  permissions: '{"mcp":["access"],"projects":["create","read_one","read_all","update","delete","users_search"],"tasks":["create","read_one","read_all","update","delete"],"labels":["create","read_one","read_all","update","delete"],"tasks_comments":["create","read_one","read_all","update","delete"],"tasks_assignees":["create","read_all","delete"],"tasks_labels":["create","read_all","delete"],"other":["users"],"projects_views":["read_all"]}'
+  permissions: '{"mcp":["access"],"projects":["create","read_one","read_all","update","delete","users_search"],"tickets":["create","read_one","read_all","update","delete"],"labels":["create","read_one","read_all","update","delete"],"tickets_comments":["create","read_one","read_all","update","delete"],"tickets_assignees":["create","read_all","delete"],"tickets_labels":["create","read_all","delete"],"other":["users"],"projects_views":["read_all"]}'
   expires_at: 2099-01-01 00:00:00
   owner_id: 1
   created: 2024-01-01 00:00:00

@@ -10,8 +10,8 @@ export function getProjectTitle(project: Required<Pick<Project, 'id' | 'title'>>
 		return i18n.global.t('project.inboxTitle')
 	}
 
-	if (project.title === 'My Open Tasks') {
-		return i18n.global.t('project.myOpenTasksFilterTitle')
+	if (project.title === 'My Open Tickets') {
+		return i18n.global.t('project.myOpenTicketsFilterTitle')
 	}
 
 	return project.title

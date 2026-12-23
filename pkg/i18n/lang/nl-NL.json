@@ -70,7 +70,7 @@
 				}
 			}
 		},
-		"task": {
+		"ticket": {
 			"reminder": {
 				"subject": "Herinnering voor \"%[1]s\" (%[2]s)",
 				"message": "Dit is een vriendelijke herinnering voor taak \"%[1]s\" (%[2]s)."
@@ -152,7 +152,7 @@
 			"have_nice_day": "Fijne dag!",
 			"copy_url": "Als bovenstaande knop niet werkt, kopieer dan onderstaande URL en plak deze in de adresbalk van je browser:",
 			"actions": {
-				"open_task": "Open taak in Vikunja",
+				"open_ticket": "Open taak in Vikunja",
 				"open_vikunja": "Vikunja openen",
 				"open_project": "Project openen",
 				"open_team": "Team openen",
@@ -166,7 +166,7 @@
 				"left_comment": "%[1]s heeft een reactie achtergelaten",
 				"mentioned_you_comment": "%[1]s noemde je in een reactie",
 				"mentioned_you": "%[1]s heeft je genoemd",
-				"mentioned_you_new_task": "%[1]s noemde je in nieuwe taak"
+				"mentioned_you_new_ticket": "%[1]s noemde je in nieuwe taak"
 			}
 		}
 	},

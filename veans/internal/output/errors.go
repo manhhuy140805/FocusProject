@@ -45,8 +45,8 @@ const (
 type Error struct {
 	Code    Code   `json:"code"`
 	Message string `json:"error"`
-	// Set when a multi-step command fails after it already changed a task.
-	Task      string   `json:"task,omitempty"`
+	// Set when a multi-step command fails after it already changed a ticket.
+	Ticket    string   `json:"ticket,omitempty"`
 	Completed []string `json:"completed,omitempty"`
 	Failed    string   `json:"failed,omitempty"`
 	Cause     error    `json:"-"`

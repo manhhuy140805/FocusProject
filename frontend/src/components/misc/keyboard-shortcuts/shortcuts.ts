@@ -75,7 +75,7 @@ export const KEYBOARD_SHORTCUTS: ShortcutGroup[] = [
 		available: (route) => route.name === 'project.view',
 		shortcuts: [
 			{
-				title: 'keyboardShortcuts.task.done',
+				title: 'keyboardShortcuts.ticket.done',
 				keys: [ctrl, 'click'],
 			},
 		],
@@ -111,115 +111,115 @@ export const KEYBOARD_SHORTCUTS: ShortcutGroup[] = [
 		available: (route) => route.name === 'project.view',
 		shortcuts: [
 			{
-				title: 'keyboardShortcuts.gantt.moveTaskLeft',
+				title: 'keyboardShortcuts.gantt.moveTicketLeft',
 				keys: ['←'],
 			},
 			{
-				title: 'keyboardShortcuts.gantt.moveTaskRight',
+				title: 'keyboardShortcuts.gantt.moveTicketRight',
 				keys: ['→'],
 			},
 			{
-				title: 'keyboardShortcuts.gantt.expandTaskLeft',
+				title: 'keyboardShortcuts.gantt.expandTicketLeft',
 				keys: ['shift', '←'],
 			},
 			{
-				title: 'keyboardShortcuts.gantt.expandTaskRight',
+				title: 'keyboardShortcuts.gantt.expandTicketRight',
 				keys: ['shift', '→'],
 			},
 			{
-				title: 'keyboardShortcuts.gantt.shrinkTaskLeft',
+				title: 'keyboardShortcuts.gantt.shrinkTicketLeft',
 				keys: [ctrl, '←'],
 			},
 			{
-				title: 'keyboardShortcuts.gantt.shrinkTaskRight',
+				title: 'keyboardShortcuts.gantt.shrinkTicketRight',
 				keys: [ctrl, '→'],
 			},
 		],
 	},
 	{
-		title: 'keyboardShortcuts.task.title',
-		available: (route) => route.name === 'task.detail',
+		title: 'keyboardShortcuts.ticket.title',
+		available: (route) => route.name === 'ticket.detail',
 		shortcuts: [
 			{
-				title: 'keyboardShortcuts.task.done',
-				...shortcutBindingToDisplay(SHORTCUTS.taskDetail.done),
+				title: 'keyboardShortcuts.ticket.done',
+				...shortcutBindingToDisplay(SHORTCUTS.ticketDetail.done),
 			},
 			{
-				title: 'keyboardShortcuts.task.doneAndBack',
-				...shortcutBindingToDisplay(SHORTCUTS.taskDetail.doneAndBack),
+				title: 'keyboardShortcuts.ticket.doneAndBack',
+				...shortcutBindingToDisplay(SHORTCUTS.ticketDetail.doneAndBack),
 			},
 			{
-				title: 'keyboardShortcuts.task.assign',
-				...shortcutBindingToDisplay(SHORTCUTS.taskDetail.assignees),
+				title: 'keyboardShortcuts.ticket.assign',
+				...shortcutBindingToDisplay(SHORTCUTS.ticketDetail.assignees),
 			},
 			{
-				title: 'keyboardShortcuts.task.labels',
-				...shortcutBindingToDisplay(SHORTCUTS.taskDetail.labels),
+				title: 'keyboardShortcuts.ticket.labels',
+				...shortcutBindingToDisplay(SHORTCUTS.ticketDetail.labels),
 			},
 			{
-				title: 'keyboardShortcuts.task.dueDate',
-				...shortcutBindingToDisplay(SHORTCUTS.taskDetail.dueDate),
+				title: 'keyboardShortcuts.ticket.dueDate',
+				...shortcutBindingToDisplay(SHORTCUTS.ticketDetail.dueDate),
 			},
 			{
-				title: 'keyboardShortcuts.task.attachment',
-				...shortcutBindingToDisplay(SHORTCUTS.taskDetail.attachments),
+				title: 'keyboardShortcuts.ticket.attachment',
+				...shortcutBindingToDisplay(SHORTCUTS.ticketDetail.attachments),
 			},
 			{
-				title: 'keyboardShortcuts.task.related',
-				...shortcutBindingToDisplay(SHORTCUTS.taskDetail.relatedTasks),
+				title: 'keyboardShortcuts.ticket.related',
+				...shortcutBindingToDisplay(SHORTCUTS.ticketDetail.relatedTickets),
 			},
 			{
-				title: 'keyboardShortcuts.task.move',
-				...shortcutBindingToDisplay(SHORTCUTS.taskDetail.moveProject),
+				title: 'keyboardShortcuts.ticket.move',
+				...shortcutBindingToDisplay(SHORTCUTS.ticketDetail.moveProject),
 			},
 			{
-				title: 'keyboardShortcuts.task.color',
-				...shortcutBindingToDisplay(SHORTCUTS.taskDetail.color),
+				title: 'keyboardShortcuts.ticket.color',
+				...shortcutBindingToDisplay(SHORTCUTS.ticketDetail.color),
 			},
 			{
-				title: 'keyboardShortcuts.task.reminder',
-				...shortcutBindingToDisplay(SHORTCUTS.taskDetail.reminder),
+				title: 'keyboardShortcuts.ticket.reminder',
+				...shortcutBindingToDisplay(SHORTCUTS.ticketDetail.reminder),
 			},
 			{
-				title: 'keyboardShortcuts.task.description',
+				title: 'keyboardShortcuts.ticket.description',
 				keys: ['e'],
 			},
 			{
-				title: 'keyboardShortcuts.task.priority',
-				...shortcutBindingToDisplay(SHORTCUTS.taskDetail.priority),
+				title: 'keyboardShortcuts.ticket.priority',
+				...shortcutBindingToDisplay(SHORTCUTS.ticketDetail.priority),
 			},
 			{
-				title: 'keyboardShortcuts.task.delete',
-				...shortcutBindingToDisplay(SHORTCUTS.taskDetail.delete),
+				title: 'keyboardShortcuts.ticket.delete',
+				...shortcutBindingToDisplay(SHORTCUTS.ticketDetail.delete),
 			},
 			{
-				title: 'keyboardShortcuts.task.favorite',
-				...shortcutBindingToDisplay(SHORTCUTS.taskDetail.favorite),
+				title: 'keyboardShortcuts.ticket.favorite',
+				...shortcutBindingToDisplay(SHORTCUTS.ticketDetail.favorite),
 			},
 			{
-				title: 'keyboardShortcuts.task.openProject',
-				...shortcutBindingToDisplay(SHORTCUTS.taskDetail.openProject),
+				title: 'keyboardShortcuts.ticket.openProject',
+				...shortcutBindingToDisplay(SHORTCUTS.ticketDetail.openProject),
 			},
 			{
-				title: 'keyboardShortcuts.task.save',
+				title: 'keyboardShortcuts.ticket.save',
 				keys: [ctrl, 's'],
 			},
 			{
-				title: 'keyboardShortcuts.task.copyIdentifier',
+				title: 'keyboardShortcuts.ticket.copyIdentifier',
 				keys: ['.'],
 			},
 			{
-				title: 'keyboardShortcuts.task.copyIdentifierAndTitle',
+				title: 'keyboardShortcuts.ticket.copyIdentifierAndTitle',
 				keys: ['.', '.'],
 				combination: 'then',
 			},
 			{
-				title: 'keyboardShortcuts.task.copyIdentifierTitleAndUrl',
+				title: 'keyboardShortcuts.ticket.copyIdentifierTitleAndUrl',
 				keys: ['.', '.', '.'],
 				combination: 'then',
 			},
 			{
-				title: 'keyboardShortcuts.task.copyUrl',
+				title: 'keyboardShortcuts.ticket.copyUrl',
 				keys: [ctrl, '.'],
 			},
 		],

@@ -61,13 +61,13 @@ async function mountNavigation(path = '/') {
 		history: createMemoryHistory(),
 		routes: [
 			{path: '/', name: 'home', component: StubView},
-			{path: '/tasks/range', name: 'tasks.range', component: StubView},
+			{path: '/tickets/range', name: 'tickets.range', component: StubView},
 			{path: '/projects', name: 'projects.index', component: StubView},
 			{path: '/labels', name: 'labels.index', component: StubView},
 			{path: '/teams', name: 'teams.index', component: StubView},
 			{path: '/time-tracking', name: 'time-tracking', component: StubView},
 			{path: '/trash', name: 'trash', component: StubView},
-			{path: '/trash/tasks', name: 'trash.tasks', component: StubView},
+			{path: '/trash/tickets', name: 'trash.tickets', component: StubView},
 			{path: '/user/settings', name: 'user.settings', component: StubView},
 			{path: '/admin', name: 'admin.overview', component: StubView},
 		],
@@ -154,8 +154,8 @@ describe('Navigation.vue', () => {
 		await mountNavigation('/')
 
 		expect(wrapper!.find('aside.menu-container').exists()).toBe(true)
-		expect(wrapper!.find('nav.top-menu a[href="/tasks/range"]').exists()).toBe(true)
-		expect(wrapper!.find('a[href="/tasks/range"]').exists()).toBe(true)
+		expect(wrapper!.find('nav.top-menu a[href="/tickets/range"]').exists()).toBe(true)
+		expect(wrapper!.find('a[href="/tickets/range"]').exists()).toBe(true)
 		expect(wrapper!.find('a[href="/projects"]').exists()).toBe(true)
 		expect(wrapper!.find('a[href="/labels"]').exists()).toBe(true)
 		expect(wrapper!.find('a[href="/teams"]').exists()).toBe(true)
@@ -187,7 +187,7 @@ describe('Navigation.vue', () => {
 		await flushPromises()
 
 		const aside = wrapper!.find('aside.menu-container')
-		const upcomingLink = wrapper!.find('nav.top-menu a[href="/tasks/range"]')
+		const upcomingLink = wrapper!.find('nav.top-menu a[href="/tickets/range"]')
 		const upcomingLabel = i18n.global.t('navigation.upcoming')
 
 		expect(aside.classes()).toContain('is-active')
@@ -214,9 +214,9 @@ describe('Navigation.vue', () => {
 		const {router} = await mountNavigation('/projects')
 
 		expect(wrapper!.find('a[href="/projects"]').classes()).toContain('router-link-exact-active')
-		expect(wrapper!.find('a[href="/tasks/range"]').classes()).not.toContain('router-link-exact-active')
+		expect(wrapper!.find('a[href="/tickets/range"]').classes()).not.toContain('router-link-exact-active')
 
-		await router.push('/trash/tasks')
+		await router.push('/trash/tickets')
 		await flushPromises()
 
 		expect(wrapper!.find('a[href="/trash"]').classes()).toContain('router-link-exact-active')
@@ -229,9 +229,9 @@ describe('Navigation.vue', () => {
 		// The logo moved to the app header, so the sidebar must not render it anymore.
 		expect(wrapper!.find('.sidebar-header .logo').exists()).toBe(false)
 		expect(wrapper!.find('.sidebar-bottom-row .sidebar-collapse-toggle').exists()).toBe(true)
-		expect(wrapper!.find('.sidebar-create-task').exists()).toBe(false)
+		expect(wrapper!.find('.sidebar-create-ticket').exists()).toBe(false)
 
-		// The create-task button was removed from the sidebar; home is the first menu entry.
+		// The create-ticket button was removed from the sidebar; home is the first menu entry.
 		expect(wrapper!.find('nav.top-menu a[href="/"]').exists()).toBe(true)
 		expect(wrapper!.find('nav.top-menu a[href="/"]').text()).toContain(i18n.global.t('navigation.homePage'))
 
@@ -308,7 +308,7 @@ describe('Navigation.vue', () => {
 		const active = wrapper!.find('nav.top-menu a[href="/projects"]')
 		expect(active.classes()).toContain('router-link-exact-active')
 		expect(active.classes()).toContain('is-active')
-		expect(wrapper!.find('nav.top-menu a[href="/tasks/range"]').classes()).not.toContain('is-active')
+		expect(wrapper!.find('nav.top-menu a[href="/tickets/range"]').classes()).not.toContain('is-active')
 	})
 
 	it('mobile drawer drops the collapse toggle and resize handle but keeps profile and open state', async () => {

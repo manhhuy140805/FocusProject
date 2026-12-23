@@ -33,7 +33,7 @@ func TestClaim_AssignsBotMovesToInProgressTagsBranch(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("create exit %d\n%s", code, out)
 	}
-	var created client.Task
+	var created client.Ticket
 	if err := json.Unmarshal([]byte(out), &created); err != nil {
 		t.Fatal(err)
 	}
@@ -47,14 +47,14 @@ func TestClaim_AssignsBotMovesToInProgressTagsBranch(t *testing.T) {
 		t.Fatalf("claim exit %d\n%s", code, errOut)
 	}
 
-	server := h.GetTask(t, created.ID)
+	server := h.GetTicket(t, created.ID)
 
 	// Verify bucket transition by reading the workspace's .veans.yml — the
 	// bot's expected In Progress bucket is stored there.
 	cfg := loadConfig(t, ws)
 	bucket := server.CurrentBucketID(cfg.ViewID)
 	if bucket != cfg.Buckets.InProgress {
-		t.Fatalf("task not in In Progress bucket: got %d, want %d", bucket, cfg.Buckets.InProgress)
+		t.Fatalf("ticket not in In Progress bucket: got %d, want %d", bucket, cfg.Buckets.InProgress)
 	}
 
 	// Bot assigned.
@@ -71,8 +71,8 @@ func TestClaim_AssignsBotMovesToInProgressTagsBranch(t *testing.T) {
 
 	// Branch label attached.
 	branchLabel := "veans:branch:feat-claim-test"
-	if !taskHasLabelTitle(server, branchLabel) {
-		t.Fatalf("expected label %q on task; got %+v", branchLabel, server.Labels)
+	if !ticketHasLabelTitle(server, branchLabel) {
+		t.Fatalf("expected label %q on ticket; got %+v", branchLabel, server.Labels)
 	}
 
 	if _, errOut, code := h.Run(t, ws, "claim", id); code != 0 {

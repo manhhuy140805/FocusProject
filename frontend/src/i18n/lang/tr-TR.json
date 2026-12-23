@@ -154,8 +154,8 @@
 				"discoverableByEmail": "Diğer kullanıcılar tam e-posta adresimi yazarak beni ekip veya projelere ekleyebilsin",
 				"playSoundWhenDone": "Görevleri tamamlandı olarak işaretlerken ses çal",
 				"allowIconChanges": "Özel günlerde tematik logolar göster",
-				"alwaysShowBucketTaskCount": "Kanban sütunlarında görev sayısını her zaman göster",
-				"defaultTaskRelationType": "Varsayılan görev ilişki türü",
+				"alwaysShowBucketTicketCount": "Kanban sütunlarında görev sayısını her zaman göster",
+				"defaultTicketRelationType": "Varsayılan görev ilişki türü",
 				"weekStart": "Haftanın ilk günü",
 				"weekStartSunday": "Pazar",
 				"weekStartMonday": "Pazartesi",
@@ -168,7 +168,7 @@
 				"defaultProject": "Varsayılan proje",
 				"defaultView": "Varsayılan görünüm",
 				"timezone": "Saat dilimi",
-				"overdueTasksRemindersTime": "Gecikmiş görevler özet e-postasının saati",
+				"overdueTicketsRemindersTime": "Gecikmiş görevler özet e-postasının saati",
 				"quickAddDefaultReminders": "Hızlı ekleme için varsayılan hatırlatıcılar",
 				"quickAddDefaultRemindersDescription": "Bu hatırlatıcılar, sihirli hızlı ekleme ile oluşturulan ve bitiş tarihi olan her göreve kendiliğinden eklenir.",
 				"quickAddDefaultRemindersHint": "Görevin bitiş tarihine göre bir veya daha fazla hatırlatıcı tanımla. İstemiyorsan boş bırakabilirsin.",
@@ -197,7 +197,7 @@
 			},
 			"sections": {
 				"personalInformation": "Kişisel Bilgiler",
-				"taskAndNotifications": "Projeler ve Görevler",
+				"ticketAndNotifications": "Projeler ve Görevler",
 				"privacy": "Gizlilik",
 				"localization": "Bölge ve Dil",
 				"appearance": "Görünüm ve Davranış",
@@ -298,7 +298,7 @@
 				"presets": {
 					"title": "Hızlı şablonlar",
 					"readOnly": "Yalnızca okuma",
-					"tasks": "Görev yönetimi",
+					"tickets": "Görev yönetimi",
 					"projects": "Proje yönetimi",
 					"fullAccess": "Tam erişim"
 				},
@@ -413,7 +413,7 @@
 		"shared": "Paylaşılan Projeler",
 		"noDescriptionAvailable": "Henüz bir proje açıklaması girilmemiş.",
 		"inboxTitle": "Gelen Kutusu",
-		"myOpenTasksFilterTitle": "Açık Görevlerim",
+		"myOpenTicketsFilterTitle": "Açık Görevlerim",
 		"favorite": "Favorilere ekle",
 		"unfavorite": "Favorilerden çıkar",
 		"openSettingsMenu": "Proje ayarları menüsünü aç",
@@ -542,8 +542,8 @@
 			"add": "Ekle",
 			"addPlaceholder": "Bir görev ekle…",
 			"empty": "Bu proje şu anda bomboş.",
-			"newTaskCta": "Hemen bir görev oluştur.",
-			"editTask": "Görevi Düzenle",
+			"newTicketCta": "Hemen bir görev oluştur.",
+			"editTicket": "Görevi Düzenle",
 			"sort": "Sırala"
 		},
 		"gantt": {
@@ -554,24 +554,24 @@
 			"day": "Gün",
 			"hour": "Saat",
 			"chartLabel": "Proje Gantt Şeması",
-			"taskBarsForRow": "{rowId} satırı için görev çubukları",
-			"taskBarLabel": "Görev: {task}. {startDate} - {endDate} arası. {dateType}. Düzenlemek için tıkla, taşımak için sürükle.",
+			"ticketBarsForRow": "{rowId} satırı için görev çubukları",
+			"ticketBarLabel": "Görev: {ticket}. {startDate} - {endDate} arası. {dateType}. Düzenlemek için tıkla, taşımak için sürükle.",
 			"scheduledDates": "Planlanan tarihler",
 			"estimatedDates": "Tahmini tarihler",
-			"resizeStartDate": "{task} görevinin başlangıç tarihini ayarla",
-			"resizeEndDate": "{task} görevinin bitiş tarihini ayarla",
+			"resizeStartDate": "{ticket} görevinin başlangıç tarihini ayarla",
+			"resizeEndDate": "{ticket} görevinin bitiş tarihini ayarla",
 			"timelineHeader": "Ay ve günleri gösteren zaman çizelgesi başlığı",
 			"monthsRow": "Aylar satırı",
 			"daysRow": "Günler satırı",
 			"monthLabel": "Ay: {month}",
 			"dayLabel": "Gün: {date}, {weekday}",
 			"dayLabelToday": "Bugün: {date}, {weekday}",
-			"taskAriaLabel": "Görev: {task}",
-			"taskAriaLabelById": "Görev {id}",
+			"ticketAriaLabel": "Görev: {ticket}",
+			"ticketAriaLabelById": "Görev {id}",
 			"partialDatesStart": "Yalnızca başlangıç tarihi (ucu açık)",
 			"partialDatesEnd": "Yalnızca bitiş tarihi (ucu açık)",
-			"expandGroup": "Grubu genişlet: {task}",
-			"collapseGroup": "Grubu daralt: {task}",
+			"expandGroup": "Grubu genişlet: {ticket}",
+			"collapseGroup": "Grubu daralt: {ticket}",
 			"toggleRelationArrows": "İlişki oklarını göster/gizle"
 		},
 		"table": {
@@ -590,9 +590,9 @@
 			"defaultBucketHint": "Bir sütun belirtilmeden oluşturulan görevler doğrudan buraya eklenir.",
 			"defaultBucketSavedSuccess": "Varsayılan sütun başarıyla kaydedildi.",
 			"deleteLast": "Son kalan sütunu silemezsin.",
-			"addTaskPlaceholder": "Görev başlığını gir…",
-			"addTask": "Görev ekle",
-			"addAnotherTask": "Bir görev daha ekle",
+			"addTicketPlaceholder": "Görev başlığını gir…",
+			"addTicket": "Görev ekle",
+			"addAnotherTicket": "Bir görev daha ekle",
 			"addBucket": "Sütun oluştur",
 			"addBucketPlaceholder": "Yeni sütun başlığı…",
 			"deleteHeaderBucket": "Sütunu sil",
@@ -969,8 +969,8 @@
 			"horizontalRuleTooltip": "Bölümleri ayırmak için çizgi çek.",
 			"text": "Düz Metin",
 			"textTooltip": "Normal metin olarak yaz.",
-			"taskList": "Görev Listesi",
-			"taskListTooltip": "Maddeli onay kutuları oluştur.",
+			"ticketList": "Görev Listesi",
+			"ticketListTooltip": "Maddeli onay kutuları oluştur.",
 			"undo": "Geri Al",
 			"redo": "Yinele",
 			"placeholder": "Bir şeyler yaz veya seçenekler için '/' tuşuna bas…",
@@ -1078,7 +1078,7 @@
 			}
 		}
 	},
-	"task": {
+	"ticket": {
 		"new": "Bir görev oluştur",
 		"createSuccess": "Görev başarıyla oluşturuldu.",
 		"bulkCreateUnexpectedResponse": "Sunucu beklenmeyen sayıda oluşturulmuş görev döndürdü.",
@@ -1097,7 +1097,7 @@
 			"overdue": "Gecikmiş görevleri göster",
 			"fromuntil": "{from} ile {until} arasındaki görevler",
 			"select": "Bir tarih aralığı seç",
-			"noTasks": "Yapılacak hiçbir iş yok — keyfine bak!",
+			"noTickets": "Yapılacak hiçbir iş yok — keyfine bak!",
 			"filterByLabel": "{label} etiketine göre filtreleniyor",
 			"clearLabelFilter": "Etiket filtresini temizle",
 			"savedFilterIgnored": "Görevleri etikete göre görüntülerken kayıtlı ana sayfa filtren uygulanmaz."
@@ -1126,9 +1126,9 @@
 			"belongsToProject": "Bu görev '{project}' projesine ait",
 			"back": "Projeye geri dön",
 			"due": "Bitiş: {at}",
-			"closeTaskDetail": "Görev detayını kapat",
+			"closeTicketDetail": "Görev detayını kapat",
 			"title": "Görev detayı",
-			"markAsDone": "'{task}' görevini tamamlandı işaretle",
+			"markAsDone": "'{ticket}' görevini tamamlandı işaretle",
 			"scrollToBottom": "En aşağı kaydır",
 			"actions": {
 				"timeTracking": "Zaman Tut",
@@ -1150,7 +1150,7 @@
 			"percentDone": "İlerleme",
 			"priority": "Öncelik",
 			"project": "Proje",
-			"relatedTasks": "İlişkili Görevler",
+			"relatedTickets": "İlişkili Görevler",
 			"reminders": "Hatırlatıcılar",
 			"repeat": "Tekrar",
 			"comment": "{count} yorum | {count} yorum",
@@ -1162,18 +1162,18 @@
 			"doneAt": "Tamamlanma Zamanı"
 		},
 		"subscription": {
-			"subscribedTaskThroughProject": "Bu göreve projesi üzerinden abonesin. Buradan aboneliği kaldırırsan yalnızca bu görevin bildirimleri durur.",
+			"subscribedTicketThroughProject": "Bu göreve projesi üzerinden abonesin. Buradan aboneliği kaldırırsan yalnızca bu görevin bildirimleri durur.",
 			"subscribedProjectThroughParentProject": "Bu projeye üst projesi üzerinden abonesin. Buradan aboneliği kaldırırsan bu proje ve altındaki her şeyin bildirimi durur.",
 			"subscribedProject": "Bu projeye abonesin; yapılan değişikliklerde bildirim alacaksın.",
 			"notSubscribedProject": "Bu projeye abone değilsin; değişikliklerde bildirim almayacaksın.",
-			"subscribedTask": "Bu göreve abonesin; yapılan değişikliklerde bildirim alacaksın.",
-			"notSubscribedTask": "Bu göreve abone değilsin; değişikliklerde bildirim almayacaksın.",
+			"subscribedTicket": "Bu göreve abonesin; yapılan değişikliklerde bildirim alacaksın.",
+			"notSubscribedTicket": "Bu göreve abone değilsin; değişikliklerde bildirim almayacaksın.",
 			"subscribe": "Abone ol",
 			"unsubscribe": "Abonelikten çık",
 			"subscribeSuccessProject": "Bu projeye abone oldun",
 			"unsubscribeSuccessProject": "Bu projenin aboneliğinden çıktın",
-			"subscribeSuccessTask": "Bu göreve abone oldun",
-			"unsubscribeSuccessTask": "Bu görevin aboneliğinden çıktın"
+			"subscribeSuccessTicket": "Bu göreve abone oldun",
+			"unsubscribeSuccessTicket": "Bu görevin aboneliğinden çıktın"
 		},
 		"attachment": {
 			"title": "Dosya Ekleri",
@@ -1263,10 +1263,10 @@
 			"delete": "Görev İlişkisini Sil",
 			"deleteText1": "Bu görev ilişkisini silmek istediğinden emin misin?",
 			"select": "Bir ilişki türü seç",
-			"taskRequired": "Lütfen bir görev seç veya yeni bir görev başlığı yaz.",
+			"ticketRequired": "Lütfen bir görev seç veya yeni bir görev başlığı yaz.",
 			"kinds": {
-				"subtask": "Alt Görev | Alt Görevler",
-				"parenttask": "Üst Görev | Üst Görevler",
+				"subticket": "Alt Görev | Alt Görevler",
+				"parentticket": "Üst Görev | Üst Görevler",
 				"related": "İlişkili Görev | İlişkili Görevler",
 				"duplicateof": "Şunun Kopyası | Şunların Kopyası",
 				"duplicates": "Kopyaladığı Görev | Kopyaladığı Görevler",
@@ -1392,7 +1392,7 @@
 		"toggleMenu": "Menüyü Aç/Kapat",
 		"quickSearch": "Arama / Hızlı işlem çubuğunu aç",
 		"then": "ardından",
-		"task": {
+		"ticket": {
 			"title": "Görev Sayfası",
 			"done": "Görevi tamamlandı / tamamlanmadı olarak işaretle",
 			"assign": "Bu göreve bir kullanıcı ata",
@@ -1437,12 +1437,12 @@
 		},
 		"gantt": {
 			"title": "Gantt Şeması",
-			"moveTaskLeft": "Görevi daha erken bir tarihe taşı",
-			"moveTaskRight": "Görevi daha ileri bir tarihe taşı",
-			"expandTaskLeft": "Başlangıç tarihini öne çekerek genişlet",
-			"expandTaskRight": "Bitiş tarihini ileri atarak genişlet",
-			"shrinkTaskLeft": "Başlangıç tarihini ileri alarak daralt",
-			"shrinkTaskRight": "Bitiş tarihini öne çekerek daralt"
+			"moveTicketLeft": "Görevi daha erken bir tarihe taşı",
+			"moveTicketRight": "Görevi daha ileri bir tarihe taşı",
+			"expandTicketLeft": "Başlangıç tarihini öne çekerek genişlet",
+			"expandTicketRight": "Bitiş tarihini ileri atarak genişlet",
+			"shrinkTicketLeft": "Başlangıç tarihini ileri alarak daralt",
+			"shrinkTicketRight": "Bitiş tarihini öne çekerek daralt"
 		}
 	},
 	"menu": {
@@ -1490,25 +1490,25 @@
 		"notLoggedIn": "Lütfen önce ana Vikunja penceresinden giriş yap.",
 		"commands": "Komutlar",
 		"placeholder": "Bir komut yaz veya arama yap…",
-		"tasks": "Görevler",
+		"tickets": "Görevler",
 		"projects": "Projeler",
 		"teams": "Ekipler",
 		"labels": "Etiketler",
 		"newProject": "Yeni projenin başlığı…",
-		"newTask": "Yeni görevin başlığı…",
+		"newTicket": "Yeni görevin başlığı…",
 		"newTeam": "Yeni ekibin adı…",
-		"createTask": "Mevcut projede ({title}) görev oluştur",
+		"createTicket": "Mevcut projede ({title}) görev oluştur",
 		"createProject": "Proje oluştur",
 		"results": "Sonuç yok | {count} sonuç | {count} sonuç",
 		"resultTypes": {
 			"command": "Komut",
-			"task": "Görev",
+			"ticket": "Görev",
 			"project": "Proje",
 			"team": "Ekip",
 			"label": "Etiket"
 		},
 		"cmds": {
-			"newTask": "Yeni görev",
+			"newTicket": "Yeni görev",
 			"newProject": "Yeni proje",
 			"newTeam": "Yeni ekip"
 		}
@@ -1644,8 +1644,8 @@
 		"logTime": "Süre kaydet",
 		"editEntry": "Kaydı düzenle",
 		"form": {
-			"task": "Görev",
-			"taskSearch": "Bir görev ara…",
+			"ticket": "Görev",
+			"ticketSearch": "Bir görev ara…",
 			"commentPlaceholder": "Ne üzerinde çalıştın?",
 			"save": "Kaydı kaydet",
 			"startTimer": "Sayacı başlat",
@@ -1653,7 +1653,7 @@
 			"smartFill": "Son kayıttan doldur"
 		},
 		"list": {
-			"emptyTask": "Bu görev için henüz zaman kaydı girilmemiş.",
+			"emptyTicket": "Bu görev için henüz zaman kaydı girilmemiş.",
 			"emptyFiltered": "Seçilen filtrelere uygun zaman kaydı bulunamadı.",
 			"total": "Toplam",
 			"pageTotal": "Bu sayfadaki toplam",
@@ -1680,7 +1680,7 @@
 		"title": "Yönetim Paneli",
 		"labels": {
 			"users": "Kullanıcılar",
-			"tasks": "Görevler"
+			"tickets": "Görevler"
 		},
 		"overview": {
 			"shares": "Paylaşımlar",

@@ -60,9 +60,9 @@ const (
 	ServiceMotd                           Key = `service.motd`
 	ServiceEnableLinkSharing              Key = `service.enablelinksharing`
 	ServiceEnableRegistration             Key = `service.enableregistration`
-	ServiceEnableTaskAttachments          Key = `service.enabletaskattachments`
+	ServiceEnableTicketAttachments        Key = `service.enableticketattachments`
 	ServiceTimeZone                       Key = `service.timezone`
-	ServiceEnableTaskComments             Key = `service.enabletaskcomments`
+	ServiceEnableTicketComments           Key = `service.enableticketcomments`
 	ServiceEnableTotp                     Key = `service.enabletotp`
 	ServiceTestingtoken                   Key = `service.testingtoken`
 	ServiceEnableEmailReminders           Key = `service.enableemailreminders`
@@ -223,17 +223,17 @@ const (
 	HealthUsername Key = `health.username`
 	HealthPassword Key = `health.password`
 
-	DefaultSettingsAvatarProvider              Key = `defaultsettings.avatar_provider`
-	DefaultSettingsAvatarFileID                Key = `defaultsettings.avatar_file_id`
-	DefaultSettingsEmailRemindersEnabled       Key = `defaultsettings.email_reminders_enabled`
-	DefaultSettingsDiscoverableByName          Key = `defaultsettings.discoverable_by_name`
-	DefaultSettingsDiscoverableByEmail         Key = `defaultsettings.discoverable_by_email`
-	DefaultSettingsOverdueTaskRemindersEnabled Key = `defaultsettings.overdue_tasks_reminders_enabled`
-	DefaultSettingsDefaultProjectID            Key = `defaultsettings.default_project_id`
-	DefaultSettingsWeekStart                   Key = `defaultsettings.week_start`
-	DefaultSettingsLanguage                    Key = `defaultsettings.language`
-	DefaultSettingsTimezone                    Key = `defaultsettings.timezone`
-	DefaultSettingsOverdueTaskRemindersTime    Key = `defaultsettings.overdue_tasks_reminders_time`
+	DefaultSettingsAvatarProvider                Key = `defaultsettings.avatar_provider`
+	DefaultSettingsAvatarFileID                  Key = `defaultsettings.avatar_file_id`
+	DefaultSettingsEmailRemindersEnabled         Key = `defaultsettings.email_reminders_enabled`
+	DefaultSettingsDiscoverableByName            Key = `defaultsettings.discoverable_by_name`
+	DefaultSettingsDiscoverableByEmail           Key = `defaultsettings.discoverable_by_email`
+	DefaultSettingsOverdueTicketRemindersEnabled Key = `defaultsettings.overdue_tickets_reminders_enabled`
+	DefaultSettingsDefaultProjectID              Key = `defaultsettings.default_project_id`
+	DefaultSettingsWeekStart                     Key = `defaultsettings.week_start`
+	DefaultSettingsLanguage                      Key = `defaultsettings.language`
+	DefaultSettingsTimezone                      Key = `defaultsettings.timezone`
+	DefaultSettingsOverdueTicketRemindersTime    Key = `defaultsettings.overdue_tickets_reminders_time`
 
 	WebhooksEnabled             Key = `webhooks.enabled`
 	WebhooksTimeoutSeconds      Key = `webhooks.timeoutseconds`
@@ -397,9 +397,9 @@ func initDefaultConfig() {
 	ServiceMotd.setDefault("")
 	ServiceEnableLinkSharing.setDefault(true)
 	ServiceEnableRegistration.setDefault(true)
-	ServiceEnableTaskAttachments.setDefault(true)
+	ServiceEnableTicketAttachments.setDefault(true)
 	ServiceTimeZone.setDefault("GMT")
-	ServiceEnableTaskComments.setDefault(true)
+	ServiceEnableTicketComments.setDefault(true)
 	ServiceEnableTotp.setDefault(true)
 	ServiceEnableEmailReminders.setDefault(true)
 	ServiceEnableUserDeletion.setDefault(true)
@@ -531,8 +531,8 @@ func initDefaultConfig() {
 	MetricsPprof.setDefault(false)
 	// Settings
 	DefaultSettingsAvatarProvider.setDefault("initials")
-	DefaultSettingsOverdueTaskRemindersEnabled.setDefault(true)
-	DefaultSettingsOverdueTaskRemindersTime.setDefault("09:00")
+	DefaultSettingsOverdueTicketRemindersEnabled.setDefault(true)
+	DefaultSettingsOverdueTicketRemindersTime.setDefault("09:00")
 	// Webhook
 	WebhooksEnabled.setDefault(true)
 	WebhooksTimeoutSeconds.setDefault(30)
@@ -927,8 +927,8 @@ func InitConfig() {
 	}
 
 	// Older sample configs shipped "9:00"; the frontend's time input needs HH:MM.
-	if t, err := time.Parse("15:04", DefaultSettingsOverdueTaskRemindersTime.GetString()); err == nil {
-		DefaultSettingsOverdueTaskRemindersTime.Set(t.Format("15:04"))
+	if t, err := time.Parse("15:04", DefaultSettingsOverdueTicketRemindersTime.GetString()); err == nil {
+		DefaultSettingsOverdueTicketRemindersTime.Set(t.Format("15:04"))
 	}
 
 	publicURL := strings.TrimSuffix(ServicePublicURL.GetString(), "/")

@@ -62,22 +62,22 @@ func TestCSVEncoding(t *testing.T) {
 		t.Run(name+" preview", func(t *testing.T) {
 			result, err := PreviewImport(bytes.NewReader(content), int64(len(content)), encodingTestConfig)
 			require.NoError(t, err)
-			require.Len(t, result.Tasks, 1)
-			assert.Equal(t, "Täsk 1", result.Tasks[0].Title)
-			assert.Equal(t, "Description 1", result.Tasks[0].Description)
-			assert.Equal(t, []string{"work"}, result.Tasks[0].Labels)
+			require.Len(t, result.Tickets, 1)
+			assert.Equal(t, "Täsk 1", result.Tickets[0].Title)
+			assert.Equal(t, "Description 1", result.Tickets[0].Description)
+			assert.Equal(t, []string{"work"}, result.Tickets[0].Labels)
 		})
 
 		t.Run(name+" migrate", func(t *testing.T) {
 			projects, err := projectsFromCSV(bytes.NewReader(content), int64(len(content)), encodingTestConfig)
 			require.NoError(t, err)
 			require.Len(t, projects, 1)
-			require.Len(t, projects[0].Tasks, 1)
-			task := projects[0].Tasks[0]
-			assert.Equal(t, "Täsk 1", task.Title)
-			assert.Equal(t, "Description 1", task.Description)
-			require.Len(t, task.Labels, 1)
-			assert.Equal(t, "work", task.Labels[0].Title)
+			require.Len(t, projects[0].Tickets, 1)
+			ticket := projects[0].Tickets[0]
+			assert.Equal(t, "Täsk 1", ticket.Title)
+			assert.Equal(t, "Description 1", ticket.Description)
+			require.Len(t, ticket.Labels, 1)
+			assert.Equal(t, "work", ticket.Labels[0].Title)
 		})
 	}
 
@@ -87,7 +87,7 @@ func TestCSVEncoding(t *testing.T) {
 			Mapping: []ColumnMapping{{ColumnIndex: 0, ColumnName: "Title", Attribute: AttrTitle}},
 		})
 		require.NoError(t, err)
-		require.Len(t, projects[0].Tasks, 1)
-		assert.Equal(t, "T�sk", projects[0].Tasks[0].Title)
+		require.Len(t, projects[0].Tickets, 1)
+		assert.Equal(t, "T�sk", projects[0].Tickets[0].Title)
 	})
 }

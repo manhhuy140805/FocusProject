@@ -139,15 +139,15 @@ func hardDeleteProjectInViews(s *xorm.Session, p *Project, doer *user.User, view
 
 // Children get their ancestors passed down: deleting p's closure rows also drops their links to p.
 func hardDeleteProjectTree(s *xorm.Session, p *Project, doer *user.User, ancestorIDs []int64, views []*ProjectView) (err error) {
-	// Including trashed tasks: there is nothing to restore them into once the project is gone.
-	tasks := []*Task{}
-	err = s.Unscoped().Where("project_id = ?", p.ID).Find(&tasks)
+	// Including trashed tickets: there is nothing to restore them into once the project is gone.
+	tickets := []*Ticket{}
+	err = s.Unscoped().Where("project_id = ?", p.ID).Find(&tickets)
 	if err != nil {
 		return
 	}
-	for _, task := range tasks {
-		// Moves the task's time entries onto the project, detached below
-		err = hardDeleteTask(s, task)
+	for _, ticket := range tickets {
+		// Moves the ticket's time entries onto the project, detached below
+		err = hardDeleteTicket(s, ticket)
 		if err != nil {
 			return err
 		}
@@ -157,7 +157,7 @@ func hardDeleteProjectTree(s *xorm.Session, p *Project, doer *user.User, ancesto
 		Where("project_id = ?", p.ID).
 		Update(map[string]any{
 			"project_id": 0,
-			"task_id":    0,
+			"ticket_id":  0,
 		})
 	if err != nil {
 		return
@@ -218,12 +218,12 @@ func hardDeleteProjectTree(s *xorm.Session, p *Project, doer *user.User, ancesto
 		return
 	}
 
-	_, err = s.Where("project_id = ?", p.ID).Delete(&TaskIndexAlias{})
+	_, err = s.Where("project_id = ?", p.ID).Delete(&TicketIndexAlias{})
 	if err != nil {
 		return
 	}
 
-	_, err = s.ID(p.ID).Delete(&ProjectTaskCounter{})
+	_, err = s.ID(p.ID).Delete(&ProjectTicketCounter{})
 	if err != nil {
 		return
 	}
@@ -416,7 +416,7 @@ func restoreBlocker(s *xorm.Session, p *Project) (blocker error, err error) {
 	return nil, nil
 }
 
-// Restore brings back all trashed sub-projects, whenever they were trashed; trashed tasks stay.
+// Restore brings back all trashed sub-projects, whenever they were trashed; trashed tickets stay.
 func (p *Project) Restore(s *xorm.Session, a web.Auth) error {
 	blocker, err := restoreBlocker(s, p)
 	if err != nil {
@@ -444,8 +444,8 @@ func (p *Project) Restore(s *xorm.Session, a web.Auth) error {
 	if err != nil {
 		return err
 	}
-	// CalDAV clients dropped the collections and only pick the tasks up again through this
-	_, err = s.In("project_id", ids).Cols("updated").Update(&Task{})
+	// CalDAV clients dropped the collections and only pick the tickets up again through this
+	_, err = s.In("project_id", ids).Cols("updated").Update(&Ticket{})
 	if err != nil {
 		return err
 	}
@@ -714,8 +714,8 @@ func deleteExpiredProjects(now time.Time) {
 // ProjectCount sums up what moving a project to the trash affects.
 type ProjectCount struct {
 	SubProjects      int64 `json:"sub_projects" doc:"Live sub-projects at any depth, which move to the trash with the project."`
-	Tasks            int64 `json:"tasks" doc:"Tasks in the project and its sub-projects, not counting tasks already in the trash."`
-	TimeEntries      int64 `json:"time_entries" doc:"Time entries on the project, its sub-projects or their tasks."`
+	Tickets          int64 `json:"tickets" doc:"Tickets in the project and its sub-projects, not counting tickets already in the trash."`
+	TimeEntries      int64 `json:"time_entries" doc:"Time entries on the project, its sub-projects or their tickets."`
 	TimeEntryAuthors int64 `json:"time_entry_authors" doc:"How many people logged those time entries."`
 }
 
@@ -744,14 +744,14 @@ func GetProjectCount(s *xorm.Session, a web.Auth, projectID int64) (*ProjectCoun
 	}
 
 	count := &ProjectCount{SubProjects: int64(len(ids)) - 1}
-	count.Tasks, err = s.In("project_id", ids).Count(&Task{})
+	count.Tickets, err = s.In("project_id", ids).Count(&Ticket{})
 	if err != nil {
 		return nil, err
 	}
 
 	entriesCond := builder.Or(
 		builder.In("project_id", ids),
-		builder.In("task_id", builder.Select("id").From("tasks").Where(builder.And(
+		builder.In("ticket_id", builder.Select("id").From("tickets").Where(builder.And(
 			builder.In("project_id", ids),
 			builder.IsNull{"deleted_at"},
 		))),

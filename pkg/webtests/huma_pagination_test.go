@@ -103,7 +103,7 @@ func TestHumaListPagination_MaxItemsPerPage(t *testing.T) {
 
 	// Huma only runs Resolve on embedded structs it discovers, so cover both input shapes.
 	t.Run("applies to an input embedding ListParams next to path params", func(t *testing.T) {
-		rec := humaRequest(t, e, http.MethodGet, "/api/v2/projects/1/tasks?per_page=1000", "", token, "")
+		rec := humaRequest(t, e, http.MethodGet, "/api/v2/projects/1/tickets?per_page=1000", "", token, "")
 		require.Equal(t, http.StatusOK, rec.Code, "body: %s", rec.Body.String())
 		env := paginationEnvelopeFrom(t, rec.Body.Bytes())
 		assert.Equal(t, 3, env.PerPage, "body: %s", rec.Body.String())

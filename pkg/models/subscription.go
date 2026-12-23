@@ -35,7 +35,7 @@ const (
 	SubscriptionEntityUnknown   = iota
 	SubscriptionEntityNamespace // Kept even though not used anymore since we don't want to manually change all ids
 	SubscriptionEntityProject
-	SubscriptionEntityTask
+	SubscriptionEntityTicket
 )
 
 func (st *SubscriptionEntityType) UnmarshalJSON(bytes []byte) error {
@@ -48,8 +48,8 @@ func (st *SubscriptionEntityType) UnmarshalJSON(bytes []byte) error {
 	switch value {
 	case "project":
 		*st = SubscriptionEntityProject
-	case "task":
-		*st = SubscriptionEntityTask
+	case "ticket":
+		*st = SubscriptionEntityTicket
 	default:
 		return &ErrUnknownSubscriptionEntityType{EntityType: *st}
 	}
@@ -61,8 +61,8 @@ func (st SubscriptionEntityType) MarshalJSON() ([]byte, error) {
 	switch st {
 	case SubscriptionEntityProject:
 		return []byte(`"project"`), nil
-	case SubscriptionEntityTask:
-		return []byte(`"task"`), nil
+	case SubscriptionEntityTicket:
+		return []byte(`"ticket"`), nil
 	}
 
 	return []byte(`null`), nil
@@ -73,7 +73,7 @@ func (st SubscriptionEntityType) MarshalJSON() ([]byte, error) {
 func (*SubscriptionEntityType) Schema(_ huma.Registry) *huma.Schema {
 	return &huma.Schema{
 		Type: "string",
-		Enum: []any{"project", "task"},
+		Enum: []any{"project", "ticket"},
 	}
 }
 
@@ -81,8 +81,8 @@ func getEntityTypeFromString(entityType string) SubscriptionEntityType {
 	switch entityType {
 	case entityProject:
 		return SubscriptionEntityProject
-	case entityTask:
-		return SubscriptionEntityTask
+	case entityTicket:
+		return SubscriptionEntityTicket
 	}
 
 	return SubscriptionEntityUnknown
@@ -90,7 +90,7 @@ func getEntityTypeFromString(entityType string) SubscriptionEntityType {
 
 func (st SubscriptionEntityType) validate() error {
 	if st == SubscriptionEntityProject ||
-		st == SubscriptionEntityTask {
+		st == SubscriptionEntityTicket {
 		return nil
 	}
 
@@ -99,7 +99,7 @@ func (st SubscriptionEntityType) validate() error {
 
 const (
 	entityProject = `project`
-	entityTask    = `task`
+	entityTicket  = `ticket`
 )
 
 // Subscription represents a subscription for an entity
@@ -107,7 +107,7 @@ type Subscription struct {
 	// The numeric ID of the subscription
 	ID int64 `xorm:"autoincr not null unique pk" json:"id" readOnly:"true" doc:"The numeric id of the subscription."`
 
-	EntityType SubscriptionEntityType `xorm:"index not null unique(entity_user)" json:"entity" readOnly:"true" doc:"The kind of entity this subscription is for. Either project or task; derived server-side from the request path."`
+	EntityType SubscriptionEntityType `xorm:"index not null unique(entity_user)" json:"entity" readOnly:"true" doc:"The kind of entity this subscription is for. Either project or ticket; derived server-side from the request path."`
 	Entity     string                 `xorm:"-" json:"-" param:"entity"`
 	// The id of the entity to subscribe to.
 	EntityID int64 `xorm:"bigint index not null unique(entity_user)" json:"entity_id" param:"entityID" readOnly:"true" doc:"The numeric id of the subscribed entity; taken from the request path."`
@@ -148,7 +148,7 @@ func (sb *Subscription) TableName() string {
 // @Accept json
 // @Produce json
 // @Security JWTKeyAuth
-// @Param entity path string true "The entity the user subscribes to. Can be either `project` or `task`."
+// @Param entity path string true "The entity the user subscribes to. Can be either `project` or `ticket`."
 // @Param entityID path string true "The numeric id of the entity to subscribe to."
 // @Success 201 {object} models.Subscription "The subscription"
 // @Failure 403 {object} web.HTTPError "The user does not have access to subscribe to this entity."
@@ -210,7 +210,7 @@ func (sb *Subscription) Create(s *xorm.Session, auth web.Auth) (err error) {
 // @Accept json
 // @Produce json
 // @Security JWTKeyAuth
-// @Param entity path string true "The entity the user subscribed to. Can be either `project` or `task`."
+// @Param entity path string true "The entity the user subscribed to. Can be either `project` or `ticket`."
 // @Param entityID path string true "The numeric id of the subscribed entity to."
 // @Success 200 {object} models.Subscription "The subscription"
 // @Failure 403 {object} web.HTTPError "The user does not have access to subscribe to this entity."
@@ -309,17 +309,17 @@ func GetSubscriptionsForEntity(s *xorm.Session, entityType SubscriptionEntityTyp
 	return subs[entityID], nil
 }
 
-// GetSubscriptionsForDeletedTask returns the subscribers of an already soft-deleted task.
-// The task deleted listener runs after the deleting transaction committed, so every other
-// lookup filters the task out and finds nobody. Permissions come from the project instead,
-// since the task itself is gone.
-func GetSubscriptionsForDeletedTask(s *xorm.Session, task *Task) (subscriptions []*SubscriptionWithUser, err error) {
-	subs, err := getSubscriptionsForEntitiesAndUser(s, SubscriptionEntityTask, []int64{task.ID}, nil, false, true)
+// GetSubscriptionsForDeletedTicket returns the subscribers of an already soft-deleted ticket.
+// The ticket deleted listener runs after the deleting transaction committed, so every other
+// lookup filters the ticket out and finds nobody. Permissions come from the project instead,
+// since the ticket itself is gone.
+func GetSubscriptionsForDeletedTicket(s *xorm.Session, ticket *Ticket) (subscriptions []*SubscriptionWithUser, err error) {
+	subs, err := getSubscriptionsForEntitiesAndUser(s, SubscriptionEntityTicket, []int64{ticket.ID}, nil, false, true)
 	if err != nil {
 		return nil, err
 	}
 
-	filtered, err := filterSubscriptionsByProjectPermission(s, subs, map[int64]int64{task.ID: task.ProjectID})
+	filtered, err := filterSubscriptionsByProjectPermission(s, subs, map[int64]int64{ticket.ID: ticket.ProjectID})
 	if err != nil {
 		if IsErrProjectDoesNotExist(err) {
 			return nil, nil
@@ -327,14 +327,14 @@ func GetSubscriptionsForDeletedTask(s *xorm.Session, task *Task) (subscriptions 
 		return nil, err
 	}
 
-	return filtered[task.ID], nil
+	return filtered[ticket.ID], nil
 }
 
 // This function returns a matching subscription for an entity and user.
-// It will return the next parent of a subscription. That means for tasks, it will first look for a subscription for
-// that task, if there is none it will look for a subscription on the project the task belongs to.
+// It will return the next parent of a subscription. That means for tickets, it will first look for a subscription for
+// that ticket, if there is none it will look for a subscription on the project the ticket belongs to.
 // It will return a map where the key is the entity id and the value is a slice with all subscriptions for that entity.
-func getSubscriptionsForEntitiesAndUser(s *xorm.Session, entityType SubscriptionEntityType, entityIDs []int64, u *user.User, userOnly, includeDeletedTasks bool) (subscriptions map[int64][]*SubscriptionWithUser, err error) {
+func getSubscriptionsForEntitiesAndUser(s *xorm.Session, entityType SubscriptionEntityType, entityIDs []int64, u *user.User, userOnly, includeDeletedTickets bool) (subscriptions map[int64][]*SubscriptionWithUser, err error) {
 	if err := entityType.validate(); err != nil {
 		return nil, err
 	}
@@ -360,7 +360,7 @@ func getSubscriptionsForEntitiesAndUser(s *xorm.Session, entityType Subscription
 	}
 
 	tNotDeletedCond := " AND t.deleted_at IS NULL"
-	if includeDeletedTasks {
+	if includeDeletedTickets {
 		tNotDeletedCond = ""
 	}
 
@@ -436,24 +436,24 @@ FROM projects p
 WHERE p.id IN (`+idList+`)
 ORDER BY p.id, sh.user_id`, args...).
 			Find(&rawSubscriptions)
-	case SubscriptionEntityTask:
+	case SubscriptionEntityTicket:
 		add(idArgs...)
-		add(SubscriptionEntityTask)
+		add(SubscriptionEntityTicket)
 		add(idArgs...)
 		add(sUserArgs...)
 		add(SubscriptionEntityProject)
 		add(sUserArgs...)
-		add(SubscriptionEntityTask, SubscriptionEntityProject)
+		add(SubscriptionEntityTicket, SubscriptionEntityProject)
 		add(idArgs...)
 		err = s.SQL(`
 WITH RECURSIVE project_hierarchy AS (
-    -- Base case: Start with the projects associated with the tasks
+    -- Base case: Start with the projects associated with the tickets
     SELECT
         p.id,
         p.parent_project_id,
         0 AS level,
-        t.id AS task_id
-    FROM tasks t
+        t.id AS ticket_id
+    FROM tickets t
              JOIN projects p ON t.project_id = p.id
     WHERE t.id IN (`+idList+`)`+tNotDeletedCond+`
 
@@ -464,13 +464,13 @@ WITH RECURSIVE project_hierarchy AS (
         p.id,
         p.parent_project_id,
         ph.level + 1,
-        ph.task_id
+        ph.ticket_id
     FROM projects p
              INNER JOIN project_hierarchy ph ON p.id = ph.parent_project_id
 ),
 
 subscription_hierarchy AS (
-    -- Check for task subscriptions
+    -- Check for ticket subscriptions
     SELECT
         s.id,
         s.entity_type,
@@ -479,9 +479,9 @@ subscription_hierarchy AS (
         s.user_id,
         s.muted,
         1 AS priority,
-        t.id AS task_id
+        t.id AS ticket_id
     FROM subscriptions s
-             JOIN tasks t ON s.entity_id = t.id
+             JOIN tickets t ON s.entity_id = t.id
     WHERE s.entity_type = ? AND t.id IN (`+idList+`)`+tNotDeletedCond+sUserCond+`
 
     UNION ALL
@@ -495,7 +495,7 @@ subscription_hierarchy AS (
         s.user_id,
         s.muted,
         ph.level + 2 AS priority,
-        ph.task_id
+        ph.ticket_id
     FROM subscriptions s
              INNER JOIN project_hierarchy ph ON s.entity_id = ph.id
     WHERE s.entity_type = ?`+sUserCond+`
@@ -510,18 +510,18 @@ SELECT
     sh.user_id,
     sh.muted,
     CASE
-        WHEN sh.entity_type = ? THEN 'Task'
+        WHEN sh.entity_type = ? THEN 'Ticket'
         WHEN sh.priority = ? THEN 'Direct Project'
         ELSE 'Parent Project'
     END
     AS subscription_level,
 	users.*
-FROM tasks t
+FROM tickets t
     LEFT JOIN (
     SELECT *,
-           ROW_NUMBER() OVER (PARTITION BY task_id, user_id ORDER BY priority) AS rn
+           ROW_NUMBER() OVER (PARTITION BY ticket_id, user_id ORDER BY priority) AS rn
     FROM subscription_hierarchy
-) sh ON t.id = sh.task_id AND sh.rn = 1
+) sh ON t.id = sh.ticket_id AND sh.rn = 1
     LEFT JOIN users ON sh.user_id = users.id
 WHERE t.id IN (`+idList+`)`+tNotDeletedCond+`
 ORDER BY t.id, sh.user_id`, args...).
@@ -556,9 +556,9 @@ ORDER BY t.id, sh.user_id`, args...).
 		subscriptions[sub.OriginalEntityID] = append(subscriptions[sub.OriginalEntityID], &sub.SubscriptionWithUser)
 	}
 
-	// A soft-deleted task cannot be resolved back to its project here, so that
+	// A soft-deleted ticket cannot be resolved back to its project here, so that
 	// caller filters with the project id it already holds.
-	if userOnly || includeDeletedTasks {
+	if userOnly || includeDeletedTickets {
 		return subscriptions, nil
 	}
 
@@ -588,16 +588,16 @@ func filterSubscriptionsByReadPermission(s *xorm.Session, entityType Subscriptio
 		for _, entityID := range entityIDs {
 			projectIDForEntity[entityID] = entityID
 		}
-	case SubscriptionEntityTask:
-		tasks := []*subscribedEntityProject{}
-		err := s.Table("tasks").
+	case SubscriptionEntityTicket:
+		tickets := []*subscribedEntityProject{}
+		err := s.Table("tickets").
 			In("id", entityIDs).
 			Cols("id", "project_id").
-			Find(&tasks)
+			Find(&tickets)
 		if err != nil {
 			return nil, err
 		}
-		for _, t := range tasks {
+		for _, t := range tickets {
 			projectIDForEntity[t.ID] = t.ProjectID
 		}
 	}

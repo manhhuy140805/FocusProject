@@ -20,9 +20,9 @@ import {
 import {commentKeys} from './comments'
 import {notificationKeys} from './notifications'
 import {
-	taskKeys,
-	normalizeTask,
-} from './tasks'
+	ticketKeys,
+	normalizeTicket,
+} from './tickets'
 import {kanbanKeys} from './kanban'
 vi.mock('@/message', () => ({
 	error: vi.fn(),
@@ -36,10 +36,10 @@ const RUNNING_ENTRY = normalizeTimeEntry({
 	end_time: null,
 })
 
-const TASK_ENTRY = normalizeTimeEntry({
+const TICKET_ENTRY = normalizeTimeEntry({
 	id: 9,
 	user: {id: 7},
-	task_id: 3,
+	ticket_id: 3,
 	start_time: '2026-09-19T08:00:00Z',
 	end_time: '2026-09-19T09:00:00Z',
 })
@@ -56,7 +56,7 @@ function timeEntryPage(items: TimeEntryResponse[]): TimeEntryPage {
 
 it('ignores malformed payloads', () => {
 	expect(parseServerCacheEvent('timer.created', undefined, 7)).toBeNull()
-	expect(parseServerCacheEvent('notification.created', 'task.comment', 7)).toBeNull()
+	expect(parseServerCacheEvent('notification.created', 'ticket.comment', 7)).toBeNull()
 	expect(parseServerCacheEvent('notification.created', {name: 'team.member.added'}, 7)).toBeNull()
 	expect(parseServerCacheEvent('notification.created', {
 		id: 0,
@@ -68,13 +68,13 @@ it('rejects timer entries that do not belong to the current user', () => {
 	const entry = {
 		id: 4,
 		user: {id: 8},
-		task_id: 1,
+		ticket_id: 1,
 	}
 	expect(parseServerCacheEvent('timer.created', entry, 7)).toBeNull()
 	expect(parseServerCacheEvent('timer.created', entry, undefined)).toBeNull()
 	expect(parseServerCacheEvent('timer.created', {
 		id: 4,
-		task_id: 1,
+		ticket_id: 1,
 	}, undefined)).toBeNull()
 	expect(parseServerCacheEvent('timer.created', {
 		...entry,
@@ -82,7 +82,7 @@ it('rejects timer entries that do not belong to the current user', () => {
 	}, 7)).not.toBeNull()
 })
 
-it('rejects timer entries with an unusable id or task id', () => {
+it('rejects timer entries with an unusable id or ticket id', () => {
 	expect(parseServerCacheEvent('timer.created', {
 		id: 0,
 		user: {id: 7},
@@ -90,7 +90,7 @@ it('rejects timer entries with an unusable id or task id', () => {
 	expect(parseServerCacheEvent('timer.created', {
 		id: 4,
 		user: {id: 7},
-		task_id: '1',
+		ticket_id: '1',
 	}, 7)).toBeNull()
 })
 
@@ -101,13 +101,13 @@ it('falls back to an inbox refresh for notifications it cannot route', () => {
 	}, 7)).toEqual({kind: 'notifications'})
 	expect(parseServerCacheEvent('notification.created', {
 		id: 5,
-		name: 'task.comment',
+		name: 'ticket.comment',
 		notification: {},
 	}, 7)).toEqual({kind: 'notifications'})
 	expect(parseServerCacheEvent('notification.created', {
 		id: 5,
-		name: 'task.comment',
-		notification: {task: {id: 0}},
+		name: 'ticket.comment',
+		notification: {ticket: {id: 0}},
 	}, 7)).toEqual({kind: 'notifications'})
 })
 
@@ -128,46 +128,46 @@ it.each([
 			} as const
 			: parseServerCacheEvent('notification.created', {
 				id: 2,
-				name: kind === 'comment' ? 'task.comment' : 'team.member.added',
-				notification: {task: {id: 3}},
+				name: kind === 'comment' ? 'ticket.comment' : 'team.member.added',
+				notification: {ticket: {id: 3}},
 			}, 7)!
 	await client.getMutationCache().build(client, serverCacheEventMutationOptions()).execute(event)
 	expect(client.getQueryData(notificationKeys.all)).toEqual([{id: 1}])
 	expect(client.getQueryState(notificationKeys.all)?.isInvalidated).toBe(true)
 })
 
-it('invalidates only the notified task comments and detail', async () => {
+it('invalidates only the notified ticket comments and detail', async () => {
 	const client = new QueryClient()
 	client.setQueryData(commentKeys.page(1, 'asc', 1), {items: []})
 	client.setQueryData(commentKeys.page(2, 'asc', 1), {items: []})
-	client.setQueryData(taskKeys.detail(1), normalizeTask({id: 1}))
+	client.setQueryData(ticketKeys.detail(1), normalizeTicket({id: 1}))
 	const event = parseServerCacheEvent('notification.created', {
-		name: 'task.comment',
-		notification: {task: {id: 1}},
+		name: 'ticket.comment',
+		notification: {ticket: {id: 1}},
 	}, 7)!
 	expect(event).toEqual({
 		kind: 'notifications',
-		taskId: 1,
+		ticketId: 1,
 	})
 	await client.getMutationCache().build(client, serverCacheEventMutationOptions()).execute(event)
 	expect(client.getQueryState(commentKeys.page(1, 'asc', 1))?.isInvalidated).toBe(true)
 	expect(client.getQueryState(commentKeys.page(2, 'asc', 1))?.isInvalidated).toBe(false)
-	expect(client.getQueryState(taskKeys.detail(1))?.isInvalidated).toBe(true)
+	expect(client.getQueryState(ticketKeys.detail(1))?.isInvalidated).toBe(true)
 })
 
-it('stales task collections only for a task they hold', async () => {
+it('stales ticket collections only for a ticket they hold', async () => {
 	const client = new QueryClient()
-	const listKey = taskKeys.allList({project: 2})
-	const queryFn = vi.fn(() => [normalizeTask({id: 5})])
+	const listKey = ticketKeys.allList({project: 2})
+	const queryFn = vi.fn(() => [normalizeTicket({id: 5})])
 	const unsubscribe = new QueryObserver(client, {
 		queryKey: listKey,
 		queryFn,
 	}).subscribe(() => {})
 	await vi.waitFor(() => expect(queryFn).toHaveBeenCalledTimes(1))
-	client.setQueryData(taskKeys.detail(5), normalizeTask({id: 5}))
-	const commentOn = (taskId: number) => parseServerCacheEvent('notification.created', {
-		name: 'task.comment',
-		notification: {task: {id: taskId}},
+	client.setQueryData(ticketKeys.detail(5), normalizeTicket({id: 5}))
+	const commentOn = (ticketId: number) => parseServerCacheEvent('notification.created', {
+		name: 'ticket.comment',
+		notification: {ticket: {id: ticketId}},
 	}, 7)!
 	await client.getMutationCache().build(client, serverCacheEventMutationOptions()).execute(commentOn(1))
 	expect(client.getQueryState(listKey)?.isInvalidated).toBe(false)
@@ -175,27 +175,27 @@ it('stales task collections only for a task they hold', async () => {
 	expect(client.getQueryState(listKey)?.isInvalidated).toBe(true)
 	expect(client.getQueryState(listKey)?.fetchStatus).toBe('idle')
 	expect(queryFn).toHaveBeenCalledTimes(1)
-	expect(client.getQueryState(taskKeys.detail(5))?.isInvalidated).toBe(true)
+	expect(client.getQueryState(ticketKeys.detail(5))?.isInvalidated).toBe(true)
 	unsubscribe()
 })
 
-it('does not stale task collections for an open task none of them hold', async () => {
+it('does not stale ticket collections for an open ticket none of them hold', async () => {
 	const client = new QueryClient()
-	const listKey = taskKeys.allList({project: 2})
-	client.setQueryData(listKey, [normalizeTask({id: 5})])
-	client.setQueryData(taskKeys.detail(9), normalizeTask({id: 9}))
+	const listKey = ticketKeys.allList({project: 2})
+	client.setQueryData(listKey, [normalizeTicket({id: 5})])
+	client.setQueryData(ticketKeys.detail(9), normalizeTicket({id: 9}))
 	const event = parseServerCacheEvent('notification.created', {
-		name: 'task.comment',
-		notification: {task: {id: 9}},
+		name: 'ticket.comment',
+		notification: {ticket: {id: 9}},
 	}, 7)!
 	await client.getMutationCache().build(client, serverCacheEventMutationOptions()).execute(event)
 	expect(client.getQueryState(listKey)?.isInvalidated).toBe(false)
-	expect(client.getQueryState(taskKeys.detail(9))?.isInvalidated).toBe(true)
+	expect(client.getQueryState(ticketKeys.detail(9))?.isInvalidated).toBe(true)
 })
 
 it('refetches an open list for a created timer without inserting it or refetching the active key', async () => {
 	const client = new QueryClient()
-	const listKey = timeEntryKeys.list('task_id = 99', 'UTC', 1)
+	const listKey = timeEntryKeys.list('ticket_id = 99', 'UTC', 1)
 	const queryFn = vi.fn(() => timeEntryPage([]))
 	const activeFn = vi.fn(() => null)
 	const unsubscribe = new QueryObserver(client, {
@@ -220,7 +220,7 @@ it('refetches an open list for a created timer without inserting it or refetchin
 
 it('patches an updated timer into an open list without refetching it', async () => {
 	const client = new QueryClient()
-	const listKey = timeEntryKeys.list('task_id = 99', 'UTC', 1)
+	const listKey = timeEntryKeys.list('ticket_id = 99', 'UTC', 1)
 	const queryFn = vi.fn(() => timeEntryPage([RUNNING_ENTRY]))
 	const unsubscribe = new QueryObserver(client, {
 		queryKey: listKey,
@@ -241,50 +241,50 @@ it('patches an updated timer into an open list without refetching it', async () 
 	unsubscribe()
 })
 
-it('invalidates both tasks when an updated timer moves to another task', async () => {
+it('invalidates both tickets when an updated timer moves to another ticket', async () => {
 	const client = new QueryClient()
-	client.setQueryData(timeEntryKeys.list('task_id = 3', 'UTC', 1), timeEntryPage([TASK_ENTRY]))
-	client.setQueryData(taskKeys.detail(3), normalizeTask({id: 3}))
-	client.setQueryData(taskKeys.detail(4), normalizeTask({id: 4}))
+	client.setQueryData(timeEntryKeys.list('ticket_id = 3', 'UTC', 1), timeEntryPage([TICKET_ENTRY]))
+	client.setQueryData(ticketKeys.detail(3), normalizeTicket({id: 3}))
+	client.setQueryData(ticketKeys.detail(4), normalizeTicket({id: 4}))
 	const event = parseServerCacheEvent('timer.updated', {
-		...TASK_ENTRY,
-		task_id: 4,
+		...TICKET_ENTRY,
+		ticket_id: 4,
 	}, 7)!
 	await client.getMutationCache().build(client, serverCacheEventMutationOptions()).execute(event)
-	expect(client.getQueryState(taskKeys.detail(3))?.isInvalidated).toBe(true)
-	expect(client.getQueryState(taskKeys.detail(4))?.isInvalidated).toBe(true)
+	expect(client.getQueryState(ticketKeys.detail(3))?.isInvalidated).toBe(true)
+	expect(client.getQueryState(ticketKeys.detail(4))?.isInvalidated).toBe(true)
 })
 
-it('invalidates only the timer task when an update keeps it there', async () => {
+it('invalidates only the timer ticket when an update keeps it there', async () => {
 	const client = new QueryClient()
-	client.setQueryData(timeEntryKeys.list('task_id = 3', 'UTC', 1), timeEntryPage([TASK_ENTRY]))
-	client.setQueryData(taskKeys.detail(3), normalizeTask({id: 3}))
-	client.setQueryData(taskKeys.detail(4), normalizeTask({id: 4}))
+	client.setQueryData(timeEntryKeys.list('ticket_id = 3', 'UTC', 1), timeEntryPage([TICKET_ENTRY]))
+	client.setQueryData(ticketKeys.detail(3), normalizeTicket({id: 3}))
+	client.setQueryData(ticketKeys.detail(4), normalizeTicket({id: 4}))
 	const event = parseServerCacheEvent('timer.updated', {
-		...TASK_ENTRY,
+		...TICKET_ENTRY,
 		comment: 'changed',
 	}, 7)!
 	await client.getMutationCache().build(client, serverCacheEventMutationOptions()).execute(event)
-	expect(client.getQueryState(taskKeys.detail(3))?.isInvalidated).toBe(true)
-	expect(client.getQueryState(taskKeys.detail(4))?.isInvalidated).toBe(false)
+	expect(client.getQueryState(ticketKeys.detail(3))?.isInvalidated).toBe(true)
+	expect(client.getQueryState(ticketKeys.detail(4))?.isInvalidated).toBe(false)
 })
 
-it('invalidates only the new task when the updated timer is not cached', async () => {
+it('invalidates only the new ticket when the updated timer is not cached', async () => {
 	const client = new QueryClient()
-	client.setQueryData(taskKeys.detail(3), normalizeTask({id: 3}))
-	client.setQueryData(taskKeys.detail(4), normalizeTask({id: 4}))
+	client.setQueryData(ticketKeys.detail(3), normalizeTicket({id: 3}))
+	client.setQueryData(ticketKeys.detail(4), normalizeTicket({id: 4}))
 	const event = parseServerCacheEvent('timer.updated', {
-		...TASK_ENTRY,
-		task_id: 4,
+		...TICKET_ENTRY,
+		ticket_id: 4,
 	}, 7)!
 	await client.getMutationCache().build(client, serverCacheEventMutationOptions()).execute(event)
-	expect(client.getQueryState(taskKeys.detail(3))?.isInvalidated).toBe(false)
-	expect(client.getQueryState(taskKeys.detail(4))?.isInvalidated).toBe(true)
+	expect(client.getQueryState(ticketKeys.detail(3))?.isInvalidated).toBe(false)
+	expect(client.getQueryState(ticketKeys.detail(4))?.isInvalidated).toBe(true)
 })
 
 it('removes a deleted timer from an open list without refetching it', async () => {
 	const client = new QueryClient()
-	const listKey = timeEntryKeys.list('task_id = 99', 'UTC', 1)
+	const listKey = timeEntryKeys.list('ticket_id = 99', 'UTC', 1)
 	const queryFn = vi.fn(() => timeEntryPage([RUNNING_ENTRY]))
 	const unsubscribe = new QueryObserver(client, {
 		queryKey: listKey,
@@ -304,7 +304,7 @@ it('removes a deleted timer from an open list without refetching it', async () =
 
 it('refetches only cache families that loaded before the first subscription', async () => {
 	const client = new QueryClient()
-	const listKey = timeEntryKeys.list('task_id = 99', 'UTC', 1)
+	const listKey = timeEntryKeys.list('ticket_id = 99', 'UTC', 1)
 	const queryFn = vi.fn(() => timeEntryPage([]))
 	const unsubscribe = new QueryObserver(client, {
 		queryKey: listKey,
@@ -315,7 +315,7 @@ it('refetches only cache families that loaded before the first subscription', as
 	const commentKey = commentKeys.page(1, 'asc', 1)
 	const boardKey = kanbanKeys.board(1, 1)
 	client.setQueryData(commentKey, {items: []}, {updatedAt: since - 1})
-	client.setQueryData(taskKeys.detail(1), normalizeTask({id: 1}), {updatedAt: since + 1})
+	client.setQueryData(ticketKeys.detail(1), normalizeTicket({id: 1}), {updatedAt: since + 1})
 	client.setQueryData(boardKey, {buckets: []}, {updatedAt: since - 1})
 	await client.getMutationCache().build(client, serverCacheEventMutationOptions()).execute({
 		kind: 'subscribed',
@@ -323,14 +323,14 @@ it('refetches only cache families that loaded before the first subscription', as
 	})
 	expect(queryFn).toHaveBeenCalledTimes(2)
 	expect(client.getQueryState(commentKey)?.isInvalidated).toBe(true)
-	expect(client.getQueryState(taskKeys.detail(1))?.isInvalidated).toBe(false)
+	expect(client.getQueryState(ticketKeys.detail(1))?.isInvalidated).toBe(false)
 	expect(client.getQueryState(boardKey)?.isInvalidated).toBe(false)
 	unsubscribe()
 })
 
 it('leaves a query still loading at the first subscription untouched', async () => {
 	const client = new QueryClient()
-	const listKey = timeEntryKeys.list('task_id = 1', 'UTC', 1)
+	const listKey = timeEntryKeys.list('ticket_id = 1', 'UTC', 1)
 	const queryFn = vi.fn(() => new Promise<TimeEntryPage>(() => {}))
 	const unsubscribe = new QueryObserver(client, {
 		queryKey: listKey,
@@ -346,9 +346,9 @@ it('leaves a query still loading at the first subscription untouched', async () 
 	unsubscribe()
 })
 
-it('refreshes task details and marks board membership stale after reconnecting', async () => {
+it('refreshes ticket details and marks board membership stale after reconnecting', async () => {
 	const client = new QueryClient()
-	client.setQueryData(taskKeys.detail(1), normalizeTask({
+	client.setQueryData(ticketKeys.detail(1), normalizeTicket({
 		id: 1,
 		comment_count: 0,
 	}))
@@ -356,5 +356,5 @@ it('refreshes task details and marks board membership stale after reconnecting',
 	client.setQueryData(boardKey, {buckets: []})
 	await client.getMutationCache().build(client, serverCacheEventMutationOptions()).execute({kind: 'reconnect'})
 	expect(client.getQueryState(boardKey)?.isInvalidated).toBe(true)
-	expect(client.getQueryState(taskKeys.detail(1))?.isInvalidated).toBe(true)
+	expect(client.getQueryState(ticketKeys.detail(1))?.isInvalidated).toBe(true)
 })

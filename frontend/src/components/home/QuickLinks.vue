@@ -14,7 +14,7 @@
 				<button
 					type="button"
 					class="quicklink"
-					data-quicklink="new-task"
+					data-quicklink="new-ticket"
 					@click="openQuickAdd"
 				>
 					<span
@@ -24,7 +24,7 @@
 						<Icon icon="plus" />
 					</span>
 					<span class="quicklink__label">
-						{{ $t('home.quickLinks.newTask') }}
+						{{ $t('home.quickLinks.newTicket') }}
 					</span>
 				</button>
 			</li>
@@ -64,7 +64,7 @@
 			</li>
 			<li>
 				<RouterLink
-					:to="{name: 'tasks.range'}"
+					:to="{name: 'tickets.range'}"
 					class="quicklink"
 					data-quicklink="upcoming"
 				>

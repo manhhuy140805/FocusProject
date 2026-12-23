@@ -62,7 +62,7 @@
                     "request": "You have requested the deletion of your account. To confirm this, please click the link below:",
                     "valid_duration": "This link will be valid for 24 hours.",
                     "schedule_info": "Once you confirm the deletion we will schedule the deletion of your account in three days and send you another email until then.",
-                    "consequences": "If you proceed with the deletion of your account, we will remove all of your projects and tasks you created. Everything you shared with another user or team will transfer ownership to them.",
+                    "consequences": "If you proceed with the deletion of your account, we will remove all of your projects and tickets you created. Everything you shared with another user or team will transfer ownership to them.",
                     "changed_mind": "If you did not requested the deletion or changed your mind, you can simply ignore this email."
                 },
                 "scheduled": {
@@ -80,10 +80,10 @@
                 }
             }
         },
-        "task": {
+        "ticket": {
             "reminder": {
                 "subject": "Reminder for \"%[1]s\" (%[2]s)",
-                "message": "This is a friendly reminder of the task \"%[1]s\" (%[2]s)."
+                "message": "This is a friendly reminder of the ticket \"%[1]s\" (%[2]s)."
             },
             "comment": {
                 "subject": "Re: %[1]s (%[2]s)",
@@ -93,29 +93,29 @@
                 "subject_to_assignee": "You have been assigned to \"%[1]s\" (%[2]s)",
                 "message_to_assignee": "%[1]s has assigned you to \"%[2]s\".",
                 "subject_to_others": "\"%[1]s\" (%[2]s) has been assigned to %[3]s",
-                "message_to_others": "%[1]s has assigned this task to %[2]s.",
+                "message_to_others": "%[1]s has assigned this ticket to %[2]s.",
                 "subject_to_others_self": "\"%[1]s\" (%[2]s) has been assigned by %[3]s to themselves",
-                "message_to_others_self": "%[1]s has assigned this task to themselves."
+                "message_to_others_self": "%[1]s has assigned this ticket to themselves."
             },
             "deleted": {
                 "subject": "\"%[1]s\" (%[2]s) has been deleted",
-                "message": "%[1]s has deleted the task \"%[2]s\" (%[3]s)"
+                "message": "%[1]s has deleted the ticket \"%[2]s\" (%[3]s)"
             },
             "created": {
                 "subject": "\"%[1]s\" (%[2]s) has been created",
-                "message": "%[1]s created the task \"%[2]s\" (%[3]s)"
+                "message": "%[1]s created the ticket \"%[2]s\" (%[3]s)"
             },
             "mentioned": {
-                "subject_new": "%[1]s mentioned you in a new task \"%[2]s\" (%[3]s)",
-                "subject": "%[1]s mentioned you in a task \"%[2]s\" (%[3]s)"
+                "subject_new": "%[1]s mentioned you in a new ticket \"%[2]s\" (%[3]s)",
+                "subject": "%[1]s mentioned you in a ticket \"%[2]s\" (%[3]s)"
             },
             "overdue": {
-                "subject": "Task \"%[1]s\" (%[2]s) is overdue",
-                "message": "This is a friendly reminder of the task \"%[1]s\" (%[2]s) which is overdue %[3]s and not yet done.",
-                "multiple_subject": "Your overdue tasks",
-                "multiple_message": "You have overdue tasks:",
+                "subject": "Ticket \"%[1]s\" (%[2]s) is overdue",
+                "message": "This is a friendly reminder of the ticket \"%[1]s\" (%[2]s) which is overdue %[3]s and not yet done.",
+                "multiple_subject": "Your overdue tickets",
+                "multiple_message": "You have overdue tickets:",
                 "assigned_heading": "Assigned to you",
-                "followed_heading": "Tasks you follow",
+                "followed_heading": "Tickets you follow",
                 "overdue_since": "since %[1]s",
                 "overdue_now": "now",
                 "overdue": "overdue %[1]s"
@@ -140,7 +140,7 @@
         "migration": {
             "done": {
                 "subject": "The migration from %[1]s to Vikunja was completed",
-                "imported": "Vikunja has imported all lists/projects, tasks, notes, reminders and files from %[1]s you have access to.",
+                "imported": "Vikunja has imported all lists/projects, tickets, notes, reminders and files from %[1]s you have access to.",
                 "have_fun": "Have fun with your new (old) projects!"
             },
             "failed": {
@@ -169,7 +169,7 @@
             "have_nice_day": "Have a nice day!",
             "copy_url": "If the button above doesn't work, copy the url below and paste it in your browser's address bar:",
             "actions": {
-                "open_task": "Open Task in Vikunja",
+                "open_ticket": "Open Ticket in Vikunja",
                 "open_vikunja": "Open Vikunja",
                 "open_project": "Open Project",
                 "open_team": "Open Team",
@@ -183,7 +183,7 @@
                 "left_comment": "%[1]s left a comment",
                 "mentioned_you_comment": "%[1]s mentioned you in a comment",
                 "mentioned_you": "%[1]s mentioned you",
-                "mentioned_you_new_task": "%[1]s mentioned you in a new task"
+                "mentioned_you_new_ticket": "%[1]s mentioned you in a new ticket"
             }
         }
     },

@@ -41,7 +41,7 @@ func TestCRUDCreate(t *testing.T) {
 	t.Run("PUT with invalid VCALENDAR returns error", func(t *testing.T) {
 		e := setupTestEnv(t)
 
-		rec := caldavPUT(t, e, "/dav/projects/36/bad-task.ics", "not a valid vcalendar")
+		rec := caldavPUT(t, e, "/dav/projects/36/bad-ticket.ics", "not a valid vcalendar")
 
 		// Should fail with a 4xx error
 		assert.GreaterOrEqual(t, rec.Code, 400,
@@ -53,7 +53,7 @@ func TestCRUDCreate(t *testing.T) {
 	t.Run("PUT with a VEVENT instead of a VTODO returns 403", func(t *testing.T) {
 		e := setupTestEnv(t)
 
-		vevent := "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Test//EN\r\nBEGIN:VEVENT\r\nUID:test-event-1\r\nDTSTART:19700101T000000Z\r\nSUMMARY:Non-task event\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+		vevent := "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Test//EN\r\nBEGIN:VEVENT\r\nUID:test-event-1\r\nDTSTART:19700101T000000Z\r\nSUMMARY:Non-ticket event\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
 		rec := caldavPUT(t, e, "/dav/projects/36/test-event-1.ics", vevent)
 
 		assert.Equal(t, http.StatusForbidden, rec.Code)
@@ -62,7 +62,7 @@ func TestCRUDCreate(t *testing.T) {
 	t.Run("PUT to nonexistent project returns 404", func(t *testing.T) {
 		e := setupTestEnv(t)
 
-		vtodo := NewVTodo("test-noproject-uid", "No Project Task").Build()
+		vtodo := NewVTodo("test-noproject-uid", "No Project Ticket").Build()
 		rec := caldavPUT(t, e, "/dav/projects/99999/test-noproject-uid.ics", vtodo)
 
 		assert.Equal(t, http.StatusNotFound, rec.Code,
@@ -71,13 +71,13 @@ func TestCRUDCreate(t *testing.T) {
 }
 
 func TestCRUDRead(t *testing.T) {
-	t.Run("GET nonexistent task returns 404", func(t *testing.T) {
+	t.Run("GET nonexistent ticket returns 404", func(t *testing.T) {
 		e := setupTestEnv(t)
 
 		rec := caldavGET(t, e, "/dav/projects/36/nonexistent-uid.ics")
 
 		assert.Equal(t, http.StatusNotFound, rec.Code,
-			"GET nonexistent task should return 404")
+			"GET nonexistent ticket should return 404")
 	})
 
 	t.Run("GET on a non-numeric project returns 404", func(t *testing.T) {
@@ -88,7 +88,7 @@ func TestCRUDRead(t *testing.T) {
 		assert.Equal(t, http.StatusNotFound, rec.Code)
 	})
 
-	t.Run("GET task without .ics suffix", func(t *testing.T) {
+	t.Run("GET ticket without .ics suffix", func(t *testing.T) {
 		e := setupTestEnv(t)
 
 		rec := caldavGET(t, e, "/dav/projects/36/uid-caldav-test")
@@ -106,11 +106,11 @@ func assertLastModified(t *testing.T, rec *httptest.ResponseRecorder) {
 	assert.Greater(t, parsed.Year(), 2000, "Last-Modified %q", lastMod)
 }
 
-func TestGETAndHEADTask(t *testing.T) {
+func TestGETAndHEADTicket(t *testing.T) {
 	e := setupTestEnv(t)
 
-	get := caldavGET(t, e, taskHref)
-	head := caldavRequest(t, e, http.MethodHead, taskHref, "", nil)
+	get := caldavGET(t, e, ticketHref)
+	head := caldavRequest(t, e, http.MethodHead, ticketHref, "", nil)
 
 	require.Equal(t, http.StatusOK, get.Code)
 	require.Equal(t, http.StatusOK, head.Code)
@@ -133,7 +133,7 @@ STATUS:NEEDS-ACTION
 DUE:20230301T150000Z
 CREATED:20181201T011204Z
 PRIORITY:3
-CATEGORIES:Label #4 - visible via other task
+CATEGORIES:Label #4 - visible via other ticket
 LAST-MODIFIED:20181201T011204Z
 BEGIN:VALARM
 TRIGGER;VALUE=DATE-TIME:20230304T150000Z
@@ -153,7 +153,7 @@ END:VCALENDAR`, get.Body.String())
 	assert.Empty(t, head.Body.String())
 }
 
-func TestHEADMissingTask(t *testing.T) {
+func TestHEADMissingTicket(t *testing.T) {
 	e := setupTestEnv(t)
 
 	rec := caldavRequest(t, e, http.MethodHead, "/dav/projects/36/nonexistent-uid.ics", "", nil)
@@ -169,7 +169,7 @@ func TestGETCollection(t *testing.T) {
 	require.Equal(t, http.StatusOK, rec.Code)
 	assert.Equal(t, "text/calendar", rec.Header().Get("Content-Type"))
 	assertLastModified(t, rec)
-	assert.Equal(t, len(project36TaskTitles), strings.Count(rec.Body.String(), "BEGIN:VTODO"))
+	assert.Equal(t, len(project36TicketTitles), strings.Count(rec.Body.String(), "BEGIN:VTODO"))
 	assert.Contains(t, rec.Body.String(), "PRODID:-//Vikunja Todo App//EN\n")
 	assert.Contains(t, rec.Body.String(), "X-WR-CALNAME:Project 36 for Caldav tests\n")
 	assert.Regexp(t, `^"36-\d+"$`, rec.Header().Get("ETag"))
@@ -216,14 +216,14 @@ func TestGETNonCalendarResources(t *testing.T) {
 }
 
 func TestCRUDUpdate(t *testing.T) {
-	t.Run("PUT replacing a task with a VEVENT returns 403", func(t *testing.T) {
+	t.Run("PUT replacing a ticket with a VEVENT returns 403", func(t *testing.T) {
 		e := setupTestEnv(t)
 
-		vevent := "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Test//EN\r\nBEGIN:VEVENT\r\nUID:uid-caldav-test\r\nDTSTART:19700101T000000Z\r\nSUMMARY:Non-task event\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
-		rec := caldavPUT(t, e, taskHref, vevent)
+		vevent := "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Test//EN\r\nBEGIN:VEVENT\r\nUID:uid-caldav-test\r\nDTSTART:19700101T000000Z\r\nSUMMARY:Non-ticket event\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+		rec := caldavPUT(t, e, ticketHref, vevent)
 
 		assert.Equal(t, http.StatusForbidden, rec.Code)
-		assertSummary(t, e, taskHref, "Title Caldav Test")
+		assertSummary(t, e, ticketHref, "Title Caldav Test")
 	})
 }
 
@@ -356,7 +356,7 @@ func TestPUTUpdatePreconditions(t *testing.T) {
 }
 
 func TestPUTOnCollection(t *testing.T) {
-	t.Run("new UID creates the task", func(t *testing.T) {
+	t.Run("new UID creates the ticket", func(t *testing.T) {
 		for _, path := range []string{
 			"/dav/projects/36",
 			"/dav/projects/36/",
@@ -374,42 +374,42 @@ func TestPUTOnCollection(t *testing.T) {
 		}
 	})
 
-	t.Run("existing UID updates the task", func(t *testing.T) {
+	t.Run("existing UID updates the ticket", func(t *testing.T) {
 		e := setupTestEnv(t)
 
 		rec := caldavPUT(t, e, "/dav/projects/36", NewVTodo("uid-caldav-test", "Overwritten via collection").Build())
 
 		require.Equal(t, http.StatusNoContent, rec.Code, "Body:\n%s", rec.Body.String())
 		assertETagHeader(t, rec, true)
-		assertSummary(t, e, taskHref, "Overwritten via collection")
+		assertSummary(t, e, ticketHref, "Overwritten via collection")
 	})
 
 	t.Run("existing UID with the stored ETag in If-Match", func(t *testing.T) {
 		e := setupTestEnv(t)
-		etag := caldavGET(t, e, taskHref).Header().Get("ETag")
+		etag := caldavGET(t, e, ticketHref).Header().Get("ETag")
 		require.NotEmpty(t, etag)
 
-		// The body's DTSTAMP has nothing to do with the stored task's ETag.
+		// The body's DTSTAMP has nothing to do with the stored ticket's ETag.
 		body := NewVTodo("uid-caldav-test", "Matched via collection").DtStamp(time.Date(2024, 5, 6, 7, 8, 9, 0, time.UTC)).Build()
 		rec := caldavPUTWith(t, e, "/dav/projects/36", body, map[string]string{"If-Match": etag})
 
 		require.Equal(t, http.StatusNoContent, rec.Code, "Body:\n%s", rec.Body.String())
-		assertSummary(t, e, taskHref, "Matched via collection")
+		assertSummary(t, e, ticketHref, "Matched via collection")
 	})
 
 }
 
 func TestCRUDDelete(t *testing.T) {
-	t.Run("DELETE nonexistent task returns 404", func(t *testing.T) {
+	t.Run("DELETE nonexistent ticket returns 404", func(t *testing.T) {
 		e := setupTestEnv(t)
 
 		rec := caldavDELETE(t, e, "/dav/projects/36/nonexistent-uid.ics")
 
 		assert.Equal(t, http.StatusNotFound, rec.Code,
-			"DELETE nonexistent task should return 404")
+			"DELETE nonexistent ticket should return 404")
 	})
 
-	t.Run("DELETE task removes it from project listing", func(t *testing.T) {
+	t.Run("DELETE ticket removes it from project listing", func(t *testing.T) {
 		e := setupTestEnv(t)
 
 		// Other UIDs in the project share this one as a prefix.
@@ -434,25 +434,25 @@ func TestDELETE(t *testing.T) {
 
 		assert.Equal(t, http.StatusMethodNotAllowed, rec.Code, "Body:\n%s", rec.Body.String())
 		assert.Empty(t, rec.Body.String())
-		assert.Equal(t, http.StatusOK, caldavGET(t, e, taskHref).Code)
+		assert.Equal(t, http.StatusOK, caldavGET(t, e, ticketHref).Code)
 	})
 
 	t.Run("stale If-Match", func(t *testing.T) {
 		e := setupTestEnv(t)
 
-		rec := caldavRequest(t, e, http.MethodDelete, taskHref, "", map[string]string{"If-Match": `"stale"`})
+		rec := caldavRequest(t, e, http.MethodDelete, ticketHref, "", map[string]string{"If-Match": `"stale"`})
 
 		assert.Equal(t, http.StatusPreconditionFailed, rec.Code, "Body:\n%s", rec.Body.String())
-		assert.Equal(t, http.StatusOK, caldavGET(t, e, taskHref).Code)
+		assert.Equal(t, http.StatusOK, caldavGET(t, e, ticketHref).Code)
 	})
 
 	t.Run("If-None-Match star", func(t *testing.T) {
 		e := setupTestEnv(t)
 
-		rec := caldavRequest(t, e, http.MethodDelete, taskHref, "", map[string]string{"If-None-Match": "*"})
+		rec := caldavRequest(t, e, http.MethodDelete, ticketHref, "", map[string]string{"If-None-Match": "*"})
 
 		assert.Equal(t, http.StatusPreconditionFailed, rec.Code, "Body:\n%s", rec.Body.String())
-		assert.Equal(t, http.StatusOK, caldavGET(t, e, taskHref).Code)
+		assert.Equal(t, http.StatusOK, caldavGET(t, e, ticketHref).Code)
 	})
 
 	for name, ifMatch := range map[string]func(etag string) string{
@@ -461,13 +461,13 @@ func TestDELETE(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			e := setupTestEnv(t)
-			etag := caldavGET(t, e, taskHref).Header().Get("ETag")
+			etag := caldavGET(t, e, ticketHref).Header().Get("ETag")
 			require.NotEmpty(t, etag)
 
-			rec := caldavRequest(t, e, http.MethodDelete, taskHref, "", map[string]string{"If-Match": ifMatch(etag)})
+			rec := caldavRequest(t, e, http.MethodDelete, ticketHref, "", map[string]string{"If-Match": ifMatch(etag)})
 
 			assert.Equal(t, http.StatusNoContent, rec.Code, "Body:\n%s", rec.Body.String())
-			assert.Equal(t, http.StatusNotFound, caldavGET(t, e, taskHref).Code)
+			assert.Equal(t, http.StatusNotFound, caldavGET(t, e, ticketHref).Code)
 		})
 	}
 }
@@ -476,7 +476,7 @@ func TestConditionalGET(t *testing.T) {
 	e := setupTestEnv(t)
 
 	for _, path := range []string{
-		taskHref,
+		ticketHref,
 		"/dav/projects/36",
 	} {
 		etag := caldavGET(t, e, path).Header().Get("ETag")
@@ -516,13 +516,13 @@ func TestConditionalGET(t *testing.T) {
 		}
 	}
 
-	t.Run("missing task", func(t *testing.T) {
+	t.Run("missing ticket", func(t *testing.T) {
 		rec := caldavRequest(t, e, http.MethodGet, "/dav/projects/36/nonexistent-uid.ics", "", map[string]string{"If-None-Match": "*"})
 		assert.Equal(t, http.StatusNotFound, rec.Code)
 	})
 
-	t.Run("task the user cannot read", func(t *testing.T) {
-		rec := caldavRequest(t, e, http.MethodGet, taskHref, "", map[string]string{
+	t.Run("ticket the user cannot read", func(t *testing.T) {
+		rec := caldavRequest(t, e, http.MethodGet, ticketHref, "", map[string]string{
 			"If-None-Match": "*",
 			"Authorization": basicAuthHeader(testuser1.Username, fixturePassword),
 		})
@@ -530,14 +530,14 @@ func TestConditionalGET(t *testing.T) {
 	})
 }
 
-func storedTask(t *testing.T, uid string) *models.Task {
+func storedTicket(t *testing.T, uid string) *models.Ticket {
 	t.Helper()
 	s := db.NewSession()
 	defer s.Close()
-	tasks, err := models.GetTasksByUIDs(s, []string{uid}, &testuser15)
+	tickets, err := models.GetTicketsByUIDs(s, []string{uid}, &testuser15)
 	require.NoError(t, err)
-	require.Len(t, tasks, 1)
-	return tasks[0]
+	require.Len(t, tickets, 1)
+	return tickets[0]
 }
 
 // What the VTODO renders and the body omits is cleared, what it never renders is kept.
@@ -547,7 +547,7 @@ func TestPUTReplacesTheRepresentation(t *testing.T) {
 	s := db.NewSession()
 	_, err := s.ID(int64(40)).
 		Cols("done", "priority", "hex_color", "start_date", "end_date", "percent_done", "repeat_after").
-		Update(&models.Task{
+		Update(&models.Ticket{
 			Done:        true,
 			Priority:    3,
 			HexColor:    "ff0000",
@@ -564,42 +564,42 @@ func TestPUTReplacesTheRepresentation(t *testing.T) {
 	_, err = s.Insert(label)
 	require.NoError(t, err)
 	for _, row := range []any{
-		&models.LabelTask{
-			TaskID:  40,
-			LabelID: label.ID,
+		&models.LabelTicket{
+			TicketID: 40,
+			LabelID:  label.ID,
 		},
-		&models.TaskRelation{
-			TaskID:       40,
-			OtherTaskID:  41,
-			RelationKind: models.RelationKindParenttask,
-			CreatedByID:  testuser15.ID,
+		&models.TicketRelation{
+			TicketID:      40,
+			OtherTicketID: 41,
+			RelationKind:  models.RelationKindParentticket,
+			CreatedByID:   testuser15.ID,
 		},
-		&models.TaskRelation{
-			TaskID:       41,
-			OtherTaskID:  40,
-			RelationKind: models.RelationKindSubtask,
-			CreatedByID:  testuser15.ID,
+		&models.TicketRelation{
+			TicketID:      41,
+			OtherTicketID: 40,
+			RelationKind:  models.RelationKindSubticket,
+			CreatedByID:   testuser15.ID,
 		},
-		&models.TaskRelation{
-			TaskID:       40,
-			OtherTaskID:  42,
-			RelationKind: models.RelationKindSubtask,
-			CreatedByID:  testuser15.ID,
+		&models.TicketRelation{
+			TicketID:      40,
+			OtherTicketID: 42,
+			RelationKind:  models.RelationKindSubticket,
+			CreatedByID:   testuser15.ID,
 		},
-		&models.TaskRelation{
-			TaskID:       42,
-			OtherTaskID:  40,
-			RelationKind: models.RelationKindParenttask,
-			CreatedByID:  testuser15.ID,
+		&models.TicketRelation{
+			TicketID:      42,
+			OtherTicketID: 40,
+			RelationKind:  models.RelationKindParentticket,
+			CreatedByID:   testuser15.ID,
 		},
-		&models.TaskAssginee{
-			TaskID: 40,
-			UserID: testuser15.ID,
+		&models.TicketAssginee{
+			TicketID: 40,
+			UserID:   testuser15.ID,
 		},
 		&models.Favorite{
 			EntityID: 40,
 			UserID:   testuser15.ID,
-			Kind:     models.FavoriteKindTask,
+			Kind:     models.FavoriteKindTicket,
 		},
 	} {
 		_, err = s.Insert(row)
@@ -608,15 +608,15 @@ func TestPUTReplacesTheRepresentation(t *testing.T) {
 	require.NoError(t, s.Commit())
 	s.Close()
 
-	before := storedTask(t, "uid-caldav-test")
+	before := storedTicket(t, "uid-caldav-test")
 	require.NotEmpty(t, before.Description)
 	require.False(t, before.DueDate.IsZero())
 	require.Len(t, before.Reminders, 1)
 
-	rec := caldavPUT(t, e, taskHref, NewVTodo("uid-caldav-test", "Only a title").Build())
+	rec := caldavPUT(t, e, ticketHref, NewVTodo("uid-caldav-test", "Only a title").Build())
 	require.Equal(t, http.StatusNoContent, rec.Code, "Body:\n%s", rec.Body.String())
 
-	after := storedTask(t, "uid-caldav-test")
+	after := storedTicket(t, "uid-caldav-test")
 	assert.Equal(t, "Only a title", after.Title)
 	assert.Empty(t, after.Description)
 	assert.False(t, after.Done)
@@ -627,11 +627,11 @@ func TestPUTReplacesTheRepresentation(t *testing.T) {
 	assert.True(t, after.EndDate.IsZero(), "end date %s", after.EndDate)
 	assert.Empty(t, after.Reminders)
 	assert.Empty(t, after.Labels)
-	assert.Empty(t, after.RelatedTasks[models.RelationKindParenttask])
+	assert.Empty(t, after.RelatedTickets[models.RelationKindParentticket])
 
 	// CHILD lines mirror the children's PARENT lines, which clients often send alone.
-	require.Len(t, after.RelatedTasks[models.RelationKindSubtask], 1)
-	assert.Equal(t, int64(42), after.RelatedTasks[models.RelationKindSubtask][0].ID)
+	require.Len(t, after.RelatedTickets[models.RelationKindSubticket], 1)
+	assert.Equal(t, int64(42), after.RelatedTickets[models.RelationKindSubticket][0].ID)
 	// Never rendered, so never the body's to clear.
 	assert.InDelta(t, 0.5, after.PercentDone, 0.0001)
 	assert.Equal(t, int64(86400), after.RepeatAfter)
@@ -644,14 +644,14 @@ func TestPUTReplacesLabels(t *testing.T) {
 	e := setupTestEnv(t)
 	const path = "/dav/projects/36/put-labels.ics"
 
-	// A task carries a single label: only the last category in the body is kept.
+	// A ticket carries a single label: only the last category in the body is kept.
 	require.Equal(t, http.StatusCreated, caldavPUT(t, e, path, NewVTodo("put-labels", "Labels").Categories("tag1", "tag2").Build()).Code)
-	labels := storedTask(t, "put-labels").Labels
+	labels := storedTicket(t, "put-labels").Labels
 	require.Len(t, labels, 1)
 	assert.Equal(t, "tag2", labels[0].Title)
 
 	require.Equal(t, http.StatusNoContent, caldavPUT(t, e, path, NewVTodo("put-labels", "Labels").Categories("tag3").Build()).Code)
-	labels = storedTask(t, "put-labels").Labels
+	labels = storedTicket(t, "put-labels").Labels
 	require.Len(t, labels, 1)
 	assert.Equal(t, "tag3", labels[0].Title)
 }
@@ -665,10 +665,10 @@ func TestPUTReusesLabelsByExactTitle(t *testing.T) {
 	require.Equal(t, http.StatusNoContent, caldavPUT(t, e, path, NewVTodo("put-numeric-label", "Labels").Categories("work", "2024").Build()).Code)
 
 	// A label is still created for every category in the body, but only the
-	// last one stays on the task: "2024" must be treated as a title, never an ID.
+	// last one stays on the ticket: "2024" must be treated as a title, never an ID.
 	db.AssertCount(t, "labels", builder.Eq{"title": "work"}, 1)
 	db.AssertCount(t, "labels", builder.Eq{"title": "2024"}, 1)
-	labels := storedTask(t, "put-numeric-label").Labels
+	labels := storedTicket(t, "put-numeric-label").Labels
 	require.Len(t, labels, 1)
 	assert.Equal(t, "2024", labels[0].Title)
 }
@@ -680,9 +680,9 @@ func TestPUTUIDs(t *testing.T) {
 	const noUID = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//test//EN\r\nBEGIN:VTODO\r\nSUMMARY:Other UID\r\nEND:VTODO\r\nEND:VCALENDAR\r\n"
 	unchanged := func(t *testing.T, e *echo.Echo) {
 		t.Helper()
-		assertSummary(t, e, taskHref, "Title Caldav Test")
-		db.AssertMissing(t, "tasks", map[string]interface{}{"uid": "put-other-uid"})
-		db.AssertMissing(t, "tasks", map[string]interface{}{"title": "Other UID"})
+		assertSummary(t, e, ticketHref, "Title Caldav Test")
+		db.AssertMissing(t, "tickets", map[string]interface{}{"uid": "put-other-uid"})
+		db.AssertMissing(t, "tickets", map[string]interface{}{"title": "Other UID"})
 	}
 
 	tests := []struct {
@@ -695,7 +695,7 @@ func TestPUTUIDs(t *testing.T) {
 	}{
 		{
 			name:   "a different UID than the existing object's",
-			path:   taskHref,
+			path:   ticketHref,
 			body:   NewVTodo("put-other-uid", "Other UID").Build(),
 			status: http.StatusForbidden,
 			error:  "<C:no-uid-conflict/>",
@@ -708,12 +708,12 @@ func TestPUTUIDs(t *testing.T) {
 			status: http.StatusCreated,
 			stored: func(t *testing.T, e *echo.Echo) {
 				t.Helper()
-				task := storedTask(t, "put-other-uid")
-				assert.Equal(t, "Other UID", task.Title)
-				assert.Equal(t, int64(36), task.ProjectID)
+				ticket := storedTicket(t, "put-other-uid")
+				assert.Equal(t, "Other UID", ticket.Title)
+				assert.Equal(t, int64(36), ticket.ProjectID)
 				assertSummary(t, e, "/dav/projects/36/put-other-uid.ics", "Other UID")
 				assert.Equal(t, http.StatusNotFound, caldavGET(t, e, "/dav/projects/36/put-new-name.ics").Code)
-				assertSummary(t, e, taskHref, "Title Caldav Test")
+				assertSummary(t, e, ticketHref, "Title Caldav Test")
 			},
 		},
 		{
@@ -726,19 +726,19 @@ func TestPUTUIDs(t *testing.T) {
 		{
 			name:   "a UID readable in another project under a new name",
 			path:   "/dav/projects/36/put-new-name.ics",
-			body:   NewVTodo("uid-caldav-test-child-task-2", "Other UID").Build(),
+			body:   NewVTodo("uid-caldav-test-child-ticket-2", "Other UID").Build(),
 			status: http.StatusNotFound,
 			stored: func(t *testing.T, e *echo.Echo) {
 				t.Helper()
-				task := storedTask(t, "uid-caldav-test-child-task-2")
-				assert.Equal(t, "Child task for Caldav Test ", task.Title)
-				assert.Equal(t, int64(38), task.ProjectID)
+				ticket := storedTicket(t, "uid-caldav-test-child-ticket-2")
+				assert.Equal(t, "Child ticket for Caldav Test ", ticket.Title)
+				assert.Equal(t, int64(38), ticket.ProjectID)
 				unchanged(t, e)
 			},
 		},
 		{
 			name:   "no UID",
-			path:   taskHref,
+			path:   ticketHref,
 			body:   noUID,
 			status: http.StatusForbidden,
 			error:  "<C:valid-calendar-object-resource/>",
@@ -782,22 +782,22 @@ func TestPUTDescription(t *testing.T) {
 	e := setupTestEnv(t)
 	description := func() string {
 		t.Helper()
-		return storedTask(t, "uid-caldav-test").Description
+		return storedTicket(t, "uid-caldav-test").Description
 	}
 
 	s := db.NewSession()
-	_, err := s.ID(int64(40)).Cols("description").Update(&models.Task{Description: "<p>Hello <b>world</b></p>"})
+	_, err := s.ID(int64(40)).Cols("description").Update(&models.Ticket{Description: "<p>Hello <b>world</b></p>"})
 	require.NoError(t, err)
 	require.NoError(t, s.Commit())
 	s.Close()
 
 	// Unchanged markdown keeps the stored HTML verbatim instead of re-rendering it.
-	require.Equal(t, http.StatusNoContent, caldavPUT(t, e, taskHref, NewVTodo("uid-caldav-test", "Title").Description("Hello **world**").Build()).Code)
+	require.Equal(t, http.StatusNoContent, caldavPUT(t, e, ticketHref, NewVTodo("uid-caldav-test", "Title").Description("Hello **world**").Build()).Code)
 	assert.Equal(t, "<p>Hello <b>world</b></p>", description())
 
-	require.Equal(t, http.StatusNoContent, caldavPUT(t, e, taskHref, NewVTodo("uid-caldav-test", "Title").Description("Hello **mars**").Build()).Code)
+	require.Equal(t, http.StatusNoContent, caldavPUT(t, e, ticketHref, NewVTodo("uid-caldav-test", "Title").Description("Hello **mars**").Build()).Code)
 	assert.Equal(t, "<p>Hello <strong>mars</strong></p>", description())
-	assert.Contains(t, caldavGET(t, e, taskHref).Body.String(), "\nDESCRIPTION:Hello **mars**\n")
+	assert.Contains(t, caldavGET(t, e, ticketHref).Body.String(), "\nDESCRIPTION:Hello **mars**\n")
 }
 
 // Only an absent property clears; one whose value the server cannot read keeps the stored value.
@@ -823,55 +823,55 @@ func TestPUTKeepsAnUnreadableValue(t *testing.T) {
 		name     string
 		replaced string
 		with     string
-		stored   func(*models.Task) string
+		stored   func(*models.Ticket) string
 		want     string
 	}{
 		{
 			name:     "due",
 			replaced: "DUE",
 			with:     "DUE:garbage",
-			stored:   func(task *models.Task) string { return utc(task.DueDate) },
+			stored:   func(ticket *models.Ticket) string { return utc(ticket.DueDate) },
 			want:     "2023-03-05T15:00:00Z",
 		},
 		{
 			name:     "start",
 			replaced: "DTSTART",
 			with:     "DTSTART:garbage",
-			stored:   func(task *models.Task) string { return utc(task.StartDate) },
+			stored:   func(ticket *models.Ticket) string { return utc(ticket.StartDate) },
 			want:     "2023-03-01T09:00:00Z",
 		},
 		{
 			name:     "end",
 			replaced: "DTEND",
 			with:     "DTEND:garbage",
-			stored:   func(task *models.Task) string { return utc(task.EndDate) },
+			stored:   func(ticket *models.Ticket) string { return utc(ticket.EndDate) },
 			want:     "2023-03-01T17:00:00Z",
 		},
 		{
 			name:     "end from a zero duration",
 			replaced: "DTEND",
 			with:     "DURATION:PT0S",
-			stored:   func(task *models.Task) string { return utc(task.EndDate) },
+			stored:   func(ticket *models.Ticket) string { return utc(ticket.EndDate) },
 			want:     "2023-03-01T17:00:00Z",
 		},
 		{
 			name:     "colour",
 			replaced: "COLOR",
 			with:     "COLOR:notacolor",
-			stored:   func(task *models.Task) string { return task.HexColor },
+			stored:   func(ticket *models.Ticket) string { return ticket.HexColor },
 			want:     "ff0000",
 		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			e := setupTestEnv(t)
-			rec := caldavPUT(t, e, taskHref, body("", ""))
+			rec := caldavPUT(t, e, ticketHref, body("", ""))
 			require.Equal(t, http.StatusNoContent, rec.Code, "Body:\n%s", rec.Body.String())
 
-			rec = caldavPUT(t, e, taskHref, body(tt.replaced, tt.with))
+			rec = caldavPUT(t, e, ticketHref, body(tt.replaced, tt.with))
 
 			require.Equal(t, http.StatusNoContent, rec.Code, "Body:\n%s", rec.Body.String())
-			assert.Equal(t, tt.want, tt.stored(storedTask(t, "uid-caldav-test")))
+			assert.Equal(t, tt.want, tt.stored(storedTicket(t, "uid-caldav-test")))
 		})
 	}
 }
@@ -879,7 +879,7 @@ func TestPUTKeepsAnUnreadableValue(t *testing.T) {
 func TestPUTUpdatesTheRenderedFields(t *testing.T) {
 	e := setupTestEnv(t)
 
-	rec := caldavPUT(t, e, taskHref, NewVTodo("uid-caldav-test", "Updated title").
+	rec := caldavPUT(t, e, ticketHref, NewVTodo("uid-caldav-test", "Updated title").
 		Description("Updated description").
 		Priority(9).
 		Due(time.Date(2023, 3, 5, 15, 0, 0, 0, time.UTC)).
@@ -887,12 +887,12 @@ func TestPUTUpdatesTheRenderedFields(t *testing.T) {
 		Build())
 
 	require.Equal(t, http.StatusNoContent, rec.Code, "Body:\n%s", rec.Body.String())
-	task := storedTask(t, "uid-caldav-test")
-	assert.Equal(t, "Updated title", task.Title)
-	assert.Contains(t, task.Description, "Updated description")
-	assert.Equal(t, int64(1), task.Priority)
-	assert.True(t, task.Done)
-	assert.True(t, task.DueDate.Equal(time.Date(2023, 3, 5, 15, 0, 0, 0, time.UTC)), "due date %s", task.DueDate)
+	ticket := storedTicket(t, "uid-caldav-test")
+	assert.Equal(t, "Updated title", ticket.Title)
+	assert.Contains(t, ticket.Description, "Updated description")
+	assert.Equal(t, int64(1), ticket.Priority)
+	assert.True(t, ticket.Done)
+	assert.True(t, ticket.DueDate.Equal(time.Date(2023, 3, 5, 15, 0, 0, 0, time.UTC)), "due date %s", ticket.DueDate)
 }
 
 // Clients echo the resource back on every update.
@@ -907,13 +907,13 @@ func TestPUTKeepsDTENDWhenTheBodyIsSentAgain(t *testing.T) {
 	end := time.Date(2023, 3, 1, 17, 0, 0, 0, time.UTC)
 
 	require.Equal(t, http.StatusCreated, caldavPUT(t, e, path, body).Code)
-	assert.True(t, storedTask(t, "put-dtend").EndDate.Equal(end), "end date %s", storedTask(t, "put-dtend").EndDate)
+	assert.True(t, storedTicket(t, "put-dtend").EndDate.Equal(end), "end date %s", storedTicket(t, "put-dtend").EndDate)
 
 	require.Equal(t, http.StatusNoContent, caldavPUT(t, e, path, body).Code)
-	assert.True(t, storedTask(t, "put-dtend").EndDate.Equal(end), "end date %s", storedTask(t, "put-dtend").EndDate)
+	assert.True(t, storedTicket(t, "put-dtend").EndDate.Equal(end), "end date %s", storedTicket(t, "put-dtend").EndDate)
 }
 
-func TestPUTCompletesARepeatingTask(t *testing.T) {
+func TestPUTCompletesARepeatingTicket(t *testing.T) {
 	for name, body := range map[string]string{
 		"with DUE": NewVTodo("uid-caldav-test", "Title Caldav Test").Due(time.Date(2023, 3, 1, 15, 0, 0, 0, time.UTC)).Status("COMPLETED").Build(),
 		// Most clients send only STATUS:COMPLETED back.
@@ -922,17 +922,17 @@ func TestPUTCompletesARepeatingTask(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			e := setupTestEnv(t)
 			s := db.NewSession()
-			_, err := s.ID(int64(40)).Cols("repeat_after").Update(&models.Task{RepeatAfter: 86400})
+			_, err := s.ID(int64(40)).Cols("repeat_after").Update(&models.Ticket{RepeatAfter: 86400})
 			require.NoError(t, err)
 			require.NoError(t, s.Commit())
 			s.Close()
-			before := storedTask(t, "uid-caldav-test").DueDate
+			before := storedTicket(t, "uid-caldav-test").DueDate
 			require.False(t, before.IsZero())
 
-			rec := caldavPUT(t, e, taskHref, body)
+			rec := caldavPUT(t, e, ticketHref, body)
 
 			require.Equal(t, http.StatusNoContent, rec.Code, "Body:\n%s", rec.Body.String())
-			after := storedTask(t, "uid-caldav-test")
+			after := storedTicket(t, "uid-caldav-test")
 			assert.False(t, after.Done)
 			assert.Equal(t, int64(86400), after.RepeatAfter)
 			assert.True(t, after.DueDate.After(before), "due date %s, was %s", after.DueDate, before)

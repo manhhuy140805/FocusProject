@@ -31,7 +31,7 @@ function matchDateAtBoundary(text: string, pattern: string): RegExpExecArray | n
 		const isAtStart = result.index === 0
 		const isAtEnd = matchEnd >= text.length
 
-		// A range like "31.12.2026 - 01.01.2027" describes the task, it is not a due date
+		// A range like "31.12.2026 - 01.01.2027" describes the ticket, it is not a due date
 		const isRangeStart = /^[-–—] ?[0-9]+[./-][0-9]/.test(text.substring(matchEnd))
 		const isRangeEnd = /[0-9][./-][0-9]+\.? [-–—]$/.test(text.substring(0, result.index))
 		if (isRangeStart || isRangeEnd) continue
@@ -57,9 +57,9 @@ export const parseDate = (text: string, now: Date = new Date()): dateParseResult
 		return addTimeToDate(text, getDateFromInterval(calculateDayInterval('today')), 'today')
 	}
 	if (matchesDateExpr(text, 'tonight')) {
-		const taskDate = getDateFromInterval(calculateDayInterval('today'))
-		taskDate.setHours(21)
-		return addTimeToDate(text, taskDate, 'tonight')
+		const ticketDate = getDateFromInterval(calculateDayInterval('today'))
+		ticketDate.setHours(21)
+		return addTimeToDate(text, ticketDate, 'tonight')
 	}
 	if (matchesDateExpr(text, 'tomorrow')) {
 		return addTimeToDate(text, getDateFromInterval(calculateDayInterval('tomorrow')), 'tomorrow')

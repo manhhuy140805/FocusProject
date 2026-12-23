@@ -260,18 +260,18 @@ func propfindCollection(c *echo.Context, u *user.User, t collectionTarget) error
 	}
 	resources := []davResource{newCollectionResource(info).dav()}
 	if isDepthOne(c) {
-		tasks, err := caldavpkg.ListObjects(t.calendar, u)
+		tickets, err := caldavpkg.ListObjects(t.calendar, u)
 		if err != nil {
 			return err
 		}
-		for _, r := range memberResources(t.calendar.Project().ID, info.Owner, tasks) {
+		for _, r := range memberResources(t.calendar.Project().ID, info.Owner, tickets) {
 			resources = append(resources, r.dav())
 		}
 	}
 	return writePropfind(c, u, req, resources)
 }
 
-func propfindTask(c *echo.Context, u *user.User, t taskTarget) error {
+func propfindTicket(c *echo.Context, u *user.User, t ticketTarget) error {
 	object, body, err := readObjectBody(c, u, t, maxPropRequestBodySize)
 	if err != nil {
 		return err
@@ -321,19 +321,19 @@ func prefersMinimal(h http.Header) bool {
 	return false
 }
 
-func objectResource(u *user.User, t taskTarget) (*taskResource, error) {
+func objectResource(u *user.User, t ticketTarget) (*ticketResource, error) {
 	calendar := t.collection.calendar
 	owner, err := caldavpkg.GetOwner(calendar, u)
 	if err != nil {
 		return nil, err
 	}
-	task, err := caldavpkg.GetObject(calendar, u, t.uid)
+	ticket, err := caldavpkg.GetObject(calendar, u, t.uid)
 	if err != nil {
 		return nil, err
 	}
-	return &taskResource{
-		href:  taskURL(calendar.Project().ID, task),
-		task:  task,
-		owner: owner,
+	return &ticketResource{
+		href:   ticketURL(calendar.Project().ID, ticket),
+		ticket: ticket,
+		owner:  owner,
 	}, nil
 }

@@ -5,7 +5,7 @@
 		height="40"
 		xmlns="http://www.w3.org/2000/svg"
 		role="img"
-		:aria-label="$t('project.gantt.taskBarsForRow', { rowId })"
+		:aria-label="$t('project.gantt.ticketBarsForRow', { rowId })"
 		:data-row-id="rowId"
 	>
 		<GanttBarPrimitive
@@ -14,7 +14,7 @@
 			:model="bar"
 			:timeline-start="dateFromDate"
 			:timeline-end="dateToDate"
-			:on-update="(id, start, end) => emit('updateTask', id, start, end)"
+			:on-update="(id, start, end) => emit('updateTicket', id, start, end)"
 		>
 			<!-- Gradient definitions for partial-date bars -->
 			<defs v-if="bar.meta?.dateType === 'startOnly' || bar.meta?.dateType === 'endOnly'">
@@ -52,7 +52,7 @@
 				</linearGradient>
 			</defs>
 
-			<!-- Main bar (regular task) -->
+			<!-- Main bar (regular ticket) -->
 			<rect
 				v-if="!bar.meta?.isParent"
 				v-tooltip="getBarTooltip(bar)"
@@ -126,7 +126,7 @@
 				stroke-width="1"
 				class="gantt-resize-handle gantt-resize-left"
 				role="button"
-				:aria-label="$t('project.gantt.resizeStartDate', { task: bar.meta?.label || bar.id })"
+				:aria-label="$t('project.gantt.resizeStartDate', { ticket: bar.meta?.label || bar.id })"
 				@pointerdown="startResize(bar, 'start', $event)"
 			/>
 
@@ -143,11 +143,11 @@
 				stroke-width="1"
 				class="gantt-resize-handle gantt-resize-right"
 				role="button"
-				:aria-label="$t('project.gantt.resizeEndDate', { task: bar.meta?.label || bar.id })"
+				:aria-label="$t('project.gantt.resizeEndDate', { ticket: bar.meta?.label || bar.id })"
 				@pointerdown="startResize(bar, 'end', $event)"
 			/>
 
-			<!-- Task label with clipping -->
+			<!-- Ticket label with clipping -->
 			<defs>
 				<clipPath :id="`clip-${bar.id}`">
 					<rect
@@ -214,7 +214,7 @@ const props = defineProps<{
 const emit = defineEmits<{
 	(e: 'barPointerDown', bar: GanttBarModel, event: PointerEvent): void
 	(e: 'startResize', bar: GanttBarModel, edge: 'start' | 'end', event: PointerEvent): void
-	(e: 'updateTask', id: string, newStart: Date, newEnd: Date): void
+	(e: 'updateTicket', id: string, newStart: Date, newEnd: Date): void
 }>()
 
 const {t} = useI18n({useScope: 'global'})
@@ -349,7 +349,7 @@ function getBarFill(bar: GanttBarModel) {
 		return bar.meta.color
 	}
 
-	// Partial dates still have an actual date on one side — treat them like scheduled tasks.
+	// Partial dates still have an actual date on one side — treat them like scheduled tickets.
 	if (bar.meta?.hasActualDates || isPartialDate(bar)) {
 		return 'var(--accent-primary)'
 	}
@@ -401,7 +401,7 @@ function getBarTextColor(bar: GanttBarModel) {
 }
 
 function getBarAriaLabel(bar: GanttBarModel): string {
-	const task = bar.meta?.label || bar.id
+	const ticket = bar.meta?.label || bar.id
 	const startDate = bar.start.toLocaleDateString()
 	const endDate = bar.end.toLocaleDateString()
 
@@ -416,7 +416,7 @@ function getBarAriaLabel(bar: GanttBarModel): string {
 		dateType = t('project.gantt.estimatedDates')
 	}
 
-	return t('project.gantt.taskBarLabel', {task, startDate, endDate, dateType})
+	return t('project.gantt.ticketBarLabel', {ticket, startDate, endDate, dateType})
 }
 
 function handleBarPointerDown(bar: GanttBarModel, event: PointerEvent) {
@@ -490,7 +490,7 @@ function startResize(bar: GanttBarModel, edge: 'start' | 'end', event: PointerEv
 	}
 }
 
-// Focus styles for task bars
+// Focus styles for ticket bars
 :deep(g[role="slider"]:focus) {
 	outline: none; // Remove default browser outline
 

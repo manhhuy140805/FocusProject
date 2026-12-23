@@ -39,37 +39,37 @@ func TestSuggestedBotUsername(t *testing.T) {
 	}
 }
 
-func TestFormatTaskID(t *testing.T) {
+func TestFormatTicketID(t *testing.T) {
 	withIdent := &Config{ProjectIdentifier: "PROJ"}
-	if got := withIdent.FormatTaskID(7); got != "PROJ-7" {
+	if got := withIdent.FormatTicketID(7); got != "PROJ-7" {
 		t.Errorf("got %q want PROJ-7", got)
 	}
 	noIdent := &Config{}
-	if got := noIdent.FormatTaskID(7); got != "#7" {
+	if got := noIdent.FormatTicketID(7); got != "#7" {
 		t.Errorf("got %q want #7", got)
 	}
 }
 
 func TestAttachmentURL(t *testing.T) {
 	c := Config{Server: "https://api.example.com/", FrontendURL: "https://vikunja.example.com"}
-	if got, want := c.AttachmentURL(42, 7), "https://api.example.com/api/v2/tasks/42/attachments/7"; got != want {
+	if got, want := c.AttachmentURL(42, 7), "https://api.example.com/api/v2/tickets/42/attachments/7"; got != want {
 		t.Errorf("AttachmentURL = %q, want %q", got, want)
 	}
 }
 
-func TestTaskURL(t *testing.T) {
+func TestTicketURL(t *testing.T) {
 	cases := []struct {
 		name string
 		cfg  Config
 		want string
 	}{
-		{"frontend url wins", Config{Server: "https://api.example.com", FrontendURL: "https://vikunja.example.com/"}, "https://vikunja.example.com/tasks/42"},
-		{"falls back to server", Config{Server: "https://vikunja.example.com"}, "https://vikunja.example.com/tasks/42"},
-		{"keeps subpath", Config{FrontendURL: "https://example.com/vikunja/"}, "https://example.com/vikunja/tasks/42"},
+		{"frontend url wins", Config{Server: "https://api.example.com", FrontendURL: "https://vikunja.example.com/"}, "https://vikunja.example.com/tickets/42"},
+		{"falls back to server", Config{Server: "https://vikunja.example.com"}, "https://vikunja.example.com/tickets/42"},
+		{"keeps subpath", Config{FrontendURL: "https://example.com/vikunja/"}, "https://example.com/vikunja/tickets/42"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := tc.cfg.TaskURL(42); got != tc.want {
+			if got := tc.cfg.TicketURL(42); got != tc.want {
 				t.Errorf("got %q want %q", got, tc.want)
 			}
 		})

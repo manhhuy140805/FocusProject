@@ -14,7 +14,7 @@
 					v-if="!isSavedFilterProject(project)"
 					v-model="params"
 					:view
-					@update:modelValue="loadTasks()"
+					@update:modelValue="loadTickets()"
 				/>
 				<DisplayPopup
 					:model-value="displayOptions"
@@ -41,27 +41,27 @@
 					:has-content="false"
 					class="has-overflow"
 				>
-					<Nothing v-if="ctaVisible && tasks.length === 0 && !loading">
+					<Nothing v-if="ctaVisible && tickets.length === 0 && !loading">
 						{{ $t('project.list.empty') }}
 						<ButtonLink
 							v-if="(project?.id ?? 0) > 0 && canWrite"
-							@click="focusNewTaskInput()"
+							@click="focusNewTicketInput()"
 						>
-							{{ $t('project.list.newTaskCta') }}
+							{{ $t('project.list.newTicketCta') }}
 						</ButtonLink>
 					</Nothing>
 
 					<draggable
-						v-if="tasks && tasks.length > 0"
-						v-model="tasks"
-						:group="taskDragGroup"
-						:disabled="!canDragTasks || !isPositionSorting"
+						v-if="tickets && tickets.length > 0"
+						v-model="tickets"
+						:group="ticketDragGroup"
+						:disabled="!canDragTickets || !isPositionSorting"
 						item-key="id"
 						tag="ul"
 						:component-data="{
 							class: {
-								tasks: true,
-								'dragging-disabled': !canDragTasks || !isPositionSorting
+								tickets: true,
+								'dragging-disabled': !canDragTickets || !isPositionSorting
 							},
 							type: 'transition-group'
 						}"
@@ -69,38 +69,38 @@
 						:handle="dragHandle"
 						:delay-on-touch-only="!isTouchDevice"
 						:delay="isTouchDevice ? 0 : 1000"
-						ghost-class="task-ghost"
+						ghost-class="ticket-ghost"
 						@start="handleDragStart"
-						@end="saveTaskPosition"
+						@end="saveTicketPosition"
 					>
 						<template #item="{element: t, index}">
-							<SingleTaskInProject
-								:ref="(el) => setTaskRef(el as InstanceType<typeof SingleTaskInProject> | null, index)"
+							<SingleTicketInProject
+								:ref="(el) => setTicketRef(el as InstanceType<typeof SingleTicketInProject> | null, index)"
 								:show-list-color="false"
 								:can-mark-as-done="canWrite || isPseudoProject"
 								:show-priority="isVisible('priority')"
 								:show-due-date="isVisible('dueDate')"
 								:show-labels="isVisible('labels')"
 								:show-assignees="isVisible('assignees')"
-								:the-task="t"
-								:all-tasks="allTasks"
-								@taskUpdated="updateTasks"
+								:the-ticket="t"
+								:all-tickets="allTickets"
+								@ticketUpdated="updateTickets"
 							>
 								<span
-									v-if="canDragTasks && isPositionSorting"
+									v-if="canDragTickets && isPositionSorting"
 									class="icon handle"
 								>
 									<Icon icon="grip-lines" />
 								</span>
-							</SingleTaskInProject>
+							</SingleTicketInProject>
 						</template>
 					</draggable>
 
-					<AddTask
+					<AddTicket
 						v-if="!project?.is_archived && canWrite"
-						ref="addTaskRef"
-						class="list-view__add-task d-print-none"
-						@tasksAdded="updateTaskList"
+						ref="addTicketRef"
+						class="list-view__add-ticket d-print-none"
+						@ticketsAdded="updateTicketList"
 					/>
 
 					<!-- First load: skeleton rows instead of an empty spinner overlay. -->
@@ -174,14 +174,14 @@
 
 
 <script setup lang="ts">
-import {useUpdateTaskPositionMutation} from '@/client/queries/taskMutations'
+import {useUpdateTicketPositionMutation} from '@/client/queries/ticketMutations'
 import {ref, computed, nextTick, onMounted, onBeforeUnmount, watch, toRef} from 'vue'
 import {draggableFor} from '@/components/base/Draggable'
 
 import ProjectWrapper from '@/components/project/ProjectWrapper.vue'
 import ButtonLink from '@/components/misc/ButtonLink.vue'
-import AddTask from '@/components/tasks/AddTask.vue'
-import SingleTaskInProject from '@/components/tasks/partials/SingleTaskInProject.vue'
+import AddTicket from '@/components/tickets/AddTicket.vue'
+import SingleTicketInProject from '@/components/tickets/partials/SingleTicketInProject.vue'
 import FilterPopup from '@/components/project/partials/FilterPopup.vue'
 import Nothing from '@/components/misc/Nothing.vue'
 import Skeleton from '@/components/misc/Skeleton.vue'
@@ -189,20 +189,20 @@ import SortPopup from '@/components/project/partials/SortPopup.vue'
 import FilterChips from '@/components/project/partials/FilterChips.vue'
 import DisplayPopup from '@/components/project/partials/DisplayPopup.vue'
 
-import {useTaskList, type SortBy} from '@/composables/useTaskList'
+import {useTicketList, type SortBy} from '@/composables/useTicketList'
 import {useDisplayOptions} from '@/composables/useDisplayOptions'
-import {useTaskDragToProject} from '@/composables/useTaskDragToProject'
+import {useTicketDragToProject} from '@/composables/useTicketDragToProject'
 import {useCurrentProject} from '@/composables/useCurrentProject'
-import {shouldShowTaskInListView} from '@/composables/useTaskListFiltering'
+import {shouldShowTicketInListView} from '@/composables/useTicketListFiltering'
 import {PERMISSIONS as Permissions} from '@/constants/permissions'
 import {eventToShortcutString} from '@/helpers/shortcut'
 import {calculateItemPosition} from '@/helpers/calculateItemPosition'
-import type {TaskResponse} from '@/client/queries/tasks'
+import type {TicketResponse} from '@/client/queries/tickets'
 import type {ProjectView} from '@/client/generated'
 import {isSavedFilterProject} from '@/client/queries/projects'
 
 import {useBaseStore} from '@/stores/base'
-import {useTaskDragState} from '@/composables/useTaskDragState'
+import {useTicketDragState} from '@/composables/useTicketDragState'
 import {useDelayedLoading} from '@/composables/useDelayedLoading'
 
 
@@ -213,18 +213,18 @@ const props = defineProps<{
 	view: ProjectView,
 }>()
 
-const draggable = draggableFor<TaskResponse>()
+const draggable = draggableFor<TicketResponse>()
 
 // Must keep its identity: a new group object mid-drag makes Sortable reject the reorder.
-const taskDragGroup = {name: 'tasks', put: false}
+const ticketDragGroup = {name: 'tickets', put: false}
 
 const projectId = toRef(props, 'projectId')
 
 defineOptions({name: 'List'})
 
 const baseStore = useBaseStore()
-const {setDraggedTask} = useTaskDragState()
-const {handleTaskDropToProject} = useTaskDragToProject()
+const {setDraggedTicket} = useTicketDragState()
+const {handleTicketDropToProject} = useTicketDragToProject()
 const {currentProject: project} = useCurrentProject()
 
 const ctaVisible = ref(false)
@@ -232,23 +232,23 @@ const ctaVisible = ref(false)
 const drag = ref(false)
 
 const {
-	tasks: allTasks,
+	tickets: allTickets,
 	loading,
 	isLoadingFirstPage,
 	isFetchingNextPage,
 	hasMore,
 	loadNextPage,
-	loadTasks,
+	loadTickets,
 	params,
 	sortByParam,
 	includeSubprojects,
-} = useTaskList(
+} = useTicketList(
 	() => projectId.value,
 	() => props.viewId,
 	{position: 'asc'},
 	() => projectId.value === -1
 		? ['comment_count', 'is_unread']
-		: ['subtasks', 'comment_count', 'is_unread'],
+		: ['subtickets', 'comment_count', 'is_unread'],
 	() => props.view,
 )
 const showLoading = useDelayedLoading(loading)
@@ -293,14 +293,14 @@ function applyDisplayOrder(orderBy: string) {
 	sortByParam.value = {[field]: order} as SortBy
 }
 
-const positionMutation = useUpdateTaskPositionMutation()
+const positionMutation = useUpdateTicketPositionMutation()
 
-const dragTasks = ref<TaskResponse[] | null>(null)
-const tasks = computed({
-	get: () => dragTasks.value ?? allTasks.value.filter(task => shouldShowTaskInListView(task, allTasks.value)),
-	set: value => { dragTasks.value = value },
+const dragTickets = ref<TicketResponse[] | null>(null)
+const tickets = computed({
+	get: () => dragTickets.value ?? allTickets.value.filter(ticket => shouldShowTicketInListView(ticket, allTickets.value)),
+	set: value => { dragTickets.value = value },
 })
-watch([projectId, () => props.viewId], () => { dragTasks.value = null })
+watch([projectId, () => props.viewId], () => { dragTickets.value = null })
 
 const isPositionSorting = computed(() => 'position' in sortByParam.value)
 
@@ -317,7 +317,7 @@ onMounted(async () => {
 	ctaVisible.value = true
 })
 
-const canDragTasks = computed(() => canWrite.value || isSavedFilterProject(project.value))
+const canDragTickets = computed(() => canWrite.value || isSavedFilterProject(project.value))
 
 const isTouchDevice = ref(false)
 if (typeof window !== 'undefined') {
@@ -325,48 +325,48 @@ if (typeof window !== 'undefined') {
 }
 const dragHandle = computed(() => isTouchDevice.value ? '.handle' : undefined)
 
-const addTaskRef = ref<typeof AddTask | null>(null)
+const addTicketRef = ref<typeof AddTicket | null>(null)
 
-function focusNewTaskInput() {
-	addTaskRef.value?.focusTaskInput()
+function focusNewTicketInput() {
+	addTicketRef.value?.focusTicketInput()
 }
 
-function updateTaskList() {
-	baseStore.setHasTasks(true)
+function updateTicketList() {
+	baseStore.setHasTickets(true)
 }
 
-function updateTasks() {
-	if (projectId.value < 0) void loadTasks()
+function updateTickets() {
+	if (projectId.value < 0) void loadTickets()
 }
 
 function handleDragStart(e: { item: HTMLElement }) {
 	drag.value = true
-	dragTasks.value = [...tasks.value]
-	const taskId = parseInt(e.item.dataset.taskId ?? '', 10)
-	const task = tasks.value.find(t => t.id === taskId)
+	dragTickets.value = [...tickets.value]
+	const ticketId = parseInt(e.item.dataset.ticketId ?? '', 10)
+	const ticket = tickets.value.find(t => t.id === ticketId)
 
-	if (task) {
-		setDraggedTask(task)
+	if (ticket) {
+		setDraggedTicket(ticket)
 	}
 }
 
-async function saveTaskPosition(e: { originalEvent?: MouseEvent, to: HTMLElement, from: HTMLElement, item: HTMLElement, newIndex: number }) {
+async function saveTicketPosition(e: { originalEvent?: MouseEvent, to: HTMLElement, from: HTMLElement, item: HTMLElement, newIndex: number }) {
 	drag.value = false
 	try {
 
 		// Check if dropped on a sidebar project
-		const {moved} = await handleTaskDropToProject(e, (task) => {
+		const {moved} = await handleTicketDropToProject(e, (ticket) => {
 			// The target project may still be in this list, so let the reload decide.
 			if (includeSubprojects.value) {
 				return
 			}
 
-			tasks.value = tasks.value.filter(t => t.id !== task.id)
+			tickets.value = tickets.value.filter(t => t.id !== ticket.id)
 		})
 
 		if (moved) {
 			if (includeSubprojects.value) {
-				await loadTasks()
+				await loadTickets()
 			}
 			return
 		}
@@ -377,52 +377,52 @@ async function saveTaskPosition(e: { originalEvent?: MouseEvent, to: HTMLElement
 		}
 
 		// e.newIndex is a DOM index: it counts elements still leaving the transition group, so it can
-		// point past the last task. The list is already reordered here, so resolve the task by its id.
-		const movedTaskId = parseInt(e.item.dataset.taskId ?? '', 10)
-		const newIndex = tasks.value.findIndex(t => t.id === movedTaskId)
+		// point past the last ticket. The list is already reordered here, so resolve the ticket by its id.
+		const movedTicketId = parseInt(e.item.dataset.ticketId ?? '', 10)
+		const newIndex = tickets.value.findIndex(t => t.id === movedTicketId)
 
 		if (newIndex === -1) {
 			return
 		}
 
-		const taskBefore = tasks.value[newIndex - 1] ?? null
-		const taskAfter = tasks.value[newIndex + 1] ?? null
+		const ticketBefore = tickets.value[newIndex - 1] ?? null
+		const ticketAfter = tickets.value[newIndex + 1] ?? null
 
 		const position = calculateItemPosition(
-			taskBefore !== null ? taskBefore.position : null,
-			taskAfter !== null ? taskAfter.position : null,
+			ticketBefore !== null ? ticketBefore.position : null,
+			ticketAfter !== null ? ticketAfter.position : null,
 		)
 
 		await positionMutation.mutateAsync({
 			position,
 			project_view_id: props.viewId,
-			taskId: movedTaskId,
+			ticketId: movedTicketId,
 		})
 	} catch { /* Mutation reports the error. */ } finally {
-		dragTasks.value = null
+		dragTickets.value = null
 	}
 }
 
-const taskRefs = ref<(InstanceType<typeof SingleTaskInProject> | null)[]>([])
+const ticketRefs = ref<(InstanceType<typeof SingleTicketInProject> | null)[]>([])
 const focusedIndex = ref(-1)
 
-function setTaskRef(el: InstanceType<typeof SingleTaskInProject> | null, index: number) {
+function setTicketRef(el: InstanceType<typeof SingleTicketInProject> | null, index: number) {
 	if (el === null) {
-		delete taskRefs.value[index]
+		delete ticketRefs.value[index]
 	} else {
-		taskRefs.value[index] = el
+		ticketRefs.value[index] = el
 	}
 }
 
-function focusTask(index: number) {
-	if (index < 0 || index >= tasks.value.length) {
+function focusTicket(index: number) {
+	if (index < 0 || index >= tickets.value.length) {
 		return
 	}
 
-	const taskRef = taskRefs.value[index]
+	const ticketRef = ticketRefs.value[index]
 
 	focusedIndex.value = index
-	taskRef?.focus()
+	ticketRef?.focus()
 }
 
 function handleListNavigation(e: KeyboardEvent) {
@@ -433,24 +433,24 @@ function handleListNavigation(e: KeyboardEvent) {
 	const shortcut = eventToShortcutString(e)
 	if (shortcut === 'KeyJ') {
 		e.preventDefault()
-		focusTask(Math.min(focusedIndex.value + 1, tasks.value.length - 1))
+		focusTicket(Math.min(focusedIndex.value + 1, tickets.value.length - 1))
 		return
 	}
 
 	if (shortcut === 'KeyK') {
 		e.preventDefault()
 		if (focusedIndex.value === -1) {
-			focusTask(tasks.value.length - 1)
+			focusTicket(tickets.value.length - 1)
 			return
 		}
 
 		if (focusedIndex.value === 0) {
-			addTaskRef.value?.focusTaskInput()
+			addTicketRef.value?.focusTicketInput()
 			focusedIndex.value = -1
 			return
 		}
 
-		focusTask(Math.max(focusedIndex.value - 1, 0))
+		focusTicket(Math.max(focusedIndex.value - 1, 0))
 		return
 	}
 
@@ -466,7 +466,7 @@ function handleListNavigation(e: KeyboardEvent) {
 		}
 
 		e.preventDefault()
-		taskRefs.value[focusedIndex.value]?.click(e)
+		ticketRefs.value[focusedIndex.value]?.click(e)
 	}
 }
 
@@ -490,7 +490,7 @@ onBeforeUnmount(() => {
 	}
 }
 
-.tasks {
+.tickets {
 	display: flex;
 	flex-direction: column;
 	gap: 0;
@@ -499,7 +499,7 @@ onBeforeUnmount(() => {
 	list-style: none;
 }
 
-:deep(.single-task) {
+:deep(.single-ticket) {
 	border: 0;
 	border-radius: 0;
 	border-block-end: 1px solid var(--border-subtle, var(--grey-200));
@@ -511,11 +511,11 @@ onBeforeUnmount(() => {
 }
 
 /* Keep the last row flush with the inline add row's divider. */
-:deep(.single-task-wrapper:last-child .single-task) {
+:deep(.single-ticket-wrapper:last-child .single-ticket) {
 	border-block-end: 0;
 }
 
-.task-ghost {
+.ticket-ghost {
 	border-radius: var(--radius-md, #{$radius});
 	background: var(--surface-elevated, var(--grey-100));
 	border: 2px dashed var(--grey-300);
@@ -525,7 +525,7 @@ onBeforeUnmount(() => {
 	}
 }
 
-.list-view__add-task {
+.list-view__add-ticket {
 	padding: var(--space-2, .5rem) var(--space-3, .75rem);
 	border-block-start: 1px solid var(--border-subtle, var(--grey-200));
 }
@@ -557,19 +557,19 @@ onBeforeUnmount(() => {
 	box-shadow: none;
 }
 
-:deep(.single-task .handle) {
+:deep(.single-ticket .handle) {
 	cursor: grab;
 	margin-inline-end: .25rem;
 	color: var(--text-muted);
 }
 
 @media (hover: hover) and (pointer: fine) {
-	:deep(.single-task .handle) {
+	:deep(.single-ticket .handle) {
 		display: none;
 	}
 }
 
-:deep(.tasks:not(.dragging-disabled) .single-task) {
+:deep(.tickets:not(.dragging-disabled) .single-ticket) {
 	cursor: grab;
 	-webkit-touch-callout: none;
 	user-select: none;

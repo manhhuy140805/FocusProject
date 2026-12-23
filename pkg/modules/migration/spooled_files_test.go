@@ -143,23 +143,23 @@ func TestSpooledFiles(t *testing.T) {
 		attachment, err := spool.DownloadAttachment(hc, serveFile(t, []byte("content")), nil, "file.txt", "text/plain")
 		require.NoError(t, err)
 		attachment.ID = 42
-		task := &models.TaskWithComments{Task: models.Task{
+		ticket := &models.TicketWithComments{Ticket: models.Ticket{
 			Title:                  "spooled",
-			Attachments:            []*models.TaskAttachment{attachment},
+			Attachments:            []*models.TicketAttachment{attachment},
 			CoverImageAttachmentID: 42,
 		}}
-		structure := []*models.ProjectWithTasksAndBuckets{{
+		structure := []*models.ProjectWithTicketsAndBuckets{{
 			Project: models.Project{Title: "spooled attachments"},
-			Tasks:   []*models.TaskWithComments{task},
+			Tickets: []*models.TicketWithComments{ticket},
 		}}
 
 		require.NoError(t, InsertFromStructureWithFileProvider(structure, &user.User{ID: 1}, spool))
 
 		require.NotZero(t, attachment.ID)
-		assert.Equal(t, attachment.ID, task.CoverImageAttachmentID)
-		db.AssertExists(t, "task_attachments", map[string]interface{}{
-			"id":      attachment.ID,
-			"task_id": task.ID,
+		assert.Equal(t, attachment.ID, ticket.CoverImageAttachmentID)
+		db.AssertExists(t, "ticket_attachments", map[string]interface{}{
+			"id":        attachment.ID,
+			"ticket_id": ticket.ID,
 		}, false)
 
 		stored := &files.File{ID: attachment.FileID}

@@ -2,12 +2,12 @@ import {test, expect} from '../../support/fixtures'
 import type {Page, Locator} from '@playwright/test'
 
 import {ProjectFactory} from '../../factories/project'
-import {TaskFactory} from '../../factories/task'
+import {TicketFactory} from '../../factories/ticket'
 import {TimeEntryFactory} from '../../factories/time_entry'
 import {LicenseFactory} from '../../factories/license'
 import {UserFactory} from '../../factories/user'
 import {UserProjectFactory} from '../../factories/users_project'
-import {clickTaskAction} from '../../support/taskDetail'
+import {clickTicketAction} from '../../support/ticketDetail'
 
 // Pick a project in the form's project picker. Waits for the project store to
 // hydrate before searching so the result is there.
@@ -20,19 +20,19 @@ async function selectProject(page: Page, form: Locator, title: string) {
 	await form.locator('.search-result-button').filter({hasText: title}).first().click()
 }
 
-// Pick a task in the form's task picker (the second multiselect, after project).
-async function selectTask(form: Locator, title: string) {
+// Pick a ticket in the form's ticket picker (the second multiselect, after project).
+async function selectTicket(form: Locator, title: string) {
 	const input = form.locator('.multiselect').nth(1).locator('input')
 	await input.click()
 	await input.pressSequentially(title, {delay: 30})
 	await form.locator('.search-result-button').filter({hasText: title}).first().click()
 }
 
-// Open the time-tracking section on a task detail page.
-async function openTaskTimeTracking(page: Page, taskId: number): Promise<Locator> {
-	await page.goto(`/tasks/${taskId}`)
-	await clickTaskAction(page, 'Track time')
-	const section = page.locator('.task-time-tracking')
+// Open the time-tracking section on a ticket detail page.
+async function openTicketTimeTracking(page: Page, ticketId: number): Promise<Locator> {
+	await page.goto(`/tickets/${ticketId}`)
+	await clickTicketAction(page, 'Track time')
+	const section = page.locator('.ticket-time-tracking')
 	await expect(section).toBeVisible()
 	return section
 }
@@ -94,16 +94,16 @@ test.describe('Time tracking', () => {
 			await expect(page.locator('[data-cy="timerBadge"]')).not.toBeVisible()
 		})
 
-		test('switching from a task to a project logs against the project', async ({authenticatedPage: page}) => {
+		test('switching from a ticket to a project logs against the project', async ({authenticatedPage: page}) => {
 			await ProjectFactory.create(1, {id: 1, title: 'XOR project'}, false)
-			await TaskFactory.create(1, {id: 1, title: 'XOR task', project_id: 1}, false)
+			await TicketFactory.create(1, {id: 1, title: 'XOR ticket', project_id: 1}, false)
 
 			await page.goto('/time-tracking')
 			await page.locator('[data-cy="addTimeEntry"]').click()
 			const form = page.locator('[data-cy="timeEntryForm"]')
 
-			// Pick a task, then change your mind to a project — the task must be cleared.
-			await selectTask(form, 'XOR task')
+			// Pick a ticket, then change your mind to a project — the ticket must be cleared.
+			await selectTicket(form, 'XOR ticket')
 			await selectProject(page, form, 'XOR project')
 
 			await form.locator('[data-cy="smartFill"]').click()
@@ -111,7 +111,7 @@ test.describe('Time tracking', () => {
 
 			const entry = page.locator('[data-cy="timeEntry"]').first()
 			await expect(entry).toContainText('XOR project')
-			await expect(entry).not.toContainText('XOR task')
+			await expect(entry).not.toContainText('XOR ticket')
 		})
 
 		test('starts a timer and stopping it updates the same entry in the list', async ({authenticatedPage: page}) => {
@@ -193,11 +193,11 @@ test.describe('Time tracking', () => {
 			await expect(theirs.locator('[data-cy="deleteTimeEntry"]')).toHaveCount(0)
 		})
 
-		test('task detail: logs an entry and toggles the form with the + button', async ({authenticatedPage: page}) => {
+		test('ticket detail: logs an entry and toggles the form with the + button', async ({authenticatedPage: page}) => {
 			await ProjectFactory.create(1, {title: 'P'}, false)
-			await TaskFactory.create(1, {title: 'Tracked task', project_id: 1}, false)
+			await TicketFactory.create(1, {title: 'Tracked ticket', project_id: 1}, false)
 
-			const section = await openTaskTimeTracking(page, 1)
+			const section = await openTicketTimeTracking(page, 1)
 			const form = section.locator('[data-cy="timeEntryForm"]')
 
 			// No entries yet → the form is shown implicitly.
@@ -209,17 +209,17 @@ test.describe('Time tracking', () => {
 
 			// With an entry, the form collapses behind the + button.
 			await expect(form).not.toBeVisible()
-			const addButton = section.locator('[data-cy="addTaskTimeEntry"]')
+			const addButton = section.locator('[data-cy="addTicketTimeEntry"]')
 			await expect(addButton).toBeVisible()
 			await addButton.click()
 			await expect(form).toBeVisible()
 		})
 
-		test('task detail: stopping a timer updates the entry in the list', async ({authenticatedPage: page}) => {
+		test('ticket detail: stopping a timer updates the entry in the list', async ({authenticatedPage: page}) => {
 			await ProjectFactory.create(1, {title: 'P'}, false)
-			await TaskFactory.create(1, {title: 'Timed task', project_id: 1}, false)
+			await TicketFactory.create(1, {title: 'Timed ticket', project_id: 1}, false)
 
-			const section = await openTaskTimeTracking(page, 1)
+			const section = await openTicketTimeTracking(page, 1)
 			await section.locator('[data-cy="timeEntryForm"] [data-cy="startTimer"]').click()
 
 			const badge = page.locator('[data-cy="timerBadge"]')
@@ -238,23 +238,23 @@ test.describe('Time tracking', () => {
 
 		test('edits an entry from the list', async ({authenticatedPage: page, apiContext, userToken}) => {
 			await ProjectFactory.create(1, {id: 1, title: 'Edit project'}, false)
-			await TaskFactory.create(1, {id: 1, project_id: 1, title: 'Tracked task'}, false)
-			await TimeEntryFactory.create(1, {id: 1, task_id: 1, comment: 'original comment'}, false)
-			const taskRequests: string[] = []
+			await TicketFactory.create(1, {id: 1, project_id: 1, title: 'Tracked ticket'}, false)
+			await TimeEntryFactory.create(1, {id: 1, ticket_id: 1, comment: 'original comment'}, false)
+			const ticketRequests: string[] = []
 			page.on('request', request => {
-				if (/\/api\/v2\/tasks\/\d+$/.test(new URL(request.url()).pathname)) taskRequests.push(request.url())
+				if (/\/api\/v2\/tickets\/\d+$/.test(new URL(request.url()).pathname)) ticketRequests.push(request.url())
 			})
 
 			await page.goto('/time-tracking')
 			const entries = page.locator('[data-cy="timeEntry"]')
 			await expect(entries).toHaveCount(1)
-			await expect(entries.first()).toContainText('Tracked task')
+			await expect(entries.first()).toContainText('Tracked ticket')
 			await expect(entries.first()).toContainText('Edit project')
 
 			await entries.first().locator('[data-cy="editTimeEntry"]').click()
 			const form = page.locator('[data-cy="timeEntryForm"]')
 			const comment = form.locator('[data-cy="timeEntryComment"]')
-			await expect(form.locator('.multiselect').nth(1).locator('input')).toHaveValue('Tracked task')
+			await expect(form.locator('.multiselect').nth(1).locator('input')).toHaveValue('Tracked ticket')
 			await expect(comment).toHaveValue('original comment')
 			await comment.fill('edited comment')
 			await form.locator('[data-cy="updateTimeEntry"]').click()
@@ -266,8 +266,8 @@ test.describe('Time tracking', () => {
 			await expect(entries.first()).toContainText('edited comment')
 			const stored = await apiContext.get('/api/v2/time-entries/1', {headers: {Authorization: `Bearer ${userToken}`}})
 			expect(stored.ok()).toBeTruthy()
-			expect(await stored.json()).toMatchObject({comment: 'edited comment', task_id: 1, task: {id: 1, title: 'Tracked task'}})
-			expect(taskRequests).toEqual([])
+			expect(await stored.json()).toMatchObject({comment: 'edited comment', ticket_id: 1, ticket: {id: 1, title: 'Tracked ticket'}})
+			expect(ticketRequests).toEqual([])
 		})
 
 		test('keeps a newer draft when an earlier update finishes', async ({
@@ -413,7 +413,7 @@ test.describe('Time tracking', () => {
 			await expect(userMultiselect.locator('.search-results')).toHaveCount(0)
 		})
 
-		test.describe('without project or task', () => {
+		test.describe('without project or ticket', () => {
 			test('logs an entry with nothing selected', async ({
 				authenticatedPage: page,
 				apiContext,
@@ -439,7 +439,7 @@ test.describe('Time tracking', () => {
 				expect((await stored.json()).items).toEqual([
 					expect.objectContaining({
 						comment: 'private work',
-						task_id: 0,
+						ticket_id: 0,
 						project_id: 0,
 					}),
 				])
@@ -462,7 +462,7 @@ test.describe('Time tracking', () => {
 				})
 				expect((await stored.json()).items).toEqual([
 					expect.objectContaining({
-						task_id: 0,
+						ticket_id: 0,
 						project_id: 0,
 						end_time: null,
 					}),
@@ -501,7 +501,7 @@ test.describe('Time tracking', () => {
 					headers: {Authorization: `Bearer ${userToken}`},
 				})
 				expect(await stored.json()).toMatchObject({
-					task_id: 0,
+					ticket_id: 0,
 					project_id: 0,
 				})
 			})

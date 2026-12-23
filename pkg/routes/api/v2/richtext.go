@@ -52,10 +52,10 @@ func requestWantsMarkdown(ctx context.Context) bool {
 // richTextFormatAPIDescription documents the cross-cutting markdown behavior at
 // the top of the OpenAPI spec (Scalar renders it on the docs landing page).
 const richTextFormatAPIDescription = "## Rich-text fields\n\n" +
-	"Descriptions (task, project, label, team, saved filter) and task comments are stored as HTML. " +
+	"Descriptions (ticket, project, label, team, saved filter) and ticket comments are stored as HTML. " +
 	"Add `?format=markdown` to read and write them as GFM Markdown instead; on write it is converted " +
 	"to HTML and `@mentions` resolved to existing users. On `PATCH`, send the `X-Vikunja-Format: markdown` " +
-	"header instead (merge-patch drops query parameters). CalDAV always exchanges task descriptions as " +
+	"header instead (merge-patch drops query parameters). CalDAV always exchanges ticket descriptions as " +
 	"Markdown.\n\n" +
 	"Writing is lossy: Markdown can't express every HTML construct (e.g. underline), so a field you send " +
 	"as Markdown is stored as its converted HTML — formatting Markdown can't represent is dropped. Omit a " +
@@ -101,11 +101,11 @@ func convertToMarkdown(ctx context.Context, fields ...*string) {
 	}
 }
 
-// convertTasksToMarkdown converts each task's description plus any expanded
-// rich-text children (comments, related tasks) to markdown when requested. Dedups
-// by field pointer so a task reachable twice (e.g. as another's relation) isn't
+// convertTicketsToMarkdown converts each ticket's description plus any expanded
+// rich-text children (comments, related tickets) to markdown when requested. Dedups
+// by field pointer so a ticket reachable twice (e.g. as another's relation) isn't
 // converted twice — a second HTML→markdown pass would escape the markdown.
-func convertTasksToMarkdown(ctx context.Context, tasks ...*models.Task) {
+func convertTicketsToMarkdown(ctx context.Context, tickets ...*models.Ticket) {
 	if !requestWantsMarkdown(ctx) {
 		return
 	}
@@ -122,17 +122,17 @@ func convertTasksToMarkdown(ctx context.Context, tasks ...*models.Task) {
 			*field = md
 		}
 	}
-	for _, task := range tasks {
-		if task == nil {
+	for _, ticket := range tickets {
+		if ticket == nil {
 			continue
 		}
-		toMarkdown(&task.Description)
-		for _, comment := range task.Comments {
+		toMarkdown(&ticket.Description)
+		for _, comment := range ticket.Comments {
 			if comment != nil {
 				toMarkdown(&comment.Comment)
 			}
 		}
-		for _, related := range task.RelatedTasks {
+		for _, related := range ticket.RelatedTickets {
 			for _, rel := range related {
 				if rel != nil {
 					toMarkdown(&rel.Description)

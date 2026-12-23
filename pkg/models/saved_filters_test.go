@@ -54,7 +54,7 @@ func TestSavedFilter_Create(t *testing.T) {
 		sf := &SavedFilter{
 			Title:       "test",
 			Description: "Lorem Ipsum dolor sit amet",
-			Filters:     &TaskCollection{}, // Empty filter
+			Filters:     &TicketCollection{}, // Empty filter
 		}
 
 		u := &user.User{ID: 1}
@@ -84,7 +84,7 @@ func TestSavedFilter_Create(t *testing.T) {
 		sf := &SavedFilter{
 			Title:       "test",
 			Description: "Lorem Ipsum dolor sit amet",
-			Filters: &TaskCollection{
+			Filters: &TicketCollection{
 				Filter: "foo = value",
 			},
 		}
@@ -158,7 +158,7 @@ func TestSavedFilter_Update(t *testing.T) {
 			ID:          1,
 			Title:       "NewTitle",
 			Description: "", // Explicitly reset the description
-			Filters:     &TaskCollection{},
+			Filters:     &TicketCollection{},
 		}
 		err := sf.Update(s, &user.User{ID: 1})
 		require.NoError(t, err)
@@ -178,7 +178,7 @@ func TestSavedFilter_Update(t *testing.T) {
 		sf := &SavedFilter{
 			ID:         1,
 			IsFavorite: true,
-			Filters:    &TaskCollection{},
+			Filters:    &TicketCollection{},
 		}
 		err := sf.Update(s, &user.User{ID: 1})
 		require.NoError(t, err)
@@ -198,7 +198,7 @@ func TestSavedFilter_Update(t *testing.T) {
 			ID:          1,
 			Title:       "NewTitle",
 			Description: "", // Explicitly reset the description
-			Filters: &TaskCollection{
+			Filters: &TicketCollection{
 				Filter: "foo = bar",
 			},
 		}
@@ -427,7 +427,7 @@ func TestSavedFilter_Permissions(t *testing.T) {
 }
 
 // GHSA-fprf-r6rv-xg99
-func TestSavedFilter_ZeroProjectUserGetsNoTaskPositions(t *testing.T) {
+func TestSavedFilter_ZeroProjectUserGetsNoTicketPositions(t *testing.T) {
 	for _, filter := range []string{"", "done = false"} {
 		t.Run("filter "+filter, func(t *testing.T) {
 			db.LoadAndAssertFixtures(t)
@@ -438,7 +438,7 @@ func TestSavedFilter_ZeroProjectUserGetsNoTaskPositions(t *testing.T) {
 			_, err := s.Insert(u)
 			require.NoError(t, err)
 
-			sf := &SavedFilter{Title: "test", Filters: &TaskCollection{Filter: filter}}
+			sf := &SavedFilter{Title: "test", Filters: &TicketCollection{Filter: filter}}
 			require.NoError(t, sf.Create(s, u))
 
 			projectID := getProjectIDFromSavedFilterID(sf.ID)
@@ -448,7 +448,7 @@ func TestSavedFilter_ZeroProjectUserGetsNoTaskPositions(t *testing.T) {
 				return ids
 			}
 			positions := func() int64 {
-				count, err := s.In("project_view_id", viewIDs()).Count(&TaskPosition{})
+				count, err := s.In("project_view_id", viewIDs()).Count(&TicketPosition{})
 				require.NoError(t, err)
 				return count
 			}
@@ -461,10 +461,10 @@ func TestSavedFilter_ZeroProjectUserGetsNoTaskPositions(t *testing.T) {
 	}
 }
 
-func TestStaleFilterTaskIDs(t *testing.T) {
-	saved := map[int64]*TaskBucket{1: {TaskID: 1}, 2: {TaskID: 2}, 3: {TaskID: 3}}
-	matching := taskIDSet([]*Task{{ID: 2}, {ID: 4}})
+func TestStaleFilterTicketIDs(t *testing.T) {
+	saved := map[int64]*TicketBucket{1: {TicketID: 1}, 2: {TicketID: 2}, 3: {TicketID: 3}}
+	matching := ticketIDSet([]*Ticket{{ID: 2}, {ID: 4}})
 
-	assert.ElementsMatch(t, []int64{1, 3}, staleFilterTaskIDs(saved, matching))
-	assert.Empty(t, staleFilterTaskIDs(saved, taskIDSet([]*Task{{ID: 1}, {ID: 2}, {ID: 3}})))
+	assert.ElementsMatch(t, []int64{1, 3}, staleFilterTicketIDs(saved, matching))
+	assert.Empty(t, staleFilterTicketIDs(saved, ticketIDSet([]*Ticket{{ID: 1}, {ID: 2}, {ID: 3}})))
 }

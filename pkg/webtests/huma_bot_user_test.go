@@ -316,12 +316,12 @@ func TestHumaBotOwnerVisibleOnCreatedBy(t *testing.T) {
 	require.NoError(t, err)
 
 	s := db.NewSession()
-	_, err = s.ID(1).Cols("created_by_id").Update(&models.Task{CreatedByID: 23})
+	_, err = s.ID(1).Cols("created_by_id").Update(&models.Ticket{CreatedByID: 23})
 	require.NoError(t, err)
 	require.NoError(t, s.Commit())
 	require.NoError(t, s.Close())
 
-	rec := humaRequest(t, e, http.MethodGet, "/api/v2/tasks/1", "", humaTokenFor(t, &testuser1), "")
+	rec := humaRequest(t, e, http.MethodGet, "/api/v2/tickets/1", "", humaTokenFor(t, &testuser1), "")
 	require.Equal(t, http.StatusOK, rec.Code, "body: %s", rec.Body.String())
 	body := rec.Body.String()
 	assert.Contains(t, body, `"bot_owner":{"id":21,`)

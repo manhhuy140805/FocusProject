@@ -100,18 +100,18 @@
 					</div>
 					<div class="filter-columns">
 						<div class="field">
-							<label class="label">{{ $t('task.attributes.project') }}</label>
+							<label class="label">{{ $t('ticket.attributes.project') }}</label>
 							<ProjectSearch v-model="selectedProject" />
 						</div>
 						<div class="field">
-							<label class="label">{{ $t('timeTracking.form.task') }}</label>
+							<label class="label">{{ $t('timeTracking.form.ticket') }}</label>
 							<Multiselect
-								v-model="selectedTask"
-								:placeholder="$t('timeTracking.form.taskSearch')"
-								:loading="taskQuery.isFetching.value"
-								:search-results="foundTasks"
+								v-model="selectedTicket"
+								:placeholder="$t('timeTracking.form.ticketSearch')"
+								:loading="ticketQuery.isFetching.value"
+								:search-results="foundTickets"
 								label="title"
-								@search="findTasks"
+								@search="findTickets"
 							>
 								<template #searchResult="{option}">
 									{{ option.title }}
@@ -151,13 +151,13 @@ import DatepickerWithRange from '@/components/date/DatepickerWithRange.vue'
 import {DATE_RANGES} from '@/components/date/dateRanges'
 import Multiselect from '@/components/input/Multiselect.vue'
 import PaginationEmit from '@/components/misc/PaginationEmit.vue'
-import ProjectSearch from '@/components/tasks/partials/ProjectSearch.vue'
+import ProjectSearch from '@/components/tickets/partials/ProjectSearch.vue'
 import TimeEntryForm from '@/components/time-tracking/TimeEntryForm.vue'
 import TimeEntryList from '@/components/time-tracking/TimeEntryList.vue'
 import TimeTrackingLocked from '@/components/time-tracking/TimeTrackingLocked.vue'
 
-import {useTasks} from '@/composables/useTasks'
-import {ensureTask} from '@/client/queries/tasks'
+import {useTickets} from '@/composables/useTickets'
+import {ensureTicket} from '@/client/queries/tickets'
 import {searchUsers} from '@/client/queries/userSearch'
 import {useUserSearch} from '@/composables/useUserSearch'
 import {useTitle} from '@/composables/useTitle'
@@ -169,7 +169,7 @@ import {useProjects} from '@/composables/useProjects'
 import {PRO_FEATURE} from '@/constants/proFeatures'
 
 import type {ProjectResponse} from '@/client/queries/projects'
-import type {TaskResponse} from '@/client/queries/tasks'
+import type {TicketResponse} from '@/client/queries/tickets'
 import type {User as IUser} from '@/client/generated'
 import type {TimeEntryResponse as ITimeEntry} from '@/client/queries/timeEntries'
 
@@ -203,7 +203,7 @@ async function onDelete(entry: ITimeEntry) {
 	try {
 		await deleteMutation.mutateAsync({
 			id: entry.id,
-			taskId: entry.task_id,
+			ticketId: entry.ticket_id,
 		})
 	} catch {
 		return
@@ -219,13 +219,13 @@ const dateRange = ref<{dateFrom: Date | string | null, dateTo: Date | string | n
 	dateTo: 'now/d+1d',
 })
 const selectedProject = ref<ProjectResponse | null>(null)
-const selectedTask = ref<TaskResponse | null>(null)
+const selectedTicket = ref<TicketResponse | null>(null)
 const selectedUser = ref<IUser | null>(null)
 const filterModalOpen = ref(false)
 
 const hasFilters = computed(() =>
 	selectedProject.value !== null ||
-	selectedTask.value !== null ||
+	selectedTicket.value !== null ||
 	selectedUser.value !== null ||
 	dateRange.value.dateFrom !== 'now/d' ||
 	dateRange.value.dateTo !== 'now/d+1d',
@@ -246,10 +246,10 @@ const rangeLabel = computed(() => {
 	return t('input.datepickerRange.fromto', {from: dateValue(dateFrom), to: dateValue(dateTo)})
 })
 
-const taskSearch = ref('')
-const taskQuery = useTasks(() => ({params: {q: taskSearch.value, sort_by: ['done']}}), {enabled: () => taskSearch.value !== ''})
-const foundTasks = taskQuery.tasks
-function findTasks(query: string) { taskSearch.value = query }
+const ticketSearch = ref('')
+const ticketQuery = useTickets(() => ({params: {q: ticketSearch.value, sort_by: ['done']}}), {enabled: () => ticketSearch.value !== ''})
+const foundTickets = ticketQuery.tickets
+function findTickets(query: string) { ticketSearch.value = query }
 
 
 const userSearch = ref('')
@@ -281,8 +281,8 @@ const filter = computed(() => {
 	if (selectedUser.value !== null) {
 		parts.push(`user_id = ${selectedUser.value.id}`)
 	}
-	if (selectedTask.value !== null) {
-		parts.push(`task_id = ${selectedTask.value.id}`)
+	if (selectedTicket.value !== null) {
+		parts.push(`ticket_id = ${selectedTicket.value.id}`)
 	}
 	if (selectedProject.value !== null) {
 		parts.push(`project_id = ${selectedProject.value.id}`)
@@ -302,8 +302,8 @@ const filterQuery = computed(() => {
 	if (selectedProject.value !== null) {
 		q.project = String(selectedProject.value.id)
 	}
-	if (selectedTask.value !== null) {
-		q.task = String(selectedTask.value.id)
+	if (selectedTicket.value !== null) {
+		q.ticket = String(selectedTicket.value.id)
 	}
 	if (selectedUser.value !== null) {
 		q.user = selectedUser.value.username ?? ''
@@ -331,7 +331,7 @@ async function restoreFromQuery() {
 	if (typeof q.to === 'string') {
 		dateRange.value.dateTo = q.to
 	}
-	// Resolve project/task by id and the user by username up front (the project
+	// Resolve project/ticket by id and the user by username up front (the project
 	// store may not be hydrated yet on a hard reload), so the first request
 	// already carries the full filter — and the modal shows the real names.
 	await Promise.all([
@@ -340,10 +340,10 @@ async function restoreFromQuery() {
 				.then(p => { selectedProject.value = p })
 				.catch(() => { /* project gone — drop the filter */ })
 			: Promise.resolve(),
-		typeof q.task === 'string'
-			? ensureTask(Number(q.task))
-				.then(t => { selectedTask.value = t })
-				.catch(() => { /* task gone — drop the filter */ })
+		typeof q.ticket === 'string'
+			? ensureTicket(Number(q.ticket))
+				.then(t => { selectedTicket.value = t })
+				.catch(() => { /* ticket gone — drop the filter */ })
 			: Promise.resolve(),
 		typeof q.user === 'string'
 			? searchUsers(q.user)
@@ -460,7 +460,7 @@ watch(filterQuery, q => {
 }
 
 // The multiselect's per-row "click or press enter to select" hint is
-// transparent but still reserves its (long) width, clipping the project/task
+// transparent but still reserves its (long) width, clipping the project/ticket
 // title to a few characters in the narrow side-by-side columns. Drop it.
 :deep(.hint-text) {
 	display: none;

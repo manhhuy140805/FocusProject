@@ -88,8 +88,8 @@
 				"discoverableByEmail": "Tillåt andra användare att lägga till mig som medlem i team eller projekt när de söker efter min fullständiga e-postadress",
 				"playSoundWhenDone": "Spela upp ett ljud när du markerar uppgifter som färdiga",
 				"allowIconChanges": "Visa speciella logotyper vid vissa tidpunkter",
-				"alwaysShowBucketTaskCount": "Visa alltid antal uppgifter på Kanbankolumner",
-				"defaultTaskRelationType": "Förvald uppgiftsrelationstyp",
+				"alwaysShowBucketTicketCount": "Visa alltid antal uppgifter på Kanbankolumner",
+				"defaultTicketRelationType": "Förvald uppgiftsrelationstyp",
 				"weekStart": "Veckan börjar med",
 				"weekStartSunday": "Söndag",
 				"weekStartMonday": "Måndag",
@@ -97,7 +97,7 @@
 				"defaultProject": "Förvalt projekt",
 				"defaultView": "Förvald vy",
 				"timezone": "Tidzon",
-				"overdueTasksRemindersTime": "Klockslag för mejlpåminnelse för förfallna uppgifter",
+				"overdueTicketsRemindersTime": "Klockslag för mejlpåminnelse för förfallna uppgifter",
 				"filterUsedOnOverview": "Sparat filter som används på översiktssidan",
 				"minimumPriority": "Minimalt synlig uppgiftsprioritet",
 				"dateDisplay": "Visningsformat för datum",
@@ -119,7 +119,7 @@
 			},
 			"sections": {
 				"personalInformation": "Personlig information",
-				"taskAndNotifications": "Projekt & uppgifter",
+				"ticketAndNotifications": "Projekt & uppgifter",
 				"privacy": "Sekretess",
 				"localization": "Lokalisering",
 				"appearance": "Utseende och beteende"
@@ -344,8 +344,8 @@
 			"add": "Lägg till",
 			"addPlaceholder": "Lägg till en uppgift…",
 			"empty": "Detta projekt är för närvarande tomt.",
-			"newTaskCta": "Skapa en uppgift.",
-			"editTask": "Redigera uppgift"
+			"newTicketCta": "Skapa en uppgift.",
+			"editTicket": "Redigera uppgift"
 		},
 		"gantt": {
 			"title": "Gantt",
@@ -355,20 +355,20 @@
 			"day": "Dag",
 			"hour": "Timme",
 			"chartLabel": "Projektets Gantt-schema",
-			"taskBarsForRow": "Uppgiftsstaplar för rad {rowId}",
-			"taskBarLabel": "Uppgift: {task}. Från {startDate} till {endDate}. {dateType}. Klicka för att redigera, dra för att flytta.",
+			"ticketBarsForRow": "Uppgiftsstaplar för rad {rowId}",
+			"ticketBarLabel": "Uppgift: {ticket}. Från {startDate} till {endDate}. {dateType}. Klicka för att redigera, dra för att flytta.",
 			"scheduledDates": "Planerade datum",
 			"estimatedDates": "Beräknade datum",
-			"resizeStartDate": "Ändra storlek på startdatum för uppgiften {task}",
-			"resizeEndDate": "Ändra storlek på slutdatum för uppgift {task}",
+			"resizeStartDate": "Ändra storlek på startdatum för uppgiften {ticket}",
+			"resizeEndDate": "Ändra storlek på slutdatum för uppgift {ticket}",
 			"timelineHeader": "Tidslinjens rubrik med månader och dagar",
 			"monthsRow": "Månaderrad",
 			"daysRow": "Dagarrad",
 			"monthLabel": "Månad: {month}",
 			"dayLabel": "Dag: {date}, {weekday}",
 			"dayLabelToday": "Idag: {date}, {weekday}",
-			"taskAriaLabel": "Uppgift: {task}",
-			"taskAriaLabelById": "Uppgift {id}"
+			"ticketAriaLabel": "Uppgift: {ticket}",
+			"ticketAriaLabelById": "Uppgift {id}"
 		},
 		"table": {
 			"title": "Tabell",
@@ -385,9 +385,9 @@
 			"defaultBucketHint": "När du skapar uppgifter utan att ange en kolumn kommer de att läggas till i denna kolumn.",
 			"defaultBucketSavedSuccess": "Den förvalda kolumnen sparades framgångsrikt.",
 			"deleteLast": "Du kan inte ta bort den sista kolumnen.",
-			"addTaskPlaceholder": "Ange titeln på den nya uppgiften…",
-			"addTask": "Lägg till en uppgift",
-			"addAnotherTask": "Lägg till ytterligare en uppgift",
+			"addTicketPlaceholder": "Ange titeln på den nya uppgiften…",
+			"addTicket": "Lägg till en uppgift",
+			"addAnotherTicket": "Lägg till ytterligare en uppgift",
 			"addBucket": "Skapa en kolumn",
 			"addBucketPlaceholder": "Ange titeln på den nya kolumnen…",
 			"deleteHeaderBucket": "Radera kolumnen",
@@ -646,8 +646,8 @@
 			"horizontalRuleTooltip": "Dela upp en sektion.",
 			"text": "Text",
 			"textTooltip": "Börja bara skriva med vanlig text.",
-			"taskList": "Uppgiftslista",
-			"taskListTooltip": "Följ uppgifter med en att-göra-lista.",
+			"ticketList": "Uppgiftslista",
+			"ticketListTooltip": "Följ uppgifter med en att-göra-lista.",
 			"undo": "Ångra",
 			"redo": "Gör om",
 			"placeholder": "Skriv lite text eller tryck på '/' för att se fler alternativ…",
@@ -748,7 +748,7 @@
 			}
 		}
 	},
-	"task": {
+	"ticket": {
 		"new": "Skapa en uppgift",
 		"createSuccess": "Uppgiften skapades framgångsrikt.",
 		"addReminder": "Lägg till en påminnelse…",
@@ -764,7 +764,7 @@
 			"overdue": "Visa förfallna uppgifter",
 			"fromuntil": "Uppgifter från {from} till {until}",
 			"select": "Välj ett datumspann",
-			"noTasks": "Det finns inget att göra - ha en bra dag!",
+			"noTickets": "Det finns inget att göra - ha en bra dag!",
 			"filterByLabel": "Filtrerar på etikett {label}",
 			"clearLabelFilter": "Rensa etikettfilter"
 		},
@@ -800,7 +800,7 @@
 			"labels": "Etiketter",
 			"percentDone": "Framsteg",
 			"priority": "Prioritet",
-			"relatedTasks": "Relaterade uppgifter",
+			"relatedTickets": "Relaterade uppgifter",
 			"reminders": "Påminnelser",
 			"repeat": "Upprepa",
 			"comment": "{count} kommentar | {count} kommentarer",
@@ -813,14 +813,14 @@
 		"subscription": {
 			"subscribedProject": "Du prenumererar för närvarande på detta projekt och kommer att få notiser om ändringar.",
 			"notSubscribedProject": "Du prenumererar inte på detta projekt och kommer inte att få notiser om ändringar.",
-			"subscribedTask": "Du prenumererar för närvarande på denna uppgift och kommer att få notiser om ändringar.",
-			"notSubscribedTask": "Du prenumererar inte på denna uppgift och kommer inte att få notiser om ändringar.",
+			"subscribedTicket": "Du prenumererar för närvarande på denna uppgift och kommer att få notiser om ändringar.",
+			"notSubscribedTicket": "Du prenumererar inte på denna uppgift och kommer inte att få notiser om ändringar.",
 			"subscribe": "Prenumerera",
 			"unsubscribe": "Avprenumerera",
 			"subscribeSuccessProject": "Du prenumererar nu på detta projekt",
 			"unsubscribeSuccessProject": "Du är nu avregistrerad från detta projekt",
-			"subscribeSuccessTask": "Du prenumererar nu på denna uppgift",
-			"unsubscribeSuccessTask": "Du är nu avregistrerad från denna uppgift"
+			"subscribeSuccessTicket": "Du prenumererar nu på denna uppgift",
+			"unsubscribeSuccessTicket": "Du är nu avregistrerad från denna uppgift"
 		},
 		"attachment": {
 			"title": "Bilagor",
@@ -898,10 +898,10 @@
 			"delete": "Radera uppgiftsrelation",
 			"deleteText1": "Är du säker på att du vill radera den här uppgiftsrelationen?",
 			"select": "Välj en relationsform",
-			"taskRequired": "Välj en uppgift eller ange en ny uppgiftstitel.",
+			"ticketRequired": "Välj en uppgift eller ange en ny uppgiftstitel.",
 			"kinds": {
-				"subtask": "Underaktivitet | Underaktiviteter",
-				"parenttask": "Överordnad uppgift | Överordnade uppgifter",
+				"subticket": "Underaktivitet | Underaktiviteter",
+				"parentticket": "Överordnad uppgift | Överordnade uppgifter",
 				"related": "Relaterad uppgift | Relaterade uppgifter",
 				"duplicateof": "Dubblett av | Dubletter av",
 				"duplicates": "Dubblar | Dubblar",
@@ -1020,7 +1020,7 @@
 		"toggleMenu": "Växla menyn",
 		"quickSearch": "Öppna sök-/snabbåtgärdsfältet",
 		"then": "då",
-		"task": {
+		"ticket": {
 			"title": "Uppgiftssida",
 			"done": "Markera uppgiften klar / ogjord",
 			"assign": "Tilldela den här uppgiften till en användare",
@@ -1065,12 +1065,12 @@
 		},
 		"gantt": {
 			"title": "Gantt-schema",
-			"moveTaskLeft": "Flytta uppgiften till ett tidigare datum",
-			"moveTaskRight": "Flytta uppgiften till ett senare datum",
-			"expandTaskLeft": "Expandera uppgiftens startdatum tidigare",
-			"expandTaskRight": "Expandera uppgiftens slutdatum senare",
-			"shrinkTaskLeft": "Krymp uppgiften från startdatum",
-			"shrinkTaskRight": "Krymp uppgiften från slutdatum"
+			"moveTicketLeft": "Flytta uppgiften till ett tidigare datum",
+			"moveTicketRight": "Flytta uppgiften till ett senare datum",
+			"expandTicketLeft": "Expandera uppgiftens startdatum tidigare",
+			"expandTicketRight": "Expandera uppgiftens slutdatum senare",
+			"shrinkTicketLeft": "Krymp uppgiften från startdatum",
+			"shrinkTicketRight": "Krymp uppgiften från slutdatum"
 		}
 	},
 	"menu": {
@@ -1110,17 +1110,17 @@
 	"quickActions": {
 		"commands": "Kommandon",
 		"placeholder": "Skriv ett kommando eller sök…",
-		"tasks": "Uppgifter",
+		"tickets": "Uppgifter",
 		"projects": "Projekt",
 		"teams": "Team",
 		"labels": "Etiketter",
 		"newProject": "Skriv in titeln på det nya projektet…",
-		"newTask": "Skriv in titeln på den nya uppgiften…",
+		"newTicket": "Skriv in titeln på den nya uppgiften…",
 		"newTeam": "Skriv in namnet på det nya teamet…",
-		"createTask": "Skapa en uppgift i det nuvarande projektet ({title})",
+		"createTicket": "Skapa en uppgift i det nuvarande projektet ({title})",
 		"createProject": "Skapa ett projekt",
 		"cmds": {
-			"newTask": "Ny uppgift",
+			"newTicket": "Ny uppgift",
 			"newProject": "Nytt projekt",
 			"newTeam": "Nytt team"
 		}

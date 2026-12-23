@@ -45,8 +45,8 @@ describe('ConfirmationDialog.vue', () => {
 			global: globalConfig,
 			props: {
 				enabled: true,
-				title: 'Delete task?',
-				message: 'This action moves the task to trash.',
+				title: 'Delete ticket?',
+				message: 'This action moves the ticket to trash.',
 				confirmLabel: 'Delete',
 				cancelLabel: 'Keep',
 			},
@@ -55,9 +55,9 @@ describe('ConfirmationDialog.vue', () => {
 		await nextTick()
 
 		const dialog = document.querySelector('dialog.modal-dialog')!
-		expect(dialog.querySelector('.modal-header')?.textContent?.trim()).toBe('Delete task?')
+		expect(dialog.querySelector('.modal-header')?.textContent?.trim()).toBe('Delete ticket?')
 		expect(dialog.querySelector('.ui-confirmation-dialog__message')?.textContent?.trim()).toBe(
-			'This action moves the task to trash.',
+			'This action moves the ticket to trash.',
 		)
 
 		const buttons = [...dialog.querySelectorAll('.actions button')] as HTMLButtonElement[]

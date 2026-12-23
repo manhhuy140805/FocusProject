@@ -1,9 +1,9 @@
 import {useMutation} from '@tanstack/vue-query'
-import {bucketsCreate, bucketsUpdate, bucketsDelete, projectViewTasksList, type Bucket} from '@/client/generated'
+import {bucketsCreate, bucketsUpdate, bucketsDelete, projectViewTicketsList, type Bucket} from '@/client/generated'
 import {contextMutationOptions} from './contextMutation'
-import {BUCKET_TASK_PARAMS, bucketKeys, kanbanKeys, normalizeBucket, type BoardData} from './kanban'
-import {normalizeTask, type TaskFilterParams} from './tasks'
-import {invalidateTaskMembership} from './taskCache'
+import {BUCKET_TICKET_PARAMS, bucketKeys, kanbanKeys, normalizeBucket, type BoardData} from './kanban'
+import {normalizeTicket, type TicketFilterParams} from './tickets'
+import {invalidateTicketMembership} from './ticketCache'
 import {projectKeys} from './projects'
 
 type BucketDraft = Required<Pick<Bucket, 'title'>>
@@ -22,7 +22,7 @@ export function createBucketMutationOptions() {
 			)
 		},
 		onSettled: ({project, view}, client) => Promise.all([
-			invalidateTaskMembership(client),
+			invalidateTicketMembership(client),
 			client.invalidateQueries({queryKey: bucketKeys.list(project, view)}),
 		]),
 	})
@@ -51,13 +51,13 @@ export function updateBucketMutationOptions(successMessage?: string) {
 				...current,
 				buckets: current.buckets
 					.map(item => item.id === bucket.id
-						? normalizeBucket({...item, ...bucket, tasks: item.tasks, count: item.count})
+						? normalizeBucket({...item, ...bucket, tickets: item.tickets, count: item.count})
 						: item)
 					.sort((a, b) => a.position - b.position),
 			} : current,
 		),
 		onSettled: ({project, view}, client) => Promise.all([
-			invalidateTaskMembership(client),
+			invalidateTicketMembership(client),
 			client.invalidateQueries({queryKey: bucketKeys.list(project, view)}),
 		]),
 		successMessage: () => successMessage,
@@ -78,7 +78,7 @@ export function deleteBucketMutationOptions(successMessage?: string) {
 				client.invalidateQueries({queryKey: kanbanKeys.view(project, view)}),
 				// The backend clears the view's default and done bucket ids.
 				client.invalidateQueries({queryKey: projectKeys.all}),
-				invalidateTaskMembership(client),
+				invalidateTicketMembership(client),
 				client.invalidateQueries({queryKey: bucketKeys.list(project, view)}),
 			])
 		},
@@ -91,14 +91,14 @@ export function loadBucketPageMutationOptions() {
 		mutationFn: async ({project, view, params, bucket, page}: {
 			project: number,
 			view: number,
-			params: TaskFilterParams,
+			params: TicketFilterParams,
 			bucket: number,
 			page: number,
-		}) => (await projectViewTasksList({
+		}) => (await projectViewTicketsList({
 			path: {project, view},
 			query: {
 				...params,
-				...BUCKET_TASK_PARAMS,
+				...BUCKET_TICKET_PARAMS,
 				page,
 				sort_by: ['position'],
 				order_by: ['asc'],
@@ -110,15 +110,15 @@ export function loadBucketPageMutationOptions() {
 			current => {
 				const target = current?.buckets.find(item => item.id === bucket)
 				if (!current || !target) return current
-				// Pages overlap with loaded tasks after moves, so only the unseen ones are appended.
+				// Pages overlap with loaded tickets after moves, so only the unseen ones are appended.
 				const added = (data.items ?? [])
-					.map(normalizeTask)
-					.filter(task => !target.tasks.some(old => old.id === task.id))
+					.map(normalizeTicket)
+					.filter(ticket => !target.tickets.some(old => old.id === ticket.id))
 				if (added.length === 0) return current
 				return {
 					...current,
 					buckets: current.buckets.map(item => item === target
-						? {...item, tasks: [...item.tasks, ...added]}
+						? {...item, tickets: [...item.tickets, ...added]}
 						: item),
 				}
 			},

@@ -42,7 +42,7 @@ func TestProjectUserRemovalDeletesWebhooks(t *testing.T) {
 			defer s.Close()
 			w := &models.Webhook{
 				TargetURL:   "https://example.com/removed-user",
-				Events:      []string{"task.updated"},
+				Events:      []string{"ticket.updated"},
 				ProjectID:   10,
 				CreatedByID: 1,
 			}

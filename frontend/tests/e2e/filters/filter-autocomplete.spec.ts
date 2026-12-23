@@ -2,7 +2,7 @@ import {test, expect} from '../../support/fixtures'
 import {updateUserSettings} from '../../support/updateUserSettings'
 
 import {ProjectFactory} from '../../factories/project'
-import {TaskFactory} from '../../factories/task'
+import {TicketFactory} from '../../factories/ticket'
 import {ProjectViewFactory} from '../../factories/project_view'
 
 test.beforeEach(async ({apiContext, userToken}) => {
@@ -43,23 +43,23 @@ test.describe('Filter Autocomplete', () => {
 		// Create projects - one with spaces in name (the bug case)
 		await createProjectWithViews(1, 'Inbox', userId)
 		await createProjectWithViews(2, 'Work To Do', userId)
-		await createProjectWithViews(3, 'Personal Tasks', userId)
+		await createProjectWithViews(3, 'Personal Tickets', userId)
 
-		// Create tasks in each project
-		await TaskFactory.create(1, {
+		// Create tickets in each project
+		await TicketFactory.create(1, {
 			id: 1,
 			project_id: 1,
-			title: 'Inbox Task',
+			title: 'Inbox Ticket',
 		})
-		await TaskFactory.create(1, {
+		await TicketFactory.create(1, {
 			id: 2,
 			project_id: 2,
-			title: 'Work Task 1',
+			title: 'Work Ticket 1',
 		})
-		await TaskFactory.create(1, {
+		await TicketFactory.create(1, {
 			id: 3,
 			project_id: 2,
-			title: 'Work Task 2',
+			title: 'Work Ticket 2',
 		})
 	})
 
@@ -141,13 +141,13 @@ test.describe('Filter Autocomplete', () => {
 			// Type a complex filter with autocomplete for project name
 			await filterInput.pressSequentially('done = false && project = Pers', {delay: 50})
 
-			// Wait for autocomplete popup and select "Personal Tasks"
+			// Wait for autocomplete popup and select "Personal Tickets"
 			const autocompletePopup = page.locator('#filter-autocomplete-popup')
 			await expect(autocompletePopup).toBeVisible({timeout: 5000})
-			await autocompletePopup.getByRole('button', {name: 'Personal Tasks'}).click()
+			await autocompletePopup.getByRole('button', {name: 'Personal Tickets'}).click()
 
 			// Verify correct filter text
-			await expect(filterInput).toContainText('done = false && project = Personal Tasks')
+			await expect(filterInput).toContainText('done = false && project = Personal Tickets')
 
 			// Save and verify no error
 			await page.locator('button.is-primary.is-fullwidth').click()

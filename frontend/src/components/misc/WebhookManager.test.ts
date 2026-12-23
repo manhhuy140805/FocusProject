@@ -21,7 +21,7 @@ vi.mock('@/client/queries/webhooks', () => ({
 	})),
 	webhookEventsQuery: vi.fn(() => ({
 		queryKey: ['webhooks', 'events', 'user'],
-		queryFn: async () => ['task.created', 'task.deleted'],
+		queryFn: async () => ['ticket.created', 'ticket.deleted'],
 	})),
 	useCreateWebhookMutation: () => ({mutateAsync: vi.fn(), isPending: {value: false}}),
 	useDeleteWebhookMutation: () => ({mutate: vi.fn(), isPending: {value: false}}),
@@ -83,21 +83,21 @@ describe('WebhookManager', () => {
 		await addButton!.trigger('click')
 
 		expect(wrapper!.find('.modal-stub').exists()).toBe(true)
-		expect(wrapper!.text()).toContain('task.created')
-		expect(wrapper!.text()).toContain('task.deleted')
+		expect(wrapper!.text()).toContain('ticket.created')
+		expect(wrapper!.text()).toContain('ticket.deleted')
 	})
 
 	it('lists existing webhooks instead of the empty state', async () => {
 		state.webhooks = [{
 			id: 1,
-			target_url: 'https://example.com/hooks/tasks',
-			events: ['task.created'],
+			target_url: 'https://example.com/hooks/tickets',
+			events: ['ticket.created'],
 			created: '2026-01-01T00:00:00Z',
 			created_by: {username: 'user1'},
 		}]
 		await mountManager()
 
-		expect(wrapper!.text()).toContain('https://example.com/hooks/tasks')
+		expect(wrapper!.text()).toContain('https://example.com/hooks/tickets')
 		expect(wrapper!.text()).not.toContain('No webhook added yet')
 	})
 })

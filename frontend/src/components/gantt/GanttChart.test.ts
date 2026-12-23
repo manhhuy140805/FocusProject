@@ -8,7 +8,7 @@ import GanttChart from './GanttChart.vue'
 import GanttTimelineHeader from './GanttTimelineHeader.vue'
 import en from '@/i18n/lang/en.json'
 import {i18n as globalI18n} from '@/i18n'
-import type {TaskResponse} from '@/client/queries/tasks'
+import type {TicketResponse} from '@/client/queries/tickets'
 import type {GanttFilters} from '@/views/project/helpers/useGanttFilters'
 
 const i18n = createI18n({legacy: false, locale: 'en', messages: {en}})
@@ -22,7 +22,7 @@ const FILTERS: GanttFilters = {
 	viewId: 1,
 	dateFrom: '2026-08-01T00:00:00.000Z',
 	dateTo: '2026-10-01T00:00:00.000Z',
-	showTasksWithoutDates: false,
+	showTicketsWithoutDates: false,
 }
 
 function mountChart(isLoading: boolean) {
@@ -31,9 +31,9 @@ function mountChart(isLoading: boolean) {
 		props: {
 			isLoading,
 			filters: FILTERS,
-			tasks: new Map<number, TaskResponse>(),
-			defaultTaskStartDate: FILTERS.dateFrom,
-			defaultTaskEndDate: FILTERS.dateTo,
+			tickets: new Map<number, TicketResponse>(),
+			defaultTicketStartDate: FILTERS.dateFrom,
+			defaultTicketEndDate: FILTERS.dateTo,
 		},
 		global: {
 			plugins: [i18n, router, createPinia()],

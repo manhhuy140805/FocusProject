@@ -55,22 +55,22 @@ func TestHTMLToMarkdown_TipTap(t *testing.T) {
 			want: "@someuser hi",
 		},
 		{
-			name: "tiptap task list checked and unchecked",
+			name: "tiptap ticket list checked and unchecked",
 			html: `<ul data-type="taskList"><li data-checked="true" data-type="taskItem"><label><input type="checkbox" checked="checked"><span></span></label><div><p>done item</p></div></li><li data-checked="false" data-type="taskItem"><label><input type="checkbox"><span></span></label><div><p>todo item</p></div></li></ul>`,
 			want: "- [x] done item\n- [ ] todo item",
 		},
 		{
-			name: "task list bare data-checked form",
+			name: "ticket list bare data-checked form",
 			html: `<ul data-type="taskList"><li data-type="taskItem" data-checked="false"><p>Item 1</p></li></ul>`,
 			want: "- [ ] Item 1",
 		},
 		{
-			name: "nested task list items",
+			name: "nested ticket list items",
 			html: `<ul data-type="taskList"><li data-checked="false" data-type="taskItem"><div><p>parent</p></div><ul data-type="taskList"><li data-checked="true" data-type="taskItem"><div><p>child</p></div></li></ul></li></ul>`,
 			want: "- [ ] parent\n  \n  - [x] child",
 		},
 		{
-			name: "mention inside task list item",
+			name: "mention inside ticket list item",
 			html: `<ul data-type="taskList"><li data-checked="false" data-type="taskItem"><div><p>ask <mention-user data-id="bob">@bob</mention-user></p></div></li></ul>`,
 			want: "- [ ] ask @bob",
 		},

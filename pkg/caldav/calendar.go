@@ -33,19 +33,19 @@ type Calendar interface {
 	Project() *models.Project
 	CanRead(s *xorm.Session, a web.Auth) (bool, error)
 	CanCreate(s *xorm.Session, a web.Auth) (bool, error)
-	// CanWrite tells whether object writes can succeed at all; the task's own project decides the rest.
+	// CanWrite tells whether object writes can succeed at all; the ticket's own project decides the rest.
 	CanWrite(s *xorm.Session, a web.Auth) (bool, error)
 	// CanUpdate covers the calendar's own properties, i.e. its colour.
 	CanUpdate(s *xorm.Session, a web.Auth) (bool, error)
-	// TasksByUIDs is the only membership check (GHSA-48ch-p4gq-x46x).
-	TasksByUIDs(s *xorm.Session, a web.Auth, uids []string) ([]*models.Task, error)
-	Tasks(s *xorm.Session, a web.Auth) ([]*models.Task, error)
-	// TasksUpdated loads no tasks; zero without any.
-	TasksUpdated(s *xorm.Session, a web.Auth) (time.Time, error)
+	// TicketsByUIDs is the only membership check (GHSA-48ch-p4gq-x46x).
+	TicketsByUIDs(s *xorm.Session, a web.Auth, uids []string) ([]*models.Ticket, error)
+	Tickets(s *xorm.Session, a web.Auth) ([]*models.Ticket, error)
+	// TicketsUpdated loads no tickets; zero without any.
+	TicketsUpdated(s *xorm.Session, a web.Auth) (time.Time, error)
 	// Owner is nil when the owning user no longer exists.
 	Owner(s *xorm.Session, a web.Auth) (*user.User, error)
 	// DeletedSince answers ErrInvalidSyncToken when the calendar does not track deletions.
-	DeletedSince(s *xorm.Session, since time.Time) ([]*models.Task, error)
+	DeletedSince(s *xorm.Session, since time.Time) ([]*models.Ticket, error)
 }
 
 // LoadCalendar does not check permissions; callers must ask CanRead.
@@ -101,15 +101,15 @@ func refuseArchived(can bool, err error) (bool, error) {
 	return can, err
 }
 
-// projectsTasksUpdated is TasksUpdated of every project calendar among cals, from one query.
-func projectsTasksUpdated(s *xorm.Session, cals []Calendar) (map[Calendar]time.Time, error) {
+// projectsTicketsUpdated is TicketsUpdated of every project calendar among cals, from one query.
+func projectsTicketsUpdated(s *xorm.Session, cals []Calendar) (map[Calendar]time.Time, error) {
 	var ids []int64
 	for _, cal := range cals {
 		if _, isProject := cal.(*projectCalendar); isProject {
 			ids = append(ids, cal.Project().ID)
 		}
 	}
-	latest, err := models.TasksLastUpdatedByProject(s, ids)
+	latest, err := models.TicketsLastUpdatedByProject(s, ids)
 	if err != nil {
 		return nil, err
 	}
@@ -134,7 +134,7 @@ func (c *projectCalendar) CanRead(s *xorm.Session, a web.Auth) (bool, error) {
 }
 
 func (c *projectCalendar) CanCreate(s *xorm.Session, a web.Auth) (bool, error) {
-	return refuseArchived((&models.Task{ProjectID: c.project.ID}).CanCreate(s, a))
+	return refuseArchived((&models.Ticket{ProjectID: c.project.ID}).CanCreate(s, a))
 }
 
 func (c *projectCalendar) CanWrite(s *xorm.Session, a web.Auth) (bool, error) {
@@ -145,16 +145,16 @@ func (c *projectCalendar) CanUpdate(s *xorm.Session, a web.Auth) (bool, error) {
 	return refuseArchived(c.project.CanUpdate(s, a))
 }
 
-func (c *projectCalendar) TasksByUIDs(s *xorm.Session, a web.Auth, uids []string) ([]*models.Task, error) {
-	return (&models.TaskCollection{ProjectID: c.project.ID}).TasksByUIDs(s, a, uids)
+func (c *projectCalendar) TicketsByUIDs(s *xorm.Session, a web.Auth, uids []string) ([]*models.Ticket, error) {
+	return (&models.TicketCollection{ProjectID: c.project.ID}).TicketsByUIDs(s, a, uids)
 }
 
-func (c *projectCalendar) Tasks(s *xorm.Session, a web.Auth) ([]*models.Task, error) {
-	return collectionTasks(s, a, c.project.ID)
+func (c *projectCalendar) Tickets(s *xorm.Session, a web.Auth) ([]*models.Ticket, error) {
+	return collectionTickets(s, a, c.project.ID)
 }
 
-func (c *projectCalendar) TasksUpdated(s *xorm.Session, a web.Auth) (time.Time, error) {
-	return (&models.TaskCollection{ProjectID: c.project.ID}).TasksLastUpdated(s, a)
+func (c *projectCalendar) TicketsUpdated(s *xorm.Session, a web.Auth) (time.Time, error) {
+	return (&models.TicketCollection{ProjectID: c.project.ID}).TicketsLastUpdated(s, a)
 }
 
 func (c *projectCalendar) Owner(s *xorm.Session, _ web.Auth) (*user.User, error) {
@@ -168,11 +168,11 @@ func (c *projectCalendar) Owner(s *xorm.Session, _ web.Auth) (*user.User, error)
 	return owner, err
 }
 
-func (c *projectCalendar) DeletedSince(s *xorm.Session, since time.Time) ([]*models.Task, error) {
-	return models.GetDeletedTasksSince(s, c.project.ID, since)
+func (c *projectCalendar) DeletedSince(s *xorm.Session, since time.Time) ([]*models.Ticket, error) {
+	return models.GetDeletedTicketsSince(s, c.project.ID, since)
 }
 
-// Its tasks live in other projects, which decide every write to them.
+// Its tickets live in other projects, which decide every write to them.
 type savedFilterCalendar struct {
 	filterID int64
 	project  *models.Project
@@ -198,16 +198,16 @@ func (c *savedFilterCalendar) CanUpdate(*xorm.Session, web.Auth) (bool, error) {
 	return false, nil
 }
 
-func (c *savedFilterCalendar) TasksByUIDs(s *xorm.Session, a web.Auth, uids []string) ([]*models.Task, error) {
-	return (&models.TaskCollection{ProjectID: c.project.ID}).TasksByUIDs(s, a, uids)
+func (c *savedFilterCalendar) TicketsByUIDs(s *xorm.Session, a web.Auth, uids []string) ([]*models.Ticket, error) {
+	return (&models.TicketCollection{ProjectID: c.project.ID}).TicketsByUIDs(s, a, uids)
 }
 
-func (c *savedFilterCalendar) Tasks(s *xorm.Session, a web.Auth) ([]*models.Task, error) {
-	return collectionTasks(s, a, c.project.ID)
+func (c *savedFilterCalendar) Tickets(s *xorm.Session, a web.Auth) ([]*models.Ticket, error) {
+	return collectionTickets(s, a, c.project.ID)
 }
 
-func (c *savedFilterCalendar) TasksUpdated(s *xorm.Session, a web.Auth) (time.Time, error) {
-	return (&models.TaskCollection{ProjectID: c.project.ID}).TasksLastUpdated(s, a)
+func (c *savedFilterCalendar) TicketsUpdated(s *xorm.Session, a web.Auth) (time.Time, error) {
+	return (&models.TicketCollection{ProjectID: c.project.ID}).TicketsLastUpdated(s, a)
 }
 
 // Only its owner can read it.
@@ -215,12 +215,12 @@ func (c *savedFilterCalendar) Owner(_ *xorm.Session, a web.Auth) (*user.User, er
 	return user.GetFromAuth(a)
 }
 
-// Deletions are recorded per project; a task leaving the filter leaves no trace.
-func (c *savedFilterCalendar) DeletedSince(*xorm.Session, time.Time) ([]*models.Task, error) {
+// Deletions are recorded per project; a ticket leaving the filter leaves no trace.
+func (c *savedFilterCalendar) DeletedSince(*xorm.Session, time.Time) ([]*models.Ticket, error) {
 	return nil, fmt.Errorf("%w: saved filter %d does not track deletions", ErrInvalidSyncToken, c.filterID)
 }
 
-// Like a saved filter, its tasks live in other projects.
+// Like a saved filter, its tickets live in other projects.
 type favoritesCalendar struct {
 	project *models.Project
 }
@@ -244,16 +244,16 @@ func (c *favoritesCalendar) CanUpdate(*xorm.Session, web.Auth) (bool, error) {
 	return false, nil
 }
 
-func (c *favoritesCalendar) TasksByUIDs(s *xorm.Session, a web.Auth, uids []string) ([]*models.Task, error) {
-	return (&models.TaskCollection{ProjectID: models.FavoritesPseudoProjectID}).TasksByUIDs(s, a, uids)
+func (c *favoritesCalendar) TicketsByUIDs(s *xorm.Session, a web.Auth, uids []string) ([]*models.Ticket, error) {
+	return (&models.TicketCollection{ProjectID: models.FavoritesPseudoProjectID}).TicketsByUIDs(s, a, uids)
 }
 
-func (c *favoritesCalendar) Tasks(s *xorm.Session, a web.Auth) ([]*models.Task, error) {
-	return collectionTasks(s, a, models.FavoritesPseudoProjectID)
+func (c *favoritesCalendar) Tickets(s *xorm.Session, a web.Auth) ([]*models.Ticket, error) {
+	return collectionTickets(s, a, models.FavoritesPseudoProjectID)
 }
 
-func (c *favoritesCalendar) TasksUpdated(s *xorm.Session, a web.Auth) (time.Time, error) {
-	return (&models.TaskCollection{ProjectID: models.FavoritesPseudoProjectID}).TasksLastUpdated(s, a)
+func (c *favoritesCalendar) TicketsUpdated(s *xorm.Session, a web.Auth) (time.Time, error) {
+	return (&models.TicketCollection{ProjectID: models.FavoritesPseudoProjectID}).TicketsLastUpdated(s, a)
 }
 
 // Everyone has their own favorites.
@@ -262,20 +262,20 @@ func (c *favoritesCalendar) Owner(_ *xorm.Session, a web.Auth) (*user.User, erro
 }
 
 // Like a saved filter's, its deletions leave no trace.
-func (c *favoritesCalendar) DeletedSince(*xorm.Session, time.Time) ([]*models.Task, error) {
+func (c *favoritesCalendar) DeletedSince(*xorm.Session, time.Time) ([]*models.Ticket, error) {
 	return nil, fmt.Errorf("%w: favorites do not track deletions", ErrInvalidSyncToken)
 }
 
-func collectionTasks(s *xorm.Session, a web.Auth, projectID int64) ([]*models.Task, error) {
-	tc := &models.TaskCollection{ProjectID: projectID}
-	tc.SetForceFlatTasks()
+func collectionTickets(s *xorm.Session, a web.Auth, projectID int64) ([]*models.Ticket, error) {
+	tc := &models.TicketCollection{ProjectID: projectID}
+	tc.SetForceFlatTickets()
 	result, _, _, err := tc.ReadAll(s, a, "", 0, -1)
 	if err != nil {
 		return nil, err
 	}
-	tasks, ok := result.([]*models.Task)
+	tickets, ok := result.([]*models.Ticket)
 	if !ok {
-		return nil, fmt.Errorf("unexpected task collection result type %T", result)
+		return nil, fmt.Errorf("unexpected ticket collection result type %T", result)
 	}
-	return tasks, nil
+	return tickets, nil
 }

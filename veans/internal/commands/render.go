@@ -31,12 +31,12 @@ import (
 	"code.vikunja.io/veans/internal/output"
 )
 
-// fieldSet is the parsed --fields value; nil prints whole tasks.
+// fieldSet is the parsed --fields value; nil prints whole tickets.
 type fieldSet []string
 
-var taskFields = func() []string {
+var ticketFields = func() []string {
 	var names []string
-	typ := reflect.TypeFor[client.Task]()
+	typ := reflect.TypeFor[client.Ticket]()
 	for i := range typ.NumField() {
 		name, _, _ := strings.Cut(typ.Field(i).Tag.Get("json"), ",")
 		if name != "" && name != "-" {
@@ -48,7 +48,7 @@ var taskFields = func() []string {
 
 func addFieldsFlag(cmd *cobra.Command, raw *string) {
 	cmd.Flags().StringVar(raw, "fields", "",
-		"comma-separated task fields to print, e.g. identifier,url (default: all)")
+		"comma-separated ticket fields to print, e.g. identifier,url (default: all)")
 }
 
 // parseFields runs before any request so a typo can't follow a mutation.
@@ -62,37 +62,37 @@ func parseFields(raw string) (fieldSet, error) {
 		if f == "" {
 			continue
 		}
-		if !slices.Contains(taskFields, f) {
+		if !slices.Contains(ticketFields, f) {
 			return nil, output.New(output.CodeValidation,
-				"unknown field %q in --fields (known: %s)", f, strings.Join(taskFields, ", "))
+				"unknown field %q in --fields (known: %s)", f, strings.Join(ticketFields, ", "))
 		}
 		fs = append(fs, f)
 	}
 	return fs, nil
 }
 
-// prepareTask fills URLs and drops nested related-task descriptions, which
+// prepareTicket fills URLs and drops nested related-ticket descriptions, which
 // bloat the output and are one `veans show` away.
-func (r *runtime) prepareTask(t *client.Task) {
-	t.URL = r.cfg.TaskURL(t.ID)
+func (r *runtime) prepareTicket(t *client.Ticket) {
+	t.URL = r.cfg.TicketURL(t.ID)
 	for _, a := range t.Attachments {
 		if a != nil {
 			a.URL = r.cfg.AttachmentURL(t.ID, a.ID)
 		}
 	}
-	for _, related := range t.RelatedTasks {
+	for _, related := range t.RelatedTickets {
 		for _, rt := range related {
 			if rt == nil {
 				continue
 			}
-			rt.URL = r.cfg.TaskURL(rt.ID)
+			rt.URL = r.cfg.TicketURL(rt.ID)
 			rt.Description = ""
 		}
 	}
 }
 
-func (r *runtime) printTask(w io.Writer, fs fieldSet, t *client.Task) error {
-	r.prepareTask(t)
+func (r *runtime) printTicket(w io.Writer, fs fieldSet, t *client.Ticket) error {
+	r.prepareTicket(t)
 	v, err := fs.project(t)
 	if err != nil {
 		return err
@@ -100,10 +100,10 @@ func (r *runtime) printTask(w io.Writer, fs fieldSet, t *client.Task) error {
 	return json.NewEncoder(w).Encode(v)
 }
 
-func (r *runtime) printTasks(w io.Writer, fs fieldSet, tasks []*client.Task) error {
-	out := make([]any, 0, len(tasks))
-	for _, t := range tasks {
-		r.prepareTask(t)
+func (r *runtime) printTickets(w io.Writer, fs fieldSet, tickets []*client.Ticket) error {
+	out := make([]any, 0, len(tickets))
+	for _, t := range tickets {
+		r.prepareTicket(t)
 		v, err := fs.project(t)
 		if err != nil {
 			return err
@@ -114,8 +114,8 @@ func (r *runtime) printTasks(w io.Writer, fs fieldSet, tasks []*client.Task) err
 }
 
 // project keeps the requested keys in the requested order; a field the
-// task omits (omitempty) prints as null so callers see a stable shape.
-func (fs fieldSet) project(t *client.Task) (any, error) {
+// ticket omits (omitempty) prints as null so callers see a stable shape.
+func (fs fieldSet) project(t *client.Ticket) (any, error) {
 	if fs == nil {
 		return t, nil
 	}

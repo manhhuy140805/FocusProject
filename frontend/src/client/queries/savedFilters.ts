@@ -10,11 +10,11 @@ import {
 import type {
 	SavedFilterReadBody,
 	SavedFilterWritable,
-	TaskCollection,
+	TicketCollection,
 } from '@/client/generated'
 import {removeProjectFromHistory} from '@/modules/projectHistory'
 import {i18n} from '@/i18n'
-import type {EditableTaskCollection} from '@/types/EditableTaskCollection'
+import type {EditableTicketCollection} from '@/types/EditableTicketCollection'
 
 import {contextMutationOptions} from './contextMutation'
 import {getProjectIdFromSavedFilterId, mapProjectNavigationItem, projectKeys, type ProjectListResult, type ProjectResponse} from './projects'
@@ -29,13 +29,13 @@ export type SavedFilterResponse = Omit<SavedFilterReadBody,
 	id: number
 	title: string
 	description: string
-	filters: EditableTaskCollection
+	filters: EditableTicketCollection
 	is_favorite: boolean
 }
 
 // Not a form field. PUT replaces every field, so update callers pass the cached value.
 export type SavedFilterDraft = Required<Omit<SavedFilterWritable, 'filters' | 'is_favorite'>> & {
-	filters: EditableTaskCollection
+	filters: EditableTicketCollection
 }
 
 export type UpdateSavedFilterInput = SavedFilterDraft & Pick<SavedFilterResponse, 'id' | 'is_favorite'>
@@ -59,7 +59,7 @@ export function newSavedFilterDraft(): SavedFilterDraft {
 }
 
 // Unset fields arrive as null; creation defaults here would be written back on save.
-function normalizeSavedFilterCollection(filters?: TaskCollection): EditableTaskCollection {
+function normalizeSavedFilterCollection(filters?: TicketCollection): EditableTicketCollection {
 	return {
 		sort_by: filters?.sort_by ?? [],
 		order_by: filters?.order_by ?? [],

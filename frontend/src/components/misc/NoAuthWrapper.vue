@@ -179,7 +179,7 @@
 						Welcome back!
 					</h2>
 					<p class="brand-panel__text">
-						Manage your projects, organize your tasks, and keep your team moving forward.
+						Manage your projects, organize your tickets, and keep your team moving forward.
 					</p>
 				</div>
 			</aside>

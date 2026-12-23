@@ -68,7 +68,7 @@ func TestWebhookFailingSiblingDoesNotBlockOthers(t *testing.T) {
 	}))
 	defer bad.Close()
 
-	// Clean slate + insert two webhooks listening on task.updated for project 1.
+	// Clean slate + insert two webhooks listening on ticket.updated for project 1.
 	// Use explicit ids so the bad webhook (id=10) is strictly ordered before
 	// the good one (id=11) once WebhookListener.Handle applies its ORDER BY id.
 	// This makes the test independent of auto-increment state and DB insert
@@ -82,7 +82,7 @@ func TestWebhookFailingSiblingDoesNotBlockOthers(t *testing.T) {
 	_, err = s.Insert(&models.Webhook{
 		ID:          10,
 		TargetURL:   bad.URL,
-		Events:      []string{"task.updated"},
+		Events:      []string{"ticket.updated"},
 		ProjectID:   1,
 		CreatedByID: 1,
 	})
@@ -90,16 +90,16 @@ func TestWebhookFailingSiblingDoesNotBlockOthers(t *testing.T) {
 	_, err = s.Insert(&models.Webhook{
 		ID:          11,
 		TargetURL:   good.URL,
-		Events:      []string{"task.updated"},
+		Events:      []string{"ticket.updated"},
 		ProjectID:   1,
 		CreatedByID: 1,
 	})
 	require.NoError(t, err)
 	require.NoError(t, s.Commit())
 
-	// Trigger task.updated — this drives the full async pipeline.
+	// Trigger ticket.updated — this drives the full async pipeline.
 	rec, err := testUpdateWithUser(e, t, &testuser1,
-		map[string]string{"projecttask": "1"},
+		map[string]string{"projectticket": "1"},
 		`{"title":"2569 sibling test"}`,
 	)
 	require.NoError(t, err)
@@ -151,14 +151,14 @@ func TestWebhookGoodDeliveredOnceDespiteSiblingRetries(t *testing.T) {
 	require.NoError(t, err)
 	_, err = s.Insert(&models.Webhook{
 		TargetURL:   good.URL,
-		Events:      []string{"task.updated"},
+		Events:      []string{"ticket.updated"},
 		ProjectID:   1,
 		CreatedByID: 1,
 	})
 	require.NoError(t, err)
 	_, err = s.Insert(&models.Webhook{
 		TargetURL:   bad.URL,
-		Events:      []string{"task.updated"},
+		Events:      []string{"ticket.updated"},
 		ProjectID:   1,
 		CreatedByID: 1,
 	})
@@ -166,7 +166,7 @@ func TestWebhookGoodDeliveredOnceDespiteSiblingRetries(t *testing.T) {
 	require.NoError(t, s.Commit())
 
 	rec, err := testUpdateWithUser(e, t, &testuser1,
-		map[string]string{"projecttask": "1"},
+		map[string]string{"projectticket": "1"},
 		`{"title":"2569 no-duplicate test"}`,
 	)
 	require.NoError(t, err)
@@ -226,7 +226,7 @@ func TestWebhookFlakyRetriesSucceed(t *testing.T) {
 	require.NoError(t, err)
 	_, err = s.Insert(&models.Webhook{
 		TargetURL:   flaky.URL,
-		Events:      []string{"task.updated"},
+		Events:      []string{"ticket.updated"},
 		ProjectID:   1,
 		CreatedByID: 1,
 	})
@@ -234,7 +234,7 @@ func TestWebhookFlakyRetriesSucceed(t *testing.T) {
 	require.NoError(t, s.Commit())
 
 	rec, err := testUpdateWithUser(e, t, &testuser1,
-		map[string]string{"projecttask": "1"},
+		map[string]string{"projectticket": "1"},
 		`{"title":"2569 flaky test"}`,
 	)
 	require.NoError(t, err)
@@ -267,7 +267,7 @@ func TestWebhookDeletedBetweenFanoutAndDelivery(t *testing.T) {
 	evt := &models.WebhookDeliveryEvent{
 		WebhookID: 9_999_999,
 		Payload: &models.WebhookPayload{
-			EventName: "task.updated",
+			EventName: "ticket.updated",
 			Time:      time.Now(),
 			Data:      map[string]interface{}{},
 		},

@@ -21,18 +21,18 @@ import (
 	"fmt"
 )
 
-// CreateRelation links two tasks. relationKind is "subtask", "parenttask",
+// CreateRelation links two tickets. relationKind is "subticket", "parentticket",
 // "blocking", "blocked", "related", etc.
-func (c *Client) CreateRelation(ctx context.Context, taskID int64, otherTaskID int64, relationKind string) (*TaskRelation, error) {
-	var out TaskRelation
-	body := &TaskRelation{OtherTaskID: otherTaskID, RelationKind: relationKind}
-	if err := c.Do(ctx, "POST", fmt.Sprintf("/tasks/%d/relations", taskID), nil, body, &out); err != nil {
+func (c *Client) CreateRelation(ctx context.Context, ticketID int64, otherTicketID int64, relationKind string) (*TicketRelation, error) {
+	var out TicketRelation
+	body := &TicketRelation{OtherTicketID: otherTicketID, RelationKind: relationKind}
+	if err := c.Do(ctx, "POST", fmt.Sprintf("/tickets/%d/relations", ticketID), nil, body, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil
 }
 
-// DeleteRelation removes the relationKind link from taskID to otherTaskID.
-func (c *Client) DeleteRelation(ctx context.Context, taskID int64, otherTaskID int64, relationKind string) error {
-	return c.Do(ctx, "DELETE", fmt.Sprintf("/tasks/%d/relations/%s/%d", taskID, relationKind, otherTaskID), nil, nil, nil)
+// DeleteRelation removes the relationKind link from ticketID to otherTicketID.
+func (c *Client) DeleteRelation(ctx context.Context, ticketID int64, otherTicketID int64, relationKind string) error {
+	return c.Do(ctx, "DELETE", fmt.Sprintf("/tickets/%d/relations/%s/%d", ticketID, relationKind, otherTicketID), nil, nil, nil)
 }

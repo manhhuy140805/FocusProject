@@ -60,12 +60,12 @@ self.addEventListener('message', (e) => {
 
 // Notification action
 self.addEventListener('notificationclick', function (event) {
-	const taskId = event.notification.data.taskId
+	const ticketId = event.notification.data.ticketId
 	event.notification.close()
 
 	switch (event.action) {
-		case 'show-task':
-			self.clients.openWindow(`${fullBaseUrl}tasks/${taskId}`)
+		case 'show-ticket':
+			self.clients.openWindow(`${fullBaseUrl}tickets/${ticketId}`)
 			break
 	}
 })

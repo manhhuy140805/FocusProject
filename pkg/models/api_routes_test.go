@@ -37,33 +37,33 @@ func resetAPITokenRoutes(t *testing.T) {
 	nonCRUDRoutes = make(map[string]map[string][]*RouteDetail)
 }
 
-func TestCanDoAPIRoute_BulkLabelTask(t *testing.T) {
+func TestCanDoAPIRoute_BulkLabelTicket(t *testing.T) {
 	resetAPITokenRoutes(t)
 
-	// Register the standard CRUD routes for tasks_labels first
+	// Register the standard CRUD routes for tickets_labels first
 	CollectRoutesForAPITokenUsage(echo.RouteInfo{
 		Method: "PUT",
-		Path:   "/api/v1/tasks/:projecttask/labels",
+		Path:   "/api/v1/tickets/:projectticket/labels",
 	}, true)
 	CollectRoutesForAPITokenUsage(echo.RouteInfo{
 		Method: "DELETE",
-		Path:   "/api/v1/tasks/:projecttask/labels/:label",
+		Path:   "/api/v1/tickets/:projectticket/labels/:label",
 	}, true)
 
 	// Now register the bulk route
 	CollectRoutesForAPITokenUsage(echo.RouteInfo{
 		Method: "POST",
-		Path:   "/api/v1/tasks/:projecttask/labels/bulk",
+		Path:   "/api/v1/tickets/:projectticket/labels/bulk",
 	}, true)
 
-	// Verify that the tasks_labels route group exists
-	routes, has := apiTokenRoutes["tasks_labels"]
-	require.True(t, has, "tasks_labels route group should exist")
+	// Verify that the tickets_labels route group exists
+	routes, has := apiTokenRoutes["tickets_labels"]
+	require.True(t, has, "tickets_labels route group should exist")
 
-	// The bulk route should be registered as "update_bulk" under tasks_labels
+	// The bulk route should be registered as "update_bulk" under tickets_labels
 	bulkRoute, has := routes["update_bulk"]
-	require.True(t, has, "update_bulk should exist in tasks_labels routes")
-	assert.Equal(t, "/api/v1/tasks/:projecttask/labels/bulk", bulkRoute.Path)
+	require.True(t, has, "update_bulk should exist in tickets_labels routes")
+	assert.Equal(t, "/api/v1/tickets/:projectticket/labels/bulk", bulkRoute.Path)
 	assert.Equal(t, "POST", bulkRoute.Method)
 }
 
@@ -87,13 +87,13 @@ func TestIsV2Path(t *testing.T) {
 
 func TestStripAPIVersion(t *testing.T) {
 	cases := map[string]string{
-		"/api/v1/labels":     "labels",
-		"/api/v2/labels":     "labels",
-		"/api/v2/labels/42":  "labels/42",
-		"/api/v1/tasks/bulk": "tasks/bulk",
-		"/api/v3/labels":     "/api/v3/labels", // unknown versions pass through
-		"/labels":            "/labels",
-		"":                   "",
+		"/api/v1/labels":       "labels",
+		"/api/v2/labels":       "labels",
+		"/api/v2/labels/42":    "labels/42",
+		"/api/v1/tickets/bulk": "tickets/bulk",
+		"/api/v3/labels":       "/api/v3/labels", // unknown versions pass through
+		"/labels":              "/labels",
+		"":                     "",
 	}
 	for path, want := range cases {
 		t.Run(path, func(t *testing.T) {
@@ -185,16 +185,16 @@ func TestGetAPITokenRoutes_ExposesV2Only(t *testing.T) {
 
 // TestGetAPITokenRoutes_LicenseFilter verifies the /routes payload omits
 // routes whose license feature is off — including licensed permissions nested
-// inside always-available groups (tasks.time_entries) — while validation and
+// inside always-available groups (tickets.time_entries) — while validation and
 // authorisation of existing tokens stay unfiltered.
 func TestGetAPITokenRoutes_LicenseFilter(t *testing.T) {
 	resetAPITokenRoutes(t)
 
 	CollectRoutesForAPITokenUsage(echo.RouteInfo{Method: "GET", Path: "/api/v1/labels"}, true)
 	CollectRoutesForAPITokenUsage(echo.RouteInfo{Method: "GET", Path: "/api/v1/admin/users"}, true)
-	CollectRoutesForAPITokenUsage(echo.RouteInfo{Method: "GET", Path: "/api/v2/tasks"}, true)
+	CollectRoutesForAPITokenUsage(echo.RouteInfo{Method: "GET", Path: "/api/v2/tickets"}, true)
 	CollectRoutesForAPITokenUsage(echo.RouteInfo{Method: "GET", Path: "/api/v2/time-entries"}, true)
-	CollectRoutesForAPITokenUsage(echo.RouteInfo{Method: "GET", Path: "/api/v2/tasks/:task_id/time-entries"}, true)
+	CollectRoutesForAPITokenUsage(echo.RouteInfo{Method: "GET", Path: "/api/v2/tickets/:ticket_id/time-entries"}, true)
 
 	t.Run("unlicensed", func(t *testing.T) {
 		license.ResetForTests()
@@ -203,9 +203,9 @@ func TestGetAPITokenRoutes_LicenseFilter(t *testing.T) {
 		assert.Contains(t, routes, "labels")
 		assert.NotContains(t, routes, "admin")
 		assert.NotContains(t, routes, "time_entries")
-		require.Contains(t, routes, "tasks")
-		assert.Contains(t, routes["tasks"], "read_all")
-		assert.NotContains(t, routes["tasks"], "time_entries")
+		require.Contains(t, routes, "tickets")
+		assert.Contains(t, routes["tickets"], "read_all")
+		assert.NotContains(t, routes["tickets"], "time_entries")
 
 		// Existing tokens with gated scopes must keep validating — the
 		// request-time gates already make them inert.
@@ -221,8 +221,8 @@ func TestGetAPITokenRoutes_LicenseFilter(t *testing.T) {
 		assert.Contains(t, routes, "admin")
 		require.Contains(t, routes, "time_entries")
 		assert.Contains(t, routes["time_entries"], "read_all")
-		require.Contains(t, routes, "tasks")
-		assert.Contains(t, routes["tasks"], "time_entries")
+		require.Contains(t, routes, "tickets")
+		assert.Contains(t, routes["tickets"], "time_entries")
 	})
 }
 
@@ -321,85 +321,85 @@ func TestCanDoAPIRoute_V2PatchAliasesPut(t *testing.T) {
 	})
 }
 
-// TestCanDoAPIRoute_V2TasksReadAll verifies that tasks.read_all authorises
-// both the global /api/v2/tasks and project-scoped /api/v2/projects/:project/tasks
-// endpoints. Both normalise to tasks.read_all via getRouteGroupName, but only
+// TestCanDoAPIRoute_V2TicketsReadAll verifies that tickets.read_all authorises
+// both the global /api/v2/tickets and project-scoped /api/v2/projects/:project/tickets
+// endpoints. Both normalise to tickets.read_all via getRouteGroupName, but only
 // one RouteDetail survives in the map — the special case in CanDoAPIRoute must
 // accept either path.
-func TestCanDoAPIRoute_V2TasksReadAll(t *testing.T) {
+func TestCanDoAPIRoute_V2TicketsReadAll(t *testing.T) {
 	resetAPITokenRoutes(t)
 	apiTokenRoutes["caldav"] = APITokenRoute{
 		"access": &RouteDetail{Path: "/dav/*", Method: "ANY"},
 	}
 
-	CollectRoutesForAPITokenUsage(echo.RouteInfo{Method: "GET", Path: "/api/v2/tasks"}, true)
-	CollectRoutesForAPITokenUsage(echo.RouteInfo{Method: "GET", Path: "/api/v2/projects/:project/tasks"}, true)
+	CollectRoutesForAPITokenUsage(echo.RouteInfo{Method: "GET", Path: "/api/v2/tickets"}, true)
+	CollectRoutesForAPITokenUsage(echo.RouteInfo{Method: "GET", Path: "/api/v2/projects/:project/tickets"}, true)
 
 	token := &APIToken{
-		APIPermissions: APIPermissions{"tasks": []string{"read_all"}},
+		APIPermissions: APIPermissions{"tickets": []string{"read_all"}},
 	}
 
 	e := echo.New()
 
-	t.Run("global /api/v2/tasks", func(t *testing.T) {
-		req := httptest.NewRequest("GET", "/api/v2/tasks", nil)
+	t.Run("global /api/v2/tickets", func(t *testing.T) {
+		req := httptest.NewRequest("GET", "/api/v2/tickets", nil)
 		c := e.NewContext(req, httptest.NewRecorder())
 		assert.True(t, CanDoAPIRoute(c, token))
 	})
 
-	t.Run("project-scoped /api/v2/projects/:project/tasks", func(t *testing.T) {
-		req := httptest.NewRequest("GET", "/api/v2/projects/:project/tasks", nil)
+	t.Run("project-scoped /api/v2/projects/:project/tickets", func(t *testing.T) {
+		req := httptest.NewRequest("GET", "/api/v2/projects/:project/tickets", nil)
 		c := e.NewContext(req, httptest.NewRecorder())
 		assert.True(t, CanDoAPIRoute(c, token))
 	})
 }
 
-// TestCollectRoutes_V2TasksBulkCreate pins the bulk create route to tasks.create_bulk instead of projects.tasks_bulk.
-func TestCollectRoutes_V2TasksBulkCreate(t *testing.T) {
+// TestCollectRoutes_V2TicketsBulkCreate pins the bulk create route to tickets.create_bulk instead of projects.tickets_bulk.
+func TestCollectRoutes_V2TicketsBulkCreate(t *testing.T) {
 	resetAPITokenRoutes(t)
 
 	CollectRoutesForAPITokenUsage(echo.RouteInfo{
 		Method: "POST",
-		Path:   "/api/v2/projects/:project/tasks/bulk",
+		Path:   "/api/v2/projects/:project/tickets/bulk",
 	}, true)
 
-	tasks, has := apiTokenRoutesV2["tasks"]
-	require.True(t, has, "tasks route group should exist")
+	tickets, has := apiTokenRoutesV2["tickets"]
+	require.True(t, has, "tickets route group should exist")
 
-	bulkRoute, has := tasks["create_bulk"]
-	require.True(t, has, "create_bulk should exist in tasks routes")
-	assert.Equal(t, "/api/v2/projects/:project/tasks/bulk", bulkRoute.Path)
+	bulkRoute, has := tickets["create_bulk"]
+	require.True(t, has, "create_bulk should exist in tickets routes")
+	assert.Equal(t, "/api/v2/projects/:project/tickets/bulk", bulkRoute.Path)
 	assert.Equal(t, "POST", bulkRoute.Method)
 
 	_, underProjects := apiTokenRoutesV2["projects"]
-	assert.False(t, underProjects, "bulk task create must not file under projects")
+	assert.False(t, underProjects, "bulk ticket create must not file under projects")
 }
 
-// TestCanDoAPIRoute_V2TasksBulkCreate verifies that tasks.create_bulk, not tasks.create, authorises the bulk create route.
-func TestCanDoAPIRoute_V2TasksBulkCreate(t *testing.T) {
+// TestCanDoAPIRoute_V2TicketsBulkCreate verifies that tickets.create_bulk, not tickets.create, authorises the bulk create route.
+func TestCanDoAPIRoute_V2TicketsBulkCreate(t *testing.T) {
 	resetAPITokenRoutes(t)
 
 	CollectRoutesForAPITokenUsage(echo.RouteInfo{
 		Method: "POST",
-		Path:   "/api/v2/projects/:project/tasks/bulk",
+		Path:   "/api/v2/projects/:project/tickets/bulk",
 	}, true)
 
 	e := echo.New()
 
 	t.Run("create_bulk permission is allowed", func(t *testing.T) {
 		token := &APIToken{
-			APIPermissions: APIPermissions{"tasks": []string{"create_bulk"}},
+			APIPermissions: APIPermissions{"tickets": []string{"create_bulk"}},
 		}
-		req := httptest.NewRequest("POST", "/api/v2/projects/:project/tasks/bulk", nil)
+		req := httptest.NewRequest("POST", "/api/v2/projects/:project/tickets/bulk", nil)
 		c := e.NewContext(req, httptest.NewRecorder())
 		assert.True(t, CanDoAPIRoute(c, token))
 	})
 
 	t.Run("create permission alone is rejected", func(t *testing.T) {
 		token := &APIToken{
-			APIPermissions: APIPermissions{"tasks": []string{"create"}},
+			APIPermissions: APIPermissions{"tickets": []string{"create"}},
 		}
-		req := httptest.NewRequest("POST", "/api/v2/projects/:project/tasks/bulk", nil)
+		req := httptest.NewRequest("POST", "/api/v2/projects/:project/tickets/bulk", nil)
 		c := e.NewContext(req, httptest.NewRecorder())
 		assert.False(t, CanDoAPIRoute(c, token))
 	})
@@ -414,22 +414,22 @@ func TestCanDoAPIRoute_ExpandScopes(t *testing.T) {
 	resetAPITokenRoutes(t)
 
 	for _, r := range []echo.RouteInfo{
-		{Method: "GET", Path: "/api/v1/tasks"},
-		{Method: "GET", Path: "/api/v1/tasks/:projecttask"},
-		{Method: "GET", Path: "/api/v1/projects/:project/tasks"},
-		{Method: "GET", Path: "/api/v1/projects/:project/tasks/by-index/:index"},
-		{Method: "GET", Path: "/api/v1/projects/:project/views/:view/tasks"},
+		{Method: "GET", Path: "/api/v1/tickets"},
+		{Method: "GET", Path: "/api/v1/tickets/:projectticket"},
+		{Method: "GET", Path: "/api/v1/projects/:project/tickets"},
+		{Method: "GET", Path: "/api/v1/projects/:project/tickets/by-index/:index"},
+		{Method: "GET", Path: "/api/v1/projects/:project/views/:view/tickets"},
 		{Method: "GET", Path: "/api/v1/projects/:project/views/:view/buckets"},
-		{Method: "GET", Path: "/api/v2/tasks"},
-		{Method: "GET", Path: "/api/v2/tasks/:task"},
-		{Method: "GET", Path: "/api/v2/projects/:project/tasks"},
-		{Method: "GET", Path: "/api/v2/projects/:project/tasks/by-index/:index"},
-		{Method: "GET", Path: "/api/v2/projects/:project/views/:view/tasks"},
-		{Method: "GET", Path: "/api/v2/projects/:project/views/:view/buckets/tasks"},
+		{Method: "GET", Path: "/api/v2/tickets"},
+		{Method: "GET", Path: "/api/v2/tickets/:ticket"},
+		{Method: "GET", Path: "/api/v2/projects/:project/tickets"},
+		{Method: "GET", Path: "/api/v2/projects/:project/tickets/by-index/:index"},
+		{Method: "GET", Path: "/api/v2/projects/:project/views/:view/tickets"},
+		{Method: "GET", Path: "/api/v2/projects/:project/views/:view/buckets/tickets"},
 	} {
 		CollectRoutesForAPITokenUsage(r, true)
 	}
-	CollectRoutesForAPITokenUsage(echo.RouteInfo{Method: "GET", Path: "/api/v1/tasks/:task/comments"}, true)
+	CollectRoutesForAPITokenUsage(echo.RouteInfo{Method: "GET", Path: "/api/v1/tickets/:ticket/comments"}, true)
 	CollectRoutesForAPITokenUsage(echo.RouteInfo{Method: "GET", Path: "/api/v1/:entitykind/:entityid/reactions"}, true)
 	CollectRoutesForAPITokenUsage(echo.RouteInfo{Method: "GET", Path: "/api/v1/time-entries"}, true)
 
@@ -441,15 +441,15 @@ func TestCanDoAPIRoute_ExpandScopes(t *testing.T) {
 	}
 
 	basePerms := APIPermissions{
-		"tasks":                []string{"read_all", "read_one"},
-		"projects":             []string{"tasks_by_index", "views_buckets", "views_buckets_tasks"},
-		"projects_views_tasks": []string{"read_all"},
+		"tickets":                []string{"read_all", "read_one"},
+		"projects":               []string{"tickets_by_index", "views_buckets", "views_buckets_tickets"},
+		"projects_views_tickets": []string{"read_all"},
 	}
-	tasksOnly := &APIToken{APIPermissions: basePerms}
+	ticketsOnly := &APIToken{APIPermissions: basePerms}
 	withScopesPerms := APIPermissions{
-		"tasks_comments": []string{"read_all"},
-		"reactions":      []string{"read_all"},
-		"time_entries":   []string{"read_all"},
+		"tickets_comments": []string{"read_all"},
+		"reactions":        []string{"read_all"},
+		"time_entries":     []string{"read_all"},
 	}
 	for k, v := range basePerms {
 		withScopesPerms[k] = v
@@ -458,45 +458,45 @@ func TestCanDoAPIRoute_ExpandScopes(t *testing.T) {
 
 	t.Run("each expand value requires its own scope", func(t *testing.T) {
 		for _, expand := range []string{"comments", "comment_count", "reactions", "time_entries_count"} {
-			assert.False(t, do(t, "/api/v1/tasks?expand="+expand, tasksOnly),
-				"a tasks-only token must not expand %s", expand)
-			assert.False(t, do(t, "/api/v2/tasks?expand="+expand, tasksOnly),
-				"a tasks-only token must not expand %s", expand)
-			assert.True(t, do(t, "/api/v1/tasks?expand="+expand, withScopes),
+			assert.False(t, do(t, "/api/v1/tickets?expand="+expand, ticketsOnly),
+				"a tickets-only token must not expand %s", expand)
+			assert.False(t, do(t, "/api/v2/tickets?expand="+expand, ticketsOnly),
+				"a tickets-only token must not expand %s", expand)
+			assert.True(t, do(t, "/api/v1/tickets?expand="+expand, withScopes),
 				"a token with the expansion scope may expand %s", expand)
-			assert.True(t, do(t, "/api/v2/tasks?expand="+expand, withScopes))
+			assert.True(t, do(t, "/api/v2/tickets?expand="+expand, withScopes))
 		}
 	})
 
 	t.Run("repeated and comma-mixed expand params", func(t *testing.T) {
-		assert.False(t, do(t, "/api/v1/tasks?expand=subtasks&expand=comments", tasksOnly))
-		assert.True(t, do(t, "/api/v1/tasks?expand=subtasks&expand=comments", withScopes))
-		assert.False(t, do(t, "/api/v2/tasks?expand=buckets,reactions", tasksOnly))
-		assert.True(t, do(t, "/api/v2/tasks?expand=buckets,reactions", withScopes))
+		assert.False(t, do(t, "/api/v1/tickets?expand=subtickets&expand=comments", ticketsOnly))
+		assert.True(t, do(t, "/api/v1/tickets?expand=subtickets&expand=comments", withScopes))
+		assert.False(t, do(t, "/api/v2/tickets?expand=buckets,reactions", ticketsOnly))
+		assert.True(t, do(t, "/api/v2/tickets?expand=buckets,reactions", withScopes))
 	})
 
-	t.Run("unprotected expansions stay available to a tasks-only token", func(t *testing.T) {
-		for _, expand := range []string{"subtasks", "buckets", "is_unread"} {
-			assert.True(t, do(t, "/api/v1/tasks?expand="+expand, tasksOnly))
+	t.Run("unprotected expansions stay available to a tickets-only token", func(t *testing.T) {
+		for _, expand := range []string{"subtickets", "buckets", "is_unread"} {
+			assert.True(t, do(t, "/api/v1/tickets?expand="+expand, ticketsOnly))
 		}
-		assert.True(t, do(t, "/api/v1/tasks?expand=subtasks&expand=buckets&expand=is_unread", tasksOnly))
-		assert.True(t, do(t, "/api/v1/tasks", tasksOnly), "no expand at all must stay allowed")
+		assert.True(t, do(t, "/api/v1/tickets?expand=subtickets&expand=buckets&expand=is_unread", ticketsOnly))
+		assert.True(t, do(t, "/api/v1/tickets", ticketsOnly), "no expand at all must stay allowed")
 	})
 
 	t.Run("protected route shapes", func(t *testing.T) {
 		for _, path := range []string{
-			"/api/v1/tasks/:projecttask",
-			"/api/v1/projects/:project/tasks",
-			"/api/v1/projects/:project/tasks/by-index/:index",
-			"/api/v1/projects/:project/views/:view/tasks",
+			"/api/v1/tickets/:projectticket",
+			"/api/v1/projects/:project/tickets",
+			"/api/v1/projects/:project/tickets/by-index/:index",
+			"/api/v1/projects/:project/views/:view/tickets",
 			"/api/v1/projects/:project/views/:view/buckets",
-			"/api/v2/tasks/:task",
-			"/api/v2/projects/:project/tasks",
-			"/api/v2/projects/:project/tasks/by-index/:index",
-			"/api/v2/projects/:project/views/:view/tasks",
-			"/api/v2/projects/:project/views/:view/buckets/tasks",
+			"/api/v2/tickets/:ticket",
+			"/api/v2/projects/:project/tickets",
+			"/api/v2/projects/:project/tickets/by-index/:index",
+			"/api/v2/projects/:project/views/:view/tickets",
+			"/api/v2/projects/:project/views/:view/buckets/tickets",
 		} {
-			assert.False(t, do(t, path+"?expand=comments", tasksOnly), "%s must require the comment scope", path)
+			assert.False(t, do(t, path+"?expand=comments", ticketsOnly), "%s must require the comment scope", path)
 			assert.True(t, do(t, path+"?expand=comments", withScopes), "%s must allow the expansion with the scope", path)
 		}
 	})
@@ -524,21 +524,21 @@ func TestPermissionsAreValid_MCPAccess(t *testing.T) {
 }
 
 func TestAPIToken_CanUseRoute(t *testing.T) {
-	prev := apiTokenRoutesV2["tasks"]
-	apiTokenRoutesV2["tasks"] = APITokenRoute{
+	prev := apiTokenRoutesV2["tickets"]
+	apiTokenRoutesV2["tickets"] = APITokenRoute{
 		"read_one": &RouteDetail{
-			Path:   "/api/v2/tasks/:projecttask",
+			Path:   "/api/v2/tickets/:projectticket",
 			Method: "GET",
 		},
 		"update": &RouteDetail{
-			Path:   "/api/v2/tasks/:projecttask",
+			Path:   "/api/v2/tickets/:projectticket",
 			Method: "PUT",
 		},
 	}
-	t.Cleanup(func() { apiTokenRoutesV2["tasks"] = prev })
+	t.Cleanup(func() { apiTokenRoutesV2["tickets"] = prev })
 	token := &APIToken{
 		APIPermissions: APIPermissions{
-			"tasks": {
+			"tickets": {
 				"read_one",
 				"update",
 			},
@@ -549,12 +549,12 @@ func TestAPIToken_CanUseRoute(t *testing.T) {
 		"PUT",
 		"PATCH",
 	} {
-		assert.True(t, token.CanUseRoute("/api/v2/tasks/:projecttask", method))
+		assert.True(t, token.CanUseRoute("/api/v2/tickets/:projectticket", method))
 	}
-	assert.False(t, token.CanUseRoute("/api/v2/tasks/:projecttask", "DELETE"))
-	assert.False(t, token.CanUseRoute("/api/v2/tasks", "GET"))
+	assert.False(t, token.CanUseRoute("/api/v2/tickets/:projectticket", "DELETE"))
+	assert.False(t, token.CanUseRoute("/api/v2/tickets", "GET"))
 	var nilToken *APIToken
-	assert.False(t, nilToken.CanUseRoute("/api/v2/tasks/:projecttask", "GET"))
+	assert.False(t, nilToken.CanUseRoute("/api/v2/tickets/:projectticket", "GET"))
 }
 
 // GHSA-j5v7-qcwp-5g32

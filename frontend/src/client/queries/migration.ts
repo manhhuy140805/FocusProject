@@ -35,7 +35,7 @@ import type {MigrationProviderOfKind} from '@/views/migrate/migrators'
 import {contextMutationOptions} from './contextMutation'
 import {useSecretMutation} from './secretMutation'
 import {projectKeys} from './projects'
-import {taskKeys} from './tasks'
+import {ticketKeys} from './tickets'
 const statusOperations = {
 	'csv': migrationCsvStatus,
 	'microsoft-todo': migrationMicrosoftTodoStatus,
@@ -137,7 +137,7 @@ export function migrationCompletedMutationOptions() {
 		mutationFn: async () => undefined,
 		onSettled: (_input, client) => Promise.all([
 			client.invalidateQueries({queryKey: projectKeys.all}),
-			client.invalidateQueries({queryKey: taskKeys.all}),
+			client.invalidateQueries({queryKey: ticketKeys.all}),
 		]),
 	})
 }

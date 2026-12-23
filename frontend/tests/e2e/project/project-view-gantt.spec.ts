@@ -1,7 +1,7 @@
 import {test, expect} from '../../support/fixtures'
 import type {Page} from '@playwright/test'
 import dayjs from 'dayjs'
-import {TaskFactory} from '../../factories/task'
+import {TicketFactory} from '../../factories/ticket'
 import {ProjectFactory} from '../../factories/project'
 import {ProjectViewFactory} from '../../factories/project_view'
 import {updateUserSettings} from '../../support/updateUserSettings'
@@ -45,7 +45,7 @@ test.describe('Project View Gantt', () => {
 			await checkbox.click()
 			await expect(checkbox.locator('input[type="checkbox"]')).toBeChecked()
 
-			await page.locator('label.base-checkbox__label').filter({hasText: 'Show tasks without date'}).click()
+			await page.locator('label.base-checkbox__label').filter({hasText: 'Show tickets without date'}).click()
 
 			await expect(page).toHaveURL(/include_subprojects=true/)
 			await expect(checkbox.locator('input[type="checkbox"]')).toBeChecked()
@@ -78,16 +78,16 @@ test.describe('Project View Gantt', () => {
 		await expect(firstWeekday).toHaveText(/^Mo/i)
 	})
 
-	test('Hides tasks with no dates', async ({authenticatedPage: page}) => {
+	test('Hides tickets with no dates', async ({authenticatedPage: page}) => {
 		await ProjectFactory.create(1)
 		await ProjectViewFactory.create(1, {id: 2, project_id: 1, view_kind: 1})
-		const tasks = await TaskFactory.create(1)
+		const tickets = await TicketFactory.create(1)
 		await page.goto('/projects/1/2')
 
-		await expect(page.locator('.gantt-rows')).not.toContainText(tasks[0].title)
+		await expect(page.locator('.gantt-rows')).not.toContainText(tickets[0].title)
 	})
 
-	test('Shows tasks from the current and next month', async ({authenticatedPage: page}) => {
+	test('Shows tickets from the current and next month', async ({authenticatedPage: page}) => {
 		await ProjectFactory.create(1)
 		await ProjectViewFactory.create(1, {id: 2, project_id: 1, view_kind: 1})
 		const now = Date.UTC(2022, 8, 25)
@@ -103,44 +103,44 @@ test.describe('Project View Gantt', () => {
 		await expect(page.locator('.gantt-timeline-months')).toContainText(dayjs(nextMonth).format('MMMM YYYY'))
 	})
 
-	test('Shows tasks with dates', async ({authenticatedPage: page}) => {
+	test('Shows tickets with dates', async ({authenticatedPage: page}) => {
 		await ProjectFactory.create(1)
 		await ProjectViewFactory.create(1, {id: 2, project_id: 1, view_kind: 1})
 		const now = new Date()
-		const tasks = await TaskFactory.create(1, {
+		const tickets = await TicketFactory.create(1, {
 			start_date: now.toISOString(),
 			end_date: new Date(new Date(now).setDate(now.getDate() + 4)).toISOString(),
 		})
 		await page.goto('/projects/1/2')
 
 		await expect(page.locator('.gantt-rows')).not.toBeEmpty()
-		await expect(page.locator('.gantt-rows')).toContainText(tasks[0].title)
+		await expect(page.locator('.gantt-rows')).toContainText(tickets[0].title)
 	})
 
-	test('Shows tasks with no dates after enabling them', async ({authenticatedPage: page}) => {
+	test('Shows tickets with no dates after enabling them', async ({authenticatedPage: page}) => {
 		await ProjectFactory.create(1)
 		await ProjectViewFactory.create(1, {id: 2, project_id: 1, view_kind: 1})
-		const tasks = await TaskFactory.create(1, {
+		const tickets = await TicketFactory.create(1, {
 			start_date: null,
 			end_date: null,
 		})
 		await page.goto('/projects/1/2')
 
-		await page.locator('.gantt-options .fancy-checkbox').filter({hasText: 'Show tasks without date'}).click()
+		await page.locator('.gantt-options .fancy-checkbox').filter({hasText: 'Show tickets without date'}).click()
 
 		await expect(page.locator('.gantt-rows')).not.toBeEmpty()
-		await expect(page.locator('.gantt-rows')).toContainText(tasks[0].title)
+		await expect(page.locator('.gantt-rows')).toContainText(tickets[0].title)
 	})
 
-	test('Drags a task around', async ({authenticatedPage: page}) => {
+	test('Drags a ticket around', async ({authenticatedPage: page}) => {
 		await ProjectFactory.create(1)
 		await ProjectViewFactory.create(1, {id: 2, project_id: 1, view_kind: 1})
-		const taskUpdatePromise = page.waitForResponse(response =>
-			response.url().includes('/tasks/') && response.request().method() === 'PATCH',
+		const ticketUpdatePromise = page.waitForResponse(response =>
+			response.url().includes('/tickets/') && response.request().method() === 'PATCH',
 		)
 
 		const now = new Date()
-		await TaskFactory.create(1, {
+		await TicketFactory.create(1, {
 			start_date: now.toISOString(),
 			end_date: new Date(new Date(now).setDate(now.getDate() + 4)).toISOString(),
 		})
@@ -161,7 +161,7 @@ test.describe('Project View Gantt', () => {
 			await bar.dispatchEvent('pointerup', {clientX: startX + 150, clientY: startY, pointerId: 1})
 		}
 
-		await taskUpdatePromise
+		await ticketUpdatePromise
 	})
 
 	test('Should change the query parameters when selecting a date range', async ({authenticatedPage: page}) => {
@@ -191,11 +191,11 @@ test.describe('Project View Gantt', () => {
 		await expect(page.locator('.project-gantt .gantt-options .date-range-input__trigger')).toHaveText('Sep 25, 2022 – Nov 5, 2022')
 	})
 
-	test('Should open a task when double clicked on it', async ({authenticatedPage: page}) => {
+	test('Should open a ticket when double clicked on it', async ({authenticatedPage: page}) => {
 		await ProjectFactory.create(1)
 		await ProjectViewFactory.create(1, {id: 2, project_id: 1, view_kind: 1})
 		const now = new Date()
-		const tasks = await TaskFactory.create(1, {
+		const tickets = await TicketFactory.create(1, {
 			start_date: dayjs(now).toISOString(),
 			end_date: dayjs(now.setDate(now.getDate() + 4)).toISOString(),
 		})
@@ -203,13 +203,13 @@ test.describe('Project View Gantt', () => {
 
 		await page.locator('.gantt-container .gantt-row-bars .gantt-bar').dblclick()
 
-		await expect(page).toHaveURL(new RegExp(`/tasks/${tasks[0].id}`))
+		await expect(page).toHaveURL(new RegExp(`/tickets/${tickets[0].id}`))
 	})
 
-	test('Should preserve date range query parameters after opening and leaving a task page', async ({authenticatedPage: page}) => {
+	test('Should preserve date range query parameters after opening and leaving a ticket page', async ({authenticatedPage: page}) => {
 		await ProjectFactory.create(1)
 		await ProjectViewFactory.create(1, {id: 2, project_id: 1, view_kind: 1})
-		await TaskFactory.create(1, {
+		await TicketFactory.create(1, {
 			start_date: new Date(2022, 9, 1).toISOString(),
 			end_date: new Date(2022, 9, 5).toISOString(),
 		})
@@ -219,12 +219,12 @@ test.describe('Project View Gantt', () => {
 		await expect(page).toHaveURL(/dateFrom=2022-09-25/)
 		await expect(page).toHaveURL(/dateTo=2022-11-05/)
 
-		// Double-click the task to open its detail page
+		// Double-click the ticket to open its detail page
 		await page.locator('.gantt-container .gantt-row-bars .gantt-bar').dblclick()
-		await expect(page).toHaveURL(/\/tasks\//)
+		await expect(page).toHaveURL(/\/tickets\//)
 
-		// Leave the task page via the back button
-		await page.locator('.task-view .back-button').click()
+		// Leave the ticket page via the back button
+		await page.locator('.ticket-view .back-button').click()
 
 		// Verify the date range query parameters are preserved
 		await expect(page).toHaveURL(/dateFrom=2022-09-25/)

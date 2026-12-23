@@ -21,228 +21,228 @@ import (
 )
 
 /////////////////
-// Task Events //
+// Ticket Events //
 /////////////////
 
-// TaskCreatedEvent represents an event where a task has been created
-type TaskCreatedEvent struct {
-	Task *Task      `json:"task"`
-	Doer *user.User `json:"doer"`
+// TicketCreatedEvent represents an event where a ticket has been created
+type TicketCreatedEvent struct {
+	Ticket *Ticket    `json:"ticket"`
+	Doer   *user.User `json:"doer"`
 }
 
-// Name defines the name for TaskCreatedEvent
-func (t *TaskCreatedEvent) Name() string {
-	return "task.created"
+// Name defines the name for TicketCreatedEvent
+func (t *TicketCreatedEvent) Name() string {
+	return "ticket.created"
 }
 
-// TasksBatchCreatedEvent is fired once per creation batch (a single create is a batch of one); per-task consumers keep using TaskCreatedEvent.
-type TasksBatchCreatedEvent struct {
-	Tasks []*Task    `json:"tasks"`
-	Doer  *user.User `json:"doer"`
+// TicketsBatchCreatedEvent is fired once per creation batch (a single create is a batch of one); per-ticket consumers keep using TicketCreatedEvent.
+type TicketsBatchCreatedEvent struct {
+	Tickets []*Ticket  `json:"tickets"`
+	Doer    *user.User `json:"doer"`
 }
 
-// Name defines the name for TasksBatchCreatedEvent
-func (t *TasksBatchCreatedEvent) Name() string {
-	return "tasks.batch.created"
+// Name defines the name for TicketsBatchCreatedEvent
+func (t *TicketsBatchCreatedEvent) Name() string {
+	return "tickets.batch.created"
 }
 
-// TaskUpdatedEvent represents an event where a task has been updated
-type TaskUpdatedEvent struct {
-	Task *Task      `json:"task"`
-	Doer *user.User `json:"doer"`
+// TicketUpdatedEvent represents an event where a ticket has been updated
+type TicketUpdatedEvent struct {
+	Ticket *Ticket    `json:"ticket"`
+	Doer   *user.User `json:"doer"`
 }
 
-// Name defines the name for TaskUpdatedEvent
-func (t *TaskUpdatedEvent) Name() string {
-	return "task.updated"
+// Name defines the name for TicketUpdatedEvent
+func (t *TicketUpdatedEvent) Name() string {
+	return "ticket.updated"
 }
 
-// TaskDeletedEvent represents a TaskDeletedEvent event
-type TaskDeletedEvent struct {
-	Task *Task      `json:"task"`
-	Doer *user.User `json:"doer"`
+// TicketDeletedEvent represents a TicketDeletedEvent event
+type TicketDeletedEvent struct {
+	Ticket *Ticket    `json:"ticket"`
+	Doer   *user.User `json:"doer"`
 }
 
-// Name defines the name for TaskDeletedEvent
-func (t *TaskDeletedEvent) Name() string {
-	return "task.deleted"
+// Name defines the name for TicketDeletedEvent
+func (t *TicketDeletedEvent) Name() string {
+	return "ticket.deleted"
 }
 
-// TaskRestoredEvent fires when a task is restored from the trash.
-type TaskRestoredEvent struct {
-	Task *Task      `json:"task"`
-	Doer *user.User `json:"doer"`
+// TicketRestoredEvent fires when a ticket is restored from the trash.
+type TicketRestoredEvent struct {
+	Ticket *Ticket    `json:"ticket"`
+	Doer   *user.User `json:"doer"`
 }
 
-// Name defines the name for TaskRestoredEvent
-func (t *TaskRestoredEvent) Name() string {
-	return "task.restored"
+// Name defines the name for TicketRestoredEvent
+func (t *TicketRestoredEvent) Name() string {
+	return "ticket.restored"
 }
 
-// TaskPurgedEvent fires when a trashed task is permanently deleted. Doer is nil for the retention cron.
-type TaskPurgedEvent struct {
-	Task *Task      `json:"task"`
-	Doer *user.User `json:"doer"`
+// TicketPurgedEvent fires when a trashed ticket is permanently deleted. Doer is nil for the retention cron.
+type TicketPurgedEvent struct {
+	Ticket *Ticket    `json:"ticket"`
+	Doer   *user.User `json:"doer"`
 }
 
-// Name defines the name for TaskPurgedEvent
-func (t *TaskPurgedEvent) Name() string {
-	return "task.purged"
+// Name defines the name for TicketPurgedEvent
+func (t *TicketPurgedEvent) Name() string {
+	return "ticket.purged"
 }
 
-// TaskAssigneeCreatedEvent represents an event where a task has been assigned to a user
-type TaskAssigneeCreatedEvent struct {
-	Task     *Task      `json:"task"`
+// TicketAssigneeCreatedEvent represents an event where a ticket has been assigned to a user
+type TicketAssigneeCreatedEvent struct {
+	Ticket   *Ticket    `json:"ticket"`
 	Assignee *user.User `json:"assignee"`
 	Doer     *user.User `json:"doer"`
 }
 
-// Name defines the name for TaskAssigneeCreatedEvent
-func (t *TaskAssigneeCreatedEvent) Name() string {
-	return "task.assignee.created"
+// Name defines the name for TicketAssigneeCreatedEvent
+func (t *TicketAssigneeCreatedEvent) Name() string {
+	return "ticket.assignee.created"
 }
 
-// TaskAssigneeDeletedEvent represents a TaskAssigneeDeletedEvent event
-type TaskAssigneeDeletedEvent struct {
-	Task     *Task      `json:"task"`
+// TicketAssigneeDeletedEvent represents a TicketAssigneeDeletedEvent event
+type TicketAssigneeDeletedEvent struct {
+	Ticket   *Ticket    `json:"ticket"`
 	Assignee *user.User `json:"assignee"`
 	Doer     *user.User `json:"doer"`
 }
 
-// Name defines the name for TaskAssigneeDeletedEvent
-func (t *TaskAssigneeDeletedEvent) Name() string {
-	return "task.assignee.deleted"
+// Name defines the name for TicketAssigneeDeletedEvent
+func (t *TicketAssigneeDeletedEvent) Name() string {
+	return "ticket.assignee.deleted"
 }
 
-// TaskCommentCreatedEvent represents an event where a task comment has been created
-type TaskCommentCreatedEvent struct {
-	Task    *Task        `json:"task"`
-	Comment *TaskComment `json:"comment"`
-	Doer    *user.User   `json:"doer"`
+// TicketCommentCreatedEvent represents an event where a ticket comment has been created
+type TicketCommentCreatedEvent struct {
+	Ticket  *Ticket        `json:"ticket"`
+	Comment *TicketComment `json:"comment"`
+	Doer    *user.User     `json:"doer"`
 }
 
-// Name defines the name for TaskCommentCreatedEvent
-func (t *TaskCommentCreatedEvent) Name() string {
-	return "task.comment.created"
+// Name defines the name for TicketCommentCreatedEvent
+func (t *TicketCommentCreatedEvent) Name() string {
+	return "ticket.comment.created"
 }
 
-// TaskCommentUpdatedEvent represents a TaskCommentUpdatedEvent event
-type TaskCommentUpdatedEvent struct {
-	Task    *Task        `json:"task"`
-	Comment *TaskComment `json:"comment"`
-	Doer    *user.User   `json:"doer"`
+// TicketCommentUpdatedEvent represents a TicketCommentUpdatedEvent event
+type TicketCommentUpdatedEvent struct {
+	Ticket  *Ticket        `json:"ticket"`
+	Comment *TicketComment `json:"comment"`
+	Doer    *user.User     `json:"doer"`
 }
 
-// Name defines the name for TaskCommentUpdatedEvent
-func (t *TaskCommentUpdatedEvent) Name() string {
-	return "task.comment.edited"
+// Name defines the name for TicketCommentUpdatedEvent
+func (t *TicketCommentUpdatedEvent) Name() string {
+	return "ticket.comment.edited"
 }
 
-// TaskCommentDeletedEvent represents a TaskCommentDeletedEvent event
-type TaskCommentDeletedEvent struct {
-	Task    *Task        `json:"task"`
-	Comment *TaskComment `json:"comment"`
-	Doer    *user.User   `json:"doer"`
+// TicketCommentDeletedEvent represents a TicketCommentDeletedEvent event
+type TicketCommentDeletedEvent struct {
+	Ticket  *Ticket        `json:"ticket"`
+	Comment *TicketComment `json:"comment"`
+	Doer    *user.User     `json:"doer"`
 }
 
-// Name defines the name for TaskCommentDeletedEvent
-func (t *TaskCommentDeletedEvent) Name() string {
-	return "task.comment.deleted"
+// Name defines the name for TicketCommentDeletedEvent
+func (t *TicketCommentDeletedEvent) Name() string {
+	return "ticket.comment.deleted"
 }
 
-// TaskAttachmentCreatedEvent represents a TaskAttachmentCreatedEvent event
-type TaskAttachmentCreatedEvent struct {
-	Task       *Task           `json:"task"`
-	Attachment *TaskAttachment `json:"attachment"`
-	Doer       *user.User      `json:"doer"`
+// TicketAttachmentCreatedEvent represents a TicketAttachmentCreatedEvent event
+type TicketAttachmentCreatedEvent struct {
+	Ticket     *Ticket           `json:"ticket"`
+	Attachment *TicketAttachment `json:"attachment"`
+	Doer       *user.User        `json:"doer"`
 }
 
-// Name defines the name for TaskAttachmentCreatedEvent
-func (t *TaskAttachmentCreatedEvent) Name() string {
-	return "task.attachment.created"
+// Name defines the name for TicketAttachmentCreatedEvent
+func (t *TicketAttachmentCreatedEvent) Name() string {
+	return "ticket.attachment.created"
 }
 
-// TaskAttachmentDeletedEvent represents a TaskAttachmentDeletedEvent event
-type TaskAttachmentDeletedEvent struct {
-	Task       *Task           `json:"task"`
-	Attachment *TaskAttachment `json:"attachment"`
-	Doer       *user.User      `json:"doer"`
+// TicketAttachmentDeletedEvent represents a TicketAttachmentDeletedEvent event
+type TicketAttachmentDeletedEvent struct {
+	Ticket     *Ticket           `json:"ticket"`
+	Attachment *TicketAttachment `json:"attachment"`
+	Doer       *user.User        `json:"doer"`
 }
 
-// Name defines the name for TaskAttachmentDeletedEvent
-func (t *TaskAttachmentDeletedEvent) Name() string {
-	return "task.attachment.deleted"
+// Name defines the name for TicketAttachmentDeletedEvent
+func (t *TicketAttachmentDeletedEvent) Name() string {
+	return "ticket.attachment.deleted"
 }
 
-// TaskRelationCreatedEvent represents a TaskRelationCreatedEvent event
-type TaskRelationCreatedEvent struct {
-	Task     *Task         `json:"task"`
-	Relation *TaskRelation `json:"relation"`
-	Doer     *user.User    `json:"doer"`
+// TicketRelationCreatedEvent represents a TicketRelationCreatedEvent event
+type TicketRelationCreatedEvent struct {
+	Ticket   *Ticket         `json:"ticket"`
+	Relation *TicketRelation `json:"relation"`
+	Doer     *user.User      `json:"doer"`
 }
 
-// Name defines the name for TaskRelationCreatedEvent
-func (t *TaskRelationCreatedEvent) Name() string {
-	return "task.relation.created"
+// Name defines the name for TicketRelationCreatedEvent
+func (t *TicketRelationCreatedEvent) Name() string {
+	return "ticket.relation.created"
 }
 
-// TaskRelationDeletedEvent represents a TaskRelationDeletedEvent event
-type TaskRelationDeletedEvent struct {
-	Task     *Task         `json:"task"`
-	Relation *TaskRelation `json:"relation"`
-	Doer     *user.User    `json:"doer"`
+// TicketRelationDeletedEvent represents a TicketRelationDeletedEvent event
+type TicketRelationDeletedEvent struct {
+	Ticket   *Ticket         `json:"ticket"`
+	Relation *TicketRelation `json:"relation"`
+	Doer     *user.User      `json:"doer"`
 }
 
-// Name defines the name for TaskRelationDeletedEvent
-func (t *TaskRelationDeletedEvent) Name() string {
-	return "task.relation.deleted"
+// Name defines the name for TicketRelationDeletedEvent
+func (t *TicketRelationDeletedEvent) Name() string {
+	return "ticket.relation.deleted"
 }
 
-// TaskPositionsRecalculatedEvent represents a TaskPositionsRecalculatedEvent event
-type TaskPositionsRecalculatedEvent struct {
-	NewTaskPositions []*TaskPosition
+// TicketPositionsRecalculatedEvent represents a TicketPositionsRecalculatedEvent event
+type TicketPositionsRecalculatedEvent struct {
+	NewTicketPositions []*TicketPosition
 }
 
-// Name defines the name for TaskPositionsRecalculatedEvent
-func (t *TaskPositionsRecalculatedEvent) Name() string {
-	return "task.positions.recalculated"
+// Name defines the name for TicketPositionsRecalculatedEvent
+func (t *TicketPositionsRecalculatedEvent) Name() string {
+	return "ticket.positions.recalculated"
 }
 
-// TaskReminderFiredEvent represents an event where a task reminder has fired
-type TaskReminderFiredEvent struct {
-	Task     *Task         `json:"task"`
-	User     *user.User    `json:"user"`
-	Project  *Project      `json:"project"`
-	Reminder *TaskReminder `json:"reminder"`
+// TicketReminderFiredEvent represents an event where a ticket reminder has fired
+type TicketReminderFiredEvent struct {
+	Ticket   *Ticket         `json:"ticket"`
+	User     *user.User      `json:"user"`
+	Project  *Project        `json:"project"`
+	Reminder *TicketReminder `json:"reminder"`
 }
 
-// Name defines the name for TaskReminderFiredEvent
-func (t *TaskReminderFiredEvent) Name() string {
-	return "task.reminder.fired"
+// Name defines the name for TicketReminderFiredEvent
+func (t *TicketReminderFiredEvent) Name() string {
+	return "ticket.reminder.fired"
 }
 
-// TaskOverdueEvent represents an event where a task is overdue
-type TaskOverdueEvent struct {
-	Task    *Task      `json:"task"`
+// TicketOverdueEvent represents an event where a ticket is overdue
+type TicketOverdueEvent struct {
+	Ticket  *Ticket    `json:"ticket"`
 	User    *user.User `json:"user"`
 	Project *Project   `json:"project"`
 }
 
-// Name defines the name for TaskOverdueEvent
-func (t *TaskOverdueEvent) Name() string {
-	return "task.overdue"
+// Name defines the name for TicketOverdueEvent
+func (t *TicketOverdueEvent) Name() string {
+	return "ticket.overdue"
 }
 
-// TasksOverdueEvent represents an event where multiple tasks are overdue for a user
-type TasksOverdueEvent struct {
-	Tasks    []*Task            `json:"tasks"`
+// TicketsOverdueEvent represents an event where multiple tickets are overdue for a user
+type TicketsOverdueEvent struct {
+	Tickets  []*Ticket          `json:"tickets"`
 	User     *user.User         `json:"user"`
 	Projects map[int64]*Project `json:"projects"`
 }
 
-// Name defines the name for TasksOverdueEvent
-func (t *TasksOverdueEvent) Name() string {
-	return "tasks.overdue"
+// Name defines the name for TicketsOverdueEvent
+func (t *TicketsOverdueEvent) Name() string {
+	return "tickets.overdue"
 }
 
 ////////////////////

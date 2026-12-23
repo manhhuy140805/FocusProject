@@ -53,7 +53,7 @@ describe('pasting html the schema cannot hold', () => {
 	it.each([
 		['a list item holding text', ['bulletList', null, 'listItem', null], '<ul><li><p>pasted</p></li></ul>'],
 		['an ordered list item holding text', ['orderedList', null, 'listItem', null], '<ol><li><p>pasted</p></li></ol>'],
-		['a task item holding text', ['taskList', null, 'taskItem', null], '<p>pasted</p>'],
+		['a ticket item holding text', ['taskList', null, 'taskItem', null], '<p>pasted</p>'],
 	])('wraps text pasted into %s', (_name, context, expected) => {
 		const editor = createEditor('<p></p>')
 

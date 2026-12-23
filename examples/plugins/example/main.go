@@ -41,7 +41,7 @@ func (p *ExamplePlugin) Version() string { return "1.0.0" }
 func (p *ExamplePlugin) Init() error {
 	log.Infof("example plugin initialized")
 
-	events.RegisterListener((&models.TaskCreatedEvent{}).Name(), &TestListener{})
+	events.RegisterListener((&models.TicketCreatedEvent{}).Name(), &TestListener{})
 
 	return nil
 }

@@ -6,25 +6,25 @@ import {createRouter, createMemoryHistory} from 'vue-router'
 import {createPinia} from 'pinia'
 import draggable from 'zhyswan-vuedraggable'
 
-import type {Task as ITask} from '@/client/generated'
+import type {Ticket as ITicket} from '@/client/generated'
 
 const sdk = vi.hoisted(() => ({
-	tasksPositionUpdate: vi.fn(),
-	projectViewTasksList: vi.fn(),
+	ticketsPositionUpdate: vi.fn(),
+	projectViewTicketsList: vi.fn(),
 }))
-const {tasksPositionUpdate: updatePosition} = sdk
+const {ticketsPositionUpdate: updatePosition} = sdk
 
 vi.mock('@/client/generated', () => sdk)
 vi.mock('@/stores/auth', () => ({useAuthStore: () => ({settings: {timezone: 'UTC'}})}))
 vi.mock('@/message', () => ({error: vi.fn()}))
-vi.mock('@/composables/useTaskDragToProject', () => ({
-	useTaskDragToProject: () => ({
-		handleTaskDropToProject: async () => ({moved: false, targetProjectId: null}),
+vi.mock('@/composables/useTicketDragToProject', () => ({
+	useTicketDragToProject: () => ({
+		handleTicketDropToProject: async () => ({moved: false, targetProjectId: null}),
 	}),
 }))
 
 vi.mock('@/stores/base', () => ({
-	useBaseStore: () => ({setHasTasks: vi.fn()}),
+	useBaseStore: () => ({setHasTickets: vi.fn()}),
 }))
 
 vi.mock('@/composables/useCurrentProject', () => ({
@@ -41,8 +41,8 @@ vi.mock('vue-i18n', async importOriginal => ({
 
 import ProjectList from './ProjectList.vue'
 
-function makeTask(id: number, position: number): ITask {
-	return {id, title: `Task ${id}`, position} as ITask
+function makeTicket(id: number, position: number): ITicket {
+	return {id, title: `Ticket ${id}`, position} as ITicket
 }
 
 async function mountList() {
@@ -73,9 +73,9 @@ async function mountList() {
 	return wrapper
 }
 
-function dragEndEvent(taskId: string, newIndex: number) {
+function dragEndEvent(ticketId: string, newIndex: number) {
 	const item = document.createElement('li')
-	item.dataset.taskId = taskId
+	item.dataset.ticketId = ticketId
 	const list = document.createElement('ul')
 	return {item, to: list, from: list, newIndex}
 }
@@ -84,45 +84,45 @@ describe('ProjectList', () => {
 	beforeEach(() => {
 		updatePosition.mockReset()
 		updatePosition.mockResolvedValue({data: {position: 200}})
-		// Asymmetric positions: the midpoint between the neighbours must differ from the dragged task's own position.
-		sdk.projectViewTasksList.mockResolvedValue({
+		// Asymmetric positions: the midpoint between the neighbours must differ from the dragged ticket's own position.
+		sdk.projectViewTicketsList.mockResolvedValue({
 			data: {
-				items: [makeTask(1, 100), makeTask(2, 250), makeTask(3, 300)],
+				items: [makeTicket(1, 100), makeTicket(2, 250), makeTicket(3, 300)],
 				page: 1,
 				total_pages: 1,
 			},
 		})
 	})
 
-	it('saves the position of the dropped task', async () => {
+	it('saves the position of the dropped ticket', async () => {
 		const wrapper = await mountList()
 
-		// The DOM index sortable reports can point past the last task
+		// The DOM index sortable reports can point past the last ticket
 		wrapper.findComponent(draggable).vm.$emit('end', dragEndEvent('2', 42))
 		await flushPromises()
 
 		expect(updatePosition).toHaveBeenCalledWith(expect.objectContaining({
-			path: {task: 2},
+			path: {ticket: 2},
 			body: {position: 200, project_view_id: 10},
 		}))
 	})
 
-	it('saves the position of a task reordered between two others', async () => {
+	it('saves the position of a ticket reordered between two others', async () => {
 		const wrapper = await mountList()
 		const list = wrapper.findComponent(draggable)
 
-		list.vm.$emit('update:modelValue', [makeTask(1, 100), makeTask(3, 300), makeTask(2, 250)])
+		list.vm.$emit('update:modelValue', [makeTicket(1, 100), makeTicket(3, 300), makeTicket(2, 250)])
 		await nextTick()
 		list.vm.$emit('end', dragEndEvent('3', 1))
 		await flushPromises()
 
 		expect(updatePosition).toHaveBeenCalledWith(expect.objectContaining({
-			path: {task: 3},
+			path: {ticket: 3},
 			body: {position: 175, project_view_id: 10},
 		}))
 	})
 
-	it('does nothing when the dropped task is gone', async () => {
+	it('does nothing when the dropped ticket is gone', async () => {
 		const wrapper = await mountList()
 
 		wrapper.findComponent(draggable).vm.$emit('end', dragEndEvent('404', 0))

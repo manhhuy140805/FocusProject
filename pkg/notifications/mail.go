@@ -127,9 +127,9 @@ func (m *Mail) IsConversational() bool {
 	return m.conversational
 }
 
-// CreateConversationalHeader creates a GitHub-style header line with avatar, action text, and task reference.
+// CreateConversationalHeader creates a GitHub-style header line with avatar, action text, and ticket reference.
 // The action string should already contain the doer's name (e.g. "alice left a comment").
-func CreateConversationalHeader(avatarDataURI, action, taskURL, projectTitle, taskIdentifier, taskTitle string) string {
+func CreateConversationalHeader(avatarDataURI, action, ticketURL, projectTitle, ticketIdentifier, ticketTitle string) string {
 	avatarHTML := ""
 	if avatarDataURI != "" {
 		avatarHTML = fmt.Sprintf(
@@ -141,10 +141,10 @@ func CreateConversationalHeader(avatarDataURI, action, taskURL, projectTitle, ta
 		`%s%s <a href="%s" style="color: #0969da; text-decoration: none;">(%s &gt; %s) %s</a>`,
 		avatarHTML,
 		html.EscapeString(action),
-		html.EscapeString(taskURL),
+		html.EscapeString(ticketURL),
 		html.EscapeString(projectTitle),
-		html.EscapeString(taskTitle),
-		html.EscapeString(taskIdentifier),
+		html.EscapeString(ticketTitle),
+		html.EscapeString(ticketIdentifier),
 	)
 }
 

@@ -80,9 +80,9 @@ func existingStorage(t *testing.T) int64 {
 const testLimitsDataJSON = `[{
 	"id": 1,
 	"title": "import project",
-	"tasks": [{
+	"tickets": [{
 		"id": 1,
-		"title": "import task",
+		"title": "import ticket",
 		"attachments": [{
 			"id": 1,
 			"file": {"id": 1, "name": "blob.bin", "size": 1}
@@ -316,7 +316,7 @@ func TestVikunjaFileLimits(t *testing.T) {
 		require.NoError(t, png.Encode(&background, img))
 
 		setLimits(t, "256MB", fmt.Sprintf("%dB", existingStorage(t)+int64(background.Len())), 10000)
-		data := `[{"id":1,"title":"background quota project","background_information":{"id":1},"tasks":[],"views":[]}]`
+		data := `[{"id":1,"title":"background quota project","background_information":{"id":1},"tickets":[],"views":[]}]`
 		export := buildExportWithFiles(t, data, []struct {
 			name    string
 			content []byte
@@ -332,7 +332,7 @@ func TestVikunjaFileLimits(t *testing.T) {
 		data := `[{
 			"id": 1,
 			"title": "reused file project",
-			"tasks": [{"id": 1, "title": "one", "attachments": [{"id": 1, "file": {"id": 1, "name": "one.bin"}}]},
+			"tickets": [{"id": 1, "title": "one", "attachments": [{"id": 1, "file": {"id": 1, "name": "one.bin"}}]},
 			          {"id": 2, "title": "two", "attachments": [{"id": 2, "file": {"id": 1, "name": "two.bin"}}]}],
 			"views": []
 		}]`
@@ -357,14 +357,14 @@ func TestVikunjaFileLimits(t *testing.T) {
 		dataJSON := `[{
 			"id": 1,
 			"title": "cleanup import project",
-			"tasks": [{
+			"tickets": [{
 				"id": 1,
-				"title": "first task with a small attachment",
+				"title": "first ticket with a small attachment",
 				"attachments": [{"id": 1, "file": {"id": 1, "name": "small.bin", "size": 1}}],
 				"comments": []
 			},{
 				"id": 2,
-				"title": "second task with the budget-breaking attachment",
+				"title": "second ticket with the budget-breaking attachment",
 				"attachments": [{"id": 2, "file": {"id": 2, "name": "big.bin", "size": 1}}],
 				"comments": []
 			}],
@@ -462,19 +462,19 @@ func TestCheckDataItemCount(t *testing.T) {
 
 	t.Run("charges each element by its decode target", func(t *testing.T) {
 		config.MigrationMaxItems.Set(1)
-		projectCost := 16 + reflect.TypeFor[models.ProjectWithTasksAndBuckets]().Size()
-		taskCost := 16 + reflect.TypeFor[models.TaskWithComments]().Size()
-		fitting := int((decodeBytesPerItem - projectCost) / taskCost)
-		tasks := func(n int) []byte {
-			return []byte(`[{"tasks":[` + strings.Repeat("{},", n-1) + `{}]}]`)
+		projectCost := 16 + reflect.TypeFor[models.ProjectWithTicketsAndBuckets]().Size()
+		ticketCost := 16 + reflect.TypeFor[models.TicketWithComments]().Size()
+		fitting := int((decodeBytesPerItem - projectCost) / ticketCost)
+		tickets := func(n int) []byte {
+			return []byte(`[{"tickets":[` + strings.Repeat("{},", n-1) + `{}]}]`)
 		}
-		require.NoError(t, checkDataItemCount(tasks(fitting)))
-		require.ErrorAs(t, checkDataItemCount(tasks(fitting+1)), &limitErr)
+		require.NoError(t, checkDataItemCount(tickets(fitting)))
+		require.ErrorAs(t, checkDataItemCount(tickets(fitting+1)), &limitErr)
 	})
 
 	t.Run("rejects bare assignees before decoding", func(t *testing.T) {
 		config.MigrationMaxItems.Set(100)
-		data := `[{"title":"p","tasks":[{"title":"t","assignees":[` + elementsOverBudget(100) + `]}]}]`
+		data := `[{"title":"p","tickets":[{"title":"t","assignees":[` + elementsOverBudget(100) + `]}]}]`
 		require.ErrorAs(t, checkDataItemCount([]byte(data)), &limitErr)
 	})
 
@@ -482,7 +482,7 @@ func TestCheckDataItemCount(t *testing.T) {
 		config.MigrationMaxItems.Set(100)
 		data := []byte(`[{"title":"p","positions":[` + elementsOverBudget(100) + `]}]`)
 
-		var projects []*models.ProjectWithTasksAndBuckets
+		var projects []*models.ProjectWithTicketsAndBuckets
 		require.NoError(t, json.Unmarshal(data, &projects))
 		require.NoError(t, migration.CheckItemLimit(projects))
 		require.ErrorAs(t, checkDataItemCount(data), &limitErr)
@@ -491,11 +491,11 @@ func TestCheckDataItemCount(t *testing.T) {
 	t.Run("charges keys json case-folds onto a field as unknown", func(t *testing.T) {
 		config.MigrationMaxItems.Set(1)
 		n := int(decodeBytesPerItem/unknownElementBytes) + 1
-		data := []byte(`[{"TASKS":[` + strings.Repeat("{},", n-1) + `{}]}]`)
+		data := []byte(`[{"TICKETS":[` + strings.Repeat("{},", n-1) + `{}]}]`)
 
-		var projects []*models.ProjectWithTasksAndBuckets
+		var projects []*models.ProjectWithTicketsAndBuckets
 		require.NoError(t, json.Unmarshal(data, &projects))
-		require.Len(t, projects[0].Tasks, n)
+		require.Len(t, projects[0].Tickets, n)
 		require.ErrorAs(t, checkDataItemCount(data), &limitErr)
 	})
 
@@ -519,12 +519,12 @@ func TestCheckDataItemCount(t *testing.T) {
 				}
 			}
 		}
-		walk(reflect.TypeFor[models.ProjectWithTasksAndBuckets]())
+		walk(reflect.TypeFor[models.ProjectWithTicketsAndBuckets]())
 	})
 
 	assertPassesAtItemLimit := func(t *testing.T, data []byte) {
 		t.Helper()
-		var projects []*models.ProjectWithTasksAndBuckets
+		var projects []*models.ProjectWithTicketsAndBuckets
 		require.NoError(t, json.Unmarshal(data, &projects))
 		for limit := int64(1); ; limit++ {
 			config.MigrationMaxItems.Set(limit)
@@ -549,32 +549,32 @@ func TestCheckDataItemCount(t *testing.T) {
 	})
 
 	t.Run("accepts positions in every view at the exact item limit", func(t *testing.T) {
-		p := &models.ProjectWithTasksAndBuckets{Project: models.Project{ID: 1, Title: "p"}}
+		p := &models.ProjectWithTicketsAndBuckets{Project: models.Project{ID: 1, Title: "p"}}
 		for v := int64(1); v <= 4; v++ {
 			p.Views = append(p.Views, &models.ProjectView{ID: v, ProjectID: 1})
 		}
 		p.Buckets = []*models.Bucket{{ID: 1, ProjectViewID: 4}}
 		for i := int64(1); i <= 1000; i++ {
-			p.Tasks = append(p.Tasks, &models.TaskWithComments{Task: models.Task{ID: i, Title: "t"}})
-			p.TaskBuckets = append(p.TaskBuckets, &models.TaskBucket{TaskID: i, BucketID: 1, ProjectViewID: 4})
+			p.Tickets = append(p.Tickets, &models.TicketWithComments{Ticket: models.Ticket{ID: i, Title: "t"}})
+			p.TicketBuckets = append(p.TicketBuckets, &models.TicketBucket{TicketID: i, BucketID: 1, ProjectViewID: 4})
 			for v := int64(1); v <= 4; v++ {
-				p.Positions = append(p.Positions, &models.TaskPosition{TaskID: i, ProjectViewID: v, Position: float64(i)})
+				p.Positions = append(p.Positions, &models.TicketPosition{TicketID: i, ProjectViewID: v, Position: float64(i)})
 			}
 		}
-		data, err := json.Marshal([]*models.ProjectWithTasksAndBuckets{p})
+		data, err := json.Marshal([]*models.ProjectWithTicketsAndBuckets{p})
 		require.NoError(t, err)
 
 		assertPassesAtItemLimit(t, data)
 	})
 
 	t.Run("accepts 25 views with a position and bucket in each plus reactions at the exact item limit", func(t *testing.T) {
-		p := &models.ProjectWithTasksAndBuckets{Project: models.Project{ID: 1, Title: "p"}}
+		p := &models.ProjectWithTicketsAndBuckets{Project: models.Project{ID: 1, Title: "p"}}
 		for v := int64(1); v <= 25; v++ {
 			p.Views = append(p.Views, &models.ProjectView{ID: v, ProjectID: 1, Title: "view"})
 			p.Buckets = append(p.Buckets, &models.Bucket{ID: v, ProjectViewID: v, Title: "bucket"})
 		}
 		for i := int64(1); i <= 1000; i++ {
-			task := &models.TaskWithComments{Task: models.Task{
+			ticket := &models.TicketWithComments{Ticket: models.Ticket{
 				ID:        i,
 				Title:     "t",
 				CreatedBy: &user.User{ID: 1, Username: "user1"},
@@ -584,13 +584,13 @@ func TestCheckDataItemCount(t *testing.T) {
 					{ID: 3, Username: "user3"},
 				}},
 			}}
-			p.Tasks = append(p.Tasks, task)
+			p.Tickets = append(p.Tickets, ticket)
 			for v := int64(1); v <= 25; v++ {
-				p.TaskBuckets = append(p.TaskBuckets, &models.TaskBucket{TaskID: i, BucketID: v, ProjectViewID: v})
-				p.Positions = append(p.Positions, &models.TaskPosition{TaskID: i, ProjectViewID: v, Position: float64(i)})
+				p.TicketBuckets = append(p.TicketBuckets, &models.TicketBucket{TicketID: i, BucketID: v, ProjectViewID: v})
+				p.Positions = append(p.Positions, &models.TicketPosition{TicketID: i, ProjectViewID: v, Position: float64(i)})
 			}
 		}
-		data, err := json.Marshal([]*models.ProjectWithTasksAndBuckets{p})
+		data, err := json.Marshal([]*models.ProjectWithTicketsAndBuckets{p})
 		require.NoError(t, err)
 
 		assertPassesAtItemLimit(t, data)
@@ -598,14 +598,14 @@ func TestCheckDataItemCount(t *testing.T) {
 
 	t.Run("accepts nulls", func(t *testing.T) {
 		config.MigrationMaxItems.Set(100000)
-		require.NoError(t, checkDataItemCount([]byte(`[{"tasks":null,"child_projects":null},{"tasks":[null,{"labels":null,"related_tasks":null}]}]`)))
+		require.NoError(t, checkDataItemCount([]byte(`[{"tickets":null,"child_projects":null},{"tickets":[null,{"labels":null,"related_tickets":null}]}]`)))
 		require.NoError(t, checkDataItemCount([]byte(`null`)))
 	})
 
 	t.Run("rejects malformed data", func(t *testing.T) {
 		config.MigrationMaxItems.Set(100000)
 		var invalid *migration.ErrInvalidImportFile
-		require.ErrorAs(t, checkDataItemCount([]byte(`[{"tasks":`)), &invalid)
+		require.ErrorAs(t, checkDataItemCount([]byte(`[{"tickets":`)), &invalid)
 		require.ErrorAs(t, checkDataItemCount([]byte(``)), &invalid)
 	})
 
@@ -619,7 +619,7 @@ func TestCheckDataItemCount(t *testing.T) {
 	t.Run("rejects an oversized import before inserting anything", func(t *testing.T) {
 		setLimits(t, "256MB", "1GB", 10000)
 		config.MigrationMaxItems.Set(1)
-		data := `[{"title":"oversized project","tasks":[` + strings.Repeat(`{"title":"t"},`, decodeBytesPerItem/16) + `{"title":"t"}]}]`
+		data := `[{"title":"oversized project","tickets":[` + strings.Repeat(`{"title":"t"},`, decodeBytesPerItem/16) + `{"title":"t"}]}]`
 
 		err := runMigrate(t, buildExportWithFiles(t, data, nil))
 		require.ErrorAs(t, err, &limitErr)

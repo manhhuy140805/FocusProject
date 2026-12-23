@@ -18,9 +18,9 @@
 				/>
 				<span class="comment-quote__author">{{ authorName }}</span>
 				<BaseButton
-					v-tooltip="t('task.comment.jumpToOriginal')"
+					v-tooltip="t('ticket.comment.jumpToOriginal')"
 					class="comment-quote__jump"
-					:aria-label="t('task.comment.jumpToOriginal')"
+					:aria-label="t('ticket.comment.jumpToOriginal')"
 					@click="onJump"
 				>
 					<Icon icon="angle-right" />
@@ -30,7 +30,7 @@
 				v-else
 				class="comment-quote__author comment-quote__author--missing"
 			>
-				{{ t('task.comment.deletedComment') }}
+				{{ t('ticket.comment.deletedComment') }}
 			</span>
 		</div>
 		<NodeViewContent class="comment-quote__body" />
@@ -45,7 +45,7 @@ import {nodeViewProps, NodeViewWrapper, NodeViewContent} from '@tiptap/vue-3'
 import BaseButton from '@/components/base/BaseButton.vue'
 import UserAvatar from '@/components/misc/UserAvatar.vue'
 import {getDisplayName} from '@/helpers/user'
-import {commentReplyContextKey} from '@/components/tasks/partials/commentReplyContext'
+import {commentReplyContextKey} from '@/components/tickets/partials/commentReplyContext'
 
 const props = defineProps(nodeViewProps)
 

@@ -1,7 +1,7 @@
 import type {Priority} from '@/constants/priorities'
 import {parseDateMath} from '@/helpers/time/parseDateMath'
 
-// `before` includes overdue tasks; overdue only is `before` with `to: 'now'`.
+// `before` includes overdue tickets; overdue only is `before` with `to: 'now'`.
 export type DueFilter =
 	| {kind: 'any'}
 	| {kind: 'before', to: string}

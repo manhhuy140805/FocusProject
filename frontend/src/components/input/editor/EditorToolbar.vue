@@ -291,7 +291,7 @@ const actions: ToolbarAction[] = [
 		run: () => props.editor.chain().focus().toggleOrderedList().run(),
 	},
 	{
-		label: 'input.editor.taskList',
+		label: 'input.editor.ticketList',
 		icon: 'list-check',
 		isActive: () => props.editor.isActive('taskList'),
 		run: () => props.editor.chain().focus().toggleTaskList().run(),

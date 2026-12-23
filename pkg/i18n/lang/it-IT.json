@@ -65,7 +65,7 @@
 				}
 			}
 		},
-		"task": {
+		"ticket": {
 			"reminder": {
 				"subject": "Promemoria per \"%[1]s\" (%[2]s)",
 				"message": "Questo è un promemoria amichevole dell'attività \"%[1]s\" (%[2]s)."

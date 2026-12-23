@@ -42,14 +42,14 @@ func reactionMapFromBody(t *testing.T, body []byte) map[string][]struct {
 
 // TestHumaReaction exercises the v2 reaction surface, mirroring the v1
 // model-level matrix in pkg/models/reaction_test.go. Fixture reactions.yml
-// seeds reaction #1: user1 reacted "👋" on task #1.
+// seeds reaction #1: user1 reacted "👋" on ticket #1.
 func TestHumaReaction(t *testing.T) {
 	e, err := setupTestEnv()
 	require.NoError(t, err)
 	token := humaTokenFor(t, &testuser1)
 
 	t.Run("List returns the map with the reacting user", func(t *testing.T) {
-		rec := humaRequest(t, e, http.MethodGet, "/api/v2/tasks/1/reactions", "", token, "")
+		rec := humaRequest(t, e, http.MethodGet, "/api/v2/tickets/1/reactions", "", token, "")
 		require.Equal(t, http.StatusOK, rec.Code, "body: %s", rec.Body.String())
 		m := reactionMapFromBody(t, rec.Body.Bytes())
 		require.Len(t, m["👋"], 1, "fixture reaction must be present; body: %s", rec.Body.String())
@@ -57,11 +57,11 @@ func TestHumaReaction(t *testing.T) {
 	})
 
 	t.Run("Create then list reflects the new reaction", func(t *testing.T) {
-		rec := humaRequest(t, e, http.MethodPost, "/api/v2/tasks/1/reactions", `{"value":"🦙"}`, token, "")
+		rec := humaRequest(t, e, http.MethodPost, "/api/v2/tickets/1/reactions", `{"value":"🦙"}`, token, "")
 		require.Equal(t, http.StatusCreated, rec.Code, "body: %s", rec.Body.String())
 		assert.Contains(t, rec.Body.String(), `"value":"🦙"`)
 
-		rec = humaRequest(t, e, http.MethodGet, "/api/v2/tasks/1/reactions", "", token, "")
+		rec = humaRequest(t, e, http.MethodGet, "/api/v2/tickets/1/reactions", "", token, "")
 		require.Equal(t, http.StatusOK, rec.Code, "body: %s", rec.Body.String())
 		m := reactionMapFromBody(t, rec.Body.Bytes())
 		require.Len(t, m["🦙"], 1, "created reaction must appear in the list; body: %s", rec.Body.String())
@@ -69,11 +69,11 @@ func TestHumaReaction(t *testing.T) {
 	})
 
 	t.Run("Delete removes the reaction", func(t *testing.T) {
-		// Remove the fixture reaction (user1's "👋" on task #1) and confirm via a follow-up list.
-		rec := humaRequest(t, e, http.MethodPost, "/api/v2/tasks/1/reactions/delete", `{"value":"👋"}`, token, "")
+		// Remove the fixture reaction (user1's "👋" on ticket #1) and confirm via a follow-up list.
+		rec := humaRequest(t, e, http.MethodPost, "/api/v2/tickets/1/reactions/delete", `{"value":"👋"}`, token, "")
 		require.Equal(t, http.StatusOK, rec.Code, "delete is POST-with-body returning 200; body: %s", rec.Body.String())
 
-		rec = humaRequest(t, e, http.MethodGet, "/api/v2/tasks/1/reactions", "", token, "")
+		rec = humaRequest(t, e, http.MethodGet, "/api/v2/tickets/1/reactions", "", token, "")
 		require.Equal(t, http.StatusOK, rec.Code, "body: %s", rec.Body.String())
 		m := reactionMapFromBody(t, rec.Body.Bytes())
 		assert.NotContains(t, m, "👋", "deleted reaction must be gone; body: %s", rec.Body.String())
@@ -86,18 +86,18 @@ func TestHumaReaction(t *testing.T) {
 	})
 
 	t.Run("Forbidden - no access to the entity", func(t *testing.T) {
-		// Task #34 lives in a private project user1 cannot see.
-		rec := humaRequest(t, e, http.MethodGet, "/api/v2/tasks/34/reactions", "", token, "")
+		// Ticket #34 lives in a private project user1 cannot see.
+		rec := humaRequest(t, e, http.MethodGet, "/api/v2/tickets/34/reactions", "", token, "")
 		assert.Equal(t, http.StatusForbidden, rec.Code, "body: %s", rec.Body.String())
 	})
 
 	t.Run("Nonexistent entity", func(t *testing.T) {
-		rec := humaRequest(t, e, http.MethodGet, "/api/v2/tasks/9999999/reactions", "", token, "")
+		rec := humaRequest(t, e, http.MethodGet, "/api/v2/tickets/9999999/reactions", "", token, "")
 		assert.Equal(t, http.StatusNotFound, rec.Code, "body: %s", rec.Body.String())
 	})
 
 	t.Run("Create forbidden - no access to the entity", func(t *testing.T) {
-		rec := humaRequest(t, e, http.MethodPost, "/api/v2/tasks/34/reactions", `{"value":"🦙"}`, token, "")
+		rec := humaRequest(t, e, http.MethodPost, "/api/v2/tickets/34/reactions", `{"value":"🦙"}`, token, "")
 		assert.Equal(t, http.StatusForbidden, rec.Code, "body: %s", rec.Body.String())
 	})
 }

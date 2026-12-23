@@ -38,9 +38,9 @@ func writeTempFile(t *testing.T, name, content string) string {
 	return p
 }
 
-func TestUploadTaskAttachment_SendsMultipartFile(t *testing.T) {
+func TestUploadTicketAttachment_SendsMultipartFile(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodPost || r.URL.Path != "/api/v2/tasks/9/attachments" {
+		if r.Method != http.MethodPost || r.URL.Path != "/api/v2/tickets/9/attachments" {
 			t.Errorf("unexpected request %s %s", r.Method, r.URL.Path)
 		}
 		f, hdr, err := r.FormFile("files")
@@ -53,27 +53,27 @@ func TestUploadTaskAttachment_SendsMultipartFile(t *testing.T) {
 			t.Errorf("got file %q with %q", hdr.Filename, body)
 		}
 		w.WriteHeader(http.StatusCreated)
-		_, _ = w.Write([]byte(`{"errors":null,"success":[{"id":5,"task_id":9,"file":{"id":1,"name":"log.txt","size":5}}]}`))
+		_, _ = w.Write([]byte(`{"errors":null,"success":[{"id":5,"ticket_id":9,"file":{"id":1,"name":"log.txt","size":5}}]}`))
 	}))
 	defer srv.Close()
 
-	a, err := New(srv.URL, "tk").UploadTaskAttachment(context.Background(), 9, writeTempFile(t, "log.txt", "hello"))
+	a, err := New(srv.URL, "tk").UploadTicketAttachment(context.Background(), 9, writeTempFile(t, "log.txt", "hello"))
 	if err != nil {
-		t.Fatalf("UploadTaskAttachment: %v", err)
+		t.Fatalf("UploadTicketAttachment: %v", err)
 	}
 	if a.ID != 5 || a.File == nil || a.File.Name != "log.txt" {
 		t.Fatalf("unexpected attachment %+v", a)
 	}
 }
 
-func TestUploadTaskAttachment_PerFileErrorFails(t *testing.T) {
+func TestUploadTicketAttachment_PerFileErrorFails(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusCreated)
 		_, _ = w.Write([]byte(`{"errors":[{"code":4013,"message":"file too large"}],"success":null}`))
 	}))
 	defer srv.Close()
 
-	_, err := New(srv.URL, "tk").UploadTaskAttachment(context.Background(), 9, writeTempFile(t, "big.bin", "x"))
+	_, err := New(srv.URL, "tk").UploadTicketAttachment(context.Background(), 9, writeTempFile(t, "big.bin", "x"))
 	var oe *output.Error
 	if !errors.As(err, &oe) || oe.Code != output.CodeValidation {
 		t.Fatalf("expected VALIDATION_ERROR, got %v", err)

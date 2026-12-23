@@ -77,7 +77,7 @@ func BuildNotificationsAtomFeed(s *xorm.Session, u *user.User) (string, error) {
 		}
 
 		// Target is not persisted, but every row here was sent to u.
-		if assigned, is := typed.(*models.TaskAssignedNotification); is {
+		if assigned, is := typed.(*models.TicketAssignedNotification); is {
 			assigned.Target = u
 		}
 

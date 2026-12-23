@@ -32,7 +32,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestTaskUpdateWebhookE2E(t *testing.T) {
+func TestTicketUpdateWebhookE2E(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
@@ -53,10 +53,10 @@ func TestTaskUpdateWebhookE2E(t *testing.T) {
 	defer ts.Close()
 
 	// Reload fixtures to start from a clean state, then insert
-	// a fresh webhook for project 1 listening to "task.updated".
+	// a fresh webhook for project 1 listening to "ticket.updated".
 	// Delete the fixture webhook id=1 first — it targets example.com
 	// which responds with 405, so leaving it in place would produce
-	// noisy retry errors for every task.updated delivery.
+	// noisy retry errors for every ticket.updated delivery.
 	require.NoError(t, db.LoadFixtures())
 	s := db.NewSession()
 	defer s.Close()
@@ -64,19 +64,19 @@ func TestTaskUpdateWebhookE2E(t *testing.T) {
 	require.NoError(t, err)
 	_, err = s.Insert(&models.Webhook{
 		TargetURL:   ts.URL,
-		Events:      []string{"task.updated"},
+		Events:      []string{"ticket.updated"},
 		ProjectID:   1,
 		CreatedByID: 1,
 	})
 	require.NoError(t, err)
 	require.NoError(t, s.Commit())
 
-	// Update task 1 via the web handler — this triggers the full pipeline:
-	// UpdateWeb → Task.Update() → DispatchOnCommit → s.Commit() →
+	// Update ticket 1 via the web handler — this triggers the full pipeline:
+	// UpdateWeb → Ticket.Update() → DispatchOnCommit → s.Commit() →
 	// DispatchPending → Dispatch → watermill → WebhookListener.Handle →
 	// HTTP POST to ts.URL
 	rec, err := testUpdateWithUser(e, t, &testuser1,
-		map[string]string{"projecttask": "1"},
+		map[string]string{"projectticket": "1"},
 		`{"title":"E2E webhook test"}`,
 	)
 	require.NoError(t, err)
@@ -87,13 +87,13 @@ func TestTaskUpdateWebhookE2E(t *testing.T) {
 	case body := <-webhookReceived:
 		var payload map[string]interface{}
 		require.NoError(t, json.Unmarshal(body, &payload))
-		assert.Equal(t, "task.updated", payload["event_name"])
+		assert.Equal(t, "ticket.updated", payload["event_name"])
 
 		data, ok := payload["data"].(map[string]interface{})
 		require.True(t, ok, "payload.data should be a map")
-		task, ok := data["task"].(map[string]interface{})
-		require.True(t, ok, "payload.data.task should be a map")
-		assert.Equal(t, "E2E webhook test", task["title"])
+		ticket, ok := data["ticket"].(map[string]interface{})
+		require.True(t, ok, "payload.data.ticket should be a map")
+		assert.Equal(t, "E2E webhook test", ticket["title"])
 
 	case <-time.After(10 * time.Second):
 		t.Fatal("Webhook payload not received within 10s timeout")

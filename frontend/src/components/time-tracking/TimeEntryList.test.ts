@@ -17,7 +17,7 @@ const sdk = vi.hoisted(() => ({
 		items: [],
 		total_pages: 1,
 	}})),
-	tasksRead: vi.fn(async () => ({data: {}})),
+	ticketsRead: vi.fn(async () => ({data: {}})),
 }))
 
 vi.mock('@/client/generated', () => sdk)
@@ -71,7 +71,7 @@ describe('TimeEntryList', () => {
 		const wrapper = mountList([{
 			id: 1,
 			user: {id: 1},
-			task_id: 0,
+			ticket_id: 0,
 			project_id: 0,
 			start_time: '0001-01-01T00:00:00Z',
 			end_time: '2026-06-07T10:00:00Z',
@@ -87,7 +87,7 @@ describe('TimeEntryList', () => {
 		const wrapper = mountList([{
 			id: 2,
 			user: {id: 1},
-			task_id: 0,
+			ticket_id: 0,
 			project_id: 0,
 			start_time: '2026-06-07T09:00:00Z',
 			end_time: '2026-06-07T10:30:00Z',
@@ -100,7 +100,7 @@ describe('TimeEntryList', () => {
 	const entry = {
 		id: 3,
 		user: {id: 1},
-		task_id: 0,
+		ticket_id: 0,
 		project_id: 0,
 		start_time: '2026-06-07T09:00:00Z',
 		end_time: '2026-06-07T10:00:00Z',

@@ -27,7 +27,7 @@ function createTestRouter() {
 		history: createMemoryHistory(),
 		routes: [
 			{path: '/projects/:projectId/settings/archive', name: 'project.settings.archive', component: ProjectSettingsArchive},
-			{path: '/tasks/by/upcoming', name: 'tasks.range', component: {template: '<div />'}},
+			{path: '/tickets/by/upcoming', name: 'tickets.range', component: {template: '<div />'}},
 		],
 	})
 }
@@ -97,7 +97,7 @@ describe('ProjectSettingsArchive', () => {
 		expect(document.querySelector('dialog.modal-dialog')?.textContent).toContain('Un-Archive this project')
 		expect(document.title).toBe('Archive "Test" | FocusProject')
 
-		await mounted.router.push('/tasks/by/upcoming')
+		await mounted.router.push('/tickets/by/upcoming')
 		await flushPromises()
 
 		expect(errorMessages(mounted.errors)).toEqual([])

@@ -38,26 +38,26 @@ const i18n = createI18n({legacy: false, locale: 'en', messages: {en}})
 
 const StubView = {template: '<div>stub</div>'}
 
-const TASK = {id: 5, identifier: 'FP-5', index: 5, title: 'Compact board'}
+const TICKET = {id: 5, identifier: 'FP-5', index: 5, title: 'Compact board'}
 const NOTIFICATIONS = [
 	{
 		id: 1,
-		name: NOTIFICATION_NAMES.TASK_ASSIGNED,
+		name: NOTIFICATION_NAMES.TICKET_ASSIGNED,
 		created: '2026-12-09T10:00:00Z',
 		read_at: null,
 		notification: {
-			task: TASK,
+			ticket: TICKET,
 			assignee: {id: 1, username: 'me'},
 			doer: {id: 2, username: 'ana'},
 		},
 	},
 	{
 		id: 2,
-		name: NOTIFICATION_NAMES.TASK_COMMENT,
+		name: NOTIFICATION_NAMES.TICKET_COMMENT,
 		created: '2026-12-08T09:00:00Z',
 		read_at: '2026-12-08T10:00:00Z',
 		notification: {
-			task: TASK,
+			ticket: TICKET,
 			doer: {id: 3, username: 'sam'},
 		},
 	},
@@ -74,7 +74,7 @@ async function mountInbox() {
 		routes: [
 			{path: '/', name: 'home', component: StubView},
 			{path: '/notifications', name: 'notifications.index', component: StubView},
-			{path: '/tasks/:id', name: 'task.detail', component: StubView}, {path: '/tasks/:project/:index', name: 'task.detail.byIndex', component: StubView},
+			{path: '/tickets/:id', name: 'ticket.detail', component: StubView}, {path: '/tickets/:project/:index', name: 'ticket.detail.byIndex', component: StubView},
 			{path: '/projects/:projectId', name: 'project.index', component: StubView},
 			{path: '/teams/:id/edit', name: 'teams.edit', component: StubView},
 			{path: '/user/settings/feeds', name: 'user.settings.feeds', component: StubView},

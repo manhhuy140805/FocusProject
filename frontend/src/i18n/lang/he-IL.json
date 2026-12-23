@@ -93,7 +93,7 @@
 				"defaultProject": "פרויקט ברירת מחדל",
 				"defaultView": "תצוגת ברירת מחדל",
 				"timezone": "אזור זמן",
-				"overdueTasksRemindersTime": "השעה באימיילים על מטלות באיחור",
+				"overdueTicketsRemindersTime": "השעה באימיילים על מטלות באיחור",
 				"filterUsedOnOverview": "נשמר מסנן בדף סקירה",
 				"minimumPriority": "עדיפות מטלה נראות מינימלית",
 				"externalUserNameChange": "שמך מנוהל על ידי ספק login provider ({provider}). לשנות, נא לעדכן אותו שם."
@@ -301,8 +301,8 @@
 			"add": "הוסף",
 			"addPlaceholder": "הוסף מטלה…",
 			"empty": "פרויקט זה כרגע ריק.",
-			"newTaskCta": "יצירת מטלה.",
-			"editTask": "עריכת מטלה"
+			"newTicketCta": "יצירת מטלה.",
+			"editTicket": "עריכת מטלה"
 		},
 		"gantt": {
 			"title": "גאנט",
@@ -327,9 +327,9 @@
 			"defaultBucketHint": "מטלות ללא סימון דלי יתווספו לדלי הזה.",
 			"defaultBucketSavedSuccess": "דלי ברירת מחדל נשמר בהצלחה.",
 			"deleteLast": "לא ניתן למחוק את הדלי האחרון.",
-			"addTaskPlaceholder": "הכנס כותרת חדשה למטלה…",
-			"addTask": "הוספת מטלה",
-			"addAnotherTask": "הוספת מטלה נוספת",
+			"addTicketPlaceholder": "הכנס כותרת חדשה למטלה…",
+			"addTicket": "הוספת מטלה",
+			"addAnotherTicket": "הוספת מטלה נוספת",
 			"addBucket": "יצירת דלי",
 			"addBucketPlaceholder": "הכנס שם חדש לדלי…",
 			"deleteHeaderBucket": "מחיקת דלי",
@@ -565,8 +565,8 @@
 			"horizontalRuleTooltip": "חילוק קטע.",
 			"text": "טקסט",
 			"textTooltip": "התחל לכתוב עם טקסט פשוט.",
-			"taskList": "רשימת מטלות",
-			"taskListTooltip": "לעקוב אחר מטלות עם רשימת מטלות to-do.",
+			"ticketList": "רשימת מטלות",
+			"ticketListTooltip": "לעקוב אחר מטלות עם רשימת מטלות to-do.",
 			"undo": "לְבַטֵל",
 			"redo": "לַעֲשׂוֹת שׁוּב",
 			"placeholder": "לכתוב טקסט או הקש ׳/׳ לקבל אופציות נוספות…",
@@ -665,7 +665,7 @@
 			}
 		}
 	},
-	"task": {
+	"ticket": {
 		"new": "יצירת מטלה",
 		"createSuccess": "המטלה נוצרה בהצלחה.",
 		"addReminder": "הוספת תזכורת…",
@@ -678,7 +678,7 @@
 			"overdue": "הצג מטלות באיחור",
 			"fromuntil": "מטלות מ-{from} ועד {until}",
 			"select": "בחירת טווח תאריכים",
-			"noTasks": "אין שום דבר לעשות - יום נעים!"
+			"noTickets": "אין שום דבר לעשות - יום נעים!"
 		},
 		"detail": {
 			"chooseDueDate": "הקלק כאן כדי לקבוע תאריך יעד",
@@ -709,7 +709,7 @@
 			"labels": "תוויות",
 			"percentDone": "התקדמות",
 			"priority": "עדיפות",
-			"relatedTasks": "מטלות קשורות",
+			"relatedTickets": "מטלות קשורות",
 			"reminders": "תזכורות",
 			"repeat": "חזרות",
 			"startDate": "תאריך התחלה",
@@ -720,14 +720,14 @@
 		"subscription": {
 			"subscribedProject": "את/ה מנוי/ה לפרויקט הזה כעת ותקבל הודעות על שינויים.",
 			"notSubscribedProject": "אינך מנוי/ה לפרויקט ולא תקבל/י הודעות על שינויים.",
-			"subscribedTask": "את/ה מנוי/ה כעת למטלה הזו ותקבל/י הודעות על שינויים.",
-			"notSubscribedTask": "את/ה לא מנוי/ה כעת למטלה הזו ולא תקבל/י הודעות על שינויים.",
+			"subscribedTicket": "את/ה מנוי/ה כעת למטלה הזו ותקבל/י הודעות על שינויים.",
+			"notSubscribedTicket": "את/ה לא מנוי/ה כעת למטלה הזו ולא תקבל/י הודעות על שינויים.",
 			"subscribe": "הרשמה",
 			"unsubscribe": "ביטול הרשמה",
 			"subscribeSuccessProject": "את/ה מנוי/ה לפרויקט הזה כעת",
 			"unsubscribeSuccessProject": "בוטל מנוי שלך לפרויקט הזה",
-			"subscribeSuccessTask": "את/ה מנוי/ה כעת למטלה הזו",
-			"unsubscribeSuccessTask": "בוטל מנוי שלך למטלה הזו"
+			"subscribeSuccessTicket": "את/ה מנוי/ה כעת למטלה הזו",
+			"unsubscribeSuccessTicket": "בוטל מנוי שלך למטלה הזו"
 		},
 		"attachment": {
 			"title": "מצורפים",

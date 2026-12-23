@@ -61,7 +61,7 @@ func RegisterTimeEntryRoutes(api huma.API) {
 	registerGated(api, huma.Operation{
 		OperationID: "time-entries-list",
 		Summary:     "List time entries",
-		Description: "Returns the time entries the authenticated user can see, paginated. Filterable by date range, project, task and user.",
+		Description: "Returns the time entries the authenticated user can see, paginated. Filterable by date range, project, ticket and user.",
 		Method:      http.MethodGet,
 		Path:        "/time-entries",
 		Tags:        tags,
@@ -80,7 +80,7 @@ func RegisterTimeEntryRoutes(api huma.API) {
 		OperationID: "time-entries-create",
 		Summary:     "Create a time entry",
 		Description: "Logs a time entry for the authenticated user. " +
-			"Set task_id or project_id, or neither for an entry only you can see. " +
+			"Set ticket_id or project_id, or neither for an entry only you can see. " +
 			"Omit end_time to start a running timer: your entries spanning a past start_time end there, " +
 			"and a running timer that doesn't span it stops at now.",
 		Method: http.MethodPost,
@@ -91,7 +91,7 @@ func RegisterTimeEntryRoutes(api huma.API) {
 	registerGated(api, huma.Operation{
 		OperationID: "time-entries-update",
 		Summary:     "Update a time entry",
-		Description: "Updates a time entry. Only the author may update it. The entry can be moved between a task, a project and neither — at most one of task_id / project_id may be set, and you need read access to the new one. Omitting both keeps the current container; sending either replaces it, so 0 for both detaches the entry. PUT replaces all editable fields; use PATCH for a partial update.",
+		Description: "Updates a time entry. Only the author may update it. The entry can be moved between a ticket, a project and neither — at most one of ticket_id / project_id may be set, and you need read access to the new one. Omitting both keeps the current container; sending either replaces it, so 0 for both detaches the entry. PUT replaces all editable fields; use PATCH for a partial update.",
 		Method:      http.MethodPut,
 		Path:        "/time-entries/{id}",
 		Tags:        tags,
@@ -107,18 +107,18 @@ func RegisterTimeEntryRoutes(api huma.API) {
 	}, timeEntriesDelete)
 
 	registerGated(api, huma.Operation{
-		OperationID: "task-time-entries-list",
-		Summary:     "List a task's time entries",
-		Description: "Returns the time entries logged against the given task, across all users, paginated. Scoped to what you can read: an inaccessible or unknown task yields an empty list, not an error.",
+		OperationID: "ticket-time-entries-list",
+		Summary:     "List a ticket's time entries",
+		Description: "Returns the time entries logged against the given ticket, across all users, paginated. Scoped to what you can read: an inaccessible or unknown ticket yields an empty list, not an error.",
 		Method:      http.MethodGet,
-		Path:        "/tasks/{task_id}/time-entries",
+		Path:        "/tickets/{ticket_id}/time-entries",
 		Tags:        tags,
-	}, taskTimeEntriesList)
+	}, ticketTimeEntriesList)
 
 	registerGated(api, huma.Operation{
 		OperationID: "project-time-entries-list",
 		Summary:     "List a project's time entries",
-		Description: "Returns the time entries for the given project — both standalone project entries and entries on tasks currently in the project — paginated. Scoped to what you can read: an inaccessible or unknown project yields an empty list, not an error.",
+		Description: "Returns the time entries for the given project — both standalone project entries and entries on tickets currently in the project — paginated. Scoped to what you can read: an inaccessible or unknown project yields an empty list, not an error.",
 		Method:      http.MethodGet,
 		Path:        "/projects/{project_id}/time-entries",
 		Tags:        tags,
@@ -166,7 +166,7 @@ func timeEntriesTimerStop(ctx context.Context, _ *struct{}) (*singleBody[models.
 
 func timeEntriesList(ctx context.Context, in *struct {
 	ListParams
-	Filter         string `query:"filter" doc:"Filter entries with the task filter syntax over user_id, task_id, project_id, start_time and end_time — e.g. \"project_id = 5 && start_time > now-7d\". Use end_time = null to match running timers, project_id = null for entries without task or project, and task_id = null for entries not on a task."`
+	Filter         string `query:"filter" doc:"Filter entries with the ticket filter syntax over user_id, ticket_id, project_id, start_time and end_time — e.g. \"project_id = 5 && start_time > now-7d\". Use end_time = null to match running timers, project_id = null for entries without ticket or project, and ticket_id = null for entries not on a ticket."`
 	FilterTimezone string `query:"filter_timezone" doc:"IANA timezone name used to resolve relative dates (now, now-7d) in the filter, e.g. Europe/Berlin."`
 }) (*timeEntryListBody, error) {
 	a, err := authFromCtx(ctx)
@@ -203,11 +203,11 @@ func timeEntriesRead(ctx context.Context, in *struct {
 		return nil, translateDomainError(err)
 	}
 	body := &timeEntryReadBody{TimeEntry: *entry, MaxPermission: models.Permission(maxPermission)}
-	if entry.TaskID == 0 {
+	if entry.TicketID == 0 {
 		return conditionalReadResponse(&in.Params, body, entry.Updated, maxPermission)
 	}
 
-	// Task relations can change without updating either the task or the entry.
+	// Ticket relations can change without updating either the ticket or the entry.
 	encoded, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
@@ -263,15 +263,15 @@ func timeEntriesDelete(ctx context.Context, in *struct {
 	return &emptyBody{}, nil
 }
 
-func taskTimeEntriesList(ctx context.Context, in *struct {
-	TaskID int64 `path:"task_id"`
+func ticketTimeEntriesList(ctx context.Context, in *struct {
+	TicketID int64 `path:"ticket_id"`
 	ListParams
 }) (*timeEntryListBody, error) {
 	a, err := authFromCtx(ctx)
 	if err != nil {
 		return nil, err
 	}
-	result, _, total, err := handler.DoReadAll(ctx, &models.TimeEntry{TaskID: in.TaskID}, a, in.Q, in.Page, in.PerPage)
+	result, _, total, err := handler.DoReadAll(ctx, &models.TimeEntry{TicketID: in.TicketID}, a, in.Q, in.Page, in.PerPage)
 	if err != nil {
 		return nil, translateDomainError(err)
 	}

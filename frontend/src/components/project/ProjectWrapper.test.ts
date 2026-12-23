@@ -146,7 +146,7 @@ describe('ProjectWrapper', () => {
 		resizeCallbacks.length = 0
 	})
 
-	// The task detail modal renders a project view as its backdrop, where the project id can
+	// The ticket detail modal renders a project view as its backdrop, where the project id can
 	// resolve to NaN – the query then has no project to hand out.
 	it('renders when the project is not loaded', () => {
 		currentProject.value = null

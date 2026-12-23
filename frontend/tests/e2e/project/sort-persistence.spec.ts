@@ -1,6 +1,6 @@
 import {type Page} from '@playwright/test'
 import {test, expect} from '../../support/fixtures'
-import {TaskFactory} from '../../factories/task'
+import {TicketFactory} from '../../factories/ticket'
 import {createProjects} from './prepareProjects'
 
 async function selectSortInList(page: Page, optionLabel: string) {
@@ -17,10 +17,10 @@ test.describe('Sort persistence across sidebar navigation (#2753)', () => {
 	test('List view: sort persists after navigating to another project and back', async ({authenticatedPage: page}) => {
 		const projects = await createProjects(2)
 		const [projectA, projectB] = projects
-		await TaskFactory.create(3, {
+		await TicketFactory.create(3, {
 			id: '{increment}',
 			project_id: projectA.id,
-			title: (i: number) => `Task ${i}`,
+			title: (i: number) => `Ticket ${i}`,
 			due_date: (i: number) => new Date(2030, 0, 4 - i).toISOString(),
 		})
 
@@ -30,7 +30,7 @@ test.describe('Sort persistence across sidebar navigation (#2753)', () => {
 
 		await selectSortInList(page, 'Due date (Earliest first)')
 		await expect(page).toHaveURL(/sort=due_date:asc/)
-		await expect(page.locator('.tasks .task .tasktext')).toContainText(['Task 3', 'Task 2', 'Task 1'])
+		await expect(page.locator('.tickets .ticket .tickettext')).toContainText(['Ticket 3', 'Ticket 2', 'Ticket 1'])
 
 		await navigateToProject(page, projectB)
 		await expect(page).toHaveURL(new RegExp(`/projects/${projectB.id}/`))
@@ -40,22 +40,22 @@ test.describe('Sort persistence across sidebar navigation (#2753)', () => {
 		await page.reload()
 		await expect(page).toHaveURL(new RegExp(`/projects/${projectB.id}/`))
 
-		const taskRequests: URL[] = []
+		const ticketRequests: URL[] = []
 		page.on('request', request => {
 			const url = new URL(request.url())
 			// Version-agnostic so a stray legacy v1 read still counts as a duplicate.
-			if (url.pathname.endsWith(`/projects/${projectA.id}/views/${listViewA}/tasks`)) {
-				taskRequests.push(url)
+			if (url.pathname.endsWith(`/projects/${projectA.id}/views/${listViewA}/tickets`)) {
+				ticketRequests.push(url)
 			}
 		})
 
 		await navigateToProject(page, projectA)
 		await expect(page).toHaveURL(new RegExp(`/projects/${projectA.id}/`))
 		await expect(page).toHaveURL(/sort=due_date:asc/)
-		await expect(page.locator('.tasks .task .tasktext')).toContainText(['Task 3', 'Task 2', 'Task 1'])
-		expect(taskRequests).toHaveLength(1)
-		expect(taskRequests[0].pathname).toContain('/api/v2/')
-		expect(taskRequests[0].searchParams.getAll('sort_by')).toEqual(['due_date'])
+		await expect(page.locator('.tickets .ticket .tickettext')).toContainText(['Ticket 3', 'Ticket 2', 'Ticket 1'])
+		expect(ticketRequests).toHaveLength(1)
+		expect(ticketRequests[0].pathname).toContain('/api/v2/')
+		expect(ticketRequests[0].searchParams.getAll('sort_by')).toEqual(['due_date'])
 	})
 
 	test('List view: explicit URL sort wins over stored sort', async ({authenticatedPage: page}) => {

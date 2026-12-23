@@ -195,7 +195,7 @@ var logo embed.FS
 
 // newNotificationSanitizer builds the bluemonday policy for all HTML in notification
 // emails. Only inline data-URI images (avatars) are allowed: RewriteSrc blanks any
-// remote image src so a user-controlled task title, comment or description can't
+// remote image src so a user-controlled ticket title, comment or description can't
 // smuggle a tracking pixel into a recipient's inbox.
 func newNotificationSanitizer() *bluemonday.Policy {
 	p := bluemonday.UGCPolicy()

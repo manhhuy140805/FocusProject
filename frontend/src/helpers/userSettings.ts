@@ -5,7 +5,7 @@ import type {Priority} from '@/constants/priorities'
 import type {DateDisplay} from '@/constants/dateDisplay'
 import type {TimeFormat} from '@/constants/timeFormat'
 import type {IRelationKind} from '@/types/IRelationKind'
-import type {TaskReminder, UserGeneralSettings} from '@/client/generated'
+import type {TicketReminder, UserGeneralSettings} from '@/client/generated'
 import {PrefixMode} from '@/modules/quickAddMagic'
 import {DEFAULT_PROJECT_VIEW_SETTINGS} from '@/constants/projectView'
 import {PRIORITIES} from '@/constants/priorities'
@@ -24,9 +24,9 @@ export interface FrontendSettings {
 	minimum_priority?: Priority
 	date_display: DateDisplay
 	time_format: TimeFormat
-	default_task_relation_type: IRelationKind
+	default_ticket_relation_type: IRelationKind
 	background_brightness: number | null
-	always_show_bucket_task_count: boolean
+	always_show_bucket_ticket_count: boolean
 	show_kanban_card_updated: boolean
 	show_last_viewed: boolean
 	sidebar_width: number | null
@@ -42,9 +42,9 @@ export interface FrontendSettings {
 	}
 }
 
-export function taskRemindersFromSettings(
+export function ticketRemindersFromSettings(
 	reminders: Readonly<FrontendSettings['quick_add_default_reminders']> | undefined,
-): TaskReminder[] {
+): TicketReminder[] {
 	return (reminders ?? []).map(reminder => ({
 		relative_period: reminder.relative_period,
 		relative_to: REMINDER_PERIOD_RELATIVE_TO_TYPES.DUEDATE,
@@ -88,9 +88,9 @@ export function defaultFrontendSettings(): FrontendSettings {
 		minimum_priority: PRIORITIES.MEDIUM,
 		date_display: DATE_DISPLAY.RELATIVE,
 		time_format: TIME_FORMAT.HOURS_24,
-		default_task_relation_type: RELATION_KIND.RELATED,
+		default_ticket_relation_type: RELATION_KIND.RELATED,
 		background_brightness: null,
-		always_show_bucket_task_count: false,
+		always_show_bucket_ticket_count: false,
 		show_kanban_card_updated: false,
 		show_last_viewed: true,
 		sidebar_width: null,

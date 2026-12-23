@@ -148,7 +148,7 @@ describe('base store identity reset', () => {
 		{label: 'user switch', next: {id: 2, type: AUTH_TYPES.USER}, resets: true},
 		{label: 'link share with the same numeric id', next: {id: 1, type: AUTH_TYPES.LINK_SHARE}, resets: true},
 		{label: 'same identity', next: {id: 1, type: AUTH_TYPES.USER}, resets: false},
-	])('$label resets the background, current project and tasks flag: $resets', async ({next, resets}) => {
+	])('$label resets the background, current project and tickets flag: $resets', async ({next, resets}) => {
 		const authStore = useAuthStore()
 		const baseStore = useBaseStore()
 		await baseStore.appReady
@@ -161,7 +161,7 @@ describe('base store identity reset', () => {
 		seedProjectWithBackground(42)
 
 		baseStore.setCurrentProject(project(42))
-		baseStore.setHasTasks(true)
+		baseStore.setHasTickets(true)
 
 		expect(baseStore.currentProjectId).toBe(42)
 		await vi.waitFor(() => expect(baseStore.background).toBe('blob:new-background'))
@@ -174,12 +174,12 @@ describe('base store identity reset', () => {
 		if (!resets) {
 			expect(baseStore.background).toBe('blob:new-background')
 			expect(baseStore.currentProjectId).toBe(42)
-			expect(baseStore.hasTasks).toBe(true)
+			expect(baseStore.hasTickets).toBe(true)
 			return
 		}
 
 		expect(baseStore.currentProjectId).toBe(0)
-		expect(baseStore.hasTasks).toBe(false)
+		expect(baseStore.hasTickets).toBe(false)
 		await vi.waitFor(() => expect(baseStore.background).toBe(''))
 	})
 

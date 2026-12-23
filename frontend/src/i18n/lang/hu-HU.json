@@ -155,9 +155,9 @@
 				"discoverableByEmail": "Engedély a többi felhasználónak, hogy teljes e-mail cím alapján felvegyen tagként csapatokhoz vagy projektekhez",
 				"playSoundWhenDone": "Hang lejátszása feladatok készre jelölésekor",
 				"allowIconChanges": "Különleges logók megjelenítése bizonyos időszakoknál",
-				"alwaysShowBucketTaskCount": "Feladatok számának mutatása Kanban vödrökön (mindig)",
+				"alwaysShowBucketTicketCount": "Feladatok számának mutatása Kanban vödrökön (mindig)",
 				"showKanbanCardUpdated": "Feladatok módosítási idejének mutatása Kanban kártyákon",
-				"defaultTaskRelationType": "Alapértelmezett feladatkapcsolat típus",
+				"defaultTicketRelationType": "Alapértelmezett feladatkapcsolat típus",
 				"weekStart": "A hét kezdőnapja",
 				"weekStartSunday": "Vasárnap",
 				"weekStartMonday": "Hétfő",
@@ -170,7 +170,7 @@
 				"defaultProject": "Alapértelmezett projekt",
 				"defaultView": "Alapértelmezett nézet",
 				"timezone": "Időzóna",
-				"overdueTasksRemindersTime": "Elmaradt feladatokra emlékeztető e-mail küldésének ideje",
+				"overdueTicketsRemindersTime": "Elmaradt feladatokra emlékeztető e-mail küldésének ideje",
 				"quickAddDefaultReminders": "Alapértelmezett emlékeztetők a gyors hozzáadáshoz",
 				"quickAddDefaultRemindersDescription": "Ezeket az emlékeztetőket a rendszer automatikusan hozzáadja minden, a gyors hozzáadás funkcióval létrehozott, határidővel rendelkező feladathoz.",
 				"quickAddDefaultRemindersHint": "Adj hozzá egy, vagy több emlékeztetőt a feladat határidejéhez viszonyítva. Hagyd üresen a kikapcsoláshoz.",
@@ -199,7 +199,7 @@
 			},
 			"sections": {
 				"personalInformation": "Személyes információk",
-				"taskAndNotifications": "Projektek és feladatok",
+				"ticketAndNotifications": "Projektek és feladatok",
 				"privacy": "Adatvédelem",
 				"localization": "Lokalizáció",
 				"appearance": "Kinézet & működés",
@@ -319,7 +319,7 @@
 				"presets": {
 					"title": "Gyorsbeállítások",
 					"readOnly": "Csak olvasás",
-					"tasks": "Feladatkezelés",
+					"tickets": "Feladatkezelés",
 					"projects": "Projektkezelés",
 					"fullAccess": "Teljes hozzáférés"
 				},
@@ -435,7 +435,7 @@
 		"shared": "Megosztott projektek",
 		"noDescriptionAvailable": "A projekt leírása nem érhető el.",
 		"inboxTitle": "Beérkezett feladatok",
-		"myOpenTasksFilterTitle": "Nyitott feladataim",
+		"myOpenTicketsFilterTitle": "Nyitott feladataim",
 		"favorite": "A projekt megjelölése kedvencként",
 		"unfavorite": "Projekt eltávolítása a kedvencek közül",
 		"openSettingsMenu": "Projektbeállítások menü megnyitása",
@@ -475,11 +475,11 @@
 			"title": "„{project}” törlése",
 			"header": "Projekt törlése",
 			"success": "A projekt a szemétbe került.",
-			"toTrash": "A projekt és benne {tasks} a szemétbe kerül, ahonnan {days} nap múlva végleg törlődnek.",
+			"toTrash": "A projekt és benne {tickets} a szemétbe kerül, ahonnan {days} nap múlva végleg törlődnek.",
 			"toTrashFallback": "A projekt és benne minden a szemétbe kerül, ahonnan {days} nap múlva végleg törlődik.",
-			"toTrashWithSubProjects": "A projekt és benne {subProjects} valamint {tasks} a szemétbe kerül, ahonnan {days} nap múlva végleg törlődik.",
+			"toTrashWithSubProjects": "A projekt és benne {subProjects} valamint {tickets} a szemétbe kerül, ahonnan {days} nap múlva végleg törlődik.",
 			"subProjects": "{count} alprojekt | {count} alprojekt",
-			"tasks": "nulla feladat | {count} feladat | {count} feladat",
+			"tickets": "nulla feladat | {count} feladat | {count} feladat",
 			"timeEntries": "{entries} időbejegyzés {people} felhasználótól megmarad, de függetlenítve lesz a projekttől {days} nap múlva.",
 			"timeEntryCount": "{count} | {count}",
 			"people": "{count} | {count}"
@@ -573,8 +573,8 @@
 			"add": "Hozzáadás",
 			"addPlaceholder": "Feladat hozzáadása...",
 			"empty": "Ez a projekt jelenleg üres.",
-			"newTaskCta": "Feladat létrehozása.",
-			"editTask": "Feladat szerkesztése.",
+			"newTicketCta": "Feladat létrehozása.",
+			"editTicket": "Feladat szerkesztése.",
 			"sort": "Rendezés"
 		},
 		"gantt": {
@@ -585,24 +585,24 @@
 			"day": "Nap",
 			"hour": "Óra",
 			"chartLabel": "Projekt Gantt-diagram",
-			"taskBarsForRow": "{rowId}. sorhoz tartozó feladatsorok",
-			"taskBarLabel": "Feladat: {task}. Ettől: {startDate} eddig: {endDate}. {dateType}. Klikkelj szerkesztéshez, húzd mozgatáshoz.",
+			"ticketBarsForRow": "{rowId}. sorhoz tartozó feladatsorok",
+			"ticketBarLabel": "Feladat: {ticket}. Ettől: {startDate} eddig: {endDate}. {dateType}. Klikkelj szerkesztéshez, húzd mozgatáshoz.",
 			"scheduledDates": "Tervezett időpontok",
 			"estimatedDates": "Becsült időpontok",
-			"resizeStartDate": "Kezdődátum átméretezése {task} feladathoz",
-			"resizeEndDate": "Végdátum átméretezése {task} feladathoz",
+			"resizeStartDate": "Kezdődátum átméretezése {ticket} feladathoz",
+			"resizeEndDate": "Végdátum átméretezése {ticket} feladathoz",
 			"timelineHeader": "Idővonal fejléc hónapokkal és napokkal",
 			"monthsRow": "Hónapok sora",
 			"daysRow": "Napok sora",
 			"monthLabel": "Hónap: {month}",
 			"dayLabel": "Nap: {date}, {weekday}",
 			"dayLabelToday": "Ma: {date}, {weekday}",
-			"taskAriaLabel": "Feladat: {task}",
-			"taskAriaLabelById": "Feladat {id}",
+			"ticketAriaLabel": "Feladat: {ticket}",
+			"ticketAriaLabelById": "Feladat {id}",
 			"partialDatesStart": "Csak kezdő időpont (nyitott végű)",
 			"partialDatesEnd": "Csak befejezési dátum (nyitott kezdetű)",
-			"expandGroup": "Csoport kinyitása: {task}",
-			"collapseGroup": "Csoport összecsukása: {task}",
+			"expandGroup": "Csoport kinyitása: {ticket}",
+			"collapseGroup": "Csoport összecsukása: {ticket}",
 			"toggleRelationArrows": "Kapcsolatnyilak be- és kikapcsolása"
 		},
 		"table": {
@@ -621,9 +621,9 @@
 			"defaultBucketHint": "Mikor feladatokat hozol létre vödör kiválasztása nélkül, a rendszer ehhez a vödörhöz adja hozzá őket.",
 			"defaultBucketSavedSuccess": "Az alapértelmezett vödör sikeresen elmentve.",
 			"deleteLast": "Az utolsó vödröt nem lehet eltávolítani.",
-			"addTaskPlaceholder": "Add meg az új feladatcímet…",
-			"addTask": "Feladat hozzáadása",
-			"addAnotherTask": "További feladat hozzáadása",
+			"addTicketPlaceholder": "Add meg az új feladatcímet…",
+			"addTicket": "Feladat hozzáadása",
+			"addAnotherTicket": "További feladat hozzáadása",
 			"addBucket": "Vödör létrehozása",
 			"addBucketPlaceholder": "Add meg az új vödör címét…",
 			"deleteHeaderBucket": "Vödör törlése",
@@ -1023,8 +1023,8 @@
 			"horizontalRuleTooltip": "Szakasz kettéosztása.",
 			"text": "Szöveg",
 			"textTooltip": "Csak gépelj eygszerű szövegként.",
-			"taskList": "Feladatlista",
-			"taskListTooltip": "Feladat követése teendőlistával.",
+			"ticketList": "Feladatlista",
+			"ticketListTooltip": "Feladat követése teendőlistával.",
 			"undo": "Visszavonás",
 			"redo": "Újra",
 			"placeholder": "Írj be egy szöveget, vagy nyomj „/”-t a további lehetőségekért…",
@@ -1159,7 +1159,7 @@
 			}
 		}
 	},
-	"task": {
+	"ticket": {
 		"new": "Feladat létrehozása",
 		"createSuccess": "Feladat létrehozva.",
 		"bulkCreateUnexpectedResponse": "A szerver váratlan számú létrehozott feladatot adott vissza.",
@@ -1178,7 +1178,7 @@
 			"overdue": "Elmaradt feladatok megjelenítése",
 			"fromuntil": "Feladatok {from} és {until} közt",
 			"select": "Dátumtartomány kiválasztása",
-			"noTasks": "Nincs tennivalód – Szép napot!",
+			"noTickets": "Nincs tennivalód – Szép napot!",
 			"filterByLabel": "Szűrés {label} címke szerint",
 			"clearLabelFilter": "Címkeszűrő törlése",
 			"savedFilterIgnored": "A mentett kezdőlapi szűrőd nem érvényesül, amikor a feladatokat címke szerint nézed."
@@ -1210,9 +1210,9 @@
 			"back": "Vissza a projekthez",
 			"due": "Határidő {at}",
 			"overdue": "Elmaradásban",
-			"closeTaskDetail": "Feladatrészletek bezárása",
+			"closeTicketDetail": "Feladatrészletek bezárása",
 			"title": "Feladat részletei",
-			"markAsDone": "„{task}” késznek jelölése",
+			"markAsDone": "„{ticket}” késznek jelölése",
 			"scrollToBottom": "Görgetés legalulra",
 			"moreActions": "Továbbiak",
 			"properties": {
@@ -1223,7 +1223,7 @@
 			"actions": {
 				"attachments": "Melléklet",
 				"timeTracking": "Időmérés",
-				"relatedTasks": "Kapcsolat",
+				"relatedTickets": "Kapcsolat",
 				"moveProject": "Áthelyezés",
 				"duplicate": "Duplikálás",
 				"delete": "Törlés",
@@ -1244,7 +1244,7 @@
 			"percentDone": "Haladás",
 			"priority": "Prioritás",
 			"project": "Projekt",
-			"relatedTasks": "Kapcsolódó feladatok",
+			"relatedTickets": "Kapcsolódó feladatok",
 			"reminders": "Emlékeztetők",
 			"repeat": "Ismétlés",
 			"comment": "{count} hozzászólás | {count} hozzászólás",
@@ -1256,18 +1256,18 @@
 			"doneAt": "Befejezve:"
 		},
 		"subscription": {
-			"subscribedTaskThroughProject": "A feladathoz tartozó projekt révén vagy feliratkozva erre a feladatra. Ha itt leiratkozol, az csak az erre a feladatra vonatkozó értesítéseket állítja le.",
+			"subscribedTicketThroughProject": "A feladathoz tartozó projekt révén vagy feliratkozva erre a feladatra. Ha itt leiratkozol, az csak az erre a feladatra vonatkozó értesítéseket állítja le.",
 			"subscribedProjectThroughParentProject": "Egy szülőprojekten keresztül vagy feliratkozva erre a projektre. Ha itt leiratkozol, megszűnnek az értesítések erről a projektről és mindenről, ami benne található.",
 			"subscribedProject": "Fel vagy iratkozva erre a projektre, értesítéseket fogsz kapni a változásokról.",
 			"notSubscribedProject": "Nem vagy feliratkozva erre a projektre, nem kapsz értesítést a változásokról.",
-			"subscribedTask": "Fel vagy iratkozva erre a feladatra, értesítéseket fogsz kapni a változásokról.",
-			"notSubscribedTask": "Nem vagy feliratkozva erre a feladatra, nem kapsz értesítést a változásokról.",
+			"subscribedTicket": "Fel vagy iratkozva erre a feladatra, értesítéseket fogsz kapni a változásokról.",
+			"notSubscribedTicket": "Nem vagy feliratkozva erre a feladatra, nem kapsz értesítést a változásokról.",
 			"subscribe": "Feliratkozás",
 			"unsubscribe": "Leiratkozás",
 			"subscribeSuccessProject": "Feliratkoztál a projektre",
 			"unsubscribeSuccessProject": "Leiratkoztál a projektről",
-			"subscribeSuccessTask": "Feliratkoztál a feladatra",
-			"unsubscribeSuccessTask": "Leiratkoztál a feladatról"
+			"subscribeSuccessTicket": "Feliratkoztál a feladatra",
+			"unsubscribeSuccessTicket": "Leiratkoztál a feladatról"
 		},
 		"attachment": {
 			"title": "Mellékletek",
@@ -1362,10 +1362,10 @@
 			"delete": "Feladatkapcsolat törlése",
 			"deleteText1": "Biztosan törli ezt a feladatkapcsolatot?",
 			"select": "Válasszon kapcsolattípust",
-			"taskRequired": "Kérlek, válassz egy feladatot, vagy írj be egy új feladatcímet!",
+			"ticketRequired": "Kérlek, válassz egy feladatot, vagy írj be egy új feladatcímet!",
 			"kinds": {
-				"subtask": "Részfeladat | Részfeladatok",
-				"parenttask": "Szülői feladat | Szülői feladatok",
+				"subticket": "Részfeladat | Részfeladatok",
+				"parentticket": "Szülői feladat | Szülői feladatok",
 				"related": "Kapcsolódó feladat | Kapcsolódó feladatok",
 				"duplicateof": "Duplikáltja ennek | Duplikáltjai ennek",
 				"duplicates": "Duplikáltak | Duplikáltak",
@@ -1501,7 +1501,7 @@
 		"toggleMenu": "Menü előhívása",
 		"quickSearch": "Kereső/gyorsműveleti sáv megnyitása",
 		"then": "azután",
-		"task": {
+		"ticket": {
 			"title": "Feladat oldal",
 			"done": "Feladat megjelölése készként / nem készként",
 			"doneAndBack": "Feladat befejezettnek jelölése és visszalépés",
@@ -1547,12 +1547,12 @@
 		},
 		"gantt": {
 			"title": "Gantt diagram",
-			"moveTaskLeft": "Feladat áthelyezése korábbi időpontra",
-			"moveTaskRight": "Feladat áthelyezése későbbi időpontra",
-			"expandTaskLeft": "Feladat kezdődátum kibővítése korábbra",
-			"expandTaskRight": "Feladat végdátum kibővítése későbbre",
-			"shrinkTaskLeft": "Feladat zsugorítása a kezdődátumtól",
-			"shrinkTaskRight": "Feladat zsugorítása a végdátumtól"
+			"moveTicketLeft": "Feladat áthelyezése korábbi időpontra",
+			"moveTicketRight": "Feladat áthelyezése későbbi időpontra",
+			"expandTicketLeft": "Feladat kezdődátum kibővítése korábbra",
+			"expandTicketRight": "Feladat végdátum kibővítése későbbre",
+			"shrinkTicketLeft": "Feladat zsugorítása a kezdődátumtól",
+			"shrinkTicketRight": "Feladat zsugorítása a végdátumtól"
 		}
 	},
 	"update": {
@@ -1605,26 +1605,26 @@
 		"commands": "Parancsok",
 		"placeholder": "Írjon be egy parancsot vagy keressen…",
 		"hint": "{project} egy projekten belülre szűkíti a keresést, {label} pedig címkére. Kombináld őket a kereséseddel, hogy adott projektben lévő, vagy címkével jelölt feladatokat kapj. {assignee} segítségével csapatokra szűrhetsz. Szám beírásával a feladatnézetben kiírt sorszámra vagy az URL-ben látható feladatazonosítóra keresel.",
-		"tasks": "Feladatok",
+		"tickets": "Feladatok",
 		"projects": "Projektek",
 		"teams": "Csapatok",
 		"labels": "Címkék",
 		"newProject": "Adja meg az új projekt címét…",
-		"newTask": "Adja meg az új feladat címét…",
+		"newTicket": "Adja meg az új feladat címét…",
 		"newTeam": "Adja meg az új csapat nevét…",
-		"createTask": "Feladat létrehozása az aktuális projektben ({title})",
+		"createTicket": "Feladat létrehozása az aktuális projektben ({title})",
 		"createProject": "Projekt létrehozása",
 		"removePrefillDescription": "Leírás eltávolítása",
 		"results": "Nincs találat | {count} találat | {count} találat",
 		"resultTypes": {
 			"command": "Parancs",
-			"task": "Feladat",
+			"ticket": "Feladat",
 			"project": "Projekt",
 			"team": "Csapat",
 			"label": "Címke"
 		},
 		"cmds": {
-			"newTask": "Új feladat",
+			"newTicket": "Új feladat",
 			"newProject": "Új projekt",
 			"newTeam": "Új csapat"
 		}
@@ -1778,8 +1778,8 @@
 		"editEntry": "Bejegyzés szerkesztése",
 		"commentLabel": "Komment",
 		"form": {
-			"task": "Feladat",
-			"taskSearch": "Feladat keresése…",
+			"ticket": "Feladat",
+			"ticketSearch": "Feladat keresése…",
 			"commentPlaceholder": "Min dolgoztál?",
 			"save": "Bejegyzés mentése",
 			"startTimer": "Időmérő elindítása",
@@ -1789,7 +1789,7 @@
 			"privateHint": "Projekt vagy feladat híján csak ezt a bejegyzést látod."
 		},
 		"list": {
-			"emptyTask": "Ehhez a feladathoz még nem lett idő rögzítve.",
+			"emptyTicket": "Ehhez a feladathoz még nem lett idő rögzítve.",
 			"emptyFiltered": "A kiválasztott szűrőkhöz nem lett idő rögzítve.",
 			"total": "Összesen",
 			"pageTotal": "Összesen ezen az oldalon",
@@ -1817,7 +1817,7 @@
 		"title": "Adminisztráció",
 		"labels": {
 			"users": "Felhasználók",
-			"tasks": "Feladatok"
+			"tickets": "Feladatok"
 		},
 		"overview": {
 			"shares": "Megosztások",
@@ -1917,13 +1917,13 @@
 		"restore": "Visszaállítás",
 		"deleteForever": "Végleges törlés",
 		"empty": "Szemetes ürítése",
-		"noTasks": "Nincs feladat a szemétben.",
+		"noTickets": "Nincs feladat a szemétben.",
 		"deletedBy": "{since} törölte {user}",
 		"deleted": "{since} törölve",
 		"daysLeft": "Ma végleg törlődik | {count} nap múlva végleg törlődik | {count} nap múlva végleg törlődik",
 		"deleteForeverModal": {
 			"header": "Feladat végleges törlése",
-			"text": "„{task}” végleges törlése, annak minden kommentjével, mellékletével, emlékeztetőjével, és kapcsolatával egyetemben. Az időbejegyzések a projektnél maradnak. Nem visszavonható!"
+			"text": "„{ticket}” végleges törlése, annak minden kommentjével, mellékletével, emlékeztetőjével, és kapcsolatával egyetemben. Az időbejegyzések a projektnél maradnak. Nem visszavonható!"
 		},
 		"emptyModal": {
 			"text": "Nincs törölhető feladat. | Véglegesen törölsz egy feladatot. Nem visszavonható! | Véglegesen törölsz {count} feladatot. Nem visszavonható!",
@@ -1931,13 +1931,13 @@
 			"includeOthers": "Töröld a mások által kukázott feladatokat is"
 		},
 		"open": "Szemetes",
-		"taskInTrash": "Ez a feladat {since} került a szemétbe.",
-		"taskInTrashBy": "Ez a feladat a szemétben van, {since} kukázta {user}.",
-		"taskInTrashTitle": "Feladat a szemétben",
+		"ticketInTrash": "Ez a feladat {since} került a szemétbe.",
+		"ticketInTrashBy": "Ez a feladat a szemétben van, {since} kukázta {user}.",
+		"ticketInTrashTitle": "Feladat a szemétben",
 		"inTrash": "Szemétben",
 		"daysLeftShort": "ma végleg törlődik | törlésig {count} nap | törlésig {count} nap",
 		"deletedByYou": "{since} kukáztad",
-		"taskInTrashByYou": "Ez a feladat a szemétben van, {since} kukáztad.",
+		"ticketInTrashByYou": "Ez a feladat a szemétben van, {since} kukáztad.",
 		"tabs": {
 			"label": "Szemét kategóriák"
 		},

@@ -59,7 +59,7 @@ func TestAPIToken(t *testing.T) {
 	t.Run("valid token", func(t *testing.T) {
 		e, err := setupTestEnv()
 		require.NoError(t, err)
-		req := httptest.NewRequest(http.MethodGet, "/api/v1/tasks", nil)
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/tickets", nil)
 		res := httptest.NewRecorder()
 		c := e.NewContext(req, res)
 		h := routes.SetupTokenMiddleware()(func(c *echo.Context) error {
@@ -79,7 +79,7 @@ func TestAPIToken(t *testing.T) {
 	t.Run("invalid token", func(t *testing.T) {
 		e, err := setupTestEnv()
 		require.NoError(t, err)
-		req := httptest.NewRequest(http.MethodGet, "/api/v1/tasks", nil)
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/tickets", nil)
 		res := httptest.NewRecorder()
 		c := e.NewContext(req, res)
 		h := routes.SetupTokenMiddleware()(func(c *echo.Context) error {
@@ -95,7 +95,7 @@ func TestAPIToken(t *testing.T) {
 		for _, short := range []string{"tk_", "tk_a", "tk_abc", "tk_1234567"} {
 			e, err := setupTestEnv()
 			require.NoError(t, err)
-			req := httptest.NewRequest(http.MethodGet, "/api/v1/tasks", nil)
+			req := httptest.NewRequest(http.MethodGet, "/api/v1/tickets", nil)
 			res := httptest.NewRecorder()
 			c := e.NewContext(req, res)
 			h := routes.SetupTokenMiddleware()(func(c *echo.Context) error {
@@ -111,7 +111,7 @@ func TestAPIToken(t *testing.T) {
 	t.Run("expired token", func(t *testing.T) {
 		e, err := setupTestEnv()
 		require.NoError(t, err)
-		req := httptest.NewRequest(http.MethodGet, "/api/v1/tasks", nil)
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/tickets", nil)
 		res := httptest.NewRecorder()
 		c := e.NewContext(req, res)
 		h := routes.SetupTokenMiddleware()(func(c *echo.Context) error {
@@ -141,7 +141,7 @@ func TestAPIToken(t *testing.T) {
 	t.Run("disabled user token rejected", func(t *testing.T) {
 		e, err := setupTestEnv()
 		require.NoError(t, err)
-		req := httptest.NewRequest(http.MethodGet, "/api/v1/tasks", nil)
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/tickets", nil)
 		res := httptest.NewRecorder()
 		c := e.NewContext(req, res)
 		h := routes.SetupTokenMiddleware()(func(c *echo.Context) error {
@@ -156,7 +156,7 @@ func TestAPIToken(t *testing.T) {
 	t.Run("locked user token rejected", func(t *testing.T) {
 		e, err := setupTestEnv()
 		require.NoError(t, err)
-		req := httptest.NewRequest(http.MethodGet, "/api/v1/tasks", nil)
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/tickets", nil)
 		res := httptest.NewRecorder()
 		c := e.NewContext(req, res)
 		h := routes.SetupTokenMiddleware()(func(c *echo.Context) error {
@@ -171,7 +171,7 @@ func TestAPIToken(t *testing.T) {
 	t.Run("jwt", func(t *testing.T) {
 		e, err := setupTestEnv()
 		require.NoError(t, err)
-		req := httptest.NewRequest(http.MethodGet, "/api/v1/tasks", nil)
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/tickets", nil)
 		res := httptest.NewRecorder()
 		c := e.NewContext(req, res)
 		h := routes.SetupTokenMiddleware()(func(c *echo.Context) error {
@@ -226,7 +226,7 @@ func TestAPITokenLinkShareCollision(t *testing.T) {
 		return jwt
 	}
 
-	const createBody = `{"title":"collision","permissions":{"tasks":["read_all"]},"expires_at":"2099-01-01T00:00:00Z"}`
+	const createBody = `{"title":"collision","permissions":{"tickets":["read_all"]},"expires_at":"2099-01-01T00:00:00Z"}`
 
 	t.Run("link share GET is forbidden and leaks no metadata", func(t *testing.T) {
 		e, err := setupTestEnv()
@@ -293,7 +293,7 @@ func TestAPITokenLinkShareCollision(t *testing.T) {
 			e, err := setupTestEnv()
 			require.NoError(t, err)
 			res := apiTokenReq(e, http.MethodPut, "/api/v1/tokens", userJWT(t, 21),
-				`{"title":"bot","owner_id":23,"permissions":{"tasks":["read_all"]},"expires_at":"2099-01-01T00:00:00Z"}`)
+				`{"title":"bot","owner_id":23,"permissions":{"tickets":["read_all"]},"expires_at":"2099-01-01T00:00:00Z"}`)
 			assert.Equal(t, http.StatusCreated, res.Code)
 
 			s := db.NewSession()
@@ -307,7 +307,7 @@ func TestAPITokenLinkShareCollision(t *testing.T) {
 			require.NoError(t, err)
 			// First create a bot-owned token, then delete it.
 			createRes := apiTokenReq(e, http.MethodPut, "/api/v1/tokens", userJWT(t, 21),
-				`{"title":"bot","owner_id":23,"permissions":{"tasks":["read_all"]},"expires_at":"2099-01-01T00:00:00Z"}`)
+				`{"title":"bot","owner_id":23,"permissions":{"tickets":["read_all"]},"expires_at":"2099-01-01T00:00:00Z"}`)
 			require.Equal(t, http.StatusCreated, createRes.Code)
 
 			botToken := &models.APIToken{}

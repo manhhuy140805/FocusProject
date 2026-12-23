@@ -57,16 +57,16 @@ func RegisterRoutes(dav, wellKnown *echo.Group) {
 		"PROPPATCH":        collectionPropPatch,
 		echo.REPORT:        collectionReport,
 	}, "/projects/:project", "/projects/:project/")
-	registerRoute(dav, taskMethodNotAllowed, map[string]echo.HandlerFunc{
-		http.MethodOptions: taskOptions,
-		http.MethodGet:     taskGet,
-		http.MethodHead:    taskGet,
-		http.MethodPut:     taskPut,
-		http.MethodDelete:  taskDelete,
-		echo.PROPFIND:      taskPropfind,
-		"PROPPATCH":        taskPropPatch,
-		echo.REPORT:        taskReport,
-	}, "/projects/:project/:task")
+	registerRoute(dav, ticketMethodNotAllowed, map[string]echo.HandlerFunc{
+		http.MethodOptions: ticketOptions,
+		http.MethodGet:     ticketGet,
+		http.MethodHead:    ticketGet,
+		http.MethodPut:     ticketPut,
+		http.MethodDelete:  ticketDelete,
+		echo.PROPFIND:      ticketPropfind,
+		"PROPPATCH":        ticketPropPatch,
+		echo.REPORT:        ticketReport,
+	}, "/projects/:project/:ticket")
 }
 
 // Apple clients append a slash, hence two paths; notAllowed is a group route as the router's own 405 skips BasicAuth.

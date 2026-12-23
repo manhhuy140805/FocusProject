@@ -391,7 +391,7 @@ function createQuickEntryWindow() {
 		frame: false,
 		transparent: true,
 		alwaysOnTop: true,
-		skipTaskbar: true,
+		skipTicketbar: true,
 		resizable: false,
 		show: false,
 		webPreferences: {
@@ -507,7 +507,7 @@ function setupTray() {
 			},
 		},
 		{
-			label: 'Quick Add Task',
+			label: 'Quick Add Ticket',
 			accelerator: currentShortcut || undefined,
 			click: () => showQuickEntry(),
 		},

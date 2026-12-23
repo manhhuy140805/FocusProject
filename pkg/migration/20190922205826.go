@@ -70,13 +70,13 @@ func init() {
 					&taskRelation20190922205826{
 						TaskID:       t.ID,
 						OtherTaskID:  t.ParentTaskID,
-						RelationKind: models.RelationKindParenttask,
+						RelationKind: models.RelationKindParentticket,
 						CreatedByID:  t.CreatedByID,
 					},
 					&taskRelation20190922205826{
 						TaskID:       t.ParentTaskID,
 						OtherTaskID:  t.ID,
-						RelationKind: models.RelationKindSubtask,
+						RelationKind: models.RelationKindSubticket,
 						CreatedByID:  t.CreatedByID,
 					})
 			}

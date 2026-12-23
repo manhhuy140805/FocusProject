@@ -704,7 +704,7 @@ func CreateParadeDBIndexes() error {
 	}
 	// ParadeDB only allows one bm25 index per table, so we create a single index covering both fields.
 	// Fast fields speed up scoring; no field boosting is configured, title and description weigh the same.
-	indexSQL := `CREATE INDEX IF NOT EXISTS idx_tasks_paradedb ON tasks USING bm25 (id, title, description, project_id, done) 
+	indexSQL := `CREATE INDEX IF NOT EXISTS idx_tickets_paradedb ON tickets USING bm25 (id, title, description, project_id, done) 
 	WITH (
 		key_field='id',
 		text_fields='{
@@ -719,7 +719,7 @@ func CreateParadeDBIndexes() error {
 		}'
 	)`
 	if _, err := x.Exec(indexSQL); err != nil {
-		return fmt.Errorf("could not ensure paradedb task index: %w", err)
+		return fmt.Errorf("could not ensure paradedb ticket index: %w", err)
 	}
 
 	// Create ParadeDB index for projects table

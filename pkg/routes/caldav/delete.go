@@ -25,7 +25,7 @@ import (
 	"github.com/labstack/echo/v5"
 )
 
-func deleteTask(c *echo.Context, u *user.User, t taskTarget) error {
+func deleteTicket(c *echo.Context, u *user.User, t ticketTarget) error {
 	err := caldavpkg.DeleteObject(c.Request().Context(), t.collection.calendar, u, t.uid, preconditionsOf(c.Request().Header))
 	if err != nil {
 		return err

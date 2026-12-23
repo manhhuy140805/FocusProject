@@ -65,7 +65,7 @@ func TestConvertWekanToVikunja(t *testing.T) {
 			},
 			{
 				ID:       "card3",
-				Title:    "Archived task",
+				Title:    "Archived ticket",
 				ListID:   "list1",
 				Sort:     2,
 				Archived: true,
@@ -96,49 +96,49 @@ func TestConvertWekanToVikunja(t *testing.T) {
 	assert.Equal(t, "To Do", project.Buckets[0].Title)
 	assert.Equal(t, "In Progress", project.Buckets[1].Title)
 
-	// Should have 3 tasks
-	require.Len(t, project.Tasks, 3)
+	// Should have 3 tickets
+	require.Len(t, project.Tickets, 3)
 
-	// Task 1: Fix login bug
-	task1 := project.Tasks[0]
-	assert.Equal(t, "Fix login bug", task1.Title)
-	assert.Contains(t, task1.Description, "The login page crashes")
-	assert.Equal(t, startDate, task1.StartDate)
-	assert.Equal(t, dueDate, task1.DueDate)
+	// Ticket 1: Fix login bug
+	ticket1 := project.Tickets[0]
+	assert.Equal(t, "Fix login bug", ticket1.Title)
+	assert.Contains(t, ticket1.Description, "The login page crashes")
+	assert.Equal(t, startDate, ticket1.StartDate)
+	assert.Equal(t, dueDate, ticket1.DueDate)
 	// Should be in bucket 1 (To Do)
-	assert.Equal(t, int64(1), task1.BucketID)
+	assert.Equal(t, int64(1), ticket1.BucketID)
 
-	// Labels on task 1
-	require.Len(t, task1.Labels, 1)
-	assert.Equal(t, "Bug", task1.Labels[0].Title)
-	assert.Equal(t, "eb4646", task1.Labels[0].HexColor) // red mapped
+	// Labels on ticket 1
+	require.Len(t, ticket1.Labels, 1)
+	assert.Equal(t, "Bug", ticket1.Labels[0].Title)
+	assert.Equal(t, "eb4646", ticket1.Labels[0].HexColor) // red mapped
 
-	// Checklist should be appended to description as HTML task list
-	assert.Contains(t, task1.Description, "Steps to reproduce")
-	assert.Contains(t, task1.Description, "Open browser")
-	assert.Contains(t, task1.Description, "Click login")
-	assert.Contains(t, task1.Description, `checked="checked"`) // first item is done
+	// Checklist should be appended to description as HTML ticket list
+	assert.Contains(t, ticket1.Description, "Steps to reproduce")
+	assert.Contains(t, ticket1.Description, "Open browser")
+	assert.Contains(t, ticket1.Description, "Click login")
+	assert.Contains(t, ticket1.Description, `checked="checked"`) // first item is done
 
-	// Comment on task 1 (markdown converted to HTML)
-	require.Len(t, task1.Comments, 1)
-	assert.Contains(t, task1.Comments[0].Comment, "This is urgent")
-	assert.Equal(t, commentDate, task1.Comments[0].Created)
+	// Comment on ticket 1 (markdown converted to HTML)
+	require.Len(t, ticket1.Comments, 1)
+	assert.Contains(t, ticket1.Comments[0].Comment, "This is urgent")
+	assert.Equal(t, commentDate, ticket1.Comments[0].Created)
 
-	// Task 2: Add dashboard
-	task2 := project.Tasks[1]
-	assert.Equal(t, "Add dashboard", task2.Title)
-	assert.Equal(t, int64(2), task2.BucketID) // In Progress
-	require.Len(t, task2.Labels, 2)
-	assert.Equal(t, "Feature", task2.Labels[0].Title)
-	assert.Equal(t, "3cb500", task2.Labels[0].HexColor) // green mapped
+	// Ticket 2: Add dashboard
+	ticket2 := project.Tickets[1]
+	assert.Equal(t, "Add dashboard", ticket2.Title)
+	assert.Equal(t, int64(2), ticket2.BucketID) // In Progress
+	require.Len(t, ticket2.Labels, 2)
+	assert.Equal(t, "Feature", ticket2.Labels[0].Title)
+	assert.Equal(t, "3cb500", ticket2.Labels[0].HexColor) // green mapped
 	// Label with empty name but color "blue" should still be created with the color name as title
-	assert.Equal(t, "blue", task2.Labels[1].Title)
+	assert.Equal(t, "blue", ticket2.Labels[1].Title)
 
-	// Task 3: Archived → done
-	task3 := project.Tasks[2]
-	assert.Equal(t, "Archived task", task3.Title)
-	assert.True(t, task3.Done)
-	assert.Equal(t, int64(1), task3.BucketID) // To Do
+	// Ticket 3: Archived → done
+	ticket3 := project.Tickets[2]
+	assert.Equal(t, "Archived ticket", ticket3.Title)
+	assert.True(t, ticket3.Done)
+	assert.Equal(t, int64(1), ticket3.BucketID) // To Do
 }
 
 func TestParseWekanJSON_ParsesAttachments(t *testing.T) {
@@ -178,18 +178,18 @@ func TestConvertWekanToVikunja_Attachments(t *testing.T) {
 
 	projects := convertWekanToVikunja(board)
 	require.Len(t, projects, 1)
-	require.Len(t, projects[0].Tasks, 1)
+	require.Len(t, projects[0].Tickets, 1)
 
-	task := projects[0].Tasks[0]
-	require.Len(t, task.Attachments, 2)
+	ticket := projects[0].Tickets[0]
+	require.Len(t, ticket.Attachments, 2)
 
-	assert.Equal(t, "hi.txt", task.Attachments[0].File.Name)
-	assert.Equal(t, "text/plain", task.Attachments[0].File.Mime)
-	assert.Equal(t, []byte("hello"), task.Attachments[0].File.FileContent)
-	assert.Equal(t, uint64(5), task.Attachments[0].File.Size)
+	assert.Equal(t, "hi.txt", ticket.Attachments[0].File.Name)
+	assert.Equal(t, "text/plain", ticket.Attachments[0].File.Mime)
+	assert.Equal(t, []byte("hello"), ticket.Attachments[0].File.FileContent)
+	assert.Equal(t, uint64(5), ticket.Attachments[0].File.Size)
 
-	assert.Equal(t, "w.txt", task.Attachments[1].File.Name)
-	assert.Equal(t, []byte("world"), task.Attachments[1].File.FileContent)
+	assert.Equal(t, "w.txt", ticket.Attachments[1].File.Name)
+	assert.Equal(t, []byte("world"), ticket.Attachments[1].File.FileContent)
 }
 
 func TestMigrateValidJSON(t *testing.T) {
@@ -198,7 +198,7 @@ func TestMigrateValidJSON(t *testing.T) {
 		"title": "Test Board",
 		"labels": [{"_id": "l1", "name": "Bug", "color": "red"}],
 		"lists": [{"_id": "list1", "title": "To Do", "sort": 1}],
-		"cards": [{"_id": "c1", "title": "Task 1", "listId": "list1", "sort": 1, "labelIds": ["l1"]}],
+		"cards": [{"_id": "c1", "title": "Ticket 1", "listId": "list1", "sort": 1, "labelIds": ["l1"]}],
 		"checklists": [],
 		"checklistItems": [],
 		"comments": []
@@ -213,7 +213,7 @@ func TestMigrateValidJSON(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "Test Board", board.Title)
 	require.Len(t, board.Cards, 1)
-	assert.Equal(t, "Task 1", board.Cards[0].Title)
+	assert.Equal(t, "Ticket 1", board.Cards[0].Title)
 }
 
 func TestParseWekanJSONInvalid(t *testing.T) {
@@ -241,7 +241,7 @@ func TestConvertWekanEmptyBoard(t *testing.T) {
 	result := convertWekanToVikunja(board)
 	require.Len(t, result, 1)
 	assert.Equal(t, "Empty Board", result[0].Title)
-	assert.Empty(t, result[0].Tasks)
+	assert.Empty(t, result[0].Tickets)
 	assert.Empty(t, result[0].Buckets)
 }
 
@@ -259,9 +259,9 @@ func TestConvertWekanCardWithoutList(t *testing.T) {
 	result := convertWekanToVikunja(board)
 	require.Len(t, result, 1)
 	// Orphan card should still be created, just with bucket ID 0
-	require.Len(t, result[0].Tasks, 2)
-	assert.Equal(t, int64(0), result[0].Tasks[0].BucketID)
-	assert.Equal(t, int64(1), result[0].Tasks[1].BucketID)
+	require.Len(t, result[0].Tickets, 2)
+	assert.Equal(t, int64(0), result[0].Tickets[0].BucketID)
+	assert.Equal(t, int64(1), result[0].Tickets[1].BucketID)
 }
 
 func TestConvertWekanLabelColorMapping(t *testing.T) {
@@ -274,12 +274,12 @@ func TestConvertWekanLabelColorMapping(t *testing.T) {
 		},
 		Lists: []wekanList{{ID: "list1", Title: "List", Sort: 1}},
 		Cards: []wekanCard{
-			{ID: "c1", Title: "Task", ListID: "list1", LabelIDs: []string{"l1", "l2", "l3"}, Sort: 1},
+			{ID: "c1", Title: "Ticket", ListID: "list1", LabelIDs: []string{"l1", "l2", "l3"}, Sort: 1},
 		},
 	}
 
 	result := convertWekanToVikunja(board)
-	labels := result[0].Tasks[0].Labels
+	labels := result[0].Tickets[0].Labels
 	require.Len(t, labels, 3)
 	assert.Equal(t, "eb4646", labels[0].HexColor) // red
 	assert.Equal(t, "3cb500", labels[1].HexColor) // green
@@ -290,7 +290,7 @@ func TestConvertWekanMultipleChecklists(t *testing.T) {
 	board := &wekanBoard{
 		Title: "Board",
 		Lists: []wekanList{{ID: "list1", Title: "List", Sort: 1}},
-		Cards: []wekanCard{{ID: "c1", Title: "Task", ListID: "list1", Sort: 1}},
+		Cards: []wekanCard{{ID: "c1", Title: "Ticket", ListID: "list1", Sort: 1}},
 		Checklists: []wekanChecklist{
 			{ID: "cl1", CardID: "c1", Title: "Checklist A", Sort: 1},
 			{ID: "cl2", CardID: "c1", Title: "Checklist B", Sort: 2},
@@ -302,7 +302,7 @@ func TestConvertWekanMultipleChecklists(t *testing.T) {
 	}
 
 	result := convertWekanToVikunja(board)
-	desc := result[0].Tasks[0].Description
+	desc := result[0].Tickets[0].Description
 	assert.Contains(t, desc, "Checklist A")
 	assert.Contains(t, desc, "Checklist B")
 	assert.Contains(t, desc, "Item A1")
@@ -313,7 +313,7 @@ func TestConvertWekanChecklistEscapesTitles(t *testing.T) {
 	board := &wekanBoard{
 		Title:      "Board",
 		Lists:      []wekanList{{ID: "list1", Title: "List", Sort: 1}},
-		Cards:      []wekanCard{{ID: "c1", Title: "Task", ListID: "list1", Sort: 1}},
+		Cards:      []wekanCard{{ID: "c1", Title: "Ticket", ListID: "list1", Sort: 1}},
 		Checklists: []wekanChecklist{{ID: "cl1", CardID: "c1", Title: "A < B & C", Sort: 1}},
 		ChecklistItems: []wekanChecklistItem{
 			{ID: "i1", ChecklistID: "cl1", CardID: "c1", Title: "<b>x</b> & y", Sort: 1},
@@ -321,7 +321,7 @@ func TestConvertWekanChecklistEscapesTitles(t *testing.T) {
 	}
 
 	result := convertWekanToVikunja(board)
-	desc := result[0].Tasks[0].Description
+	desc := result[0].Tickets[0].Description
 	assert.Contains(t, desc, "<h2> A &lt; B &amp; C</h2>")
 	assert.Contains(t, desc, "<p>&lt;b&gt;x&lt;/b&gt; &amp; y</p>")
 }
@@ -334,7 +334,7 @@ func TestParseWekanUnsupportedFieldsIgnored(t *testing.T) {
 		"title": "Board With Extras",
 		"labels": [],
 		"lists": [{"_id": "list1", "title": "List", "sort": 1}],
-		"cards": [{"_id": "c1", "title": "Task", "listId": "list1", "sort": 1}],
+		"cards": [{"_id": "c1", "title": "Ticket", "listId": "list1", "sort": 1}],
 		"checklists": [],
 		"checklistItems": [],
 		"comments": [],
@@ -350,13 +350,13 @@ func TestParseWekanUnsupportedFieldsIgnored(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "Board With Extras", board.Title)
 	require.Len(t, board.Cards, 1)
-	assert.Equal(t, "Task", board.Cards[0].Title)
+	assert.Equal(t, "Ticket", board.Cards[0].Title)
 
 	// Conversion should also work fine
 	result := convertWekanToVikunja(board)
 	require.Len(t, result, 1)
 	assert.Equal(t, "Board With Extras", result[0].Title)
-	require.Len(t, result[0].Tasks, 1)
+	require.Len(t, result[0].Tickets, 1)
 }
 
 func TestConvertWekanFromFixtureFile(t *testing.T) {
@@ -378,26 +378,26 @@ func TestConvertWekanFromFixtureFile(t *testing.T) {
 	assert.Equal(t, "In Progress", project.Buckets[1].Title)
 	assert.Equal(t, "Done", project.Buckets[2].Title)
 
-	require.Len(t, project.Tasks, 3)
+	require.Len(t, project.Tickets, 3)
 
 	// Card 1 - has labels, checklist, comment, dates
-	task1 := project.Tasks[0]
-	assert.Equal(t, "Fix authentication flow", task1.Title)
-	assert.Contains(t, task1.Description, "Users are getting logged out")
-	assert.Contains(t, task1.Description, "Steps")
-	assert.Contains(t, task1.Description, "Reproduce the issue")
-	require.Len(t, task1.Labels, 2)
-	require.Len(t, task1.Comments, 1)
-	assert.False(t, task1.Done)
+	ticket1 := project.Tickets[0]
+	assert.Equal(t, "Fix authentication flow", ticket1.Title)
+	assert.Contains(t, ticket1.Description, "Users are getting logged out")
+	assert.Contains(t, ticket1.Description, "Steps")
+	assert.Contains(t, ticket1.Description, "Reproduce the issue")
+	require.Len(t, ticket1.Labels, 2)
+	require.Len(t, ticket1.Comments, 1)
+	assert.False(t, ticket1.Done)
 
 	// Attachment on card 1
-	require.Len(t, task1.Attachments, 1)
-	assert.Equal(t, "note.txt", task1.Attachments[0].File.Name)
-	assert.Equal(t, "text/plain", task1.Attachments[0].File.Mime)
-	assert.Equal(t, []byte("hello wekan"), task1.Attachments[0].File.FileContent)
+	require.Len(t, ticket1.Attachments, 1)
+	assert.Equal(t, "note.txt", ticket1.Attachments[0].File.Name)
+	assert.Equal(t, "text/plain", ticket1.Attachments[0].File.Mime)
+	assert.Equal(t, []byte("hello wekan"), ticket1.Attachments[0].File.FileContent)
 
 	// Card 3 - archived
-	task3 := project.Tasks[2]
-	assert.Equal(t, "Update README", task3.Title)
-	assert.True(t, task3.Done)
+	ticket3 := project.Tickets[2]
+	assert.Equal(t, "Update README", ticket3.Title)
+	assert.True(t, ticket3.Done)
 }

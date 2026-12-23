@@ -1,7 +1,7 @@
 <template>
 	<Modal
 		:enabled="active"
-		:overflow="isNewTaskCommand"
+		:overflow="isNewTicketCommand"
 		variant="top"
 		:aria-label="$t('quickActions.title')"
 		@close="closeQuickActions"
@@ -43,7 +43,7 @@
 					@keydown.prevent.esc="closeQuickActions"
 				>
 				<QuickAddMagic
-					v-if="isNewTaskCommand"
+					v-if="isNewTicketCommand"
 				/>
 				<BaseButton
 					:aria-label="$t('misc.closeQuickActions')"
@@ -74,7 +74,7 @@
 			</div>
 
 			<div
-				v-if="isNewTaskCommand && prefillDescription !== null"
+				v-if="isNewTicketCommand && prefillDescription !== null"
 				class="prefill-description"
 			>
 				<Icon icon="link" />
@@ -89,7 +89,7 @@
 			</div>
 
 			<div
-				v-if="hintText !== '' && !isNewTaskCommand"
+				v-if="hintText !== '' && !isNewTicketCommand"
 				class="help quick-actions-hint"
 			>
 				{{ hintText }}
@@ -141,15 +141,15 @@
 							<template v-if="r.type === ACTION_TYPE.LABELS">
 								<XLabel :label="i" />
 							</template>
-							<template v-else-if="r.type === ACTION_TYPE.TASK">
-								<SingleTaskInlineReadonly
-									:task="i as ITask"
+							<template v-else-if="r.type === ACTION_TYPE.TICKET">
+								<SingleTicketInlineReadonly
+									:ticket="i as ITicket"
 									:show-project="true"
 								/>
 								<span
 									v-if="isDone(i)"
 									class="is-sr-only"
-								>{{ $t('task.attributes.done') }}</span>
+								>{{ $t('ticket.attributes.done') }}</span>
 							</template>
 							<template v-else-if="r.type === ACTION_TYPE.CMD">
 								<Icon
@@ -211,23 +211,23 @@ import {type ComponentPublicInstance, computed, ref, watch, watchEffect, onBefor
 import {useQuickAddMode} from '@/composables/useQuickAddMode'
 import {useI18n} from 'vue-i18n'
 import {useRouter} from 'vue-router'
-import {parseTaskAddress, taskRoute} from '@/helpers/task'
+import {parseTicketAddress, ticketRoute} from '@/helpers/ticket'
 
-import {useTasks} from '@/composables/useTasks'
+import {useTickets} from '@/composables/useTickets'
 import {useQueries, useQuery} from '@tanstack/vue-query'
 import {teamSearchQuery, useCreateTeamMutation} from '@/client/queries/teams'
 import type {Team as ITeam} from '@/client/generated'
 import {refDebounced} from '@vueuse/core'
 
 import BaseButton from '@/components/base/BaseButton.vue'
-import QuickAddMagic from '@/components/tasks/partials/QuickAddMagic.vue'
-import XLabel from '@/components/tasks/partials/Label.vue'
-import SingleTaskInlineReadonly from '@/components/tasks/partials/SingleTaskInlineReadonly.vue'
+import QuickAddMagic from '@/components/tickets/partials/QuickAddMagic.vue'
+import XLabel from '@/components/tickets/partials/Label.vue'
+import SingleTicketInlineReadonly from '@/components/tickets/partials/SingleTicketInlineReadonly.vue'
 
 import {useBaseStore} from '@/stores/base'
 import {useProjects} from '@/composables/useProjects'
 import {useCurrentProject} from '@/composables/useCurrentProject'
-import {useQuickAddTask} from '@/composables/useQuickAddTask'
+import {useQuickAddTicket} from '@/composables/useQuickAddTicket'
 import {useAuthStore} from '@/stores/auth'
 import {useConfigStore} from '@/stores/config'
 import {useColorScheme} from '@/composables/useColorScheme'
@@ -237,12 +237,12 @@ import {PRO_FEATURE} from '@/constants/proFeatures'
 import {quickAddPrefillDescription, type QuickAddPrefill} from '@/helpers/quickAddPrefill'
 
 import {getHistory} from '@/modules/projectHistory'
-import {parseTaskText, PREFIXES, PrefixMode} from '@/modules/quickAddMagic'
+import {parseTicketText, PREFIXES, PrefixMode} from '@/modules/quickAddMagic'
 import {success} from '@/message'
 
-import type {Task as ITask, Label} from '@/client/generated'
+import type {Ticket as ITicket, Label} from '@/client/generated'
 import type {IconProp} from '@fortawesome/fontawesome-svg-core'
-import {taskByIndexQuery, type TaskFilterParams} from '@/client/queries/tasks'
+import {ticketByIndexQuery, type TicketFilterParams} from '@/client/queries/tickets'
 import {
 	createProjectDraft,
 	isSavedFilterProject,
@@ -258,25 +258,25 @@ const projectList = useProjects()
 const createProjectMutation = useCreateProjectMutation()
 const {currentProject: selectedProject} = useCurrentProject()
 const {filterLabelsByQuery, getLabelsByExactTitles} = useLabels()
-const {createNewTask} = useQuickAddTask()
+const {createNewTicket} = useQuickAddTicket()
 const authStore = useAuthStore()
 const configStore = useConfigStore()
 const {store: colorScheme, setColorScheme} = useColorScheme()
 
 const {isQuickAddMode} = useQuickAddMode()
 
-type QuickActionItem = Command | ITask | ProjectResponse | (ITeam & {title: string}) | Label
+type QuickActionItem = Command | ITicket | ProjectResponse | (ITeam & {title: string}) | Label
 
 enum ACTION_TYPE {
 	CMD = 'cmd',
-	TASK = 'task',
+	TICKET = 'ticket',
 	PROJECT = 'project',
 	TEAM = 'team',
 	LABELS = 'labels',
 }
 
 enum COMMAND_TYPE {
-	NEW_TASK = 'newTask',
+	NEW_TICKET = 'newTicket',
 	NEW_PROJECT = 'newProject',
 	NEW_TEAM = 'newTeam',
 	NAVIGATE = 'navigate',
@@ -285,7 +285,7 @@ enum COMMAND_TYPE {
 
 enum SEARCH_MODE {
 	ALL = 'all',
-	TASKS = 'tasks',
+	TICKETS = 'tickets',
 	PROJECTS = 'projects',
 	TEAMS = 'teams',
 }
@@ -295,13 +295,13 @@ const selectedCmd = ref<Command | null>(null)
 const prefillDescription = ref<Pick<QuickAddPrefill, 'url' | 'description'> | null>(null)
 const activeFilter = ref<SEARCH_MODE>(SEARCH_MODE.ALL)
 
-const taskSearchParams = ref<TaskFilterParams | null>(null)
-const taskQuery = useTasks(
-	() => ({params: taskSearchParams.value ?? {}}),
-	{enabled: () => taskSearchParams.value !== null},
+const ticketSearchParams = ref<TicketFilterParams | null>(null)
+const ticketQuery = useTickets(
+	() => ({params: ticketSearchParams.value ?? {}}),
+	{enabled: () => ticketSearchParams.value !== null},
 )
-const foundTasks = computed(() => taskSearchParams.value
-	? taskQuery.tasks.value
+const foundTickets = computed(() => ticketSearchParams.value
+	? ticketQuery.tickets.value
 	: [])
 
 const createTeamMutation = useCreateTeamMutation()
@@ -312,18 +312,18 @@ const active = computed(() => baseStore.quickActionsActive)
 // by-index endpoint, so the exact ticket can be opened even though the text
 // search would never find the identifier inside a title.
 const ticketAddress = computed(() => {
-	const address = parseTaskAddress(query.value.trim())
+	const address = parseTicketAddress(query.value.trim())
 	return address?.kind === 'code' ? address : null
 })
-const ticketTaskQuery = useQuery(computed(() => ({
-	...taskByIndexQuery(
+const ticketTicketQuery = useQuery(computed(() => ({
+	...ticketByIndexQuery(
 		ticketAddress.value?.projectKey ?? '',
 		ticketAddress.value?.index ?? 0,
 	),
 	enabled: active.value && ticketAddress.value !== null && selectedCmd.value === null,
 	meta: {handlesError: true},
 })))
-const foundTicketTask = computed(() => ticketTaskQuery.data.value ?? null)
+const foundTicketTicket = computed(() => ticketTicketQuery.data.value ?? null)
 
 
 watchEffect(() => {
@@ -393,7 +393,7 @@ interface Result {
 
 const commandGroups = computed<Result[]>(() => {
 	const createTypes: COMMAND_TYPE[] = [
-		COMMAND_TYPE.NEW_TASK,
+		COMMAND_TYPE.NEW_TICKET,
 		COMMAND_TYPE.NEW_PROJECT,
 		COMMAND_TYPE.NEW_TEAM,
 	]
@@ -430,10 +430,10 @@ const results = computed<Result[]>(() => {
 			items: foundProjects.value,
 		},
 		{
-			type: ACTION_TYPE.TASK,
-			title: t('quickActions.tasks'),
-			typeLabel: t('quickActions.resultTypes.task'),
-			items: foundTicketTask.value ? [foundTicketTask.value, ...foundTasks.value] : foundTasks.value,
+			type: ACTION_TYPE.TICKET,
+			title: t('quickActions.tickets'),
+			typeLabel: t('quickActions.resultTypes.ticket'),
+			items: foundTicketTicket.value ? [foundTicketTicket.value, ...foundTickets.value] : foundTickets.value,
 		},
 		{
 			type: ACTION_TYPE.LABELS,
@@ -452,8 +452,8 @@ const results = computed<Result[]>(() => {
 
 const visibleResults = computed<Result[]>(() => results.value.filter((group) => {
 	switch (activeFilter.value) {
-		case SEARCH_MODE.TASKS:
-			return group.type === ACTION_TYPE.TASK
+		case SEARCH_MODE.TICKETS:
+			return group.type === ACTION_TYPE.TICKET
 		case SEARCH_MODE.PROJECTS:
 			return group.type === ACTION_TYPE.PROJECT
 		case SEARCH_MODE.TEAMS:
@@ -468,7 +468,7 @@ function isDone(item: QuickActionItem): boolean {
 }
 
 type CreateCommandType =
-	| COMMAND_TYPE.NEW_TASK
+	| COMMAND_TYPE.NEW_TICKET
 	| COMMAND_TYPE.NEW_PROJECT
 	| COMMAND_TYPE.NEW_TEAM
 
@@ -482,12 +482,12 @@ interface Command {
 }
 
 const commands = computed<Record<CreateCommandType, Command>>(() => ({
-	newTask: {
-		type: COMMAND_TYPE.NEW_TASK,
-		title: t('quickActions.cmds.newTask'),
-		placeholder: t('quickActions.newTask'),
-		icon: 'tasks',
-		action: newTask,
+	newTicket: {
+		type: COMMAND_TYPE.NEW_TICKET,
+		title: t('quickActions.cmds.newTicket'),
+		placeholder: t('quickActions.newTicket'),
+		icon: 'tickets',
+		action: newTicket,
 	},
 	newProject: {
 		type: COMMAND_TYPE.NEW_PROJECT,
@@ -530,7 +530,7 @@ const navCommands = computed<Command[]>(() => {
 			type: COMMAND_TYPE.NAVIGATE,
 			title: t('quickActions.cmds.navigateUpcoming'),
 			icon: 'calendar-alt',
-			action: () => navigateTo('tasks.range'),
+			action: () => navigateTo('tickets.range'),
 		},
 		{
 			type: COMMAND_TYPE.NAVIGATE,
@@ -585,7 +585,7 @@ function isActiveCommand(cmd: Command): boolean {
 
 const filterChips = computed<{mode: SEARCH_MODE, label: string}[]>(() => [
 	{mode: SEARCH_MODE.ALL, label: t('quickActions.filters.all')},
-	{mode: SEARCH_MODE.TASKS, label: t('quickActions.filters.tasks')},
+	{mode: SEARCH_MODE.TICKETS, label: t('quickActions.filters.tickets')},
 	{mode: SEARCH_MODE.PROJECTS, label: t('quickActions.filters.projects')},
 	{mode: SEARCH_MODE.TEAMS, label: t('quickActions.filters.teams')},
 ])
@@ -604,7 +604,7 @@ watch(active, isActive => {
 	if (!isActive || prefill === null) {
 		return
 	}
-	selectedCmd.value = commands.value.newTask
+	selectedCmd.value = commands.value.newTicket
 	// Quoted so quick add magic leaves a page title like "Plan for tomorrow" alone.
 	query.value = prefill.title === '' ? '' : `"${prefill.title}"`
 	prefillDescription.value = prefill.url === '' && prefill.description === '' ? null : {url: prefill.url, description: prefill.description}
@@ -633,8 +633,8 @@ const searchSummary = computed(() => {
 const hintText = computed(() => {
 	if (selectedCmd.value !== null && currentProject.value !== null) {
 		switch (selectedCmd.value.type) {
-			case COMMAND_TYPE.NEW_TASK:
-				return t('quickActions.createTask', {
+			case COMMAND_TYPE.NEW_TICKET:
+				return t('quickActions.createTicket', {
 					title: currentProject.value.title,
 				})
 			case COMMAND_TYPE.NEW_PROJECT:
@@ -648,7 +648,7 @@ const hintText = computed(() => {
 
 const availableCmds = computed(() => {
 	const createCommands = [
-		commands.value.newTask,
+		commands.value.newTicket,
 		commands.value.newProject,
 		commands.value.newTeam,
 	]
@@ -664,7 +664,7 @@ const availableCmds = computed(() => {
 	]
 })
 
-const parsedQuery = computed(() => parseTaskText(query.value, authStore.settings.frontend_settings.quick_add_magic_mode))
+const parsedQuery = computed(() => parseTicketText(query.value, authStore.settings.frontend_settings.quick_add_magic_mode))
 
 const searchMode = computed(() => {
 	if (query.value === '') {
@@ -673,7 +673,7 @@ const searchMode = computed(() => {
 
 	const {text, project, labels, assignees} = parsedQuery.value
 	if (assignees.length === 0 && text !== '') {
-		return SEARCH_MODE.TASKS
+		return SEARCH_MODE.TICKETS
 	}
 
 	if (
@@ -697,20 +697,20 @@ const searchMode = computed(() => {
 	return SEARCH_MODE.ALL
 })
 
-const isNewTaskCommand = computed(() => (
+const isNewTicketCommand = computed(() => (
 	selectedCmd.value !== null &&
-	selectedCmd.value.type === COMMAND_TYPE.NEW_TASK
+	selectedCmd.value.type === COMMAND_TYPE.NEW_TICKET
 ))
 
-const taskSearchTimeout = ref<ReturnType<typeof setTimeout> | null>(null)
+const ticketSearchTimeout = ref<ReturnType<typeof setTimeout> | null>(null)
 
-function searchTasks() {
+function searchTickets() {
 	if (
 		searchMode.value !== SEARCH_MODE.ALL &&
-		searchMode.value !== SEARCH_MODE.TASKS &&
+		searchMode.value !== SEARCH_MODE.TICKETS &&
 		searchMode.value !== SEARCH_MODE.PROJECTS
 	) {
-		taskSearchParams.value = null
+		ticketSearchParams.value = null
 		return
 	}
 
@@ -718,9 +718,9 @@ function searchTasks() {
 		return
 	}
 
-	if (taskSearchTimeout.value !== null) {
-		clearTimeout(taskSearchTimeout.value)
-		taskSearchTimeout.value = null
+	if (ticketSearchTimeout.value !== null) {
+		clearTimeout(ticketSearchTimeout.value)
+		ticketSearchTimeout.value = null
 	}
 
 	const {text, project: projectName, labels} = parsedQuery.value
@@ -743,16 +743,16 @@ function searchTasks() {
 		}
 	}
 
-	const params: Partial<TaskFilterParams> = {
+	const params: Partial<TicketFilterParams> = {
 		q: text,
-		// undone tasks first, most relevant first within each group (relevance is
+		// undone tickets first, most relevant first within each group (relevance is
 		// only honored on backends that can score the search, see the API docs)
 		sort_by: ['done', 'relevance'],
 		filter,
 	}
 
-	taskSearchTimeout.value = setTimeout(async () => {
-		taskSearchParams.value = params
+	ticketSearchTimeout.value = setTimeout(async () => {
+		ticketSearchParams.value = params
 	}, 150)
 }
 
@@ -765,8 +765,8 @@ const teamQueries = useQueries({
 const foundTeams = computed(() => teamQueries.value.flatMap(result => result.data ?? []).map(team => ({...team, title: team.name ?? ''})))
 const teamSearchLoading = computed(() => teamQueries.value.some(result => result.isFetching))
 const loading = useDelayedLoading(() =>
-	taskQuery.isFetching.value ||
-	ticketTaskQuery.isFetching.value ||
+	ticketQuery.isFetching.value ||
+	ticketTicketQuery.isFetching.value ||
 	projectList.isLoading ||
 	teamSearchLoading.value || createTeamMutation.isPending.value,
 )
@@ -779,7 +779,7 @@ function updateQuery(event: Event) {
 }
 
 function search() {
-	searchTasks()
+	searchTickets()
 }
 
 const searchInput = ref<HTMLElement | null>(null)
@@ -787,7 +787,7 @@ const searchInput = ref<HTMLElement | null>(null)
 watchEffect(() => {
 	if (active.value) {
 		if (isQuickAddMode) {
-			selectedCmd.value = commands.value.newTask
+			selectedCmd.value = commands.value.newTicket
 		}
 
 		// The input may not be focusable yet due to:
@@ -855,14 +855,14 @@ async function doAction(type: ACTION_TYPE, item: QuickActionItem) {
 				})
 			}
 			break
-		case ACTION_TYPE.TASK:
+		case ACTION_TYPE.TICKET:
 			if (isQuickAddMode) {
-				const channel = new BroadcastChannel('vikunja-task-updates')
-				channel.postMessage({type: 'task-created-open', taskId: (item as ITask).id})
+				const channel = new BroadcastChannel('vikunja-ticket-updates')
+				channel.postMessage({type: 'ticket-created-open', ticketId: (item as ITicket).id})
 				channel.close()
 				window.quickEntry?.showMainWindow()
 			} else {
-				await router.push(taskRoute(item as ITask))
+				await router.push(ticketRoute(item as ITicket))
 			}
 			closeQuickActions()
 			break
@@ -878,7 +878,7 @@ async function doAction(type: ACTION_TYPE, item: QuickActionItem) {
 		case ACTION_TYPE.CMD: {
 			const cmd = item as Command
 			if (
-				cmd.type !== COMMAND_TYPE.NEW_TASK &&
+				cmd.type !== COMMAND_TYPE.NEW_TICKET &&
 				cmd.type !== COMMAND_TYPE.NEW_PROJECT &&
 				cmd.type !== COMMAND_TYPE.NEW_TEAM
 			) {
@@ -899,16 +899,16 @@ async function doAction(type: ACTION_TYPE, item: QuickActionItem) {
 				query.value = '*' + title
 			}
 			searchInput.value?.focus()
-			searchTasks()
+			searchTickets()
 			break
 		}
 	}
 }
 
-let openTaskAfterCreate = false
+let openTicketAfterCreate = false
 
 function onEnter(event: KeyboardEvent) {
-	openTaskAfterCreate = event.ctrlKey || event.metaKey
+	openTicketAfterCreate = event.ctrlKey || event.metaKey
 	doCmd()
 }
 
@@ -916,12 +916,12 @@ async function doCmd() {
 	if (selectedCmd.value === null && visibleResults.value.length === 1 && visibleResults.value[0].items.length === 1) {
 		const result = visibleResults.value[0]
 		doAction(result.type, result.items[0])
-		openTaskAfterCreate = false
+		openTicketAfterCreate = false
 		return
 	}
 
 	if (selectedCmd.value === null || query.value === '') {
-		openTaskAfterCreate = false
+		openTicketAfterCreate = false
 		return
 	}
 
@@ -931,12 +931,12 @@ async function doCmd() {
 	await selectedCmd.value.action()
 }
 
-async function newTask() {
+async function newTicket() {
 	if (!isQuickAddMode) {
 		// The global quick actions shortcut is the entry point for the full
 		// create-work-item modal; only the Electron quick-add window keeps the
 		// one-line inline create.
-		baseStore.setCreateTaskActive(true, {
+		baseStore.setCreateTicketActive(true, {
 			title: query.value,
 			url: prefillDescription.value?.url ?? '',
 			description: prefillDescription.value?.description ?? '',
@@ -949,24 +949,24 @@ async function newTask() {
 	if (currentProject.value?.id && currentProject.value.id > 0) {
 		projectId = currentProject.value.id
 	}
-	const task = await createNewTask({
+	const ticket = await createNewTicket({
 		title: query.value,
 		project_id: projectId,
 		description: prefillDescription.value === null ? undefined : quickAddPrefillDescription(prefillDescription.value),
 	})
-	success({message: t('task.createSuccess')})
+	success({message: t('ticket.createSuccess')})
 
-	const channel = new BroadcastChannel('vikunja-task-updates')
-	const type = openTaskAfterCreate ? 'task-created-open' : 'task-created'
-	channel.postMessage({type, taskId: task.id})
+	const channel = new BroadcastChannel('vikunja-ticket-updates')
+	const type = openTicketAfterCreate ? 'ticket-created-open' : 'ticket-created'
+	channel.postMessage({type, ticketId: ticket.id})
 	channel.close()
 
-	if (openTaskAfterCreate) {
+	if (openTicketAfterCreate) {
 		window.quickEntry?.showMainWindow()
 	}
 
 	closeQuickActions()
-	openTaskAfterCreate = false
+	openTicketAfterCreate = false
 }
 
 async function newProject() {
@@ -1322,13 +1322,13 @@ onBeforeUnmount(() => {
 	padding: .625rem var(--space-4);
 	cursor: pointer;
 
-	// Task results are chip cards: the chip itself (SingleTaskInlineReadonly)
+	// Ticket results are chip cards: the chip itself (SingleTicketInlineReadonly)
 	// carries the border and the row only frames it.
-	&:has(.task) {
+	&:has(.ticket) {
 		padding-block: .375rem;
 		padding-inline: var(--space-3);
 
-		:deep(.task) {
+		:deep(.ticket) {
 			inline-size: 100%;
 			border: 1px solid var(--border-subtle);
 			border-radius: var(--radius-md);
@@ -1336,9 +1336,9 @@ onBeforeUnmount(() => {
 			transition: border-color var(--transition-fast, 120ms ease);
 		}
 
-		&:hover :deep(.task),
-		&:focus :deep(.task),
-		&[aria-current='true'] :deep(.task) {
+		&:hover :deep(.ticket),
+		&:focus :deep(.ticket),
+		&[aria-current='true'] :deep(.ticket) {
 			border-color: color-mix(in srgb, var(--accent-primary) 35%, transparent);
 		}
 	}

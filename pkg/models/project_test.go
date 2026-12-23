@@ -818,7 +818,7 @@ func TestProject_Delete(t *testing.T) {
 		_, err := GetProjectSimpleByID(s2, 12)
 		assert.True(t, IsErrProjectDoesNotExist(err))
 	})
-	t.Run("keeps tasks and the project's data", func(t *testing.T) {
+	t.Run("keeps tickets and the project's data", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
 		defer s.Close()
@@ -826,12 +826,12 @@ func TestProject_Delete(t *testing.T) {
 		require.NoError(t, (&Project{ID: 1}).Delete(s, &user.User{ID: 1}))
 		require.NoError(t, s.Commit())
 
-		db.AssertExists(t, "tasks", map[string]interface{}{
+		db.AssertExists(t, "tickets", map[string]interface{}{
 			"id":         1,
 			"deleted_at": nil,
 		}, false)
 		db.AssertExists(t, "project_views", map[string]interface{}{"project_id": 1}, false)
-		db.AssertExists(t, "project_task_counters", map[string]interface{}{"project_id": 1}, false)
+		db.AssertExists(t, "project_ticket_counters", map[string]interface{}{"project_id": 1}, false)
 	})
 	t.Run("default project of the same user", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
@@ -879,11 +879,11 @@ func TestHardDeleteProject(t *testing.T) {
 		db.AssertMissing(t, "projects", map[string]interface{}{
 			"id": 1,
 		})
-		// AssertMissing queries raw, so this also covers the soft-deleted task 51
-		db.AssertMissing(t, "tasks", map[string]interface{}{
+		// AssertMissing queries raw, so this also covers the soft-deleted ticket 51
+		db.AssertMissing(t, "tickets", map[string]interface{}{
 			"project_id": 1,
 		})
-		db.AssertMissing(t, "project_task_counters", map[string]interface{}{
+		db.AssertMissing(t, "project_ticket_counters", map[string]interface{}{
 			"project_id": 1,
 		})
 		for _, id := range []int64{
@@ -893,7 +893,7 @@ func TestHardDeleteProject(t *testing.T) {
 		} {
 			db.AssertExists(t, "time_entries", map[string]interface{}{
 				"id":         id,
-				"task_id":    0,
+				"ticket_id":  0,
 				"project_id": 0,
 			}, false)
 		}
@@ -904,21 +904,21 @@ func TestHardDeleteProject(t *testing.T) {
 		defer s.Close()
 
 		_, err := s.Insert(
-			&TaskIndexAlias{ProjectID: 1, Index: 99, TaskID: 13},
-			&TaskIndexAlias{ProjectID: 2, Index: 99, TaskID: 1},
-			&TaskIndexAlias{ProjectID: 2, Index: 98, TaskID: 13},
+			&TicketIndexAlias{ProjectID: 1, Index: 99, TicketID: 13},
+			&TicketIndexAlias{ProjectID: 2, Index: 99, TicketID: 1},
+			&TicketIndexAlias{ProjectID: 2, Index: 98, TicketID: 13},
 		)
 		require.NoError(t, err)
 
 		hardDelete(t, s, 1)
 
-		db.AssertMissing(t, "project_task_counters", map[string]interface{}{"project_id": 1})
-		db.AssertMissing(t, "task_index_aliases", map[string]interface{}{"project_id": 1})
-		db.AssertMissing(t, "task_index_aliases", map[string]interface{}{"task_id": 1})
-		db.AssertExists(t, "task_index_aliases", map[string]interface{}{
+		db.AssertMissing(t, "project_ticket_counters", map[string]interface{}{"project_id": 1})
+		db.AssertMissing(t, "ticket_index_aliases", map[string]interface{}{"project_id": 1})
+		db.AssertMissing(t, "ticket_index_aliases", map[string]interface{}{"ticket_id": 1})
+		db.AssertExists(t, "ticket_index_aliases", map[string]interface{}{
 			"project_id": 2,
 			"index":      98,
-			"task_id":    13,
+			"ticket_id":  13,
 		}, false)
 	})
 	t.Run("with background", func(t *testing.T) {
@@ -967,18 +967,18 @@ func TestHardDeleteProject(t *testing.T) {
 
 		db.AssertMissing(t, "projects", map[string]interface{}{"id": 45})
 		db.AssertMissing(t, "projects", map[string]interface{}{"id": 46})
-		db.AssertMissing(t, "tasks", map[string]interface{}{"id": 53})
-		db.AssertMissing(t, "tasks", map[string]interface{}{"id": 54})
+		db.AssertMissing(t, "tickets", map[string]interface{}{"id": 53})
+		db.AssertMissing(t, "tickets", map[string]interface{}{"id": 54})
 		db.AssertExists(t, "time_entries", map[string]interface{}{
 			"id":         5,
 			"user_id":    3,
-			"task_id":    0,
+			"ticket_id":  0,
 			"project_id": 0,
 		}, false)
 		db.AssertExists(t, "time_entries", map[string]interface{}{
 			"id":         6,
 			"user_id":    3,
-			"task_id":    0,
+			"ticket_id":  0,
 			"project_id": 0,
 		}, false)
 	})

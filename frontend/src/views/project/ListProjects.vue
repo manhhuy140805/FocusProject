@@ -99,7 +99,7 @@
 			v-else-if="!projectList.isLoading"
 			icon="layer-group"
 			:title="tFallback('project.emptyTitle', 'No projects yet')"
-			:description="tFallback('project.emptyDescription', 'Create your first project to organize tasks and collaborate.')"
+			:description="tFallback('project.emptyDescription', 'Create your first project to organize tickets and collaborate.')"
 		>
 			<template #actions>
 				<XButton

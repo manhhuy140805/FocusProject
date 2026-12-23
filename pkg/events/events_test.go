@@ -152,10 +152,10 @@ func TestShouldReportPoisonedMessage(t *testing.T) {
 		assert.True(t, shouldReportPoisonedMessage(message.Metadata{"reason_poisoned": "boom"}))
 	})
 	t.Run("flag set", func(t *testing.T) {
-		assert.False(t, shouldReportPoisonedMessage(message.Metadata{MetadataSkipErrorReporting: "true"}))
+		assert.False(t, shouldReportPoisonedMessage(message.Metadata{MetadaticketipErrorReporting: "true"}))
 	})
 	t.Run("flag set to something else", func(t *testing.T) {
-		assert.True(t, shouldReportPoisonedMessage(message.Metadata{MetadataSkipErrorReporting: "false"}))
+		assert.True(t, shouldReportPoisonedMessage(message.Metadata{MetadaticketipErrorReporting: "false"}))
 	})
 }
 

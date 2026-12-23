@@ -44,7 +44,7 @@ func RegisterProjectTrashRoutes(api huma.API) {
 	Register(api, huma.Operation{
 		OperationID:   "projects-restore",
 		Summary:       "Restore a project from the trash",
-		Description:   "Restores the project with all its trashed sub-projects, whenever they were deleted. Tasks trashed on their own stay in the trash. Requires admin access; refused while the parent project is in the trash or archived.",
+		Description:   "Restores the project with all its trashed sub-projects, whenever they were deleted. Tickets trashed on their own stay in the trash. Requires admin access; refused while the parent project is in the trash or archived.",
 		Method:        http.MethodPost,
 		Path:          "/projects/{id}/restore",
 		DefaultStatus: http.StatusOK,
@@ -54,7 +54,7 @@ func RegisterProjectTrashRoutes(api huma.API) {
 	Register(api, huma.Operation{
 		OperationID: "projects-delete-permanently",
 		Summary:     "Permanently delete a trashed project",
-		Description: "Purges a project that is already in the trash, with all its sub-projects and tasks. Time entries survive without a project, visible only to their authors. Requires admin access.",
+		Description: "Purges a project that is already in the trash, with all its sub-projects and tickets. Time entries survive without a project, visible only to their authors. Requires admin access.",
 		Method:      http.MethodDelete,
 		Path:        "/projects/{id}/permanent",
 		Tags:        tags,
@@ -81,7 +81,7 @@ func RegisterProjectTrashRoutes(api huma.API) {
 	Register(api, huma.Operation{
 		OperationID: "projects-count",
 		Summary:     "Count a project's contents",
-		Description: "Counts the live sub-projects, tasks and time entries of a project and everything below it, e.g. to tell what deleting it moves to the trash. Requires admin access.",
+		Description: "Counts the live sub-projects, tickets and time entries of a project and everything below it, e.g. to tell what deleting it moves to the trash. Requires admin access.",
 		Method:      http.MethodGet,
 		Path:        "/projects/{id}/count",
 		Tags:        tags,

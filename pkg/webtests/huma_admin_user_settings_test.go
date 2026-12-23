@@ -46,7 +46,7 @@ func TestHumaAdminUserSettings(t *testing.T) {
 		e, token := setup(t)
 		events.ClearDispatchedEvents()
 		res := humaRequest(t, e, http.MethodPut, path,
-			`{"discoverable_by_name":true,"week_start":3,"overdue_tasks_reminders_time":"10:00"}`, token, "")
+			`{"discoverable_by_name":true,"week_start":3,"overdue_tickets_reminders_time":"10:00"}`, token, "")
 		require.Equal(t, http.StatusOK, res.Code, res.Body.String())
 
 		db.AssertExists(t, "users", map[string]any{"id": 1, "discoverable_by_name": true, "week_start": 3}, false)
@@ -59,8 +59,8 @@ func TestHumaAdminUserSettings(t *testing.T) {
 		assert.Equal(t, []string{
 			"discoverable_by_name",
 			"email_reminders_enabled",
-			"overdue_tasks_reminders_enabled",
-			"overdue_tasks_reminders_time",
+			"overdue_tickets_reminders_enabled",
+			"overdue_tickets_reminders_time",
 			"timezone",
 			"week_start",
 		}, evt.ChangedFields)
@@ -69,7 +69,7 @@ func TestHumaAdminUserSettings(t *testing.T) {
 	t.Run("merge-patch changes only the sent fields", func(t *testing.T) {
 		e, token := setup(t)
 		res := humaRequest(t, e, http.MethodPut, path,
-			`{"week_start":3,"overdue_tasks_reminders_time":"10:00","frontend_settings":{"color_schema":"dark"}}`, token, "")
+			`{"week_start":3,"overdue_tickets_reminders_time":"10:00","frontend_settings":{"color_schema":"dark"}}`, token, "")
 		require.Equal(t, http.StatusOK, res.Code, res.Body.String())
 
 		res = humaRequest(t, e, http.MethodPatch, path,
@@ -97,11 +97,11 @@ func TestHumaAdminUserSettings(t *testing.T) {
 		e, token := setup(t)
 		// Project 1 belongs to user 1; project 20 is foreign to them.
 		res := humaRequest(t, e, http.MethodPut, path,
-			`{"overdue_tasks_reminders_time":"09:00","default_project_id":1}`, token, "")
+			`{"overdue_tickets_reminders_time":"09:00","default_project_id":1}`, token, "")
 		require.Equal(t, http.StatusOK, res.Code, res.Body.String())
 
 		res = humaRequest(t, e, http.MethodPut, path,
-			`{"overdue_tasks_reminders_time":"09:00","default_project_id":20}`, token, "")
+			`{"overdue_tickets_reminders_time":"09:00","default_project_id":20}`, token, "")
 		assert.Equal(t, http.StatusBadRequest, res.Code, res.Body.String())
 		db.AssertMissing(t, "users", map[string]any{"id": 1, "default_project_id": 20})
 	})

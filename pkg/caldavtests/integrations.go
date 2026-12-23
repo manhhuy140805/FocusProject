@@ -150,7 +150,7 @@ func savedFilter(t *testing.T, u *user.User, filter string) string {
 	defer s.Close()
 	sf := &models.SavedFilter{
 		Title:   "caldav filter",
-		Filters: &models.TaskCollection{Filter: filter},
+		Filters: &models.TicketCollection{Filter: filter},
 	}
 	require.NoError(t, sf.Create(s, u))
 	require.NoError(t, s.Commit())

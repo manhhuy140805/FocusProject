@@ -39,7 +39,7 @@ func projectPurgeMarkerForTest(t *testing.T, s *xorm.Session, projectID int64) t
 	return marker.LastPurgedAt
 }
 
-func TestTaskPurgeSyncMarker(t *testing.T) {
+func TestTicketPurgeSyncMarker(t *testing.T) {
 	u := &user.User{ID: 1}
 	t.Run("advances even when another purge has a newer deletion timestamp", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
@@ -60,15 +60,15 @@ func TestTaskPurgeSyncMarker(t *testing.T) {
 		assert.True(t, projectPurgeMarkerForTest(t, s, 2).IsZero())
 	})
 
-	t.Run("rolls back together with the purged task", func(t *testing.T) {
+	t.Run("rolls back together with the purged ticket", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
 		defer s.Close()
-		task := &Task{ID: 51}
-		can, err := task.CanDeletePermanently(s, u)
+		ticket := &Ticket{ID: 51}
+		can, err := ticket.CanDeletePermanently(s, u)
 		require.NoError(t, err)
 		require.True(t, can)
-		require.NoError(t, task.DeletePermanently(s, u))
+		require.NoError(t, ticket.DeletePermanently(s, u))
 		assert.False(t, projectPurgeMarkerForTest(t, s, 1).IsZero())
 		require.NoError(t, s.Rollback())
 		s.Close()
@@ -76,14 +76,14 @@ func TestTaskPurgeSyncMarker(t *testing.T) {
 		s = db.NewSession()
 		defer s.Close()
 		assert.True(t, projectPurgeMarkerForTest(t, s, 1).IsZero())
-		db.AssertExists(t, "tasks", map[string]any{
+		db.AssertExists(t, "tickets", map[string]any{
 			"id": 51,
 		}, false)
 	})
 
 	t.Run("retention cleanup keeps the marker unchanged", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
-		deleteExpiredTasks(time.Now())
+		deleteExpiredTickets(time.Now())
 		s := db.NewSession()
 		defer s.Close()
 		assert.True(t, projectPurgeMarkerForTest(t, s, 1).IsZero())

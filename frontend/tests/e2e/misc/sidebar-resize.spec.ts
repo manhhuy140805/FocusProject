@@ -1,57 +1,57 @@
 import {test, expect} from '../../support/fixtures'
 import {ProjectFactory} from '../../factories/project'
-import {TaskFactory} from '../../factories/task'
+import {TicketFactory} from '../../factories/ticket'
 import {BucketFactory} from '../../factories/bucket'
 import {createDefaultViews} from '../project/prepareProjects'
 
-async function seedTasks(userId: number, numberOfTasks = 5, startDueDate = new Date()) {
+async function seedTickets(userId: number, numberOfTickets = 5, startDueDate = new Date()) {
 	const project = (await ProjectFactory.create(1, {owner_id: userId}))[0]
 	const views = await createDefaultViews(project.id)
 	await BucketFactory.create(1, {
 		project_view_id: views[3].id,
 	})
-	const tasks = []
+	const tickets = []
 	let dueDate = startDueDate
-	for (let i = 0; i < numberOfTasks; i++) {
+	for (let i = 0; i < numberOfTickets; i++) {
 		const now = new Date()
 		dueDate = new Date(new Date(dueDate).setDate(dueDate.getDate() + 2))
-		tasks.push({
+		tickets.push({
 			id: i + 1,
 			project_id: project.id,
 			done: false,
 			created_by_id: userId,
-			title: 'Test Task ' + i,
+			title: 'Test Ticket ' + i,
 			index: i + 1,
 			due_date: dueDate.toISOString(),
 			created: now.toISOString(),
 			updated: now.toISOString(),
 		})
 	}
-	await TaskFactory.seed(TaskFactory.table, tasks)
-	return {tasks, project}
+	await TicketFactory.seed(TicketFactory.table, tickets)
+	return {tickets, project}
 }
 
 test.describe('Sidebar Resize', () => {
-	test('should not reload tasks when resizing the sidebar', async ({authenticatedPage: page, currentUser}) => {
+	test('should not reload tickets when resizing the sidebar', async ({authenticatedPage: page, currentUser}) => {
 		await page.setViewportSize({width: 1280, height: 720})
-		await seedTasks(currentUser.id, 5)
+		await seedTickets(currentUser.id, 5)
 
 		await page.goto('/')
 		await page.waitForLoadState('networkidle')
 
-		// Wait for showTasks to appear with longer timeout for CI
-		await expect(page.locator('[data-cy="showTasks"]')).toBeAttached({timeout: 30000})
-		await expect(page.locator('[data-cy="showTasks"] .card .task').first()).toBeVisible({timeout: 10000})
+		// Wait for showTickets to appear with longer timeout for CI
+		await expect(page.locator('[data-cy="showTickets"]')).toBeAttached({timeout: 30000})
+		await expect(page.locator('[data-cy="showTickets"] .card .ticket').first()).toBeVisible({timeout: 10000})
 
-		let taskApiCalls = 0
+		let ticketApiCalls = 0
 		page.on('request', request => {
-			if (request.url().includes('/tasks') && request.method() === 'GET') {
-				taskApiCalls++
+			if (request.url().includes('/tickets') && request.method() === 'GET') {
+				ticketApiCalls++
 			}
 		})
 
 		await page.waitForTimeout(500)
-		taskApiCalls = 0
+		ticketApiCalls = 0
 
 		const resizeHandle = page.locator('.resize-handle')
 		await expect(resizeHandle).toBeAttached()
@@ -70,12 +70,12 @@ test.describe('Sidebar Resize', () => {
 
 		await page.waitForTimeout(1500)
 
-		expect(taskApiCalls).toBe(0)
+		expect(ticketApiCalls).toBe(0)
 	})
 
 	test('should persist sidebar width after resize', async ({authenticatedPage: page, currentUser}) => {
 		await page.setViewportSize({width: 1280, height: 720})
-		await seedTasks(currentUser.id, 1)
+		await seedTickets(currentUser.id, 1)
 
 		await page.goto('/')
 		await page.waitForLoadState('networkidle')
@@ -111,7 +111,7 @@ test.describe('Sidebar Resize', () => {
 	})
 
 	test('should not show resize handle on mobile', async ({authenticatedPage: page, currentUser}) => {
-		await seedTasks(currentUser.id, 1)
+		await seedTickets(currentUser.id, 1)
 		await page.setViewportSize({width: 375, height: 667})
 
 		await page.goto('/')

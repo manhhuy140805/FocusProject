@@ -1,13 +1,13 @@
 import {describe, expect, it} from 'vitest'
-import {taskRemindersFromSettings} from './userSettings'
+import {ticketRemindersFromSettings} from './userSettings'
 
-describe('taskRemindersFromSettings', () => {
+describe('ticketRemindersFromSettings', () => {
 	it('returns no reminders without settings', () => {
-		expect(taskRemindersFromSettings(undefined)).toEqual([])
+		expect(ticketRemindersFromSettings(undefined)).toEqual([])
 	})
 
 	it('makes stored periods relative to the due date', () => {
-		expect(taskRemindersFromSettings([{relative_period: -7200}])).toEqual([{
+		expect(ticketRemindersFromSettings([{relative_period: -7200}])).toEqual([{
 			relative_period: -7200,
 			relative_to: 'due_date',
 		}])

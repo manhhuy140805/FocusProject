@@ -88,7 +88,7 @@
 				"discoverableByEmail": "Tillat andre brukere å legge meg til som medlem i grupper eller prosjekter når det søkes etter min e-postadresse",
 				"playSoundWhenDone": "Spill av en lyd når oppgaver markeres som ferdig",
 				"allowIconChanges": "Vis spesiallogoer i visse tidsrom",
-				"defaultTaskRelationType": "Standard type oppgaverelasjon",
+				"defaultTicketRelationType": "Standard type oppgaverelasjon",
 				"weekStart": "Uken starter på",
 				"weekStartSunday": "Søndag",
 				"weekStartMonday": "Mandag",
@@ -96,7 +96,7 @@
 				"defaultProject": "Standardprosjekt",
 				"defaultView": "Standardvisning",
 				"timezone": "Tidssone",
-				"overdueTasksRemindersTime": "Påminnelsestid for utløpte oppgaver",
+				"overdueTicketsRemindersTime": "Påminnelsestid for utløpte oppgaver",
 				"filterUsedOnOverview": "Lagret filter brukt på siden med oversikt",
 				"minimumPriority": "Minimum synlig oppgaveprioritet",
 				"dateDisplay": "Datovisningsformat",
@@ -113,7 +113,7 @@
 			},
 			"sections": {
 				"personalInformation": "Personlig informasjon",
-				"taskAndNotifications": "Prosjekter & oppgaver",
+				"ticketAndNotifications": "Prosjekter & oppgaver",
 				"privacy": "Personvern",
 				"localization": "Språkoppsett",
 				"appearance": "Utseende og oppførsel"
@@ -335,8 +335,8 @@
 			"add": "Legg til",
 			"addPlaceholder": "Legg til en oppgave…",
 			"empty": "Dette prosjektet er for øyeblikket tomt.",
-			"newTaskCta": "Opprett en oppgave.",
-			"editTask": "Endre oppgave"
+			"newTicketCta": "Opprett en oppgave.",
+			"editTicket": "Endre oppgave"
 		},
 		"gantt": {
 			"title": "Gantt",
@@ -346,20 +346,20 @@
 			"day": "Dag",
 			"hour": "Time",
 			"chartLabel": "Gantt-kart for prosjekt",
-			"taskBarsForRow": "Oppgavelinjer for rad {rowId}",
-			"taskBarLabel": "Oppgave: {task}. Fra {startDate} til {endDate}. {dateType}. Klikk for å redigere, dra for å flytte.",
+			"ticketBarsForRow": "Oppgavelinjer for rad {rowId}",
+			"ticketBarLabel": "Oppgave: {ticket}. Fra {startDate} til {endDate}. {dateType}. Klikk for å redigere, dra for å flytte.",
 			"scheduledDates": "Planlagte datoer",
 			"estimatedDates": "Beregnede datoer",
-			"resizeStartDate": "Endre startdato for oppgaven {task}",
-			"resizeEndDate": "Endre sluttdatoen for oppgaven {task}",
+			"resizeStartDate": "Endre startdato for oppgaven {ticket}",
+			"resizeEndDate": "Endre sluttdatoen for oppgaven {ticket}",
 			"timelineHeader": "Tidslinje overskrift med måneder og dager",
 			"monthsRow": "Måneder rad",
 			"daysRow": "Dager rad",
 			"monthLabel": "Måned: {month}",
 			"dayLabel": "Dag: {date}, {weekday}",
 			"dayLabelToday": "I dag: {date}, {weekday}",
-			"taskAriaLabel": "Oppgave: {task}",
-			"taskAriaLabelById": "Oppgave {id}"
+			"ticketAriaLabel": "Oppgave: {ticket}",
+			"ticketAriaLabelById": "Oppgave {id}"
 		},
 		"table": {
 			"title": "Tabell",
@@ -376,9 +376,9 @@
 			"defaultBucketHint": "Hvis du oppretter oppgaver uten å angi en kurv, havner de her.",
 			"defaultBucketSavedSuccess": "Standardkurven ble opprettet.",
 			"deleteLast": "Du kan ikke fjerne den siste kurven.",
-			"addTaskPlaceholder": "Angi den nye oppgavens tittel…",
-			"addTask": "Legg til oppgave",
-			"addAnotherTask": "Legg til en annen oppgave",
+			"addTicketPlaceholder": "Angi den nye oppgavens tittel…",
+			"addTicket": "Legg til oppgave",
+			"addAnotherTicket": "Legg til en annen oppgave",
 			"addBucket": "Opprett en kurv",
 			"addBucketPlaceholder": "Angi tittel på den nye kurven…",
 			"deleteHeaderBucket": "Slett kurven",
@@ -634,8 +634,8 @@
 			"horizontalRuleTooltip": "Del en seksjon.",
 			"text": "Tekst",
 			"textTooltip": "Start å skrive tekst.",
-			"taskList": "Oppgaveliste",
-			"taskListTooltip": "Spor oppgaver med en gjøremålsliste.",
+			"ticketList": "Oppgaveliste",
+			"ticketListTooltip": "Spor oppgaver med en gjøremålsliste.",
 			"undo": "Angre",
 			"redo": "Angre tilbake",
 			"placeholder": "Skriv tekst eller trykk '/' for flere valg…",
@@ -736,7 +736,7 @@
 			}
 		}
 	},
-	"task": {
+	"ticket": {
 		"new": "Opprett en oppgave",
 		"createSuccess": "Oppgaven ble opprettet.",
 		"addReminder": "Legg til påminnelse…",
@@ -751,7 +751,7 @@
 			"overdue": "Vis forfalte oppgaver",
 			"fromuntil": "Oppgaver fra {from} til {until}",
 			"select": "Velg et datoområde",
-			"noTasks": "Ingenting å gjøre - Ha en fin dag!"
+			"noTickets": "Ingenting å gjøre - Ha en fin dag!"
 		},
 		"detail": {
 			"chooseDueDate": "Klikk her for å angi forfall",
@@ -784,7 +784,7 @@
 			"labels": "Etiketter",
 			"percentDone": "Fremdrift",
 			"priority": "Prioritet",
-			"relatedTasks": "Relaterte oppgaver",
+			"relatedTickets": "Relaterte oppgaver",
 			"reminders": "Påminnelser",
 			"repeat": "Gjenta",
 			"startDate": "Startdato",
@@ -795,14 +795,14 @@
 		"subscription": {
 			"subscribedProject": "Du abonnerer for øyeblikket på dette prosjektet og vil motta varsler om endringer.",
 			"notSubscribedProject": "Du abonnerer ikke på dette prosjektet og vil ikke motta varsler om endringer.",
-			"subscribedTask": "Du abonnerer for øyeblikket på denne oppgaven og vil motta varsler om endringer.",
-			"notSubscribedTask": "Du abonnerer ikke på denne oppgaven og vil ikke motta varsler om endringer.",
+			"subscribedTicket": "Du abonnerer for øyeblikket på denne oppgaven og vil motta varsler om endringer.",
+			"notSubscribedTicket": "Du abonnerer ikke på denne oppgaven og vil ikke motta varsler om endringer.",
 			"subscribe": "Abonner",
 			"unsubscribe": "Avslutt abonnement",
 			"subscribeSuccessProject": "Du abonnerer nå på dette prosjektet",
 			"unsubscribeSuccessProject": "Du har nå avsluttet abonnementet på dette prosjektet",
-			"subscribeSuccessTask": "Du abonnerer nå på denne oppgaven",
-			"unsubscribeSuccessTask": "Du har nå avsluttet abonnementet på denne oppgaven"
+			"subscribeSuccessTicket": "Du abonnerer nå på denne oppgaven",
+			"unsubscribeSuccessTicket": "Du har nå avsluttet abonnementet på denne oppgaven"
 		},
 		"attachment": {
 			"title": "Vedlegg",
@@ -877,10 +877,10 @@
 			"delete": "Slett oppgaverelasjon",
 			"deleteText1": "Er du sikker på at du vil slette denne oppgaverelasjonen?",
 			"select": "Velg en relasjonstype",
-			"taskRequired": "Velg en oppgave eller angi en ny oppgavetittel.",
+			"ticketRequired": "Velg en oppgave eller angi en ny oppgavetittel.",
 			"kinds": {
-				"subtask": "Underordnet oppgave | Underordnede oppgaver",
-				"parenttask": "Overordnet oppgave | Overordnede oppgaver",
+				"subticket": "Underordnet oppgave | Underordnede oppgaver",
+				"parentticket": "Overordnet oppgave | Overordnede oppgaver",
 				"related": "Relatert oppgave | Relaterte oppgaver",
 				"duplicateof": "Duplikat av | Duplikater av",
 				"duplicates": "Duplikat | Duplikater",
@@ -999,7 +999,7 @@
 		"toggleMenu": "Vis/skjul menyen",
 		"quickSearch": "Åpne søk/hurtigvalg",
 		"then": "da",
-		"task": {
+		"ticket": {
 			"title": "Oppgaveside",
 			"done": "Marker oppgaven som ferdig/uferdig",
 			"assign": "Tildel denne oppgaven til en bruker",
@@ -1040,12 +1040,12 @@
 		},
 		"gantt": {
 			"title": "Gantt-diagram",
-			"moveTaskLeft": "Flytt oppgave til tidligere dato",
-			"moveTaskRight": "Flytt oppgave til senere dato",
-			"expandTaskLeft": "Utvide startdato for oppgave tidligere",
-			"expandTaskRight": "Utvid sluttdato for oppgaven senere",
-			"shrinkTaskLeft": "Krymp oppgave fra startdato",
-			"shrinkTaskRight": "Krymp oppgave fra sluttdato"
+			"moveTicketLeft": "Flytt oppgave til tidligere dato",
+			"moveTicketRight": "Flytt oppgave til senere dato",
+			"expandTicketLeft": "Utvide startdato for oppgave tidligere",
+			"expandTicketRight": "Utvid sluttdato for oppgaven senere",
+			"shrinkTicketLeft": "Krymp oppgave fra startdato",
+			"shrinkTicketRight": "Krymp oppgave fra sluttdato"
 		}
 	},
 	"menu": {
@@ -1085,17 +1085,17 @@
 	"quickActions": {
 		"commands": "Kommandoer",
 		"placeholder": "Skriv en kommando eller søk…",
-		"tasks": "Oppgaver",
+		"tickets": "Oppgaver",
 		"projects": "Prosjekter",
 		"teams": "Grupper",
 		"labels": "Etiketter",
 		"newProject": "Skriv tittelen på det nye prosjektet…",
-		"newTask": "Skriv tittelen på den nye oppgaven…",
+		"newTicket": "Skriv tittelen på den nye oppgaven…",
 		"newTeam": "Skriv inn navnet på den nye gruppen…",
-		"createTask": "Opprett en oppgave i det gjeldende prosjektet ({title})",
+		"createTicket": "Opprett en oppgave i det gjeldende prosjektet ({title})",
 		"createProject": "Opprett et prosjekt",
 		"cmds": {
-			"newTask": "Ny oppgave",
+			"newTicket": "Ny oppgave",
 			"newProject": "Nytt prosjekt",
 			"newTeam": "Ny gruppe"
 		}

@@ -13,7 +13,7 @@ export const SHORTCUTS = {
 		labels: 'KeyG KeyA',
 		teams: 'KeyG KeyM',
 	},
-	taskDetail: {
+	ticketDetail: {
 		openProject: 'KeyU',
 		done: 'KeyT',
 		doneAndBack: 'Shift+KeyT',
@@ -23,7 +23,7 @@ export const SHORTCUTS = {
 		color: 'KeyC',
 		assignees: 'KeyA',
 		attachments: 'KeyF',
-		relatedTasks: 'KeyR',
+		relatedTickets: 'KeyR',
 		moveProject: 'KeyM',
 		dueDate: 'KeyD',
 		reminder: isAppleDevice() ? 'Shift+KeyR' : 'Alt+KeyR',

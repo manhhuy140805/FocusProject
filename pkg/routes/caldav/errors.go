@@ -61,7 +61,7 @@ func failedPrecondition(err error) (xml.Name, bool) {
 	var (
 		failed     preconditionError
 		validation models.ValidationHTTPError
-		empty      models.ErrTaskCannotBeEmpty
+		empty      models.ErrTicketCannotBeEmpty
 	)
 	switch {
 	case errors.As(err, &failed):

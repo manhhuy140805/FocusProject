@@ -44,7 +44,7 @@
 					<th>{{ $t('admin.inviteLinks.uses') }}</th>
 					<th>{{ $t('admin.inviteLinks.expiresAt') }}</th>
 					<th>{{ $t('admin.inviteLinks.createdBy') }}</th>
-					<th>{{ $t('task.attributes.created') }}</th>
+					<th>{{ $t('ticket.attributes.created') }}</th>
 					<th />
 				</tr>
 			</thead>
@@ -92,7 +92,7 @@
 					</td>
 					<td
 						class="is-nowrap"
-						:data-label="$t('task.attributes.created')"
+						:data-label="$t('ticket.attributes.created')"
 					>
 						<TimeDisplay
 							v-if="link.created"

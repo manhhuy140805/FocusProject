@@ -138,8 +138,8 @@
 				"discoverableByEmail": "به سایر کاربران اجازه بده تا با جستجوی ایمیل کامل من، مرا به عنوان عضو تیم‌ها یا پروژه‌ها اضافه کنند",
 				"playSoundWhenDone": "هنگام علامت‌گذاری وظایف به عنوان انجام شده، صدایی پخش کن",
 				"allowIconChanges": "نمایش لوگوهای ویژه در زمان‌های خاص",
-				"alwaysShowBucketTaskCount": "همیشه تعداد وظایف را در سطل‌های کانبان نمایش بده",
-				"defaultTaskRelationType": "نوع پیش‌فرض رابطه وظیفه",
+				"alwaysShowBucketTicketCount": "همیشه تعداد وظایف را در سطل‌های کانبان نمایش بده",
+				"defaultTicketRelationType": "نوع پیش‌فرض رابطه وظیفه",
 				"weekStart": "هفته از روز شروع می‌شود",
 				"weekStartSunday": "یکشنبه",
 				"weekStartMonday": "دوشنبه",
@@ -152,7 +152,7 @@
 				"defaultProject": "پروژه پیش‌فرض",
 				"defaultView": "نمای پیش‌فرض",
 				"timezone": "منطقه زمانی",
-				"overdueTasksRemindersTime": "زمان ارسال ایمیل یادآوری وظایف معوق",
+				"overdueTicketsRemindersTime": "زمان ارسال ایمیل یادآوری وظایف معوق",
 				"quickAddDefaultReminders": "یادآورهای پیش‌فرض برای افزودن سریع",
 				"quickAddDefaultRemindersDescription": "این یادآورها به طور خودکار به هر وظیفه‌ای که از طریق افزودن سریع جادویی ایجاد می‌شود و دارای تاریخ سررسید است، اضافه خواهند شد.",
 				"quickAddDefaultRemindersHint": "یک یا چند یادآور را نسبت به تاریخ سررسید وظیفه اضافه کنید. برای غیرفعال کردن، خالی بگذارید.",
@@ -178,7 +178,7 @@
 			},
 			"sections": {
 				"personalInformation": "اطلاعات شخصی",
-				"taskAndNotifications": "پروژه‌ها و وظایف",
+				"ticketAndNotifications": "پروژه‌ها و وظایف",
 				"privacy": "حریم خصوصی",
 				"localization": "بومی‌سازی",
 				"appearance": "ظاهر و رفتار",
@@ -268,7 +268,7 @@
 				"presets": {
 					"title": "پیش‌تنظیمات سریع",
 					"readOnly": "فقط خواندنی",
-					"tasks": "مدیریت وظایف",
+					"tickets": "مدیریت وظایف",
 					"projects": "مدیریت پروژه",
 					"fullAccess": "دسترسی کامل"
 				},
@@ -444,8 +444,8 @@
 			"add": "افزودن",
 			"addPlaceholder": "افزودن یک وظیفه…",
 			"empty": "این پروژه در حال حاضر خالی است.",
-			"newTaskCta": "ایجاد یک وظیفه.",
-			"editTask": "ویرایش وظیفه",
+			"newTicketCta": "ایجاد یک وظیفه.",
+			"editTicket": "ویرایش وظیفه",
 			"sort": "مرتب‌سازی"
 		},
 		"gantt": {
@@ -456,24 +456,24 @@
 			"day": "روز",
 			"hour": "ساعت",
 			"chartLabel": "نمودار گانت پروژه",
-			"taskBarsForRow": "نوارهای وظیفه برای ردیف {rowId}",
-			"taskBarLabel": "وظیفه: {task}. از {startDate} تا {endDate}. {dateType}. برای ویرایش کلیک کنید، برای جابجایی بکشید.",
+			"ticketBarsForRow": "نوارهای وظیفه برای ردیف {rowId}",
+			"ticketBarLabel": "وظیفه: {ticket}. از {startDate} تا {endDate}. {dateType}. برای ویرایش کلیک کنید، برای جابجایی بکشید.",
 			"scheduledDates": "تاریخ‌های زمان‌بندی شده",
 			"estimatedDates": "تاریخ‌های تخمینی",
-			"resizeStartDate": "تغییر اندازه تاریخ شروع برای وظیفه {task}",
-			"resizeEndDate": "تغییر اندازه تاریخ پایان برای وظیفه {task}",
+			"resizeStartDate": "تغییر اندازه تاریخ شروع برای وظیفه {ticket}",
+			"resizeEndDate": "تغییر اندازه تاریخ پایان برای وظیفه {ticket}",
 			"timelineHeader": "سربرگ جدول زمانی با ماه‌ها و روزها",
 			"monthsRow": "ردیف ماه‌ها",
 			"daysRow": "ردیف روزها",
 			"monthLabel": "ماه: {month}",
 			"dayLabel": "روز: {date}, {weekday}",
 			"dayLabelToday": "امروز: {date}, {weekday}",
-			"taskAriaLabel": "وظیفه: {task}",
-			"taskAriaLabelById": "وظیفه {id}",
+			"ticketAriaLabel": "وظیفه: {ticket}",
+			"ticketAriaLabelById": "وظیفه {id}",
 			"partialDatesStart": "فقط تاریخ شروع (بدون پایان)",
 			"partialDatesEnd": "فقط تاریخ پایان (بدون شروع)",
-			"expandGroup": "گسترش گروه: {task}",
-			"collapseGroup": "بستن گروه: {task}",
+			"expandGroup": "گسترش گروه: {ticket}",
+			"collapseGroup": "بستن گروه: {ticket}",
 			"toggleRelationArrows": "تغییر وضعیت نمایش فلش‌های ارتباط"
 		},
 		"table": {
@@ -491,9 +491,9 @@
 			"defaultBucketHint": "هنگام ایجاد وظایف بدون تعیین سطل، آن‌ها به این سطل اضافه خواهند شد.",
 			"defaultBucketSavedSuccess": "سطل پیش‌فرض با موفقیت ذخیره شد.",
 			"deleteLast": "شما نمی‌توانید آخرین سطل را حذف کنید.",
-			"addTaskPlaceholder": "عنوان وظیفه جدید را وارد کنید…",
-			"addTask": "افزودن وظیفه",
-			"addAnotherTask": "افزودن وظیفه دیگر",
+			"addTicketPlaceholder": "عنوان وظیفه جدید را وارد کنید…",
+			"addTicket": "افزودن وظیفه",
+			"addAnotherTicket": "افزودن وظیفه دیگر",
 			"addBucket": "ایجاد سطل",
 			"addBucketPlaceholder": "عنوان سطل جدید را وارد کنید…",
 			"deleteHeaderBucket": "حذف سطل",
@@ -807,8 +807,8 @@
 			"horizontalRuleTooltip": "یک بخش را جدا کنید.",
 			"text": "متن",
 			"textTooltip": "فقط شروع به تایپ با متن ساده کنید.",
-			"taskList": "لیست وظایف",
-			"taskListTooltip": "وظایف را با یک لیست انجام دادنی پیگیری کنید.",
+			"ticketList": "لیست وظایف",
+			"ticketListTooltip": "وظایف را با یک لیست انجام دادنی پیگیری کنید.",
 			"undo": "بازگردانی",
 			"redo": "بازپخش",
 			"placeholder": "متنی تایپ کنید یا '/' را بزنید تا گزینه‌های بیشتری را ببینید…",
@@ -912,7 +912,7 @@
 			}
 		}
 	},
-	"task": {
+	"ticket": {
 		"new": "ایجاد وظیفه",
 		"createSuccess": "وظیفه با موفقیت ایجاد شد.",
 		"addReminder": "یادآور را اضافه کنید…",
@@ -929,7 +929,7 @@
 			"overdue": "نمایش وظایف معوق",
 			"fromuntil": "وظایف از {from} تا {until}",
 			"select": "انتخاب محدوده تاریخ",
-			"noTasks": "کاری برای انجام نیست — روز خوبی داشته باشید!",
+			"noTickets": "کاری برای انجام نیست — روز خوبی داشته باشید!",
 			"filterByLabel": "فیلتر بر اساس برچسب {label}",
 			"clearLabelFilter": "پاک کردن فیلتر برچسب",
 			"savedFilterIgnored": "فیلتر صفحه اصلی ذخیره شده شما هنگام مشاهده وظایف بر اساس برچسب اعمال نمی‌شود."
@@ -951,9 +951,9 @@
 			"belongsToProject": "این وظیفه متعلق به پروژه '{project}' است",
 			"back": "بازگشت به پروژه",
 			"due": "سررسید {at}",
-			"closeTaskDetail": "بستن جزئیات وظیفه",
+			"closeTicketDetail": "بستن جزئیات وظیفه",
 			"title": "جزئیات وظیفه",
-			"markAsDone": "علامت‌گذاری '{task}' به عنوان انجام شده",
+			"markAsDone": "علامت‌گذاری '{ticket}' به عنوان انجام شده",
 			"scrollToBottom": "اسکرول به پایین",
 			"actions": {
 				"moveProject": "انتقال",
@@ -974,7 +974,7 @@
 			"percentDone": "پیشرفت",
 			"priority": "اولویت",
 			"project": "پروژه",
-			"relatedTasks": "وظایف مرتبط",
+			"relatedTickets": "وظایف مرتبط",
 			"reminders": "یادآورها",
 			"repeat": "تکرار",
 			"comment": "{count} نظر | {count} نظر",
@@ -987,14 +987,14 @@
 		"subscription": {
 			"subscribedProject": "شما در حال حاضر در این پروژه مشترک هستید و اعلان‌های مربوط به تغییرات را دریافت خواهید کرد.",
 			"notSubscribedProject": "شما در این پروژه مشترک نیستید و اعلان‌های مربوط به تغییرات را دریافت نخواهید کرد.",
-			"subscribedTask": "شما در حال حاضر در این وظیفه مشترک هستید و اعلان‌های مربوط به تغییرات را دریافت خواهید کرد.",
-			"notSubscribedTask": "شما در این وظیفه مشترک نیستید و اعلان‌های مربوط به تغییرات را دریافت نخواهید کرد.",
+			"subscribedTicket": "شما در حال حاضر در این وظیفه مشترک هستید و اعلان‌های مربوط به تغییرات را دریافت خواهید کرد.",
+			"notSubscribedTicket": "شما در این وظیفه مشترک نیستید و اعلان‌های مربوط به تغییرات را دریافت نخواهید کرد.",
 			"subscribe": "اشتراک",
 			"unsubscribe": "لغو اشتراک",
 			"subscribeSuccessProject": "شما اکنون در این پروژه مشترک شده‌اید",
 			"unsubscribeSuccessProject": "شما اکنون از این پروژه لغو اشتراک کرده‌اید",
-			"subscribeSuccessTask": "شما اکنون در این وظیفه مشترک شده‌اید",
-			"unsubscribeSuccessTask": "شما اکنون از این وظیفه لغو اشتراک کرده‌اید"
+			"subscribeSuccessTicket": "شما اکنون در این وظیفه مشترک شده‌اید",
+			"unsubscribeSuccessTicket": "شما اکنون از این وظیفه لغو اشتراک کرده‌اید"
 		},
 		"attachment": {
 			"title": "پیوست‌ها",
@@ -1074,10 +1074,10 @@
 			"delete": "حذف ارتباط وظیفه",
 			"deleteText1": "آیا از حذف این ارتباط وظیفه مطمئن هستید؟",
 			"select": "نوع ارتباط را انتخاب کنید",
-			"taskRequired": "لطفاً یک وظیفه انتخاب کنید یا عنوان وظیفه جدیدی را وارد کنید.",
+			"ticketRequired": "لطفاً یک وظیفه انتخاب کنید یا عنوان وظیفه جدیدی را وارد کنید.",
 			"kinds": {
-				"subtask": "وظیفه فرعی | وظایف فرعی",
-				"parenttask": "وظیفه والد | وظایف والد",
+				"subticket": "وظیفه فرعی | وظایف فرعی",
+				"parentticket": "وظیفه والد | وظایف والد",
 				"related": "وظیفه مرتبط | وظایف مرتبط",
 				"duplicateof": "کپی شده از | کپی شده از",
 				"duplicates": "کپی‌ها | کپی‌ها",
@@ -1197,7 +1197,7 @@
 		"toggleMenu": "نمایش/مخفی کردن منو",
 		"quickSearch": "باز کردن نوار جستجو/عملیات سریع",
 		"then": "سپس",
-		"task": {
+		"ticket": {
 			"title": "صفحه وظایف",
 			"done": "تغییر وضعیت انجام‌شده/انجام‌نشده",
 			"assign": "اختصاص این وظیفه به کاربر",
@@ -1242,12 +1242,12 @@
 		},
 		"gantt": {
 			"title": "نمودار گانت",
-			"moveTaskLeft": "انتقال وظیفه به تاریخ زودتر",
-			"moveTaskRight": "انتقال وظیفه به تاریخ دیرتر",
-			"expandTaskLeft": "گسترش شروع وظیفه",
-			"expandTaskRight": "گسترش پایان وظیفه",
-			"shrinkTaskLeft": "کاهش از سمت شروع",
-			"shrinkTaskRight": "کاهش از سمت پایان"
+			"moveTicketLeft": "انتقال وظیفه به تاریخ زودتر",
+			"moveTicketRight": "انتقال وظیفه به تاریخ دیرتر",
+			"expandTicketLeft": "گسترش شروع وظیفه",
+			"expandTicketRight": "گسترش پایان وظیفه",
+			"shrinkTicketLeft": "کاهش از سمت شروع",
+			"shrinkTicketRight": "کاهش از سمت پایان"
 		}
 	},
 	"menu": {
@@ -1288,17 +1288,17 @@
 		"notLoggedIn": "لطفاً ابتدا وارد پنجره اصلی Vikunja شوید.",
 		"commands": "دستورات",
 		"placeholder": "یک دستور یا جستجو تایپ کنید…",
-		"tasks": "وظایف",
+		"tickets": "وظایف",
 		"projects": "پروژه‌ها",
 		"teams": "تیم‌ها",
 		"labels": "برچسب‌ها",
 		"newProject": "عنوان پروژه جدید را وارد کنید…",
-		"newTask": "عنوان وظیفه جدید را وارد کنید…",
+		"newTicket": "عنوان وظیفه جدید را وارد کنید…",
 		"newTeam": "نام تیم جدید را وارد کنید…",
-		"createTask": "ایجاد وظیفه در پروژه فعلی ({title})",
+		"createTicket": "ایجاد وظیفه در پروژه فعلی ({title})",
 		"createProject": "ایجاد پروژه",
 		"cmds": {
-			"newTask": "وظیفه جدید",
+			"newTicket": "وظیفه جدید",
 			"newProject": "پروژه جدید",
 			"newTeam": "تیم جدید"
 		}
@@ -1418,7 +1418,7 @@
 		"title": "مدیریت",
 		"labels": {
 			"users": "کاربران",
-			"tasks": "وظایف"
+			"tickets": "وظایف"
 		},
 		"overview": {
 			"shares": "اشتراک‌ها",

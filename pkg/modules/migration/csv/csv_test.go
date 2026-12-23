@@ -175,12 +175,12 @@ func TestSuggestMapping(t *testing.T) {
 	tests := []struct {
 		name     string
 		columns  []string
-		expected map[int]TaskAttribute
+		expected map[int]TicketAttribute
 	}{
 		{
 			name:    "standard column names",
 			columns: []string{"Title", "Description", "Due Date", "Priority", "Labels"},
-			expected: map[int]TaskAttribute{
+			expected: map[int]TicketAttribute{
 				0: AttrTitle,
 				1: AttrDescription,
 				2: AttrDueDate,
@@ -190,8 +190,8 @@ func TestSuggestMapping(t *testing.T) {
 		},
 		{
 			name:    "alternative column names",
-			columns: []string{"Task Name", "Notes", "Deadline", "Tags", "Project"},
-			expected: map[int]TaskAttribute{
+			columns: []string{"Ticket Name", "Notes", "Deadline", "Tags", "Project"},
+			expected: map[int]TicketAttribute{
 				0: AttrTitle,
 				1: AttrDescription,
 				2: AttrDueDate,
@@ -202,7 +202,7 @@ func TestSuggestMapping(t *testing.T) {
 		{
 			name:    "unknown columns",
 			columns: []string{"ID", "Random Column", "Unknown"},
-			expected: map[int]TaskAttribute{
+			expected: map[int]TicketAttribute{
 				0: AttrIgnore,
 				1: AttrIgnore,
 				2: AttrIgnore,
@@ -360,7 +360,7 @@ func TestParseLabels(t *testing.T) {
 	}
 }
 
-func projectsFromCSV(file io.ReaderAt, size int64, config *ImportConfig) ([]*models.ProjectWithTasksAndBuckets, error) {
+func projectsFromCSV(file io.ReaderAt, size int64, config *ImportConfig) ([]*models.ProjectWithTicketsAndBuckets, error) {
 	rc, err := newRowConverter(config)
 	if err != nil {
 		return nil, err
@@ -368,20 +368,20 @@ func projectsFromCSV(file io.ReaderAt, size int64, config *ImportConfig) ([]*mod
 	return rc.projects(file, size)
 }
 
-func convertRow(t *testing.T, row []string, config *ImportConfig) models.Task {
+func convertRow(t *testing.T, row []string, config *ImportConfig) models.Ticket {
 	t.Helper()
 	rc, err := newRowConverter(config)
 	require.NoError(t, err)
-	task, err := rc.task(row, 0)
+	ticket, err := rc.ticket(row, 0)
 	require.NoError(t, err)
-	return task
+	return ticket
 }
 
 func TestDetectCSVStructure(t *testing.T) {
 	csvContent := `Title,Description,Due Date,Priority,Labels
-Task 1,Description 1,2024-01-15,high,work
-Task 2,Description 2,2024-01-20,low,"personal, urgent"
-Task 3,Description 3,2024-01-25,medium,home`
+Ticket 1,Description 1,2024-01-15,high,work
+Ticket 2,Description 2,2024-01-20,low,"personal, urgent"
+Ticket 3,Description 3,2024-01-25,medium,home`
 
 	reader := bytes.NewReader([]byte(csvContent))
 
@@ -407,12 +407,12 @@ Task 3,Description 3,2024-01-25,medium,home`
 
 func TestPreviewImport(t *testing.T) {
 	csvContent := `Title,Description,Done,Priority
-Task 1,Description 1,true,high
-Task 2,Description 2,false,low
-Task 3,Description 3,yes,medium
-Task 4,Description 4,no,urgent
-Task 5,Description 5,1,normal
-Task 6,Description 6,0,low`
+Ticket 1,Description 1,true,high
+Ticket 2,Description 2,false,low
+Ticket 3,Description 3,yes,medium
+Ticket 4,Description 4,no,urgent
+Ticket 5,Description 5,1,normal
+Ticket 6,Description 6,0,low`
 
 	config := ImportConfig{
 		Delimiter:  ",",
@@ -432,26 +432,26 @@ Task 6,Description 6,0,low`
 	require.NoError(t, err)
 
 	assert.Equal(t, 6, result.TotalRows)
-	assert.Len(t, result.Tasks, 5) // Preview limited to 5
+	assert.Len(t, result.Tickets, 5) // Preview limited to 5
 
-	// Check first task
-	assert.Equal(t, "Task 1", result.Tasks[0].Title)
-	assert.Equal(t, "Description 1", result.Tasks[0].Description)
-	assert.True(t, result.Tasks[0].Done)
-	assert.Equal(t, 4, result.Tasks[0].Priority) // "high" -> 4
+	// Check first ticket
+	assert.Equal(t, "Ticket 1", result.Tickets[0].Title)
+	assert.Equal(t, "Description 1", result.Tickets[0].Description)
+	assert.True(t, result.Tickets[0].Done)
+	assert.Equal(t, 4, result.Tickets[0].Priority) // "high" -> 4
 
-	// Check second task
-	assert.Equal(t, "Task 2", result.Tasks[1].Title)
-	assert.False(t, result.Tasks[1].Done)
-	assert.Equal(t, 2, result.Tasks[1].Priority) // "low" -> 2
+	// Check second ticket
+	assert.Equal(t, "Ticket 2", result.Tickets[1].Title)
+	assert.False(t, result.Tickets[1].Done)
+	assert.Equal(t, 2, result.Tickets[1].Priority) // "low" -> 2
 }
 
 func TestConvertToVikunja(t *testing.T) {
 	rows := [][]string{
-		{"Task 1", "Description 1", "Project A"},
-		{"Task 2", "Description 2", "Project A"},
-		{"Task 3", "Description 3", "Project B"},
-		{"Task 4", "Description 4", ""}, // No project -> default
+		{"Ticket 1", "Description 1", "Project A"},
+		{"Ticket 2", "Description 2", "Project A"},
+		{"Ticket 3", "Description 3", "Project B"},
+		{"Ticket 4", "Description 4", ""}, // No project -> default
 	}
 
 	config := ImportConfig{
@@ -477,38 +477,38 @@ func TestConvertToVikunja(t *testing.T) {
 	assert.Equal(t, "Imported from CSV", result[0].Title)
 
 	// Find Project A
-	var projectA, projectB, tasksProject *struct {
-		title    string
-		numTasks int
+	var projectA, projectB, ticketsProject *struct {
+		title      string
+		numTickets int
 	}
 	for _, p := range result[1:] {
 		switch p.Title {
 		case "Project A":
 			projectA = &struct {
-				title    string
-				numTasks int
-			}{p.Title, len(p.Tasks)}
+				title      string
+				numTickets int
+			}{p.Title, len(p.Tickets)}
 		case "Project B":
 			projectB = &struct {
-				title    string
-				numTasks int
-			}{p.Title, len(p.Tasks)}
-		case "Tasks":
-			tasksProject = &struct {
-				title    string
-				numTasks int
-			}{p.Title, len(p.Tasks)}
+				title      string
+				numTickets int
+			}{p.Title, len(p.Tickets)}
+		case "Tickets":
+			ticketsProject = &struct {
+				title      string
+				numTickets int
+			}{p.Title, len(p.Tickets)}
 		}
 	}
 
 	assert.NotNil(t, projectA, "Project A should exist")
-	assert.Equal(t, 2, projectA.numTasks, "Project A should have 2 tasks")
+	assert.Equal(t, 2, projectA.numTickets, "Project A should have 2 tickets")
 
 	assert.NotNil(t, projectB, "Project B should exist")
-	assert.Equal(t, 1, projectB.numTasks, "Project B should have 1 task")
+	assert.Equal(t, 1, projectB.numTickets, "Project B should have 1 ticket")
 
-	assert.NotNil(t, tasksProject, "Tasks project should exist for tasks without project")
-	assert.Equal(t, 1, tasksProject.numTasks, "Tasks project should have 1 task")
+	assert.NotNil(t, ticketsProject, "Tickets project should exist for tickets without project")
+	assert.Equal(t, 1, ticketsProject.numTickets, "Tickets project should have 1 ticket")
 }
 
 func TestConvertToVikunjaSingleMappedProject(t *testing.T) {
@@ -523,30 +523,30 @@ func TestConvertToVikunjaSingleMappedProject(t *testing.T) {
 
 	t.Run("keeps the mapped project name", func(t *testing.T) {
 		result, err := rc.convert([][]string{
-			{"Task 1", "Groceries"},
-			{"Task 2", "Groceries"},
+			{"Ticket 1", "Groceries"},
+			{"Ticket 2", "Groceries"},
 		})
 		require.NoError(t, err)
 		require.Len(t, result, 1)
 		assert.Equal(t, "Groceries", result[0].Title)
-		assert.Len(t, result[0].Tasks, 2)
+		assert.Len(t, result[0].Tickets, 2)
 	})
 
 	t.Run("falls back when every project cell is empty", func(t *testing.T) {
 		result, err := rc.convert([][]string{
-			{"Task 1", ""},
-			{"Task 2", " "},
+			{"Ticket 1", ""},
+			{"Ticket 2", " "},
 		})
 		require.NoError(t, err)
 		require.Len(t, result, 1)
 		assert.Equal(t, "Imported from CSV", result[0].Title)
-		assert.Len(t, result[0].Tasks, 2)
+		assert.Len(t, result[0].Tickets, 2)
 	})
 
 	t.Run("mixed named and empty cells create sub-projects", func(t *testing.T) {
 		result, err := rc.convert([][]string{
-			{"Task 1", "Groceries"},
-			{"Task 2", ""},
+			{"Ticket 1", "Groceries"},
+			{"Ticket 2", ""},
 		})
 		require.NoError(t, err)
 		require.Len(t, result, 3)
@@ -554,8 +554,8 @@ func TestConvertToVikunjaSingleMappedProject(t *testing.T) {
 	})
 }
 
-func TestRowToTask(t *testing.T) {
-	row := []string{"My Task", "Task description", "2024-01-15", "high", "work, urgent"}
+func TestRowToTicket(t *testing.T) {
+	row := []string{"My Ticket", "Ticket description", "2024-01-15", "high", "work, urgent"}
 
 	config := ImportConfig{
 		DateFormat: "2006-01-02",
@@ -568,17 +568,17 @@ func TestRowToTask(t *testing.T) {
 		},
 	}
 
-	task := convertRow(t, row, &config)
+	ticket := convertRow(t, row, &config)
 
-	assert.Equal(t, "My Task", task.Title)
-	assert.Equal(t, "Task description", task.Description)
-	assert.Equal(t, 2024, task.DueDate.Year())
-	assert.Equal(t, 1, int(task.DueDate.Month()))
-	assert.Equal(t, 15, task.DueDate.Day())
-	assert.Equal(t, int64(4), task.Priority) // "high" -> 4
-	require.Len(t, task.Labels, 2)
-	assert.Equal(t, "work", task.Labels[0].Title)
-	assert.Equal(t, "urgent", task.Labels[1].Title)
+	assert.Equal(t, "My Ticket", ticket.Title)
+	assert.Equal(t, "Ticket description", ticket.Description)
+	assert.Equal(t, 2024, ticket.DueDate.Year())
+	assert.Equal(t, 1, int(ticket.DueDate.Month()))
+	assert.Equal(t, 15, ticket.DueDate.Day())
+	assert.Equal(t, int64(4), ticket.Priority) // "high" -> 4
+	require.Len(t, ticket.Labels, 2)
+	assert.Equal(t, "work", ticket.Labels[0].Title)
+	assert.Equal(t, "urgent", ticket.Labels[1].Title)
 }
 
 func TestMigratorName(t *testing.T) {
@@ -593,9 +593,9 @@ func TestEmptyFile(t *testing.T) {
 	require.Error(t, err)
 }
 
-func TestRowToTaskWithMissingColumns(t *testing.T) {
+func TestRowToTicketWithMissingColumns(t *testing.T) {
 	// Row with fewer columns than expected
-	row := []string{"My Task"}
+	row := []string{"My Ticket"}
 
 	config := ImportConfig{
 		Mapping: []ColumnMapping{
@@ -605,15 +605,15 @@ func TestRowToTaskWithMissingColumns(t *testing.T) {
 		},
 	}
 
-	task := convertRow(t, row, &config)
+	ticket := convertRow(t, row, &config)
 
 	// Should still work with available columns
-	assert.Equal(t, "My Task", task.Title)
-	assert.Empty(t, task.Description)
-	assert.True(t, task.DueDate.IsZero())
+	assert.Equal(t, "My Ticket", ticket.Title)
+	assert.Empty(t, ticket.Description)
+	assert.True(t, ticket.DueDate.IsZero())
 }
 
-func TestRowToTaskWithEmptyTitle(t *testing.T) {
+func TestRowToTicketWithEmptyTitle(t *testing.T) {
 	row := []string{"", "Some description"}
 
 	config := ImportConfig{
@@ -623,15 +623,15 @@ func TestRowToTaskWithEmptyTitle(t *testing.T) {
 		},
 	}
 
-	task := convertRow(t, row, &config)
+	ticket := convertRow(t, row, &config)
 
 	// Should have default title
-	assert.Equal(t, "Untitled Task", task.Title)
-	assert.Equal(t, "Some description", task.Description)
+	assert.Equal(t, "Untitled Ticket", ticket.Title)
+	assert.Equal(t, "Some description", ticket.Description)
 }
 
-func TestDoneTask(t *testing.T) {
-	row := []string{"Done Task", "completed"}
+func TestDoneTicket(t *testing.T) {
+	row := []string{"Done Ticket", "completed"}
 
 	config := ImportConfig{
 		Mapping: []ColumnMapping{
@@ -640,9 +640,9 @@ func TestDoneTask(t *testing.T) {
 		},
 	}
 
-	task := convertRow(t, row, &config)
+	ticket := convertRow(t, row, &config)
 
-	assert.Equal(t, "Done Task", task.Title)
-	assert.True(t, task.Done)
-	assert.False(t, task.DoneAt.IsZero()) // DoneAt should be set
+	assert.Equal(t, "Done Ticket", ticket.Title)
+	assert.True(t, ticket.Done)
+	assert.False(t, ticket.DoneAt.IsZero()) // DoneAt should be set
 }

@@ -8,10 +8,10 @@ import {getPopupContainer} from '@/components/input/editor/popupContainer'
 export default function inputPrompt(pos: ClientRect, placeholder: string, oldValue: string = '', editor?: Editor): Promise<string | null> {
 	return new Promise((resolve) => {
 		const id = 'link-input-' + createRandomID()
-		// Append inside the open task <dialog> (top-layer) when present, otherwise
+		// Append inside the open ticket <dialog> (top-layer) when present, otherwise
 		// document.body. A body-level popup is painted behind a showModal() dialog
 		// and unfocusable through its focus trap, breaking the link prompt in the
-		// Kanban task popup (#2940).
+		// Kanban ticket popup (#2940).
 		const container = getPopupContainer(editor)
 
 		// Create popup element
@@ -64,7 +64,7 @@ export default function inputPrompt(pos: ClientRect, placeholder: string, oldVal
 		updatePosition()
 
 		// Track scroll offsets of every scroller. The page itself may not
-		// scroll at all — layouts like the task detail scroll inside their own
+		// scroll at all — layouts like the ticket detail scroll inside their own
 		// content region — so the anchor rect must follow whichever container
 		// actually moved, not just the window.
 		const lastScrollOffsets = new Map<globalThis.EventTarget, {x: number, y: number}>()
@@ -146,7 +146,7 @@ export default function inputPrompt(pos: ClientRect, placeholder: string, oldVal
 			// ProseMirror re-asserts DOM focus to keep the selection highlight
 			// painted (notably for an image NodeSelection), stealing it from this
 			// input. activeElement is still <body> during the blur event, so defer
-			// the check a macrotask.
+			// the check a macroticket.
 			blurHandler = () => setTimeout(() => {
 				if (
 					!dismissing
@@ -161,9 +161,9 @@ export default function inputPrompt(pos: ClientRect, placeholder: string, oldVal
 			focusedInputEl = inputEl
 		})
 
-		// The prompt is a sub-modal of the enclosing task <dialog>. Native modal
+		// The prompt is a sub-modal of the enclosing ticket <dialog>. Native modal
 		// dialogs close themselves on Escape ("cancel"); swallow that while the
-		// prompt is open so Escape only dismisses the prompt, not the task dialog.
+		// prompt is open so Escape only dismisses the prompt, not the ticket dialog.
 		const dialog = container.closest('dialog') as HTMLDialogElement | null
 		const handleDialogCancel = (event: Event) => event.preventDefault()
 		dialog?.addEventListener('cancel', handleDialogCancel)

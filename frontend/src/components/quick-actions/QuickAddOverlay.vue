@@ -20,7 +20,7 @@ onMounted(() => {
 	ensureProjects()
 })
 
-// When QuickActions closes (Escape, task created, etc.), tell Electron to hide the window
+// When QuickActions closes (Escape, ticket created, etc.), tell Electron to hide the window
 watch(() => baseStore.quickActionsActive, (active) => {
 	if (!active) {
 		if (typeof window.quickEntry?.close === 'function') {

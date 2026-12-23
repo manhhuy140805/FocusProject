@@ -63,7 +63,7 @@ func TestClientDAVx5Flow(t *testing.T) {
 		assertResponseStatus(t, rec, 207)
 		ms := parseMultistatus(t, rec)
 		assert.NotEmpty(t, ms.Responses,
-			"Step 5: calendar-query should return tasks")
+			"Step 5: calendar-query should return tickets")
 
 		// Collect hrefs for multiget
 		var hrefs []string
@@ -73,23 +73,23 @@ func TestClientDAVx5Flow(t *testing.T) {
 			}
 		}
 
-		// Step 6: Multiget to fetch specific tasks
+		// Step 6: Multiget to fetch specific tickets
 		if len(hrefs) > 0 {
-			body := ReportCalendarMultiget(hrefs[:1]...) // Just fetch first task
+			body := ReportCalendarMultiget(hrefs[:1]...) // Just fetch first ticket
 			rec = caldavREPORT(t, e, "/dav/projects/36", body)
 			assertResponseStatus(t, rec, 207)
 			ms = parseMultistatus(t, rec)
 			assert.Len(t, ms.Responses, 1,
-				"Step 6: multiget should return requested task")
+				"Step 6: multiget should return requested ticket")
 		}
 
 		// Step 7: Push a local change via PUT
-		vtodo := NewVTodo("davx5-sync-test", "DAVx5 Synced Task").
+		vtodo := NewVTodo("davx5-sync-test", "DAVx5 Synced Ticket").
 			Due(time.Date(2024, 6, 15, 12, 0, 0, 0, time.UTC)).
 			Build()
 		rec = caldavPUT(t, e, "/dav/projects/36/davx5-sync-test.ics", vtodo)
 		assert.Equal(t, http.StatusCreated, rec.Code,
-			"Step 7: PUT should create the task")
+			"Step 7: PUT should create the ticket")
 	})
 }
 
@@ -139,88 +139,88 @@ func TestClientThunderbirdFlow(t *testing.T) {
 	}
 }
 
-func TestClientTasksOrgSubtasks(t *testing.T) {
-	t.Run("Tasks.org subtask sync: child-only RELATED-TO", func(t *testing.T) {
-		// Tasks.org behavior:
-		// - Child tasks include RELATED-TO;RELTYPE=PARENT:<parent-uid>
-		// - Parent tasks have NO RELATED-TO at all
-		// - Tasks may arrive in any order
+func TestClientTicketsOrgSubtickets(t *testing.T) {
+	t.Run("Tickets.org subticket sync: child-only RELATED-TO", func(t *testing.T) {
+		// Tickets.org behavior:
+		// - Child tickets include RELATED-TO;RELTYPE=PARENT:<parent-uid>
+		// - Parent tickets have NO RELATED-TO at all
+		// - Tickets may arrive in any order
 		// - On re-sync, parent is sent again without RELATED-TO
 
 		e := setupTestEnv(t)
 
 		// Round 1: Initial sync — parent first, then children
-		parent := NewVTodo("tasks-org-parent", "Buy groceries").Build()
-		rec := caldavPUT(t, e, "/dav/projects/36/tasks-org-parent.ics", parent)
+		parent := NewVTodo("tickets-org-parent", "Buy groceries").Build()
+		rec := caldavPUT(t, e, "/dav/projects/36/tickets-org-parent.ics", parent)
 		require.Equal(t, 201, rec.Code)
 
-		child1 := NewVTodo("tasks-org-child-1", "Buy milk").
-			RelatedToParent("tasks-org-parent").Build()
-		rec = caldavPUT(t, e, "/dav/projects/36/tasks-org-child-1.ics", child1)
+		child1 := NewVTodo("tickets-org-child-1", "Buy milk").
+			RelatedToParent("tickets-org-parent").Build()
+		rec = caldavPUT(t, e, "/dav/projects/36/tickets-org-child-1.ics", child1)
 		require.Equal(t, 201, rec.Code)
 
-		child2 := NewVTodo("tasks-org-child-2", "Buy eggs").
-			RelatedToParent("tasks-org-parent").Build()
-		rec = caldavPUT(t, e, "/dav/projects/36/tasks-org-child-2.ics", child2)
+		child2 := NewVTodo("tickets-org-child-2", "Buy eggs").
+			RelatedToParent("tickets-org-parent").Build()
+		rec = caldavPUT(t, e, "/dav/projects/36/tickets-org-child-2.ics", child2)
 		require.Equal(t, 201, rec.Code)
 
 		// Verify parent shows children
-		rec = caldavGET(t, e, "/dav/projects/36/tasks-org-parent.ics")
+		rec = caldavGET(t, e, "/dav/projects/36/tickets-org-parent.ics")
 		body := rec.Body.String()
-		assert.Contains(t, body, "tasks-org-child-1")
-		assert.Contains(t, body, "tasks-org-child-2")
+		assert.Contains(t, body, "tickets-org-child-1")
+		assert.Contains(t, body, "tickets-org-child-2")
 
 		// Round 2: Re-sync — parent updated (title change), still no RELATED-TO
-		parentUpdated := NewVTodo("tasks-org-parent", "Buy groceries (updated list)").Build()
-		rec = caldavPUT(t, e, "/dav/projects/36/tasks-org-parent.ics", parentUpdated)
+		parentUpdated := NewVTodo("tickets-org-parent", "Buy groceries (updated list)").Build()
+		rec = caldavPUT(t, e, "/dav/projects/36/tickets-org-parent.ics", parentUpdated)
 		require.True(t, rec.Code >= 200 && rec.Code < 300)
 
 		// Verify children are still linked after parent re-sync
-		rec = caldavGET(t, e, "/dav/projects/36/tasks-org-parent.ics")
+		rec = caldavGET(t, e, "/dav/projects/36/tickets-org-parent.ics")
 		body = rec.Body.String()
 		assert.Contains(t, body, "Buy groceries (updated list)",
 			"Parent title should be updated")
-		assert.Contains(t, body, "tasks-org-child-1",
+		assert.Contains(t, body, "tickets-org-child-1",
 			"Child 1 relation should survive parent re-sync")
-		assert.Contains(t, body, "tasks-org-child-2",
+		assert.Contains(t, body, "tickets-org-child-2",
 			"Child 2 relation should survive parent re-sync")
 
 		// Round 3: Complete child via PUT with STATUS:COMPLETED
-		child1Done := NewVTodo("tasks-org-child-1", "Buy milk").
-			RelatedToParent("tasks-org-parent").
+		child1Done := NewVTodo("tickets-org-child-1", "Buy milk").
+			RelatedToParent("tickets-org-parent").
 			Status("COMPLETED").
 			Completed(time.Now().UTC()).
 			Build()
-		rec = caldavPUT(t, e, "/dav/projects/36/tasks-org-child-1.ics", child1Done)
+		rec = caldavPUT(t, e, "/dav/projects/36/tickets-org-child-1.ics", child1Done)
 		require.True(t, rec.Code >= 200 && rec.Code < 300)
 
 		// Verify child is completed
-		rec = caldavGET(t, e, "/dav/projects/36/tasks-org-child-1.ics")
+		rec = caldavGET(t, e, "/dav/projects/36/tickets-org-child-1.ics")
 		assert.Contains(t, rec.Body.String(), "STATUS:COMPLETED")
 	})
 
-	t.Run("Tasks.org subtask sync: children arrive before parent", func(t *testing.T) {
+	t.Run("Tickets.org subticket sync: children arrive before parent", func(t *testing.T) {
 		e := setupTestEnv(t)
 
 		// Children arrive first (reverse order)
-		child := NewVTodo("tasks-rev-child", "Subtask").
-			RelatedToParent("tasks-rev-parent").Build()
-		rec := caldavPUT(t, e, "/dav/projects/36/tasks-rev-child.ics", child)
+		child := NewVTodo("tickets-rev-child", "Subticket").
+			RelatedToParent("tickets-rev-parent").Build()
+		rec := caldavPUT(t, e, "/dav/projects/36/tickets-rev-child.ics", child)
 		require.Equal(t, 201, rec.Code)
 
 		// Parent arrives later — no RELATED-TO
-		parent := NewVTodo("tasks-rev-parent", "Main Task").Build()
-		rec = caldavPUT(t, e, "/dav/projects/36/tasks-rev-parent.ics", parent)
+		parent := NewVTodo("tickets-rev-parent", "Main Ticket").Build()
+		rec = caldavPUT(t, e, "/dav/projects/36/tickets-rev-parent.ics", parent)
 		require.Equal(t, 204, rec.Code)
 
 		// Verify bidirectional relations
-		rec = caldavGET(t, e, "/dav/projects/36/tasks-rev-parent.ics")
-		assert.Contains(t, rec.Body.String(), "SUMMARY:Main Task",
+		rec = caldavGET(t, e, "/dav/projects/36/tickets-rev-parent.ics")
+		assert.Contains(t, rec.Body.String(), "SUMMARY:Main Ticket",
 			"Parent should have real title, not DUMMY")
-		assert.Contains(t, rec.Body.String(), "tasks-rev-child",
+		assert.Contains(t, rec.Body.String(), "tickets-rev-child",
 			"Parent should show child relation")
 
-		rec = caldavGET(t, e, "/dav/projects/36/tasks-rev-child.ics")
-		assert.Contains(t, rec.Body.String(), "RELATED-TO;RELTYPE=PARENT:tasks-rev-parent")
+		rec = caldavGET(t, e, "/dav/projects/36/tickets-rev-child.ics")
+		assert.Contains(t, rec.Body.String(), "RELATED-TO;RELTYPE=PARENT:tickets-rev-parent")
 	})
 }

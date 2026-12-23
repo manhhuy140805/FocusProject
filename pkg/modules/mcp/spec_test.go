@@ -163,29 +163,29 @@ func TestBuildToolSpec_KeepsBodyFieldNotInThePath(t *testing.T) {
 	cfg.FieldsOptionalByDefault = true
 	_, api := humatest.New(t, cfg)
 	huma.Register(api, huma.Operation{
-		OperationID: "tasks-create",
+		OperationID: "tickets-create",
 		Method:      http.MethodPost,
-		Path:        "/projects/{project}/tasks",
+		Path:        "/projects/{project}/tickets",
 	}, func(_ context.Context, _ *struct {
 		Project int64 `path:"project"`
-		Body    models.Task
+		Body    models.Ticket
 	}) (*struct{}, error) {
 		return nil, nil
 	})
 	huma.Register(api, huma.Operation{
-		OperationID: "tasks-update",
+		OperationID: "tickets-update",
 		Method:      http.MethodPut,
-		Path:        "/tasks/{task}",
+		Path:        "/tickets/{ticket}",
 	}, func(_ context.Context, _ *struct {
-		Task int64 `path:"task"`
-		Body models.Task
+		Ticket int64 `path:"ticket"`
+		Body   models.Ticket
 	}) (*struct{}, error) {
 		return nil, nil
 	})
-	create, err := buildToolSpec(api.OpenAPI(), api.OpenAPI().Paths["/projects/{project}/tasks"].Post)
+	create, err := buildToolSpec(api.OpenAPI(), api.OpenAPI().Paths["/projects/{project}/tickets"].Post)
 	require.NoError(t, err)
 	assert.NotContains(t, create.schema.Properties, "project_id")
-	update, err := buildToolSpec(api.OpenAPI(), api.OpenAPI().Paths["/tasks/{task}"].Put)
+	update, err := buildToolSpec(api.OpenAPI(), api.OpenAPI().Paths["/tickets/{ticket}"].Put)
 	require.NoError(t, err)
 	assert.Contains(t, update.schema.Properties, "project_id")
 }
@@ -258,17 +258,17 @@ func TestBuildToolSpec_RecursiveSchemaIsSelfContained(t *testing.T) {
 	assert.JSONEq(t, string(before), string(after))
 }
 
-func TestBuildToolSpec_TaskCreationRequiresTitle(t *testing.T) {
+func TestBuildToolSpec_TicketCreationRequiresTitle(t *testing.T) {
 	cfg := huma.DefaultConfig("test", "1")
 	cfg.FieldsOptionalByDefault = true
 	_, api := humatest.New(t, cfg)
 	huma.Register(api, huma.Operation{
-		OperationID: "tasks-create",
+		OperationID: "tickets-create",
 		Method:      http.MethodPost,
-		Path:        "/tasks",
+		Path:        "/tickets",
 	},
-		func(_ context.Context, _ *struct{ Body models.Task }) (*struct{}, error) { return nil, nil })
-	spec := specFor(t, api, http.MethodPost, "/tasks")
+		func(_ context.Context, _ *struct{ Body models.Ticket }) (*struct{}, error) { return nil, nil })
+	spec := specFor(t, api, http.MethodPost, "/tickets")
 	assert.Equal(t, []string{"title"}, spec.schema.Required)
 }
 

@@ -31,14 +31,14 @@ import (
 )
 
 var priorities = map[string]int64{"low": 1, "medium": 2, "high": 3, "urgent": 4}
-var relationKinds = map[string]models.RelationKind{"subtask": models.RelationKindSubtask, "blocks": models.RelationKindBlocking, "related": models.RelationKindRelated}
+var relationKinds = map[string]models.RelationKind{"subtask": models.RelationKindSubticket, "blocks": models.RelationKindBlocking, "related": models.RelationKindRelated}
 
 type converter struct {
 	client   *client
 	spool    *migration.SpooledFiles
 	storage  int64
-	projects []*models.ProjectWithTasksAndBuckets
-	tasks    map[string]*models.TaskWithComments
+	projects []*models.ProjectWithTicketsAndBuckets
+	tickets  map[string]*models.TicketWithComments
 	items    int64
 }
 
@@ -47,8 +47,8 @@ func (c *converter) count(n int) error {
 	return migration.CheckItemCount(c.items)
 }
 
-func convert(workspaces []workspace, kc *client, spool *migration.SpooledFiles, storage int64) ([]*models.ProjectWithTasksAndBuckets, error) {
-	c := converter{client: kc, spool: spool, storage: storage, tasks: map[string]*models.TaskWithComments{}}
+func convert(workspaces []workspace, kc *client, spool *migration.SpooledFiles, storage int64) ([]*models.ProjectWithTicketsAndBuckets, error) {
+	c := converter{client: kc, spool: spool, storage: storage, tickets: map[string]*models.TicketWithComments{}}
 	for _, ws := range workspaces {
 		parent, err := c.newProject(ws.Name, ws.Description)
 		if err != nil {
@@ -69,10 +69,10 @@ func convert(workspaces []workspace, kc *client, spool *migration.SpooledFiles, 
 	for _, ws := range workspaces {
 		for _, p := range ws.Projects {
 			for _, r := range p.Relations {
-				src, dst := c.tasks[r.SourceTaskID], c.tasks[r.TargetTaskID]
+				src, dst := c.tickets[r.SourceTicketID], c.tickets[r.TargetTicketID]
 				kind, ok := relationKinds[r.RelationType]
 				if ok && src != nil && dst != nil && src != dst {
-					src.RelatedTasks[kind] = append(src.RelatedTasks[kind], &models.Task{ID: dst.ID})
+					src.RelatedTickets[kind] = append(src.RelatedTickets[kind], &models.Ticket{ID: dst.ID})
 				}
 			}
 		}
@@ -85,17 +85,17 @@ func markdown(md string) (string, error) {
 	return strings.TrimSpace(rendered), err
 }
 
-func (c *converter) newProject(title, description string) (*models.ProjectWithTasksAndBuckets, error) {
+func (c *converter) newProject(title, description string) (*models.ProjectWithTicketsAndBuckets, error) {
 	desc, err := markdown(description)
 	if err != nil {
 		return nil, err
 	}
-	p := &models.ProjectWithTasksAndBuckets{Project: models.Project{ID: int64(len(c.projects) + 1), Title: title, Description: desc}}
+	p := &models.ProjectWithTicketsAndBuckets{Project: models.Project{ID: int64(len(c.projects) + 1), Title: title, Description: desc}}
 	c.projects = append(c.projects, p)
 	return p, nil
 }
 
-func (c *converter) board(p project, out *models.ProjectWithTasksAndBuckets) error {
+func (c *converter) board(p project, out *models.ProjectWithTicketsAndBuckets) error {
 	out.Views = models.DefaultProjectViews(true)
 	var view *models.ProjectView
 	for i, v := range out.Views {
@@ -123,27 +123,27 @@ func (c *converter) board(p project, out *models.ProjectWithTasksAndBuckets) err
 		byStatus["archived"] = cmp.Or(view.DoneBucketID, out.Buckets[n-1].ID)
 		byStatus["planned"] = cmp.Or(view.DefaultBucketID, out.Buckets[0].ID)
 	}
-	for _, in := range p.Tasks {
-		if _, exists := c.tasks[in.ID]; exists {
-			return fmt.Errorf("duplicate Kaneo task ID %q", in.ID)
+	for _, in := range p.Tickets {
+		if _, exists := c.tickets[in.ID]; exists {
+			return fmt.Errorf("duplicate Kaneo ticket ID %q", in.ID)
 		}
-		t, err := c.convertTask(in)
+		t, err := c.convertTicket(in)
 		if err != nil {
 			return err
 		}
-		t.ID = int64(len(c.tasks) + 1)
+		t.ID = int64(len(c.tickets) + 1)
 		t.Done = done[in.Status]
 		t.BucketID = byStatus[in.Status]
-		c.tasks[in.ID] = t
-		out.Tasks = append(out.Tasks, t)
+		c.tickets[in.ID] = t
+		out.Tickets = append(out.Tickets, t)
 	}
 	return nil
 }
 
-func (c *converter) convertTask(in *task) (*models.TaskWithComments, error) {
-	t := &models.TaskWithComments{Task: models.Task{
+func (c *converter) convertTicket(in *ticket) (*models.TicketWithComments, error) {
+	t := &models.TicketWithComments{Ticket: models.Ticket{
 		Title: in.Title, Priority: priorities[in.Priority], StartDate: in.StartDate, DueDate: in.DueDate,
-		Created: in.CreatedAt, Position: float64(in.Position) * 65536, RelatedTasks: models.RelatedTaskMap{},
+		Created: in.CreatedAt, Position: float64(in.Position) * 65536, RelatedTickets: models.RelatedTicketMap{},
 	}}
 	t.RepeatMode, t.RepeatAfter = repeat(in.Recurrence)
 	seen := map[[2]string]bool{}
@@ -155,7 +155,7 @@ func (c *converter) convertTask(in *task) (*models.TaskWithComments, error) {
 		}
 	}
 	var err error
-	assets := taskAssets{c: c, task: t, attached: map[string]*models.TaskAttachment{}}
+	assets := ticketAssets{c: c, ticket: t, attached: map[string]*models.TicketAttachment{}}
 	t.Description, err = assets.render(in.Description + metadata(in))
 	if err != nil {
 		return nil, err
@@ -169,12 +169,12 @@ func (c *converter) convertTask(in *task) (*models.TaskWithComments, error) {
 		if err != nil {
 			return nil, err
 		}
-		t.Comments = append(t.Comments, &models.TaskComment{Comment: body, Created: comment.CreatedAt, Updated: comment.UpdatedAt})
+		t.Comments = append(t.Comments, &models.TicketComment{Comment: body, Created: comment.CreatedAt, Updated: comment.UpdatedAt})
 	}
 	return t, nil
 }
 
-func metadata(t *task) string {
+func metadata(t *ticket) string {
 	var md strings.Builder
 	for _, l := range t.ExternalLinks {
 		u, err := url.Parse(l.URL)
@@ -190,21 +190,21 @@ func metadata(t *task) string {
 	return md.String()
 }
 
-func repeat(r recurrence) (models.TaskRepeatMode, int64) {
+func repeat(r recurrence) (models.TicketRepeatMode, int64) {
 	if r.Interval >= 1 && r.Interval <= 99 {
 		const day = 86400
 		switch r.Frequency {
 		case "daily":
-			return models.TaskRepeatModeDefault, int64(r.Interval) * day
+			return models.TicketRepeatModeDefault, int64(r.Interval) * day
 		case "weekly":
 			if len(r.Weekdays) == 0 {
-				return models.TaskRepeatModeDefault, int64(r.Interval) * 7 * day
+				return models.TicketRepeatModeDefault, int64(r.Interval) * 7 * day
 			}
 		case "monthly":
 			if r.Interval == 1 {
-				return models.TaskRepeatModeMonth, 0
+				return models.TicketRepeatModeMonth, 0
 			}
 		}
 	}
-	return models.TaskRepeatModeDefault, 0
+	return models.TicketRepeatModeDefault, 0
 }

@@ -61,7 +61,7 @@
 				}
 			}
 		},
-		"task": {
+		"ticket": {
 			"reminder": {
 				"subject": "Muistutus \"%[1]s\" (%[2]s)",
 				"message": "Tämä on ystävällinen muistutus tehtävästä \"%[1]s\" (%[2]s)."

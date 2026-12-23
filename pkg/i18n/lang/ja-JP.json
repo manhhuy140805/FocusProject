@@ -80,7 +80,7 @@
 				}
 			}
 		},
-		"task": {
+		"ticket": {
 			"reminder": {
 				"subject": "「%[1]s」(%[2]s) のリマインダー",
 				"message": "タスク「%[1]s」(%[2]s) のリマインダーです。"
@@ -169,7 +169,7 @@
 			"have_nice_day": "よい一日を！",
 			"copy_url": "上のボタンが機能しない場合は、以下のURLをコピーし、ブラウザのアドレスバーに貼り付けてください:",
 			"actions": {
-				"open_task": "Vikunjaでタスクを開く",
+				"open_ticket": "Vikunjaでタスクを開く",
 				"open_vikunja": "Vikunjaを開く",
 				"open_project": "プロジェクトを開く",
 				"open_team": "チームを開く",
@@ -183,7 +183,7 @@
 				"left_comment": "%[1]s がコメントしました",
 				"mentioned_you_comment": "%[1]s がコメントであなたにメンションしました",
 				"mentioned_you": "%[1]s があなたにメンションしました",
-				"mentioned_you_new_task": "%[1]s が新しいタスクであなたにメンションしました"
+				"mentioned_you_new_ticket": "%[1]s が新しいタスクであなたにメンションしました"
 			}
 		}
 	},

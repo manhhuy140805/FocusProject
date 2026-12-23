@@ -1,4 +1,4 @@
-import type {TaskAttachment} from '@/client/generated'
+import type {TicketAttachment} from '@/client/generated'
 import {queryClient} from '@/client/queryClient'
 import {
 	attachmentBlob,
@@ -16,7 +16,7 @@ const SCRIPTABLE_MIME_TYPE = 'image/svg+xml'
 // The cache holds the bytes; a url belongs to the caller that asked for it and nobody else may revoke it.
 export function fetchAttachmentBlob(attachment: AttachmentIdentity, size?: PreviewSize): Promise<Blob> {
 	return queryClient.fetchQuery({
-		queryKey: attachmentKeys.blob(attachment.task_id, attachment.id, size),
+		queryKey: attachmentKeys.blob(attachment.ticket_id, attachment.id, size),
 		queryFn: ({signal}) => attachmentBlob(attachment, size, signal),
 		staleTime: Infinity,
 		retry: false,
@@ -61,11 +61,11 @@ export function releaseAttachmentUrl(url: string | null | undefined) {
 	if (url?.startsWith('blob:')) URL.revokeObjectURL(url)
 }
 
-export async function downloadAttachment(attachment: TaskAttachment) {
-	const url = await fetchAttachmentUrl({id: attachment.id!, task_id: attachment.task_id!})
+export async function downloadAttachment(attachment: TicketAttachment) {
+	const url = await fetchAttachmentUrl({id: attachment.id!, ticket_id: attachment.ticket_id!})
 	downloadBlob(url, attachment.file?.name ?? '')
 }
 
-export function generateAttachmentUrl(taskId: number, attachmentId: number) {
-	return `${getApiBaseUrl()}/tasks/${taskId}/attachments/${attachmentId}`
+export function generateAttachmentUrl(ticketId: number, attachmentId: number) {
+	return `${getApiBaseUrl()}/tickets/${ticketId}/attachments/${attachmentId}`
 }

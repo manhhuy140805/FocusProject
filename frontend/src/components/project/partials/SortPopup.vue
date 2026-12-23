@@ -80,7 +80,7 @@ import XButton from '@/components/input/Button.vue'
 import Popup from '@/components/misc/Popup.vue'
 import Card from '@/components/misc/Card.vue'
 import Icon from '@/components/misc/Icon'
-import type {SortBy} from '@/composables/useTaskList'
+import type {SortBy} from '@/composables/useTicketList'
 
 const props = defineProps<{ modelValue: SortBy }>()
 const emit = defineEmits<{ 'update:modelValue': [value: SortBy] }>()

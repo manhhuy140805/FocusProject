@@ -1,13 +1,13 @@
 import type {Page} from '@playwright/test'
 import {test, expect} from '../../support/fixtures'
 import {createProjects} from '../project/prepareProjects'
-import {TaskFactory} from '../../factories/task'
-import {LabelTaskFactory} from '../../factories/label_task'
+import {TicketFactory} from '../../factories/ticket'
+import {LabelTicketFactory} from '../../factories/label_ticket'
 import {LabelFactory} from '../../factories/labels'
 import {SavedFilterFactory} from '../../factories/saved_filter'
 import {UserFactory} from '../../factories/user'
 import {UserProjectFactory} from '../../factories/users_project'
-import {TaskAssigneeFactory} from '../../factories/task_assignee'
+import {TicketAssigneeFactory} from '../../factories/ticket_assignee'
 import {ProjectViewFactory} from '../../factories/project_view'
 
 async function openFilters(page: Page) {
@@ -16,13 +16,13 @@ async function openFilters(page: Page) {
 
 test.beforeEach(async ({authenticatedPage: page, currentUser}) => {
 	await createProjects()
-	await TaskFactory.create(2, {
+	await TicketFactory.create(2, {
 		project_id: 1,
-		title: (i: number) => `Task ${i}`,
+		title: (i: number) => `Ticket ${i}`,
 	})
 	await LabelFactory.create(1, {id: 1, title: 'Important', created_by_id: currentUser.id})
-	await LabelTaskFactory.create(1, {
-		task_id: 1,
+	await LabelTicketFactory.create(1, {
+		ticket_id: 1,
 		label_id: 1,
 	})
 	await page.goto('/projects/1/1')
@@ -41,15 +41,15 @@ test('selects a label in Simple and preserves the query across modes and reload'
 		exact: true,
 	}).pressSequentially('Important')
 	await popup.getByRole('option', {name: /Important/}).click()
-	await expect(page.locator('.tasks')).toContainText('Task 1')
-	await expect(page.locator('.tasks')).not.toContainText('Task 2')
+	await expect(page.locator('.tickets')).toContainText('Ticket 1')
+	await expect(page.locator('.tickets')).not.toContainText('Ticket 2')
 	await popup.getByRole('tab', {
 		name: 'Advanced',
 		exact: true,
 	}).click()
 	await expect(popup.locator('.ProseMirror')).toContainText('labels in Important')
 	await page.reload()
-	await expect(page.locator('.tasks')).not.toContainText('Task 2')
+	await expect(page.locator('.tickets')).not.toContainText('Ticket 2')
 	await openFilters(page)
 	await expect(page.locator('.filter-popup .ProseMirror')).toContainText('labels in Important')
 })
@@ -63,7 +63,7 @@ test('shows filter specific placeholders for labels and assignees in Simple', as
 test('filters by an assignee picked in Simple and drops it when removed', async ({authenticatedPage: page}) => {
 	await UserFactory.create(1, {id: 100, username: 'collaborator'}, false)
 	await UserProjectFactory.create(1, {project_id: 1, user_id: 100})
-	await TaskAssigneeFactory.create(1, {task_id: 1, user_id: 100})
+	await TicketAssigneeFactory.create(1, {ticket_id: 1, user_id: 100})
 	await page.reload()
 	await openFilters(page)
 	const popup = page.locator('.filter-popup')
@@ -73,8 +73,8 @@ test('filters by an assignee picked in Simple and drops it when removed', async 
 	}).pressSequentially('collaborator')
 	await popup.getByRole('option', {name: /collaborator/}).click()
 	await expect.poll(() => new URL(page.url()).searchParams.get('filter')).toBe('assignees in collaborator')
-	await expect(page.locator('.tasks')).toContainText('Task 1')
-	await expect(page.locator('.tasks')).not.toContainText('Task 2')
+	await expect(page.locator('.tickets')).toContainText('Ticket 1')
+	await expect(page.locator('.tickets')).not.toContainText('Ticket 2')
 	await popup.getByRole('button', {name: 'Remove collaborator as assignee'}).click()
 	await expect.poll(() => new URL(page.url()).searchParams.get('filter') ?? '').not.toContain('assignees')
 })
@@ -136,13 +136,13 @@ test('does not apply an Advanced popup query when the popup is closed without Sh
 	}).click()
 	await expect(popup).toBeHidden()
 	expect(new URL(page.url()).searchParams.get('filter')).toBeNull()
-	await expect(page.locator('.tasks')).toContainText('Task 1')
-	await expect(page.locator('.tasks')).toContainText('Task 2')
+	await expect(page.locator('.tickets')).toContainText('Ticket 1')
+	await expect(page.locator('.tickets')).toContainText('Ticket 2')
 })
 
 test('clears an Advanced plain-text search from the popup', async ({authenticatedPage: page}) => {
-	await page.goto('/projects/1/1?s=Task%201')
-	await expect(page.locator('.tasks')).not.toContainText('Task 2')
+	await page.goto('/projects/1/1?s=Ticket%201')
+	await expect(page.locator('.tickets')).not.toContainText('Ticket 2')
 	await openFilters(page)
 	const popup = page.locator('.filter-popup')
 	await popup.getByRole('tab', {
@@ -150,7 +150,7 @@ test('clears an Advanced plain-text search from the popup', async ({authenticate
 		exact: true,
 	}).click()
 	const editor = popup.locator('.ProseMirror')
-	await expect(editor).toHaveText('Task 1')
+	await expect(editor).toHaveText('Ticket 1')
 	await editor.press('ControlOrMeta+a')
 	await editor.press('Backspace')
 	await popup.getByRole('button', {
@@ -158,8 +158,8 @@ test('clears an Advanced plain-text search from the popup', async ({authenticate
 		exact: true,
 	}).click()
 	await expect.poll(() => new URL(page.url()).searchParams.get('s')).toBeNull()
-	await expect(page.locator('.tasks')).toContainText('Task 1')
-	await expect(page.locator('.tasks')).toContainText('Task 2')
+	await expect(page.locator('.tickets')).toContainText('Ticket 1')
+	await expect(page.locator('.tickets')).toContainText('Ticket 2')
 })
 
 test('keeps Advanced input while typing on the new saved filter page', async ({authenticatedPage: page}) => {
@@ -178,21 +178,21 @@ test('keeps Advanced input while typing on the new saved filter page', async ({a
 
 test('keeps search separate and applies it on blur', async ({authenticatedPage: page}) => {
 	const popup = page.locator('.filter-popup')
-	const search = popup.getByRole('searchbox', {name: 'Search tasks'})
-	await search.fill('Task 1')
-	await expect(page.locator('.tasks')).toContainText('Task 2')
-	await popup.getByRole('checkbox', {name: 'Show completed tasks'}).focus()
-	await expect(page.locator('.tasks')).toContainText('Task 1')
-	await expect(page.locator('.tasks')).not.toContainText('Task 2')
+	const search = popup.getByRole('searchbox', {name: 'Search tickets'})
+	await search.fill('Ticket 1')
+	await expect(page.locator('.tickets')).toContainText('Ticket 2')
+	await popup.getByRole('checkbox', {name: 'Show completed tickets'}).focus()
+	await expect(page.locator('.tickets')).toContainText('Ticket 1')
+	await expect(page.locator('.tickets')).not.toContainText('Ticket 2')
 	await page.reload()
-	await expect(page.locator('.tasks')).toContainText('Task 1')
-	await expect(page.locator('.tasks')).not.toContainText('Task 2')
+	await expect(page.locator('.tickets')).toContainText('Ticket 1')
+	await expect(page.locator('.tickets')).not.toContainText('Ticket 2')
 })
 
 test('puts search first and renders labels and assignees inputs at the same height', async ({authenticatedPage: page}) => {
 	const popup = page.locator('.filter-popup')
-	const search = await popup.getByRole('searchbox', {name: 'Search tasks'}).boundingBox()
-	const showDone = await popup.getByText('Show completed tasks').boundingBox()
+	const search = await popup.getByRole('searchbox', {name: 'Search tickets'}).boundingBox()
+	const showDone = await popup.getByText('Show completed tickets').boundingBox()
 	expect(search!.y).toBeLessThan(showDone!.y)
 	const labels = await popup.getByRole('combobox', {name: 'Labels', exact: true}).boundingBox()
 	const assignees = await popup.getByRole('combobox', {name: 'Assignees', exact: true}).boundingBox()
@@ -211,7 +211,7 @@ test('shows the view filter note between the mode tabs and the search', async ({
 	const popup = page.locator('.filter-popup')
 	const tab = await popup.getByRole('tab', {name: 'Simple', exact: true}).boundingBox()
 	const note = await popup.getByText('The current view has a filter set as well:').boundingBox()
-	const search = await popup.getByRole('searchbox', {name: 'Search tasks'}).boundingBox()
+	const search = await popup.getByRole('searchbox', {name: 'Search tickets'}).boundingBox()
 	expect(note!.y).toBeGreaterThan(tab!.y)
 	expect(note!.y).toBeLessThan(search!.y)
 })
@@ -255,7 +255,7 @@ test('preserves unknown label and project ids when another field changes', async
 	const editor = page.locator('.filter-editor')
 	await expect(editor).toContainText('Unknown label #999')
 	await expect(editor).toContainText('Unknown project #999')
-	await editor.getByText('Show completed tasks', {exact: true}).click()
+	await editor.getByText('Show completed tickets', {exact: true}).click()
 	const saved = page.waitForResponse(response => response.url().endsWith('/api/v2/filters/1') && response.request().method() === 'PUT')
 	await page.locator('footer.card-footer .button').filter({hasText: /^Save$/}).click()
 	expect((await saved).ok()).toBe(true)
@@ -268,7 +268,7 @@ test('preserves unknown label and project ids when another field changes', async
 	await expect(editor).not.toContainText('Unknown label #999')
 })
 
-test('opens the default open tasks filter in Simple without rewriting it', async ({authenticatedPage: page, apiContext, userToken, currentUser}) => {
+test('opens the default open tickets filter in Simple without rewriting it', async ({authenticatedPage: page, apiContext, userToken, currentUser}) => {
 	const filter = `done = false && assignees = ${currentUser.username}`
 	await SavedFilterFactory.create(1, {filters: JSON.stringify({
 		filter,
@@ -298,15 +298,15 @@ test('saves the typed search when Enter is pressed in a saved filter', async ({a
 		exact: true,
 	})).toHaveAttribute('aria-selected', 'true')
 	const saved = page.waitForResponse(response => response.url().endsWith('/api/v2/filters/1') && response.request().method() === 'PUT')
-	const search = editor.getByRole('searchbox', {name: 'Search tasks'})
-	await search.fill('Task 1')
+	const search = editor.getByRole('searchbox', {name: 'Search tickets'})
+	await search.fill('Ticket 1')
 	await search.press('Enter')
 	expect((await saved).ok()).toBe(true)
 	const stored = await apiContext.get('filters/1', {headers: {Authorization: `Bearer ${userToken}`}})
-	expect((await stored.json()).filters.s).toBe('Task 1')
+	expect((await stored.json()).filters.s).toBe('Ticket 1')
 })
 
-test('applies a due preset, includes overdue tasks, and clears the range', async ({authenticatedPage: page}) => {
+test('applies a due preset, includes overdue tickets, and clears the range', async ({authenticatedPage: page}) => {
 	const popup = page.locator('.filter-popup')
 	await popup.getByRole('button', {
 		name: 'Select a date range',
@@ -322,7 +322,7 @@ test('applies a due preset, includes overdue tasks, and clears the range', async
 		name: 'Simple',
 		exact: true,
 	}).click()
-	await popup.getByText('Show overdue tasks', {exact: true}).click()
+	await popup.getByText('Show overdue tickets', {exact: true}).click()
 	await expect.poll(() => new URL(page.url()).searchParams.get('filter')).toBe('due_date < now/d+1d')
 	await popup.getByRole('button', {
 		name: 'Clear',
@@ -365,7 +365,7 @@ test('labels an overdue range by its end and restores a range when overdue is un
 		name: 'Simple',
 		exact: true,
 	}).click()
-	await popup.getByText('Show overdue tasks', {exact: true}).click()
+	await popup.getByText('Show overdue tickets', {exact: true}).click()
 	await expect.poll(() => new URL(page.url()).searchParams.get('filter')).toBe('due_date < now/d+1d')
 	const until = popup.getByRole('button', {
 		name: 'until now/d+1d',
@@ -375,7 +375,7 @@ test('labels an overdue range by its end and restores a range when overdue is un
 	await page.reload()
 	await openFilters(page)
 	await expect(until).toBeVisible()
-	await popup.getByText('Show overdue tasks', {exact: true}).click()
+	await popup.getByText('Show overdue tickets', {exact: true}).click()
 	await expect.poll(() => new URL(page.url()).searchParams.get('filter')).toBe('due_date > now && due_date < now/d+1d')
 })
 
@@ -395,9 +395,9 @@ test('drops the due filter when overdue is unticked after typing now as the end'
 		name: 'Simple',
 		exact: true,
 	}).click()
-	await popup.getByText('Show overdue tasks', {exact: true}).click()
+	await popup.getByText('Show overdue tickets', {exact: true}).click()
 	await expect.poll(() => new URL(page.url()).searchParams.get('filter')).toBe('due_date < now')
-	await popup.getByText('Show overdue tasks', {exact: true}).click()
+	await popup.getByText('Show overdue tickets', {exact: true}).click()
 	await expect.poll(() => new URL(page.url()).searchParams.get('filter') ?? '').not.toContain('due_date')
 })
 

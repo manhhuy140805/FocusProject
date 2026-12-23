@@ -48,15 +48,15 @@ func (c *Client) CreateBucket(ctx context.Context, projectID, viewID int64, b *B
 	return &out, nil
 }
 
-// MoveTaskToBucket positions an existing task in `bucketID` on the
-// project's view. Vikunja stores task↔bucket relations in a separate
-// table (`task_buckets`); a task update with bucket_id does not reliably
-// move tasks — this dedicated endpoint is the one the Kanban UI's
+// MoveTicketToBucket positions an existing ticket in `bucketID` on the
+// project's view. Vikunja stores ticket↔bucket relations in a separate
+// table (`ticket_buckets`); a ticket update with bucket_id does not reliably
+// move tickets — this dedicated endpoint is the one the Kanban UI's
 // drag-and-drop uses. On v2 it's a PUT, and project/view/bucket all come
-// from the URL, so the body only carries the task id.
-func (c *Client) MoveTaskToBucket(ctx context.Context, projectID, viewID, bucketID, taskID int64) error {
-	path := fmt.Sprintf("/projects/%d/views/%d/buckets/%d/tasks",
+// from the URL, so the body only carries the ticket id.
+func (c *Client) MoveTicketToBucket(ctx context.Context, projectID, viewID, bucketID, ticketID int64) error {
+	path := fmt.Sprintf("/projects/%d/views/%d/buckets/%d/tickets",
 		projectID, viewID, bucketID)
-	body := map[string]int64{"task_id": taskID}
+	body := map[string]int64{"ticket_id": ticketID}
 	return c.Do(ctx, "PUT", path, nil, body, nil)
 }

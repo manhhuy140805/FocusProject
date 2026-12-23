@@ -167,7 +167,7 @@ func indent(s, prefix string) string {
 
 func identOrFallback(s string) string {
 	if s == "" {
-		return "(no identifier — task IDs render as #NN)"
+		return "(no identifier — ticket IDs render as #NN)"
 	}
 	return s
 }

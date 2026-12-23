@@ -43,9 +43,9 @@ written to stdout verbatim.
 
 Examples:
   veans api GET /projects
-  veans api GET /tasks/123
-  veans api POST /tasks/123/comments --data '{"comment":"<p>note</p>"}'
-  veans api GET /tasks --query expand=reactions --query per_page=100`,
+  veans api GET /tickets/123
+  veans api POST /tickets/123/comments --data '{"comment":"<p>note</p>"}'
+  veans api GET /tickets --query expand=reactions --query per_page=100`,
 		Args: cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			rt, err := loadRuntime(cmd.Context())

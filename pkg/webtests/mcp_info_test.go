@@ -62,7 +62,7 @@ func TestMCPInfo(t *testing.T) {
 			}
 			require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &info))
 			assert.Contains(t, info.Endpoint, "/api/v2/mcp")
-			for _, group := range []string{"mcp", "tasks", "projects", "labels", "tasks_assignees", "tasks_comments"} {
+			for _, group := range []string{"mcp", "tickets", "projects", "labels", "tickets_assignees", "tickets_comments"} {
 				assert.NotEmpty(t, info.Routes[group], group)
 			}
 			assert.Contains(t, info.Routes["mcp"], "access")
@@ -74,10 +74,10 @@ func TestMCPInfo(t *testing.T) {
 			require.NoError(t, json.Unmarshal(info.Presets["typed"], &typed))
 			crud := []string{"create", "delete", "read_all", "read_one", "update"}
 			assert.Len(t, typed, 6)
-			for _, group := range []string{"tasks", "projects", "labels", "tasks_comments"} {
+			for _, group := range []string{"tickets", "projects", "labels", "tickets_comments"} {
 				assert.ElementsMatch(t, crud, typed[group], group)
 			}
-			assert.ElementsMatch(t, []string{"create", "delete", "read_all"}, typed["tasks_assignees"])
+			assert.ElementsMatch(t, []string{"create", "delete", "read_all"}, typed["tickets_assignees"])
 			assert.ElementsMatch(t, []string{"user", "users"}, typed["other"])
 			for permission, path := range map[string]string{"user": "/api/v2/user", "users": "/api/v2/users"} {
 				token := &models.APIToken{APIPermissions: models.APIPermissions{"other": {permission}}}

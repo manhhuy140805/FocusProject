@@ -168,7 +168,7 @@ func TestAPIToken_HasCaldavAccess(t *testing.T) {
 	})
 	t.Run("no caldav group", func(t *testing.T) {
 		token := &APIToken{
-			APIPermissions: APIPermissions{"tasks": {"read_all"}},
+			APIPermissions: APIPermissions{"tickets": {"read_all"}},
 		}
 		assert.False(t, token.HasCaldavAccess())
 	})
@@ -181,8 +181,8 @@ func TestAPIToken_HasCaldavAccess(t *testing.T) {
 	t.Run("caldav access among other permissions", func(t *testing.T) {
 		token := &APIToken{
 			APIPermissions: APIPermissions{
-				"tasks":  {"read_all", "update"},
-				"caldav": {"access"},
+				"tickets": {"read_all", "update"},
+				"caldav":  {"access"},
 			},
 		}
 		assert.True(t, token.HasCaldavAccess())
@@ -198,7 +198,7 @@ func TestAPIToken_HasFeedsAccess(t *testing.T) {
 	})
 	t.Run("no feeds group", func(t *testing.T) {
 		token := &APIToken{
-			APIPermissions: APIPermissions{"tasks": {"read_all"}},
+			APIPermissions: APIPermissions{"tickets": {"read_all"}},
 		}
 		assert.False(t, token.HasFeedsAccess())
 	})
@@ -211,8 +211,8 @@ func TestAPIToken_HasFeedsAccess(t *testing.T) {
 	t.Run("feeds access among other permissions", func(t *testing.T) {
 		token := &APIToken{
 			APIPermissions: APIPermissions{
-				"tasks": {"read_all", "update"},
-				"feeds": {"access"},
+				"tickets": {"read_all", "update"},
+				"feeds":   {"access"},
 			},
 		}
 		assert.True(t, token.HasFeedsAccess())
@@ -372,8 +372,8 @@ func TestAPIToken_GetTokenFromTokenString(t *testing.T) {
 
 func TestAPIToken_HasPermission(t *testing.T) {
 	var nilToken *APIToken
-	assert.False(t, nilToken.HasPermission("tasks", "read_all"))
-	assert.False(t, (&APIToken{}).HasPermission("tasks", "read_all"))
+	assert.False(t, nilToken.HasPermission("tickets", "read_all"))
+	assert.False(t, (&APIToken{}).HasPermission("tickets", "read_all"))
 	token := &APIToken{
 		APIPermissions: APIPermissions{
 			"time-entries": {"read_all"},

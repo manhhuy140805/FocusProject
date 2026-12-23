@@ -97,7 +97,7 @@ func (c *Client) Do(ctx context.Context, method, path string, query url.Values, 
 
 // DoMerge is like Do but sends the body as a JSON Merge Patch
 // (application/merge-patch+json). Used for PATCH updates so only the fields
-// present in `body` are written server-side — see UpdateTask.
+// present in `body` are written server-side — see UpdateTicket.
 func (c *Client) DoMerge(ctx context.Context, method, path string, query url.Values, body, out any) error {
 	return c.do(ctx, method, path, query, body, out, contentTypeMergePatch)
 }
@@ -186,7 +186,7 @@ func doList[T any](ctx context.Context, c *Client, path string, query url.Values
 // page >= total_pages.
 //
 // Use it ONLY for endpoints whose model honours page/per_page — the
-// server-paginated lists (tasks, projects, labels, comments, bots). For the
+// server-paginated lists (tickets, projects, labels, comments, bots). For the
 // endpoints whose ReadAll ignores pagination and returns every row in a single
 // page (buckets, views), call doList instead: looping those re-fetches the full
 // set on every page and duplicates it.

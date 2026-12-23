@@ -47,24 +47,24 @@ var testbot24 = user.User{ID: 24, Username: "bot-owner-b-assistant", Issuer: "lo
 // v1's routes and tests are removed.
 //
 // Fixture topology the matrix relies on (see pkg/db/fixtures/labels.yml and
-// label_tasks.yml):
-//   - #1, #2: owned by user1, no task attachment.
-//   - #3: owned by user2, no task attachment — invisible to user1.
-//   - #4: owned by user2, attached to task #1 in project 1 (user1 is admin),
-//     so user1 can READ it (visible via an accessible task) but must NOT be
+// label_tickets.yml):
+//   - #1, #2: owned by user1, no ticket attachment.
+//   - #3: owned by user2, no ticket attachment — invisible to user1.
+//   - #4: owned by user2, attached to ticket #1 in project 1 (user1 is admin),
+//     so user1 can READ it (visible via an accessible ticket) but must NOT be
 //     able to update/delete it (not the owner).
-//   - #5: owned by user2, attached to task #35 in project 21, which user1 owns
-//     but has archived — archiving does not hide a project's tasks, so user1
+//   - #5: owned by user2, attached to ticket #35 in project 21, which user1 owns
+//     but has archived — archiving does not hide a project's tickets, so user1
 //     can read it.
-//   - #6: owned by user13, attached only to task #34 in private project 20
+//   - #6: owned by user13, attached only to ticket #34 in private project 20
 //     (GHSA-hj5c-mhh2-g7jq regression fixture) — invisible to user1.
-//   - #7: owned by user1, no task attachment — readable by its creator.
-//   - #8: owned by user1, attached only to inaccessible task #34 — still
+//   - #7: owned by user1, no ticket attachment — readable by its creator.
+//   - #8: owned by user1, attached only to inaccessible ticket #34 — still
 //     readable via the creator branch.
-//   - #10: owned by user6, attached only to task #25 in project 16, a child of
+//   - #10: owned by user6, attached only to ticket #25 in project 16, a child of
 //     project 33 which is shared to team 1 (user1 is a member) — visible via
 //     the inherited child-project access.
-//   - #13: owned by user13, attached only to the soft-deleted task #51 in
+//   - #13: owned by user13, attached only to the soft-deleted ticket #51 in
 //     project 1 — invisible to user1 despite the accessible project.
 func TestHumaLabel(t *testing.T) {
 	testHandler := webHandlerTestV2{
@@ -138,43 +138,43 @@ func TestHumaLabel(t *testing.T) {
 		})
 		t.Run("Permissions check", func(t *testing.T) {
 			t.Run("Forbidden - other owner, unattached (#3)", func(t *testing.T) {
-				// Label #3: user2's label with no task attachment. user1 is
-				// neither owner nor has a task path to it.
+				// Label #3: user2's label with no ticket attachment. user1 is
+				// neither owner nor has a ticket path to it.
 				_, err := testHandler.testReadOneWithUser(nil, map[string]string{"label": "3"})
 				require.Error(t, err)
 				assert.Equal(t, http.StatusForbidden, getHTTPErrorCode(err))
 			})
-			t.Run("Forbidden - GHSA private label only on unreachable task (#6)", func(t *testing.T) {
-				// Label #6: user13's private label, reachable only via task #34
+			t.Run("Forbidden - GHSA private label only on unreachable ticket (#6)", func(t *testing.T) {
+				// Label #6: user13's private label, reachable only via ticket #34
 				// in private project 20. GHSA-hj5c-mhh2-g7jq: must stay hidden.
 				_, err := testHandler.testReadOneWithUser(nil, map[string]string{"label": "6"})
 				require.Error(t, err)
 				assert.Equal(t, http.StatusForbidden, getHTTPErrorCode(err))
 			})
-			t.Run("Allowed - other owner but visible via accessible task (#4)", func(t *testing.T) {
+			t.Run("Allowed - other owner but visible via accessible ticket (#4)", func(t *testing.T) {
 				// GHSA-hj5c-mhh2-g7jq read-vs-write case: #4 is owned by user2
-				// but attached to task #1 in a project user1 administers, so
+				// but attached to ticket #1 in a project user1 administers, so
 				// READ must succeed even though user1 is not the owner.
 				rec, err := testHandler.testReadOneWithUser(nil, map[string]string{"label": "4"})
 				require.NoError(t, err)
-				assert.Contains(t, rec.Body.String(), `"title":"Label #4 - visible via other task"`)
+				assert.Contains(t, rec.Body.String(), `"title":"Label #4 - visible via other ticket"`)
 				assert.Contains(t, rec.Body.String(), `"id":4`)
 			})
-			t.Run("Allowed - own label, no task attachment (#7)", func(t *testing.T) {
+			t.Run("Allowed - own label, no ticket attachment (#7)", func(t *testing.T) {
 				// Creator of an unattached label can read it.
 				rec, err := testHandler.testReadOneWithUser(nil, map[string]string{"label": "7"})
 				require.NoError(t, err)
-				assert.Contains(t, rec.Body.String(), `"title":"Label #7 - created by user 1, no task attachment"`)
+				assert.Contains(t, rec.Body.String(), `"title":"Label #7 - created by user 1, no ticket attachment"`)
 			})
-			t.Run("Allowed - own label only on inaccessible task (#8)", func(t *testing.T) {
-				// Access comes from the creator branch: #8's only label_tasks
-				// row points at inaccessible task #34, yet the owner can read it.
+			t.Run("Allowed - own label only on inaccessible ticket (#8)", func(t *testing.T) {
+				// Access comes from the creator branch: #8's only label_tickets
+				// row points at inaccessible ticket #34, yet the owner can read it.
 				rec, err := testHandler.testReadOneWithUser(nil, map[string]string{"label": "8"})
 				require.NoError(t, err)
-				assert.Contains(t, rec.Body.String(), `"title":"Label #8 - user 1 creator, only attached to inaccessible task"`)
+				assert.Contains(t, rec.Body.String(), `"title":"Label #8 - user 1 creator, only attached to inaccessible ticket"`)
 			})
-			t.Run("Forbidden - only on a soft-deleted task in an accessible project (#13)", func(t *testing.T) {
-				// Task #51 is soft-deleted but in project 1 (user1's), so this only passes if the deleted-task filter runs.
+			t.Run("Forbidden - only on a soft-deleted ticket in an accessible project (#13)", func(t *testing.T) {
+				// Ticket #51 is soft-deleted but in project 1 (user1's), so this only passes if the deleted-ticket filter runs.
 				_, err := testHandler.testReadOneWithUser(nil, map[string]string{"label": "13"})
 				require.Error(t, err)
 				assert.Equal(t, http.StatusForbidden, getHTTPErrorCode(err))
@@ -229,9 +229,9 @@ func TestHumaLabel(t *testing.T) {
 				require.Error(t, err)
 				assert.Equal(t, http.StatusForbidden, getHTTPErrorCode(err))
 			})
-			t.Run("Forbidden - other owner but readable via task (#4)", func(t *testing.T) {
+			t.Run("Forbidden - other owner but readable via ticket (#4)", func(t *testing.T) {
 				// GHSA-hj5c-mhh2-g7jq read-vs-write case: #4 is READABLE by user1
-				// (visible via an accessible task) but must NOT be updatable —
+				// (visible via an accessible ticket) but must NOT be updatable —
 				// update requires ownership, which user1 does not have.
 				_, err := testHandler.testUpdateWithUser(nil, map[string]string{"label": "4"}, `{"title":"TestLoremIpsum"}`)
 				require.Error(t, err)
@@ -265,7 +265,7 @@ func TestHumaLabel(t *testing.T) {
 				require.Error(t, err)
 				assert.Equal(t, http.StatusForbidden, getHTTPErrorCode(err))
 			})
-			t.Run("Forbidden - other owner but readable via task (#4)", func(t *testing.T) {
+			t.Run("Forbidden - other owner but readable via ticket (#4)", func(t *testing.T) {
 				// GHSA-hj5c-mhh2-g7jq read-vs-write case: #4 is READABLE but
 				// must NOT be deletable by the non-owner.
 				_, err := testHandler.testDeleteWithUser(nil, map[string]string{"label": "4"})
@@ -377,7 +377,7 @@ func TestHumaLabel_BotUsesOwnerLabel(t *testing.T) {
 	t.Run("ReadOne - bot can read its owner's unattached label", func(t *testing.T) {
 		rec, err := bot.testReadOneWithUser(nil, map[string]string{"label": "11"})
 		require.NoError(t, err)
-		assert.Contains(t, rec.Body.String(), `"title":"Label #11 - created by user 21, owner of bot 23, no task attachment"`)
+		assert.Contains(t, rec.Body.String(), `"title":"Label #11 - created by user 21, owner of bot 23, no ticket attachment"`)
 	})
 	t.Run("ReadOne - a different owner's bot cannot read it", func(t *testing.T) {
 		_, err := otherBot.testReadOneWithUser(nil, map[string]string{"label": "11"})
@@ -398,7 +398,7 @@ func TestHumaLabel_BotUsesOwnerLabel(t *testing.T) {
 
 	attach := webHandlerTestV2{
 		user:     &testbot23,
-		basePath: "/api/v2/tasks/52/labels",
+		basePath: "/api/v2/tickets/52/labels",
 		idParam:  "label",
 		t:        t,
 		e:        bot.e,

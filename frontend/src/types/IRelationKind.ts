@@ -1,6 +1,6 @@
 export enum RELATION_KIND {
-	'SUBTASK' = 'subtask',
-	'PARENTTASK' = 'parenttask',
+	'SUBTICKET' = 'subticket',
+	'PARENTTICKET' = 'parentticket',
 	'RELATED' = 'related',
 	'DUPLICATES' = 'duplicates',
 	'BLOCKING' = 'blocking',

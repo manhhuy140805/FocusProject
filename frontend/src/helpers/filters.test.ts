@@ -243,7 +243,7 @@ describe('Filter Transformation', () => {
 	describe('Special Characters', () => {
 		const apostropheResolver = (title: string) => {
 			switch (title.toLowerCase()) {
-				case "john's task":
+				case "john's ticket":
 					return 1
 				case "mary's project":
 					return 2
@@ -259,7 +259,7 @@ describe('Filter Transformation', () => {
 		const apostropheIdResolver = (id: number) => {
 			switch (id) {
 				case 1:
-					return "John's Task"
+					return "John's Ticket"
 				case 2:
 					return "Mary's Project"
 				case 3:
@@ -274,7 +274,7 @@ describe('Filter Transformation', () => {
 		describe('Apostrophes in quoted values', () => {
 			it('should handle double-quoted labels with apostrophes', () => {
 				const transformed = transformFilterStringForApi(
-					'labels = "John\'s Task"',
+					'labels = "John\'s Ticket"',
 					apostropheResolver,
 					nullTitleToIdResolver,
 				)
@@ -328,7 +328,7 @@ describe('Filter Transformation', () => {
 		describe('Multiple values with apostrophes', () => {
 			it('should handle multiple labels with apostrophes using in operator', () => {
 				const transformed = transformFilterStringForApi(
-					'labels in "John\'s Task", "Mary\'s Project"',
+					'labels in "John\'s Ticket", "Mary\'s Project"',
 					apostropheResolver,
 					nullTitleToIdResolver,
 				)
@@ -348,13 +348,13 @@ describe('Filter Transformation', () => {
 
 			it('should handle mixed quoted and unquoted values with apostrophes', () => {
 				const mixedResolver = (title: string) => {
-					if (title === "John's Task") return 1
+					if (title === "John's Ticket") return 1
 					if (title === "Mary's") return 2
 					return null
 				}
 
 				const transformed = transformFilterStringForApi(
-					'labels in "John\'s Task", Mary\'s',
+					'labels in "John\'s Ticket", Mary\'s',
 					mixedResolver,
 					nullTitleToIdResolver,
 				)
@@ -365,7 +365,7 @@ describe('Filter Transformation', () => {
 
 		it('should handle apostrophes in complex filter queries', () => {
 			const transformed = transformFilterStringForApi(
-				'labels = "John\'s Task" && project = "Mary\'s Project" || priority = 1',
+				'labels = "John\'s Ticket" && project = "Mary\'s Project" || priority = 1',
 				apostropheResolver,
 				apostropheResolver,
 			)
@@ -381,7 +381,7 @@ describe('Filter Transformation', () => {
 					nullIdToTitleResolver,
 				)
 
-				expect(transformed).toBe('labels = John\'s Task')
+				expect(transformed).toBe('labels = John\'s Ticket')
 			})
 
 			it('should transform projects with apostrophes from API to frontend', () => {
@@ -401,7 +401,7 @@ describe('Filter Transformation', () => {
 					nullIdToTitleResolver,
 				)
 
-				expect(transformed).toBe('labels in John\'s Task, Mary\'s Project')
+				expect(transformed).toBe('labels in John\'s Ticket, Mary\'s Project')
 			})
 
 			it('should handle complex queries with apostrophes in reverse transformation', () => {
@@ -411,7 +411,7 @@ describe('Filter Transformation', () => {
 					apostropheIdResolver,
 				)
 
-				expect(transformed).toBe('labels = John\'s Task && project = Mary\'s Project || priority = 1')
+				expect(transformed).toBe('labels = John\'s Ticket && project = Mary\'s Project || priority = 1')
 			})
 		})
 	})

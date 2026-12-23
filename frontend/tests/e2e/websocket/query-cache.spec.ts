@@ -6,7 +6,7 @@ import {
 import {LicenseFactory} from '../../factories/license'
 import {ProjectFactory} from '../../factories/project'
 import {ProjectViewFactory} from '../../factories/project_view'
-import {TaskFactory} from '../../factories/task'
+import {TicketFactory} from '../../factories/ticket'
 import {UserFactory} from '../../factories/user'
 import {UserProjectFactory} from '../../factories/users_project'
 import {TEST_PASSWORD} from '../../support/constants'
@@ -23,7 +23,7 @@ function waitForSubscription(page: Page, event: string) {
 	}))
 }
 
-test('comment notifications refresh the open task without a reload', async ({
+test('comment notifications refresh the open ticket without a reload', async ({
 	authenticatedPage: page,
 	apiContext,
 	currentUser,
@@ -43,7 +43,7 @@ test('comment notifications refresh the open task without a reload', async ({
 		id: 100,
 		project_id: 100,
 	}, false)
-	await TaskFactory.create(1, {
+	await TicketFactory.create(1, {
 		id: 100,
 		project_id: 100,
 		created_by_id: 100,
@@ -54,11 +54,11 @@ test('comment notifications refresh the open task without a reload', async ({
 		user_id: currentUser.id,
 	}, false)
 	const subscribed = waitForSubscription(page, LAST_SUBSCRIBED_EVENT)
-	await page.goto('/tasks/100')
+	await page.goto('/tickets/100')
 	await subscribed
 	await expect(page.locator('.comments .comment')).toHaveCount(0)
 	const comment = `<p>Live update <mention-user data-id="${currentUser.username}">@${currentUser.username}</mention-user></p>`
-	const response = await apiContext.put('tasks/100/comments', {
+	const response = await apiContext.put('tickets/100/comments', {
 		data: {comment},
 		headers: {Authorization: `Bearer ${token}`},
 	})
@@ -66,7 +66,7 @@ test('comment notifications refresh the open task without a reload', async ({
 	await expect(page.locator('.comments .comment').filter({hasText: 'Live update'})).toBeVisible()
 	await page.reload()
 	await expect(page.locator('.comments .comment').filter({hasText: 'Live update'})).toBeVisible()
-	const stored = await apiContext.get('/api/v2/tasks/100/comments', {headers: {Authorization: `Bearer ${userToken}`}})
+	const stored = await apiContext.get('/api/v2/tickets/100/comments', {headers: {Authorization: `Bearer ${userToken}`}})
 	expect((await stored.json()).items).toEqual([expect.objectContaining({comment})])
 })
 

@@ -155,9 +155,9 @@
 				"discoverableByEmail": "Erlaube anderen Benutzer:innen, mich als Mitglied zu Teams oder Projekten hinzuzufügen, wenn sie nach meiner vollständigen E-Mail Adresse suchen",
 				"playSoundWhenDone": "Einen Ton abspielen, wenn Aufgaben als erledigt markiert werden",
 				"allowIconChanges": "Zu bestimmten Zeiten spezielle Logos anzeigen",
-				"alwaysShowBucketTaskCount": "Immer die Anzahl der Aufgaben pro Kanban-Spalte anzeigen",
+				"alwaysShowBucketTicketCount": "Immer die Anzahl der Aufgaben pro Kanban-Spalte anzeigen",
 				"showKanbanCardUpdated": "Zeige auf der Kanban-Karte, wann eine Aufgabe zuletzt geändert wurde",
-				"defaultTaskRelationType": "Standard-Aufgabenbeziehungstyp",
+				"defaultTicketRelationType": "Standard-Aufgabenbeziehungstyp",
 				"weekStart": "Woche beginnt am",
 				"weekStartSunday": "Sonntag",
 				"weekStartMonday": "Montag",
@@ -170,7 +170,7 @@
 				"defaultProject": "Standardprojekt",
 				"defaultView": "Standardansicht",
 				"timezone": "Zeitzone",
-				"overdueTasksRemindersTime": "Zeit der E-Mail-Zusammenfassung der überfälligen Aufgaben",
+				"overdueTicketsRemindersTime": "Zeit der E-Mail-Zusammenfassung der überfälligen Aufgaben",
 				"quickAddDefaultReminders": "Standard Erinnerungen für Quick Add",
 				"quickAddDefaultRemindersDescription": "Diese Erinnerungen werden automatisch zu jeder Aufgabe hinzugefügt, die mit Quick Add Magic mit einem Fälligkeitsdatum erstellt wurde.",
 				"quickAddDefaultRemindersHint": "Füge eine oder mehrere Erinnerungen relativ zum Fälligkeitsdatum der Aufgabe hinzu. Zum Deaktivieren leer lassen.",
@@ -199,7 +199,7 @@
 			},
 			"sections": {
 				"personalInformation": "Persönliche Angaben",
-				"taskAndNotifications": "Projekte & Aufgaben",
+				"ticketAndNotifications": "Projekte & Aufgaben",
 				"privacy": "Privatsphäre",
 				"localization": "Sprachauswahl",
 				"appearance": "Aussehen & Verhalten",
@@ -319,7 +319,7 @@
 				"presets": {
 					"title": "Voreinstellungen",
 					"readOnly": "Nur Leserechte",
-					"tasks": "Aufgabenverwaltung",
+					"tickets": "Aufgabenverwaltung",
 					"projects": "Projektverwaltung",
 					"fullAccess": "Voller Zugriff"
 				},
@@ -442,7 +442,7 @@
 		"shared": "Geteilte Projekte",
 		"noDescriptionAvailable": "Keine Projektbeschreibung verfügbar.",
 		"inboxTitle": "Eingang",
-		"myOpenTasksFilterTitle": "Meine offenen Aufgaben",
+		"myOpenTicketsFilterTitle": "Meine offenen Aufgaben",
 		"favorite": "Dieses Projekt als Favorit markieren",
 		"unfavorite": "Dieses Projekt von Favoriten entfernen",
 		"openSettingsMenu": "Projekteinstellungen öffnen",
@@ -482,11 +482,11 @@
 			"title": "„{project}“ löschen",
 			"header": "Dieses Projekt löschen",
 			"success": "Das Projekt wurde in den Papierkorb verschoben.",
-			"toTrash": "Verschiebt dieses Projekt und {tasks} in den Papierkorb. Sie werden nach {days} Tagen endgültig gelöscht.",
+			"toTrash": "Verschiebt dieses Projekt und {tickets} in den Papierkorb. Sie werden nach {days} Tagen endgültig gelöscht.",
 			"toTrashFallback": "Verschiebt dieses Projekt mit allem, was darin ist, in den Papierkorb. Es wird nach {days} Tagen endgültig gelöscht.",
-			"toTrashWithSubProjects": "Verschiebt dieses Projekt, {subProjects} und {tasks} in den Papierkorb. Sie werden nach {days} Tagen endgültig gelöscht.",
+			"toTrashWithSubProjects": "Verschiebt dieses Projekt, {subProjects} und {tickets} in den Papierkorb. Sie werden nach {days} Tagen endgültig gelöscht.",
 			"subProjects": "{count} Unterprojekt | {count} Unterprojekte",
-			"tasks": "keine Aufgaben | {count} Aufgabe | {count} Aufgaben",
+			"tickets": "keine Aufgaben | {count} Aufgabe | {count} Aufgaben",
 			"timeEntries": "Erfasste Zeiten ({entries} von {people}) bleiben erhalten, werden aber nach {days} Tagen vom Projekt gelöst.",
 			"timeEntryCount": "{count} Zeiteintrag | {count} Zeiteinträge",
 			"people": "{count} Person | {count} Personen"
@@ -580,8 +580,8 @@
 			"add": "Hinzufügen",
 			"addPlaceholder": "Aufgabe hinzufügen…",
 			"empty": "Dieses Projekt ist derzeit leer.",
-			"newTaskCta": "Aufgabe erstellen.",
-			"editTask": "Aufgabe bearbeiten",
+			"newTicketCta": "Aufgabe erstellen.",
+			"editTicket": "Aufgabe bearbeiten",
 			"sort": "Sortieren"
 		},
 		"gantt": {
@@ -592,24 +592,24 @@
 			"day": "Tag",
 			"hour": "Stunde",
 			"chartLabel": "Projekt Gantt-Diagramm",
-			"taskBarsForRow": "Aufgabenleisten für Zeile {rowId}",
-			"taskBarLabel": "Aufgabe: {task}. Von {startDate} bis {endDate}. {dateType}. Klicke zum Bearbeiten, ziehe zum Verschieben.",
+			"ticketBarsForRow": "Aufgabenleisten für Zeile {rowId}",
+			"ticketBarLabel": "Aufgabe: {ticket}. Von {startDate} bis {endDate}. {dateType}. Klicke zum Bearbeiten, ziehe zum Verschieben.",
 			"scheduledDates": "Geplante Daten",
 			"estimatedDates": "Voraussichtliche Daten",
-			"resizeStartDate": "Startdatum für Aufgabe {task} anpassen",
-			"resizeEndDate": "Enddatum für Aufgabe {task} anpassen",
+			"resizeStartDate": "Startdatum für Aufgabe {ticket} anpassen",
+			"resizeEndDate": "Enddatum für Aufgabe {ticket} anpassen",
 			"timelineHeader": "Zeitleiste mit Monaten und Tagen",
 			"monthsRow": "Monatszeile",
 			"daysRow": "Tageszeile",
 			"monthLabel": "Monat: {month}",
 			"dayLabel": "Tag: {date}, {weekday}",
 			"dayLabelToday": "Heute: {date}, {weekday}",
-			"taskAriaLabel": "Aufgabe: {task}",
-			"taskAriaLabelById": "Aufgabe {id}",
+			"ticketAriaLabel": "Aufgabe: {ticket}",
+			"ticketAriaLabelById": "Aufgabe {id}",
 			"partialDatesStart": "Nur Startdatum (offen)",
 			"partialDatesEnd": "Nur Enddatum (offen)",
-			"expandGroup": "Gruppe ausklappen: {task}",
-			"collapseGroup": "Gruppe einklappen: {task}",
+			"expandGroup": "Gruppe ausklappen: {ticket}",
+			"collapseGroup": "Gruppe einklappen: {ticket}",
 			"toggleRelationArrows": "Relations-Pfeile ein/aus"
 		},
 		"table": {
@@ -628,9 +628,9 @@
 			"defaultBucketHint": "Wenn Aufgaben ohne Angabe einer Spalte erstellt werden, werden sie zu dieser Spalte hinzugefügt.",
 			"defaultBucketSavedSuccess": "Die Standardspalte wurde erfolgreich gespeichert.",
 			"deleteLast": "Du kannst die letzte Spalte nicht entfernen.",
-			"addTaskPlaceholder": "Gib einen Aufgabentitel ein …",
-			"addTask": "Eine Aufgabe hinzufügen",
-			"addAnotherTask": "Weitere Aufgabe hinzufügen",
+			"addTicketPlaceholder": "Gib einen Aufgabentitel ein …",
+			"addTicket": "Eine Aufgabe hinzufügen",
+			"addAnotherTicket": "Weitere Aufgabe hinzufügen",
 			"addBucket": "Spalte erstellen",
 			"addBucketPlaceholder": "Gib einen Spaltentitel ein …",
 			"deleteHeaderBucket": "Spalte löschen",
@@ -854,7 +854,7 @@
 			"description": "Importiere Aufgaben aus einer CSV-Datei mit eigener Spaltenzuordnung.",
 			"uploadDescription": "Wähle eine CSV-Datei, um sie zu importieren. Die Datei sollte Aufgabendaten mit Kopfzeilen in der ersten Zeile enthalten.",
 			"selectFile": "CSV-Datei auswählen",
-			"columnMappingDescription": "Du kannst jede Spalte in der CSV-Datei einem Task-Attribut zu. Vikunja hat die wahrscheinlichsten Zuordnungen automatisch erkannt. Die Vorschau unten wird automatisch aktualisiert, wenn Du die Einstellungen änderst.",
+			"columnMappingDescription": "Du kannst jede Spalte in der CSV-Datei einem Ticket-Attribut zu. Vikunja hat die wahrscheinlichsten Zuordnungen automatisch erkannt. Die Vorschau unten wird automatisch aktualisiert, wenn Du die Einstellungen änderst.",
 			"parsingOptions": "Parsing-Optionen",
 			"delimiter": "Trennzeichen",
 			"dateFormat": "Datumsformat",
@@ -1030,8 +1030,8 @@
 			"horizontalRuleTooltip": "Teile einen Bereich.",
 			"text": "Text",
 			"textTooltip": "Einfach einen Text tippen.",
-			"taskList": "Aufgabenliste",
-			"taskListTooltip": "Aufgaben mit einer To-do-Liste verfolgen.",
+			"ticketList": "Aufgabenliste",
+			"ticketListTooltip": "Aufgaben mit einer To-do-Liste verfolgen.",
 			"undo": "Rückgängig",
 			"redo": "Wiederholen",
 			"placeholder": "Gib Text ein, drücke '/' für mehr Optionen…",
@@ -1166,7 +1166,7 @@
 			}
 		}
 	},
-	"task": {
+	"ticket": {
 		"new": "Aufgabe erstellen",
 		"createSuccess": "Die Aufgabe wurde erfolgreich erstellt.",
 		"bulkCreateUnexpectedResponse": "Der Server gab eine unerwartete Anzahl von erstellten Aufgaben zurück.",
@@ -1185,7 +1185,7 @@
 			"overdue": "Überfällige Aufgaben anzeigen",
 			"fromuntil": "Aufgaben von {from} bis {until}",
 			"select": "Datumsbereich wählen",
-			"noTasks": "Nichts zu tun – Einen schönen Tag noch!",
+			"noTickets": "Nichts zu tun – Einen schönen Tag noch!",
 			"filterByLabel": "Filtern nach Label {label}",
 			"clearLabelFilter": "Label-Filter leeren",
 			"savedFilterIgnored": "Dein gespeicherter Homepage-Filter wird während der Anzeige von Aufgaben per Label nicht angewendet."
@@ -1217,9 +1217,9 @@
 			"back": "Zurück zum Projekt",
 			"due": "Fällig {at}",
 			"overdue": "Überfällig",
-			"closeTaskDetail": "Aufgabendetails schließen",
+			"closeTicketDetail": "Aufgabendetails schließen",
 			"title": "Aufgabendetails",
-			"markAsDone": "„{task}“ als erledigt markieren",
+			"markAsDone": "„{ticket}“ als erledigt markieren",
 			"scrollToBottom": "Nach unten scrollen",
 			"moreActions": "Weitere Aktionen",
 			"properties": {
@@ -1230,7 +1230,7 @@
 			"actions": {
 				"attachments": "Anhänge hinzufügen",
 				"timeTracking": "Zeit erfassen",
-				"relatedTasks": "Aufgabenbeziehung hinzufügen",
+				"relatedTickets": "Aufgabenbeziehung hinzufügen",
 				"moveProject": "Verschieben",
 				"duplicate": "Duplizieren",
 				"delete": "Löschen",
@@ -1251,7 +1251,7 @@
 			"percentDone": "Fortschritt",
 			"priority": "Priorität",
 			"project": "Projekt",
-			"relatedTasks": "Verwandte Aufgaben",
+			"relatedTickets": "Verwandte Aufgaben",
 			"reminders": "Erinnerungen",
 			"repeat": "Wiederholen",
 			"comment": "{count} Kommentar | {count} Kommentare",
@@ -1263,18 +1263,18 @@
 			"doneAt": "Erledigt am"
 		},
 		"subscription": {
-			"subscribedTaskThroughProject": "Du hast diese Aufgabe über das zugehörige Projekt abonniert. Wenn du das Abonnement hier beendest, erhältst du nur für diese Aufgabe keine Benachrichtigungen mehr.",
+			"subscribedTicketThroughProject": "Du hast diese Aufgabe über das zugehörige Projekt abonniert. Wenn du das Abonnement hier beendest, erhältst du nur für diese Aufgabe keine Benachrichtigungen mehr.",
 			"subscribedProjectThroughParentProject": "Du hast dieses Projekt über ein übergeordnetes Projekt abonniert. Wenn du dich hier abmeldest, erhältst du keine Benachrichtigungen mehr für dieses Projekt und alles darin.",
 			"subscribedProject": "Du hast dieses Projekt abonniert und erhältst Benachrichtigungen über Änderungen.",
 			"notSubscribedProject": "Du hast dieses Projekt nicht abonniert und erhältst keine Benachrichtigungen über Änderungen.",
-			"subscribedTask": "Du hast diese Aufgabe abonniert und erhältst Benachrichtigungen über Änderungen.",
-			"notSubscribedTask": "Du hast diese Aufgabe nicht abonniert und erhältst keine Benachrichtigungen über Änderungen.",
+			"subscribedTicket": "Du hast diese Aufgabe abonniert und erhältst Benachrichtigungen über Änderungen.",
+			"notSubscribedTicket": "Du hast diese Aufgabe nicht abonniert und erhältst keine Benachrichtigungen über Änderungen.",
 			"subscribe": "Abonnieren",
 			"unsubscribe": "Abbestellen",
 			"subscribeSuccessProject": "Du hast dieses Projekt jetzt abonniert",
 			"unsubscribeSuccessProject": "Du hast dieses Projekt jetzt nicht mehr abonniert",
-			"subscribeSuccessTask": "Du hast diese Aufgabe jetzt abonniert",
-			"unsubscribeSuccessTask": "Du hast diese Aufgabe jetzt nicht mehr abonniert"
+			"subscribeSuccessTicket": "Du hast diese Aufgabe jetzt abonniert",
+			"unsubscribeSuccessTicket": "Du hast diese Aufgabe jetzt nicht mehr abonniert"
 		},
 		"attachment": {
 			"title": "Anhänge",
@@ -1369,10 +1369,10 @@
 			"delete": "Aufgabenbeziehung entfernen",
 			"deleteText1": "Willst du diese Aufgabenbeziehung wirklich entfernen?",
 			"select": "Beziehungsart auswählen",
-			"taskRequired": "Bitte wähle eine Aufgabe aus oder gib einen neuen Aufgabentitel ein.",
+			"ticketRequired": "Bitte wähle eine Aufgabe aus oder gib einen neuen Aufgabentitel ein.",
 			"kinds": {
-				"subtask": "Unteraufgabe | Unteraufgaben",
-				"parenttask": "Übergeordnete Aufgabe | Übergeordnete Aufgaben",
+				"subticket": "Unteraufgabe | Unteraufgaben",
+				"parentticket": "Übergeordnete Aufgabe | Übergeordnete Aufgaben",
 				"related": "Zugehörige Aufgabe | Zugehörige Aufgaben",
 				"duplicateof": "Duplikat von | Duplikate von",
 				"duplicates": "Dupliziert | Duplizierte",
@@ -1508,7 +1508,7 @@
 		"toggleMenu": "Das Menü umschalten",
 		"quickSearch": "Such-/Schnellaktionsleiste öffnen",
 		"then": "dann",
-		"task": {
+		"ticket": {
 			"title": "Aufgabenseite",
 			"done": "Aufgabe als erledigt / unerledigt markieren",
 			"doneAndBack": "Aufgabe markieren und zurückgehen",
@@ -1526,10 +1526,10 @@
 			"favorite": "Diese Aufgabe zum Favoriten machen / von Favoriten entfernen",
 			"openProject": "Projekt dieser Aufgabe öffnen",
 			"save": "Aktuelle Aufgabe speichern",
-			"copyIdentifier": "Task-Nummer in die Zwischenablage kopieren",
-			"copyIdentifierAndTitle": "Task-Nummer und Titel in die Zwischenablage kopieren",
-			"copyIdentifierTitleAndUrl": "Task-Nummer, Titel und URL in die Zwischenablage kopieren",
-			"copyUrl": "Task-URL in die Zwischenablage kopieren"
+			"copyIdentifier": "Ticket-Nummer in die Zwischenablage kopieren",
+			"copyIdentifierAndTitle": "Ticket-Nummer und Titel in die Zwischenablage kopieren",
+			"copyIdentifierTitleAndUrl": "Ticket-Nummer, Titel und URL in die Zwischenablage kopieren",
+			"copyUrl": "Ticket-URL in die Zwischenablage kopieren"
 		},
 		"project": {
 			"title": "Projektansichten",
@@ -1554,12 +1554,12 @@
 		},
 		"gantt": {
 			"title": "Gantt-Diagramm",
-			"moveTaskLeft": "Aufgabe auf früheres Datum verschieben",
-			"moveTaskRight": "Aufgabe auf späteres Datum verschieben",
-			"expandTaskLeft": "Das Startdatum der Aufgabe früher verschieben",
-			"expandTaskRight": "Das Enddatum der Aufgabe später verschieben",
-			"shrinkTaskLeft": "Das Startdatum verringern",
-			"shrinkTaskRight": "Das Enddatum verringern"
+			"moveTicketLeft": "Aufgabe auf früheres Datum verschieben",
+			"moveTicketRight": "Aufgabe auf späteres Datum verschieben",
+			"expandTicketLeft": "Das Startdatum der Aufgabe früher verschieben",
+			"expandTicketRight": "Das Enddatum der Aufgabe später verschieben",
+			"shrinkTicketLeft": "Das Startdatum verringern",
+			"shrinkTicketRight": "Das Enddatum verringern"
 		}
 	},
 	"update": {
@@ -1612,26 +1612,26 @@
 		"commands": "Befehle",
 		"placeholder": "Gib einen Befehl oder eine Suche ein …",
 		"hint": "Du kannst {project} verwenden, um die Suche auf ein Projekt zu beschränken. Kombiniere {project} oder {label} (Labels) mit einer Suchabfrage, um eine Aufgabe mit diesen Labels oder auf diesem Projekt zu suchen. Verwende {assignee}, um nur nach Teams zu suchen. Wenn du nach einer Zahl suchst, findest du Aufgaben, die diese Nummer haben, etweder als die Nummer an der Aufgabe oder die Nummer in der URL.",
-		"tasks": "Aufgaben",
+		"tickets": "Aufgaben",
 		"projects": "Projekte",
 		"teams": "Teams",
 		"labels": "Labels",
 		"newProject": "Gib den Titel des neuen Projekts ein…",
-		"newTask": "Gib den Titel der neuen Aufgabe ein …",
+		"newTicket": "Gib den Titel der neuen Aufgabe ein …",
 		"newTeam": "Gib den Namen des neuen Teams ein …",
-		"createTask": "Eine Aufgabe im aktuellen Projekt erstellen ({title})",
+		"createTicket": "Eine Aufgabe im aktuellen Projekt erstellen ({title})",
 		"createProject": "Projekt erstellen",
 		"removePrefillDescription": "Beschreibung entfernen",
 		"results": "keine Ergebnisse | {count} Ergebnis | {count} Ergebnisse",
 		"resultTypes": {
 			"command": "Aktion",
-			"task": "Aufgabe",
+			"ticket": "Aufgabe",
 			"project": "Projekt",
 			"team": "Team",
 			"label": "Label"
 		},
 		"cmds": {
-			"newTask": "Neue Aufgabe",
+			"newTicket": "Neue Aufgabe",
 			"newProject": "Neues Projekt",
 			"newTeam": "Neues Team"
 		}
@@ -1692,7 +1692,7 @@
 		"4001": "Der Titel darf nicht leer sein.",
 		"4002": "Diese Aufgabe existiert nicht.",
 		"4003": "Alle Massenbearbeitungen an Aufgaben müssen zum selben Projekt gehören.",
-		"4004": "Es benötigt mindestens einen Task, um eine Massenänderung durchzuführen.",
+		"4004": "Es benötigt mindestens einen Ticket, um eine Massenänderung durchzuführen.",
 		"4005": "Du hast keine Berechtigungen, um diese Aufgabe anzuzeigen.",
 		"4006": "Du kannst die übergeordnete Aufgabe nicht auf sich selbst referenzieren.",
 		"4007": "Du kannst keine Aufgabenbeziehung mit einem ungültigen Typ erstellen.",
@@ -1785,8 +1785,8 @@
 		"editEntry": "Eintrag bearbeiten",
 		"commentLabel": "Kommentar",
 		"form": {
-			"task": "Aufgabe",
-			"taskSearch": "Nach einer Aufgabe suchen…",
+			"ticket": "Aufgabe",
+			"ticketSearch": "Nach einer Aufgabe suchen…",
 			"commentPlaceholder": "Woran hast du gearbeitet?",
 			"save": "Speichern",
 			"startTimer": "Timer starten",
@@ -1796,7 +1796,7 @@
 			"privateHint": "Ohne Projekt oder Aufgabe kannst nur du diesen Eintrag sehen."
 		},
 		"list": {
-			"emptyTask": "Noch keine Zeit für diese Aufgabe getrackt.",
+			"emptyTicket": "Noch keine Zeit für diese Aufgabe getrackt.",
 			"emptyFiltered": "Keine Zeiterfassung innerhalb der ausgewählten Filter.",
 			"total": "Gesamt",
 			"pageTotal": "Gesamt auf dieser Seite",
@@ -1824,7 +1824,7 @@
 		"title": "Administration",
 		"labels": {
 			"users": "Accounts",
-			"tasks": "Aufgaben"
+			"tickets": "Aufgaben"
 		},
 		"overview": {
 			"shares": "Freigaben",
@@ -1924,13 +1924,13 @@
 		"restore": "Wiederherstellen",
 		"deleteForever": "Endgültig löschen",
 		"empty": "Papierkorb leeren",
-		"noTasks": "Im Papierkorb sind keine Aufgaben.",
+		"noTickets": "Im Papierkorb sind keine Aufgaben.",
 		"deletedBy": "Von {user} {since} gelöscht",
 		"deleted": "{since} gelöscht",
 		"daysLeft": "Wird heute endgültig gelöscht | Wird in {count} Tag endgültig gelöscht | Wird in {count} Tagen endgültig gelöscht",
 		"deleteForeverModal": {
 			"header": "Diese Aufgabe endgültig löschen",
-			"text": "Damit wird „{task}“ mit allen Kommentaren, Anhängen, Erinnerungen und Verknüpfungen endgültig gelöscht. Die Zeiteinträge bleiben beim Projekt. Dies kann nicht rückgängig gemacht werden."
+			"text": "Damit wird „{ticket}“ mit allen Kommentaren, Anhängen, Erinnerungen und Verknüpfungen endgültig gelöscht. Die Zeiteinträge bleiben beim Projekt. Dies kann nicht rückgängig gemacht werden."
 		},
 		"emptyModal": {
 			"text": "Es gibt keine Aufgaben, die du löschen kannst. | Damit wird 1 Aufgabe endgültig gelöscht. Dies kann nicht rückgängig gemacht werden. | Damit werden {count} Aufgaben endgültig gelöscht. Dies kann nicht rückgängig gemacht werden.",
@@ -1938,13 +1938,13 @@
 			"includeOthers": "Auch Aufgaben löschen, die andere in den Papierkorb verschoben haben"
 		},
 		"open": "Papierkorb öffnen",
-		"taskInTrash": "Diese Aufgabe ist im Papierkorb. Sie wurde {since} gelöscht.",
-		"taskInTrashBy": "Diese Aufgabe ist im Papierkorb. {user} hat sie {since} gelöscht.",
-		"taskInTrashTitle": "Aufgabe im Papierkorb",
+		"ticketInTrash": "Diese Aufgabe ist im Papierkorb. Sie wurde {since} gelöscht.",
+		"ticketInTrashBy": "Diese Aufgabe ist im Papierkorb. {user} hat sie {since} gelöscht.",
+		"ticketInTrashTitle": "Aufgabe im Papierkorb",
 		"inTrash": "Im Papierkorb",
 		"daysLeftShort": "wird heute endgültig gelöscht | noch {count} Tag | noch {count} Tage",
 		"deletedByYou": "Von dir {since} gelöscht",
-		"taskInTrashByYou": "Diese Aufgabe ist im Papierkorb. Du hast sie {since} gelöscht.",
+		"ticketInTrashByYou": "Diese Aufgabe ist im Papierkorb. Du hast sie {since} gelöscht.",
 		"tabs": {
 			"label": "Bereiche des Papierkorbs"
 		},

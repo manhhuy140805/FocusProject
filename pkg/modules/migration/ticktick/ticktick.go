@@ -45,7 +45,7 @@ var timeFormats = []string{
 type Migrator struct {
 }
 
-type tickTickTask struct {
+type tickTickTicket struct {
 	FolderName        string           `csv:"Folder Name"`
 	ProjectName       string           `csv:"List Name"`
 	Title             string           `csv:"Title"`
@@ -64,7 +64,7 @@ type tickTickTask struct {
 	CreatedTime       tickTickTime     `csv:"Created Time"`
 	CompletedTime     tickTickTime     `csv:"Completed Time"`
 	Order             float64          `csv:"Order"`
-	TaskID            tickTickNumber   `csv:"taskId"`
+	TicketID          tickTickNumber   `csv:"taskId"`
 	ParentID          tickTickNumber   `csv:"parentId"`
 }
 
@@ -73,7 +73,7 @@ type tickTickTime struct {
 }
 
 // tickTickNumber is an int64 that tolerates non-numeric or malformed values in
-// the numeric ID columns (taskId, parentId) of TickTick exports. Such values can
+// the numeric ID columns (ticketId, parentId) of TickTick exports. Such values can
 // occur through column misalignment caused by unescaped delimiters, which would
 // otherwise make gocsv fail the entire import with an internal server error
 // (go-vikunja/vikunja#2822). Rather than aborting the import, we fall back to 0
@@ -101,7 +101,7 @@ func (n *tickTickNumber) UnmarshalCSV(csv string) error {
 // priority either as a plain number (0, 1, 3, 5) or, in some exports, prefixed
 // with "p" (p1, p2, p3). We accept both forms and fall back to 0 (no priority)
 // for anything we cannot parse, so a stray value never fails the whole import
-// (go-vikunja/vikunja#2822). Vikunja's task priority is a free-form sortable
+// (go-vikunja/vikunja#2822). Vikunja's ticket priority is a free-form sortable
 // integer, so the parsed value is carried over as-is.
 type tickTickPriority int64
 
@@ -146,33 +146,33 @@ const (
 	donePlacing
 )
 
-// sortParentsBeforeChildren reorders tasks so that every parent task
-// appears before any of its children. Tasks without a parent come first.
-// The relative order of siblings / unrelated tasks is preserved.
-func sortParentsBeforeChildren(tasks []*tickTickTask) []*tickTickTask {
-	tasksByID := make(map[tickTickNumber]*tickTickTask, len(tasks))
-	for _, t := range tasks {
-		tasksByID[t.TaskID] = t
+// sortParentsBeforeChildren reorders tickets so that every parent ticket
+// appears before any of its children. Tickets without a parent come first.
+// The relative order of siblings / unrelated tickets is preserved.
+func sortParentsBeforeChildren(tickets []*tickTickTicket) []*tickTickTicket {
+	ticketsByID := make(map[tickTickNumber]*tickTickTicket, len(tickets))
+	for _, t := range tickets {
+		ticketsByID[t.TicketID] = t
 	}
 
-	// state is keyed by the task itself rather than by TaskID: malformed
-	// exports can collapse several taskIds to 0 (see tickTickNumber), and
-	// keying by ID would treat every zero-ID task after the first as already
+	// state is keyed by the ticket itself rather than by TicketID: malformed
+	// exports can collapse several ticketIds to 0 (see tickTickNumber), and
+	// keying by ID would treat every zero-ID ticket after the first as already
 	// placed and silently drop it.
-	state := make(map[*tickTickTask]placeState, len(tasks))
-	result := make([]*tickTickTask, 0, len(tasks))
+	state := make(map[*tickTickTicket]placeState, len(tickets))
+	result := make([]*tickTickTicket, 0, len(tickets))
 
-	var place func(t *tickTickTask)
-	place = func(t *tickTickTask) {
+	var place func(t *tickTickTicket)
+	place = func(t *tickTickTicket) {
 		if state[t] != unvisited {
 			return
 		}
 		// Must be marked before recursing: a parentId cycle would otherwise
 		// recurse until the stack overflows, which kills the whole process.
 		state[t] = visiting
-		// If this task has a parent that we know about, place the parent first.
+		// If this ticket has a parent that we know about, place the parent first.
 		if t.ParentID != 0 {
-			if parent, ok := tasksByID[t.ParentID]; ok {
+			if parent, ok := ticketsByID[t.ParentID]; ok {
 				place(parent)
 			}
 		}
@@ -180,22 +180,22 @@ func sortParentsBeforeChildren(tasks []*tickTickTask) []*tickTickTask {
 		result = append(result, t)
 	}
 
-	for _, t := range tasks {
+	for _, t := range tickets {
 		place(t)
 	}
 
 	return result
 }
 
-func convertTickTickToVikunja(tasks []*tickTickTask) (result []*models.ProjectWithTasksAndBuckets) {
-	// Sort tasks so that parent tasks always come before their children.
+func convertTickTickToVikunja(tickets []*tickTickTicket) (result []*models.ProjectWithTicketsAndBuckets) {
+	// Sort tickets so that parent tickets always come before their children.
 	// Without this, create_from_structure.go would try to create a
 	// placeholder for a not-yet-seen parent, which fails because the
 	// placeholder has no title.  (go-vikunja/vikunja#2487)
-	tasks = sortParentsBeforeChildren(tasks)
+	tickets = sortParentsBeforeChildren(tickets)
 
 	var pseudoParentID int64 = 1
-	result = []*models.ProjectWithTasksAndBuckets{
+	result = []*models.ProjectWithTicketsAndBuckets{
 		{
 			Project: models.Project{
 				ID:    pseudoParentID,
@@ -204,11 +204,11 @@ func convertTickTickToVikunja(tasks []*tickTickTask) (result []*models.ProjectWi
 		},
 	}
 
-	projects := make(map[string]*models.ProjectWithTasksAndBuckets)
-	for index, t := range tasks {
+	projects := make(map[string]*models.ProjectWithTicketsAndBuckets)
+	for index, t := range tickets {
 		_, has := projects[t.ProjectName]
 		if !has {
-			projects[t.ProjectName] = &models.ProjectWithTasksAndBuckets{
+			projects[t.ProjectName] = &models.ProjectWithTicketsAndBuckets{
 				Project: models.Project{
 					ID:              int64(index+1) + pseudoParentID,
 					ParentProjectID: &pseudoParentID,
@@ -228,9 +228,9 @@ func convertTickTickToVikunja(tasks []*tickTickTask) (result []*models.ProjectWi
 			}
 		}
 
-		task := &models.TaskWithComments{
-			Task: models.Task{
-				ID:          int64(t.TaskID),
+		ticket := &models.TicketWithComments{
+			Ticket: models.Ticket{
+				ID:          int64(t.TicketID),
 				Title:       t.Title,
 				Description: t.Content,
 				StartDate:   t.StartDate.Time,
@@ -245,7 +245,7 @@ func convertTickTickToVikunja(tasks []*tickTickTask) (result []*models.ProjectWi
 		}
 
 		if !t.DueDate.IsZero() && t.Reminder > 0 {
-			task.Reminders = []*models.TaskReminder{
+			ticket.Reminders = []*models.TicketReminder{
 				{
 					RelativeTo:     models.ReminderRelationDueDate,
 					RelativePeriod: int64((t.Reminder * -1).Seconds()),
@@ -254,12 +254,12 @@ func convertTickTickToVikunja(tasks []*tickTickTask) (result []*models.ProjectWi
 		}
 
 		if t.ParentID != 0 {
-			task.RelatedTasks = map[models.RelationKind][]*models.Task{
-				models.RelationKindParenttask: {{ID: int64(t.ParentID)}},
+			ticket.RelatedTickets = map[models.RelationKind][]*models.Ticket{
+				models.RelationKindParentticket: {{ID: int64(t.ParentID)}},
 			}
 		}
 
-		projects[t.ProjectName].Tasks = append(projects[t.ProjectName].Tasks, task)
+		projects[t.ProjectName].Tickets = append(projects[t.ProjectName].Tickets, ticket)
 	}
 
 	for _, l := range projects {
@@ -404,8 +404,8 @@ func linesToSkipBeforeHeader(file io.ReaderAt, size int64) (int, error) {
 }
 
 // Migrate takes a ticktick export, parses it and imports everything in it into Vikunja.
-// @Summary Import all projects, tasks etc. from a TickTick backup export
-// @Description Imports all projects, tasks, notes, reminders, subtasks and files from a TickTick backup export into Vikunja.
+// @Summary Import all projects, tickets etc. from a TickTick backup export
+// @Description Imports all projects, tickets, notes, reminders, subtickets and files from a TickTick backup export into Vikunja.
 // @tags migration
 // @Accept x-www-form-urlencoded
 // @Produce json
@@ -449,32 +449,32 @@ func (m *Migrator) Migrate(user *user.User, file io.ReaderAt, size int64) error 
 		return err
 	}
 
-	allTasks := []*tickTickTask{}
-	if err := gocsv.UnmarshalDecoder(decode, &allTasks); err != nil {
+	allTickets := []*tickTickTicket{}
+	if err := gocsv.UnmarshalDecoder(decode, &allTickets); err != nil {
 		return err
 	}
 
-	// Also check if no tasks were found after decoding
-	if len(allTasks) == 0 {
+	// Also check if no tickets were found after decoding
+	if len(allTickets) == 0 {
 		return &migration.ErrFileIsEmpty{}
 	}
 
-	for _, task := range allTasks {
-		if task.IsChecklistString == "Y" {
-			task.IsChecklist = true
+	for _, ticket := range allTickets {
+		if ticket.IsChecklistString == "Y" {
+			ticket.IsChecklist = true
 		}
 
-		reminder := utils.ParseISO8601Duration(task.ReminderDuration)
+		reminder := utils.ParseISO8601Duration(ticket.ReminderDuration)
 		if reminder > 0 {
-			task.Reminder = reminder
+			ticket.Reminder = reminder
 		}
 
-		task.Tags = strings.Split(task.TagsList, ", ")
+		ticket.Tags = strings.Split(ticket.TagsList, ", ")
 	}
 
-	vikunjaTasks := convertTickTickToVikunja(allTasks)
+	vikunjaTickets := convertTickTickToVikunja(allTickets)
 
-	return migration.InsertFromStructure(vikunjaTasks, user)
+	return migration.InsertFromStructure(vikunjaTickets, user)
 }
 
 // isValidCSV performs a basic check to determine if the content looks like a CSV file

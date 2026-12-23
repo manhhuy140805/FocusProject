@@ -44,11 +44,11 @@ func TestMCP_Catalog_FindActionFollowsScopes(t *testing.T) {
 		names = append(names, a["name"].(string))
 		assert.Nil(t, a["input_schema"])
 	}
-	assert.Contains(t, names, "task_labels_create")
+	assert.Contains(t, names, "ticket_labels_create")
 	assert.Contains(t, names, "project_views_list")
 	for _, name := range []string{
 		"teams_members_add",
-		"tasks_create",
+		"tickets_create",
 		"tokens_create",
 	} {
 		assert.NotContains(t, names, name)
@@ -57,11 +57,11 @@ func TestMCP_Catalog_FindActionFollowsScopes(t *testing.T) {
 }
 func TestMCP_Catalog_FindActionDescriptionListsAuthorizedAreas(t *testing.T) {
 	desc := newMCPClient(t, mcpFullToken).toolDescription("find_action")
-	assert.Equal(t, "Discover additional Vikunja actions for: labels, project_views, sharing, tasks. Returns only actions your token authorizes; pass action or resource for full input schemas. Call with no arguments to list all action names. Invoke them with do_action.", desc)
+	assert.Equal(t, "Discover additional Vikunja actions for: labels, project_views, sharing, tickets. Returns only actions your token authorizes; pass action or resource for full input schemas. Call with no arguments to list all action names. Invoke them with do_action.", desc)
 }
 func TestMCP_Catalog_FindActionReturnsSchemas(t *testing.T) {
 	c := newMCPClient(t, mcpFullToken)
-	actions := findActions(t, c, map[string]any{"resource": "task_labels"})
+	actions := findActions(t, c, map[string]any{"resource": "ticket_labels"})
 	require.Len(t, actions, 3)
 	for _, a := range actions {
 		assert.NotNil(t, a["input_schema"])
@@ -73,24 +73,24 @@ func TestMCP_Catalog_FindActionReturnsSchemas(t *testing.T) {
 func TestMCP_Catalog_DoActionRoundTrip(t *testing.T) {
 	c := newMCPClient(t, mcpFullToken)
 	res := c.callTool("do_action", map[string]any{
-		"action": "task_labels_create",
+		"action": "ticket_labels_create",
 		"arguments": map[string]any{
-			"task":     1,
+			"ticket":   1,
 			"label_id": 7,
 		},
 	})
 	require.NotContains(t, res, "isError", toolResultText(t, res))
 	var env map[string]any
 	toolResultJSON(t, c.callTool("do_action", map[string]any{
-		"action":    "task_labels_list",
-		"arguments": map[string]any{"task": 1},
+		"action":    "ticket_labels_list",
+		"arguments": map[string]any{"ticket": 1},
 	}), &env)
 	assert.NotEmpty(t, env["items"])
 	res = c.callTool("do_action", map[string]any{
-		"action": "task_labels_delete",
+		"action": "ticket_labels_delete",
 		"arguments": map[string]any{
-			"task":  1,
-			"label": 7,
+			"ticket": 1,
+			"label":  7,
 		},
 	})
 	require.NotContains(t, res, "isError", toolResultText(t, res))
@@ -109,10 +109,10 @@ func TestMCP_Catalog_DoActionCannotEscalate(t *testing.T) {
 		assert.Equal(t, true, res["isError"], action)
 	}
 	res := c.callTool("do_action", map[string]any{
-		"action": "task_labels_create",
+		"action": "ticket_labels_create",
 		"arguments": map[string]any{
-			"task":  1,
-			"bogus": 1,
+			"ticket": 1,
+			"bogus":  1,
 		},
 	})
 	assert.Equal(t, true, res["isError"])

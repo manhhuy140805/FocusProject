@@ -24,7 +24,7 @@ import (
 
 // registerTipTapRules teaches the HTML→Markdown converter about the two
 // Vikunja-specific nodes that standard GFM doesn't model: TipTap mentions and
-// TipTap task lists.
+// TipTap ticket lists.
 func registerTipTapRules(conv *converter.Converter) {
 	// Empty mention elements (the common stored form is <mention-user data-id data-label></mention-user>)
 	// would otherwise be treated as content-less by the whitespace collapser, eating the
@@ -32,12 +32,12 @@ func registerTipTapRules(conv *converter.Converter) {
 	conv.Register.PreRenderer(ensureMentionContent, converter.PriorityEarly)
 	conv.Register.RendererFor("mention-user", converter.TagTypeInline, renderMentionUser, converter.PriorityEarly)
 
-	// Normalize TipTap task-list items to a single <input type="checkbox"> that
-	// renderTaskCheckbox turns into the GFM "[x]"/"[ ]" marker. We drive off the
+	// Normalize TipTap ticket-list items to a single <input type="checkbox"> that
+	// renderTicketCheckbox turns into the GFM "[x]"/"[ ]" marker. We drive off the
 	// <li data-checked> attribute (the same source of truth resetDescriptionChecklist
 	// uses) rather than TipTap's <label><input> chrome, which may not always be present.
-	conv.Register.PreRenderer(normalizeTaskListItems, converter.PriorityEarly)
-	conv.Register.RendererFor("input", converter.TagTypeInline, renderTaskCheckbox, converter.PriorityEarly)
+	conv.Register.PreRenderer(normalizeTicketListItems, converter.PriorityEarly)
+	conv.Register.RendererFor("input", converter.TagTypeInline, renderTicketCheckbox, converter.PriorityEarly)
 }
 
 // renderMentionUser converts <mention-user data-id="username"> to "@username"
@@ -74,9 +74,9 @@ func ensureMentionContent(_ converter.Context, doc *html.Node) {
 	walk(doc)
 }
 
-// renderTaskCheckbox emits the GFM task-list marker for the normalized checkbox
+// renderTicketCheckbox emits the GFM ticket-list marker for the normalized checkbox
 // input. The trailing space separates it from the item text ("- [x] text").
-func renderTaskCheckbox(_ converter.Context, w converter.Writer, n *html.Node) converter.RenderStatus {
+func renderTicketCheckbox(_ converter.Context, w converter.Writer, n *html.Node) converter.RenderStatus {
 	if dom.GetAttributeOr(n, "type", "") != "checkbox" {
 		return converter.RenderTryNext
 	}
@@ -89,11 +89,11 @@ func renderTaskCheckbox(_ converter.Context, w converter.Writer, n *html.Node) c
 	return converter.RenderSuccess
 }
 
-// normalizeTaskListItems rewrites every <li data-checked="…"> so its checkbox
+// normalizeTicketListItems rewrites every <li data-checked="…"> so its checkbox
 // state is carried by a single leading <input type="checkbox">, removing
 // TipTap's <label> chrome. This makes the marker independent of whether the
 // stored HTML used the full TipTap form or the bare data-checked form.
-func normalizeTaskListItems(_ converter.Context, doc *html.Node) {
+func normalizeTicketListItems(_ converter.Context, doc *html.Node) {
 	var items []*html.Node
 	var collect func(*html.Node)
 	collect = func(n *html.Node) {
@@ -129,7 +129,7 @@ func normalizeTaskListItems(_ converter.Context, doc *html.Node) {
 		}
 
 		// Insert the marker inside the item's first paragraph so it stays inline
-		// with the text ("- [x] text"). TipTap wraps task text in <div><p>…</p></div>;
+		// with the text ("- [x] text"). TipTap wraps ticket text in <div><p>…</p></div>;
 		// inserting at the <li> level instead would put a block boundary between
 		// the marker and the text.
 		host := firstParagraph(li)

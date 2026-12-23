@@ -105,7 +105,7 @@ func DoReadOne(ctx context.Context, obj CObject, a web.Auth) (maxPermission int,
 }
 
 // DoReadAll runs the ReadAll + commit pipeline for a CObject. obj may carry
-// scoping context (e.g., TaskID on LabelTask). Returns the result slice/
+// scoping context (e.g., TicketID on LabelTicket). Returns the result slice/
 // interface, the result count, and total count. Pagination header math and
 // nil-slice normalization remain the caller's responsibility.
 func DoReadAll(ctx context.Context, obj CObject, a web.Auth, search string, page, perPage int) (result any, resultCount int, total int64, err error) {

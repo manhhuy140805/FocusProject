@@ -32,7 +32,7 @@ import (
 // inputs) makes Huma reject anything else with a 422 before the handler runs;
 // keep the values in sync with models.Reaction.setEntityKindFromString.
 type reactionPathParams struct {
-	EntityKind string `path:"entitykind" enum:"tasks,comments" doc:"The kind of entity being reacted to. Either tasks or comments (task comments)."`
+	EntityKind string `path:"entitykind" enum:"tickets,comments" doc:"The kind of entity being reacted to. Either tickets or comments (ticket comments)."`
 	EntityID   int64  `path:"entityid" doc:"The numeric id of the entity being reacted to."`
 }
 
@@ -99,7 +99,7 @@ func reactionsList(ctx context.Context, in *reactionPathParams) (*reactionListBo
 // Path params are flattened (not via the embedded reactionPathParams) because
 // Huma fails to bind an embedded path-param struct when the input also has a Body.
 func reactionsCreate(ctx context.Context, in *struct {
-	EntityKind string `path:"entitykind" enum:"tasks,comments" doc:"The kind of entity being reacted to. Either tasks or comments (task comments)."`
+	EntityKind string `path:"entitykind" enum:"tickets,comments" doc:"The kind of entity being reacted to. Either tickets or comments (ticket comments)."`
 	EntityID   int64  `path:"entityid" doc:"The numeric id of the entity being reacted to."`
 	Body       models.Reaction
 }) (*singleBody[models.Reaction], error) {
@@ -117,7 +117,7 @@ func reactionsCreate(ctx context.Context, in *struct {
 }
 
 func reactionsDelete(ctx context.Context, in *struct {
-	EntityKind string `path:"entitykind" enum:"tasks,comments" doc:"The kind of entity being reacted to. Either tasks or comments (task comments)."`
+	EntityKind string `path:"entitykind" enum:"tickets,comments" doc:"The kind of entity being reacted to. Either tickets or comments (ticket comments)."`
 	EntityID   int64  `path:"entityid" doc:"The numeric id of the entity being reacted to."`
 	Body       models.Reaction
 }) (*emptyBody, error) {

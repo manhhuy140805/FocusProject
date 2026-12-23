@@ -44,7 +44,7 @@ func TestReportCalendarQuery(t *testing.T) {
 
 		require.Equal(t, 207, rec.Code, "Body:\n%s", rec.Body.String())
 		ms := parseMultistatus(t, rec)
-		require.Len(t, ms.Responses, len(project36TaskTitles))
+		require.Len(t, ms.Responses, len(project36TicketTitles))
 		for i, r := range ms.Responses {
 			prop := getSuccessfulProp(t, r)
 			assert.NotEmpty(t, prop.CalendarData,
@@ -70,21 +70,21 @@ func TestReportCalendarQuery(t *testing.T) {
 		assert.Equal(t, http.StatusNotFound, rec.Code)
 	})
 
-	t.Run("calendar-query on project 38 returns correct task count", func(t *testing.T) {
+	t.Run("calendar-query on project 38 returns correct ticket count", func(t *testing.T) {
 		e := setupTestEnv(t)
 
 		rec := caldavREPORT(t, e, "/dav/projects/38", ReportCalendarQuery)
 
 		assertResponseStatus(t, rec, 207)
 		ms := parseMultistatus(t, rec)
-		// Project 38 has 2 tasks (44, 46)
+		// Project 38 has 2 tickets (44, 46)
 		assert.Len(t, ms.Responses, 2,
-			"Project 38 should have 2 tasks")
+			"Project 38 should have 2 tickets")
 	})
 
 	// Percent signs used to be corrupted with Go fmt verb artifacts like
 	// %!s(MISSING), but only in REPORT responses (#3230).
-	t.Run("calendar-query preserves percent signs in task data", func(t *testing.T) {
+	t.Run("calendar-query preserves percent signs in ticket data", func(t *testing.T) {
 		e := setupTestEnv(t)
 
 		vtodo := NewVTodo("percent-uid", "Test %s and %d verbs, 100% done").Build()
@@ -146,13 +146,13 @@ func TestReportCalendarMultiget(t *testing.T) {
     <D:getetag/>
     <D:no-such-property/>
   </D:prop>
-  <D:href>` + taskHref + `</D:href>
+  <D:href>` + ticketHref + `</D:href>
 </C:calendar-multiget>`
 
 		rec := caldavRequest(t, e, "REPORT", "/dav/projects/36", body, map[string]string{"Prefer": "return=minimal"})
 
 		require.Equal(t, 207, rec.Code, "Body:\n%s", rec.Body.String())
-		assertDAVResponses(t, rec, etagOnly(taskHref))
+		assertDAVResponses(t, rec, etagOnly(ticketHref))
 		assert.Equal(t, []string{"return=minimal"}, rec.Header()["Preference-Applied"])
 	})
 }
@@ -182,9 +182,9 @@ func etagOnly(hrefs ...string) []expectedDAVResponse {
 	return out
 }
 
-func project36TaskHrefs() []string {
-	hrefs := make([]string, 0, len(project36TaskTitles))
-	for href := range project36TaskTitles {
+func project36TicketHrefs() []string {
+	hrefs := make([]string, 0, len(project36TicketTitles))
+	for href := range project36TicketTitles {
 		hrefs = append(hrefs, href)
 	}
 	return hrefs
@@ -194,11 +194,11 @@ func TestReportCalendarMultigetMissingAndForeignHrefs(t *testing.T) {
 	e := setupTestEnv(t)
 	const missing = "/dav/projects/36/nonexistent-uid.ics"
 	// Exists and is readable, but lives outside the requested collection (GHSA-48ch-p4gq-x46x).
-	const outside = "/dav/projects/38/uid-caldav-test-child-task-2.ics"
-	const outsideViaCollection = "/dav/projects/36/uid-caldav-test-child-task-2.ics"
+	const outside = "/dav/projects/38/uid-caldav-test-child-ticket-2.ics"
+	const outsideViaCollection = "/dav/projects/36/uid-caldav-test-child-ticket-2.ics"
 	const unreadable = "/dav/projects/36/unreadable-uid.ics"
 	s := db.NewSession()
-	_, err := s.Insert(&models.Task{
+	_, err := s.Insert(&models.Ticket{
 		Title:       "Unreadable",
 		UID:         "unreadable-uid",
 		ProjectID:   1,
@@ -210,17 +210,17 @@ func TestReportCalendarMultigetMissingAndForeignHrefs(t *testing.T) {
 	s.Close()
 	require.Equal(t, http.StatusNotFound, caldavGET(t, e, "/dav/projects/1/unreadable-uid.ics").Code)
 
-	rec := caldavREPORT(t, e, "/dav/projects/36", ReportCalendarMultiget(taskHref, missing, outside, outsideViaCollection, unreadable))
+	rec := caldavREPORT(t, e, "/dav/projects/36", ReportCalendarMultiget(ticketHref, missing, outside, outsideViaCollection, unreadable))
 
 	require.Equal(t, 207, rec.Code, "Body:\n%s", rec.Body.String())
 	for _, r := range parseDAVResponses(t, rec) {
-		if r.Href == taskHref {
+		if r.Href == ticketHref {
 			assert.Contains(t, r.Propstats[200][calName("calendar-data")].Text, "UID:uid-caldav-test\n")
 		}
 	}
 	assertDAVResponses(t, rec, []expectedDAVResponse{
 		{
-			href: taskHref,
+			href: ticketHref,
 			ok: map[xml.Name]string{
 				davName("getetag"):       anyValue,
 				calName("calendar-data"): anyValue,
@@ -291,17 +291,17 @@ func TestReportCalendarQueryFilters(t *testing.T) {
 	}{
 		{
 			name:  "VTODO comp-filter only",
-			hrefs: project36TaskHrefs(),
+			hrefs: project36TicketHrefs(),
 		},
 		{
 			name:   "prop-filter text-match",
 			filter: `<C:prop-filter name="SUMMARY"><C:text-match collation="i;ascii-casemap">Child</C:text-match></C:prop-filter>`,
-			hrefs:  []string{"/dav/projects/36/uid-caldav-test-child-task.ics"},
+			hrefs:  []string{"/dav/projects/36/uid-caldav-test-child-ticket.ics"},
 		},
 		{
 			name:   "prop-filter text-match folds case by default",
-			filter: `<C:prop-filter name="SUMMARY"><C:text-match>child TASK</C:text-match></C:prop-filter>`,
-			hrefs:  []string{"/dav/projects/36/uid-caldav-test-child-task.ics"},
+			filter: `<C:prop-filter name="SUMMARY"><C:text-match>child TICKET</C:text-match></C:prop-filter>`,
+			hrefs:  []string{"/dav/projects/36/uid-caldav-test-child-ticket.ics"},
 		},
 		{
 			name:   "prop-filter text-match without hits",
@@ -385,29 +385,29 @@ func TestReportTargets(t *testing.T) {
 		})
 	}
 
-	task := []expectedDAVResponse{{
-		href: taskHref,
+	ticket := []expectedDAVResponse{{
+		href: ticketHref,
 		ok: map[xml.Name]string{
 			davName("getetag"):       anyValue,
 			calName("calendar-data"): anyValue,
 		},
 	}}
-	// The filter and the hrefs are ignored, the task answers for itself.
-	t.Run("task calendar-query", func(t *testing.T) {
-		rec := caldavREPORT(t, e, taskHref, calendarQueryWithTodoFilter(`<C:prop-filter name="SUMMARY"><C:is-not-defined/></C:prop-filter>`))
+	// The filter and the hrefs are ignored, the ticket answers for itself.
+	t.Run("ticket calendar-query", func(t *testing.T) {
+		rec := caldavREPORT(t, e, ticketHref, calendarQueryWithTodoFilter(`<C:prop-filter name="SUMMARY"><C:is-not-defined/></C:prop-filter>`))
 		require.Equal(t, http.StatusMultiStatus, rec.Code, "Body:\n%s", rec.Body.String())
-		assertDAVResponses(t, rec, etagOnly(taskHref))
+		assertDAVResponses(t, rec, etagOnly(ticketHref))
 	})
-	t.Run("task calendar-multiget", func(t *testing.T) {
-		rec := caldavREPORT(t, e, taskHref, ReportCalendarMultiget("/dav/projects/38/uid-caldav-test-child-task-2.ics"))
+	t.Run("ticket calendar-multiget", func(t *testing.T) {
+		rec := caldavREPORT(t, e, ticketHref, ReportCalendarMultiget("/dav/projects/38/uid-caldav-test-child-ticket-2.ics"))
 		require.Equal(t, http.StatusMultiStatus, rec.Code, "Body:\n%s", rec.Body.String())
-		assertDAVResponses(t, rec, task)
+		assertDAVResponses(t, rec, ticket)
 	})
-	t.Run("task sync-collection", func(t *testing.T) {
-		assertDAVError(t, caldavREPORT(t, e, taskHref, syncCollection("")), davName("supported-report"))
+	t.Run("ticket sync-collection", func(t *testing.T) {
+		assertDAVError(t, caldavREPORT(t, e, ticketHref, syncCollection("")), davName("supported-report"))
 	})
-	t.Run("task unknown report", func(t *testing.T) {
-		assertDAVError(t, caldavREPORT(t, e, taskHref, reportFreeBusy), davName("supported-report"))
+	t.Run("ticket unknown report", func(t *testing.T) {
+		assertDAVError(t, caldavREPORT(t, e, ticketHref, reportFreeBusy), davName("supported-report"))
 	})
 }
 
@@ -447,16 +447,16 @@ func TestReportAllpropAndPropname(t *testing.T) {
 			expect:   propname,
 		},
 	} {
-		task := tc.expect(expectTask(taskHref, "Title Caldav Test"))
+		ticket := tc.expect(expectTicket(ticketHref, "Title Caldav Test"))
 		multiget := `<C:calendar-multiget xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav">` + tc.selector +
-			`<D:href>` + taskHref + `</D:href></C:calendar-multiget>`
+			`<D:href>` + ticketHref + `</D:href></C:calendar-multiget>`
 		query := `<C:calendar-query xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav">` + tc.selector +
 			`<C:filter><C:comp-filter name="VCALENDAR"><C:comp-filter name="VTODO"/></C:comp-filter></C:filter></C:calendar-query>`
 
 		t.Run(name+" "+tc.report, func(t *testing.T) {
-			body, want := multiget, []expectedDAVResponse{task}
+			body, want := multiget, []expectedDAVResponse{ticket}
 			if tc.report == "calendar-query" {
-				body, want = query, project36Tasks()
+				body, want = query, project36Tickets()
 				for i, r := range want {
 					want[i] = tc.expect(r)
 				}
@@ -474,13 +474,13 @@ func TestReportAllpropAndPropname(t *testing.T) {
 				hrefs = append(hrefs, r.Href)
 				assert.Equal(t, map[int]map[xml.Name]xmlNode{200: {}}, r.Propstats, r.Href)
 			}
-			assert.ElementsMatch(t, project36TaskHrefs(), hrefs)
+			assert.ElementsMatch(t, project36TicketHrefs(), hrefs)
 		})
 	}
 }
 
 func TestReportCalendarQueryTimeRange(t *testing.T) {
-	// The fixture tasks in project 36 are only due, on 2023-03-01 15:00 UTC.
+	// The fixture tickets in project 36 are only due, on 2023-03-01 15:00 UTC.
 	e := setupTestEnv(t)
 
 	const (
@@ -501,7 +501,7 @@ func TestReportCalendarQueryTimeRange(t *testing.T) {
 	defer s.Close()
 	_, err := s.Where(builder.Eq{"uid": "time-range-repeating"}).
 		Cols("repeat_after").
-		Update(&models.Task{RepeatAfter: 7 * 24 * 3600})
+		Update(&models.Ticket{RepeatAfter: 7 * 24 * 3600})
 	require.NoError(t, err)
 	require.NoError(t, s.Commit())
 
@@ -517,7 +517,7 @@ func TestReportCalendarQueryTimeRange(t *testing.T) {
 		},
 		{
 			// A superset: the series is not expanded, so any range after its first instance matches.
-			name:      "after the first instance of a repeating task",
+			name:      "after the first instance of a repeating ticket",
 			timeRange: `start="20330201T000000Z" end="20330202T000000Z"`,
 			hrefs:     []string{repeating},
 		},
@@ -560,7 +560,7 @@ func TestReportCalendarQueryOtherComponents(t *testing.T) {
 		{
 			name:       "no events",
 			compFilter: `<C:comp-filter name="VEVENT"><C:is-not-defined/></C:comp-filter>`,
-			hrefs:      project36TaskHrefs(),
+			hrefs:      project36TicketHrefs(),
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

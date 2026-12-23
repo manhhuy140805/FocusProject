@@ -98,7 +98,7 @@ const router = useRouter()
 const {mutate: updateUserSettings, isPending: isSaving} = useUpdateSettingsMutation()
 const form = useTemplateRef('form')
 
-const sections: SettingsSection[] = ['personal', 'tasks', 'privacy']
+const sections: SettingsSection[] = ['personal', 'tickets', 'privacy']
 const account = computed(() => authStore.info)
 const displayName = computed(() => getDisplayName(authStore.info))
 const isLocalUser = computed(() => authStore.info?.is_local_user === true)

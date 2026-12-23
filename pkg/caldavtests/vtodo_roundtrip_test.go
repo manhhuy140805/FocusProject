@@ -45,9 +45,9 @@ func TestVTodoRoundTrip(t *testing.T) {
 
 	t.Run("SUMMARY round-trips", func(t *testing.T) {
 		// RFC 5545 §3.8.1.12 (rfc5545.txt line 5179)
-		vtodo := NewVTodo("rt-summary", "My Task Summary").Build()
+		vtodo := NewVTodo("rt-summary", "My Ticket Summary").Build()
 		result := putAndGet(t, "rt-summary", "/dav/projects/36/rt-summary.ics", vtodo)
-		assert.Equal(t, "My Task Summary", getVTodoProperty(result, ics.ComponentPropertySummary))
+		assert.Equal(t, "My Ticket Summary", getVTodoProperty(result, ics.ComponentPropertySummary))
 	})
 
 	t.Run("DESCRIPTION round-trips", func(t *testing.T) {
@@ -144,7 +144,7 @@ func TestVTodoRoundTrip(t *testing.T) {
 
 		statusStr := getVTodoProperty(result, ics.ComponentPropertyStatus)
 		assert.Equal(t, "COMPLETED", statusStr,
-			"STATUS should be COMPLETED when task is done")
+			"STATUS should be COMPLETED when ticket is done")
 	})
 
 	t.Run("CATEGORIES round-trip", func(t *testing.T) {
@@ -157,7 +157,7 @@ func TestVTodoRoundTrip(t *testing.T) {
 		catProp := result.GetProperty(ics.ComponentPropertyCategories)
 		require.NotNil(t, catProp, "CATEGORIES property should be present")
 
-		// A task carries a single label: only the last category survives the round-trip.
+		// A ticket carries a single label: only the last category survives the round-trip.
 		assert.Equal(t, "bug", catProp.Value, "The last category wins under the single-label rule")
 	})
 

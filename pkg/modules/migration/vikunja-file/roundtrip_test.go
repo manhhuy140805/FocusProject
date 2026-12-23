@@ -57,16 +57,16 @@ func TestExportImportRoundTripRelations(t *testing.T) {
 	second := &models.Project{Title: "roundtrip second"}
 	require.NoError(t, models.CreateProject(s, second, exporter, true, true))
 
-	parent := &models.Task{Title: "roundtrip parent", ProjectID: first.ID}
+	parent := &models.Ticket{Title: "roundtrip parent", ProjectID: first.ID}
 	require.NoError(t, parent.Create(s, exporter))
-	child := &models.Task{Title: "roundtrip child", ProjectID: first.ID}
+	child := &models.Ticket{Title: "roundtrip child", ProjectID: first.ID}
 	require.NoError(t, child.Create(s, exporter))
-	big := &models.Task{Title: "roundtrip big", ProjectID: second.ID, Description: description}
+	big := &models.Ticket{Title: "roundtrip big", ProjectID: second.ID, Description: description}
 	require.NoError(t, big.Create(s, exporter))
 
-	require.NoError(t, (&models.TaskRelation{TaskID: parent.ID, OtherTaskID: child.ID, RelationKind: models.RelationKindSubtask}).Create(s, exporter))
-	for _, other := range []*models.Task{parent, child} {
-		require.NoError(t, (&models.TaskRelation{TaskID: other.ID, OtherTaskID: big.ID, RelationKind: models.RelationKindRelated}).Create(s, exporter))
+	require.NoError(t, (&models.TicketRelation{TicketID: parent.ID, OtherTicketID: child.ID, RelationKind: models.RelationKindSubticket}).Create(s, exporter))
+	for _, other := range []*models.Ticket{parent, child} {
+		require.NoError(t, (&models.TicketRelation{TicketID: other.ID, OtherTicketID: big.ID, RelationKind: models.RelationKindRelated}).Create(s, exporter))
 	}
 
 	_, err = models.ExportUserData(s, exporter)
@@ -81,7 +81,7 @@ func TestExportImportRoundTripRelations(t *testing.T) {
 	require.NoError(t, err)
 	_ = exportFile.File.Close()
 
-	t.Run("related tasks are exported as references", func(t *testing.T) {
+	t.Run("related tickets are exported as references", func(t *testing.T) {
 		zr, err := zip.NewReader(bytes.NewReader(archive), int64(len(archive)))
 		require.NoError(t, err)
 		f, err := zr.Open("data.json")
@@ -91,15 +91,15 @@ func TestExportImportRoundTripRelations(t *testing.T) {
 		assert.Equal(t, 1, strings.Count(string(data), description))
 
 		var projects []struct {
-			Tasks []struct {
-				RelatedTasks map[string][]map[string]any `json:"related_tasks"`
-			} `json:"tasks"`
+			Tickets []struct {
+				RelatedTickets map[string][]map[string]any `json:"related_tickets"`
+			} `json:"tickets"`
 		}
 		require.NoError(t, json.Unmarshal(data, &projects))
 		refs := 0
 		for _, p := range projects {
-			for _, task := range p.Tasks {
-				for _, related := range task.RelatedTasks {
+			for _, ticket := range p.Tickets {
+				for _, related := range ticket.RelatedTickets {
 					for _, ref := range related {
 						assert.ElementsMatch(t, []string{"id", "project_id"}, slices.Collect(maps.Keys(ref)))
 						refs++
@@ -117,25 +117,25 @@ func TestExportImportRoundTripRelations(t *testing.T) {
 		s := db.NewSession()
 		defer s.Close()
 
-		imported := map[string]*models.Task{}
+		imported := map[string]*models.Ticket{}
 		for _, title := range []string{parent.Title, child.Title, big.Title} {
-			tasks := []*models.Task{}
-			require.NoError(t, s.Where("title = ? AND created_by_id = ?", title, importer.ID).Find(&tasks))
-			require.Len(t, tasks, 1, "task %q", title)
-			imported[title] = tasks[0]
+			tickets := []*models.Ticket{}
+			require.NoError(t, s.Where("title = ? AND created_by_id = ?", title, importer.ID).Find(&tickets))
+			require.Len(t, tickets, 1, "ticket %q", title)
+			imported[title] = tickets[0]
 		}
 		assert.Equal(t, description, imported[big.Title].Description)
 		assert.NotEqual(t, imported[parent.Title].ProjectID, imported[big.Title].ProjectID)
 
 		assertRelation := func(from, to string, kind models.RelationKind) {
-			db.AssertExists(t, "task_relations", map[string]interface{}{
-				"task_id":       imported[from].ID,
-				"other_task_id": imported[to].ID,
-				"relation_kind": kind,
+			db.AssertExists(t, "ticket_relations", map[string]interface{}{
+				"ticket_id":       imported[from].ID,
+				"other_ticket_id": imported[to].ID,
+				"relation_kind":   kind,
 			}, false)
 		}
-		assertRelation(parent.Title, child.Title, models.RelationKindSubtask)
-		assertRelation(child.Title, parent.Title, models.RelationKindParenttask)
+		assertRelation(parent.Title, child.Title, models.RelationKindSubticket)
+		assertRelation(child.Title, parent.Title, models.RelationKindParentticket)
 		assertRelation(parent.Title, big.Title, models.RelationKindRelated)
 		assertRelation(child.Title, big.Title, models.RelationKindRelated)
 		assertRelation(big.Title, parent.Title, models.RelationKindRelated)

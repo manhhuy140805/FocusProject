@@ -25,13 +25,23 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+type labelTask20260928140648 struct {
+	ID      int64 `xorm:"bigint autoincr not null unique pk"`
+	TaskID  int64 `xorm:"bigint not null"`
+	LabelID int64 `xorm:"bigint not null"`
+}
+
+func (labelTask20260928140648) TableName() string {
+	return "label_tasks"
+}
+
 func TestDeleteOrphanedLabelTasks20260928140648(t *testing.T) {
 	x, err := db.CreateTestEngine()
 	require.NoError(t, err)
 	// The full model structs, not a partial one: with VIKUNJA_TESTS_USE_CONFIG
 	// the engine is the db every other test package shares, and a partial sync
 	// would leave those tables missing columns for all of them.
-	require.NoError(t, x.Sync2(&models.Label{}, &models.LabelTask{}))
+	require.NoError(t, x.Sync2(&models.Label{}, &labelTask20260928140648{}))
 
 	keptLabel := &models.Label{Title: "kept 20260928140648", CreatedByID: 1}
 	_, err = x.Insert(keptLabel)
@@ -40,13 +50,13 @@ func TestDeleteOrphanedLabelTasks20260928140648(t *testing.T) {
 	_, err = x.Insert(goneLabel)
 	require.NoError(t, err)
 
-	kept := &models.LabelTask{TaskID: 1, LabelID: keptLabel.ID}
-	orphan := &models.LabelTask{TaskID: 1, LabelID: goneLabel.ID}
+	kept := &labelTask20260928140648{TaskID: 1, LabelID: keptLabel.ID}
+	orphan := &labelTask20260928140648{TaskID: 1, LabelID: goneLabel.ID}
 	_, err = x.Insert(kept, orphan)
 	require.NoError(t, err)
 
 	t.Cleanup(func() {
-		_, err := x.In("id", kept.ID, orphan.ID).Delete(&models.LabelTask{})
+		_, err := x.In("id", kept.ID, orphan.ID).Delete(&labelTask20260928140648{})
 		require.NoError(t, err)
 		_, err = x.In("id", keptLabel.ID, goneLabel.ID).Delete(&models.Label{})
 		require.NoError(t, err)
@@ -57,11 +67,11 @@ func TestDeleteOrphanedLabelTasks20260928140648(t *testing.T) {
 
 	require.NoError(t, deleteOrphanedLabelTasks20260928140648(x))
 
-	has, err := x.ID(orphan.ID).Exist(&models.LabelTask{})
+	has, err := x.ID(orphan.ID).Exist(&labelTask20260928140648{})
 	require.NoError(t, err)
 	require.False(t, has, "orphaned label_tasks row should be gone")
 
-	has, err = x.ID(kept.ID).Exist(&models.LabelTask{})
+	has, err = x.ID(kept.ID).Exist(&labelTask20260928140648{})
 	require.NoError(t, err)
 	require.True(t, has, "label_tasks row of an existing label must stay")
 

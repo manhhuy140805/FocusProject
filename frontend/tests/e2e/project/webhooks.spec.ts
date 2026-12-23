@@ -32,7 +32,7 @@ test.describe('Project webhooks', () => {
 		await page.getByRole('button', {name: /create webhook/i}).click()
 
 		await page.locator('#targetUrl').fill('https://example.com/hook')
-		await page.locator('.available-events-check', {hasText: 'task.created'})
+		await page.locator('.available-events-check', {hasText: 'ticket.created'})
 			.locator('.base-checkbox__label').click()
 
 		const created = page.waitForResponse(r =>
@@ -72,11 +72,11 @@ test.describe('Project webhooks', () => {
 			await expect(check).toBeChecked()
 		}
 
-		await page.locator('.available-events-check', {hasText: 'task.created'})
+		await page.locator('.available-events-check', {hasText: 'ticket.created'})
 			.locator('.base-checkbox__label').click()
 		await expect(selectAll).not.toBeChecked()
 
-		await page.locator('.available-events-check', {hasText: 'task.created'})
+		await page.locator('.available-events-check', {hasText: 'ticket.created'})
 			.locator('.base-checkbox__label').click()
 		await expect(selectAll).toBeChecked()
 
@@ -105,7 +105,7 @@ test.describe('Project webhooks', () => {
 		for (const check of await projectGroup.locator('.available-events-check input').all()) {
 			await expect(check).toBeChecked()
 		}
-		await expect(page.locator('.available-events-check', {hasText: 'task.created'}).locator('input')).not.toBeChecked()
+		await expect(page.locator('.available-events-check', {hasText: 'ticket.created'}).locator('input')).not.toBeChecked()
 		await expect(page.locator('.webhook-events-select-all input')).not.toBeChecked()
 	})
 

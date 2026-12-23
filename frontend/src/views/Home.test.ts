@@ -17,7 +17,7 @@ import {i18n as appI18n} from '@/i18n'
 import en from '@/i18n/lang/en.json'
 
 const sdk = vi.hoisted(() => ({
-	tasksList: vi.fn(async (_request: {query?: Record<string, unknown>}) => ({
+	ticketsList: vi.fn(async (_request: {query?: Record<string, unknown>}) => ({
 		data: {items: [], total: 0, page: 1, per_page: 1, total_pages: 0},
 	})),
 	notificationsList: vi.fn(async (_request?: {query?: Record<string, unknown>}) => ({
@@ -79,8 +79,8 @@ async function mountHome(path = '/') {
 				component: StubView,
 			},
 			{
-				path: '/tasks/by/upcoming',
-				name: 'tasks.range',
+				path: '/tickets/by/upcoming',
+				name: 'tickets.range',
 				component: StubView,
 			},
 			{
@@ -89,18 +89,18 @@ async function mountHome(path = '/') {
 				component: StubView,
 			},
 			{
-				path: '/tasks/:id',
-				name: 'task.detail',
+				path: '/tickets/:id',
+				name: 'ticket.detail',
 				component: StubView,
 			},
 			{
-				path: '/tasks/:project/:index',
-				name: 'task.detail.byIndex',
+				path: '/tickets/:project/:index',
+				name: 'ticket.detail.byIndex',
 				component: StubView,
 			},
 			{
 				path: '/projects/:projectId',
-				name: 'task.index',
+				name: 'ticket.index',
 				component: StubView,
 			},
 			{
@@ -119,8 +119,8 @@ async function mountHome(path = '/') {
 				component: StubView,
 			},
 			{
-				path: '/tasks/by/filter',
-				name: 'tasks.filtered',
+				path: '/tickets/by/filter',
+				name: 'tickets.filtered',
 				component: StubView,
 			},
 		],
@@ -146,14 +146,14 @@ async function mountHome(path = '/') {
 				cy: {},
 			},
 			stubs: {
-				AddTask: {
-					template: '<div class="add-task-stub" />',
+				AddTicket: {
+					template: '<div class="add-ticket-stub" />',
 				},
 				ImportHint: {
 					template: '<div class="import-hint-stub" />',
 				},
-				ShowTasks: {
-					template: '<div class="show-tasks-stub" />',
+				ShowTickets: {
+					template: '<div class="show-tickets-stub" />',
 				},
 				Message: {
 					props: ['variant'],
@@ -217,8 +217,8 @@ describe('Home.vue', () => {
 		mocks.history = []
 		mocks.hasProjects = true
 		mocks.isLoading = false
-		sdk.tasksList.mockReset()
-		sdk.tasksList.mockResolvedValue({
+		sdk.ticketsList.mockReset()
+		sdk.ticketsList.mockResolvedValue({
 			data: {items: [], total: 0, page: 1, per_page: 1, total_pages: 0},
 		})
 		sdk.notificationsList.mockReset()
@@ -286,7 +286,7 @@ describe('Home.vue', () => {
 		expect(router.currentRoute.value.query).toEqual({keep: '1'})
 	})
 
-	it('renders AddTask only when user can write to at least one project', async () => {
+	it('renders AddTicket only when user can write to at least one project', async () => {
 		seedUserAccount()
 		mocks.projectsArray = [
 			{
@@ -296,7 +296,7 @@ describe('Home.vue', () => {
 		]
 		await mountHome('/')
 		expect(wrapper!.find('.dashboard-quick-create').exists()).toBe(false)
-		expect(wrapper!.find('.add-task-stub').exists()).toBe(false)
+		expect(wrapper!.find('.add-ticket-stub').exists()).toBe(false)
 
 		wrapper!.unmount()
 		mocks.projectsArray = [
@@ -307,10 +307,10 @@ describe('Home.vue', () => {
 		]
 		await mountHome('/')
 		expect(wrapper!.find('.dashboard-quick-create').exists()).toBe(true)
-		expect(wrapper!.find('.add-task-stub').exists()).toBe(true)
+		expect(wrapper!.find('.add-ticket-stub').exists()).toBe(true)
 	})
 
-	it('renders metric cards with API totals and links to upcoming tasks', async () => {
+	it('renders metric cards with API totals and links to upcoming tickets', async () => {
 		seedUserAccount()
 		const counts: Record<string, number> = {
 			'done = false': 9,
@@ -318,7 +318,7 @@ describe('Home.vue', () => {
 			"done = false && due_date < now && due_date != '0001-01-01T00:00:00Z'": 2,
 			'done = false && due_date >= now && due_date <= now+7d': 4,
 		}
-		sdk.tasksList.mockImplementation(async req => ({
+		sdk.ticketsList.mockImplementation(async req => ({
 			data: {
 				items: [],
 				total: counts[String(req?.query?.filter ?? '')] ?? 0,
@@ -336,18 +336,18 @@ describe('Home.vue', () => {
 		expect(wrapper!.find('[data-metric="upcoming"] .metric-card__value').text()).toBe('4')
 
 		const overdueLink = wrapper!.find('[data-metric="overdue"]')
-		expect(overdueLink.attributes('href')).toContain('/tasks/by/upcoming')
+		expect(overdueLink.attributes('href')).toContain('/tickets/by/upcoming')
 		expect(overdueLink.attributes('href')).toContain('showOverdue=true')
 
 		const upcomingLink = wrapper!.find('[data-metric="upcoming"]')
-		expect(upcomingLink.attributes('href')).toContain('/tasks/by/upcoming')
+		expect(upcomingLink.attributes('href')).toContain('/tickets/by/upcoming')
 		expect(upcomingLink.attributes('href')).toContain('showOverdue=false')
 	})
 
 	it('renders Skeleton while metrics are loading and inline ErrorState on failure with retry', async () => {
 		seedUserAccount()
 		let rejectFirst!: (err: Error) => void
-		sdk.tasksList.mockImplementationOnce(() => new Promise((_resolve, reject) => {
+		sdk.ticketsList.mockImplementationOnce(() => new Promise((_resolve, reject) => {
 			rejectFirst = reject
 		}))
 
@@ -361,7 +361,7 @@ describe('Home.vue', () => {
 		expect(errorEl.exists()).toBe(true)
 		expect(errorEl.attributes('role')).toBe('alert')
 
-		sdk.tasksList.mockResolvedValue({
+		sdk.ticketsList.mockResolvedValue({
 			data: {items: [], total: 3, page: 1, per_page: 1, total_pages: 1},
 		})
 		await errorEl.find('button').trigger('click')
@@ -398,12 +398,12 @@ describe('Home.vue', () => {
 				items: [
 					{
 						id: 101,
-						name: 'task.comment',
+						name: 'ticket.comment',
 						created: '2026-12-05T09:00:00Z',
 						read_at: null,
 						notification: {
 							doer: {id: 2, username: 'bob', name: 'Bob'},
-							task: {id: 42, title: 'Ship dashboard', identifier: 'PRJ-42'},
+							ticket: {id: 42, title: 'Ship dashboard', identifier: 'PRJ-42'},
 						},
 					},
 				],
@@ -421,7 +421,7 @@ describe('Home.vue', () => {
 		expect(items[0].classes()).toContain('activity-item--unread')
 		expect(items[0].text()).toContain('Bob')
 		expect(items[0].text()).toContain('commented on')
-		expect(items[0].find('a').attributes('href')).toBe('/tasks/42')
+		expect(items[0].find('a').attributes('href')).toBe('/tickets/42')
 	})
 
 	it('renders Recent Activity loading skeleton and ErrorState on failure with retry', async () => {
@@ -446,12 +446,12 @@ describe('Home.vue', () => {
 				items: [
 					{
 						id: 102,
-						name: 'task.created',
+						name: 'ticket.created',
 						created: '2026-12-05T09:05:00Z',
 						read_at: null,
 						notification: {
 							doer: {id: 2, username: 'bob', name: 'Bob'},
-							task: {id: 43, title: 'Verify retry', identifier: 'PRJ-43'},
+							ticket: {id: 43, title: 'Verify retry', identifier: 'PRJ-43'},
 						},
 					},
 				],
@@ -512,19 +512,19 @@ describe('Home.vue', () => {
 		expect(wrapper!.find('.dashboard-recents').exists()).toBe(false)
 	})
 
-	it('renders quick links to real destinations and opens quick add for a new task', async () => {
+	it('renders quick links to real destinations and opens quick add for a new ticket', async () => {
 		seedUserAccount()
 
 		await mountHome('/')
 
 		expect(wrapper!.find('.quicklink[data-quicklink="projects"]').attributes('href')).toBe('/projects')
 		expect(wrapper!.find('.quicklink[data-quicklink="your-work"]').attributes('href')).toBe('/me')
-		expect(wrapper!.find('.quicklink[data-quicklink="upcoming"]').attributes('href')).toBe('/tasks/by/upcoming')
+		expect(wrapper!.find('.quicklink[data-quicklink="upcoming"]').attributes('href')).toBe('/tickets/by/upcoming')
 
 		const baseStore = useBaseStore(pinia)
 		expect(baseStore.quickActionsActive).toBe(false)
 
-		await wrapper!.find('.quicklink[data-quicklink="new-task"]').trigger('click')
+		await wrapper!.find('.quicklink[data-quicklink="new-ticket"]').trigger('click')
 
 		expect(baseStore.quickActionsActive).toBe(true)
 	})

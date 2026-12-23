@@ -7,7 +7,7 @@ function entry(startTime: Date, endTime: Date | null): ITimeEntry {
 	return {
 		id: 1,
 		user: {id: 1},
-		task_id: 0,
+		ticket_id: 0,
 		project_id: 0,
 		start_time: startTime.toISOString(),
 		end_time: endTime?.toISOString() ?? null,

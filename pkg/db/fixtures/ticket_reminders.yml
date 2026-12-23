@@ -1,0 +1,43 @@
+- id: 1
+  ticket_id: 27
+  reminder: 2018-12-01 01:12:04
+  created: 2018-12-01 01:12:04
+- id: 2
+  ticket_id: 27
+  reminder: 2018-12-01 01:13:44
+  created: 2018-12-01 01:12:04
+  relative_to: 'start_date'
+  relative_period: -3600
+- id: 3
+  ticket_id: 2
+  reminder: 2018-12-01 01:13:44
+  created: 2018-12-01 01:12:04
+- id: 4
+  ticket_id: 40
+  reminder: 2023-03-04 15:00:00
+  created: 2018-12-01 01:12:04
+# Ticket 2 already has one reminder at 2018-12-01 01:13:44 (id 3).
+# Add a second reminder for ticket 2 that is far outside the range used by
+# the "filtered reminder dates" test (2018-10-01 to 2018-12-10).
+# This second reminder is in 2019, well after the upper bound.
+- id: 5
+  ticket_id: 2
+  reminder: 2019-06-01 12:00:00
+  created: 2018-12-01 01:12:04
+# Ticket 47: two reminders, neither inside the (2018-10-01, 2018-12-10) window
+# Reminder before the window:
+- id: 6
+  ticket_id: 47
+  reminder: 2018-08-01 12:00:00
+  created: 2018-12-01 01:12:04
+# Reminder after the window:
+- id: 7
+  ticket_id: 47
+  reminder: 2019-03-01 12:00:00
+  created: 2018-12-01 01:12:04
+# Reminder on the soft-deleted ticket 51: due exactly at the "Found Tickets" test's
+# now, so a leak in the reminders-due join makes that test fail.
+- id: 8
+  ticket_id: 51
+  reminder: 2018-12-01 01:12:00
+  created: 2018-12-01 01:12:04

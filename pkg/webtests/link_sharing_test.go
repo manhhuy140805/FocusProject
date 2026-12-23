@@ -498,133 +498,133 @@ func TestLinkSharing(t *testing.T) {
 		})
 	})
 
-	t.Run("Tasks", func(t *testing.T) {
-		testHandlerTaskReadOnlyCollection := webHandlerTest{
+	t.Run("Tickets", func(t *testing.T) {
+		testHandlerTicketReadOnlyCollection := webHandlerTest{
 			linkShare: linkshareRead,
 			strFunc: func() handler.CObject {
-				return &models.TaskCollection{}
+				return &models.TicketCollection{}
 			},
 			t: t,
 		}
-		testHandlerTaskWriteCollection := webHandlerTest{
+		testHandlerTicketWriteCollection := webHandlerTest{
 			linkShare: linkShareWrite,
 			strFunc: func() handler.CObject {
-				return &models.TaskCollection{}
+				return &models.TicketCollection{}
 			},
 			t: t,
 		}
-		testHandlerTaskAdminCollection := webHandlerTest{
+		testHandlerTicketAdminCollection := webHandlerTest{
 			linkShare: linkShareAdmin,
 			strFunc: func() handler.CObject {
-				return &models.TaskCollection{}
+				return &models.TicketCollection{}
 			},
 			t: t,
 		}
-		testHandlerTaskReadOnly := webHandlerTest{
+		testHandlerTicketReadOnly := webHandlerTest{
 			linkShare: linkshareRead,
 			strFunc: func() handler.CObject {
-				return &models.Task{}
+				return &models.Ticket{}
 			},
 			t: t,
 		}
-		testHandlerTaskWrite := webHandlerTest{
+		testHandlerTicketWrite := webHandlerTest{
 			linkShare: linkShareWrite,
 			strFunc: func() handler.CObject {
-				return &models.Task{}
+				return &models.Ticket{}
 			},
 			t: t,
 		}
-		testHandlerTaskAdmin := webHandlerTest{
+		testHandlerTicketAdmin := webHandlerTest{
 			linkShare: linkShareAdmin,
 			strFunc: func() handler.CObject {
-				return &models.Task{}
+				return &models.Ticket{}
 			},
 			t: t,
 		}
 		t.Run("ReadAll", func(t *testing.T) {
 			t.Run("Shared readonly", func(t *testing.T) {
-				rec, err := testHandlerTaskReadOnlyCollection.testReadAllWithLinkShare(nil, nil)
+				rec, err := testHandlerTicketReadOnlyCollection.testReadAllWithLinkShare(nil, nil)
 				require.NoError(t, err)
-				assert.Contains(t, rec.Body.String(), `task #1`)
-				assert.Contains(t, rec.Body.String(), `task #2`)
-				assert.Contains(t, rec.Body.String(), `task #3`)
-				assert.Contains(t, rec.Body.String(), `task #4`)
-				assert.Contains(t, rec.Body.String(), `task #5`)
-				assert.Contains(t, rec.Body.String(), `task #6`)
-				assert.Contains(t, rec.Body.String(), `task #7`)
-				assert.Contains(t, rec.Body.String(), `task #8`)
-				assert.Contains(t, rec.Body.String(), `task #9`)
-				assert.Contains(t, rec.Body.String(), `task #10`)
-				assert.Contains(t, rec.Body.String(), `task #11`)
-				assert.Contains(t, rec.Body.String(), `task #12`)
-				assert.NotContains(t, rec.Body.String(), `task #13`)
-				assert.NotContains(t, rec.Body.String(), `task #14`)
+				assert.Contains(t, rec.Body.String(), `ticket #1`)
+				assert.Contains(t, rec.Body.String(), `ticket #2`)
+				assert.Contains(t, rec.Body.String(), `ticket #3`)
+				assert.Contains(t, rec.Body.String(), `ticket #4`)
+				assert.Contains(t, rec.Body.String(), `ticket #5`)
+				assert.Contains(t, rec.Body.String(), `ticket #6`)
+				assert.Contains(t, rec.Body.String(), `ticket #7`)
+				assert.Contains(t, rec.Body.String(), `ticket #8`)
+				assert.Contains(t, rec.Body.String(), `ticket #9`)
+				assert.Contains(t, rec.Body.String(), `ticket #10`)
+				assert.Contains(t, rec.Body.String(), `ticket #11`)
+				assert.Contains(t, rec.Body.String(), `ticket #12`)
+				assert.NotContains(t, rec.Body.String(), `ticket #13`)
+				assert.NotContains(t, rec.Body.String(), `ticket #14`)
 			})
 			t.Run("Shared write", func(t *testing.T) {
-				rec, err := testHandlerTaskWriteCollection.testReadAllWithLinkShare(nil, nil)
+				rec, err := testHandlerTicketWriteCollection.testReadAllWithLinkShare(nil, nil)
 				require.NoError(t, err)
-				assert.NotContains(t, rec.Body.String(), `task #2`)
-				assert.NotContains(t, rec.Body.String(), `task #3"`)
-				assert.NotContains(t, rec.Body.String(), `task #4`)
-				assert.NotContains(t, rec.Body.String(), `task #5`)
-				assert.NotContains(t, rec.Body.String(), `task #6`)
-				assert.NotContains(t, rec.Body.String(), `task #7`)
-				assert.NotContains(t, rec.Body.String(), `task #8`)
-				assert.NotContains(t, rec.Body.String(), `task #9`)
-				assert.NotContains(t, rec.Body.String(), `task #10`)
-				assert.NotContains(t, rec.Body.String(), `task #11`)
-				assert.NotContains(t, rec.Body.String(), `task #12`)
-				assert.Contains(t, rec.Body.String(), `task #13`)
-				assert.NotContains(t, rec.Body.String(), `task #14`)
+				assert.NotContains(t, rec.Body.String(), `ticket #2`)
+				assert.NotContains(t, rec.Body.String(), `ticket #3"`)
+				assert.NotContains(t, rec.Body.String(), `ticket #4`)
+				assert.NotContains(t, rec.Body.String(), `ticket #5`)
+				assert.NotContains(t, rec.Body.String(), `ticket #6`)
+				assert.NotContains(t, rec.Body.String(), `ticket #7`)
+				assert.NotContains(t, rec.Body.String(), `ticket #8`)
+				assert.NotContains(t, rec.Body.String(), `ticket #9`)
+				assert.NotContains(t, rec.Body.String(), `ticket #10`)
+				assert.NotContains(t, rec.Body.String(), `ticket #11`)
+				assert.NotContains(t, rec.Body.String(), `ticket #12`)
+				assert.Contains(t, rec.Body.String(), `ticket #13`)
+				assert.NotContains(t, rec.Body.String(), `ticket #14`)
 			})
 			t.Run("Shared admin", func(t *testing.T) {
-				rec, err := testHandlerTaskAdminCollection.testReadAllWithLinkShare(nil, nil)
+				rec, err := testHandlerTicketAdminCollection.testReadAllWithLinkShare(nil, nil)
 				require.NoError(t, err)
-				assert.NotContains(t, rec.Body.String(), `task #2`)
-				assert.NotContains(t, rec.Body.String(), `task #4`)
-				assert.NotContains(t, rec.Body.String(), `task #5`)
-				assert.NotContains(t, rec.Body.String(), `task #6`)
-				assert.NotContains(t, rec.Body.String(), `task #7`)
-				assert.NotContains(t, rec.Body.String(), `task #8`)
-				assert.NotContains(t, rec.Body.String(), `task #9`)
-				assert.NotContains(t, rec.Body.String(), `task #10`)
-				assert.NotContains(t, rec.Body.String(), `task #11`)
-				assert.NotContains(t, rec.Body.String(), `task #12`)
-				assert.NotContains(t, rec.Body.String(), `task #13`)
-				assert.NotContains(t, rec.Body.String(), `task #14`)
-				assert.Contains(t, rec.Body.String(), `task #32`)
+				assert.NotContains(t, rec.Body.String(), `ticket #2`)
+				assert.NotContains(t, rec.Body.String(), `ticket #4`)
+				assert.NotContains(t, rec.Body.String(), `ticket #5`)
+				assert.NotContains(t, rec.Body.String(), `ticket #6`)
+				assert.NotContains(t, rec.Body.String(), `ticket #7`)
+				assert.NotContains(t, rec.Body.String(), `ticket #8`)
+				assert.NotContains(t, rec.Body.String(), `ticket #9`)
+				assert.NotContains(t, rec.Body.String(), `ticket #10`)
+				assert.NotContains(t, rec.Body.String(), `ticket #11`)
+				assert.NotContains(t, rec.Body.String(), `ticket #12`)
+				assert.NotContains(t, rec.Body.String(), `ticket #13`)
+				assert.NotContains(t, rec.Body.String(), `ticket #14`)
+				assert.Contains(t, rec.Body.String(), `ticket #32`)
 			})
 		})
 		t.Run("Create", func(t *testing.T) {
 			t.Run("Shared readonly", func(t *testing.T) {
-				_, err := testHandlerTaskReadOnly.testCreateWithLinkShare(nil, map[string]string{"project": "1"}, `{"title":"Lorem Ipsum"}`)
+				_, err := testHandlerTicketReadOnly.testCreateWithLinkShare(nil, map[string]string{"project": "1"}, `{"title":"Lorem Ipsum"}`)
 				require.Error(t, err)
 				assert.Contains(t, getHTTPErrorMessage(err), `Forbidden`)
 			})
 			t.Run("Shared write", func(t *testing.T) {
-				rec, err := testHandlerTaskWrite.testCreateWithLinkShare(nil, map[string]string{"project": "2"}, `{"title":"Lorem Ipsum"}`)
+				rec, err := testHandlerTicketWrite.testCreateWithLinkShare(nil, map[string]string{"project": "2"}, `{"title":"Lorem Ipsum"}`)
 				require.NoError(t, err)
 				assert.Contains(t, rec.Body.String(), `"title":"Lorem Ipsum"`)
 			})
 			t.Run("Shared admin", func(t *testing.T) {
-				rec, err := testHandlerTaskAdmin.testCreateWithLinkShare(nil, map[string]string{"project": "3"}, `{"title":"Lorem Ipsum"}`)
+				rec, err := testHandlerTicketAdmin.testCreateWithLinkShare(nil, map[string]string{"project": "3"}, `{"title":"Lorem Ipsum"}`)
 				require.NoError(t, err)
 				assert.Contains(t, rec.Body.String(), `"title":"Lorem Ipsum"`)
 			})
 		})
 		t.Run("Update", func(t *testing.T) {
 			t.Run("Shared readonly", func(t *testing.T) {
-				_, err := testHandlerTaskReadOnly.testUpdateWithLinkShare(nil, map[string]string{"projecttask": "1"}, `{"title":"Lorem Ipsum"}`)
+				_, err := testHandlerTicketReadOnly.testUpdateWithLinkShare(nil, map[string]string{"projectticket": "1"}, `{"title":"Lorem Ipsum"}`)
 				require.Error(t, err)
 				assert.Contains(t, getHTTPErrorMessage(err), `Forbidden`)
 			})
 			t.Run("Shared write", func(t *testing.T) {
-				rec, err := testHandlerTaskWrite.testUpdateWithLinkShare(nil, map[string]string{"projecttask": "13"}, `{"title":"Lorem Ipsum"}`)
+				rec, err := testHandlerTicketWrite.testUpdateWithLinkShare(nil, map[string]string{"projectticket": "13"}, `{"title":"Lorem Ipsum"}`)
 				require.NoError(t, err)
 				assert.Contains(t, rec.Body.String(), `"title":"Lorem Ipsum"`)
 			})
 			t.Run("Shared admin", func(t *testing.T) {
-				rec, err := testHandlerTaskAdmin.testUpdateWithLinkShare(nil, map[string]string{"projecttask": "32"}, `{"title":"Lorem Ipsum"}`)
+				rec, err := testHandlerTicketAdmin.testUpdateWithLinkShare(nil, map[string]string{"projectticket": "32"}, `{"title":"Lorem Ipsum"}`)
 				require.NoError(t, err)
 				assert.Contains(t, rec.Body.String(), `"title":"Lorem Ipsum"`)
 			})
@@ -632,17 +632,17 @@ func TestLinkSharing(t *testing.T) {
 		})
 		t.Run("Delete", func(t *testing.T) {
 			t.Run("Shared readonly", func(t *testing.T) {
-				_, err := testHandlerTaskReadOnly.testDeleteWithLinkShare(nil, map[string]string{"projecttask": "1"})
+				_, err := testHandlerTicketReadOnly.testDeleteWithLinkShare(nil, map[string]string{"projectticket": "1"})
 				require.Error(t, err)
 				assert.Contains(t, getHTTPErrorMessage(err), `Forbidden`)
 			})
 			t.Run("Shared write", func(t *testing.T) {
-				rec, err := testHandlerTaskWrite.testDeleteWithLinkShare(nil, map[string]string{"projecttask": "13"})
+				rec, err := testHandlerTicketWrite.testDeleteWithLinkShare(nil, map[string]string{"projectticket": "13"})
 				require.NoError(t, err)
 				assert.Contains(t, rec.Body.String(), `Successfully deleted.`)
 			})
 			t.Run("Shared admin", func(t *testing.T) {
-				rec, err := testHandlerTaskAdmin.testDeleteWithLinkShare(nil, map[string]string{"projecttask": "32"})
+				rec, err := testHandlerTicketAdmin.testDeleteWithLinkShare(nil, map[string]string{"projectticket": "32"})
 				require.NoError(t, err)
 				assert.Contains(t, rec.Body.String(), `Successfully deleted.`)
 			})

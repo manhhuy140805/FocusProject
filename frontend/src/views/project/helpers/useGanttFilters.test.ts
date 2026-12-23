@@ -19,13 +19,13 @@ vi.mock('@/stores/viewFilters', () => ({
 	}),
 }))
 
-vi.mock('./useGanttTaskList', () => ({
-	useGanttTaskList: () => ({
-		tasks: ref(new Map()),
+vi.mock('./useGanttTicketList', () => ({
+	useGanttTicketList: () => ({
+		tickets: ref(new Map()),
 		isLoading: ref(false),
-		loadTasks: vi.fn(),
-		addTask: vi.fn(),
-		updateTask: vi.fn(),
+		loadTickets: vi.fn(),
+		addTicket: vi.fn(),
+		updateTicket: vi.fn(),
 	}),
 }))
 
@@ -40,14 +40,14 @@ function routeRef(route: Partial<RouteLocationNormalized>): Ref<RouteLocationNor
 }
 
 describe('useGanttFilters', () => {
-	// The gantt view renders as the backdrop of the task detail modal, where the current route is
-	// the task and has no project params.
+	// The gantt view renders as the backdrop of the ticket detail modal, where the current route is
+	// the ticket and has no project params.
 	it('takes project and view id from the props, not from the route', () => {
 		const route = routeRef({
-			name: 'task.detail',
+			name: 'ticket.detail',
 			params: {id: '3619'},
 			query: {},
-			fullPath: '/tasks/3619',
+			fullPath: '/tickets/3619',
 		})
 
 		const {filters} = useGanttFilters(route, ref(5), ref(2759), () => undefined)

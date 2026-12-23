@@ -78,19 +78,19 @@ type plankaCardLabel struct {
 	LabelID string `json:"labelId"`
 }
 
-type plankaTaskList struct {
+type plankaTicketList struct {
 	ID       string  `json:"id"`
 	Name     string  `json:"name"`
 	CardID   string  `json:"cardId"`
 	Position float64 `json:"position"`
 }
 
-type plankaTask struct {
-	ID          string  `json:"id"`
-	Name        string  `json:"name"`
-	IsCompleted bool    `json:"isCompleted"`
-	TaskListID  string  `json:"taskListId"`
-	Position    float64 `json:"position"`
+type plankaTicket struct {
+	ID           string  `json:"id"`
+	Name         string  `json:"name"`
+	IsCompleted  bool    `json:"isCompleted"`
+	TicketListID string  `json:"taskListId"`
+	Position     float64 `json:"position"`
 }
 
 const attachmentTypeLink = "link"
@@ -159,8 +159,8 @@ type boardIncluded struct {
 	Lists             []plankaList             `json:"lists"`
 	Cards             []plankaCard             `json:"cards"`
 	CardLabels        []plankaCardLabel        `json:"cardLabels"`
-	TaskLists         []plankaTaskList         `json:"taskLists"`
-	Tasks             []plankaTask             `json:"tasks"`
+	TicketLists       []plankaTicketList       `json:"taskLists"`
+	Tickets           []plankaTicket           `json:"tasks"`
 	Attachments       []plankaAttachment       `json:"attachments"`
 	CustomFieldGroups []plankaCustomFieldGroup `json:"customFieldGroups"`
 	CustomFields      []plankaCustomField      `json:"customFields"`

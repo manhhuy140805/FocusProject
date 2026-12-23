@@ -13,7 +13,7 @@ import {i18n as appI18n} from '@/i18n'
 import en from '@/i18n/lang/en.json'
 
 const sdk = vi.hoisted(() => ({
-	tasksList: vi.fn(async (_request: {query?: Record<string, unknown>}) => ({
+	ticketsList: vi.fn(async (_request: {query?: Record<string, unknown>}) => ({
 		data: {items: [] as Array<Record<string, unknown>>, total: 0, page: 1, per_page: 1, total_pages: 0},
 	})),
 }))
@@ -31,7 +31,7 @@ const StubView = {template: '<div>stub</div>'}
 const USER_ID = 7
 const USERNAME = 'alice'
 
-interface TaskFixture {
+interface TicketFixture {
 	id: number,
 	title?: string,
 	priority?: number,
@@ -50,12 +50,12 @@ let queryClient: QueryClient | undefined
 let pinia: Pinia
 let router: Router
 
-function pageOf(items: TaskFixture[], total = items.length, perPage = 100) {
+function pageOf(items: TicketFixture[], total = items.length, perPage = 100) {
 	return {
 		data: {
 			items: items.map(item => ({
 				id: item.id,
-				title: item.title ?? `Task ${item.id}`,
+				title: item.title ?? `Ticket ${item.id}`,
 				identifier: `PRJ-${item.id}`,
 				priority: item.priority ?? 0,
 				done: item.done ?? false,
@@ -70,8 +70,8 @@ function pageOf(items: TaskFixture[], total = items.length, perPage = 100) {
 	}
 }
 
-function mockTasks(items: TaskFixture[] = [], total = items.length) {
-	sdk.tasksList.mockImplementation(async request => {
+function mockTickets(items: TicketFixture[] = [], total = items.length) {
+	sdk.ticketsList.mockImplementation(async request => {
 		const perPage = Number(request?.query?.per_page ?? 0)
 		if (perPage === 100) {
 			return pageOf(items, total)
@@ -107,18 +107,18 @@ async function mountYourWork(path = '/me') {
 				component: StubView,
 			},
 			{
-				path: '/tasks/by/filter',
-				name: 'tasks.filtered',
+				path: '/tickets/by/filter',
+				name: 'tickets.filtered',
 				component: StubView,
 			},
 			{
-				path: '/tasks/:id',
-				name: 'task.detail',
+				path: '/tickets/:id',
+				name: 'ticket.detail',
 				component: StubView,
 			},
 			{
-				path: '/tasks/:project/:index',
-				name: 'task.detail.byIndex',
+				path: '/tickets/:project/:index',
+				name: 'ticket.detail.byIndex',
 				component: StubView,
 			},
 			{
@@ -172,8 +172,8 @@ describe('YourWork.vue', () => {
 		setActivePinia(pinia)
 		appI18n.global.locale.value = 'en'
 		appQueryClient.clear()
-		sdk.tasksList.mockReset()
-		mockTasks()
+		sdk.ticketsList.mockReset()
+		mockTickets()
 	})
 
 	afterEach(() => {
@@ -194,14 +194,14 @@ describe('YourWork.vue', () => {
 		expect(wrapper!.find('[data-counter="overdue"] .your-work__counter-value').text()).toBe('2')
 		expect(wrapper!.find('[data-counter="done"] .your-work__counter-value').text()).toBe('3')
 
-		const filters = sdk.tasksList.mock.calls.map(call => String(call[0]?.query?.filter ?? ''))
+		const filters = sdk.ticketsList.mock.calls.map(call => String(call[0]?.query?.filter ?? ''))
 		expect(filters).toContain(`assignees in ${USERNAME}`)
 		expect(filters).toContain(`created_by_id = ${USER_ID}`)
 		expect(filters).toContain(`done = false && due_date < now && due_date != '0001-01-01T00:00:00Z' && assignees in ${USERNAME}`)
 		expect(filters).toContain(`done = true && assignees in ${USERNAME}`)
 	})
 
-	it('links every counter to the filtered task list with the same filter', async () => {
+	it('links every counter to the filtered ticket list with the same filter', async () => {
 		seedUser()
 		await mountYourWork()
 
@@ -216,14 +216,14 @@ describe('YourWork.vue', () => {
 			const link = wrapper!.find(`[data-counter="${counter}"]`)
 			const href = link.attributes('href') as string
 			const url = new URL(href, 'http://localhost')
-			expect(url.pathname).toBe('/tasks/by/filter')
+			expect(url.pathname).toBe('/tickets/by/filter')
 			expect(url.searchParams.get('filter')).toBe(filter)
 		}
 	})
 
 	it('renders the priority bar chart and done/open donut from the bounded page', async () => {
 		seedUser()
-		mockTasks([
+		mockTickets([
 			{id: 1, priority: 5, done: false},
 			{id: 2, priority: 5, done: true},
 			{id: 3, priority: 4, done: false},
@@ -252,7 +252,7 @@ describe('YourWork.vue', () => {
 
 	it('labels the charts honestly when the page is truncated', async () => {
 		seedUser()
-		mockTasks([
+		mockTickets([
 			{id: 1, priority: 3, done: false},
 			{id: 2, priority: 1, done: true},
 		], 130)
@@ -267,31 +267,31 @@ describe('YourWork.vue', () => {
 
 	it('does not show a truncation note when the whole result fits the page', async () => {
 		seedUser()
-		mockTasks([{id: 1, priority: 3, done: false}], 1)
+		mockTickets([{id: 1, priority: 3, done: false}], 1)
 
 		await mountYourWork()
 
 		expect(wrapper!.find('.your-work__truncation').exists()).toBe(false)
 	})
 
-	it('renders the recently updated tasks from the same page', async () => {
+	it('renders the recently updated tickets from the same page', async () => {
 		seedUser()
-		mockTasks([
-			{id: 1, title: 'First task'},
-			{id: 2, title: 'Second task'},
+		mockTickets([
+			{id: 1, title: 'First ticket'},
+			{id: 2, title: 'Second ticket'},
 		], 2)
 
 		await mountYourWork()
 
 		const items = wrapper!.findAll('.your-work__recent-item')
 		expect(items.length).toBe(2)
-		expect(items[0].text()).toContain('First task')
-		expect(items[0].find('a').attributes('href')).toBe('/tasks/1')
+		expect(items[0].text()).toContain('First ticket')
+		expect(items[0].find('a').attributes('href')).toBe('/tickets/1')
 	})
 
 	it('renders skeletons while the counters load', async () => {
 		seedUser()
-		sdk.tasksList.mockImplementation(() => new Promise(() => {}))
+		sdk.ticketsList.mockImplementation(() => new Promise(() => {}))
 
 		await mountYourWork()
 
@@ -302,7 +302,7 @@ describe('YourWork.vue', () => {
 	it('renders an inline error state with retry when loading fails', async () => {
 		seedUser()
 		let rejectFirst!: (error: Error) => void
-		sdk.tasksList.mockImplementationOnce(() => new Promise((_resolve, reject) => {
+		sdk.ticketsList.mockImplementationOnce(() => new Promise((_resolve, reject) => {
 			rejectFirst = reject
 		}))
 
@@ -315,7 +315,7 @@ describe('YourWork.vue', () => {
 		expect(errorEl.exists()).toBe(true)
 		expect(errorEl.attributes('role')).toBe('alert')
 
-		mockTasks()
+		mockTickets()
 		await errorEl.find('button').trigger('click')
 		await flushPromises()
 
@@ -323,9 +323,9 @@ describe('YourWork.vue', () => {
 		expect(wrapper!.find('[data-counter="assigned"] .your-work__counter-value').text()).toBe('5')
 	})
 
-	it('renders a real empty state when the user has no assigned tasks', async () => {
+	it('renders a real empty state when the user has no assigned tickets', async () => {
 		seedUser()
-		sdk.tasksList.mockImplementation(async request => {
+		sdk.ticketsList.mockImplementation(async request => {
 			const perPage = Number(request?.query?.per_page ?? 0)
 			return pageOf([], 0, perPage === 100 ? 100 : 1)
 		})
@@ -341,6 +341,6 @@ describe('YourWork.vue', () => {
 		await mountYourWork()
 
 		expect(wrapper!.find('.your-work__sign-in-required').exists()).toBe(true)
-		expect(sdk.tasksList).not.toHaveBeenCalled()
+		expect(sdk.ticketsList).not.toHaveBeenCalled()
 	})
 })

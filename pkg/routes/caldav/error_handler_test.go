@@ -86,7 +86,7 @@ func TestPreconditionsAnswer403WithTheDAVError(t *testing.T) {
 		{"uid conflict", caldavpkg.ErrUIDConflict, "no-uid-conflict"},
 		{"missing uid", caldavpkg.ErrMissingUID, "valid-calendar-object-resource"},
 		{"validation", models.InvalidFieldError([]string{"title"}), "valid-calendar-object-resource"},
-		{"empty task", models.ErrTaskCannotBeEmpty{}, "valid-calendar-object-resource"},
+		{"empty ticket", models.ErrTicketCannotBeEmpty{}, "valid-calendar-object-resource"},
 		{"table budget", richtext.ErrTooManyTableCells, "valid-calendar-object-resource"},
 	}
 	for _, tc := range cases {

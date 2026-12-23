@@ -10,9 +10,9 @@ import type {Subscription as SubscriptionModel} from '@/client/generated'
 import en from '@/i18n/lang/en.json'
 
 // vue-i18n compiles `en` in place, so expected text can't be read back from it.
-const SUBSCRIBED_THROUGH_PROJECT = 'You are subscribed to this task through its project. Unsubscribing here only stops notifications for this task.'
-const SUBSCRIBED_TASK = 'You are currently subscribed to this task and will receive notifications for changes.'
-const NOT_SUBSCRIBED_TASK = 'You are not subscribed to this task and won\'t receive notifications for changes.'
+const SUBSCRIBED_THROUGH_PROJECT = 'You are subscribed to this ticket through its project. Unsubscribing here only stops notifications for this ticket.'
+const SUBSCRIBED_TICKET = 'You are currently subscribed to this ticket and will receive notifications for changes.'
+const NOT_SUBSCRIBED_TICKET = 'You are not subscribed to this ticket and won\'t receive notifications for changes.'
 const SUBSCRIBED_THROUGH_PARENT_PROJECT = 'You are subscribed to this project through a parent project. Unsubscribing here stops notifications for this project and everything in it.'
 const SUBSCRIBED_PROJECT = 'You are currently subscribed to this project and will receive notifications for changes.'
 
@@ -24,7 +24,7 @@ const i18n = createI18n({
 
 function mountSubscription({
 	modelValue,
-	entity = 'task',
+	entity = 'ticket',
 	entityId = 5,
 }: {
 	modelValue?: SubscriptionModel | null,
@@ -53,7 +53,7 @@ function mountSubscription({
 	return tooltips
 }
 
-it('marks a task subscription inherited from another entity', () => {
+it('marks a ticket subscription inherited from another entity', () => {
 	expect(mountSubscription({modelValue: {
 		id: 1,
 		entity: 'project',
@@ -64,9 +64,9 @@ it('marks a task subscription inherited from another entity', () => {
 it('treats a subscription on the same entity as direct', () => {
 	expect(mountSubscription({modelValue: {
 		id: 1,
-		entity: 'task',
+		entity: 'ticket',
 		entity_id: 5,
-	}})).toEqual([SUBSCRIBED_TASK])
+	}})).toEqual([SUBSCRIBED_TICKET])
 })
 
 it('marks a project subscription inherited from a parent project', () => {
@@ -94,9 +94,9 @@ it('treats a subscription on the same project as direct', () => {
 })
 
 it('treats an undefined subscription as not subscribed', () => {
-	expect(mountSubscription({modelValue: undefined})).toEqual([NOT_SUBSCRIBED_TASK])
+	expect(mountSubscription({modelValue: undefined})).toEqual([NOT_SUBSCRIBED_TICKET])
 })
 
 it('treats a null subscription as not subscribed', () => {
-	expect(mountSubscription({modelValue: null})).toEqual([NOT_SUBSCRIBED_TASK])
+	expect(mountSubscription({modelValue: null})).toEqual([NOT_SUBSCRIBED_TICKET])
 })

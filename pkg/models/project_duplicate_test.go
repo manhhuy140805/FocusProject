@@ -61,12 +61,12 @@ func TestProjectDuplicate(t *testing.T) {
 		assert.True(t, project.IsArchived)
 		assert.Zero(t, project.parentID())
 
-		task := &Task{}
-		has, err := saved.Where("project_id = ? AND title = ?", project.ID, "task #1").Get(task)
+		ticket := &Ticket{}
+		has, err := saved.Where("project_id = ? AND title = ?", project.ID, "ticket #1").Get(ticket)
 		require.NoError(t, err)
 		require.True(t, has)
-		attachments := []*TaskAttachment{}
-		require.NoError(t, saved.Where("task_id = ?", task.ID).Find(&attachments))
+		attachments := []*TicketAttachment{}
+		require.NoError(t, saved.Where("ticket_id = ?", ticket.ID).Find(&attachments))
 		require.Len(t, attachments, 2)
 		for _, attachment := range attachments {
 			assert.NotEqual(t, int64(1), attachment.FileID)
@@ -152,18 +152,18 @@ func TestProjectDuplicate(t *testing.T) {
 		assertShareCount(t, s, l.Project.ID, 2, 1, 1)
 	})
 
-	t.Run("preserves out-of-order task indexes", func(t *testing.T) {
+	t.Run("preserves out-of-order ticket indexes", func(t *testing.T) {
 		files.InitTestFileFixtures(t)
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
 		defer s.Close()
 
 		_, err := s.Insert(
-			&Task{Title: "high index", ProjectID: 4, Index: 10, CreatedByID: 3, UID: "duplicate-high-index"},
-			&Task{Title: "low index", ProjectID: 4, Index: 5, CreatedByID: 3, UID: "duplicate-low-index"},
+			&Ticket{Title: "high index", ProjectID: 4, Index: 10, CreatedByID: 3, UID: "duplicate-high-index"},
+			&Ticket{Title: "low index", ProjectID: 4, Index: 5, CreatedByID: 3, UID: "duplicate-low-index"},
 		)
 		require.NoError(t, err)
-		_, err = s.ID(4).Cols("last_index").Update(&ProjectTaskCounter{LastIndex: 10})
+		_, err = s.ID(4).Cols("last_index").Update(&ProjectTicketCounter{LastIndex: 10})
 		require.NoError(t, err)
 
 		usr := &user.User{ID: 3}
@@ -174,14 +174,14 @@ func TestProjectDuplicate(t *testing.T) {
 		require.NoError(t, duplicate.Create(s, usr))
 
 		for title, index := range map[string]int64{"high index": 10, "low index": 5} {
-			task := &Task{}
-			has, err := s.Where("project_id = ? AND title = ?", duplicate.Project.ID, title).Get(task)
+			ticket := &Ticket{}
+			has, err := s.Where("project_id = ? AND title = ?", duplicate.Project.ID, title).Get(ticket)
 			require.NoError(t, err)
 			require.True(t, has)
-			assert.Equal(t, index, task.Index)
+			assert.Equal(t, index, ticket.Index)
 		}
 
-		counter := &ProjectTaskCounter{}
+		counter := &ProjectTicketCounter{}
 		has, err := s.ID(duplicate.Project.ID).Get(counter)
 		require.NoError(t, err)
 		require.True(t, has)
@@ -233,14 +233,14 @@ func testProjectDuplicate(t *testing.T, projectID int64, userID int64) {
 	require.NoError(t, err)
 	assert.Equal(t, numberOfOriginalViews, numberOfDuplicatedViews, "duplicated project does not have the same amount of views as the original one")
 
-	// Check that the duplicated project has the same number of tasks as the original
-	numberOfOriginalTasks, err := s.Where("project_id = ?", originalProjectID).Count(&Task{})
+	// Check that the duplicated project has the same number of tickets as the original
+	numberOfOriginalTickets, err := s.Where("project_id = ?", originalProjectID).Count(&Ticket{})
 	require.NoError(t, err)
-	numberOfDuplicatedTasks, err := s.Where("project_id = ?", duplicatedProjectID).Count(&Task{})
+	numberOfDuplicatedTickets, err := s.Where("project_id = ?", duplicatedProjectID).Count(&Ticket{})
 	require.NoError(t, err)
-	assert.Equal(t, numberOfOriginalTasks, numberOfDuplicatedTasks, "duplicated project does not have the same amount of tasks as the original one")
+	assert.Equal(t, numberOfOriginalTickets, numberOfDuplicatedTickets, "duplicated project does not have the same amount of tickets as the original one")
 
-	// Check that each view has the same number of task positions between original and duplicated project
+	// Check that each view has the same number of ticket positions between original and duplicated project
 	var originalViews []*ProjectView
 	err = s.Where("project_id = ?", originalProjectID).
 		OrderBy("position").
@@ -256,40 +256,40 @@ func testProjectDuplicate(t *testing.T, projectID int64, userID int64) {
 	// Create a map of original view positions to compare with duplicated views
 	originalViewPositions := make(map[int64]int64)
 	for _, view := range originalViews {
-		count, err := s.Where("project_view_id = ?", view.ID).Count(&TaskPosition{})
+		count, err := s.Where("project_view_id = ?", view.ID).Count(&TicketPosition{})
 		require.NoError(t, err)
 		originalViewPositions[view.ID] = count
 	}
 
-	// For each duplicated view, check if it has the same number of task positions as its original counterpart
+	// For each duplicated view, check if it has the same number of ticket positions as its original counterpart
 	for i, view := range duplicatedViews {
-		taskPositionsCount, err := s.Where("project_view_id = ?", view.ID).Count(&TaskPosition{})
+		ticketPositionsCount, err := s.Where("project_view_id = ?", view.ID).Count(&TicketPosition{})
 		require.NoError(t, err)
 		assert.Equal(
 			t,
 			originalViewPositions[originalViews[i].ID],
-			taskPositionsCount,
-			"duplicated view '%s' does not have the same amount of task positions as the original view", view.Title,
+			ticketPositionsCount,
+			"duplicated view '%s' does not have the same amount of ticket positions as the original view", view.Title,
 		)
 	}
 
-	// Check that each view has the same number of task buckets between original and duplicated project
+	// Check that each view has the same number of ticket buckets between original and duplicated project
 	originalViewBuckets := make(map[int64]int64)
 	for _, view := range originalViews {
-		count, err := s.Where("project_view_id = ?", view.ID).Count(&TaskBucket{})
+		count, err := s.Where("project_view_id = ?", view.ID).Count(&TicketBucket{})
 		require.NoError(t, err)
 		originalViewBuckets[view.ID] = count
 	}
 
-	// For each duplicated view, check if it has the same number of task buckets as its original counterpart
+	// For each duplicated view, check if it has the same number of ticket buckets as its original counterpart
 	for i, view := range duplicatedViews {
-		taskBucketsCount, err := s.Where("project_view_id = ?", view.ID).Count(&TaskBucket{})
+		ticketBucketsCount, err := s.Where("project_view_id = ?", view.ID).Count(&TicketBucket{})
 		require.NoError(t, err)
 		assert.Equal(
 			t,
 			originalViewBuckets[originalViews[i].ID],
-			taskBucketsCount,
-			"duplicated view '%s' does not have the same amount of task buckets as the original view", view.Title,
+			ticketBucketsCount,
+			"duplicated view '%s' does not have the same amount of ticket buckets as the original view", view.Title,
 		)
 	}
 

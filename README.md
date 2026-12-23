@@ -7,7 +7,7 @@
 
 > Plan. Organize. Get Things Done.
 
-FocusProject is a self-hosted task and project management app: projects, kanban boards, Gantt
+FocusProject is a self-hosted ticket and project management app: projects, kanban boards, Gantt
 charts, calendars, teams, reminders and integrations, all running on your own server. It is a
 downstream fork of [Vikunja](#upstream-attribution).
 
@@ -33,7 +33,7 @@ If you find a security-related issue in FocusProject, please report it privately
 ## Features
 
 - Projects with list, kanban, gantt, table and calendar views
-- Tasks with labels, assignees, priorities, due dates, attachments, comments and relations
+- Tickets with labels, assignees, priorities, due dates, attachments, comments and relations
 - Teams, sharing and granular permissions
 - Reminders, webhooks and CalDAV integration
 - Importers for Todoist, Trello, Microsoft To Do, Vikunja and more
@@ -68,7 +68,7 @@ network service must also make its corresponding source available under the same
 
 ## Upstream Attribution
 
-**FocusProject is based on [Vikunja](https://vikunja.io/), the open-source task manager created
+**FocusProject is based on [Vikunja](https://vikunja.io/), the open-source ticket manager created
 by the Vikunja contributors.**
 
 - Upstream project: <https://vikunja.io/>

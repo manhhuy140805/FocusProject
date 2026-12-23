@@ -37,9 +37,9 @@ func TestDatabaseNotifications_ReadAll_ProjectPermissions(t *testing.T) {
 		s := db.NewSession()
 		defer s.Close()
 
-		insertStoredNotification(t, s, 1, taskCommentNotificationForProject(3))
+		insertStoredNotification(t, s, 1, ticketCommentNotificationForProject(3))
 
-		assert.Contains(t, readNotificationNames(t, s, 1), "task.comment")
+		assert.Contains(t, readNotificationNames(t, s, 1), "ticket.comment")
 	})
 
 	t.Run("hides the same notification once project access is revoked", func(t *testing.T) {
@@ -47,13 +47,13 @@ func TestDatabaseNotifications_ReadAll_ProjectPermissions(t *testing.T) {
 		s := db.NewSession()
 		defer s.Close()
 
-		insertStoredNotification(t, s, 1, taskCommentNotificationForProject(3))
-		require.Contains(t, readNotificationNames(t, s, 1), "task.comment",
+		insertStoredNotification(t, s, 1, ticketCommentNotificationForProject(3))
+		require.Contains(t, readNotificationNames(t, s, 1), "ticket.comment",
 			"the notification must be visible before access is revoked, otherwise the check below proves nothing")
 
 		unshareProject(t, s, 3, 1)
 
-		assert.NotContains(t, readNotificationNames(t, s, 1), "task.comment")
+		assert.NotContains(t, readNotificationNames(t, s, 1), "ticket.comment")
 	})
 
 	t.Run("hides a notification about a project the user never had access to", func(t *testing.T) {
@@ -61,9 +61,9 @@ func TestDatabaseNotifications_ReadAll_ProjectPermissions(t *testing.T) {
 		s := db.NewSession()
 		defer s.Close()
 
-		insertStoredNotification(t, s, 1, taskCommentNotificationForProject(2))
+		insertStoredNotification(t, s, 1, ticketCommentNotificationForProject(2))
 
-		assert.NotContains(t, readNotificationNames(t, s, 1), "task.comment")
+		assert.NotContains(t, readNotificationNames(t, s, 1), "ticket.comment")
 	})
 
 	t.Run("keeps account-level notifications regardless of project access", func(t *testing.T) {
@@ -80,28 +80,28 @@ func TestDatabaseNotifications_ReadAll_ProjectPermissions(t *testing.T) {
 			User:  &user.User{ID: 1},
 			Token: &APIToken{ID: 1, Title: "test"},
 		})
-		insertStoredNotification(t, s, 1, taskCommentNotificationForProject(2))
+		insertStoredNotification(t, s, 1, ticketCommentNotificationForProject(2))
 
 		names := readNotificationNames(t, s, 1)
 		assert.Contains(t, names, "team.member.added")
 		assert.Contains(t, names, "api_token.expiring.week")
-		assert.NotContains(t, names, "task.comment",
+		assert.NotContains(t, names, "ticket.comment",
 			"only the project-scoped notification may be filtered out")
 	})
 
-	t.Run("takes the project from the task when the payload has none", func(t *testing.T) {
+	t.Run("takes the project from the ticket when the payload has none", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
 		defer s.Close()
 
-		// Task 1 lives in project 1, which user1 owns and user2 cannot read.
-		deleted := &TaskDeletedNotification{Doer: &user.User{ID: 1}, Task: &Task{ID: 1, ProjectID: 1}}
+		// Ticket 1 lives in project 1, which user1 owns and user2 cannot read.
+		deleted := &TicketDeletedNotification{Doer: &user.User{ID: 1}, Ticket: &Ticket{ID: 1, ProjectID: 1}}
 		require.EqualValues(t, 1, notifications.ProjectIDOf(deleted))
 		insertStoredNotification(t, s, 1, deleted)
 		insertStoredNotification(t, s, 2, deleted)
 
-		assert.Contains(t, readNotificationNames(t, s, 1), "task.deleted")
-		assert.NotContains(t, readNotificationNames(t, s, 2), "task.deleted")
+		assert.Contains(t, readNotificationNames(t, s, 1), "ticket.deleted")
+		assert.NotContains(t, readNotificationNames(t, s, 2), "ticket.deleted")
 	})
 
 	t.Run("keeps notifications whose type is not registered", func(t *testing.T) {
@@ -119,18 +119,18 @@ func TestDatabaseNotifications_ReadAll_ProjectPermissions(t *testing.T) {
 		s := db.NewSession()
 		defer s.Close()
 
-		orphan := &TaskCommentNotification{
+		orphan := &TicketCommentNotification{
 			Doer:    &user.User{ID: 3},
-			Task:    &Task{},
-			Comment: &TaskComment{ID: 1, Comment: "a secret comment"},
+			Ticket:  &Ticket{},
+			Comment: &TicketComment{ID: 1, Comment: "a secret comment"},
 		}
 		require.Equal(t, notifications.ProjectIDUnresolved, notifications.ProjectIDOf(orphan))
 
 		insertStoredNotification(t, s, 1, orphan)
 		insertStoredNotification(t, s, 3, orphan)
 
-		assert.NotContains(t, readNotificationNames(t, s, 1), "task.comment")
-		assert.NotContains(t, readNotificationNames(t, s, 3), "task.comment",
+		assert.NotContains(t, readNotificationNames(t, s, 1), "ticket.comment")
+		assert.NotContains(t, readNotificationNames(t, s, 3), "ticket.comment",
 			"not even the owner of every project may read a row that cannot be scoped")
 	})
 
@@ -142,10 +142,10 @@ func TestDatabaseNotifications_ReadAll_ProjectPermissions(t *testing.T) {
 		// Hidden rows are inserted last so they sort first: filtering after the
 		// query would leave the first page empty.
 		for i := 0; i < 5; i++ {
-			insertStoredNotification(t, s, 1, taskCommentNotificationForProject(3))
+			insertStoredNotification(t, s, 1, ticketCommentNotificationForProject(3))
 		}
 		for i := 0; i < 10; i++ {
-			insertStoredNotification(t, s, 1, taskCommentNotificationForProject(2))
+			insertStoredNotification(t, s, 1, ticketCommentNotificationForProject(2))
 		}
 
 		result, resultCount, total, err := (&DatabaseNotifications{}).ReadAll(s, &user.User{ID: 1}, "", 1, 5)
@@ -167,12 +167,12 @@ func TestDatabaseNotifications_ReadAll_ProjectPermissions(t *testing.T) {
 func TestNotificationScopeClassification(t *testing.T) {
 	projectScoped := []string{
 		"project.created",
-		"task.assigned",
-		"task.comment",
-		"task.created",
-		"task.deleted",
-		"task.mentioned",
-		"task.reminder",
+		"ticket.assigned",
+		"ticket.comment",
+		"ticket.created",
+		"ticket.deleted",
+		"ticket.mentioned",
+		"ticket.reminder",
 	}
 	accountScoped := []string{
 		"api_token.expiring.day",
@@ -211,7 +211,7 @@ func TestDatabaseNotifications_CanUpdate_ProjectPermissions(t *testing.T) {
 		s := db.NewSession()
 		defer s.Close()
 
-		dbn := insertStoredNotification(t, s, 1, taskCommentNotificationForProject(3))
+		dbn := insertStoredNotification(t, s, 1, ticketCommentNotificationForProject(3))
 
 		can, err := (&DatabaseNotifications{DatabaseNotification: notifications.DatabaseNotification{ID: dbn.ID}}).
 			CanUpdate(s, &user.User{ID: 1})
@@ -224,7 +224,7 @@ func TestDatabaseNotifications_CanUpdate_ProjectPermissions(t *testing.T) {
 		s := db.NewSession()
 		defer s.Close()
 
-		dbn := insertStoredNotification(t, s, 1, taskCommentNotificationForProject(3))
+		dbn := insertStoredNotification(t, s, 1, ticketCommentNotificationForProject(3))
 		unshareProject(t, s, 3, 1)
 
 		can, err := (&DatabaseNotifications{DatabaseNotification: notifications.DatabaseNotification{ID: dbn.ID}}).
@@ -234,11 +234,11 @@ func TestDatabaseNotifications_CanUpdate_ProjectPermissions(t *testing.T) {
 	})
 }
 
-func taskCommentNotificationForProject(projectID int64) *TaskCommentNotification {
-	return &TaskCommentNotification{
+func ticketCommentNotificationForProject(projectID int64) *TicketCommentNotification {
+	return &TicketCommentNotification{
 		Doer:    &user.User{ID: 3},
-		Task:    &Task{ID: 32, ProjectID: projectID},
-		Comment: &TaskComment{ID: 1, Comment: "a secret comment"},
+		Ticket:  &Ticket{ID: 32, ProjectID: projectID},
+		Comment: &TicketComment{ID: 1, Comment: "a secret comment"},
 		Project: &Project{ID: projectID, Title: "a secret project"},
 	}
 }

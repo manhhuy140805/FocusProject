@@ -39,8 +39,8 @@ func TestDeleteOrphanedReactions20261012090000(t *testing.T) {
 	_, err = x.Insert(goneUser)
 	require.NoError(t, err)
 
-	kept := &models.Reaction{UserID: keptUser.ID, EntityID: 1, EntityKind: models.ReactionKindTask, Value: "👋"}
-	orphan := &models.Reaction{UserID: goneUser.ID, EntityID: 1, EntityKind: models.ReactionKindTask, Value: "👋"}
+	kept := &models.Reaction{UserID: keptUser.ID, EntityID: 1, EntityKind: models.ReactionKindTicket, Value: "👋"}
+	orphan := &models.Reaction{UserID: goneUser.ID, EntityID: 1, EntityKind: models.ReactionKindTicket, Value: "👋"}
 	_, err = x.Insert(kept, orphan)
 	require.NoError(t, err)
 

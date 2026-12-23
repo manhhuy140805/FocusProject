@@ -124,7 +124,7 @@ func (m *Migration) AuthURL(state string) string {
 }
 
 // downloadAttachment hands the oauth token only to the url trello returned, not to wherever it redirects.
-func downloadAttachment(spool *migration.SpooledFiles, url, token, name, mime string) (*models.TaskAttachment, error) {
+func downloadAttachment(spool *migration.SpooledFiles, url, token, name, mime string) (*models.TicketAttachment, error) {
 	hc := utils.NewSSRFSafeHTTPClient()
 	hc.CheckRedirect = func(req *http.Request, via []*http.Request) error {
 		if len(via) >= 10 {
@@ -252,12 +252,12 @@ func convertMarkdownToHTML(input string) (output string, err error) {
 
 // Converts all previously obtained data from trello into the vikunja format.
 // `trelloData` should contain all boards with their projects and cards respectively.
-func convertTrelloDataToVikunja(organizationName string, trelloData []*trello.Board, client *trello.Client, currentMember *trello.Member, spool *migration.SpooledFiles) (fullVikunjaHierachie []*models.ProjectWithTasksAndBuckets, err error) {
+func convertTrelloDataToVikunja(organizationName string, trelloData []*trello.Board, client *trello.Client, currentMember *trello.Member, spool *migration.SpooledFiles) (fullVikunjaHierachie []*models.ProjectWithTicketsAndBuckets, err error) {
 
 	log.Debugf("[Trello Migration] ")
 
 	var pseudoParentID int64 = 1
-	fullVikunjaHierachie = []*models.ProjectWithTasksAndBuckets{
+	fullVikunjaHierachie = []*models.ProjectWithTicketsAndBuckets{
 		{
 			Project: models.Project{
 				ID:    pseudoParentID,
@@ -274,7 +274,7 @@ func convertTrelloDataToVikunja(organizationName string, trelloData []*trello.Bo
 	coverClient := utils.NewSSRFSafeHTTPClient()
 
 	for index, board := range trelloData {
-		project := &models.ProjectWithTasksAndBuckets{
+		project := &models.ProjectWithTicketsAndBuckets{
 			Project: models.Project{
 				ID:              int64(index+1) + pseudoParentID,
 				ParentProjectID: &pseudoParentID,
@@ -308,42 +308,42 @@ func convertTrelloDataToVikunja(organizationName string, trelloData []*trello.Bo
 				Title: l.Name,
 			}
 
-			log.Debugf("[Trello Migration] Converting %d cards to tasks from board %s", len(l.Cards), board.ID)
+			log.Debugf("[Trello Migration] Converting %d cards to tickets from board %s", len(l.Cards), board.ID)
 
 			for _, card := range l.Cards {
 
 				log.Debugf("[Trello Migration] Converting card %s", card.ID)
 
 				// The usual stuff: Title, description, position, bucket id
-				task := &models.TaskWithComments{
-					Task: models.Task{
+				ticket := &models.TicketWithComments{
+					Ticket: models.Ticket{
 						Title:    card.Name,
 						BucketID: bucketID,
 					},
 				}
 
-				task.Description, err = convertMarkdownToHTML(card.Desc)
+				ticket.Description, err = convertMarkdownToHTML(card.Desc)
 				if err != nil {
 					return nil, err
 				}
 
 				if card.Due != nil {
-					task.DueDate = *card.Due
+					ticket.DueDate = *card.Due
 				}
 
 				// Checklists (as markdown in description)
 				for _, checklist := range card.Checklists {
-					task.Description += "\n\n<h2> " + html.EscapeString(checklist.Name) + "</h2>\n\n" + `<ul data-type="taskList">`
+					ticket.Description += "\n\n<h2> " + html.EscapeString(checklist.Name) + "</h2>\n\n" + `<ul data-type="taskList">`
 
 					for _, item := range checklist.CheckItems {
-						task.Description += "\n"
+						ticket.Description += "\n"
 						if item.State == "complete" {
-							task.Description += `<li data-checked="true" data-type="taskItem"><label><input type="checkbox" checked="checked"><span></span></label><div><p>` + html.EscapeString(item.Name) + `</p></div></li>`
+							ticket.Description += `<li data-checked="true" data-type="taskItem"><label><input type="checkbox" checked="checked"><span></span></label><div><p>` + html.EscapeString(item.Name) + `</p></div></li>`
 						} else {
-							task.Description += `<li data-checked="false" data-type="taskItem"><label><input type="checkbox"><span></span></label><div><p>` + html.EscapeString(item.Name) + `</p></div></li>`
+							ticket.Description += `<li data-checked="false" data-type="taskItem"><label><input type="checkbox"><span></span></label><div><p>` + html.EscapeString(item.Name) + `</p></div></li>`
 						}
 					}
-					task.Description += "</ul>"
+					ticket.Description += "</ul>"
 				}
 				if len(card.Checklists) > 0 {
 					log.Debugf("[Trello Migration] Converted %d checklists from card %s", len(card.Checklists), card.ID)
@@ -357,7 +357,7 @@ func convertTrelloDataToVikunja(organizationName string, trelloData []*trello.Bo
 						color = trelloColorMap["transparent"]
 					}
 
-					task.Labels = append(task.Labels, &models.Label{
+					ticket.Labels = append(ticket.Labels, &models.Label{
 						Title:    label.Name,
 						HexColor: color,
 					})
@@ -385,17 +385,17 @@ func convertTrelloDataToVikunja(organizationName string, trelloData []*trello.Bo
 
 						if card.IDAttachmentCover != "" && card.IDAttachmentCover == attachment.ID && vikunjaAttachment.File.Size > 0 {
 							vikunjaAttachment.ID = 42
-							task.CoverImageAttachmentID = 42
+							ticket.CoverImageAttachmentID = 42
 						}
 
-						task.Attachments = append(task.Attachments, vikunjaAttachment)
+						ticket.Attachments = append(ticket.Attachments, vikunjaAttachment)
 
 						log.Debugf("[Trello Migration] Downloaded card attachment %s", attachment.ID)
 						continue
 					}
 
 					// Other links are not attachments in Vikunja, but we can add them to the description
-					task.Description += `<p><a href="` + html.EscapeString(attachment.URL) + `">` + html.EscapeString(attachment.Name) + "</a></p>\n"
+					ticket.Description += `<p><a href="` + html.EscapeString(attachment.URL) + `">` + html.EscapeString(attachment.Name) + "</a></p>\n"
 				}
 
 				// When the cover image was set manually, we need to add it as an attachment
@@ -412,18 +412,18 @@ func convertTrelloDataToVikunja(organizationName string, trelloData []*trello.Bo
 						return nil, err
 					case coverAttachment.File.Size > 0:
 						coverAttachment.ID = 43
-						task.Attachments = append(task.Attachments, coverAttachment)
-						task.CoverImageAttachmentID = coverAttachment.ID
+						ticket.Attachments = append(ticket.Attachments, coverAttachment)
+						ticket.CoverImageAttachmentID = coverAttachment.ID
 					}
 				}
 
 				for _, action := range card.Actions {
 					if action.DidCommentCard() {
-						if task.Comments == nil {
-							task.Comments = []*models.TaskComment{}
+						if ticket.Comments == nil {
+							ticket.Comments = []*models.TicketComment{}
 						}
 
-						comment := &models.TaskComment{
+						comment := &models.TicketComment{
 							Comment: action.Data.Text,
 							Created: action.Date,
 							Updated: action.Date,
@@ -457,18 +457,18 @@ func convertTrelloDataToVikunja(organizationName string, trelloData []*trello.Bo
 							return
 						}
 
-						task.Comments = append(task.Comments, comment)
+						ticket.Comments = append(ticket.Comments, comment)
 					}
 				}
 
-				project.Tasks = append(project.Tasks, task)
+				project.Tickets = append(project.Tickets, ticket)
 			}
 
 			project.Buckets = append(project.Buckets, bucket)
 			bucketID++
 		}
 
-		log.Debugf("[Trello Migration] Converted all cards to tasks for board %s", board.ID)
+		log.Debugf("[Trello Migration] Converted all cards to tickets for board %s", board.ID)
 
 		fullVikunjaHierachie = append(fullVikunjaHierachie, project)
 	}
@@ -476,9 +476,9 @@ func convertTrelloDataToVikunja(organizationName string, trelloData []*trello.Bo
 	return
 }
 
-// Migrate gets all tasks from trello for a user and puts them into vikunja
-// @Summary Migrate all projects, tasks etc. from trello
-// @Description Migrates all projects, tasks, notes, reminders, subtasks and files from trello to vikunja.
+// Migrate gets all tickets from trello for a user and puts them into vikunja
+// @Summary Migrate all projects, tickets etc. from trello
+// @Description Migrates all projects, tickets, notes, reminders, subtickets and files from trello to vikunja.
 // @tags migration
 // @Accept json
 // @Produce json

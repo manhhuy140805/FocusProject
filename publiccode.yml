@@ -19,7 +19,7 @@ categories:
   - 'agile-project-management'
   - 'enterprise-project-management'
   - 'project-management'
-  - 'task-management'
+  - 'ticket-management'
   - 'workflow-management'
 usedBy:
   - 'City of Treuchtlingen'
@@ -40,7 +40,7 @@ features:
   - 'gantt display tool'
   - 'ticket system'
 screenshots:
-  - 'https://vikunja.io/images/vikunja/09-task-detail-dark.webp'
+  - 'https://vikunja.io/images/vikunja/09-ticket-detail-dark.webp'
 videos:
   - 'none'
 legal:

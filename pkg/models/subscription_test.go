@@ -35,9 +35,9 @@ func TestSubscriptionGetTypeFromString(t *testing.T) {
 		entityType := getEntityTypeFromString("project")
 		assert.Equal(t, SubscriptionEntityType(SubscriptionEntityProject), entityType)
 	})
-	t.Run("task", func(t *testing.T) {
-		entityType := getEntityTypeFromString("task")
-		assert.Equal(t, SubscriptionEntityType(SubscriptionEntityTask), entityType)
+	t.Run("ticket", func(t *testing.T) {
+		entityType := getEntityTypeFromString("ticket")
+		assert.Equal(t, SubscriptionEntityType(SubscriptionEntityTicket), entityType)
 	})
 	t.Run("invalid", func(t *testing.T) {
 		entityType := getEntityTypeFromString("someomejghsd")
@@ -54,7 +54,7 @@ func TestSubscription_Create(t *testing.T) {
 		defer s.Close()
 
 		sb := &Subscription{
-			Entity:   "task",
+			Entity:   "ticket",
 			EntityID: 1,
 		}
 
@@ -78,7 +78,7 @@ func TestSubscription_Create(t *testing.T) {
 		defer s.Close()
 
 		sb := &Subscription{
-			Entity:   "task",
+			Entity:   "ticket",
 			EntityID: 2,
 			UserID:   u.ID,
 		}
@@ -100,7 +100,7 @@ func TestSubscription_Create(t *testing.T) {
 		linkShare := &LinkSharing{}
 
 		sb := &Subscription{
-			Entity:   "task",
+			Entity:   "ticket",
 			EntityID: 1,
 			UserID:   u.ID,
 		}
@@ -125,20 +125,20 @@ func TestSubscription_Create(t *testing.T) {
 		assert.True(t, IsErrProjectDoesNotExist(err))
 		assert.False(t, can)
 	})
-	t.Run("noneixsting task", func(t *testing.T) {
+	t.Run("noneixsting ticket", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
 		defer s.Close()
 
 		sb := &Subscription{
-			Entity:   "task",
+			Entity:   "ticket",
 			EntityID: 99999999,
 			UserID:   u.ID,
 		}
 
 		can, err := sb.CanCreate(s, u)
 		require.Error(t, err)
-		assert.True(t, IsErrTaskDoesNotExist(err))
+		assert.True(t, IsErrTicketDoesNotExist(err))
 		assert.False(t, can)
 	})
 	t.Run("no permissions to see project", func(t *testing.T) {
@@ -156,13 +156,13 @@ func TestSubscription_Create(t *testing.T) {
 		require.NoError(t, err)
 		assert.False(t, can)
 	})
-	t.Run("no permissions to see task", func(t *testing.T) {
+	t.Run("no permissions to see ticket", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
 		defer s.Close()
 
 		sb := &Subscription{
-			Entity:   "task",
+			Entity:   "ticket",
 			EntityID: 14,
 			UserID:   u.ID,
 		}
@@ -177,7 +177,7 @@ func TestSubscription_Create(t *testing.T) {
 		defer s.Close()
 
 		sb := &Subscription{
-			Entity:   "task",
+			Entity:   "ticket",
 			EntityID: 2,
 			UserID:   u.ID,
 		}
@@ -202,7 +202,7 @@ func TestSubscription_Delete(t *testing.T) {
 
 		u := &user.User{ID: 1}
 		sb := &Subscription{
-			Entity:   "task",
+			Entity:   "ticket",
 			EntityID: 2,
 			UserID:   u.ID,
 		}
@@ -228,7 +228,7 @@ func TestSubscription_Delete(t *testing.T) {
 		linkShare := &LinkSharing{}
 
 		sb := &Subscription{
-			Entity:   "task",
+			Entity:   "ticket",
 			EntityID: 1,
 			UserID:   1,
 		}
@@ -244,7 +244,7 @@ func TestSubscription_Delete(t *testing.T) {
 
 		u := &user.User{ID: 2}
 		sb := &Subscription{
-			Entity:   "task",
+			Entity:   "ticket",
 			EntityID: 2,
 			UserID:   u.ID,
 		}
@@ -269,12 +269,12 @@ func TestSubscriptionGet(t *testing.T) {
 			assert.NotNil(t, sub)
 			assert.Equal(t, int64(3), sub.ID)
 		})
-		t.Run("task", func(t *testing.T) {
+		t.Run("ticket", func(t *testing.T) {
 			db.LoadAndAssertFixtures(t)
 			s := db.NewSession()
 			defer s.Close()
 
-			sub, err := GetSubscriptionForUser(s, SubscriptionEntityTask, 22, u)
+			sub, err := GetSubscriptionForUser(s, SubscriptionEntityTicket, 22, u)
 			require.NoError(t, err)
 			assert.NotNil(t, sub)
 			assert.Equal(t, int64(4), sub.ID)
@@ -305,24 +305,24 @@ func TestSubscriptionGet(t *testing.T) {
 			assert.Equal(t, int64(12), sub.EntityID)
 			assert.Equal(t, int64(3), sub.ID)
 		})
-		t.Run("task from parent", func(t *testing.T) {
+		t.Run("ticket from parent", func(t *testing.T) {
 			db.LoadAndAssertFixtures(t)
 			s := db.NewSession()
 			defer s.Close()
 
-			// Task 39 belongs to project 25 which belongs to project 12 where the user has subscribed
-			sub, err := GetSubscriptionForUser(s, SubscriptionEntityTask, 39, u)
+			// Ticket 39 belongs to project 25 which belongs to project 12 where the user has subscribed
+			sub, err := GetSubscriptionForUser(s, SubscriptionEntityTicket, 39, u)
 			require.NoError(t, err)
 			assert.NotNil(t, sub)
 			// assert.Equal(t, int64(2), sub.ID) TODO
 		})
-		t.Run("task from project", func(t *testing.T) {
+		t.Run("ticket from project", func(t *testing.T) {
 			db.LoadAndAssertFixtures(t)
 			s := db.NewSession()
 			defer s.Close()
 
-			// Task 21 belongs to project 32 which the user has subscribed to
-			sub, err := GetSubscriptionForUser(s, SubscriptionEntityTask, 21, u)
+			// Ticket 21 belongs to project 32 which the user has subscribed to
+			sub, err := GetSubscriptionForUser(s, SubscriptionEntityTicket, 21, u)
 			require.NoError(t, err)
 			assert.NotNil(t, sub)
 			assert.Equal(t, int64(8), sub.ID)
@@ -342,17 +342,17 @@ func TestSubscriptionGet(t *testing.T) {
 		s := db.NewSession()
 		defer s.Close()
 
-		sub, err := GetSubscriptionForUser(s, SubscriptionEntityTask, 18, u)
+		sub, err := GetSubscriptionForUser(s, SubscriptionEntityTicket, 18, u)
 		require.NoError(t, err)
 		assert.Equal(t, int64(9), sub.ID)
 	})
-	t.Run("soft-deleted task resolves no subscription", func(t *testing.T) {
+	t.Run("soft-deleted ticket resolves no subscription", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
 		defer s.Close()
 
-		// Task 51 is soft-deleted; the raw CTE must not resolve its subscription (id 11)
-		sub, err := GetSubscriptionForUser(s, SubscriptionEntityTask, 51, &user.User{ID: 1})
+		// Ticket 51 is soft-deleted; the raw CTE must not resolve its subscription (id 11)
+		sub, err := GetSubscriptionForUser(s, SubscriptionEntityTicket, 51, &user.User{ID: 1})
 		require.NoError(t, err)
 		assert.Nil(t, sub)
 	})
@@ -360,7 +360,7 @@ func TestSubscriptionGet(t *testing.T) {
 
 func TestGetSubscriptionsForEntitySkipsUsersWithoutReadAccess(t *testing.T) {
 	const (
-		taskID     int64 = 32
+		ticketID   int64 = 32
 		projectID  int64 = 3
 		withAccess int64 = 2
 		lostAccess int64 = 6
@@ -384,14 +384,14 @@ func TestGetSubscriptionsForEntitySkipsUsersWithoutReadAccess(t *testing.T) {
 		return ids
 	}
 
-	t.Run("task", func(t *testing.T) {
+	t.Run("ticket", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
 		defer s.Close()
 
-		subscribeBoth(t, s, SubscriptionEntityTask, taskID)
+		subscribeBoth(t, s, SubscriptionEntityTicket, ticketID)
 
-		subs, err := GetSubscriptionsForEntity(s, SubscriptionEntityTask, taskID)
+		subs, err := GetSubscriptionsForEntity(s, SubscriptionEntityTicket, ticketID)
 		require.NoError(t, err)
 		assert.Equal(t, []int64{withAccess}, subscriberIDs(subs))
 	})
@@ -411,12 +411,12 @@ func TestGetSubscriptionsForEntitySkipsUsersWithoutReadAccess(t *testing.T) {
 		s := db.NewSession()
 		defer s.Close()
 
-		subscribeBoth(t, s, SubscriptionEntityTask, taskID)
+		subscribeBoth(t, s, SubscriptionEntityTicket, ticketID)
 		subscribeBoth(t, s, SubscriptionEntityProject, projectID)
 
-		subs, err := GetSubscriptionsForEntitiesAndUser(s, SubscriptionEntityTask, []int64{taskID}, &user.User{ID: lostAccess})
+		subs, err := GetSubscriptionsForEntitiesAndUser(s, SubscriptionEntityTicket, []int64{ticketID}, &user.User{ID: lostAccess})
 		require.NoError(t, err)
-		assert.Equal(t, []int64{lostAccess}, subscriberIDs(subs[taskID]))
+		assert.Equal(t, []int64{lostAccess}, subscriberIDs(subs[ticketID]))
 
 		subs, err = GetSubscriptionsForEntitiesAndUser(s, SubscriptionEntityProject, []int64{projectID}, &user.User{ID: lostAccess})
 		require.NoError(t, err)
@@ -441,13 +441,13 @@ func TestSubscription_NoCrossUserProjectInheritance(t *testing.T) {
 	require.True(t, can)
 	require.NoError(t, sb.Create(s, user1))
 
-	sub, err := GetSubscriptionForUser(s, SubscriptionEntityTask, 32, user2)
+	sub, err := GetSubscriptionForUser(s, SubscriptionEntityTicket, 32, user2)
 	require.NoError(t, err)
 	assert.Nil(t, sub)
 }
 
 func TestSubscription_Mute(t *testing.T) {
-	// User 6 is subscribed to project 32 (subscription 8), task 21 belongs to it
+	// User 6 is subscribed to project 32 (subscription 8), ticket 21 belongs to it
 	u := &user.User{ID: 6}
 
 	mute := func(t *testing.T, s *xorm.Session, a web.Auth, entity string, entityID int64) {
@@ -462,14 +462,14 @@ func TestSubscription_Mute(t *testing.T) {
 		require.NoError(t, sb.Delete(s, a))
 	}
 
-	t.Run("unsubscribing from a task subscribed through its project", func(t *testing.T) {
+	t.Run("unsubscribing from a ticket subscribed through its project", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
 		defer s.Close()
 
-		mute(t, s, u, "task", 21)
+		mute(t, s, u, "ticket", 21)
 
-		sub, err := GetSubscriptionForUser(s, SubscriptionEntityTask, 21, u)
+		sub, err := GetSubscriptionForUser(s, SubscriptionEntityTicket, 21, u)
 		require.NoError(t, err)
 		assert.Nil(t, sub)
 
@@ -479,7 +479,7 @@ func TestSubscription_Mute(t *testing.T) {
 		require.NotNil(t, sub)
 		assert.Equal(t, int64(8), sub.ID)
 	})
-	t.Run("muted task is not notified", func(t *testing.T) {
+	t.Run("muted ticket is not notified", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
 		defer s.Close()
@@ -495,9 +495,9 @@ func TestSubscription_Mute(t *testing.T) {
 			require.NoError(t, sb.Create(s, a))
 		}
 
-		mute(t, s, other, "task", 32)
+		mute(t, s, other, "ticket", 32)
 
-		subs, err := GetSubscriptionsForEntity(s, SubscriptionEntityTask, 32)
+		subs, err := GetSubscriptionsForEntity(s, SubscriptionEntityTicket, 32)
 		require.NoError(t, err)
 		require.Len(t, subs, 1)
 		assert.Equal(t, owner.ID, subs[0].UserID)
@@ -527,10 +527,10 @@ func TestSubscription_Mute(t *testing.T) {
 		s := db.NewSession()
 		defer s.Close()
 
-		mute(t, s, u, "task", 21)
+		mute(t, s, u, "ticket", 21)
 
 		sb := &Subscription{
-			Entity:   "task",
+			Entity:   "ticket",
 			EntityID: 21,
 		}
 		can, err := sb.CanDelete(s, u)
@@ -542,7 +542,7 @@ func TestSubscription_Mute(t *testing.T) {
 		s := db.NewSession()
 		defer s.Close()
 
-		// User 6 lost access to project 3, task 32 belongs to it
+		// User 6 lost access to project 3, ticket 32 belongs to it
 		_, err := s.Insert(&Subscription{
 			UserID:     u.ID,
 			EntityType: SubscriptionEntityProject,
@@ -550,12 +550,12 @@ func TestSubscription_Mute(t *testing.T) {
 		})
 		require.NoError(t, err)
 
-		inherited, err := GetSubscriptionForUser(s, SubscriptionEntityTask, 32, u)
+		inherited, err := GetSubscriptionForUser(s, SubscriptionEntityTicket, 32, u)
 		require.NoError(t, err)
 		require.NotNil(t, inherited)
 
 		sb := &Subscription{
-			Entity:   "task",
+			Entity:   "ticket",
 			EntityID: 32,
 		}
 		can, err := sb.CanDelete(s, u)
@@ -567,10 +567,10 @@ func TestSubscription_Mute(t *testing.T) {
 		s := db.NewSession()
 		defer s.Close()
 
-		// User 6 lost access to project 3, task 32 belongs to it
+		// User 6 lost access to project 3, ticket 32 belongs to it
 		for _, sub := range []*Subscription{
 			{EntityType: SubscriptionEntityProject, EntityID: 3},
-			{EntityType: SubscriptionEntityTask, EntityID: 32},
+			{EntityType: SubscriptionEntityTicket, EntityID: 32},
 		} {
 			sub.UserID = u.ID
 			_, err := s.Insert(sub)
@@ -578,7 +578,7 @@ func TestSubscription_Mute(t *testing.T) {
 		}
 
 		sb := &Subscription{
-			Entity:   "task",
+			Entity:   "ticket",
 			EntityID: 32,
 		}
 		can, err := sb.CanDelete(s, u)
@@ -588,7 +588,7 @@ func TestSubscription_Mute(t *testing.T) {
 
 		require.NoError(t, s.Commit())
 		db.AssertMissing(t, "subscriptions", map[string]interface{}{
-			"entity_type": SubscriptionEntityTask,
+			"entity_type": SubscriptionEntityTicket,
 			"entity_id":   32,
 			"user_id":     u.ID,
 		})
@@ -598,10 +598,10 @@ func TestSubscription_Mute(t *testing.T) {
 		s := db.NewSession()
 		defer s.Close()
 
-		mute(t, s, u, "task", 21)
+		mute(t, s, u, "ticket", 21)
 
 		sb := &Subscription{
-			Entity:   "task",
+			Entity:   "ticket",
 			EntityID: 21,
 		}
 		can, err := sb.CanCreate(s, u)
@@ -609,20 +609,20 @@ func TestSubscription_Mute(t *testing.T) {
 		require.True(t, can)
 		require.NoError(t, sb.Create(s, u))
 
-		sub, err := GetSubscriptionForUser(s, SubscriptionEntityTask, 21, u)
+		sub, err := GetSubscriptionForUser(s, SubscriptionEntityTicket, 21, u)
 		require.NoError(t, err)
 		require.NotNil(t, sub)
-		assert.Equal(t, SubscriptionEntityType(SubscriptionEntityTask), sub.EntityType)
+		assert.Equal(t, SubscriptionEntityType(SubscriptionEntityTicket), sub.EntityType)
 
 		require.NoError(t, s.Commit())
 		db.AssertExists(t, "subscriptions", map[string]interface{}{
-			"entity_type": SubscriptionEntityTask,
+			"entity_type": SubscriptionEntityTicket,
 			"entity_id":   21,
 			"user_id":     u.ID,
 			"muted":       false,
 		}, false)
 		db.AssertCount(t, "subscriptions", builder.Eq{
-			"entity_type": SubscriptionEntityTask,
+			"entity_type": SubscriptionEntityTicket,
 			"entity_id":   21,
 			"user_id":     u.ID,
 		}, 1)
@@ -632,17 +632,17 @@ func TestSubscription_Mute(t *testing.T) {
 		s := db.NewSession()
 		defer s.Close()
 
-		mute(t, s, u, "task", 21)
+		mute(t, s, u, "ticket", 21)
 
 		backdated := time.Now().Add(-42 * time.Hour).UTC()
 		_, err := s.
-			Where("entity_id = ? AND entity_type = ? AND user_id = ?", 21, SubscriptionEntityTask, u.ID).
+			Where("entity_id = ? AND entity_type = ? AND user_id = ?", 21, SubscriptionEntityTicket, u.ID).
 			Cols("created").
 			Update(&Subscription{Created: backdated})
 		require.NoError(t, err)
 
 		sb := &Subscription{
-			Entity:   "task",
+			Entity:   "ticket",
 			EntityID: 21,
 		}
 		can, err := sb.CanCreate(s, u)
@@ -650,7 +650,7 @@ func TestSubscription_Mute(t *testing.T) {
 		require.True(t, can)
 		require.NoError(t, sb.Create(s, u))
 
-		own, err := getOwnSubscription(s, SubscriptionEntityTask, 21, u.ID)
+		own, err := getOwnSubscription(s, SubscriptionEntityTicket, 21, u.ID)
 		require.NoError(t, err)
 		require.NotNil(t, own)
 		assert.True(t, own.Created.After(backdated.Add(time.Hour)), "created stayed at %s", own.Created)
@@ -660,10 +660,10 @@ func TestSubscription_Mute(t *testing.T) {
 		s := db.NewSession()
 		defer s.Close()
 
-		mute(t, s, u, "task", 21)
+		mute(t, s, u, "ticket", 21)
 
 		sb := &Subscription{
-			Entity:   "task",
+			Entity:   "ticket",
 			EntityID: 21,
 		}
 		can, err := sb.CanCreate(s, u)
@@ -671,39 +671,39 @@ func TestSubscription_Mute(t *testing.T) {
 		require.True(t, can)
 		require.NoError(t, sb.Create(s, u))
 
-		mute(t, s, u, "task", 21)
+		mute(t, s, u, "ticket", 21)
 
-		sub, err := GetSubscriptionForUser(s, SubscriptionEntityTask, 21, u)
+		sub, err := GetSubscriptionForUser(s, SubscriptionEntityTicket, 21, u)
 		require.NoError(t, err)
 		assert.Nil(t, sub)
 
 		require.NoError(t, s.Commit())
 		db.AssertCount(t, "subscriptions", builder.Eq{
-			"entity_type": SubscriptionEntityTask,
+			"entity_type": SubscriptionEntityTicket,
 			"entity_id":   21,
 			"user_id":     u.ID,
 		}, 1)
 	})
-	t.Run("unsubscribing from a task with an own subscription and a subscribed project", func(t *testing.T) {
+	t.Run("unsubscribing from a ticket with an own subscription and a subscribed project", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 		s := db.NewSession()
 		defer s.Close()
 
-		// Subscription 9 is on task 18, subscription 10 on project 9 which task 18 belongs to
-		mute(t, s, u, "task", 18)
+		// Subscription 9 is on ticket 18, subscription 10 on project 9 which ticket 18 belongs to
+		mute(t, s, u, "ticket", 18)
 
-		sub, err := GetSubscriptionForUser(s, SubscriptionEntityTask, 18, u)
+		sub, err := GetSubscriptionForUser(s, SubscriptionEntityTicket, 18, u)
 		require.NoError(t, err)
 		assert.Nil(t, sub)
 
 		require.NoError(t, s.Commit())
 		db.AssertCount(t, "subscriptions", builder.Eq{
-			"entity_type": SubscriptionEntityTask,
+			"entity_type": SubscriptionEntityTicket,
 			"entity_id":   18,
 			"user_id":     u.ID,
 		}, 1)
 		db.AssertExists(t, "subscriptions", map[string]interface{}{
-			"entity_type": SubscriptionEntityTask,
+			"entity_type": SubscriptionEntityTicket,
 			"entity_id":   18,
 			"user_id":     u.ID,
 			"muted":       true,
@@ -714,7 +714,7 @@ func TestSubscription_Mute(t *testing.T) {
 		s := db.NewSession()
 		defer s.Close()
 
-		mute(t, s, u, "task", 21)
+		mute(t, s, u, "ticket", 21)
 		mute(t, s, u, "project", 32)
 
 		sb := &Subscription{
@@ -726,8 +726,8 @@ func TestSubscription_Mute(t *testing.T) {
 		require.True(t, can)
 		require.NoError(t, sb.Create(s, u))
 
-		// A mute is user intent, so subscribing to the project again leaves the task muted
-		sub, err := GetSubscriptionForUser(s, SubscriptionEntityTask, 21, u)
+		// A mute is user intent, so subscribing to the project again leaves the ticket muted
+		sub, err := GetSubscriptionForUser(s, SubscriptionEntityTicket, 21, u)
 		require.NoError(t, err)
 		assert.Nil(t, sub)
 	})
@@ -736,12 +736,12 @@ func TestSubscription_Mute(t *testing.T) {
 		s := db.NewSession()
 		defer s.Close()
 
-		mute(t, s, u, "task", 21)
+		mute(t, s, u, "ticket", 21)
 
-		ta := &TaskAssginee{TaskID: 21, UserID: u.ID}
+		ta := &TicketAssginee{TicketID: 21, UserID: u.ID}
 		require.NoError(t, ta.Create(s, u))
 
-		sub, err := GetSubscriptionForUser(s, SubscriptionEntityTask, 21, u)
+		sub, err := GetSubscriptionForUser(s, SubscriptionEntityTicket, 21, u)
 		require.NoError(t, err)
 		assert.Nil(t, sub)
 	})

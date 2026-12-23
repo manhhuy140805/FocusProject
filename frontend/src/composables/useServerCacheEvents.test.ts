@@ -81,7 +81,7 @@ function mountEvents() {
 const RUNNING_TIMER = {
 	id: 4,
 	user: {id: USER_ID},
-	task_id: 3,
+	ticket_id: 3,
 	start_time: '2026-09-19T08:00:00Z',
 	end_time: null,
 }

@@ -45,7 +45,7 @@ func TestNotificationListener(t *testing.T) {
 		conn := notificationConn(1)
 		GetHub().Register(conn)
 
-		dbn := storeNotification(t, s, 1, taskCommentNotificationForProject(3))
+		dbn := storeNotification(t, s, 1, ticketCommentNotificationForProject(3))
 		handleNotificationCreated(t, s, dbn.ID, 1)
 
 		require.Len(t, conn.send, 1)
@@ -62,7 +62,7 @@ func TestNotificationListener(t *testing.T) {
 		conn := notificationConn(1)
 		GetHub().Register(conn)
 
-		dbn := storeNotification(t, s, 1, taskCommentNotificationForProject(3))
+		dbn := storeNotification(t, s, 1, ticketCommentNotificationForProject(3))
 		unshareProject(t, s, 3, 1)
 		handleNotificationCreated(t, s, dbn.ID, 1)
 
@@ -106,11 +106,11 @@ func handleNotificationCreated(t *testing.T, s *xorm.Session, notificationID, us
 	)
 }
 
-func taskCommentNotificationForProject(projectID int64) *models.TaskCommentNotification {
-	return &models.TaskCommentNotification{
+func ticketCommentNotificationForProject(projectID int64) *models.TicketCommentNotification {
+	return &models.TicketCommentNotification{
 		Doer:    &user.User{ID: 3},
-		Task:    &models.Task{ID: 32, ProjectID: projectID},
-		Comment: &models.TaskComment{ID: 1, Comment: "a secret comment"},
+		Ticket:  &models.Ticket{ID: 32, ProjectID: projectID},
+		Comment: &models.TicketComment{ID: 1, Comment: "a secret comment"},
 		Project: &models.Project{ID: projectID, Title: "a secret project"},
 	}
 }

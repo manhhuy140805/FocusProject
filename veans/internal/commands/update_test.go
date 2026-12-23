@@ -158,21 +158,21 @@ func startRecordingServer(t *testing.T) (*httptest.Server, *[]recordedCall) {
 
 		w.Header().Set("Content-Type", "application/json")
 		switch {
-		case r.Method == http.MethodGet && r.URL.Path == "/api/v2/tasks/42":
+		case r.Method == http.MethodGet && r.URL.Path == "/api/v2/tickets/42":
 			// Initial fetch + the final refetch both land here. Return a
-			// fixed task with an empty label set — labels.go's
-			// findLabelOnTask only iterates t.Labels.
+			// fixed ticket with an empty label set — labels.go's
+			// findLabelOnTicket only iterates t.Labels.
 			_ = json.NewEncoder(w).Encode(map[string]any{
 				"id": 42, "title": "t", "updated": "2026-01-01T00:00:00Z",
 			})
-		case r.Method == http.MethodPost && r.URL.Path == "/api/v2/tasks/42/comments":
+		case r.Method == http.MethodPost && r.URL.Path == "/api/v2/tickets/42/comments":
 			_ = json.NewEncoder(w).Encode(map[string]any{"id": 1, "comment": ""})
-		case r.Method == http.MethodPatch && r.URL.Path == "/api/v2/tasks/42":
-			// UpdateTask (merge-patch). Echo back the id so the encoder
-			// downstream is happy with a non-nil Task.
+		case r.Method == http.MethodPatch && r.URL.Path == "/api/v2/tickets/42":
+			// UpdateTicket (merge-patch). Echo back the id so the encoder
+			// downstream is happy with a non-nil Ticket.
 			_ = json.NewEncoder(w).Encode(map[string]any{"id": 42})
-		case r.Method == http.MethodPut && strings.HasPrefix(r.URL.Path, "/api/v2/projects/") && strings.HasSuffix(r.URL.Path, "/tasks"):
-			// Bucket-task move (PUT .../buckets/{b}/tasks).
+		case r.Method == http.MethodPut && strings.HasPrefix(r.URL.Path, "/api/v2/projects/") && strings.HasSuffix(r.URL.Path, "/tickets"):
+			// Bucket-ticket move (PUT .../buckets/{b}/tickets).
 			_ = json.NewEncoder(w).Encode(map[string]any{"id": 42})
 		case r.Method == http.MethodGet && r.URL.Path == "/api/v2/labels":
 			// getOrCreateLabelByTitle's lookup. Empty envelope → falls through
@@ -180,7 +180,7 @@ func startRecordingServer(t *testing.T) (*httptest.Server, *[]recordedCall) {
 			_ = json.NewEncoder(w).Encode(map[string]any{"items": []any{}, "total_pages": 1})
 		case r.Method == http.MethodPost && r.URL.Path == "/api/v2/labels":
 			_ = json.NewEncoder(w).Encode(map[string]any{"id": 99, "title": "veans:bug"})
-		case r.Method == http.MethodPost && r.URL.Path == "/api/v2/tasks/42/labels":
+		case r.Method == http.MethodPost && r.URL.Path == "/api/v2/tickets/42/labels":
 			_ = json.NewEncoder(w).Encode(map[string]any{"id": 99})
 		default:
 			t.Errorf("unexpected request: %s %s", r.Method, r.URL.Path)
@@ -226,11 +226,11 @@ func TestRunUpdate_ScrappedOrdersCommentUpdateMove(t *testing.T) {
 	}
 
 	want := []recordedCall{
-		{http.MethodGet, "/api/v2/tasks/42"},                            // current task fetch
-		{http.MethodPost, "/api/v2/tasks/42/comments"},                  // "Scrapped: obsolete"
-		{http.MethodPatch, "/api/v2/tasks/42"},                          // field update (done=false)
-		{http.MethodPut, "/api/v2/projects/7/views/1/buckets/14/tasks"}, // bucket move to Scrapped
-		{http.MethodGet, "/api/v2/tasks/42"},                            // refetch with new bucket
+		{http.MethodGet, "/api/v2/tickets/42"},                            // current ticket fetch
+		{http.MethodPost, "/api/v2/tickets/42/comments"},                  // "Scrapped: obsolete"
+		{http.MethodPatch, "/api/v2/tickets/42"},                          // field update (done=false)
+		{http.MethodPut, "/api/v2/projects/7/views/1/buckets/14/tickets"}, // bucket move to Scrapped
+		{http.MethodGet, "/api/v2/tickets/42"},                            // refetch with new bucket
 	}
 	if !reflect.DeepEqual(*calls, want) {
 		t.Fatalf("call order mismatch:\nwant: %#v\ngot:  %#v", want, *calls)
@@ -238,12 +238,12 @@ func TestRunUpdate_ScrappedOrdersCommentUpdateMove(t *testing.T) {
 }
 
 // TestRunUpdate_BucketMoveBeforeLabelAdd pins the second ordering
-// invariant from CLAUDE.md ("MoveTaskToBucket runs AFTER the field
+// invariant from CLAUDE.md ("MoveTicketToBucket runs AFTER the field
 // update so a status transition can't clobber freshly attached labels").
 // Equivalently — and what this test asserts — labels are attached AFTER
 // the bucket move, so the post-move state is the one we then refetch.
 // A refactor that consolidates "all bucket-related work" by moving the
-// labels-add loop ahead of MoveTaskToBucket would compile and silently
+// labels-add loop ahead of MoveTicketToBucket would compile and silently
 // regress label visibility; this test catches that.
 func TestRunUpdate_BucketMoveBeforeLabelAdd(t *testing.T) {
 	srv, calls := startRecordingServer(t)
@@ -257,13 +257,13 @@ func TestRunUpdate_BucketMoveBeforeLabelAdd(t *testing.T) {
 	}
 
 	want := []recordedCall{
-		{http.MethodGet, "/api/v2/tasks/42"},                            // current task fetch
-		{http.MethodPatch, "/api/v2/tasks/42"},                          // field update (done=false)
-		{http.MethodPut, "/api/v2/projects/7/views/1/buckets/11/tasks"}, // bucket move to In Progress
-		{http.MethodGet, "/api/v2/labels"},                              // getOrCreateLabelByTitle lookup
-		{http.MethodPost, "/api/v2/labels"},                             // create veans:bug
-		{http.MethodPost, "/api/v2/tasks/42/labels"},                    // attach label
-		{http.MethodGet, "/api/v2/tasks/42"},                            // refetch
+		{http.MethodGet, "/api/v2/tickets/42"},                            // current ticket fetch
+		{http.MethodPatch, "/api/v2/tickets/42"},                          // field update (done=false)
+		{http.MethodPut, "/api/v2/projects/7/views/1/buckets/11/tickets"}, // bucket move to In Progress
+		{http.MethodGet, "/api/v2/labels"},                                // getOrCreateLabelByTitle lookup
+		{http.MethodPost, "/api/v2/labels"},                               // create veans:bug
+		{http.MethodPost, "/api/v2/tickets/42/labels"},                    // attach label
+		{http.MethodGet, "/api/v2/tickets/42"},                            // refetch
 	}
 	if !reflect.DeepEqual(*calls, want) {
 		t.Fatalf("call order mismatch:\nwant: %#v\ngot:  %#v", want, *calls)
@@ -272,8 +272,8 @@ func TestRunUpdate_BucketMoveBeforeLabelAdd(t *testing.T) {
 
 // startPatchCapturingServer answers the endpoints a field-only runUpdate
 // touches (no labels) and records the raw JSON body of the merge-patch
-// PATCH /tasks/{id} request so a test can assert exactly which fields were
-// sent. The seeded task carries a description and priority that a partial
+// PATCH /tickets/{id} request so a test can assert exactly which fields were
+// sent. The seeded ticket carries a description and priority that a partial
 // update must leave untouched (issue #2962).
 func startPatchCapturingServer(t *testing.T) (*httptest.Server, *[]byte) {
 	t.Helper()
@@ -284,18 +284,18 @@ func startPatchCapturingServer(t *testing.T) (*httptest.Server, *[]byte) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		switch {
-		case r.Method == http.MethodGet && r.URL.Path == "/api/v2/tasks/42":
+		case r.Method == http.MethodGet && r.URL.Path == "/api/v2/tickets/42":
 			_ = json.NewEncoder(w).Encode(map[string]any{
 				"id": 42, "title": "t", "description": "keep me",
 				"priority": 4, "updated": "2026-01-01T00:00:00Z",
 			})
-		case r.Method == http.MethodPatch && r.URL.Path == "/api/v2/tasks/42":
+		case r.Method == http.MethodPatch && r.URL.Path == "/api/v2/tickets/42":
 			b, _ := io.ReadAll(r.Body)
 			mu.Lock()
 			patchBody = b
 			mu.Unlock()
 			_ = json.NewEncoder(w).Encode(map[string]any{"id": 42})
-		case r.Method == http.MethodPut && strings.HasPrefix(r.URL.Path, "/api/v2/projects/") && strings.HasSuffix(r.URL.Path, "/tasks"):
+		case r.Method == http.MethodPut && strings.HasPrefix(r.URL.Path, "/api/v2/projects/") && strings.HasSuffix(r.URL.Path, "/tickets"):
 			_ = json.NewEncoder(w).Encode(map[string]any{"id": 42})
 		default:
 			t.Errorf("unexpected request: %s %s", r.Method, r.URL.Path)
@@ -376,19 +376,19 @@ func TestRunUpdate_BlockedByAddRemove(t *testing.T) {
 		mu.Unlock()
 		w.Header().Set("Content-Type", "application/json")
 		switch {
-		case r.Method == http.MethodGet && r.URL.Path == "/api/v2/tasks/42":
+		case r.Method == http.MethodGet && r.URL.Path == "/api/v2/tickets/42":
 			_ = json.NewEncoder(w).Encode(map[string]any{
 				"id": 42, "index": 1, "updated": "2026-01-01T00:00:00Z",
-				"related_tasks": map[string]any{"blocked": []any{map[string]any{"id": 70}}},
+				"related_tickets": map[string]any{"blocked": []any{map[string]any{"id": 70}}},
 			})
-		case r.Method == http.MethodGet && r.URL.Path == "/api/v2/projects/7/tasks":
+		case r.Method == http.MethodGet && r.URL.Path == "/api/v2/projects/7/tickets":
 			idx, _ := strconv.ParseInt(strings.TrimPrefix(r.URL.Query().Get("filter"), "index = "), 10, 64)
 			_ = json.NewEncoder(w).Encode(map[string]any{
 				"items": []any{map[string]any{"id": idx * 10, "index": idx}}, "total_pages": 1,
 			})
-		case r.Method == http.MethodPost && r.URL.Path == "/api/v2/tasks/42/relations":
+		case r.Method == http.MethodPost && r.URL.Path == "/api/v2/tickets/42/relations":
 			_ = json.NewEncoder(w).Encode(map[string]any{})
-		case r.Method == http.MethodDelete && strings.HasPrefix(r.URL.Path, "/api/v2/tasks/42/relations/blocked/"):
+		case r.Method == http.MethodDelete && strings.HasPrefix(r.URL.Path, "/api/v2/tickets/42/relations/blocked/"):
 			w.WriteHeader(http.StatusNoContent)
 		default:
 			t.Errorf("unexpected request: %s %s", r.Method, r.URL.Path)
@@ -412,8 +412,8 @@ func TestRunUpdate_BlockedByAddRemove(t *testing.T) {
 		}
 	}
 	want := []recordedCall{
-		{http.MethodPost, "/api/v2/tasks/42/relations"},
-		{http.MethodDelete, "/api/v2/tasks/42/relations/blocked/70"},
+		{http.MethodPost, "/api/v2/tickets/42/relations"},
+		{http.MethodDelete, "/api/v2/tickets/42/relations/blocked/70"},
 	}
 	if !reflect.DeepEqual(mutations, want) {
 		t.Fatalf("mutations:\nwant: %#v\ngot:  %#v", want, mutations)
@@ -431,7 +431,7 @@ func TestRunUpdate_MissingAttachmentFailsBeforeMutating(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected an error for a missing --attach path")
 	}
-	want := []recordedCall{{http.MethodGet, "/api/v2/tasks/42"}}
+	want := []recordedCall{{http.MethodGet, "/api/v2/tickets/42"}}
 	if !reflect.DeepEqual(*calls, want) {
 		t.Fatalf("expected no mutation, got %#v", *calls)
 	}

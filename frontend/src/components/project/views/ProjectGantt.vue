@@ -51,10 +51,10 @@
 
 					<div class="gantt-options__group gantt-options__toggles">
 						<FancyCheckbox
-							v-model="filters.showTasksWithoutDates"
+							v-model="filters.showTicketsWithoutDates"
 							is-block
 						>
-							{{ $t('task.show.noDates') }}
+							{{ $t('ticket.show.noDates') }}
 						</FancyCheckbox>
 						<FancyCheckbox
 							v-if="filters.projectId > 0"
@@ -109,16 +109,16 @@
 						ref="ganttChartRef"
 						:filters="filters"
 						:include-subprojects="includeSubprojects"
-						:tasks="tasks"
+						:tickets="tickets"
 						:is-loading="isLoading"
-						:default-task-start-date="defaultTaskStartDate"
-						:default-task-end-date="defaultTaskEndDate"
+						:default-ticket-start-date="defaultTicketStartDate"
+						:default-ticket-end-date="defaultTicketEndDate"
 						:zoom-preset="zoomPreset"
-						@update:task="updateTask"
+						@update:ticket="updateTicket"
 					/>
-					<TaskForm
+					<TicketForm
 						v-if="canWrite"
-						@createTask="addGanttTask"
+						@createTicket="addGanttTicket"
 					/>
 				</Card>
 			</div>
@@ -135,7 +135,7 @@ import {useCurrentProject} from '@/composables/useCurrentProject'
 import DateRangeInput from '@/components/input/DateRangeInput.vue'
 import ProjectWrapper from '@/components/project/ProjectWrapper.vue'
 import FancyCheckbox from '@/components/input/FancyCheckbox.vue'
-import TaskForm from '@/components/tasks/TaskForm.vue'
+import TicketForm from '@/components/tickets/TicketForm.vue'
 import FormField from '@/components/input/FormField.vue'
 
 import GanttChart from '@/components/gantt/GanttChart.vue'
@@ -143,7 +143,7 @@ import {useGanttFilters} from '../../../views/project/helpers/useGanttFilters'
 import {PERMISSIONS} from '@/constants/permissions'
 
 import type {DateISO} from '@/types/DateISO'
-import type {Task as ITask, ProjectView} from '@/client/generated'
+import type {Ticket as ITicket, ProjectView} from '@/client/generated'
 
 const props = defineProps<{
 	isLoadingProject: boolean,
@@ -165,10 +165,10 @@ const {
 	filters,
 	hasDefaultFilters,
 	setDefaultFilters,
-	tasks,
+	tickets,
 	isLoading,
-	addTask,
-	updateTask,
+	addTicket,
+	updateTicket,
 	includeSubprojects,
 	includeSubprojectsFromView,
 } = useGanttFilters(route, projectId, viewId, () => props.view)
@@ -176,19 +176,19 @@ const {
 const DEFAULT_DATE_RANGE_DAYS = 7
 
 const today = new Date()
-const defaultTaskStartDate: DateISO = new Date(today.setHours(0, 0, 0, 0)).toISOString()
-const defaultTaskEndDate: DateISO = new Date(new Date(
+const defaultTicketStartDate: DateISO = new Date(today.setHours(0, 0, 0, 0)).toISOString()
+const defaultTicketEndDate: DateISO = new Date(new Date(
 	today.getFullYear(),
 	today.getMonth(),
 	today.getDate() + DEFAULT_DATE_RANGE_DAYS,
 ).setHours(23, 59, 0, 0)).toISOString()
 
-async function addGanttTask(title: ITask['title']) {
-	return await addTask({
+async function addGanttTicket(title: ITicket['title']) {
+	return await addTicket({
 		title,
 		project_id: filters.value.projectId,
-		start_date: defaultTaskStartDate,
-		end_date: defaultTaskEndDate,
+		start_date: defaultTicketStartDate,
+		end_date: defaultTicketEndDate,
 	})
 }
 

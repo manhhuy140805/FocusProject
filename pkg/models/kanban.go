@@ -27,7 +27,7 @@ import (
 	"xorm.io/xorm"
 )
 
-// Every kanban read runs one task query per bucket.
+// Every kanban read runs one ticket query per bucket.
 const maxBucketsPerView = 100
 
 // Bucket represents a kanban bucket
@@ -40,20 +40,20 @@ type Bucket struct {
 	ProjectID int64 `xorm:"-" json:"-" param:"project"`
 	// The project view this bucket belongs to.
 	ProjectViewID int64 `xorm:"bigint not null" json:"project_view_id" param:"view"`
-	// All tasks which belong to this bucket.
-	Tasks []*Task `xorm:"-" json:"tasks,omitempty"`
+	// All tickets which belong to this bucket.
+	Tickets []*Ticket `xorm:"-" json:"tickets,omitempty"`
 
-	// How many tasks can be at the same time on this board max
+	// How many tickets can be at the same time on this board max
 	Limit int64 `xorm:"default 0" json:"limit" minimum:"0" valid:"range(0|9223372036854775807)"`
 
 	// The bucket color as a hex string without the leading '#'. Used to tint
-	// the bucket in the kanban view and the status control in the task detail.
+	// the bucket in the kanban view and the status control in the ticket detail.
 	HexColor string `xorm:"varchar(6) null" json:"hex_color" valid:"hexcolor" maxLength:"7" doc:"The bucket color as a hex string without the leading '#'"`
 
-	// The number of tasks currently in this bucket
+	// The number of tickets currently in this bucket
 	Count int64 `xorm:"-" json:"count"`
 
-	// The position this bucket has when querying all buckets. See the tasks.position property on how to use this.
+	// The position this bucket has when querying all buckets. See the tickets.position property on how to use this.
 	Position float64 `xorm:"double null" json:"position"`
 
 	// A timestamp when this bucket was created. You cannot change this value.
@@ -65,8 +65,8 @@ type Bucket struct {
 	CreatedBy   *user.User `xorm:"-" json:"created_by" valid:"-"`
 	CreatedByID int64      `xorm:"bigint not null" json:"-"`
 
-	// Including the task collection type so we can use task filters on kanban
-	TaskCollection `xorm:"-" json:"-"`
+	// Including the ticket collection type so we can use ticket filters on kanban
+	TicketCollection `xorm:"-" json:"-"`
 
 	web.Permissions `xorm:"-" json:"-"`
 	web.CRUDable    `xorm:"-" json:"-"`
@@ -108,7 +108,7 @@ func getDefaultBucketID(s *xorm.Session, view *ProjectView) (bucketID int64, err
 
 // ReadAll returns all manual buckets for a certain project
 // @Summary Get all kanban buckets of a project
-// @Description Returns all kanban buckets which belong to that project. Buckets are always sorted by their `position` in ascending order. To get all buckets with their tasks, use the tasks endpoint with a kanban view.
+// @Description Returns all kanban buckets which belong to that project. Buckets are always sorted by their `position` in ascending order. To get all buckets with their tickets, use the tickets endpoint with a kanban view.
 // @tags project
 // @Accept json
 // @Produce json
@@ -162,7 +162,7 @@ func (b *Bucket) ReadAll(s *xorm.Session, auth web.Auth, _ string, _ int, _ int)
 	return buckets, len(buckets), int64(len(buckets)), nil
 }
 
-func GetTasksInBucketsForView(s *xorm.Session, view *ProjectView, projects []*Project, opts *taskSearchOptions, auth web.Auth) (bucketsWithTasks []*Bucket, err error) {
+func GetTicketsInBucketsForView(s *xorm.Session, view *ProjectView, projects []*Project, opts *ticketSearchOptions, auth web.Auth) (bucketsWithTickets []*Bucket, err error) {
 	// Get all buckets for this project
 	buckets := []*Bucket{}
 
@@ -190,7 +190,7 @@ func GetTasksInBucketsForView(s *xorm.Session, view *ProjectView, projects []*Pr
 		}
 	}
 
-	// Make a map from the bucket slice with their id as key so that we can use it to put the tasks in their buckets
+	// Make a map from the bucket slice with their id as key so that we can use it to put the tickets in their buckets
 	bucketMap := make(map[int64]*Bucket, len(buckets))
 	userIDs := make([]int64, 0, len(buckets))
 	for _, bb := range buckets {
@@ -210,22 +210,22 @@ func GetTasksInBucketsForView(s *xorm.Session, view *ProjectView, projects []*Pr
 		}
 	}
 
-	tasks := []*Task{}
+	tickets := []*Ticket{}
 
 	opts.projectViewID = view.ID
 	opts.sortby = []*sortParam{
 		{
 			projectViewID: view.ID,
 			orderBy:       orderAscending,
-			sortBy:        taskPropertyPosition,
+			sortBy:        ticketPropertyPosition,
 		},
 	}
 
 	for _, filter := range opts.parsedFilters {
-		if filter.field == taskPropertyBucketID {
+		if filter.field == ticketPropertyBucketID {
 
 			// Limiting the map to the one filter we're looking for is the easiest way to ensure we only
-			// get tasks in this bucket
+			// get tickets in this bucket
 			bucketID := filter.value.(int64)
 			bucket := bucketMap[bucketID]
 
@@ -239,9 +239,9 @@ func GetTasksInBucketsForView(s *xorm.Session, view *ProjectView, projects []*Pr
 	originalSearch := opts.search
 	for id, bucket := range bucketMap {
 
-		if !strings.Contains(originalFilter, taskPropertyBucketID) {
+		if !strings.Contains(originalFilter, ticketPropertyBucketID) {
 
-			var bucketFilter = taskPropertyBucketID + " = " + strconv.FormatInt(id, 10)
+			var bucketFilter = ticketPropertyBucketID + " = " + strconv.FormatInt(id, 10)
 			if view.BucketConfigurationMode == BucketConfigurationModeFilter {
 				bucketFilter = ""
 				if view.BucketConfiguration[id].Filter.Filter != "" {
@@ -260,13 +260,13 @@ func GetTasksInBucketsForView(s *xorm.Session, view *ProjectView, projects []*Pr
 			} else {
 				filterString = "(" + originalFilter + ") && " + bucketFilter
 			}
-			opts.parsedFilters, err = getTaskFiltersFromFilterString(filterString, opts.filterTimezone)
+			opts.parsedFilters, err = getTicketFiltersFromFilterString(filterString, opts.filterTimezone)
 			if err != nil {
 				return
 			}
 		}
 
-		ts, _, total, err := getRawTasksForProjects(s, projects, auth, opts)
+		ts, _, total, err := getRawTicketsForProjects(s, projects, auth, opts)
 		if err != nil {
 			return nil, err
 		}
@@ -277,29 +277,29 @@ func GetTasksInBucketsForView(s *xorm.Session, view *ProjectView, projects []*Pr
 
 		bucket.Count = total
 
-		tasks = append(tasks, ts...)
+		tickets = append(tickets, ts...)
 	}
 
-	taskMap := make(map[int64]*Task, len(tasks))
-	for _, t := range tasks {
-		taskMap[t.ID] = t
+	ticketMap := make(map[int64]*Ticket, len(tickets))
+	for _, t := range tickets {
+		ticketMap[t.ID] = t
 	}
 
-	err = addMoreInfoToTasks(s, taskMap, auth, view, opts.expand)
+	err = addMoreInfoToTickets(s, ticketMap, auth, view, opts.expand)
 	if err != nil {
 		return nil, err
 	}
 
-	// Put all tasks in their buckets.
-	// Tasks without a bucket association are not returned by the query above
+	// Put all tickets in their buckets.
+	// Tickets without a bucket association are not returned by the query above
 	// and therefore will not be part of any bucket in the result.
-	for _, task := range tasks {
+	for _, ticket := range tickets {
 		// Check if the bucket exists in the map to prevent nil pointer panics
-		if _, exists := bucketMap[task.BucketID]; !exists {
-			log.Debugf("Tried to put task %d into bucket %d which does not exist in project %d", task.ID, task.BucketID, view.ProjectID)
+		if _, exists := bucketMap[ticket.BucketID]; !exists {
+			log.Debugf("Tried to put ticket %d into bucket %d which does not exist in project %d", ticket.ID, ticket.BucketID, view.ProjectID)
 			continue
 		}
-		bucketMap[task.BucketID].Tasks = append(bucketMap[task.BucketID].Tasks, task)
+		bucketMap[ticket.BucketID].Tickets = append(bucketMap[ticket.BucketID].Tickets, ticket)
 	}
 
 	return buckets, nil
@@ -367,9 +367,9 @@ func (b *Bucket) Update(s *xorm.Session, _ web.Auth) (err error) {
 	return
 }
 
-// Delete removes a bucket, but no tasks
+// Delete removes a bucket, but no tickets
 // @Summary Deletes an existing bucket
-// @Description Deletes an existing kanban bucket and dissociates all of its task. It does not delete any tasks. You cannot delete the last bucket on a project.
+// @Description Deletes an existing kanban bucket and dissociates all of its ticket. It does not delete any tickets. You cannot delete the last bucket on a project.
 // @tags project
 // @Accept json
 // @Produce json
@@ -421,11 +421,11 @@ func (b *Bucket) Delete(s *xorm.Session, a web.Auth) (err error) {
 		return err
 	}
 
-	// Remove all associations of tasks to that bucket
+	// Remove all associations of tickets to that bucket
 	_, err = s.
 		Where("bucket_id = ?", b.ID).
 		Cols("bucket_id").
-		Update(&TaskBucket{BucketID: defaultBucketID})
+		Update(&TicketBucket{BucketID: defaultBucketID})
 	if err != nil {
 		return
 	}

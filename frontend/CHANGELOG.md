@@ -31,7 +31,7 @@ The releases aim at the api versions which is why there are missing versions.
 * *(filter)* Validate filter title field after loading a filter for edit
 * *(kanban)* Ensure text and icon color only depends on the card background, not on the color scheme
 * *(kanban)* Make sure the checklist summary uses the correct text color
-* *(kanban)* Make sure spacing between assignees and other task details works out evenly
+* *(kanban)* Make sure spacing between assignees and other ticket details works out evenly
 * *(labels)* Make color reset work
 * *(labels)* Text and background combination in dark mode
 * *(notifications)* Unread indicator spacing
@@ -39,16 +39,16 @@ The releases aim at the api versions which is why there are missing versions.
 * *(notifications)* Read indicator size
 * *(openid)* Use the full path when building the redirect url, not only the host
 * *(openid)* Use the calculated redirect url when authenticating with openid providers
-* *(project)* Always use the appropriate color for task estimate during deletion dialog
-* *(quick add magic)* Ensure month is removed from task text
+* *(project)* Always use the appropriate color for ticket estimate during deletion dialog
+* *(quick add magic)* Ensure month is removed from ticket text
 * *(table view)* Make sure popup does not overlap
-* *(task)* Don't immediately re-trigger date change when nothing changed
-* *(task)* Bubble date changes from the picker up
-* *(task)* Update due date when marking a task done
-* *(task)* Don't show edit button when the user does not have permission to edit the task
-* *(task)* Don't show assignee edit buttons and input when the user does not have the permission to edit
-* *(tasks)* Make sure tasks show up if their parent task is not available in the current view
-* *(tasks)* Don't load tasks multiple times when viewing list or gantt view
+* *(ticket)* Don't immediately re-trigger date change when nothing changed
+* *(ticket)* Bubble date changes from the picker up
+* *(ticket)* Update due date when marking a ticket done
+* *(ticket)* Don't show edit button when the user does not have permission to edit the ticket
+* *(ticket)* Don't show assignee edit buttons and input when the user does not have the permission to edit
+* *(tickets)* Make sure tickets show up if their parent ticket is not available in the current view
+* *(tickets)* Don't load tickets multiple times when viewing list or gantt view
 * *(test)* Make date assertion not brittle
 * Lint ([5e991f3](5e991f3024f7856420614171ec66468eb2e2df63))
 
@@ -113,7 +113,7 @@ The releases aim at the api versions which is why there are missing versions.
 * Datepicker locale support (#3878) ([92f7d9d](92f7d9ded5d56b95ba7d647eba01372f6ef682ad))
 
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * *(i18n)* Update translations via Crowdin
 * *(i18n)* Update translations via Crowdin
@@ -148,7 +148,7 @@ The releases aim at the api versions which is why there are missing versions.
 * *(editor)* Allow checking a checkbox even when the editor is set to read only
 * *(editor)* Always set mode to preview after save
 * *(editor)* Always show placeholder when empty
-* *(editor)* Change description when switching between tasks
+* *(editor)* Change description when switching between tickets
 * *(editor)* Check for almost empty editor value
 * *(editor)* Check for empty content
 * *(editor)* Checklist button icon
@@ -185,59 +185,59 @@ The releases aim at the api versions which is why there are missing versions.
 * *(filters)* Don't allow marking a filter as favorite
 * *(filters)* Incorrect translation string
 * *(filters)* Infinite loop when creating filters with dates (#3061)
-* *(gantt)* Open task with double click from the gantt chart
+* *(gantt)* Open ticket with double click from the gantt chart
 * *(gantt)* Update the gantt view when switching between projects
 * *(i18n)* Add upload files config
 * *(i18n)* Fall back to browser language if the configured user language is invalid
 * *(i18n)* Hungarian translation
 * *(kanban)* Check if doneBucketId is set
 * *(kanban)* Make sure kanban cards always have text color matching their background
-* *(kanban)* Opening a task from the kanban board and then reloading the page should not crash everything when then navigating back
-* *(list view)* Align nested subtasks with the parent text
+* *(kanban)* Opening a ticket from the kanban board and then reloading the page should not crash everything when then navigating back
+* *(list view)* Align nested subtickets with the parent text
 * *(menu)* Separate favorite and saved filter projects from other projects
 * *(navigation)* Don't hide color bubble in navigation on touch devices
 * *(navigation)* Show filter settings dropdown
 * *(project)* Correctly show project color next to project title in list view
-* *(projects)* Don't suggest to create a new task in an empty filter
+* *(projects)* Don't suggest to create a new ticket in an empty filter
 * *(quick actions)* Always open quick actions with hotkey, even if other inputs are focused
 * *(quick actions)* Always search for projects
-* *(quick actions)* Don't show projects when searching for labels or tasks
+* *(quick actions)* Don't show projects when searching for labels or tickets
 * *(quick actions)* Invalid class prop
 * *(quick actions)* Project filter
 * *(quick actions)* Project search
-* *(quick actions)* Search for tasks within a project when specifying a project with quick add magic
+* *(quick actions)* Search for tickets within a project when specifying a project with quick add magic
 * *(quick add magic)* Annually and variants spelling
 * *(quick add magic)* Headline
-* *(quick add magic)* Ignore common task indentation when adding multiple tasks at once
+* *(quick add magic)* Ignore common ticket indentation when adding multiple tickets at once
 * *(quick add magic)* Repeating intervals in words
 * *(settings)* Allow removing the default project via settings
 * *(settings)* Move overdue remindeer time below
 * *(sw)* Remove debug option via env as it would not be replaced correctly in prod builds
-* *(task)* Correct spacing to task and project title
-* *(task)* Correctly build task identifier
-* *(task)* Don't reload the kanban board when opening a task
-* *(task)* Don't reload the kanban board when opening a task
-* *(task)* Duplicate attribute
-* *(task)* Make sure the modal close button is not overlapped with the title field (#3256)
-* *(task)* Priority label sizing and positioning in different environments
-* *(task)* Priority label spacing
-* *(task)* Remove wrong repeat types
-* *(task)* Show related tasks form with shortcut even when there are already other related tasks
-* *(task)* Use editor as preview first, then check for edit
-* *(task)* Use empty description helper everywhere
-* *(tasks)* Don't use the filter for upcoming when one is set for the home page
-* *(tasks)* Favorited sub tasks are not shown in favorites pseudo list
-* *(tasks)* Ignore empty lines when adding multiple tasks at once
-* *(tasks)* Make sure tasks are fully clickable
-* *(tasks)* Play pop sound directly and not from store
-* *(tasks)* Prevent endless references
-* *(tasks)* Reset page number when applying filters
-* *(tasks)* Update api route
-* *(tasks)* Update sub task relations in list view after they were created
-* *(tasks)* Use mousedown event instead of click to close the task popup
+* *(ticket)* Correct spacing to ticket and project title
+* *(ticket)* Correctly build ticket identifier
+* *(ticket)* Don't reload the kanban board when opening a ticket
+* *(ticket)* Don't reload the kanban board when opening a ticket
+* *(ticket)* Duplicate attribute
+* *(ticket)* Make sure the modal close button is not overlapped with the title field (#3256)
+* *(ticket)* Priority label sizing and positioning in different environments
+* *(ticket)* Priority label spacing
+* *(ticket)* Remove wrong repeat types
+* *(ticket)* Show related tickets form with shortcut even when there are already other related tickets
+* *(ticket)* Use editor as preview first, then check for edit
+* *(ticket)* Use empty description helper everywhere
+* *(tickets)* Don't use the filter for upcoming when one is set for the home page
+* *(tickets)* Favorited sub tickets are not shown in favorites pseudo list
+* *(tickets)* Ignore empty lines when adding multiple tickets at once
+* *(tickets)* Make sure tickets are fully clickable
+* *(tickets)* Play pop sound directly and not from store
+* *(tickets)* Prevent endless references
+* *(tickets)* Reset page number when applying filters
+* *(tickets)* Update api route
+* *(tickets)* Update sub ticket relations in list view after they were created
+* *(tickets)* Use mousedown event instead of click to close the ticket popup
 * *(test)* Use correct file input
 * *(user)* Allow openid users to request their deletion
-* *(webhooks)* Styling* Correctly resolve kanban board in the background when moving a task ([8902c15](8902c15f7e9590da075e860f3d35939169ee246a))
+* *(webhooks)* Styling* Correctly resolve kanban board in the background when moving a ticket ([8902c15](8902c15f7e9590da075e860f3d35939169ee246a))
 * Don't render route modal when no properties are defined ([b1fe3fe](b1fe3fe29b3f7c8e3f1fa279b74f674bc63db232))
 * Don't try to load buckets for project id 0 ([15ecafd](15ecafdf04391139da27f38dac9ed915d6220a9a))
 * Lint ([218d724](218d72494a088b612e720ca2e9b566c0d3446579))
@@ -422,7 +422,7 @@ The releases aim at the api versions which is why there are missing versions.
 * *(editor)* Add comment when pressing ctrl enter
 * *(editor)* Add placeholder
 * *(editor)* Add proper description for all buttons
-* *(editor)* Add tests to check rendering of task description
+* *(editor)* Add tests to check rendering of ticket description
 * *(editor)* Add tooltips for everything
 * *(editor)* Add uploading an image on save
 * *(editor)* Allow passing placeholder down
@@ -432,7 +432,7 @@ The releases aim at the api versions which is why there are missing versions.
 * *(editor)* Image upload
 * *(editor)* Improve overall styling
 * *(editor)* Make image upload work via slash command
-* *(editor)* Make task list work
+* *(editor)* Make ticket list work
 * *(editor)* Mark a checkbox item as done when clicking on its text
 * *(editor)* Move all editor related components into one folder
 * *(editor)* Only load attachment images when rendering is done
@@ -451,21 +451,21 @@ The releases aim at the api versions which is why there are missing versions.
 * *(kanban)* Add setting for default bucket
 * *(kanban)* Save done bucket with project instead of bucket
 * *(labels)* Assign random color when creating labels
-* *(list view)* Show subtasks nested
+* *(list view)* Show subtickets nested
 * *(migration)* Proper wording for async migration
 * *(notifications)* Add option to mark all as read
-* *(quick actions)* Show done tasks last
-* *(quick actions)* Show labels as labels and tasks with all of their details
-* *(quick actions)* Show task identifier
-* *(quick actions)* Show tasks for a label when selecting it
+* *(quick actions)* Show done tickets last
+* *(quick actions)* Show labels as labels and tickets with all of their details
+* *(quick actions)* Show ticket identifier
+* *(quick actions)* Show tickets for a label when selecting it
 * *(quick add magic)* Allow using the project identifier via quick add magic
-* *(task)* Add more tests
-* *(task)* Group related task action buttons
-* *(task)* Immediately set focus on the task search input when opening the related tasks menu
-* *(task)* Move task priority to the front when showing tasks inline
-* *(task)* Save currently opened task with control/meta + s
-* *(tasks)* Make the whole task in list view clickable
-* *(tasks)* Update due date text every minute
+* *(ticket)* Add more tests
+* *(ticket)* Group related ticket action buttons
+* *(ticket)* Immediately set focus on the ticket search input when opening the related tickets menu
+* *(ticket)* Move ticket priority to the front when showing tickets inline
+* *(ticket)* Save currently opened ticket with control/meta + s
+* *(tickets)* Make the whole ticket in list view clickable
+* *(tickets)* Update due date text every minute
 * *(webhooks)* Add form validation* Allow custom logo via environment variable (#3685) ([cade3df](cade3df3e9a7eca8e0aa9d1553dd5597f0f5a8a2))
 * *(webhooks)* Add webhook management form
 * Add demo mode warning message ([ed8fb71](ed8fb71ff0b05860f320e2a1fe6c3cb29ed2889a))
@@ -476,7 +476,7 @@ The releases aim at the api versions which is why there are missing versions.
 * Quick actions improvements ([47d5890](47d589002ccef5047a25ea3ad8ebe582c3b0bbc6))
 * Webhooks (#3783) ([5d991e5](5d991e539bb3a249447847c13c92ee35d356b902))
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * *(ci)* Sign drone config
 * *(editor)* Add break icon
@@ -523,7 +523,7 @@ The releases aim at the api versions which is why there are missing versions.
 * *(gantt)* Only update today value when changing to the gantt chart view
 * *(i18n)* OrderedList translationid
 * *(i18n)* Typo
-* *(kanban)* Decrease task count per bucket when deleting a task
+* *(kanban)* Decrease ticket count per bucket when deleting a ticket
 * *(kanban)* Don't export buckets as readonly because that makes it impossible to update them, even from within the store
 * *(link share)* Default share view should be list, not project
 * *(link share)* Redirect to list view after authenticating
@@ -533,7 +533,7 @@ The releases aim at the api versions which is why there are missing versions.
 * *(navigation)* Highlight saved filters in project view and prevent them from being dragged around
 * *(navigation)* Hover state of other menu items
 * *(navigation)* Make marking a project as favorite work
-* *(navigation)* Make sure the Favorites project shows up when marking or unmarking a task as favorite
+* *(navigation)* Make sure the Favorites project shows up when marking or unmarking a ticket as favorite
 * *(navigation)* Make sure updating a project's state works for sub projects as well.
 * *(navigation)* Make the styles work again
 * *(navigation)* Menu item overflow
@@ -544,8 +544,8 @@ The releases aim at the api versions which is why there are missing versions.
 * *(project)* Correctly load background when switching from or to a project view
 * *(project)* Don't try to read title of undefined project
 * *(project)* Duplicate a project without new parent
-* *(project)* Make sure the correct tasks are loaded when switching between projects
-* *(project)* Set maxRight on projects after opening a task
+* *(project)* Make sure the correct tickets are loaded when switching between projects
+* *(project)* Set maxRight on projects after opening a ticket
 * *(projects)* Make sure the project hierarchy is properly updated when moving projects between parents
 * *(projects)* Update project duplicate api definitions
 * *(quick add magic)* Cleanup all assignee properties
@@ -555,7 +555,7 @@ The releases aim at the api versions which is why there are missing versions.
 * *(reminders)* Align remove icon with the rest
 * *(reminders)* Assignment to const when changing a reminder
 * *(reminders)* Custom relative highlight now only when a custom relative reminder was actually selected
-* *(reminders)* Don't assign the task
+* *(reminders)* Don't assign the ticket
 * *(reminders)* Don't assume 30 days are always a month
 * *(reminders)* Don't sync negative relative reminder amounts in ui
 * *(reminders)* Duplicate reminder for each change
@@ -567,12 +567,12 @@ The releases aim at the api versions which is why there are missing versions.
 * *(sentry)* Don't fail the build when sentry upload fails
 * *(sentry)* Use correct environment from vite env mode
 * *(settings)* Don't try to sort timezones if there are none
-* *(task detail view)* Make project display show the task's project
-* *(task)* Break long task titles after 4 lines only
-* *(task)* Call getting task identifier directly instead of using model function
-* *(task)* Make an attachment cover image
-* *(task)* Repeat mode now saves correctly
-* *(tests)* Make sure the task is created with a bucket
+* *(ticket detail view)* Make project display show the ticket's project
+* *(ticket)* Break long ticket titles after 4 lines only
+* *(ticket)* Call getting ticket identifier directly instead of using model function
+* *(ticket)* Make an attachment cover image
+* *(ticket)* Repeat mode now saves correctly
+* *(tests)* Make sure the ticket is created with a bucket
 * *(tests)* New project input field
 * *(tests)* Project archived filter checkbox selector
 * *(tests)* Wait for request instead of fixed time
@@ -583,7 +583,7 @@ The releases aim at the api versions which is why there are missing versions.
 * Add default for level ([9402344](9402344b7ea70359c592412b6c341897e45c6069))
 * Add interval to uses of useNow so that it uses less resources ([b77c7c2](b77c7c2f45495a0fe6d132b5f569e807074c6d12))
 * Add more padding to the textarea ([dfa6cd7](dfa6cd777bc5d03cf88d62db9008aa0b366aa806))
-* Add spacing between checkbox and title of related task ([62825d2](62825d2e6409e08ab3229bf693ed068198e18085))
+* Add spacing between checkbox and title of related ticket ([62825d2](62825d2e6409e08ab3229bf693ed068198e18085))
 * Allow icon changes configuration via env (#3567) ([57218d1](57218d14548bf1d4cd59f6976e84cf178023305d))
 * Avoid crashing browser processes during tests ([7b05ed9](7b05ed9d3d24e07a6535f2462d215c47b6650be1))
 * Bottom margin of project header ([1a94496](1a9449680114212eeb93be2aba3f10c416f67e78))
@@ -592,7 +592,7 @@ The releases aim at the api versions which is why there are missing versions.
 * Clarify user search setting ([ae025e3](ae025e30c659d43cce1e3f8361bd1c4c7cb860da))
 * Cleanup unused translation strings ([aaa9d55](aaa9d553d080a83a9fd1bcdece366fb5832831f1))
 * Collapsing child projects ([2250918](225091864f9088a07120cd3d36918f3060d57d30))
-* Correctly sync filters on upcoming tasks page ([faa6298](faa62985dff877afc54c3510be8d27d493717780))
+* Correctly sync filters on upcoming tickets page ([faa6298](faa62985dff877afc54c3510be8d27d493717780))
 * Disable autocomplete in assignee search ([64f9f4f](64f9f4fd88a513cbc401aacbeab87695bb9f55bf))
 * Don't allow creating a new label from filter view ([4c969f0](4c969f0a427e98b491c49646aaf19e19cf9ec924))
 * Don't require variant prop on loading component as it already has a default one set ([01ac84c](01ac84ce1eda1de79fd752792115a71cb5c15698))
@@ -604,7 +604,7 @@ The releases aim at the api versions which is why there are missing versions.
 * Don't try to map non-array data ([813d2b5](813d2b56a06cbd28a1bf0d01b64685a1b49188d0))
 * Don't try to set a user language if none is saved ([68fd469](68fd4698ac443345dc7dbbf8cfebf76ec467b6ec))
 * Don't try to set config from non-json responses ([7c1934a](7c1934aad0e5fcd0f785896d57efc34c6df935cd))
-* Ensure all matched quick add magic parts are correctly removed from the task ([7b6a13d](7b6a13dd52dfa06e6093ae30adad1b86b66610e1))
+* Ensure all matched quick add magic parts are correctly removed from the ticket ([7b6a13d](7b6a13dd52dfa06e6093ae30adad1b86b66610e1))
 * Ensure same protocol for configured api url (#3303) ([6c999ad](6c999ad14844b4f9ec74dc225895db6a12e4a781))
 * Follow the happy path ([34182b8](34182b8bbb7a7e8eeb0ce698dc6da79785d05fc9))
 * Force usage of @types for flexsearch instead of integrated types ([f60cebf](f60cebf42cb73d9fd2d9fea8de5bbeb96a724d47))
@@ -624,7 +624,7 @@ The releases aim at the api versions which is why there are missing versions.
 * Lint ([c74612f](c74612f24adeb4aceafe9fc9b3264b1dfe84d128))
 * Lint ([cd2b7fe](cd2b7fe185632253290838e405b8a2666b15ce24))
 * Lint ([ed8de7e](ed8de7e3eb78f6723d5f675cca18c014b252ed64))
-* List view: don't sort tasks after marking one "done" (#3285) ([6870db4](6870db4a72568f183134a6dd2d4af687dd7c839d))
+* List view: don't sort tickets after marking one "done" (#3285) ([6870db4](6870db4a72568f183134a6dd2d4af687dd7c839d))
 * Load the correct language ([6593380](6593380013ff6043b846126ac67e6f96442a1c5b))
 * Make check if projects are available work again ([5e65814](5e65814b8c5b37f3962856f2809f7cc85756da1e))
 * Make computed side-effect free ([26bec05](26bec0517417afc52db93f0fdc4c48d47ed5c131))
@@ -653,7 +653,7 @@ The releases aim at the api versions which is why there are missing versions.
 * Remove namespace store reference ([ad2690b](ad2690b21cfc9ccc658737a726cc6b110089b635))
 * Remove unnecessary fallback ([d414b65](d414b65e7d591f567067ce8085b9934207dc938a))
 * Rename getParentProjects method to make it clear what it does ([39f699a](39f699a61ae91eb93c364137f76b595e7cad7561))
-* Rename list to project for parsing subtasks via indentation ([fc8711d](fc8711d6d841d11847cd8567999373145ce3398d))
+* Rename list to project for parsing subtickets via indentation ([fc8711d](fc8711d6d841d11847cd8567999373145ce3398d))
 * Rename resolveRef ([f14e721](f14e721caf9434ac119f32c5e7f107bfbdd6746c))
 * Return redirect ([7c964c2](7c964c29d487b5bcd2c125f81731e3b37374641a))
 * Return updated project instead of the old one ([4ab5478](4ab547810c77e747e701ea865c13157d51aba461))
@@ -1071,7 +1071,7 @@ The releases aim at the api versions which is why there are missing versions.
 * *(i18n)* Enable Japanese translation
 * *(i18n)* Enable Spanish translation
 * *(i18n)* Use chinese name for chinese translation
-* *(kanban)* Use total task count from the api instead of manually calculating it per bucket
+* *(kanban)* Use total ticket count from the api instead of manually calculating it per bucket
 * *(link share)* Add e2e tests for link share hash
 * *(navigation)* Add hiding child projects
 * *(navigation)* Allow dragging a project out from its parent project
@@ -1079,11 +1079,11 @@ The releases aim at the api versions which is why there are missing versions.
 * *(navigation)* Make dragging a project to a parent work
 * *(navigation)* Make dragging a project under another project work
 * *(navigation)* Show favorite projects on top
-* *(projects)* Allow setting a saved filter for tasks shown on the overview page
+* *(projects)* Allow setting a saved filter for tickets shown on the overview page
 * *(projects)* Move hasProjects check to store
 * *(quick add magic)* Allow fuzzy matching of assignees when the api results are unambiguous
 * *(reminders)* Add confirm button
-* *(reminders)* Add e2e tests for task reminders
+* *(reminders)* Add e2e tests for ticket reminders
 * *(reminders)* Add more spacing
 * *(reminders)* Add on the due / start / end date as a reminder preset
 * *(reminders)* Add preset two hours before due / start / end date
@@ -1093,7 +1093,7 @@ The releases aim at the api versions which is why there are missing versions.
 * *(reminders)* Make relative presets actually work
 * *(reminders)* Move reminder settings to a popup
 * *(reminders)* Only show relative reminders when there's a date to relate them to
-* *(reminders)* Show resolved reminder time in a tooltip and properly bubble updated task down to the reminder component
+* *(reminders)* Show resolved reminder time in a tooltip and properly bubble updated ticket down to the reminder component
 * *(reminders)* Translate all reminder form strings
 * *(sentry)* Only load sentry when it's enabled
 * *(tests)* Add project tests derived from old namespace tests
@@ -1104,7 +1104,7 @@ The releases aim at the api versions which is why there are missing versions.
 * *(user)* Set default settings when loading persisted
 * *(user)* Use user language from store after logging in
 * Abstract BaseCheckbox ([8fc254d](8fc254d2db5738e5d370c9f346c8d0d1e31bb9d0))
-* Add hotkeys for priority, delete and favorite on the `TaskDetailView` (#3400) ([e00c9bb](e00c9bb1afc8491039b5ffb50d4d8d9b38e6e086))
+* Add hotkeys for priority, delete and favorite on the `TicketDetailView` (#3400) ([e00c9bb](e00c9bb1afc8491039b5ffb50d4d8d9b38e6e086))
 * Add message to add to home screen on mobile ([3c9083b](3c9083b90dd3e5f97109ba2a23d2f2f8cc7d6c7c))
 * Add redirect for old list routes ([af523cf](af523cfcd71528c7e8d0b50874f4766f40f958d2))
 * Add setting for infinite nesting ([cb218ec](cb218ec0c31a41ba41a713a3757f71ad550dd71c))
@@ -1132,7 +1132,7 @@ The releases aim at the api versions which is why there are missing versions.
 * Improve user assignments via quick add magic (#3348) ([d9f608e](d9f608e8b4be4da380a535edcce1782c6d21926d))
 * Improve variable naming for ProjectCardGrid ([a4be973](a4be973e29e81db4e244427fc46a11b4c8c95f4c))
 * Load all projects earlier than in the navigation and use the loading state of the store ([1d93661](1d936618faecb0ddcb10f7c900096a3705614dbd))
-* Mark undone if task moved from isDoneBucket (#3291) ([30adad5](30adad5ae6568b5ef1125f206989d447fb999eee))
+* Mark undone if ticket moved from isDoneBucket (#3291) ([30adad5](30adad5ae6568b5ef1125f206989d447fb999eee))
 * Move namespaces list to projects list ([e1bdabc](e1bdabc8d670f7342f4f0777a30a961e3fd4601d))
 * Move navigation item to component ([3db4e01](3db4e011d4b625cee940c58ee32d065b8c43f1bb))
 * Move quick add magic to a popup behind an icon ([6989558](69895589636ee6369c9778f529bf1df953acb7b1))
@@ -1149,7 +1149,7 @@ The releases aim at the api versions which is why there are missing versions.
 * Replace color dot with handle icon on hover ([a3e2cbe](a3e2cbeb27ad8b0d052df62c9f24f8dd3808ddda))
 * Set the current language to the one saved by the user on login ([acb212a](acb212ab241e1ed873c943e9c5fa3bcfb2c83a91))
 * Show all parent projects in project search ([6a8c656](6a8c656dbb0a4729035468aedc60fd06e80c17ed))
-* Show all parent projects in task detail view ([63ba298](63ba2982c92d495de6c7e3526c3693dcfe0e3fba))
+* Show all parent projects in ticket detail view ([63ba298](63ba2982c92d495de6c7e3526c3693dcfe0e3fba))
 * Show avatar and full name in team overview ([b80f070](b80f07043104868d134761b34582b234d12274e1))
 * Show initial list of users when opening the assignees view ([59c942a](59c942af735a40f68cfd01caadb22694113da8ae))
 * Start adding relative reminder picker with more options ([9df6950](9df6950d1a4a361c075020319ce3037e19e0912d))
@@ -1159,13 +1159,13 @@ The releases aim at the api versions which is why there are missing versions.
 * Wrap projects navigation in a <Suspense> so that we can use top level await ([2579c33](2579c33ee1d07234c3ad42d75f2c7a1f7bfdb149))
 
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * *(ci)* Remove netlify dependency (#3459)
 * *(ci)* Sign drone config
 * *(editor)* Disable deprecated marked options
 * *(i18n)* Clarify translation string
-* *(parseSubtasksViaIndentation)* Fix comment (#3259)
+* *(parseSubticketsViaIndentation)* Fix comment (#3259)
 * *(reminders)* Remove reminderDates property
 * *(sentry)* Always use the same version
 * *(sentry)* Ignore missing commits
@@ -1173,8 +1173,8 @@ The releases aim at the api versions which is why there are missing versions.
 * *(sentry)* Remove debug options
 * *(sentry)* Remove sourcemaps after upload via plugin
 * *(sentry)* Use correct chunks option
-* *(task)* Move toggleFavorite to store
-* *(task)* Use ref for task instead of reactive
+* *(ticket)* Move toggleFavorite to store
+* *(ticket)* Use ref for ticket instead of reactive
 * *(tests)* Enable experimental memory management for cypress tests
 * *(user)* Cleanup* Update JSDoc example ([bfbfd6a](bfbfd6a4212d493912406c1c505b6c0a24f0f014))
 * Add comment on overriding ([21ad830](21ad8301f28ba838c577acb72cb66ea00e176876))
@@ -1275,7 +1275,7 @@ The releases aim at the api versions which is why there are missing versions.
 * *(quick add magic)* Correctly parse "next {weekday}" on the beginning of the text
 * *(quick-actions)* Nothing happening on team click (#3186)
 * *(table view)* Correctly load sort order from local storage
-* *(task)* Allow clicking on the whole task to open the task detail view
+* *(ticket)* Allow clicking on the whole ticket to open the ticket detail view
 * *(tests)* Only look in src for tests
 * Make sure global error handler handles unrejected promises correctly ([4576da0](4576da0dd394ee68801b1dc424c9550896d63737))
 * Use Build Time Base Path (#2964) ([6572f75](6572f75e5d111f7f2dd06e8c2ad0e0d16091fca6))
@@ -1487,7 +1487,7 @@ The releases aim at the api versions which is why there are missing versions.
 * Improve recommended vscode settings ([e0f0699](e0f06999beb0a9fb5da817323744307401e85e47))
 
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * *(refactor)* Improve `stores/config` types (#3190)
 * *(services)* Add examples for some functions
@@ -1533,9 +1533,9 @@ The releases aim at the api versions which is why there are missing versions.
 * *(faker)* Remove mock types (#2921)
 * *(i18n)* Incorrect translation string
 * *(migration)* Actually pass migration oauth code from query param
-* *(quick add magic)* Make sure assignees which don't exist are not removed from task title
-* *(task)* Update task description when switching between related tasks
-* *(task)* Don't show the list color on the task when only viewing the list (#2975)
+* *(quick add magic)* Make sure assignees which don't exist are not removed from ticket title
+* *(ticket)* Update ticket description when switching between related tickets
+* *(ticket)* Don't show the list color on the ticket when only viewing the list (#2975)
 * *(useOnline)* Only log if actually faking state (#2924)
 * Close button hover for sidebar (#2981) ([9922fcb](9922fcba65c8dc2c46c4f085813c2fbc0d0a7df6))
 
@@ -1658,7 +1658,7 @@ The releases aim at the api versions which is why there are missing versions.
 * *(postcss)* Mock plugin types (#2930)
 * Enable ts for rollup-plugin-visualizer (#2897) ([09d1352](09d13520b060e47be18640865befde44f59332e3))
 * Remove date-fns formatISO (#2899) ([1f25386](1f25386f54f376357722e1e589d3a8bd8288a033))
-* Add-task usability improvements (#2767) ([4be53b0](4be53b098ca909194aefb464a93b6dae99f4b9ab))
+* Add-ticket usability improvements (#2767) ([4be53b0](4be53b098ca909194aefb464a93b6dae99f4b9ab))
 * Remove formatISO from list-view-gantt.spec (#2922) ([a29131e](a29131e7d4be2c83c3e9046549924d1f7692c95e))
 * Add histoire ([7be8e89](7be8e892e2480f17cb5de6a69d35287906151c0f))
 * Add XButton story ([ccc85b9](ccc85b9a828488dc849758f1e89f3ba3f75967d1))
@@ -1668,7 +1668,7 @@ The releases aim at the api versions which is why there are missing versions.
 * Add .env.local.example (#2972) ([e1b35ff](e1b35ff023679a7cb8448a06e9edeb8eccc2f727))
 * Fix broken font preloading (#2980) ([4890149](489014944a1544846875910d7d5e17e3d71b7e2d))
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * *(config)* Remove unused URL_PREFIX const (#2926)
 * *(package)* Use pnpm commands (#2919)
@@ -1688,12 +1688,12 @@ The releases aim at the api versions which is why there are missing versions.
 ### Bug Fixes
 
 * *(bug-report.yml)* List (#2845)
-* *(quick add magic)* Don't create a new label multiple times if it is used in multiple tasks
-* *(task)* Pass a list specified via quick add magic down to all subtasks created via indentation
-* *(task)* Move task color bubble next to task index and done badge on mobile
-* *(tasks)* Remove a task from its bucket when it is in the first kanban bucket
-* *(tasks)* Missing space when showing parent tasks and list title
-* *(tasks)* Translation for multiple related tasks now works
+* *(quick add magic)* Don't create a new label multiple times if it is used in multiple tickets
+* *(ticket)* Pass a list specified via quick add magic down to all subtickets created via indentation
+* *(ticket)* Move ticket color bubble next to ticket index and done badge on mobile
+* *(tickets)* Remove a ticket from its bucket when it is in the first kanban bucket
+* *(tickets)* Missing space when showing parent tickets and list title
+* *(tickets)* Translation for multiple related tickets now works
 * Move createdUpdated styles to component (#2685) ([4c458a1](4c458a1ad0761920868e3863982d5175664b3e6e))
 * Move heading styles to component (#2686) ([293402b](293402b6fdfc699661c7f287ff1759a9ce5bea17))
 * Use scss for datemathHelp (#2690) ([06775cf](06775cf4c72cf81a125b91d49c8d81e8649af661))
@@ -1859,15 +1859,15 @@ The releases aim at the api versions which is why there are missing versions.
 * Reduce ready selector specificity (#2683) ([9d604f7](9d604f7a3bc057bbe27ac19e73ac59736154d9b7))
 * Use img for logo so that it's not part of the main bundle (#2684) ([02de481](02de481297502ad4b0b2eb2fa3e06366cce6d630))
 * Improve user component (#2687) ([708ef2d](708ef2d72efbdfe6261322937b0a8f76ee19b9e4))
-* Reduce TaskDetailView selector specificity ([fba402f](fba402fcd056ee397ce54f97ed4fec98845c7933))
+* Reduce TicketDetailView selector specificity ([fba402f](fba402fcd056ee397ce54f97ed4fec98845c7933))
 * Move transition in own component ([631a19f](631a19fa923dba2759603e6a8b224cb4d3e1a038))
 * Feature/load-views-async (#2672)
 * Use transition component everywhere ([8c44ed8](8c44ed83e6530f67cc923a5e6d1a26c14575884a))
 * Move transition in component (#2694) ([77ff0aa](77ff0aa256fbf388210af09d88673475386b3553))
 * Disable fullscreen for EasyMDE side-by-side mode (#2710) ([98b38af](98b38af43c3acc9822f167ebca295f5aecb4908d))
 * Only automatically redirect to provider if the url contains ?redirectToProvider=true and it's the only one ([3891d5b](3891d5b87634c890265477680fafaa04ff06cc3e))
-* Improve loadTask logic (#2715) ([8ef3092](8ef309243db4e37d306167455987572006858cad))
-* Remove edit-task from list view (#2721) ([45ec162](45ec1623d525ed31a49b6be6d609802c341fad27))
+* Improve loadTicket logic (#2715) ([8ef3092](8ef309243db4e37d306167455987572006858cad))
+* Remove edit-ticket from list view (#2721) ([45ec162](45ec1623d525ed31a49b6be6d609802c341fad27))
 * Move useAutoHeightTextarea to composable (#2723) ([33d4efe](33d4efecc45ef8da5360fb878b7d365d1901b56c))
 * More horizontal space on mobile (#2722) ([b42e4cc](b42e4cca59e338278261bc3ec613eefedde6fcce))
 * Change list-content style (#91) ([4b47478](4b47478440d0af1bf24c44ea614c0f62f20723f7))
@@ -1894,11 +1894,11 @@ The releases aim at the api versions which is why there are missing versions.
 
 * *(auth)* Always redirect to external openid provider if only one is enabled
 * *(ci)* Cache folder name
-* *(gantt)* Don't try to load list NaN when opening a task from the gantt chart
-* *(kanban)* Don't allow dragging a bucket if a task input is focused
+* *(gantt)* Don't try to load list NaN when opening a ticket from the gantt chart
+* *(kanban)* Don't allow dragging a bucket if a ticket input is focused
 * *(quick add magic)* Don't parse labels, assignees or lists as date expressions if they are called that
-* *(table)* Sort tasks by index instead of id
-* *(tasks)* Show any errors happening during task load* SetModuleLoading LoadingState type ([35f4bb1](35f4bb138554d300757420261d70d1a6bf6b9cc0))
+* *(table)* Sort tickets by index instead of id
+* *(tickets)* Show any errors happening during ticket load* SetModuleLoading LoadingState type ([35f4bb1](35f4bb138554d300757420261d70d1a6bf6b9cc0))
 * Better kanban updateBucket types ([964aba4](964aba4824418e431955881be284e35f412e873b))
 * Disable props destructure error ([d6cb965](d6cb965ea7330f80f1e3c213442a049f63cba57e))
 * Missing href ([5d601ca](5d601ca4b34cd7368ff6061659617fff2836cdbc))
@@ -1907,11 +1907,11 @@ The releases aim at the api versions which is why there are missing versions.
 * CoverImageAttachmentId ([e01df4d](e01df4d36996aa281ef73ee74f3ac5316a0b8a98))
 * Don't show user deletion menu entry in user settings if the server disabled it ([09b76b7](09b76b7bd476b9de653e53de579f1c533d101d4d))
 * Resolve issues with vue-easymde (#2629) ([eb59ca5](eb59ca5836ae8454885827bcf28a8476600bd122))
-* Remove wrong loadTask params (#2635) ([f7728e5](f7728e538408d15fcbfcd9ce02cd235447dfa6f0))
+* Remove wrong loadTicket params (#2635) ([f7728e5](f7728e538408d15fcbfcd9ce02cd235447dfa6f0))
 * Remove duplicate store assignment (#2644) ([38cef79](38cef79f680ddf3612376a90c69198e01283a5a0))
 * Flatpickr types (#2647) ([7fbb6e8](7fbb6e8f700157238f8924ce95424d79a34b7543))
-* Sort task alphabetically ([612e592](612e592da799ee6a76d32c8ebc567aeadde3ee11))
-* Too much recursion error when opening a task from the gantt chart ([d47791b](d47791b95793aabf1524544494621b237479c15d))
+* Sort ticket alphabetically ([612e592](612e592da799ee6a76d32c8ebc567aeadde3ee11))
+* Too much recursion error when opening a ticket from the gantt chart ([d47791b](d47791b95793aabf1524544494621b237479c15d))
 * Lint & formatting ([c2dd18e](c2dd18edaa8ac29446845a5028d1a04c1f39fc76))
 * Gantt route sync ([7ec2b6c](7ec2b6c0d28a1ae1799b1ed7a781efbf4c4542d7))
 * Gantt route sync (#2664) ([9450817](94508173dcfc75d606d490a536f80e10397fb69c))
@@ -1980,7 +1980,7 @@ The releases aim at the api versions which is why there are missing versions.
 * *(ci)* Update cypress image
 * *(ci)* Improve drone config (#2637)
 * *(tests)* Add tests for gantt chart time range
-* *(tests)* Add tests for gantt chart task detail open* Task store with composition api (#2610) ([839d331](839d331bf51f9a0e9742b9972dbd6a88fa38f1c3))
+* *(tests)* Add tests for gantt chart ticket detail open* Ticket store with composition api (#2610) ([839d331](839d331bf51f9a0e9742b9972dbd6a88fa38f1c3))
 * Auth store with composition api (#2602) ([825ba10](825ba100f0c05e1ab98d401157c30aad8658afa6))
 * Config store with composition api (#2604) ([15ef86d](15ef86d597ceb8731febf789f1b812a339273e40))
 * Base store with composition api (#2601) ([b4f4fd4](b4f4fd45a4c98629de182033e808cf7b22a1fe4a))
@@ -1994,7 +1994,7 @@ The releases aim at the api versions which is why there are missing versions.
 * Rework XButton ([4cd0e90](4cd0e90feaab05a2275e92affda23dde7453013f))
 * Rework dropdown-item ([02deb0b](02deb0beddbc9221bdcafd0d09cee383571dae55))
 * Rework popup ([0b58973](0b58973d872d8d54c9a829a06c8535a7a7115613))
-* SingleTaskInList script setup (#2463) ([44e6981](44e6981759261cdada6388384cbad96e5401b8a9))
+* SingleTicketInList script setup (#2463) ([44e6981](44e6981759261cdada6388384cbad96e5401b8a9))
 * Add type info ([0182695](0182695cda1252a65df3f48fdc316e82cd7fadbd))
 * Rename http-common to fetcher (#2620) ([096daad](096daad80a9c089e732116ce3b8aa4310a611368))
 * Improved types (#2547) ([0ff0d8c](0ff0d8c5b89bd6a8b628ddbe6074f61797b6b9c1))
@@ -2005,7 +2005,7 @@ The releases aim at the api versions which is why there are missing versions.
 * ListKanban script setup (#2643) ([d85abbd](d85abbd77a8197e977fdbfec0ee309736cce05fa))
 * Kanban store with composition api ([f0492d4](f0492d49ef5cd99d95085deec066cec85f4688b3))
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * *(ci)* Sign drone config* Remove comment ([1101fcb](1101fcb3fff1fce102a7418b1e2734a71cdf84e2))
 * Improve multiselect hover types ([caa29c1](caa29c152d35b28658773b838de0a8909d0e509f))
@@ -2024,45 +2024,45 @@ The releases aim at the api versions which is why there are missing versions.
 * *(filters)* Changing filter checkbox values not being emitted to parent components
 * *(filters)* Make sure all checkboxes are aligned properly
 * *(filters)* Page freezing when entering a date as a result of an endless loop
-* *(gantt)* Only unmount chart if there aren't any loaded tasks yet
+* *(gantt)* Only unmount chart if there aren't any loaded tickets yet
 * *(gantt)* UseDayjsLanguageSync and move to separate file
 * *(i18n)* Spelling typo
 * *(i18n)* Rename "right" to permission so that it's clearer what it is used for
 * *(labels)* Unset loading state after loading all labels
 * *(lint)* Unnecessary catch clause
-* *(list)* Automatically close task edit pane when switching between lists
+* *(list)* Automatically close ticket edit pane when switching between lists
 * *(quick add magic)* Time parsing for certain conditions (#2367)
 * *(sharing)* Correctly check if the user has admin rights when sharing
 * *(subscription)* Don't remove every namespace but the one subscribing to
 * *(subscription)* Make sure list subscription state is propagated everywhere for the current list
-* *(task)* Make sure users can be assigned via quick add magic via their real name as well
-* *(task)* Cancel loading state when creating a new task does not work
-* *(task)* Cancel loading state when creating a new task does not work
-* *(task)* New tasks with quick add magic not showing up in task list
-* *(task)* Setting a priority was not properly saved
-* *(task)* Setting progress was not properly saved
-* *(task)* Setting a label would not show up on the kanban board after setting it
-* *(task)* Stop loading when no list was specified while creating a task
-* *(task)* Only show create list or import cta when there are no tasks
-* *(task)* Marking checklist items as done
-* *(task)* Focusing on assignee search field when activating it
-* *(task)* Scroll the task field into view after activating it
-* *(tasks)* Don't allow adding the same assignee multiple times
+* *(ticket)* Make sure users can be assigned via quick add magic via their real name as well
+* *(ticket)* Cancel loading state when creating a new ticket does not work
+* *(ticket)* Cancel loading state when creating a new ticket does not work
+* *(ticket)* New tickets with quick add magic not showing up in ticket list
+* *(ticket)* Setting a priority was not properly saved
+* *(ticket)* Setting progress was not properly saved
+* *(ticket)* Setting a label would not show up on the kanban board after setting it
+* *(ticket)* Stop loading when no list was specified while creating a ticket
+* *(ticket)* Only show create list or import cta when there are no tickets
+* *(ticket)* Marking checklist items as done
+* *(ticket)* Focusing on assignee search field when activating it
+* *(ticket)* Scroll the ticket field into view after activating it
+* *(tickets)* Don't allow adding the same assignee multiple times
 * *(teams)* Show an error message when no user is selected to add to a team
 * *(tests)* Fake current time in gantt tests to make them more reliable
 * *(tests)* Adjust gantt rows identifier* Authenticate per request (#2258) ([6e4a3ff](6e4a3ff1996f55d99896a0e8267c1915de09dd39))
 * Add lodash.clonedeep types ([80eaf38](80eaf38090413b74524ddc5a7dfcc9a845a6ba26))
 * Use correct model for generics ([3ba423e](3ba423ed238a5f8f445246793829c7645dfe42aa))
 * Merge duplicate types ([106abfc](106abfc842ca0c916ef7574b0fe5c89940869ac2))
-* CreateNewTask typing ([f9b5130](f9b51306c396ceb0d8fa0c4af3fea24d2b28b64b))
+* CreateNewTicket typing ([f9b5130](f9b51306c396ceb0d8fa0c4af3fea24d2b28b64b))
 * Improve some types ([4a50e6a](4a50e6aae28d22c3d441f1fead4edce7d0e30ff1))
 * Use definite assignment assertion operator ([96f5f00](96f5f00c073f71c71d85c351f86ad16a67db6992))
 * Mark abstractModel and abstractService abstract ([d36577c](d36577c04e1eea00fb21a5fb774e7f6b1f667d54))
 * Use IAbstract to extend model interface ([8be1f81](8be1f81848303d590adb890743dd688fbf5cdf1c))
 * Use new assignData method for default data ([8416b1f](8416b1f44811ff477d81db20370ff68e899c7252))
 * Don't push a select event when nothing was selected ([9616bad](9616badc33173483e0b5cc0c99655e0c9a4907f9))
-* Don't try to set the bucket of a task when it was moved to a new list ([c06b781](c06b781837c66174be41f40c967fbfcbcc35495e))
-* Mutation error in TaskDetailView ([b4cba6f](b4cba6f7d96334b46e5e2d6be5ac87432b01f0c0))
+* Don't try to set the bucket of a ticket when it was moved to a new list ([c06b781](c06b781837c66174be41f40c967fbfcbcc35495e))
+* Mutation error in TicketDetailView ([b4cba6f](b4cba6f7d96334b46e5e2d6be5ac87432b01f0c0))
 * DefaultListId ([878b5bf](878b5bf236f7d1ddc9825d8dca8415313b08fd94))
 * Use typed useStore ([54de368](54de368642519fc900ce89e4ee38989555054a05))
 * Don't encode attachment upload file blob as json ([d819b9b](d819b9b0ba08db24a77751061ae285fc11205c2c))
@@ -2080,8 +2080,8 @@ The releases aim at the api versions which is why there are missing versions.
 * Remove console.log ([43e2d03](43e2d036d77731fcce18cbea1d82196b10016609))
 * Explicitly install cypress ([62e227c](62e227c767a43578f4487e3dc244f4756e073f5d))
 * Only pass date to flatpickr if it's a valid date ([ede5cdd](ede5cdd8cf5575bba96d3e7b6824a7ad7b414ea7))
-* Loading state when creating a new task from list view ([aa64e98](aa64e9835c6b9ef2bb10ab8d2a1b4a695cb4321b))
-* Make add task button 100% height ([3c9c5ef](3c9c5eff1258b6e04e3d0e9299110fa9b5c9757d))
+* Loading state when creating a new ticket from list view ([aa64e98](aa64e9835c6b9ef2bb10ab8d2a1b4a695cb4321b))
+* Make add ticket button 100% height ([3c9c5ef](3c9c5eff1258b6e04e3d0e9299110fa9b5c9757d))
 * Lint ([2bf9771](2bf9771e2894acb7ad3e563b7b31442d91c49e1a))
 * Color list titles so that they are visible on cards with a background ([62ed7c5](62ed7c5964f1252f09fe432c42aaf327da5a8c4f))
 * Missed porting these getters and commits ([95ad245](95ad245b59b0c6398b0bca217572ca36f6ea5a54))
@@ -2090,7 +2090,7 @@ The releases aim at the api versions which is why there are missing versions.
 * Add types for node ([6a82807](6a828078a398ab920f0e29d0801b918ae092ef30))
 * VueI18n global scope fallback warnings (#2437) ([e9cf562](e9cf562969e42cc3ce3ffba3ed093db7a2089395))
 * Fix missed conversion to ref (#2445) ([94d6f38](94d6f38e89174f879be4e5b1897b52603b40a745))
-* Don't emit a possible null task ([5f5ed41](5f5ed410df1a2fe73e821d7dee7ebd4c0b918069))
+* Don't emit a possible null ticket ([5f5ed41](5f5ed410df1a2fe73e821d7dee7ebd4c0b918069))
 * Docker build ([5b60693](5b606936c3f7b0dc1232ad269f3666f8170c6e11))
 * Update top header list title when saving a filter ([fd3c15d](fd3c15d0642a8d91260ba24eaae52e0ba62c2871))
 * Type of config stores maxFileSize (#2455) ([78a6d38](78a6d38641c5e4e68f117e37ee36a4ca3b40a24b))
@@ -2098,7 +2098,7 @@ The releases aim at the api versions which is why there are missing versions.
 * Attachment deletion (#2472) ([f1852f1](f1852f1f33401576ae5033f54613c96cd80e0f95))
 * Add lodash.debounce types (#2487) ([00e0a23](00e0a23d48c19c440aea7857c8b162a0dfa34361))
 * Initial modal scroll lock (#2489) ([eae7cc5](eae7cc5a6b506cbbbe694b831cba7c5d1febaf05))
-* Unset cover image when the task does not have one ([054d70c](054d70cbe5344e39d0e5f277a7db2f26573e1efa))
+* Unset cover image when the ticket does not have one ([054d70c](054d70cbe5344e39d0e5f277a7db2f26573e1efa))
 * Lint ([43258ab](43258ab74e0733e91be3ade1f0b13dcf9342cc18))
 * Lint ([84a1abf](84a1abf3477abbbee136979bd0bde08ae6c54ceb))
 * Don't try to render auth routes when the user is not authenticated ([3af20b6](3af20b6220d8fcded9c8c2f0bdef21dc26d748f6))
@@ -2115,13 +2115,13 @@ The releases aim at the api versions which is why there are missing versions.
 * Make sure services without a modelFactory override still return data ([8fdd3e7](8fdd3e785d3c55281b557827860d0532b94ac758))
 * Make sure share modals don't have a create button ([ae27502](ae27502022469882656459b0a9e7e8a4b6972c58))
 * Redirect with query parameters ([f61723d](f61723dac251c9d85102beae73c6a03df10bd4bf))
-* Task detail view top spacing on mobile ([a695719](a6957191284a8da38e56b4ed3fe0a57b69d6e2b9))
+* Ticket detail view top spacing on mobile ([a695719](a6957191284a8da38e56b4ed3fe0a57b69d6e2b9))
 * Make sure the filter button is always shown on the kanban board ([8023006](80230069c6f09ced484cd356b816df6b1dd296d6))
 * Wait until everything is loaded before replacing the current view with the last or login view ([6083301](6083301d1f410ede5fe62127e484169d74ff6dc0))
 * Show frontend version in about dialog ([5ddce38](5ddce387fe589c574adf0cce438732faf4ad9fd1))
 * Building version into releases ([a0795db](a0795db0408b5fece13d8a74e9e243375883ca6f))
 * Lint ([e13e477](e13e477682ef9fd647925f459d8d4527d3c55b9b))
-* New task input styling ([c3cae78](c3cae78213b791c9e6fd8143ee59e3ca256c374a))
+* New ticket input styling ([c3cae78](c3cae78213b791c9e6fd8143ee59e3ca256c374a))
 * Handle bar styling so they can actually be used ([10c6db3](10c6db3849e734d0508c8d435164a0f771175740))
 * Make sure the date format is actually valid ([2c012e1](2c012e1a080bd9519384d65ee0653483aa52d1c3))
 * Make tests work again with new selectors ([091beec](091beecc19cf5ff49fc252c4eeb98aa8a65ddb67))
@@ -2365,7 +2365,7 @@ The releases aim at the api versions which is why there are missing versions.
 ### Features
 
 * *(gantt)* Trying to load gantt-chart
-* *(gantt)* Add task collection to useGanttFilter
+* *(gantt)* Add ticket collection to useGanttFilter
 * *(gantt)* Use time constants
 * *(gantt)* Reset gantt filter
 * *(gantt)* Disable useDayjsLanguageSync
@@ -2375,8 +2375,8 @@ The releases aim at the api versions which is why there are missing versions.
 * *(link shares)* Allows switching the initial view by passing a query parameter (#2335)
 * *(list)* Add info dialog to show list description (#2368)
 * *(openid)* Show error message from query after being redirected from third party
-* *(task)* Cover image for tasks (#2460)
-* *(tests)* Add tests for task attachments* Settings background script setup (#2104) ([ff65580](ff655808b3cb562bd1c843ff70bf3641718ae61d))
+* *(ticket)* Cover image for tickets (#2460)
+* *(tests)* Add tests for ticket attachments* Settings background script setup (#2104) ([ff65580](ff655808b3cb562bd1c843ff70bf3641718ae61d))
 * List settings edit script setup (#1988) ([f6437c8](f6437c81da73b7e3406c28b9bd7b201e376f15c3))
 * Convert abstractService to ts ([74ad6e6](74ad6e65e88d6aa5702686dd0b6f55e2dc6b7b77))
 * Add properties to models ([797de0c](797de0c5432face3887f4d77bcb7dd7ee2e7e0c1))
@@ -2391,28 +2391,28 @@ The releases aim at the api versions which is why there are missing versions.
 * Convert services and models to ts (#1798) ([dbea1f7](dbea1f7a51f3cf5173b5f381944c4ef19ef97ec8))
 * Add sponsor logo to readme (realm) ([e959043](e95904351fbd30776306225f3be55978d70ae42e))
 * Show user display name when searching for assignees on a list ([65fd2f1](65fd2f14a067ea9d79b352af00f3c316be883fdf))
-* Add keyboard shortcut to toggle task description edit (#2332) ([7f6f896](7f6f8963e7db236f3beb9e6a36fab4ba479b969b))
+* Add keyboard shortcut to toggle ticket description edit (#2332) ([7f6f896](7f6f8963e7db236f3beb9e6a36fab4ba479b969b))
 * Programmatically generate list of available views ([26d02d5](26d02d5593283c3ad2fb961348ba2f412cc9eaa8))
 * Add fallback for useCopyToClipboard (#2343) ([7b398f7](7b398f73f604d6564a41c3ce5031883c677f02c7))
 * Improve models ([1a11b43](1a11b43ca8d51bf998019fbc741e845b07d70157))
 * Use v-model more consequent (#2356) ([db8b881](db8b8812af731fb6acbdd1aec173e37b84066eea))
 * Make share link name italic ([224cea3](224cea33ced403f45c7d833ab576be44c89d199a))
 * Move the url link to the bottom of the items ([6576b61](6576b6148ce1b02dbe6a335778592c4b72e275de))
-* Color the task color button when the task has a color set ([51c806c](51c806c12b90aa124384497856590f5010b9ff49))
+* Color the ticket color button when the ticket has a color set ([51c806c](51c806c12b90aa124384497856590f5010b9ff49))
 * Color the color button icon instead of the button itself ([bdf992c](bdf992c9bfe9de176a22f7b5a6fdae1bc5e5010f))
 * Move the update available dialog always to the bottom ([a18c6ab](a18c6ab8d860a496905f58278315222992bacd07))
-* Show the task color bubble everywhere ([2683fec](2683fec0a67f6afd16579bb44a6ceadc0edd565f))
-* Color the task color button when the task has a color set (#2331) ([f70b1d2](f70b1d2902f91a88eaf33f1a9799489c20a6a143))
+* Show the ticket color bubble everywhere ([2683fec](2683fec0a67f6afd16579bb44a6ceadc0edd565f))
+* Color the ticket color button when the ticket has a color set (#2331) ([f70b1d2](f70b1d2902f91a88eaf33f1a9799489c20a6a143))
 * Namespace settings archive script setup ([ad6b335](ad6b335d41e07e8ce2e74e4282d572ba4c04ea30))
 * ListNamespaces script setup (#2389) ([ff5d1fc](ff5d1fc8c1961134ef3baec09be52b02c0b6898e))
 * NewTeam script setup (#2388) ([e91b5fd](e91b5fde0216e15f739da22efbcaae3829e31ba1))
 * Port label store to pinia | pinia 1/9 (#2391) ([d67e5e3](d67e5e386d7d1901694fe0004f580807754bcae1))
 * Use pnpm ([d76b526](d76b526916d4aca279670d2690f7bb8e63e432a7))
 * Move list store to pina (#2392) ([a38075f](a38075f376aa5cc2d8a06943cf8932366a0d4011))
-* Task relatedTasks script setup ([943d5f7](943d5f79757b73f447c51641812e7766edeffe9e))
-* Allow marking a related task done directly from the list ([ce0f58c](ce0f58c7833bbb37974709112cdedad88ae07cc8))
+* Ticket relatedTickets script setup ([943d5f7](943d5f79757b73f447c51641812e7766edeffe9e))
+* Allow marking a related ticket done directly from the list ([ce0f58c](ce0f58c7833bbb37974709112cdedad88ae07cc8))
 * DeleteNamespace script setup (#2387) ([0814890](0814890cac92b813b5b93bb42c7a40e2dc13cb94))
-* Task relatedTasks script setup (#1939) ([d57e27b](d57e27b4a62aaa0f0a739f030515fff72a56f7fc))
+* Ticket relatedTickets script setup (#1939) ([d57e27b](d57e27b4a62aaa0f0a739f030515fff72a56f7fc))
 * Use pnpm (#1789) ([f7ca064](f7ca064127863de4a4c1e3ae29d84d6bd5311cb9))
 * Add hot reloading support ([1c58fcc](1c58fccd926586b2303ce41939a535b2044a78a9))
 * Move namespaces store to stores ([9474240](9474240cb9159a0e1b42f82cb492cc267782ce4f))
@@ -2436,18 +2436,18 @@ The releases aim at the api versions which is why there are missing versions.
 * Improve api-config (#2444) ([8f25f5d](8f25f5d353064f383e97bbc524ce6e00ba559d0f))
 * Convert model methods to named functions ([8e3f54a](8e3f54ae42c21fdae62225892ad340877651df27))
 * Migrate auth store to pina (#2398) ([9856fab](9856fab38f62f82a42d5cb3b69b232eb319b8050))
-* Move tasks to stores ([1fdda07](1fdda07f650702b7e3943e0afc7532367ee20100))
-* Port tasks store to pinia ([34ffd1d](34ffd1d5729341bdede217387a4a4c490d7d60d8))
+* Move tickets to stores ([1fdda07](1fdda07f650702b7e3943e0afc7532367ee20100))
+* Port tickets store to pinia ([34ffd1d](34ffd1d5729341bdede217387a4a4c490d7d60d8))
 * Move kanban to stores ([9f26ae1](9f26ae1ee6241b2ef529f01d3511380c9d7a4576))
 * Port kanban store to pinia ([c35810f](c35810f28fc5aacefabad7526b0ac4e982d53cc7))
-* Port tasks store to pina (#2409) ([8c394d8](8c394d8024a825b961e825543453d188c28fa370))
-* Automatically create subtask relations based on indentation ([cc378b8](cc378b83fee2b326610cdda1997cc5236f947fbf))
-* Automatically create subtask relations based on indentation (#2443) ([ec227a6](ec227a6872ababb612cb0b7e68ca0c20676117c1))
+* Port tickets store to pina (#2409) ([8c394d8](8c394d8024a825b961e825543453d188c28fa370))
+* Automatically create subticket relations based on indentation ([cc378b8](cc378b83fee2b326610cdda1997cc5236f947fbf))
+* Automatically create subticket relations based on indentation (#2443) ([ec227a6](ec227a6872ababb612cb0b7e68ca0c20676117c1))
 * Migrate kanban store to pina (#2411) ([d1d7cd5](d1d7cd535ed992fc0a8be8afaf13250ac9b61132))
 * Move base store to stores ([df74f9d](df74f9d80cdd44315a29189ecb2f236482cb70f5))
 * Port base store to pinia ([7f281fc](7f281fc5e98c5eb83f926100c7f79ee374c5a784))
 * Rework loading state of stores ([1d7f857](1d7f857070651f676bbb5bd7e6d79c7fed56be5f))
-* TaskDetail as script setup (#1792) ([2dc36c0](2dc36c032bad93654fbd64a68682685870972feb))
+* TicketDetail as script setup (#1792) ([2dc36c0](2dc36c032bad93654fbd64a68682685870972feb))
 * Add github issue template ([9400637](940063784b3ec129e99fe18c4eb2b205ffb15163))
 * Login script setup (#2417) ([63fb8a1](63fb8a1962f9ecd8c9a079e2770b4658c5559d84))
 * Datepicker script setup (#2456) ([ff1968a](ff1968aa36254d788d0d80ba2d156ce66f4a9df8))
@@ -2463,9 +2463,9 @@ The releases aim at the api versions which is why there are missing versions.
 * Feature/update-eslint-config (#2484) ([6f2dedc](6f2dedcb488ec6a38182e85e702ec880263ecbd3))
 * Move composables in separate files (#2485) ([c206fc6](c206fc6f3462be2e0ebc0bd16d96b3c0099fdda1))
 * Add display of kanban card attachment image ([3d88fda](3d88fdaaddca15b98efa938f0b2813420d56ad84))
-* Promote an attachment to task cover image ([877e425](877e4250554b31db2d57f44a7443c5d04c783e59))
-* Add indicator if an attachment is task cover ([f01107f](f01107fd737e2205bf60498b3d2954a251c3d9d4))
-* Show done tasks as strikethrough when searching for new tasks to relate ([74a9b9a](74a9b9ab1b31740fe84a7dddd91a04995c1eb58d))
+* Promote an attachment to ticket cover image ([877e425](877e4250554b31db2d57f44a7443c5d04c783e59))
+* Add indicator if an attachment is ticket cover ([f01107f](f01107fd737e2205bf60498b3d2954a251c3d9d4))
+* Show done tickets as strikethrough when searching for new tickets to relate ([74a9b9a](74a9b9ab1b31740fe84a7dddd91a04995c1eb58d))
 * Allow users to leave a team they're in ([feeaca2](feeaca2c02fb233c35a81f786acd5cbdf5c5d21d))
 * Add TickTick migrator support ([1af4f78](1af4f7811a63826c4aa4740a55f606757e22c7ae))
 * Make salutation i18n static ([c20de51](c20de51a3c98792580c0a2f2751648582ac5ac0c))
@@ -2473,21 +2473,21 @@ The releases aim at the api versions which is why there are missing versions.
 * Use getter and helper in other components as well ([9de20b4](9de20b4c54d192a20f9135388de9fa13121ed322))
 * Make salutation i18n static (#2546) ([29f6874](29f68747bbd7da50d37ae3238b6b19782ec8022b))
 * Refactor password reset to use a single password field ([4ed665f](4ed665fbd9dc4db1ecb6afc1a75d1818c3518186))
-* Rename useTaskList ([7ce8802](7ce880239ec3ce16313d93bfefa657c499bbfb29))
+* Rename useTicketList ([7ce8802](7ce880239ec3ce16313d93bfefa657c499bbfb29))
 * Add basic implementation of ganttastic ([2b0df8c](2b0df8c2375ec5f9afe43207807e999bcc693d21))
 * Allow passing props down to the gantt component ([49a2497](49a24977f96cff1e90e706321505ae43bf7efadf))
-* Only load tasks which start in the currently selected range ([ed241d2](ed241d21bea91795a10cdc1af92561d435c9eedc))
+* Only load tickets which start in the currently selected range ([ed241d2](ed241d21bea91795a10cdc1af92561d435c9eedc))
 * Dynamically set default date ([736e5a8](736e5a8bf55ccf7cbed23fd3af48122c459bcdc6))
 * Dynamically set default date ([3b48ada](3b48adad675b0b20dc91a08f8ebbfe1dd1c3806b))
-* Create new tasks ([ef46893](ef4689335b3e738b7e1338657e9dcd69c82fbcb9))
-* Add open task detail when double clicking ([d2c4092](d2c40926ded479db92d0f3b77d2ece5842bcacbb))
+* Create new tickets ([ef46893](ef4689335b3e738b7e1338657e9dcd69c82fbcb9))
+* Add open ticket detail when double clicking ([d2c4092](d2c40926ded479db92d0f3b77d2ece5842bcacbb))
 * Scroll ([c8eac91](c8eac914d10a09453afb70d35c6d16faac9cd00c))
 * Styling ([80c151c](80c151ca6c4a76a5f912505672eee471f77a3bba))
-* Update task in gantt bar after dragging to make sure it changes its color ([ebd824b](ebd824bddf8d37a66d2dbf7f330b39c8849db9b2))
-* Show done tasks strikethrough ([3eacc07](3eacc0754ff50fed2d5a50198480c5c8d697f6ce))
+* Update ticket in gantt bar after dragging to make sure it changes its color ([ebd824b](ebd824bddf8d37a66d2dbf7f330b39c8849db9b2))
+* Show done tickets strikethrough ([3eacc07](3eacc0754ff50fed2d5a50198480c5c8d697f6ce))
 * Handle changing props ([29dcc02](29dcc02217dfe9d52b3cdd6166ca82cc8be1022e))
 * Loading animation ([8c62a9e](8c62a9e198fb5b8221a13747e9510f5036ed3095))
-* Create task when pressing the button ([0a9588e](0a9588e09730e83ddc61630012e62c0530a9997d))
+* Create ticket when pressing the button ([0a9588e](0a9588e09730e83ddc61630012e62c0530a9997d))
 * Increase the default date range ([5f7159e](5f7159ebc49e73bc4757c7cefa9a10ed14d65b46))
 * Only use one watcher ([64fdae8](64fdae81ec8a1b807a1b1788a6954c8d7850dc36))
 * Review changes ([f21a4e1](f21a4e1e9f558e999e1f6638847aeab4d73b9636))
@@ -2497,7 +2497,7 @@ The releases aim at the api versions which is why there are missing versions.
 * Working gantt-chart ([eaf7778](eaf777864ac857275bc657bf39f1886460d307d2))
 * Abstract to useGanttFilter / and useRouteFilter ([2c732eb](2c732eb0d55c9161b8d47cbc850421136994bff4))
 * Simplify ListGantt styles ([c7dd20e](c7dd20ef57f037db0ac8bbdc583463ae98ffe9ac))
-* Move useGanttTaskList in separate file ([7f4114b](7f4114b7032c24d9305c7c731ad1fef2f9390dcd))
+* Move useGanttTicketList in separate file ([7f4114b](7f4114b7032c24d9305c7c731ad1fef2f9390dcd))
 * Remove gantt-chart wrapper ([aefda38](aefda38bdd8fa5f5b4f4d2c7486566f669dd6929))
 * Use PascalCase for component name ([acb3ddc](acb3ddc73fd7a8240d42774c80c68b5a725c3734))
 * Use ref for filters ([51dc123](51dc123d893517a30c2dbb26a68e877b493ec95e))
@@ -2505,12 +2505,12 @@ The releases aim at the api versions which is why there are missing versions.
 * Move config preparation in separate function ([e74e6fc](e74e6fcc996cced93f040782ac278db6baea975e))
 * Align with vue-flatpickr-component 10 ([874dc1e](874dc1e5fc9f76ad3d45f555b9d04585cd9a2704))
 * Replace our home-grown gantt implementation with ganttastic (#2180) ([fd3e7e6](fd3e7e655dbbd59f9a94db0f18a3ef4876cec059))
-* Improve useTaskList (#2582) ([d5258b7](d5258b73153a477a82c750482a6fd504c5823b7a))
+* Improve useTicketList (#2582) ([d5258b7](d5258b73153a477a82c750482a6fd504c5823b7a))
 * Unify savedFilter logic in service (#2491) ([9807858](9807858436e4b7d6de8dcb71b2a03a55ed8a7d52))
 * Quick-actions script setup (#2478) ([386fd79](386fd79b4983b9d472d46219fc60c1a1a2cc1012))
 
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * *(ci)* Sign drone config
 * *(ci)* Sign drone config
@@ -2519,7 +2519,7 @@ The releases aim at the api versions which is why there are missing versions.
 * *(gantt)* Upgrade packages
 * *(gantt)* Pnpm install after merge
 * *(i18n)* Use global scope
-* *(task)* Move cover image setter to store* Improve type imports ([af630d3](af630d3b8c1536c1a9a320172aaf19e000bb2517))
+* *(ticket)* Move cover image setter to store* Improve type imports ([af630d3](af630d3b8c1536c1a9a320172aaf19e000bb2517))
 * Remove date mixins ([b0ee316](b0ee316a262ca71b9cfecbaaeccab7f9465ec09d))
 * Remove global mixing ([4a247b2](4a247b2a7d6741bfec9fbdb387c9313d7b6381d1))
 * Remove unnecessary defineComponent ([6f93d63](6f93d6343c1c518fec3591b83b999efcbccf9607))
@@ -2648,12 +2648,12 @@ The releases aim at the api versions which is why there are missing versions.
 * *(faker)* Imports
 * *(gantt)* Use function to create default date
 * *(gantt)* Correctly show month and year in gantt chart on safari
-* *(kanban)* Transition animation for bucket footer when adding a new task
+* *(kanban)* Transition animation for bucket footer when adding a new ticket
 * *(kanban)* Make sure the buckets don't appear glued to the bottom
-* *(kanban)* Background content scrolling when opening a task
-* *(kanban)* Make sure the task position is calculated correctly
-* *(kanban)* Error when moving a task to an empty bucket
-* *(kanban)* Reset loading state after creating a task
+* *(kanban)* Background content scrolling when opening a ticket
+* *(kanban)* Make sure the ticket position is calculated correctly
+* *(kanban)* Error when moving a ticket to an empty bucket
+* *(kanban)* Reset loading state after creating a ticket
 * *(natural language parser)* Fix parsing short days
 * *(natural language parser)* Parts of week days in other words
 * *(password)* Watcher (#2097)
@@ -2668,8 +2668,8 @@ The releases aim at the api versions which is why there are missing versions.
 * *(tests)* Make sure to create all lists before doing anything
 * *(tests)* Make sure the namespace exists before trying to run the history tests
 * *(tests)* Set correct user issuer for test users
-* *(tests)* Remove old label task relations before adding a new one
-* *(tests)* Correctly set task position in cypress test fixtures
+* *(tests)* Remove old label ticket relations before adding a new one
+* *(tests)* Correctly set ticket position in cypress test fixtures
 * *(translations)* Typo
 * *(user)* Settings wording
 * *(vscode)* Example plugin name (#2076)* Remove attachment by id (#725) ([0376ef5](0376ef53e38a8b20137d710edb4ea0be4d0fb2d1))
@@ -2688,9 +2688,9 @@ The releases aim at the api versions which is why there are missing versions.
 * Run tests with unstable api ([8b01dc6](8b01dc6b71ec1e7cbdee2beff5a85baee69ca899))
 * Remove font preload of quicksand 300 (#794) ([166539c](166539c7e8ecbab80773fa76991ff068b267ac55))
 * Date formatting for non-english languages ([a955488](a955488cdf7bbe54876b76548006979b0bd5eabe))
-* Don't try to create a task with an empty title when creating multiple tasks at once ([4bd2c94](4bd2c94256156a358aee0c139522398e7652c77f))
+* Don't try to create a ticket with an empty title when creating multiple tickets at once ([4bd2c94](4bd2c94256156a358aee0c139522398e7652c77f))
 * Don't enable editing when the user has no rights for it ([96ef25b](96ef25ba01a23c1f7b9812ce896d609b00bf8ff1))
-* More spacing for last viewed tasks headline ([4163800](416380025ee426586b0533e6676ffa431fb9ee45))
+* More spacing for last viewed tickets headline ([4163800](416380025ee426586b0533e6676ffa431fb9ee45))
 * Quick add magic always disabled ([4a1b402](4a1b402e62c962e55c7d96011620e86f1889106e))
 * Use dynamic imports instead of old async components for router views ([0c678b6](0c678b6e443e04800688a231f92d37f431c31fbb))
 * New directive syntax ([3c89147](3c89147ee25f1afb84565a9280b333c0969dc806))
@@ -2706,26 +2706,26 @@ The releases aim at the api versions which is why there are missing versions.
 * Vuex mutation error in edit list (#813) ([3f9917d](3f9917dfab7aaf238de5ea09e60a44c611474deb))
 * Use correct translation key filter save success message (#823) ([a843cdd](a843cddbc9c98e20447724d63352e1d5c0cdeec9))
 * Missing translation for error during link share auth ([cc22d8d](cc22d8d4e9e013ef6bc095c3b3722c2f479fd841))
-* Wrong success message when adding and creating a label to a task ([22ef778](22ef7785fdf26d42f2d656ac1c6985cbf1073f99))
+* Wrong success message when adding and creating a label to a ticket ([22ef778](22ef7785fdf26d42f2d656ac1c6985cbf1073f99))
 * Properly resolve relative date translations ([d583cb2](d583cb2094ed3450b2d5437391352058dd8e4b06))
 * Translate months in gantt chart ([a558f5b](a558f5b35a2bd91773ce99ad6527531112e26eb8))
-* Make task relation kinds translatable ([2a1004a](2a1004ac68064f0af84260bf73f7a6d53aba9806))
+* Make ticket relation kinds translatable ([2a1004a](2a1004ac68064f0af84260bf73f7a6d53aba9806))
 * Remove gzip compression of woff2 (#824) ([813982e](813982e833eb508df5f466c432a48ff593e460a3))
-* Don't allow reordering tasks in filtered lists ([d284db6](d284db672ef90702bddc9de02cf10a46cd345928))
+* Don't allow reordering tickets in filtered lists ([d284db6](d284db672ef90702bddc9de02cf10a46cd345928))
 * Vue3 types ([59401bc](59401bc1da70ac030060a5d72bcf56b26a40b4eb))
 * Unassign user success messgage (#831) ([36d4599](36d4599276acd44426fa93508a3f4d66218d0f73))
-* Kanban drag task test ([4ae18ec](4ae18ec16278fd970f404d9ee357a393e336c1a2))
+* Kanban drag ticket test ([4ae18ec](4ae18ec16278fd970f404d9ee357a393e336c1a2))
 * Access namespace only if loaded ([e064c3b](e064c3bf96adc95ef7b4be1a0e5389484c1e1e5d))
 * Give the dom some time to update for some tests to pass ([60ef07d](60ef07da0fa86bc8f4c9d4c539bc1dcafb71261e))
 * Wait with redirect until route name is available ([eec02a5](eec02a55a4d54d41400d4b6fbad92661bbdd7ec7))
 * Mutation errors by make a copy of the store settings ([3750b0f](3750b0f78b8d163ef0c75350ac5212ccf641a816))
-* GetTaskById function ([9b2e9fc](9b2e9fc17f6f9bb25387dd6e5884d48feff6da22))
+* GetTicketById function ([9b2e9fc](9b2e9fc17f6f9bb25387dd6e5884d48feff6da22))
 * Watch deep for multiselect modelValue changes ([0bf68ef](0bf68effb8cb67957715ff3f483bf1fefc466ef2))
 * Watch deep for other arrays ([dfe401a](dfe401a9dc72f18b22fe045e967ad6d185d6410c))
 * Use correct listId when deleting bucket ([d7ed5b8](d7ed5b8f1178e634b4776c567fccc772da21b319))
-* AddTasksToBucket mutation ([7c3ece5](7c3ece58167f5a6dcc87558759cb6eb8a0fdb928))
-* Use correct listId to load next tasks ([0b68a47](0b68a473efdb2ca39343be64e160fe489e4fcc1c))
-* Remove broken getTaskIndices helper ([e0456cd](e0456cdfa1b076e52e4d59216c675908ca7078be))
+* AddTicketsToBucket mutation ([7c3ece5](7c3ece58167f5a6dcc87558759cb6eb8a0fdb928))
+* Use correct listId to load next tickets ([0b68a47](0b68a473efdb2ca39343be64e160fe489e4fcc1c))
+* Remove broken getTicketIndices helper ([e0456cd](e0456cdfa1b076e52e4d59216c675908ca7078be))
 * Add timeout to wait for move to finish ([fd77aaa](fd77aaa123d2bb725df01bc0f2a0d9e4e5742715))
 * Watch deep in listSearch ([427f18d](427f18d59e3e0bcceeccabd04f2462d09b3376cd))
 * Remove side effect from computed ([18c3148](18c31482dfd5d3f1e38060295b1fcd7e67abbf37))
@@ -2734,11 +2734,11 @@ The releases aim at the api versions which is why there are missing versions.
 * Wrong async order ([50fa592](50fa592aada3f01de039bbdc636102c8f91d71e5))
 * Editing a label works now ([69821fb](69821fb6635d9eb54c450e6bd4885090cce31dbb))
 * Switch view height on devices with smaller font size ([b5b56a6](b5b56a6e4afab3f207ae7e31d5640412fed3c401))
-* Task input height on devices with smaller font size ([c30c2e0](c30c2e00cb1a87bef2963ce2703500a9f0941bc4))
-* Task input height after removing a line now works correctly ([3f96ce6](3f96ce6d60af580f9c0b745f54d2ba9a784f667d))
+* Ticket input height on devices with smaller font size ([c30c2e0](c30c2e00cb1a87bef2963ce2703500a9f0941bc4))
+* Ticket input height after removing a line now works correctly ([3f96ce6](3f96ce6d60af580f9c0b745f54d2ba9a784f667d))
 * User dropdown padding on mobile ([4fef047](4fef047d74ce284eb1af3cddd9f666f0b4397273))
 * Wrong word in en base text string ([435535f](435535f8cd6f1dc540ce67f955225adecccafc4f))
-* Add null check for parsedTask listId (#31) ([26568fe](26568fe5c61a47f1c5d1abc679d77cae13d6d393))
+* Add null check for parsedTicket listId (#31) ([26568fe](26568fe5c61a47f1c5d1abc679d77cae13d6d393))
 * Remove wrong active prop ([9c730d3](9c730d33811469abf4aa62ae7077844dd46d2303))
 * Use componentData prop in draggable to set class ([80163ee](80163ee9923b86213e6bf81b3ca74639e6b2c58f))
 * Pagination in vue 3 (#859) ([373a766](373a766f5c91c1289ab0f6947dc967f7d77646d5))
@@ -2747,19 +2747,19 @@ The releases aim at the api versions which is why there are missing versions.
 * Await namespace creation ([54d456e](54d456e886156631940d5e5ee21a7f029e356134))
 * Call loadList just once ([7f5f44d](7f5f44d7f0326c487693b91a1df7ec9361f1f7a8))
 * Use async action to change current list ([a60ad77](a60ad77bdcde3fffbaf343b8c5d8bd35e9633dac))
-* Always sort tasks the same order in chrome and firefox ([df32893](df32893ce657bc57a6a5f9b850e23d7e814d76db))
+* Always sort tickets the same order in chrome and firefox ([df32893](df32893ce657bc57a6a5f9b850e23d7e814d76db))
 * Kanban card elements spacing ([5766ae4](5766ae48d7676a4c921d26879a8989fbe8819a9c))
-* New tasks were always created in the default list ([7e29dde](7e29dde7170b51b90d280ef3e02fae73e267c607))
-* Label search in tasks not working ([529b3d2](529b3d2890c9f64862c13526bf5d255ff4576ae0))
-* Task edit pane spacing ([e52c139](e52c139c9fde196ac1e6ea521bbddc509611229b))
-* Creating a new task while specifying the list in quick add magic ([f884020](f884020c55a9761f2d3cb38d44e87db913fa475e))
+* New tickets were always created in the default list ([7e29dde](7e29dde7170b51b90d280ef3e02fae73e267c607))
+* Label search in tickets not working ([529b3d2](529b3d2890c9f64862c13526bf5d255ff4576ae0))
+* Ticket edit pane spacing ([e52c139](e52c139c9fde196ac1e6ea521bbddc509611229b))
+* Creating a new ticket while specifying the list in quick add magic ([f884020](f884020c55a9761f2d3cb38d44e87db913fa475e))
 * Await  getAuthUrl ([5636559](56365591cfdc8c70eba2cf5e56cf60f09dc08517))
 * "TypeError: i18n.setLocaleMessage is not a function" when changing languages ([74d785d](74d785d60659f1525f62fad0a122e13886b3501d))
 * Change the ui locale ([2fc96cb](2fc96cb6a7c4231e5513bd4b6832239d3468378f))
 * Use lodash.debounce for searching unsplash background ([c107825](c1078255fc836f4609bda779cfac3f713b7b720b))
-* Set the current list when opening a task ([1c8e26b](1c8e26bdc615a3477c139f3d8128d71c71027c43))
+* Set the current list when opening a ticket ([1c8e26b](1c8e26bdc615a3477c139f3d8128d71c71027c43))
 * Don't search for first letter images ([0cc7166](0cc71667677fb814c660289aaf842c9df71d7b89))
-* Vuex store mutation error when moving a task with attributes on kanban ([9d48700](9d48700cd9ad5e0bb4394f32fcac94ba59f48d90))
+* Vuex store mutation error when moving a ticket with attributes on kanban ([9d48700](9d48700cd9ad5e0bb4394f32fcac94ba59f48d90))
 * Lint ([2de94bc](2de94bc902573e8aa8767b96eecbef0ecf393ad4))
 * Sort order by dueDate, then by id ([ae971b2](ae971b23bc3a6cd8565250d1b3a7b30b2f168a33))
 * Loading labels after login ([1d46b85](1d46b851700a73cccb1c4d0b52b6657c3290b788))
@@ -2772,7 +2772,7 @@ The releases aim at the api versions which is why there are missing versions.
 * ATTR_ENUMERATED_COERCION errors with editor and contenteditable ([3ba9cd2](3ba9cd2d9989d46501b439c6fc1316d9f340cb90))
 * ATTR_ENUMERATED_COERCION errors with contenteditable ([f795d2d](f795d2d0f31a28dd292ff9b237d6ce21ebd284aa))
 * Remove nonexisting prop ([c7b4c25](c7b4c25caa49cdf2a149184cd9935e598d449237))
-* Task attachment upload ([6d472bf](6d472bf5ca7c2b9621e3be5a8e9b2f5671c2e066))
+* Ticket attachment upload ([6d472bf](6d472bf5ca7c2b9621e3be5a8e9b2f5671c2e066))
 * Update node in .nvmrc as well (#886) ([0fdfccc](0fdfcccee9b8185588dc62346e468c65ac57d3ea))
 * Move .progress styles together as close as possible ([6ba974f](6ba974f9faf7912d796dc54de3b00e629149dc32))
 * User dropdown-trigger background ([f496c9d](f496c9d678d6dc3a43df6f52e7de8f5eb19ee03f))
@@ -2782,15 +2782,15 @@ The releases aim at the api versions which is why there are missing versions.
 * Use $shadow variable directly ([89cd8ea](89cd8eafc4ab08a67ac8ae532a945458f506a2ed))
 * Logout error (#901) ([d4fe378](d4fe3781f73fb3c4a60ec16bc4d13c938440cd52))
 * Use correct dash for english translation (#902) ([77fc5c0](77fc5c0c6f9e7c0edaecae9d62bd9329f11ab9c4))
-* Create multiple tasks at once with multiline input now correctly uses the titles per line ([6394485](639448552405dad85bd1b80d81323f47d88da3db))
+* Create multiple tickets at once with multiline input now correctly uses the titles per line ([6394485](639448552405dad85bd1b80d81323f47d88da3db))
 * Migration icons are not resolved properly (#864) ([e1a7fb4](e1a7fb4999c00f9c5cb9c63f2e508a03d0ccfb32))
 * Check if notifications are available at all before checking if triggered are available ([8389587](8389587a60c6c31bc2f56fb0f9528feb4989bc9a))
 * Showing deletion scheduled at for non-scheduled users ([54c5cab](54c5cabf48880f6be1b9bc0f941fd11342b0fc3b))
 * Don't crash when an error does not contain a request ([85e85aa](85e85aa2bbc4b2b36ab0fbe225e0dd626f85320f))
 * Don't try to check undefined relations ([a515b0c](a515b0c3a4e39b047cd0d9c16dfdf1ba21031af8))
-* Loading tasks with infinite scroll in kanban buckets (#920) ([7aede35](7aede352f16687ff2746d1f905c3faab89926f1d))
+* Loading tickets with infinite scroll in kanban buckets (#920) ([7aede35](7aede352f16687ff2746d1f905c3faab89926f1d))
 * LoadTeam in EditTeam (#922) ([28a448a](28a448a1aabc2e228b359b38619105fa7e7cb682))
-* Fix(style) restrict new task input size (#938) ([ee430b8](ee430b8687914b1bf6399177183f35fb0b28bf46))
+* Fix(style) restrict new ticket input size (#938) ([ee430b8](ee430b8687914b1bf6399177183f35fb0b28bf46))
 * Navigation show and hide animation (#927) ([d3c303b](d3c303ba2aa3518691def7d19b07f0ca8bb8a045))
 * Reloading in error component ([e831c3e](e831c3eb6540e88eeec40e2b93cb66a74e68eb06))
 * Lint ([6e043e3](6e043e3b9e6addbad938252625d7f50cf3f372c6))
@@ -2812,7 +2812,7 @@ The releases aim at the api versions which is why there are missing versions.
 * Check for notification api (#1043) ([b029889](b029889f27bbbb0cb7376c462106b0eb0650a808))
 * Deleting a namespace ([4ef54f1](4ef54f1bc24fc39c8c3c223af08ba9fabdfe349c))
 * Remove mentioning of context (#1017) ([981babd](981babd691f465a6010e05be8194723d9623bbde))
-* Edit task comment ([dc347ed](dc347ed8ba4fa0a0299981f46820662c0be2b976))
+* Edit ticket comment ([dc347ed](dc347ed8ba4fa0a0299981f46820662c0be2b976))
 * Logo overflow on login (#1050) ([04c9441](04c94418d7889a1a2d912721a027cbe301f852f9))
 * Upgrade cypress image (#1096) ([b7ad29f](b7ad29f05644b03f7918e7f99c34188857430584))
 * Remove obsolete code (#1097) ([0c9dad9](0c9dad9891c87d7d19c1e93077338bc231a09221))
@@ -2855,10 +2855,10 @@ The releases aim at the api versions which is why there are missing versions.
 * Re-add modal transitions ([16b0d03](16b0d0360159aed24cae41fabc4a88a37e9d9711))
 * List loading ([5937f01](5937f01cc57d74f9bc69d58c05406537975189f5))
 * List specs ([e78d47f](e78d47fdcf93052fdcf5d41abbe2bd63ca51e086))
-* Task done label test ([da8cf13](da8cf13619e269a0fc02b3b733d9eeb0b5d9c860))
+* Ticket done label test ([da8cf13](da8cf13619e269a0fc02b3b733d9eeb0b5d9c860))
 * Kanban tests ([58207db](58207db6c3a3133fd928fc77675dbe8778a01988))
 * Sharing components ([700fce3](700fce3c2cf6fb6d7dea69771786ae5f4da9a1ad))
-* Fix task remove label test ([f335826](f3358269e5346ec53652a7d9f3643f739ea21809))
+* Fix ticket remove label test ([f335826](f3358269e5346ec53652a7d9f3643f739ea21809))
 * Closing modal ([e54d958](e54d95802bb961d7a9b507ca08fa952dde1e20cd))
 * Check now just once ([6d62ca1](6d62ca1adaf4be5f94dac1a3840834e881b30aa3))
 * Move local storage list view to router ([76f4cca](76f4cca5fe25c19be04493911f814b1e6a7c0f17))
@@ -2867,7 +2867,7 @@ The releases aim at the api versions which is why there are missing versions.
 * Remove some of the typescript warnings ([49955eb](49955eb03a0c682092a08bc574aa32b807d92a29))
 * Remove obsolet code (#1312) ([49a6569](49a6569db0c429caf656020cd4e248cb6ad71c92))
 * Password validation field in test ([19a161f](19a161ff7858e702b708dd0798a079e39cc2bb39))
-* Button size on task detail view ([4579dd3](4579dd3ce762b161a7d26b8fa0c5272c1279fd29))
+* Button size on ticket detail view ([4579dd3](4579dd3ce762b161a7d26b8fa0c5272c1279fd29))
 * Don't reset active fields when saving ([68a76fa](68a76faacc004c3c9e3b4d0d91f98036b300d339))
 * Make sure the app is fully ready before trying to redirect to the login page ([55826bb](55826bb8c9cdc2dffb409e51a3fc1eed967da99b))
 * Editor cursor color ([0473c38](0473c385d6d8f7bd10c8c33e009f579ce308b5ba))
@@ -2883,7 +2883,7 @@ The releases aim at the api versions which is why there are missing versions.
 * Don't try to format invalid dates as ISO ([50c3bcd](50c3bcd793653415daa48c29a1900600a4786d5f))
 * Check if a shortcut has an available function before trying to invoke it ([8233c8c](8233c8c9539869b27faf8a28272ab9629550fb51))
 * Scrolling to heading if it wasn't available ([1818ed3](1818ed364899d1b1d46a6235804f4c580ac03eba))
-* Vuex store manipulation warning when modifying task labels ([ff9e1b3](ff9e1b3fcad02fad290c1b663d33e640f85a8a8c))
+* Vuex store manipulation warning when modifying ticket labels ([ff9e1b3](ff9e1b3fcad02fad290c1b663d33e640f85a8a8c))
 * Label edit spacing ([6a6203f](6a6203f553972127dc136adbf2480087a8667780))
 * Subscription prop validation ([ca938b8](ca938b8615af27c44e20e5172e4b3f346c540666))
 * Lint ([0548649](054864925777d623a1b4156c10b700fa75d363e0))
@@ -2903,8 +2903,8 @@ The releases aim at the api versions which is why there are missing versions.
 * Use to.hash for returned element ([6894024](6894024ad43931cad49efbdf006b7c66d585e32c))
 * Expose configureCompat types ([0bd235c](0bd235cea37678aba52eb1d74d43d23d1f266dc2))
 * Mark broken test as skipped ([9995abf](9995abf64cc5c69496d55308435c143d00356c1e))
-* Related task with the same namespace ([00ffe17](00ffe17eb838981bdca013a7731e9f8e2056f705))
-* Related task within the same namespace ([20a9ad2](20a9ad2c9efea59a1752bae170744f500cba9092))
+* Related ticket with the same namespace ([00ffe17](00ffe17eb838981bdca013a7731e9f8e2056f705))
+* Related ticket within the same namespace ([20a9ad2](20a9ad2c9efea59a1752bae170744f500cba9092))
 * Undefined prop subscription ([3e311e0](3e311e07cdd603d970b834fa5de6b8c926c474dd))
 * Make isButton prop optional ([3d420c3](3d420c37708ae3568200ccf8214dd2d120a0af37))
 * Don't try to load a language if there's none provided ([210a78b](210a78be86385b2d57a65563082e60bd11965217))
@@ -2914,10 +2914,10 @@ The releases aim at the api versions which is why there are missing versions.
 * Now correctly showing the title of predefined ranges ([6c55411](6c55411f71b1790f7144624ba651df468ab37af8))
 * Llama position ([a74fc47](a74fc473357617d49988794b211b98badf1975c7))
 * Lint ([7135288](71352888007e69b92b9d00f38bc9fca0d77d6a2c))
-* Sort tasks correctly by due date ([9e7c258](9e7c25834724d9df2c645a5dd9aafb2730747dfd))
+* Sort tickets correctly by due date ([9e7c258](9e7c25834724d9df2c645a5dd9aafb2730747dfd))
 * SetTitle import ([cbbcb7e](cbbcb7ef239c2f627c5e64ac169532ac01e25c4d))
 * Correctly send filter values ([eeee1c8](eeee1c842ab2a0c4ec5d63208f36021c342ec177))
-* Related tasks add button and task dates in read only view (#1268) ([581b2cb](581b2cb4ab211ee1added752eba6138dd9ca6b61))
+* Related tickets add button and ticket dates in read only view (#1268) ([581b2cb](581b2cb4ab211ee1added752eba6138dd9ca6b61))
 * Lint ([aac777e](aac777e2864184d97fe4e26cd324a729927e8e8c))
 * Styling ([a22792a](a22792a4b4d54ff02c6f6ed2efb668bc30fe161a))
 * Don't reset flatpickr date ([4ac7d6b](4ac7d6b9df9b9135aec6140711ad44f74fc9e53b))
@@ -2929,22 +2929,22 @@ The releases aim at the api versions which is why there are missing versions.
 * Use BaseButton in MenuButton and fix computed (#1532) ([d57c9af](d57c9af3329cad3ca7e5f12476eaa486f8adf5ee))
 * Property spelling ([17dc276](17dc27697131cbdd7b633ab948903626d521219c))
 * Replace slugify in deploy-preview-netlify with simple regex solution (#1543) ([28af46b](28af46bcd35cf90de4ce8f44a1a2588798b70627))
-* Direct store manipulation in tasks (#1534) ([c419062](c419062e49b53edceda1ccb07ed226d4b92180ec))
+* Direct store manipulation in tickets (#1534) ([c419062](c419062e49b53edceda1ccb07ed226d4b92180ec))
 * Lint ([622f08f](622f08fb1bb8faf1050111fc400e283384114f14))
 * Popup not really hidden when hidden ([c7943ef](c7943ef8238bca266eabc80d4b9a41ce991d3e28))
 * Modal not scrolling content when open ([da162d5](da162d5652ab5153742edf8130ecdca8817a9cc6))
 * Api config domain name contains the current domain instead of the provided one (#1581) ([bdb53ec](bdb53ec8eef362e1bb805810556e30d38658a0b8))
-* Don't try to sort tasks when none were returned ([8cdcfaf](8cdcfaf071544a17a9be9a0dcc11d51380873f40))
+* Don't try to sort tickets when none were returned ([8cdcfaf](8cdcfaf071544a17a9be9a0dcc11d51380873f40))
 * Don't try to filter notifications if there are none ([731506f](731506fab756ea8739b378485f94810799a774d5))
 * Don't try to validate nonexisting fields ([b83cec2](b83cec2f0ec3b3a42e8488d1c90de22a5bd95a50))
 * Don't fire close event multiple times ([9a55482](9a554826819bda40a7620a1952c2a5f4218c7697))
-* Removing a label from a task ([1256c37](1256c37b69b3b0c1f12ccb858f8e98fdaff431a0))
+* Removing a label from a ticket ([1256c37](1256c37b69b3b0c1f12ccb858f8e98fdaff431a0))
 * Hide "title required" error after entering text ([45c0529](45c05296a6a95a16cbbf1404107cbd16b6b8cd34))
-* Update page title when changing the task title ([7b62a08](7b62a0895d3f9dad1370d323914bd7720c8b7b7d))
-* Undo task done from list view ([051dd98](051dd98ff7f530a4132bd97abb858e3b636e17dd))
-* Missing app padding when opening the task detail modal ([6d0cbc5](6d0cbc51f6920c1e8d0e0ac0cc4c552f3648d040))
+* Update page title when changing the ticket title ([7b62a08](7b62a0895d3f9dad1370d323914bd7720c8b7b7d))
+* Undo ticket done from list view ([051dd98](051dd98ff7f530a4132bd97abb858e3b636e17dd))
+* Missing app padding when opening the ticket detail modal ([6d0cbc5](6d0cbc51f6920c1e8d0e0ac0cc4c552f3648d040))
 * Don't always show a scrollbar ([74ab197](74ab197dc61cca5e27f3951eaaa79182345e2211))
-* Pop sound not saved and played when marking tasks done ([c06cc6a](c06cc6ad7aec3f91eb8fdbe9dc621a5b4577b6aa))
+* Pop sound not saved and played when marking tickets done ([c06cc6a](c06cc6ad7aec3f91eb8fdbe9dc621a5b4577b6aa))
 * Kanban board layout on mobile ([a23b4a9](a23b4a96ee25557ef8cc984cf8f716de47b72dd9))
 * "invalid date" error when trying to set a date and none was set before ([b144802](b144802203dd23bd5024da50cee4f27bbfe1b5d7))
 * Don't rotate kanban cards while dragging ([7f2189b](7f2189b45552da08c742bb9ef798b57533581d52))
@@ -2953,9 +2953,9 @@ The releases aim at the api versions which is why there are missing versions.
 * Modal close icon color in light mode on mobile ([63e04f8](63e04f874af268466b5b6aace8545c2130698ac9))
 * Mobile menu backdrop ([d7b1d7d](d7b1d7da7f826f8dd25d21b3004c6a65eccb337d))
 * Multiselect search results text color ([8f65031](8f650316dcaf4b481ffeb432e4509a744ac3d076))
-* Related done tasks strikethrough ([87ac22b](87ac22b44829b29ca3b698ed7c5dc0d096ec745e))
-* Load the list tasks only after the list itself was loaded (#1251) ([7f56a35](7f56a3537cced373e88e9320398e5a604023953d))
-* Add task input layout on mobile (#1615) ([3639498](3639498b3f7d99270df285b689d924b37a4f50e5))
+* Related done tickets strikethrough ([87ac22b](87ac22b44829b29ca3b698ed7c5dc0d096ec745e))
+* Load the list tickets only after the list itself was loaded (#1251) ([7f56a35](7f56a3537cced373e88e9320398e5a604023953d))
+* Add ticket input layout on mobile (#1615) ([3639498](3639498b3f7d99270df285b689d924b37a4f50e5))
 * Make sure a list background is set in store when adding one ([42c0fc6](42c0fc61854de6bb8fb3190ff5811057caa7f745))
 * Setting the last viewed list after navigating away from it ([b7a976a](b7a976a9cf5329ec35f418c11d1997edc72d5b26))
 * Lint ([a055a3e](a055a3ea52488287377920aba530eda9de15d3dc))
@@ -2971,7 +2971,7 @@ The releases aim at the api versions which is why there are missing versions.
 * CaldavToken model typehints ([58b0397](58b0397cec5b287d7a369228bb748eb45873c200))
 * Menu on mobile devices ([010eca1](010eca1d0cb7f38474b5a26ca5e856d4b5a7aab4))
 * Properly set list backgrounds when switching between lists ([b289754](b2897545e4dc26837f0f08a549cc195feac4f3c3))
-* Reset all tasks before loading new ones ([480bfbc](480bfbceeff3ea682d26bb719fc17195172beaf3))
+* Reset all tickets before loading new ones ([480bfbc](480bfbceeff3ea682d26bb719fc17195172beaf3))
 * Resetting the list when changing from a list view to a non-list view ([1eb19f8](1eb19f87645e60cae83dfe7b155718490d0ec37b))
 * Rename caldavToken to ts (#1814) ([e3483b1](e3483b1a5a5658dd52a4c9534ca35ab9c0f533b4))
 * Remove obsolete watchEffect (#1795) ([9c24380](9c2438026b91fb84b0d3e3f4f4c476b5769b827f))
@@ -2982,42 +2982,42 @@ The releases aim at the api versions which is why there are missing versions.
 * Update nvm node version (#1856) ([2083a52](2083a52a56b0f5214e2f89d6fe135bc5da8aa0c9))
 * Subscription works correctly again ([89c81ae](89c81ae854bc6de83619e9f0aaf5774aeaa3ab97))
 * Update notification spacing ([49946b2](49946b27662ed30ab0556c901c6bc91e4e6396f1))
-* New task input focus ([24701a1](24701a17f5cc8f656bc3f0ede7aa3a5ff5cca888))
-* Progress bar alignment in task list ([fbcf587](fbcf587e938f1d990f74669889e548875e0a537c))
+* New ticket input focus ([24701a1](24701a17f5cc8f656bc3f0ede7aa3a5ff5cca888))
+* Progress bar alignment in ticket list ([fbcf587](fbcf587e938f1d990f74669889e548875e0a537c))
 * Date filters are now correctly converted ([87d4ced](87d4ceddb8a033f89f9764256f0d39e6da25fc3e))
 * Actually deleting the list now works ([b40d6f7](b40d6f783c013c0d15bcfec656942947393be4fc))
 * Remove user from team ([86efe9f](86efe9fd23978d9af2c7bbd1198c9d74b8bedda2))
 * Dark mode for user and team settings ([ed85557](ed85557cf3031184a6bb9176c1371b2ac17723dc))
 * List dropdown menu item hover background color ([8846b2f](8846b2f8625ec700fb0dd9e2a8e17cae7754d0f7))
-* Favorite task list spacing in menu ([24aca5c](24aca5cfa687868dae6ff68367d4bb5231cae436))
+* Favorite ticket list spacing in menu ([24aca5c](24aca5cfa687868dae6ff68367d4bb5231cae436))
 * Spacing between username and notification ([ce3f285](ce3f285224595f49e02750d620676c7af80cd6eb))
 * List hover background in dark mode ([2dba9e6](2dba9e6e571b3870ff5d39896aa8a971f2ed5403))
 * Tooltip color in dark mode ([1a98305](1a983059697b26b45e23e6835aa9665cbc242718))
 * Filter button alignments and backgrounds for link shares ([c2694dc](c2694dc08907d2e20eea90dd97d829e8dfbfb65b))
 * List views not switchable on link share mobile ([21a8298](21a8298a968fe95432de0d13142c23b9e91d4baf))
-* List title not set as page title after closing a task popup ([a38bd7e](a38bd7e971f3e1d4125d28dc99a702932b1f6958))
+* List title not set as page title after closing a ticket popup ([a38bd7e](a38bd7e971f3e1d4125d28dc99a702932b1f6958))
 * Use a new notification service on every poll to make sure it uses a non-expired token ([3e7f598](3e7f598ee8858b201f7c4492e2fb3aa78ba782ea))
 * Remove workarounds to properly overlay the top menu bar over everything else ([4b0d491](4b0d491359d2c5241742e86d83e3a1e6a6b2de41))
 * Active color for editor buttons ([f1c9887](f1c98872437bc78057c78c420324db058ce93a8d))
 * Lint ([1d9665f](1d9665fb8473b8483646187833d494c1e7688b88))
 * Import in PasswordReset (#1923) ([4b6015d](4b6015da99ab7225774ca567b00cadc3d89ed343))
 * Allow clicking on confirm for a date without requiring to click on another input field ([138b067](138b06752f8221c1ebae89e318ef36734662efbc))
-* Direct state mutation when adding another reminder to a task ([44dc898](44dc8983c8474a617dec62fafa0722fabfb5e397))
+* Direct state mutation when adding another reminder to a ticket ([44dc898](44dc8983c8474a617dec62fafa0722fabfb5e397))
 * User menu not properly positioned on mobile ([90bb800](90bb80034693408bb950c10439963ec82aca87a1))
 * Update banner spacing ([e3373d2](e3373d2e4e76a6576520986853d07dceccac7209))
 * Navbar user dropdown spacing on mobile ([fee2fe7](fee2fe76ce1202bd95ffbf84d07f96937bbbfe88))
 * Very long words overflowing in descriptions and comments ([9936d36](9936d3683ec69675fbf4169419667090581d5243))
 * Throw error messages in dev mode (#1968) ([2359678](235967844a8be2e3fa12157eecac97967e407bee))
 * Disabled attribute fallback (#1984) ([96fce73](96fce73192bb49bae50a2d34cb377c9779998396))
-* Problem with newTaskInput ref (#1986) ([829eed0](829eed0b9f8c42096eb47a5f0656eef60e28a8ca))
+* Problem with newTicketInput ref (#1986) ([829eed0](829eed0b9f8c42096eb47a5f0656eef60e28a8ca))
 * RepeatAfter initial modelValue ([72925fb](72925fb93837f580eec178a76cba4cb43e9b200b))
 * Button prop type (#1966) ([f91424f](f91424f693bfe988fa6960c5d720a177f58d6c08))
 * Watcher in listSearch (#1992) ([b4aa650](b4aa65018cfb891c2e6fe35a75060558b701b04a))
 * Quick actions not properly styled ([e1e410b](e1e410b50b4f4aa98992cae446151be5c347923e))
 * Replace vue.draggable.next with zhyswan-draggable ([1569042](156904247124ddd7890f77bccef0a7d87189a45e))
 * New label text color in dark mode ([cadcaa9](cadcaa966f27eeb469d3a41b335a386718362a66))
-* Properly reference task input textarea from parent component ([745d466](745d4660d80c6eb00d682f70a283d1cebd8cba94))
-* Rely on api to properly sort tasks on home page (#1997) ([efed128](efed128f0325ae18342a0dd64913dc51b5ccec91))
+* Properly reference ticket input textarea from parent component ([745d466](745d4660d80c6eb00d682f70a283d1cebd8cba94))
+* Rely on api to properly sort tickets on home page (#1997) ([efed128](efed128f0325ae18342a0dd64913dc51b5ccec91))
 * Sed replacement of SENTRY_DSN (#2036) ([d308d66](d308d665bdb11ac52726bccb6698b3e7ab989102))
 * Top header still in foreground when menu is open ([a2c0696](a2c06967539ab2ae8534aaba942c07a8cca18dbd))
 * Pride logo rounded corners on mobile ([9716517](9716517ffa8a60f1627131ca92b07c02aa18d03f))
@@ -3025,11 +3025,11 @@ The releases aim at the api versions which is why there are missing versions.
 * Show a proper error message when no list or default list was specified ([9bbc1bf](9bbc1bf9396354042d9a67581d0ed83edf9b3694))
 * Don't try to load the namespace again when navigating away from the settings page ([aadf75c](aadf75c7bffc3ffc5367d7a126905b7a3f8b4a1c))
 * Capitalize all priorities ([f2f5f90](f2f5f90adc655d0be196854165f1bba31650154b))
-* Task default color should be set and evaluated properly ([37c3656](37c36560fb4f92567bb0117c0128f3ab3cd7de4c))
+* Ticket default color should be set and evaluated properly ([37c3656](37c36560fb4f92567bb0117c0128f3ab3cd7de4c))
 * Setting user settings in cypress tests ([9d0415e](9d0415e24c266e0f22cfa66301cf7d9868008802))
 * Opening the list share dialog hangs everything ([978cb97](978cb9769ed1360112347739b730b270ccee1e32))
 * Sharing lists and namespaces ([fab58a2](fab58a2e6d8fa722fab7c16256693e85ce86460c))
-* Properly define focus expose for new task input field ([e0864fa](e0864fab3eb7807b52eb0b0102b5ca5ef42366d1))
+* Properly define focus expose for new ticket input field ([e0864fa](e0864fab3eb7807b52eb0b0102b5ca5ef42366d1))
 * Archiving a list ([2b8a786](2b8a7868254db5fd739d6f0ec62e67ee802d8429))
 * Fix import type ([d064f0a](d064f0acc099311dae63db86dbea0a1f6e247864))
 * Fix linting ([5835848](58358481bcab645087135f32bf1c00adaf52cd3a))
@@ -3038,14 +3038,14 @@ The releases aim at the api versions which is why there are missing versions.
 * Cypress plugins ([c6d214b](c6d214b9ebb469a0636c86c5b5b62dc335ac53c7))
 * Button styling ([02f985d](02f985d8a3627f5536dfe0c88e2c97c0aaea8701))
 * Add ButtonLink component ([12544c5](12544c52ca55e6ada6d0fc3b5c1fab4dfce1a9ef))
-* Setting a label on a task fails if the kanban view is open in the background ([990639d](990639dd24918e3dca3163401aee70cb97fb5bdb))
+* Setting a label on a ticket fails if the kanban view is open in the background ([990639d](990639dd24918e3dca3163401aee70cb97fb5bdb))
 * Make sure weekday parsing in quick add magic ignores the casing ([dff5d84](dff5d84ebbe8ac1f623bd985c47a9d5b45bf4037))
 * Pass modal bindings to teleport target (#2109) ([6e54929](6e549291041c78ab81a3b5b6a738bdf64588841d))
 * Datepicker button color and spacing for overdue dates ([ab7bf7d](ab7bf7d8f927e52ef38ccdbd43bc2d603b1bc416))
 * Expose focus function for BaseButton ([cc07933](cc079336a8322f310de50e79337537024d01289b))
-* Add a task relation with enter when only one search result is available ([e8705c6](e8705c66dde0f67c3ac570fc4155d17e462e6c9e))
-* Task sorting in table ([4a8b7a7](4a8b7a726a06d2b3d40e7f7d1c0c650992963c3a))
-* Task sorting by position in list view ([99a5afc](99a5afc817c65aa53dcafd5b5491ef9fb6202b3a))
+* Add a ticket relation with enter when only one search result is available ([e8705c6](e8705c66dde0f67c3ac570fc4155d17e462e6c9e))
+* Ticket sorting in table ([4a8b7a7](4a8b7a726a06d2b3d40e7f7d1c0c650992963c3a))
+* Ticket sorting by position in list view ([99a5afc](99a5afc817c65aa53dcafd5b5491ef9fb6202b3a))
 * Make sure saved filter data is correctly populated when editing a filter ([a4c3939](a4c3939fb66a25e4e2b50098283378735f7585b2))
 * Upgrade packages for vite 3.0 ([d96ea38](d96ea384dce1f282722e37161a1767a090def812))
 * Datepicker confirm button overflow ([9fd2f4e](9fd2f4ea5caad1a307a6886379f029a83ad0aa6c))
@@ -3056,7 +3056,7 @@ The releases aim at the api versions which is why there are missing versions.
 * Quick actions arrow key navigation in dark mode ([f5bb697](f5bb6970322f825faf64841c97539c6a324ca8d4))
 * Pagination on table view should not open the list view ([a4d3caf](a4d3cafdf121f9261e12b390072ff9acfd1157e1))
 * Properly update state when duplicating a list ([e7de930](e7de930129c51ae5d68f915d8132543366aa5554))
-* Don't allow marking a task as done in a read-only list ([175fb02](175fb02629f66887f4ede582e03fe520b1783b26))
+* Don't allow marking a ticket as done in a read-only list ([175fb02](175fb02629f66887f4ede582e03fe520b1783b26))
 * Lint ([8b0e88b](8b0e88b57435dfa0173910104c484986ce58b4e6))
 * Vuex state mutation error when moving a kanban bucket ([9ddb55a](9ddb55a5efa8851427b71aff6f478e695bea1687))
 * Logo spacing for link shares ([3becf87](3becf8738b6b6eeb040593c3d05005c8e50baa64))
@@ -3064,11 +3064,11 @@ The releases aim at the api versions which is why there are missing versions.
 * Don't allow negative repeat amounts ([71c8540](71c8540c74f8448a2fddb0791e28b22c76a6d4b6))
 * Don't try to load lists after logging out ([4c560f1](4c560f1a031c21a3e735bdbad061b284a03b6618))
 * General user settings empty when loading the settings page ([ff48178](ff48178051c4726093751bc3a2317e836ea8b99c))
-* Transition error when deleting a task ([56147dc](56147dc9fbed5680a06de200dbd9111d92b5cf6f))
+* Transition error when deleting a ticket ([56147dc](56147dc9fbed5680a06de200dbd9111d92b5cf6f))
 * Progress bar color in dark mode ([8b30726](8b3072672a795163acfe4b2b5065c4f59ca0dd1c))
 * Default label color in dark mode ([31480ea](31480eae72cb936226aba3454f55a672d87059cb))
 * Properly parse dates or null ([e82a83c](e82a83c8cf5e8721f80bb426c3dfdd9549e09a88))
-* Don't replace the last edited task with the one currently editing ([ad7ed86](ad7ed86d36a9385149ea75eefa8b34f643050345))
+* Don't replace the last edited ticket with the one currently editing ([ad7ed86](ad7ed86d36a9385149ea75eefa8b34f643050345))
 
 
 ### Dependencies
@@ -4133,7 +4133,7 @@ The releases aim at the api versions which is why there are missing versions.
 * *(ci)* Remove vue3 branch trigger
 * *(ci)* Update translations only on cron schedule
 * *(docker)* Show what api url the container is using on startup
-* *(kanban)* Show loading indicators when handling tasks
+* *(kanban)* Show loading indicators when handling tickets
 * *(natural language)* Make natural language prefixes configurable (#795)
 * *(quick actions)* Select the item when only one result is available
 * *(shares)* Filter out users or teams a list is already shared with
@@ -4142,7 +4142,7 @@ The releases aim at the api versions which is why there are missing versions.
 * Import bulma utilities global (#718) ([0ed3cf2](0ed3cf25538d6f9546db0adf9b02bce9fd867329))
 * Simplify heading blur logic (#727) ([dae441a](dae441a37312c633fdf1304c6f6c0fdc84f1b0d3))
 * Use store getters to check auth (#731) ([0295113](0295113f5064f43bbd3a66794b9f723d41bb0dc0))
-* Feat simplify taskList mixin (#728) ([50c1a2e](50c1a2e4d59aeedc4a9f362210a0ed6cf5da1c4e))
+* Feat simplify ticketList mixin (#728) ([50c1a2e](50c1a2e4d59aeedc4a9f362210a0ed6cf5da1c4e))
 * Close modals with esc key (#741) ([728dfc5](728dfc52e5fc9b34a3529f06a46d45ea6580cd75))
 * Move fontawesome icons import to dedicated file (#742) ([9122a18](9122a184d6bfaa48b25cc3cfedb91d1eb3198021))
 * Move pagination to dedicated component (#760) ([7719ef1](7719ef1bef149d537648544612aa002c95a352d6))
@@ -4152,15 +4152,15 @@ The releases aim at the api versions which is why there are missing versions.
 * Update to new slot syntax ([4454e6c](4454e6cf2234f5de69fc52972994cb2a1d763b51))
 * Formatting ([0da7a46](0da7a46612cb0b8cb227dc3e7f7356d367d2750a))
 * Move from life cycle to data or watcher ([f51371b](f51371bbe0c3daf4de7bc9f987c9094bada2adcf))
-* Move unique functions from taskList to List ([fe27a43](fe27a432c76e3fb1262819c39e0df28f936bd18c))
+* Move unique functions from ticketList to List ([fe27a43](fe27a432c76e3fb1262819c39e0df28f936bd18c))
 * Define node version in .nvmrc file (#789) ([c551bf5](c551bf5836af5da610e5342fa86aac51f39a9b7c))
 * Add types for vite (#790) ([e997854](e9978548d8cded485061fd4d191beee7d014cecb))
-* Don't try to load task comments if they are disabled ([e918b82](e918b82cfa7dbf5d645a5da6542a89b19d5bba46))
+* Don't try to load ticket comments if they are disabled ([e918b82](e918b82cfa7dbf5d645a5da6542a89b19d5bba46))
 * Add example configuration for vscode with volor (#791) ([7579222](7579222bb049a71c114e44e42f815037a681537f))
-* Allow quickly creating multiple tasks at once with multiline input (#796) ([442e6b1](442e6b12e00a71efd876db191d1c74fe2cd9c975))
+* Allow quickly creating multiple tickets at once with multiline input (#796) ([442e6b1](442e6b12e00a71efd876db191d1c74fe2cd9c975))
 * Make checklists work with '-' instead of '*' ([e17116d](e17116dac15aa720de2181710da1ede54a0869ae))
 * Don't show bullet points of checklists ([2691a84](2691a846108c28f407eae0d1ed792ef4ea76091d))
-* Task checklist improvements (#797) ([96523f1](96523f1fbf5f6f9eee8b9ea481bcf24265e41292))
+* Ticket checklist improvements (#797) ([96523f1](96523f1fbf5f6f9eee8b9ea481bcf24265e41292))
 * Native color picker instead of verte ([4ee7a8b](4ee7a8bac6a55b09e0a800815411c5d75a3ddc56))
 * Add vue3 in compat mode ([78a5096](78a5096e0d5769dc168f676388eb09955e6deb62))
 * Use new async component definition ([421ff9a](421ff9a1886b1f7e35cedbc1567e61a373d8b0dd))
@@ -4171,15 +4171,15 @@ The releases aim at the api versions which is why there are missing versions.
 * Use vue-i18n 9 for vue3 ([7c3c294](7c3c2945f82af77672b0d2472dfab766379070f6))
 * Upgrade to packages for vue 3 ([e779681](e779681905daa23d963da9e99829a66125a07d59))
 * Forked vue-easymde ([a745966](a74596698448746de633b87fca0dc915decd181a))
-* Remove createTask mixin ([672d63f](672d63fbed88c9130669b0f1582eae30286d0989))
+* Remove createTicket mixin ([672d63f](672d63fbed88c9130669b0f1582eae30286d0989))
 * Always use index for buckets ([8d88b37](8d88b3792dfd73343e3eda4196ca199ffdbf24f3))
 * Simplify filter-popup ([15640e9](15640e98ec0495c0a743da0d64dbeaaa1adae79c))
-* Watch taskId instead of whole route ([6b35810](6b358107b62f26367d697d87a7bc7eea318c5751))
+* Watch ticketId instead of whole route ([6b35810](6b358107b62f26367d697d87a7bc7eea318c5751))
 * Fix some Kanban errors with vue3 ([7bb1b1b](7bb1b1b769be50a9f5ce3252864fded665b63bbc))
-* Watch taskId instead of whole route (#812) ([64abb1c](64abb1ce379c3400357cf0bbb7595cf5682f2e11))
+* Watch ticketId instead of whole route (#812) ([64abb1c](64abb1ce379c3400357cf0bbb7595cf5682f2e11))
 * Compress media files (#818) ([b59b5de](b59b5def57e93f9ad68b768dedffe388926ba3b4))
 * Show checklist summary on kanban cards ([99fb78d](99fb78dbd4201f8bf522fa96a74e95c0752ca0b2))
-* Hide priority label for done tasks (#825) ([7e1a7f3](7e1a7f3f19f91f5c41f7c3be8c834417ca55ef60))
+* Hide priority label for done tickets (#825) ([7e1a7f3](7e1a7f3f19f91f5c41f7c3be8c834417ca55ef60))
 * Remove lodash dependency (#743) ([faa2daa](faa2daa87627abfe679b3714650efa9db1308466))
 * Add legacy build ([17d7910](17d791027ccf0cc3a08a54f3a677168c4960569c))
 * Improve kanban implementation ([d66ad12](d66ad12f5c7a9d82e912fbd598745fc0e890d664))
@@ -4192,7 +4192,7 @@ The releases aim at the api versions which is why there are missing versions.
 * Don't rethrow same error and handle errors globally ([3b940cb](3b940cb56c2e29f83b5b329dea45f6059be7ca48))
 * Use async / await where it makes sense ([bb94c1b](bb94c1ba3afbed2b9acf7d8595e3c7aaf620f608))
 * Use computed for namespace title ([12a3c23](12a3c238b8ff3ec56d170698fbef07e23821d1be))
-* Don't update the bucket after updating task position ([cc32ca2](cc32ca244c89f7baf1679343f08216f4224fd3ae))
+* Don't update the bucket after updating ticket position ([cc32ca2](cc32ca244c89f7baf1679343f08216f4224fd3ae))
 * Feature/vue3-make-workbox-debug-configurable (#862) ([dd0e04b](dd0e04b10621ee2a08c479f4fe35aa190839ba9b))
 * Keep errorMessage local (#865) ([0a1d008](0a1d0084e21d19acca0afa779aea3c8886242e47))
 * Throw errors (#867) ([a70b922](a70b92253a53407a26f5673af8f9edb5b6be80a3))
@@ -4219,9 +4219,9 @@ The releases aim at the api versions which is why there are missing versions.
 * Merge reminders.scss with component styles ([3701867](370186726a6cabddea70fee82f6736ef721cc094))
 * Merge switch-view.scss with component styles ([55bed2e](55bed2e5e8d1529fa0e9527b84561dd6ce753789))
 * Merge table-view.scss with component styles ([f7c7ea5](f7c7ea50eb6d4302bdfb3913369b2fd12c64c1b3))
-* Moved most task.scss styles to the TaskDetailView.vue component ([c9e23cd](c9e23cdd29c2ba753cc56f7ce22039d1c2165f2c))
-* Merge taskRelations.scss with component styles ([e0fd5f8](e0fd5f8fe0e8579d8c969feb770df91ab60ee232))
-* Divide most tasks.scss styles into components ([14dd49e](14dd49e4b0ce5120c00a50c0ef2109211e59cc75))
+* Moved most ticket.scss styles to the TicketDetailView.vue component ([c9e23cd](c9e23cdd29c2ba753cc56f7ce22039d1c2165f2c))
+* Merge ticketRelations.scss with component styles ([e0fd5f8](e0fd5f8fe0e8579d8c969feb770df91ab60ee232))
+* Divide most tickets.scss styles into components ([14dd49e](14dd49e4b0ce5120c00a50c0ef2109211e59cc75))
 * Merge teams.scss with component styles ([4d2c27e](4d2c27e74e957b9c2efc76dc2156d5d42731952d))
 * Moved some background.scss styles to the contentLinkShare.vue component ([2aecf32](2aecf3245b70055a2051b720533dc9cdd1678a71))
 * Divide most content.scss styles into components ([3e45678](3e456782dfbff6d1a64b05f7dbffabc5fdb02bc3))
@@ -4232,7 +4232,7 @@ The releases aim at the api versions which is why there are missing versions.
 * Add FIXME comments ([4f8cce0](4f8cce0f4597aa884445a9ff8499baf2a9760de7))
 * Move some form.scss styles to button.vue ([19a4b17](19a4b17004a71902aba27b419227cc56a720c534))
 * Add Done component ([c6b24dd](c6b24dd8f146ae6f9e0e10aafa55fd921e188e2a))
-* Add close task popup link (#880) ([877b243](877b243c6980916c468588e23931d39e2db65b6e))
+* Add close ticket popup link (#880) ([877b243](877b243c6980916c468588e23931d39e2db65b6e))
 * Add vietnamese and italian languages ([48224e2](48224e28b8fbc8f485697346ab220955698e8851))
 * Improve icons (#903) ([3bd9b02](3bd9b02768c5a64959f77d77e51b1a5783a39d48))
 * Add sentry (#879) ([1774fdc](1774fdc604d823863603ee48b71f109f03a68d21))
@@ -4241,21 +4241,21 @@ The releases aim at the api versions which is why there are missing versions.
 * Allow openid users to export their data without a password (#918) ([5b406b0](5b406b0172118317c0c89823e93fabce57848698))
 * Add releases to sentry (#919) ([1873c74](1873c747761573d26107a79c26a7e476968a75d2))
 * Disable password settings for users authenticated with third party auth (#921) ([ecb5be4](ecb5be4b1757661f352993e464b3736dfd5178c2))
-* Show indicator on a repeating task (#925) ([d8d4803](d8d4803e2d907e634d82e425325f601fb46ff268))
-* Use script setup for ShowTasksinRange.vue (#931) ([108e7af](108e7af57847c4c96ac53f50d6610b4311d53820))
+* Show indicator on a repeating ticket (#925) ([d8d4803](d8d4803e2d907e634d82e425325f601fb46ff268))
+* Use script setup for ShowTicketsinRange.vue (#931) ([108e7af](108e7af57847c4c96ac53f50d6610b4311d53820))
 * Add vue-tsc (#949) ([e23f3c2](e23f3c2570ce002818f364a3b6b016fd755e5391))
 * Allow selecting multiple labels at once (#945) ([9b7882d](9b7882de7a911627b258b773962a163822a9f48a))
 * #947 remove reset color button if no color set (#957) ([8f43619](8f43619f7365dbb5b08d1e191acc3c7692105fef))
 * Add .editorconfig for scss and css files (#970) ([1cef4f6](1cef4f6e0b9c5191ccc39707f1b576537a887818))
 * Add preview deploys with netlify (#972) ([e49fd16](e49fd16a3acd5cbfd430fbf54575e43a05f7adc3))
 * Properly return 404 when the file does not exist (#966) ([052cd36](052cd36085c8be09c7d5d24f180f35f2e2817e6c))
-* Wrap edit-task with card (#948) ([8e6e52b](8e6e52bf02c66a8159223b2c7281ec726bc04e1f))
+* Wrap edit-ticket with card (#948) ([8e6e52b](8e6e52bf02c66a8159223b2c7281ec726bc04e1f))
 * Add vite-svg-loader and add Logo component (#971) ([30cc89f](30cc89fe25dbea5385847cec03961a8d1c39a276))
 * Remove ssl generation from docker image ([73651ef](73651ef964af57e717d6449fb7d5937028539c58))
 * Add button to clear active filters (#924) ([31f0c38](31f0c384ac3a45b242464b2a8bd8424ef8cbdfc7))
 * Defer everything until the api config is loaded (#926) ([0a2d5ef](0a2d5ef8200379f2fba401c7a024409c68c6e840))
 * Search in quick actions (#943) ([0fe4338](0fe433891ad5c3f8e5ae99f5e310bea34865e6c4))
-* Show namespace of related tasks if they are different than the current one (#923) ([db605e0](db605e0d219605f86c66dab70186a7d053f44c3e))
+* Show namespace of related tickets if they are different than the current one (#923) ([db605e0](db605e0d219605f86c66dab70186a7d053f44c3e))
 * Add v-shortcut directive for keyboard shortcuts (#942) ([feea191](feea191ecf68fb22e466466a516254513051fd7e))
 * Use script setup for filter views (#951) ([e63fd58](e63fd587c81fd8fc2596fd097a1bf613480233f2))
 * Re-style the keyboard shortcuts menu (#996) ([fcadbc3](fcadbc352b5fccd282f3e083479f3a8ff5fc5c13))
@@ -4302,33 +4302,33 @@ The releases aim at the api versions which is why there are missing versions.
 * Convert to composable useDateTimeSalutation ([cb37fd7](cb37fd773d9163a772c6ad1f84e6641334cf75f3))
 * Create BaseButton component (#1123) ([cdbd1c2](cdbd1c2ac47d2c74585175f9fae2fc940347fb81))
 * Implement modals with vue router 4 ([5a0c0ef](5a0c0eff9f0bb822a597164c2b87da7480ce4498))
-* Make taskList a composable ([281c922](281c922de1ea931fbbfa4b7db0a5c97aa4498f0d))
+* Make ticketList a composable ([281c922](281c922de1ea931fbbfa4b7db0a5c97aa4498f0d))
 * Unify modal view ([c70211a](c70211ad32e51659c542d5a8f6333a5cd701decd))
 * Mount list views as route-views ([7eed062](7eed0628d0bd9846950ff025dc647bd7e6dc6523))
 * Save current list view just once ([29a9335](29a93358446dbf293f3c08e2f2857bec4e5fc9d7))
 * Review changes ([2db820d](2db820d926fbfd00ba5ff0c68fec243020db2620))
 * Provide listId prop via router ([5916a44](5916a44724ca237daf13e6ac396f27451bfb5887))
 * Run vue-tsc in ci (#1295) ([9b85817](9b85817ddba50a5641a78fa0cce14610b63ebfe8))
-* Changed green "Done" button to read "Mark task done" (#1340) ([044f2b9](044f2b927dba715024d2946bba2a1a7e6433a68d))
+* Changed green "Done" button to read "Mark ticket done" (#1340) ([044f2b9](044f2b927dba715024d2946bba2a1a7e6433a68d))
 * Move lists between namespaces (#1430) ([c98ab42](c98ab42e7560eef9df04280dd3904c39272c3628))
 * Make subscription a BaseButton ([187e62a](187e62a7ec504257af03eee732eb63b6ba6a7d5c))
 * Improve Sort component ([8937b42](8937b423219bc450775b752ccec7e9957f2690c0))
 * Use es2022 for @typescript-eslint/parser ([a325e4b](a325e4b721ddee156ae6c7ca9dca414b36f3fdaa))
 * Add cypress dashboard record (#1462) ([c21f236](c21f2362498f6e01c3cf6a37e5e5bedd7871adde))
-* Don't open task detail in modal for list and table view ([de626ea](de626eab31e092ad9364876996575071260e705d))
-* Merge TaskDetailViewModal with modal ([6827390](6827390b77ae6e186e7b0163651c19ca9a247d2f))
+* Don't open ticket detail in modal for list and table view ([de626ea](de626eab31e092ad9364876996575071260e705d))
+* Merge TicketDetailViewModal with modal ([6827390](6827390b77ae6e186e7b0163651c19ca9a247d2f))
 * Implement modals with vue router 4 (#816) ([a57676b](a57676bf546dc866010c1f33db97c427fa6b44c7))
 * Add slot for trigger button in <datepicker-with-range> component ([c41397f](c41397f5dbcbfae3b8bc718e093c87e2dfaa8dcc))
-* Move logic of ShowTasksInRange component to ShowTasks ([43e8335](43e83350bd3e98960fbbfa695c956893661f148c))
+* Move logic of ShowTicketsInRange component to ShowTickets ([43e8335](43e83350bd3e98960fbbfa695c956893661f148c))
 * Use object and loop to set date options ([32bdf16](32bdf168920c09cb2fbb6008cb4c10040094967a))
 * Move everything to fancy date math ranges ([6667df5](6667df5f1fa525ca46c008cbed11206604f597fc))
-* Make sure showTasks can handle dynamic dates ([dabe87a](dabe87af4b2a4c3cc198e8b805e45e93ffae6b11))
+* Make sure showTickets can handle dynamic dates ([dabe87a](dabe87af4b2a4c3cc198e8b805e45e93ffae6b11))
 * Add two inputs to toggle flatpickr ([8d5bfbe](8d5bfbe828f55688c430200742b42d1af7c274fb))
 * Make sure date ranges work with date picker and vice-versa ([1e46849](1e46849c784907fd3eff8f49b98027f26b529584))
 * Add explanation of how date math works ([e7fa1d3](e7fa1d3383d19daca68c30ee431059f3d47f2589))
 * Add more pre-defined ranges ([0ae8a0e](0ae8a0e6ef8103731ead828e2e487e01d6a529f1))
 * Add prop to maybe show selected date ([3a12be5](3a12be505d9c28f987eb81b9436d4bbb9cb3eaaf))
-* Add date range filter to task filters ([7aa2cfc](7aa2cfc8d4bb482642b97b1388190706fcac13e6))
+* Add date range filter to ticket filters ([7aa2cfc](7aa2cfc8d4bb482642b97b1388190706fcac13e6))
 * Add remember me style login (#1339) ([3d3ccf6](3d3ccf629a19b4425ffc0e1a97fc90f8cfc4b1a4))
 * Add authenticated http factory to create an axios instance with bearer header ([59da668](59da6686d08071db7011bc928dc50c5c3a78553b))
 * Add setting for time zone to user settings ([a812793](a812793eadb83d430bc5ae70d4542d23cfeaac88))
@@ -4337,9 +4337,9 @@ The releases aim at the api versions which is why there are missing versions.
 * Add more default attributes to the rel attribute in link mode (#1491) ([2a4bf25](2a4bf25d20b308d0607672baa7ea3aff89d437a2))
 * Simplify config mutation (#1498) ([1e0607c](1e0607cb86b010603bb76947b28c01120e743930))
 * Add Polish, Dutch and Portuguese translations ([80664b6](80664b6182a939ed07aa891646c0e6764acd1009))
-* Increase task drop area size for bucket list ([69654b8](69654b823ea24c6fc1a4a8d33ac9eeccfbf2b53b))
+* Increase ticket drop area size for bucket list ([69654b8](69654b823ea24c6fc1a4a8d33ac9eeccfbf2b53b))
 * Restore styling / fix styling issues ([45e1ae6](45e1ae66d69eaff6d7ff3294211e0542009b20df))
-* Increase task drop area size for bucket list (#1512) ([cb395f3](cb395f3f69e5a364c9ecc5769da4d64bff80e9cb))
+* Increase ticket drop area size for bucket list (#1512) ([cb395f3](cb395f3f69e5a364c9ecc5769da4d64bff80e9cb))
 * Enable strictNullChecks ts setting (#1538) ([72d6701](72d67014040a5d97ffe9be314efe779db788879b))
 * Make profile picture clickable (#1531) ([eac07d3](eac07d31692dc573284d13c7d93738d1723dcf13))
 * Convert api-config to script setup and ts (#1535) ([b84fe4c](b84fe4c88ba244865d09a8e9f5e51a1fce20cb7d))
@@ -4347,12 +4347,12 @@ The releases aim at the api versions which is why there are missing versions.
 * Rename percent done to progress (#1542) ([8ea9d75](8ea9d7541f07985d9cceed995a1872fa11b33cc8))
 * Use AuthenticatedHTTPFactory for refreshToken (#1546) ([8df73c9](8df73c973bfebc1ec47b52a211ff35381ece51b8))
 * Change preview api url (#1584) ([9f5e68a](9f5e68a125e90b67dcfabba53a738bc71ecbcaa2))
-* Rotate task cards slightly while moving them between buckets ([17ba56f](17ba56f12d69b9f5a0fa9a123d3a3865367bd6ca))
+* Rotate ticket cards slightly while moving them between buckets ([17ba56f](17ba56f12d69b9f5a0fa9a123d3a3865367bd6ca))
 * Add a few new keyboard shortcuts ([f4b0e68](f4b0e683229a667f730e1c0fae7d509dc978bbcc))
 * Prevent scrolling the rest of the page when a modal is open ([574ecff](574ecff12db59a8450b8aaa5632e95b45999bcb3))
 * Use vueuse to lock scrolling ([f9b7e2f](f9b7e2fd7657c6386be84ce093e0a5768f7690b5))
 * Add date math for filters (#1342) ([9b09fad](9b09fadbd0aa0ceab2d7dd6636dd650f7e71c2b6))
-* Directly create a new task from relations when none was selected ([dfed1f4](dfed1f438a168606617d2ecef55cd83ff724201f))
+* Directly create a new ticket from relations when none was selected ([dfed1f4](dfed1f438a168606617d2ecef55cd83ff724201f))
 * Use blurHash when loading list backgrounds (#1188) ([4cff3eb](4cff3ebee138289c915d8e70e89e009f3be28fea))
 * Rename js files to ts ([15b6713](15b67136fe2419ee7a132e863297b91ca0117f0a))
 * Add lang ts to script block ([a3329f1](a3329f1b421bbfdde1b82c7feea41997ed21b304))
@@ -4371,13 +4371,13 @@ The releases aim at the api versions which is why there are missing versions.
 * Use BaseButton in PoweredByLink.vue (#1825) ([f7e4c58](f7e4c5819c7046a6379a25bcdf80f098aa7aa8e5))
 * Improve dropdown (#1788) ([e0023b1](e0023b14e8d0818d5170c5f542a76b60eb157f13))
 * Remove copy-to-clipboard (#1797) ([17a42dc](17a42dc2e7c78a84e1696c1b41229f11cec5884b))
-* Show the number of tasks we're about to remove when deleting a list ([62adf17](62adf171ecc66f930fb83f871dc345d49b3d85cb))
+* Show the number of tickets we're about to remove when deleting a list ([62adf17](62adf171ecc66f930fb83f871dc345d49b3d85cb))
 * Simplify namespace search (#1835) ([8578225](8578225982d59ad187469b1362aaf529005fdb47))
 * Move filter popup to a modal ([0007c30](0007c306726622eaccf9ba6f63434dbfb5aaabaf))
 * EditLabels script setup (#1940) ([9a4e011](9a4e0117b2e945c6561b1fc3a7360338fe90c9a1))
 * User deletion script setup (#1936) ([7682685](76826855e4668b3727b980fcf9262e61b9fdcd84))
 * User Avatar script setup (#1935) ([fe698a6](fe698a6f84364f1017ac244644bbb3aef92443ae))
-* Task reminders script setup (#1934) ([0a89e8d](0a89e8dc6bfe0eee138ff44eb3c818138dbbff37))
+* Ticket reminders script setup (#1934) ([0a89e8d](0a89e8dc6bfe0eee138ff44eb3c818138dbbff37))
 * User PasswordUpdate script setup (#1933) ([3ecd1d8](3ecd1d8db67492ed7228e47b17ec9b60586e1132))
 * EmailUpdate script setup (#1932) ([6538a35](6538a3591eeb48748617f6895f0c629cdb4cb2bc))
 * EditAssignees script setup (#1931) ([72e43b7](72e43b7bbf36f4d6e99f31ec8ddfe80bbf66ef57))
@@ -4397,16 +4397,16 @@ The releases aim at the api versions which is why there are missing versions.
 * TOTP script setup ([c1e4eba](c1e4eba7f550426e120834740f643c383c9db491))
 * Migrate script setup ([27f7541](27f7541b25cc05fabe197ea826072849037ca627))
 * Archive list script setup ([93b2482](93b2482d4c1ba37a8474f76597aea2dac139a13a))
-* Edit-task script setup ([cdf359d](cdf359da002e0300c669627f7958ced9a5239b13))
+* Edit-ticket script setup ([cdf359d](cdf359da002e0300c669627f7958ced9a5239b13))
 * ListTeams script setup ([17b77c2](17b77c25c1f4d284584004fbad8f5b1eded1e63d))
 * Improve colorIsDark helper ([297d283](297d283090058744f2ec9b9ddd2de5fae0ce4565))
 * Description script setup (#1927) ([c7f8ae2](c7f8ae256b2082783dbe30112cfbf853b401cd39))
 * Vue-easymde script setup (#1983) ([e6af477](e6af4772fbbdc51a190dbf1772b708016bb37f31))
-* Defer-task script setup (#1929) ([1d869a0](1d869a0497bdd6d8a4ce69350f829c2d470f2d76))
+* Defer-ticket script setup (#1929) ([1d869a0](1d869a0497bdd6d8a4ce69350f829c2d470f2d76))
 * LinkSharing script setup (#1977) ([ae4c73b](ae4c73b6eb4ee2a4a4f86ad4d5348f4db45288d1))
 * Remove vue3 compat mode ([53dc7d1](53dc7d12f7cab58e900aba842f99fc4236680b9e))
 * Feature/fix-vue-i18n-9.2.31 (#1994) ([5ef939a](5ef939a230f7e2adcc62fbffd56aae7b74aec565))
-* Add alt+r shortcut to bring up reminder input on task detail view ([72c123f](72c123f3f9b56b4f6dc3e216aa0ce0b3b465b567))
+* Add alt+r shortcut to bring up reminder input on ticket detail view ([72c123f](72c123f3f9b56b4f6dc3e216aa0ce0b3b465b567))
 * OpenIdAuth script setup ([d996e39](d996e39a86bb9f3aa0bdf5673176fb8ac2321bb3))
 * Add print styles ([6fc87e1](6fc87e1515c509cabd71e9de7464f21140539554))
 * Add option to configure overdue reminders email time ([31c49ae](31c49aed4be58f22692ff7e0214dba92af9e9504))
@@ -4421,13 +4421,13 @@ The releases aim at the api versions which is why there are missing versions.
 * Use inline-block for BaseButton ([9e1ec72](9e1ec72739b08ff6fbc79634c543b37b74686362))
 * Use BaseButton where easily possible ([3b9bc5b](3b9bc5b2f86f203eda408afa3f0bbccdddddde33))
 * Select a value when there is one exact match in multiselect ([6973d76](6973d76e1790808df087a29e2bd6f1dcf8d2211b))
-* Allow marking a task done from a filter ([579cff6](579cff647d0cc7dfd830784559c41a21b143614f))
+* Allow marking a ticket done from a filter ([579cff6](579cff647d0cc7dfd830784559c41a21b143614f))
 * Allow for easy reset of a repeating amount ([9cebf53](9cebf5305a4658fe2d7b4d19e2c96c5b8541b29f))
 * Add issue template ([4666087](4666087aa988b33a8b5029598f4ee4b1c1fd22e9))
 * Add more testcases for parsing weekdays ([518417c](518417c0de61573d1373cd3eb2ebd1c2d72fbe2b))
 
 
-### Miscellaneous Tasks
+### Miscellaneous Tickets
 
 * *(ci)* Temporarily disable cache
 * *(ci)* Use latest version of s3 plugin
@@ -4456,7 +4456,7 @@ The releases aim at the api versions which is why there are missing versions.
 * Remove unused method ([c1a981c](c1a981c60bba5dda6bfdecea8109f51dfcf1f2c4))
 * TRANSITION_GROUP_ROOT silence transition-group warning ([852b864](852b864ee6608a3c4051020ebdcfd416eafbcc24))
 * Remove obsolete _all.scss variables ([a0ca6bb](a0ca6bb8fb62629d5df5fd0705650fa6771c04f5))
-* Remove unneeded styles from tasks.scss ([4a61262](4a6126287a40d9540129e1ee3232465edcf58738))
+* Remove unneeded styles from tickets.scss ([4a61262](4a6126287a40d9540129e1ee3232465edcf58738))
 * Small CSS format changes ([32a0106](32a0106819f49974380087c3182ac9cc5f2be8e7))
 * Don't spread arguments (#933) ([d1ff800](d1ff800b415254922f0e25d0d65bd7265b57c89c))
 * Remove setting loading state in register component (#939) ([b34213c](b34213c30188ffa27b7fcdd48cc07c8b84d3ac96))
@@ -4471,11 +4471,11 @@ The releases aim at the api versions which is why there are missing versions.
 * Cleanup and reorganize the date selection ([7408c37](7408c37dec3c2809a3a58054dd43242409566729))
 * Use ts ([b274a79](b274a796d42bf9769b8e994893e14993417020db))
 * Cleanup old stuff ([e93be0d](e93be0d04c0ca347ee57fe8774a3e4119ab07456))
-* Move task sorting to computed ([0d6ef8f](0d6ef8f18afcbbcfa9afc72452eb00c1d3231273))
+* Move ticket sorting to computed ([0d6ef8f](0d6ef8f18afcbbcfa9afc72452eb00c1d3231273))
 * Make showNulls and showOverdue computed ([d825960](d825960836e7557ed877939420f1c6b1338546db))
 * Move datepicker popup to real popup component ([950fdce](950fdce111332e09e10fcea7be9521ce59469587))
 * Make select date button actually a button ([1648bcd](1648bcdb70e2038df43da56e5bdeb550fa15edc1))
-* Chore(addTask) improve order (#1297) ([e28f0f5](e28f0f5be439ce2cfaed7e527268189f80a6646d))
+* Chore(addTicket) improve order (#1297) ([e28f0f5](e28f0f5be439ce2cfaed7e527268189f80a6646d))
 * Update netlify-cli only weekly ([9446550](9446550ce990613316eb718072e96ed9e6d4485c))
 * Remove console.log ([959b53b](959b53b3a670d57fbfe4b049b38b3925f1eb1b56))
 * Ignore wrong second argument argument for cause ([6ff621a](6ff621ada174bdf0ce52272714e08283ef366230))
@@ -4484,8 +4484,8 @@ The releases aim at the api versions which is why there are missing versions.
 * Remove unrequired type ([8d13b97](8d13b979ec299efadd82274c01bd474e5668974a))
 * Use v-else ([4e8a030](4e8a03066ebab60a907db1592f64a2860d87d9c0))
 * Remove unused style ([ccd8602](ccd8602bfde6ff0a7636ee3501d3b53a5777ea21))
-* Completely move logic of ShowTasksInRange component to ShowTasks and remove it ([ecf679d](ecf679d8e191de6a35152b9d8ec0fd6cb31f3cb6))
-* Convert ShowTasks component to script setup and ts ([bcd34ef](bcd34efe91f50c35959bcc5187e49601613e9c99))
+* Completely move logic of ShowTicketsInRange component to ShowTickets and remove it ([ecf679d](ecf679d8e191de6a35152b9d8ec0fd6cb31f3cb6))
+* Convert ShowTickets component to script setup and ts ([bcd34ef](bcd34efe91f50c35959bcc5187e49601613e9c99))
 * Cleanup ([6d6f2b4](6d6f2b4e33e8e00eaf567d75f6915eca997791af))
 * Refactor trigger to slot ([c5d598c](c5d598cac466e527aa9161901fb256933d1c7ed1))
 * Use more BaseButtons ([18f7adf](18f7adf4204edcfcdfd21b49cff81d58b3c3b494))
@@ -4502,7 +4502,7 @@ The releases aim at the api versions which is why there are missing versions.
 * Move styling to the correct component ([77bf347](77bf34715591d9f25535b5ac9bd030ce9df656a5))
 * Use BaseButton ([b1ec5b5](b1ec5b58ee3254bd513b1e6e3527b5a4d0844c18))
 * Rename el ([7cd89b7](7cd89b7bf1268be9b29523c83e163e94d52f490e))
-* Align wording in task detail view ([60f58af](60f58af41aa6ed8afb8f821d1bf5fc25d99c2d0c))
+* Align wording in ticket detail view ([60f58af](60f58af41aa6ed8afb8f821d1bf5fc25d99c2d0c))
 * Remove rel for help docs ([a6480cd](a6480cdb751a902e0af49300e78f9428a0fc7551))
 * Rename i18n key for datemath help ([4195953](41959536967c736fbad936188a48f44c8f062fac))
 * Remove abstractions ([18f5f8d](18f5f8da7d21414f7e797e1d04c3d648df283dd2))
@@ -4595,7 +4595,7 @@ Reviewed-on: https://kolaente.dev/vikunja/frontend/pulls/707
 Co-authored-by: renovate <renovatebot@kolaente.de>
 Co-committed-by: renovate <renovatebot@kolaente.de>
 
-* *(other)* Fix rearranging tasks in a kanban bucket when its limit was reached
+* *(other)* Fix rearranging tickets in a kanban bucket when its limit was reached
 
 * *(other)* Update dependency vite to v2.5.4 (#708)
 
@@ -4623,11 +4623,11 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 
 * *(other)* Fix data export download progress
 
-* *(other)* Fix missing translation when creating a new task on the kanban board
+* *(other)* Fix missing translation when creating a new ticket on the kanban board
 
 * *(other)* Fix sort order for table view
 
-* *(other)* Fix task attributes overridden when saving the task title with enter
+* *(other)* Fix ticket attributes overridden when saving the ticket title with enter
 
 * *(other)* 0.18.1 release preparations
 
@@ -4649,10 +4649,10 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 * fix: call to /null from background image (#714)
 * Fix data export download progress
 * fix: kanban-card mutatation violation (#712)
-* Fix missing translation when creating a new task on the kanban board
-* Fix rearranging tasks in a kanban bucket when its limit was reached
+* Fix missing translation when creating a new ticket on the kanban board
+* Fix rearranging tickets in a kanban bucket when its limit was reached
 * Fix sort order for table view
-* Fix task attributes overridden when saving the task title with enter
+* Fix ticket attributes overridden when saving the ticket title with enter
 * Fix translation badge
 
 ### Dependency Updates
@@ -4673,14 +4673,14 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 * Add a button to copy an attachment url from the attachment overview
 * Add collapsing kanban buckets
 * Add confirm with enter when setting a new password
-* Add default list setting & creating tasks from home (#520)
+* Add default list setting & creating tickets from home (#520)
 * Add depends_on for push step
 * Add depends_on for upload step
 * Add drag delay on mobile
 * Add express for serve:dev
 * Add filters for quick action bar
 * Add frontend tests for list history
-* Add making tasks favorite from the task detail view
+* Add making tickets favorite from the ticket detail view
 * Add missing position property to list and bucket models
 * Add more debug logs for gantt charts
 * Add more global state tests (#521)
@@ -4701,12 +4701,12 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 * Preload labels and use locally stored in vuex
 * PWA improvements (#622)
 * Quick Actions & global search (#528)
-* Quick add magic for tasks (#570)
-* Reorder tasks, lists and kanban buckets (#620)
+* Quick add magic for tickets (#570)
+* Reorder tickets, lists and kanban buckets (#620)
 * Show last visited list on home page
 * Show recently visited lists in quick actions
 * Show salutation based on the time of day
-* Sort labels alphabetically on tasks
+* Sort labels alphabetically on tickets
 * Switch the :latest docker image tag to contain the latest release instead of the latest unstable
 
 ### Changed
@@ -4722,10 +4722,10 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 * Cleanup drone pipeline
 * Cleanup old vue cli config
 * Configure tests retries
-* Decrease page padding on task detail page
+* Decrease page padding on ticket detail page
 * Directly redirect to the openid auth provider if that's the only auth method
 * Don't allow dragging a list when the user does not have the rights
-* Don't load already loaded task attachments again when saving an edited task description
+* Don't load already loaded ticket attachments again when saving an edited ticket description
 * Don't prefetch all i18n files
 * Don't show archived lists/namespaces in quick actions
 * feat: provide global variables in all components (#669)
@@ -4734,12 +4734,12 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 * Improve chunk size
 * Improve some translations (#581)
 * Improve tests
-* Indicate done tasks in quick actions
+* Indicate done tickets in quick actions
 * Load list background in list card
 * Make editor edit button at the bottom the default and make sure the done button stands out more
 * Make saving a text edit a button
 * Make sure highlight.js is always lazy-loaded
-* Make sure the task popup view takes up all the space it can on mobile
+* Make sure the ticket popup view takes up all the space it can on mobile
 * Make tests less flaky
 * Make the logo smaller on link shared lists
 * Make the progress bar color lighter
@@ -4762,8 +4762,8 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 
 ### Fixed
 
-* Fix changing the repeat mode of a task when no value is entered yet
-* Fix comment on different task after clicking on a task notification
+* Fix changing the repeat mode of a ticket when no value is entered yet
+* Fix comment on different ticket after clicking on a ticket notification
 * Fix CTA spacings
 * Fix date parsing parsing words with weekdays in them (#607)
 * fix(deps): update dependency marked to v3.0.1 (#677)
@@ -4773,11 +4773,11 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 * Fix Gantt layout overflowsing on mobile
 * Fix gantt months being wrong
 * Fix git push remote to update crowdin translations
-* Fix global mutation of has tasks state
+* Fix global mutation of has tickets state
 * Fix header layout for long list titles
 * Fix highlight.js in editor
 * Fix home page tests
-* Fix keyboard shortcuts not working on the task detail page
+* Fix keyboard shortcuts not working on the ticket detail page
 * Fix label changes appearing to be saved immediately when editing them
 * Fix labels list in saved filter spacing
 * Fix lint
@@ -4786,44 +4786,44 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 * Fix lists showing up multiple times in history
 * Fix llama background url
 * Fix loading a list when it was already partially saved in vuex
-* Fix loading & disabled state on inputs when creating a new task
+* Fix loading & disabled state on inputs when creating a new ticket
 * Fix loading labels when editing a saved filter
 * Fix menu styles
-* Fix missing background for tasks on a shared list with a background
+* Fix missing background for tickets on a shared list with a background
 * Fix multiselect search padding
 * Fix new lists created with quick actions not showing up in the menu
 * fix: non unique ids (#672)
-* Fix not reloading tasks of a saved filter after editing it
+* Fix not reloading tickets of a saved filter after editing it
 * Fix not updating list name in store when changing it
 * Fix other values getting pushed away when creating a new one through multiselect
 * Fix padding for kanban cards
 * Fix parsing dates on the last day of the month
-* Fix populating task details ater updating the description
+* Fix populating ticket details ater updating the description
 * Fix quick actions not opening
 * Fix quick actions not working when nonexisting lists where left over in history
 * Fix redirecting to /login for some routes
 * Fix removing a namespace from state after it was deleted
-* Fix resetting date filters from upcoming after viewing a task detail page (popup)
+* Fix resetting date filters from upcoming after viewing a ticket detail page (popup)
 * Fix sass division
 * Fix saving showing archived setting
 * Fix selecting a single value from multiselect
 * Fix sending openid scopes when authenticating
-* Fix sending the user back to the list view they came from when opening a task in detail view
-* Fix setting a task as favorite button
-* Fix setting delete button for newly created task comments
+* Fix sending the user back to the list view they came from when opening a ticket in detail view
+* Fix setting a ticket as favorite button
+* Fix setting delete button for newly created ticket comments
 * Fix setting filters for reminders
 * Fix setting secret for updating translations
-* Fix setting task favorite status in test fixtures
+* Fix setting ticket favorite status in test fixtures
 * Fix showing an editor save button in cases where it wasn't required
 * Fix showing edit buttons when the user does not have the rights to use them
-* Fix showing import tasks cta when tasks are loading
+* Fix showing import tickets cta when tickets are loading
 * Fix some translation strings
 * Fix sorting labels
-* Fix spacing for task detail view in lists with a background
+* Fix spacing for ticket detail view in lists with a background
 * Fix table headers wrapping in table view
-* Fix table text alignment in task detail page
+* Fix table text alignment in ticket detail page
 * Fix table view scrolling on mobile
-* Fix test for saving a task description
+* Fix test for saving a ticket description
 * Fix tests failing on thursdays
 * Fix token in storage not getting renewed
 * Fix translating dates
@@ -4986,29 +4986,29 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 * Add names to link shares when creating them (#456)
 * Add notifications overview (#414)
 * Add option to remove a list background
-* Add overdue task reminder notification setting
+* Add overdue ticket reminder notification setting
 * Add repeat after one-click intervals
-* Add repeat mode setting for tasks
+* Add repeat mode setting for tickets
 * Add security information to readme
 * Add separate manifest template for latest
 * Add settings for user search (#458)
 * Add success message when modifying buckets
-* Add "today" task filter
+* Add "today" ticket filter
 * Add view image modal for image attachments
-* Pagingation for tasks in kanban buckets (#419)
+* Pagingation for tickets in kanban buckets (#419)
 * Persist show archived state
-* Play a sound when marking a task as done
+* Play a sound when marking a ticket as done
 
 ### Fixed
 
 * Fix adding a label twice when selecting it and pressing enter
 * Fix attachment hover
-* Fix attachment not being added if the task was not a kanban task
+* Fix attachment not being added if the ticket was not a kanban ticket
 * Fix attachments being added multiple times
-* Fix bucket test fixture when moving tasks between lists test
+* Fix bucket test fixture when moving tickets between lists test
 * Fix button height
 * Fix caldav url not containing the api url if the frontend and api are on the same domain
-* Fix checking for undefined behaviour when viewing a task
+* Fix checking for undefined behaviour when viewing a ticket
 * Fix closing popups when clicking outside of them (#378)
 * Fix "create new list" and import buttons on home page
 * Fix create new list test
@@ -5017,10 +5017,10 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 * Fix datepicker popup not fully aligned on mobile
 * Fix defer due date popup
 * Fix delete buttons in forms
-* Fix deleting task relations
+* Fix deleting ticket relations
 * Fix editor buttons alignment
 * Fix editor placeholder color
-* Fix edit task description test
+* Fix edit ticket description test
 * Fix empty call to actions
 * Fix filter container positioning
 * Fix filter container positioning in link shares
@@ -5028,8 +5028,8 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 * Fix flaky test part 2
 * Fix font caching in docker image
 * Fix formatting invalid dates
-* Fix getting back to the default task view when navigating back from a task modal
-* Fix getting back to the kanban board after closing a task popup
+* Fix getting back to the default ticket view when navigating back from a ticket modal
+* Fix getting back to the kanban board after closing a ticket popup
 * Fix iterating over check boxes and attachment images in the editor rendering
 * Fix kanban board slightly scrolling
 * Fix kanban height on mobile
@@ -5047,28 +5047,28 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 * Fix no color selected in the color picket
 * Fix notification parsing for team member added
 * Fix notification styling
-* Fix pasting text into task comments or task descriptions
-* Fix priority label width in task list
+* Fix pasting text into ticket comments or ticket descriptions
+* Fix priority label width in ticket list
 * Fix release pipeline steps
-* Fix reloading the task list after changing a filter
+* Fix reloading the ticket list after changing a filter
 * Fix removing dates from a filter
 * Fix resetting colors from the color picker
 * Fix setting a default color when none was saved
 * Fix setting dates in safari
 * Fix showing and hiding lists in the menu
-* Fix sorting task by due date on task overview
-* Fix spacing for lists with no rights to add new tasks
+* Fix sorting ticket by due date on ticket overview
+* Fix spacing for lists with no rights to add new tickets
 * Fix table names in test fixtures
-* Fix task detail view spacings
-* Fix task filter toggle button if the list has a background
-* Fix task icon size
-* Fix task icons on kanban if there were multiple different ones
-* Fix task id spacing
-* Fix task pagination
-* Fix task relation search test
-* Fix tasks moving infinitely in gantt chart (#493)
-* Fix tasks not disappearing from the kanban board when moving them between lists
-* Fix task title heading ux
+* Fix ticket detail view spacings
+* Fix ticket filter toggle button if the list has a background
+* Fix ticket icon size
+* Fix ticket icons on kanban if there were multiple different ones
+* Fix ticket id spacing
+* Fix ticket pagination
+* Fix ticket relation search test
+* Fix tickets moving infinitely in gantt chart (#493)
+* Fix tickets not disappearing from the kanban board when moving them between lists
+* Fix ticket title heading ux
 * Fix team edit test
 * Fix team edit test (#382)
 * Fix team name in team member added notification
@@ -5076,7 +5076,7 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 * Fix tests after changing button classes
 * Fix text color
 * Fix transition between pages
-* Fix undo when marking a task as done
+* Fix undo when marking a ticket as done
 * Fix waiting for dependency step when building
 * Fix yarn.lock
 * Only check for token renew when the user is authenticated
@@ -5096,15 +5096,15 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 * Don't save the editor text when it is loaded
 * Don't show the list color in the list view
 * Don't show the "new bucket" button when buckets are still loading
-* Focus task detail elements when they show up
-* Hide new related tasks form when related tasks exist
-* Hide task elements while the task is loading
+* Focus ticket detail elements when they show up
+* Hide new related tickets form when related tickets exist
+* Hide ticket elements while the ticket is loading
 * Hide the bucket limit input when clicked away
 * Hide the login form if no api url is configured
 * Improve consistency of the layout (#386)
 * Inline mutliselect search input for multiple elements
 * Make filter buttons look better on mobile
-* Make full task in task list clickable
+* Make full ticket in ticket list clickable
 * Make hidden lists in the menu more compact
 * Make message undo button secondary
 * Make release steps on master depend on building/testing
@@ -5126,20 +5126,20 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 * Move list edit/namespace to separate pages and in a menu (#397)
 * Move the search input to filters
 * Open links to external sites in a new window
-* Rearrange task actions
-* Reduce quick task edit fields
-* Remove the shadow at the "+" button for related tasks
+* Rearrange ticket actions
+* Reduce quick ticket edit fields
+* Remove the shadow at the "+" button for related tickets
 * Rename .noshadow to .has-no-shadow
 * Rework attachments list to look great everywhere
 * Set user info from api instead of only relying on the info encoded in the jwt token
-* Show call to action for task description if there is none
+* Show call to action for ticket description if there is none
 * Show label colors when searching for labels
-* Show list if the search result for a task belongs to a different list
+* Show list if the search result for a ticket belongs to a different list
 * Show "powered by Vikunja" in link shares
-* Subscriptions and notifications for namespaces, tasks and lists (#410)
+* Subscriptions and notifications for namespaces, tickets and lists (#410)
 * Switch node-sass to sass
 * Switch telegram notifications to matrix
-* Update ShowTasks view to sort tasks by ascending (#406)
+* Update ShowTickets view to sort tickets by ascending (#406)
 * Use a lighter grey for comment created dates
 * Use buttons more consistently
 * Use mousedown instead of click event to close modals
@@ -5243,9 +5243,9 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 ### Added
 
 * Add autocomplete attributes to login and register forms
-* Add color indicators to task list (#321)
+* Add color indicators to ticket list (#321)
 * Add default color palette to picker
-* Add disabled state for task titles
+* Add disabled state for ticket titles
 * Add downloading assets when building docker images
 * Add filters to gantt chart
 * Add login via email
@@ -5258,25 +5258,25 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 * Add proper focus styles
 * Add setting for sending reminder emails (#343)
 * Add showing and modifying user name (#306)
-* Add task filter for assignees (#349)
-* Add task filter for kanban
-* Add task filter for labels (#350)
-* Add task filter for lists and namespaces (#351)
-* Add task filter for reminders (#347)
+* Add ticket filter for assignees (#349)
+* Add ticket filter for kanban
+* Add ticket filter for labels (#350)
+* Add ticket filter for lists and namespaces (#351)
+* Add ticket filter for reminders (#347)
 * Add trello migration (#336)
 * Add wait in cypress test for user settings
 * Add yarn cache to drone (#312)
 * Authentication with OpenID Connect providers (#305)
 * Better reminders (#308)
-* Better save messages for tasks (#307)
+* Better save messages for tickets (#307)
 * Build custom v-tooltip (#290)
 * Build modern build for modern browsers
 * Frontend Testing With Cypress (#313)
 
 ### Fixed
 
-* Don't hide the "new bucket" when updating tasks
-* Don't reset task relation kind after adding a task relation
+* Don't hide the "new bucket" when updating tickets
+* Don't reset ticket relation kind after adding a ticket relation
 * Don't show filter and search buttons for saved filter lists
 * Don't show the "next week/month" buttons on the start page
 * Fix avatar icon of attachments created by
@@ -5288,9 +5288,9 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 * Fix logging out after reloading the page
 * Fix logging the user out when renewing the token while the api is not reachable
 * Fix non-release docker builds (#357)
-* Fix parsing task done at date
+* Fix parsing ticket done at date
 * Fix password reset
-* Fix related tasks width when the task is opened in a modal
+* Fix related tickets width when the ticket is opened in a modal
 * Fix reminder inputs and the close buttons not properly aligned
 * Fix removing a kanban bucket
 * Fix removing a namespace not removing it from the list
@@ -5298,16 +5298,16 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 * Fix repeat after layout
 * Fix resetting list rights after updating the list
 * Fix showing the keyboard shortcuts from the menu
-* Fix task background color for link shares
+* Fix ticket background color for link shares
 * Fix tooltip still existing in viewport after hiding them
 * Get rid of the null reminder to fix jumping inputs when updating reminders
 * Hide menu on mobile after navigating
 * Hide share links table header when no share links are available yet
-* Make sure task title and task id are properly shown on mobile (#334)
+* Make sure ticket title and ticket id are properly shown on mobile (#334)
 * Make sure the editor does not break if the text has checkboxes
 * Make the menu have a fixed width
 * Mobile Menu Fixes (#332)
-* Only show a loading spinner per task when updating a task on the kanban board
+* Only show a loading spinner per ticket when updating a ticket on the kanban board
 * Only show attachments table header when there are attachments
 * Only show loading spinner over menu when loading namespaces
 * Only show the list with teams if there are any teams
@@ -5326,10 +5326,10 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 * Improve comment avatars on mobile
 * Improve editor buttons UX (#361)
 * Log the user out if the token could not be renewed
-* Make adding fields to tasks more intuitive (#365)
+* Make adding fields to tickets more intuitive (#365)
 * Make keyboard shortcuts single keys
 * Move focus directive to separate file
-* Move next week/next month task overview pages into a single "Upcoming" page and allow toggle
+* Move next week/next month ticket overview pages into a single "Upcoming" page and allow toggle
 * Move "Teams" menu further down the list
 * Pin dependencies (#324)
 * Pin dependency jest to 26.6.3 (#311)
@@ -5340,12 +5340,12 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 * Remove the focus of the bucket title element after saving the title
 * Replace vue-multiselect with a custom component (#366)
 * Show all available shortcuts everywhere but indicate which work on the current page
-* Show a loading spinner when creating a new kanban task
-* Show an icon if a task has non-empty description (Kanban view and List view) (#360)
-* Show created/updated by for tasks
-* Show done at in task detail view
+* Show a loading spinner when creating a new kanban ticket
+* Show an icon if a ticket has non-empty description (Kanban view and List view) (#360)
+* Show created/updated by for tickets
+* Show done at in ticket detail view
 * Show loading spinner when loading namespaces & lists
-* Show task progress on task (#354)
+* Show ticket progress on ticket (#354)
 * Update browserlist db
 * Update dependency axios to v0.21.0 (#278)
 * Update dependency axios to v0.21.1 (#353)
@@ -5411,22 +5411,22 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 
 * Add app shortcuts when using vikunja as pwa
 * Add build hash as meta tag to index.html to ensure always loading the new index file
-* Add checkbox to show only tasks which have a due date
-* Add creating labels when creating a task (#192)
+* Add checkbox to show only tickets which have a due date
+* Add creating labels when creating a ticket (#192)
 * Add debug logs for loading list + kanban buckets
-* Add deferring task's due dates directly from the overview (#199)
+* Add deferring ticket's due dates directly from the overview (#199)
 * Add easymde & markdown preview for editing descriptions and comments (#183)
 * Add github sponsor link
 * Add limits for kanban boards (#234)
 * Add loading spinner when duplicating a list
 * Add more debugging when loading lists or buckets
 * Add more prefetching of components
-* Add notice to a list if it has no tasks
-* Add options to show tasks in range on the overview pages
+* Add notice to a list if it has no tickets
+* Add options to show tickets in range on the overview pages
 * Add Page Titles Everywhere (#177)
 * Allow setting api url from the login screen (#264)
 * Favorite lists (#237)
-* Favorite tasks (#236)
+* Favorite tickets (#236)
 * Keyboard Shortcuts (#193)
 * Saved filters (#239)
 * Show caldav url in settings if it's enabled server side
@@ -5443,26 +5443,26 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 * Fix create new bucket button having no margin to the right
 * Fix due date changes not saved on mobile
 * Fix editor spacing
-* Fix long text overflowing in task comments
+* Fix long text overflowing in ticket comments
 * Fix pagination button hover color
 * Fix pwa icon for iOS
-* Fix related tasks list spacing
-* Fix sort order when marking a task as done from the overview
-* Fix task in list style for tasks with assignees
-* Fix task layout in kanban
-* Fix task list if it has tasks with a long unbreakable title
-* Fix task title input taking up almost no space if empty
+* Fix related tickets list spacing
+* Fix sort order when marking a ticket as done from the overview
+* Fix ticket in list style for tickets with assignees
+* Fix ticket layout in kanban
+* Fix ticket list if it has tickets with a long unbreakable title
+* Fix ticket title input taking up almost no space if empty
 * Fix update available breaking the navbar position
 * Make sure to always load the home route when starting the app
 * Make sure to make the list id from the route an int to not fail the comparison
 * More avatar providers (#200)
-* Only show the list at the end of the task if it was not specially required to show the list
+* Only show the list at the end of the ticket if it was not specially required to show the list
 * Only trigger desktop rebuilds on pushes to master
 * Pin dependencies (#184)
 * Pin dependency vue-advanced-cropper to 0.16.10 (#201)
 * Pin dependency vue-shortkey to 3.1.7 (#194)
 * Pin telegram notify in drone
-* Prevent loading the list + kanban board again when closing the task popup
+* Prevent loading the list + kanban board again when closing the ticket popup
 * Prevent rendering html in tooltips
 * Release preparations
 * Remove html from tooltip
@@ -5470,8 +5470,8 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 
 ### Changed
 
-* Always focus inputs on kanban when adding a new task or bucket
-* Automatically scroll to the bottom of a bucket after adding a new task to it
+* Always focus inputs on kanban when adding a new ticket or bucket
+* Automatically scroll to the bottom of a bucket after adding a new ticket to it
 * Bump http-proxy from 1.18.0 to 1.18.1
 * Cleanup code & make sure it has a common code style
 * Disabele spellcheck on bucket titles
@@ -5481,11 +5481,11 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 * Hide the user menu if clicked outside of it
 * Hide UI elements if the user does not have the right to use them (#211)
 * Include fonts css in the main css bundle
-* Make task list, teams and settings pages max width of $desktop and centered
-* Make the task view full width for shares if the list has a background
-* Mark tasks as done from the kanban board with ctrl+click
+* Make ticket list, teams and settings pages max width of $desktop and centered
+* Make the ticket view full width for shares if the list has a background
+* Mark tickets as done from the kanban board with ctrl+click
 * Open unsplash author links in a new window
-* Put the editor container higher up for task description
+* Put the editor container higher up for ticket description
 * Redirect to current list view on click on list in menu again
 * Switch release bucket to scaleway s3
 * Trigger a rebuild of the desktop app on builds to master for the frontend
@@ -5572,14 +5572,14 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 * Add border to colorpicker (fixes #146)
 * Add changing list identifier
 * Add changing the uid and gid in docker through env variables
-* Add color picker to change task color to task detail view
+* Add color picker to change ticket color to ticket detail view
 * Add docker build pipelines for arm and amd64 (#164)
 * Add docker multiarch manifest build step
 * Add list duplicate (#172)
 * Add mention of unsplash in the background settings
 * Add option to hide the menu on desktop
-* Add option to remove color from label, task, namespace or list (#157)
-* Add repeating tasks from current date setting
+* Add option to remove color from label, ticket, namespace or list (#157)
+* Add repeating tickets from current date setting
 * Add suffix for auto built docker images per arch
 * Add todoist migrator to the frontend
 * Add yarn timeout to build
@@ -5587,55 +5587,55 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 * Enable resetting search input
 * List Background upload (#151)
 * Namespaces & Lists Page (#160)
-* Task Filters (#149)
+* Ticket Filters (#149)
 
 ### Fixed
 
 * Always break kanban card titles
 * Check if we have a service worker available before trying to communicate with it
-* Don't disable the task add button if input is empty
+* Don't disable the ticket add button if input is empty
 * Don't try to fetch the initial unsplash results when unsplash backgrounds are disabled
 * Don't try to make a request to get the totp status if its disabled
 * Ensure consistent naming of title fields (#134)
-* Fix changing task dates
+* Fix changing ticket dates
 * Fix Datetime Handling (#168)
 * Fix docker arm build plugin
 * Fix docker arm build tag
-* Fix edit task repeat after being undefined (again)
-* Fix error messages when trying to update tasks in kanban if kanban hasn't been opened yet
+* Fix edit ticket repeat after being undefined (again)
+* Fix error messages when trying to update tickets in kanban if kanban hasn't been opened yet
 * Fix error when adding a background to a list which did not have one before
 * Fix gantt chart not updating when navigating between lists
 * Fix getting migration status
 * Fix hamburger icon on mobile padding
 * Fix kanban board height
-* Fix kanban tasks with backgrounds
+* Fix kanban tickets with backgrounds
 * Fix list title on mobile
 * Fix login form on mobile
-* Fix notifications not using task title
-* Fix not sending the user to the view they came from when viewing task details
+* Fix notifications not using ticket title
+* Fix not sending the user to the view they came from when viewing ticket details
 * Fix not showing changes in kanban when switching between views
 * Fix redirect when not logged in
 * Fix register
-* Fix related tasks overflowing if a related task has a long name
-* Fix related tasks search
-* Fix repeat after value being undefined error in task edit panel
+* Fix related tickets overflowing if a related ticket has a long name
+* Fix related tickets search
+* Fix repeat after value being undefined error in ticket edit panel
 * Fix saving list view if not present in browser
 * Fix search on mobile
-* Fix task title not editable in edit task pane
+* Fix ticket title not editable in edit ticket pane
 * Fix trying to load kanban buckets if the kanban board is not in focus
-* Fix typo when no upcoming tasks are available
+* Fix typo when no upcoming tickets are available
 * Fix user dropdown on mobile
-* Only load tasks when the user is authenticated
+* Only load tickets when the user is authenticated
 * Remember list view when navigating between lists
-* Remove old tasks when loading list view
+* Remove old tickets when loading list view
 
 ### Changed
 
 * Change logo primary color
-* Color the whole card on kanban if the task has a color
+* Color the whole card on kanban if the ticket has a color
 * Don't show a success message if it is obvious the action has been successful
-* Don't show the task id in list view
-* Hide hints on start page if a user has tasks (#159)
+* Don't show the ticket id in list view
+* Hide hints on start page if a user has tickets (#159)
 * Hide totp settings if it is disabled server side
 * Increase network timeout when building docker image
 * Make sure the version includes the tag when building docker images
@@ -5648,7 +5648,7 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 * Save list view per list and not globally
 * Show list background when viewing a link share
 * Show namespace name in list search field
-* Show task index instead of id on kanban
+* Show ticket index instead of id on kanban
 * Simplify pipeline
 * Update dependency bulma to v0.9.0 (#150)
 * Update dependency date-fns to v2.14.0 (#136)
@@ -5681,25 +5681,25 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 * Add input length validation for team names
 * Add list title in overview page
 * Add logging frontend version to console on startup
-* Add moving tasks between lists
-* Add scrolling for task table view
+* Add moving tickets between lists
+* Add scrolling for ticket table view
 * Add telegram release notification (#98)
 * Add user settings (#108)
 * Better responsive layout for unauthenticated pages
 * Change default api url to 3456 (Vikunja default)
 * Configure Renovate (#80)
 * Docker multistage build (#113)
-* Don't open task detail in popup for list and table view
+* Don't open ticket detail in popup for list and table view
 * Don't show the llama background when on mobile
 * Highlight the current list when something list related is called
 * Kanban (#118)
 * Make api url configurable in index.html
-* Make "Move task to different list" wording shorter
+* Make "Move ticket to different list" wording shorter
 * Make sure the api url does not have a / at the end
-* Show parent list and namespace for tasks in detail views
-* Show the list of a related task if it belongs to a different list
+* Show parent list and namespace for tickets in detail views
+* Show the list of a related ticket if it belongs to a different list
 * TOTP (#109)
-* Open popup detail view when opening from task overview
+* Open popup detail view when opening from ticket overview
 * Vuex (#126)
 
 #### Fixed
@@ -5710,7 +5710,7 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 * Fix bucket spacing on kanban board
 * Fix changing api url when releasing
 * Fix closing of notifications by clicking on it not working
-* Fix creating a new task on a list when in list view
+* Fix creating a new ticket on a list when in list view
 * Fix date table cell getting wrong data
 * Fix %done in table view
 * Fix drone config
@@ -5719,52 +5719,52 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 * Fix listId not defined in list view switcher
 * Fix loading state for kanban board
 * Fix maintaining the current page for the list view when navigating back from another page
-* Fix navigating back to list view after deleting a task
+* Fix navigating back to list view after deleting a ticket
 * Fix not all labels being shown
 * Fix not redirecting to login page after logging out
-* Fix not re-loading tasks when switching between overviews
+* Fix not re-loading tickets when switching between overviews
 * Fix opening link share list view
-* Fix pagination for tasks
+* Fix pagination for tickets
 * Fix parsing nested array with non-objects when updating
 * Fix parsing nested models
 * Fix redirecting for unauthenticated pages to login
-* Fix redirecting to list view from task detail
-* Fix related tasks input size
-* Fix related tasks list being too large
+* Fix redirecting to list view from ticket detail
+* Fix related tickets input size
+* Fix related tickets list being too large
 * Fix setting api url when building docker image
 * Fix sharing rights not displayed correctly
-* Fix task modal with when attachments are present
-* Fix task relation kind dropdown
-* Fix task sort parameters
-* Fix task title overflowing in detail view
+* Fix ticket modal with when attachments are present
+* Fix ticket relation kind dropdown
+* Fix ticket sort parameters
+* Fix ticket title overflowing in detail view
 * Fix team management (#121)
-* Fix trying to load the current tasks even when not logged in (Fixes #133)
-* Fix undefined getter for related tasks
+* Fix trying to load the current tickets even when not logged in (Fixes #133)
+* Fix undefined getter for related tickets
 * Fix uploading attachments
 * Fix user search bar not hiding in edit team view
 * Fix using filters for overview views
 * Fix version console log when compiling for Docker
-* Let labels take all available space on tasks
+* Let labels take all available space on tickets
 
 #### Changed
 
 * Less explicit matching of api routes for service worker
 * Make all api fields snake_case (#105)
-* Make the task font size smaller for task cards
+* Make the ticket font size smaller for ticket cards
 * Move conversion of snake_case to camelCase to model to make recursive models still work
 * Only set fullpage state to false if the page is actually fullpage
-* Only show undone tasks on task overview page
+* Only show undone tickets on ticket overview page
 * Pin dependencies (#106)
 * Pin dependencies (#81)
 * Pin dependency vue-smooth-dnd to 0.8.1 (#120)
 * Pin dependency vuex to 3.3.0 (#128)
-* Pluralize related task kinds if there is more than one
+* Pluralize related ticket kinds if there is more than one
 * Remove debug log
 * Remove debug logging
 * Remove dependency in docker build step when releasing
 * Remove dependency in docker build step when releasing latest
 * Remove llama-upside-down.svg
-* Remove task in kanban state when removing in task detail view
+* Remove ticket in kanban state when removing in ticket detail view
 * Switch docker image to node for building
 * Update dependency axios to v0.19.2 (#83)
 * Update dependency babel-eslint to v10.1.0 (#84)
@@ -5790,7 +5790,7 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 * Update dependency vuex to v3.4.0 (#132)
 * Update Font Awesome (#82)
 * Update Node.js to v13.14.0 (#123)
-* Update tasks in kanban board after editing them in task detail view (#130)
+* Update tickets in kanban board after editing them in ticket detail view (#130)
 * Update vue-cli monorepo to v4.3.0 (#97)
 * Update vue-cli monorepo to v4.3.1 (#99)
 * Upgrade vue-cli
@@ -5799,32 +5799,32 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 
 #### Added
 
-* Table View for tasks (#76)
+* Table View for tickets (#76)
 * 404 page
-* Add creating new related tasks
+* Add creating new related tickets
 * Add getting the user avatar from the api (#68)
 * Add support for archiving lists and namespaces (#73)
-* Add task search term to query param to enable navigation
-* Add undo button to notification when marking a task as done
+* Add ticket search term to query param to enable navigation
+* Add undo button to notification when marking a ticket as done
 * Add user to attachments list
 * Colors for lists and namespaces (#74)
-* Enable marking tasks as done from the task overview
-* Ensure labels of a task get updated when updating them
-* Input length validation for new tasks, lists and namespaces (#70)
+* Enable marking tickets as done from the ticket overview
+* Ensure labels of a ticket get updated when updating them
+* Input length validation for new tickets, lists and namespaces (#70)
 * Pre/Suffix formatted dates with relative pronouns like "in [one day]" or "[two days] ago"
 
 #### Fixed
 
 * Fix avatar sizes
-* Fix changing task dates (due/start/end/reminders)
-* Fix comments not being loaded again when switching between tasks
+* Fix changing ticket dates (due/start/end/reminders)
+* Fix comments not being loaded again when switching between tickets
 * Fix error notification still being shown on password reset pages despite no error
 * Fix gantt chart (#79)
 * Fix icon overflowing in navigation
 * Fix namespace model name showing wrong placeholder until the namespace was loaded
-* Fix new related task not being visible in the search field
+* Fix new related ticket not being visible in the search field
 * Fix not highlighting the current list in menu when paginating
-* Fix updating a task with repeat after interval from list view (Fixes #75)
+* Fix updating a ticket with repeat after interval from list view (Fixes #75)
 * Use deep imports for importing lodash to make tree shaking easier
 * Revert "Use deep imports for importing lodash to make tree shaking easier"
 * Work around browsers preventing Vue bindings from working with autofill (Fixes #78)
@@ -5839,59 +5839,59 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 
 ### Added
 
-* Add a button to the task detail page to mark a task as done
+* Add a button to the ticket detail page to mark a ticket as done
 * Add a link to vikunja.io (#56)
 * Add automatic user token renew (#43)
-* Add auto save for task edit sidebar
+* Add auto save for ticket edit sidebar
 * Add moment.js for date related things (#50)
-* Add removing of tasks (#48)
-* Add saving task title with ctrl+enter
+* Add removing of tickets (#48)
+* Add saving ticket title with ctrl+enter
 * Add saving the description with ctrl+enter
-* Add slight background change when hovering over a task in the list
+* Add slight background change when hovering over a ticket in the list
 * Add Wunderlist migration (#46)
-* Task Comments (#66)
-* Task Pagination (#38)
-* Task Search (#52)
-* Task sorting (#39)
-* Notifications for task reminders (#57)
+* Ticket Comments (#66)
+* Ticket Pagination (#38)
+* Ticket Search (#52)
+* Ticket sorting (#39)
+* Notifications for ticket reminders (#57)
 * PWA update available notification (#42)
 * Set the end date to the same as the due date if a start date was set but no end date
-* Show parent tasks in task overview list (#41)
+* Show parent tickets in ticket overview list (#41)
 
 ### Fixed
 
-* Fix textarea in task detail view not having a background when focused (#937 in Vikunja)
+* Fix textarea in ticket detail view not having a background when focused (#937 in Vikunja)
 * Fix "Add a reminder" being shown
-* Fix adding a task to an empty list
+* Fix adding a ticket to an empty list
 * Fix a typo (#64)
 * Fix changelog version
 * Fix changing the right of a list shared with a user
-* Fix date handling on task detail page
+* Fix date handling on ticket detail page
 * Fix drone testing pipeline triggering only when pushing to master and not on prs
 * Fix email field type (#58)
 * Fix error container at registration page always being displayed
 * Fix gravatar url
-* Fix height of task add button
-* Fix initial dates on task edit sidebar
-* Fix label input field breaking in a new line on task detail page
-* Fix loading tasks for the first page after navigating to a new list
+* Fix height of ticket add button
+* Fix initial dates on ticket edit sidebar
+* Fix label input field breaking in a new line on ticket detail page
+* Fix loading tickets for the first page after navigating to a new list
 * Fix not using router links for previous and back buttons
 * Fix priority label styling
-* Fix reminders not being shown on task detail view on mobile
-* Fix task text breaking on list home on mobile
-* Fix task title on mobile (#54)
+* Fix reminders not being shown on ticket detail view on mobile
+* Fix ticket text breaking on list home on mobile
+* Fix ticket title on mobile (#54)
 * Fix update notification layout on mobile (#44)
 * Fix using the error data prop in components (#53)
 * Don't schedule a reminder if the reminder date is in the past
 * Don't try to cancel notifications if the browser does not support it
 * Only focus inputs if the viewport is large enough (#55)
 * Set user menu inactive when logging out
-* Show if a related task is done (#49)
+* Show if a related ticket is done (#49)
 
 ### Changed
 
 * Always schedule notification
-* Hide the llama from the top on the task detail page
+* Hide the llama from the top on the ticket detail page
 * Improve link share layout
 * Load Fonts directly
 * Make sure to use date objects everywhere where dealing with dates
@@ -5899,18 +5899,18 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 * Move "Next Week" section in menu below "Next Month"
 * Move the Vikunja logo to the hamburger menu on mobile
 * Preload fonts css
-* Rearrange button order on task detail view
+* Rearrange button order on ticket detail view
 * Reorganize Styles (#45)
 * Show motd everywhere
-* Sort tasks on start page by due date desc and id desc
+* Sort tickets on start page by due date desc and id desc
 * Update dependencies (#40)
 * Use message mixin for handling success and error messages (#51)
 * Use the same method everywhere to calculate the avatar url
 * Better default profile image
 * Better wording for shared settings
 * Bump npm to 6.13
-* Put the add reminders button on the task detail page higher up
-* Directly link to the task for tasks on the start page
+* Put the add reminders button on the ticket detail page higher up
+* Directly link to the ticket for tickets on the start page
 * Disable production source maps
 
 ## [0.9] - 2019-11-24
@@ -5919,7 +5919,7 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 
 * Add minimal PWA (#34)
 * Added caching to the docker image
-* Added changing %Done on a task
+* Added changing %Done on a ticket
 * Added global api config (#31)
 * Added handling if the user is offline (#35)
 * Added labels for login and register inputs
@@ -5939,8 +5939,8 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 * Removed unused preload fonts tags
 * Replace all spaces with tabs
 * Show avatars of assigned users
-* Sort tasks by done/undone first and then newest
-* Task Detail View (#37)
+* Sort tickets by done/undone first and then newest
+* Ticket Detail View (#37)
 * Update vue/cli-service
 * Updated axios
 * Updated dependencies
@@ -5955,15 +5955,15 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 * Fixed label edit still opening when deleting a label
 * Fixed menu not being visible on mobile
 * Fixed namespace loading (#32)
-* Fixed new task field not being reset after adding a new task
+* Fixed new ticket field not being reset after adding a new ticket
 * Fixed redirect to login page (#33)
 * Fixed scroll behaviour
 * Fixed shared lists overflowing
 * Fixed sharing with a user not working
-* Fixed task update not working
-* Fixed task update not working (again)
+* Fixed ticket update not working
+* Fixed ticket update not working (again)
 * Fixed team creating not working
-* Handle task relations the right way (#36)
+* Handle ticket relations the right way (#36)
 
 ### Misc
 
@@ -5977,19 +5977,19 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 * Design overhaul (#28)
 * Gantt charts (#29)
 * Pretty Scrollbars
-* Task colors
+* Ticket colors
 
 ### Fixed
 
-* Fixed getting tasks (#27)
+* Fixed getting tickets (#27)
 
 ## [0.6] - 2019-03-08
 
 ### Added
 
 * Labels (#25)
-* Task priorites (#19)
-* Task assignees (#21)
+* Ticket priorites (#19)
+* Ticket assignees (#21)
 
 ### Changed
 
@@ -6002,13 +6002,13 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 
 * User email verification when registering
 * password reset
-* Task overview
+* Ticket overview
 * Multiple reminders
-* Repeating tasks
-* Subtasks
-* Task duration
+* Repeating tickets
+* Subtickets
+* Ticket duration
 * All new design
-* Week and month view for tasks
+* Week and month view for tickets
 
 ### Changed
 
@@ -6021,6 +6021,6 @@ Co-committed-by: renovate <renovatebot@kolaente.de>
 ### Fixed
 
 * Fixed trying to verify an email when there was none
-* Fixed loading tasks when the user was not authenticated
+* Fixed loading tickets when the user was not authenticated
 
 ## [0.1] - 2018-09-20

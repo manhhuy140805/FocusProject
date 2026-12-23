@@ -31,23 +31,23 @@ import (
 	"xorm.io/xorm"
 )
 
-// TimeEntry is a tracked time span on a task, a project, or neither.
+// TimeEntry is a tracked time span on a ticket, a project, or neither.
 type TimeEntry struct {
 	ID int64 `xorm:"bigint autoincr not null unique pk" json:"id" param:"timeentry" readOnly:"true" doc:"The unique, numeric id of this time entry."`
 
 	UserID int64      `xorm:"bigint not null INDEX" json:"-"`
 	User   *user.User `xorm:"-" json:"user" readOnly:"true" doc:"The user who logged this time entry. Set by the server."`
 
-	TaskID    int64 `xorm:"bigint null INDEX" json:"task_id" doc:"The task this entry is attached to; 0 means none. At most one of task_id / project_id may be set. On update, omitting both keeps the current container; sending either replaces it."`
-	Task      *Task `xorm:"-" json:"task,omitempty" readOnly:"true" doc:"The attached task with its details. Omitted when there is no task or the caller cannot read it."`
-	ProjectID int64 `xorm:"bigint null INDEX" json:"project_id" doc:"The project this entry is attached to directly; 0 means none. At most one of task_id / project_id may be set. Entries without task and project are only visible to their author."`
+	TicketID  int64   `xorm:"bigint null INDEX" json:"ticket_id" doc:"The ticket this entry is attached to; 0 means none. At most one of ticket_id / project_id may be set. On update, omitting both keeps the current container; sending either replaces it."`
+	Ticket    *Ticket `xorm:"-" json:"ticket,omitempty" readOnly:"true" doc:"The attached ticket with its details. Omitted when there is no ticket or the caller cannot read it."`
+	ProjectID int64   `xorm:"bigint null INDEX" json:"project_id" doc:"The project this entry is attached to directly; 0 means none. At most one of ticket_id / project_id may be set. Entries without ticket and project are only visible to their author."`
 
 	StartTime time.Time  `xorm:"not null INDEX" json:"start_time" doc:"When the tracked time started."`
 	EndTime   *time.Time `xorm:"null" json:"end_time" doc:"When the tracked time ended. Null means a live timer is still running."`
 
 	Comment string `xorm:"text null" json:"comment" doc:"An optional comment describing the logged time."`
 
-	InTrash bool `xorm:"-" json:"in_trash" readOnly:"true" doc:"Whether the entry's task or project is in the trash. Such entries are read-only; while a project is in the trash, only their author sees them."`
+	InTrash bool `xorm:"-" json:"in_trash" readOnly:"true" doc:"Whether the entry's ticket or project is in the trash. Such entries are read-only; while a project is in the trash, only their author sees them."`
 
 	Created time.Time `xorm:"created not null" json:"created" readOnly:"true" doc:"A timestamp when this time entry was created. You cannot change this value."`
 	Updated time.Time `xorm:"updated not null" json:"updated" readOnly:"true" doc:"A timestamp when this time entry was last updated. You cannot change this value."`
@@ -62,7 +62,7 @@ type TimeEntry struct {
 	web.Permissions `xorm:"-" json:"-"`
 }
 
-// UnmarshalJSON records whether task_id/project_id were sent, so updates can tell detach from keep.
+// UnmarshalJSON records whether ticket_id/project_id were sent, so updates can tell detach from keep.
 func (te *TimeEntry) UnmarshalJSON(data []byte) error {
 	type plain TimeEntry
 	if err := json.Unmarshal(data, (*plain)(te)); err != nil {
@@ -72,9 +72,9 @@ func (te *TimeEntry) UnmarshalJSON(data []byte) error {
 	if err := json.Unmarshal(data, &keys); err != nil {
 		return err
 	}
-	_, hasTask := keys["task_id"]
+	_, hasTicket := keys["ticket_id"]
 	_, hasProject := keys["project_id"]
-	te.containerSent = hasTask || hasProject
+	te.containerSent = hasTicket || hasProject
 	return nil
 }
 
@@ -192,10 +192,10 @@ func stopRunningTimerForUser(s *xorm.Session, userID int64) (*TimeEntry, error) 
 	return running, nil
 }
 
-// Stops every user's running timer on the task, not just the doer's.
-func stopRunningTimersOnTrashedTask(s *xorm.Session, taskID int64, doer *user.User) error {
+// Stops every user's running timer on the ticket, not just the doer's.
+func stopRunningTimersOnTrashedTicket(s *xorm.Session, ticketID int64, doer *user.User) error {
 	running := []*TimeEntry{}
-	if err := s.Where("task_id = ? AND end_time IS NULL", taskID).Find(&running); err != nil {
+	if err := s.Where("ticket_id = ? AND end_time IS NULL", ticketID).Find(&running); err != nil {
 		return err
 	}
 	// the websocket listener routes the event by entry.User
@@ -236,7 +236,7 @@ func StopRunningTimer(s *xorm.Session, a web.Auth) (*TimeEntry, error) {
 }
 
 // readableTimeEntriesCond restricts a query to entries the auth can read: a
-// standalone entry on an accessible project, one on a task in such a project,
+// standalone entry on an accessible project, one on a ticket in such a project,
 // or the auth's own entries without any container or in a trashed project.
 func readableTimeEntriesCond(s *xorm.Session, a web.Auth) (builder.Cond, error) {
 	accessible, err := accessibleProjectIDsCond(s, a, "project_id")
@@ -254,7 +254,7 @@ func readableTimeEntriesCond(s *xorm.Session, a web.Auth) (builder.Cond, error) 
 
 func timeEntryWithoutContainerCond() builder.Cond {
 	return builder.And(
-		zeroOrNullCond("task_id"),
+		zeroOrNullCond("ticket_id"),
 		zeroOrNullCond("project_id"),
 	)
 }
@@ -282,8 +282,8 @@ func (te *TimeEntry) ReadAll(s *xorm.Session, a web.Auth, search string, page in
 	if err != nil {
 		return nil, 0, 0, err
 	}
-	if te.TaskID > 0 {
-		cond = cond.And(builder.Eq{"task_id": te.TaskID})
+	if te.TicketID > 0 {
+		cond = cond.And(builder.Eq{"ticket_id": te.TicketID})
 	}
 	if te.ProjectID > 0 {
 		cond = cond.And(entriesForProjectCond(builder.Eq{"project_id": te.ProjectID}))
@@ -329,14 +329,14 @@ func loadTimeEntryDetails(s *xorm.Session, a web.Auth, entries []*TimeEntry) err
 	if err := addUsersToTimeEntries(s, entries); err != nil {
 		return err
 	}
-	taskIDs := make(map[int64]struct{})
+	ticketIDs := make(map[int64]struct{})
 	for _, entry := range entries {
-		entry.Task = nil
-		if entry.TaskID != 0 {
-			taskIDs[entry.TaskID] = struct{}{}
+		entry.Ticket = nil
+		if entry.TicketID != 0 {
+			ticketIDs[entry.TicketID] = struct{}{}
 		}
 	}
-	if len(taskIDs) == 0 {
+	if len(ticketIDs) == 0 {
 		return nil
 	}
 	u, err := user.GetFromAuth(a)
@@ -347,24 +347,24 @@ func loadTimeEntryDetails(s *xorm.Session, a web.Auth, entries []*TimeEntry) err
 	if err != nil {
 		return err
 	}
-	tasks := make(map[int64]*Task)
-	if err := s.In("id", slices.Collect(maps.Keys(taskIDs))).And(accessible).Find(&tasks); err != nil || len(tasks) == 0 {
+	tickets := make(map[int64]*Ticket)
+	if err := s.In("id", slices.Collect(maps.Keys(ticketIDs))).And(accessible).Find(&tickets); err != nil || len(tickets) == 0 {
 		return err
 	}
-	if err := addMoreInfoToTasks(s, tasks, u, nil, nil); err != nil {
+	if err := addMoreInfoToTickets(s, tickets, u, nil, nil); err != nil {
 		return err
 	}
-	subs, err := GetSubscriptionsForEntitiesAndUser(s, SubscriptionEntityTask, slices.Collect(maps.Keys(tasks)), u)
+	subs, err := GetSubscriptionsForEntitiesAndUser(s, SubscriptionEntityTicket, slices.Collect(maps.Keys(tickets)), u)
 	if err != nil {
 		return err
 	}
 	for id, subscriptions := range subs {
 		if len(subscriptions) > 0 {
-			tasks[id].Subscription = &subscriptions[0].Subscription
+			tickets[id].Subscription = &subscriptions[0].Subscription
 		}
 	}
 	for _, entry := range entries {
-		entry.Task = tasks[entry.TaskID]
+		entry.Ticket = tickets[entry.TicketID]
 	}
 	return nil
 }
@@ -399,11 +399,11 @@ func (te *TimeEntry) Update(s *xorm.Session, a web.Auth) (err error) {
 		return err
 	}
 
-	// task_id / project_id are listed so a reassignment (and the zero value of
+	// ticket_id / project_id are listed so a reassignment (and the zero value of
 	// the side being cleared) is written.
 	_, err = s.
 		Where("id = ?", te.ID).
-		Cols("task_id", "project_id", "start_time", "end_time", "comment").
+		Cols("ticket_id", "project_id", "start_time", "end_time", "comment").
 		Update(te)
 	if err != nil {
 		return err
@@ -471,7 +471,7 @@ func (te *TimeEntry) stop(s *xorm.Session) (err error) {
 
 // Returns the loaded entry rather than mutating te, so Update keeps its payload.
 func (te *TimeEntry) canDoTimeEntry(s *xorm.Session, a web.Auth, fetch bool) (*TimeEntry, bool, int, error) {
-	entry := &TimeEntry{TaskID: te.TaskID, ProjectID: te.ProjectID}
+	entry := &TimeEntry{TicketID: te.TicketID, ProjectID: te.ProjectID}
 	if fetch {
 		var err error
 		entry, err = getTimeEntryByID(s, te.ID)
@@ -481,16 +481,16 @@ func (te *TimeEntry) canDoTimeEntry(s *xorm.Session, a web.Auth, fetch bool) (*T
 	}
 
 	projectID := entry.ProjectID
-	if entry.TaskID != 0 {
-		task := &Task{}
-		has, err := s.Unscoped().Where("id = ?", entry.TaskID).Get(task)
+	if entry.TicketID != 0 {
+		ticket := &Ticket{}
+		has, err := s.Unscoped().Where("id = ?", entry.TicketID).Get(ticket)
 		if err != nil {
 			return entry, false, -1, err
 		}
 		if !has {
-			return entry, false, -1, ErrTaskDoesNotExist{ID: entry.TaskID}
+			return entry, false, -1, ErrTicketDoesNotExist{ID: entry.TicketID}
 		}
-		projectID = task.ProjectID
+		projectID = ticket.ProjectID
 	}
 	if projectID == 0 {
 		// CanUpdate checks authorship first.
@@ -534,8 +534,8 @@ func (te *TimeEntry) CanRead(s *xorm.Session, a web.Auth) (bool, int, error) {
 }
 
 func (te *TimeEntry) validateContainer() error {
-	if te.TaskID != 0 && te.ProjectID != 0 {
-		return ErrTimeEntryInvalidContainer{TaskID: te.TaskID, ProjectID: te.ProjectID}
+	if te.TicketID != 0 && te.ProjectID != 0 {
+		return ErrTimeEntryInvalidContainer{TicketID: te.TicketID, ProjectID: te.ProjectID}
 	}
 	return nil
 }
@@ -564,7 +564,7 @@ func (te *TimeEntry) CanCreate(s *xorm.Session, a web.Auth) (bool, error) {
 }
 
 // CanUpdate allows the author to edit their entry, including moving it between
-// task / project: on top of the author check it validates the (possibly new)
+// ticket / project: on top of the author check it validates the (possibly new)
 // container and requires read access to it, mirroring create.
 func (te *TimeEntry) CanUpdate(s *xorm.Session, a web.Auth) (bool, error) {
 	if _, isShareAuth := a.(*LinkSharing); isShareAuth {
@@ -582,8 +582,8 @@ func (te *TimeEntry) CanUpdate(s *xorm.Session, a web.Auth) (bool, error) {
 		return false, err
 	}
 
-	if te.TaskID == 0 && te.ProjectID == 0 && !te.containerSent {
-		te.TaskID = existing.TaskID
+	if te.TicketID == 0 && te.ProjectID == 0 && !te.containerSent {
+		te.TicketID = existing.TicketID
 		te.ProjectID = existing.ProjectID
 	}
 	if err := te.validateContainer(); err != nil {
@@ -624,40 +624,40 @@ func trashedProjectIDsQuery() *builder.Builder {
 	return builder.Select("id").From("projects").Where(builder.NotNull{"deleted_at"})
 }
 
-func taskInTrashCond() builder.Cond {
+func ticketInTrashCond() builder.Cond {
 	return builder.Or(
 		builder.NotNull{"deleted_at"},
 		builder.In("project_id", trashedProjectIDsQuery()),
 	)
 }
 
-// Narrower than timeEntryInTrashCond: a trashed task in a live project stays with the project's readers.
+// Narrower than timeEntryInTrashCond: a trashed ticket in a live project stays with the project's readers.
 func timeEntryInTrashedProjectCond() builder.Cond {
 	return builder.Or(
 		builder.In("project_id", trashedProjectIDsQuery()),
-		builder.In("task_id", builder.Select("id").
-			From("tasks").
+		builder.In("ticket_id", builder.Select("id").
+			From("tickets").
 			Where(builder.In("project_id", trashedProjectIDsQuery())),
 		),
 	)
 }
 
-// Trashed task, trashed project, or task in a trashed project.
+// Trashed ticket, trashed project, or ticket in a trashed project.
 func timeEntryInTrashCond() builder.Cond {
 	return builder.Or(
 		builder.In("project_id", trashedProjectIDsQuery()),
-		builder.In("task_id", builder.Select("id").From("tasks").Where(taskInTrashCond())),
+		builder.In("ticket_id", builder.Select("id").From("tickets").Where(ticketInTrashCond())),
 	)
 }
 
 // timeEntryInTrashCond for an entry that may not be stored yet.
 func (te *TimeEntry) markInTrash(s *xorm.Session) (err error) {
 	switch {
-	case te.TaskID != 0:
-		te.InTrash, err = s.Table("tasks").
+	case te.TicketID != 0:
+		te.InTrash, err = s.Table("tickets").
 			Where(builder.And(
-				builder.Eq{"id": te.TaskID},
-				taskInTrashCond(),
+				builder.Eq{"id": te.TicketID},
+				ticketInTrashCond(),
 			)).
 			Exist()
 	case te.ProjectID != 0:
@@ -701,46 +701,46 @@ func markTimeEntriesInTrash(s *xorm.Session, entries []*TimeEntry) error {
 	return nil
 }
 
-// addTimeEntriesCountToTasks attaches each task's time-entry count for the
-// `time_entries_count` expand. Mirrors addCommentCountToTasks, but follows the
+// addTimeEntriesCountToTickets attaches each ticket's time-entry count for the
+// `time_entries_count` expand. Mirrors addCommentCountToTickets, but follows the
 // same gates as the time-entry endpoints: the count is left unset (absent) for
 // link shares or when the feature is unlicensed, so it can't leak that way.
-func addTimeEntriesCountToTasks(s *xorm.Session, a web.Auth, taskIDs []int64, taskMap map[int64]*Task) error {
+func addTimeEntriesCountToTickets(s *xorm.Session, a web.Auth, ticketIDs []int64, ticketMap map[int64]*Ticket) error {
 	if _, isShare := a.(*LinkSharing); isShare {
 		return nil
 	}
 	if !license.IsFeatureEnabled(license.FeatureTimeTracking) {
 		return nil
 	}
-	if len(taskIDs) == 0 {
+	if len(ticketIDs) == 0 {
 		return nil
 	}
 
 	zero := int64(0)
-	for _, taskID := range taskIDs {
-		if task, ok := taskMap[taskID]; ok {
-			task.TimeEntriesCount = &zero
+	for _, ticketID := range ticketIDs {
+		if ticket, ok := ticketMap[ticketID]; ok {
+			ticket.TimeEntriesCount = &zero
 		}
 	}
 
 	type timeEntriesCount struct {
-		TaskID int64 `xorm:"task_id"`
-		Count  int64 `xorm:"count"`
+		TicketID int64 `xorm:"ticket_id"`
+		Count    int64 `xorm:"count"`
 	}
 
 	counts := []timeEntriesCount{}
 	if err := s.
-		Select("task_id, COUNT(*) as count").
-		Where(builder.In("task_id", taskIDs)).
-		GroupBy("task_id").
+		Select("ticket_id, COUNT(*) as count").
+		Where(builder.In("ticket_id", ticketIDs)).
+		GroupBy("ticket_id").
 		Table("time_entries").
 		Find(&counts); err != nil {
 		return err
 	}
 
 	for _, c := range counts {
-		if task, ok := taskMap[c.TaskID]; ok {
-			task.TimeEntriesCount = &c.Count
+		if ticket, ok := ticketMap[c.TicketID]; ok {
+			ticket.TimeEntriesCount = &c.Count
 		}
 	}
 

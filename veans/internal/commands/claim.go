@@ -27,12 +27,12 @@ import (
 
 func newClaimCmd() *cobra.Command {
 	var (
-		fieldsRaw string
-		taskIDArg int64
+		fieldsRaw   string
+		ticketIDArg int64
 	)
 	cmd := &cobra.Command{
-		Use:   "claim <PROJ-NN|#NN|NN> | claim --id <task id>",
-		Short: "Claim a task: assign the bot, move to In Progress, tag with branch",
+		Use:   "claim <PROJ-NN|#NN|NN> | claim --id <ticket id>",
+		Short: "Claim a ticket: assign the bot, move to In Progress, tag with branch",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			fields, err := parseFields(fieldsRaw)
 			if err != nil {
@@ -42,40 +42,40 @@ func newClaimCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			id, err := rt.taskID(cmd.Context(), args, taskIDArg)
+			id, err := rt.ticketID(cmd.Context(), args, ticketIDArg)
 			if err != nil {
 				return err
 			}
-			task, err := runClaim(cmd.Context(), rt, id)
+			ticket, err := runClaim(cmd.Context(), rt, id)
 			if err != nil {
 				return err
 			}
-			return rt.printTask(cmd.OutOrStdout(), fields, task)
+			return rt.printTicket(cmd.OutOrStdout(), fields, ticket)
 		},
 	}
-	cmd.Args = addTaskIDFlag(cmd, &taskIDArg)
+	cmd.Args = addTicketIDFlag(cmd, &ticketIDArg)
 	addFieldsFlag(cmd, &fieldsRaw)
 	return cmd
 }
 
-func runClaim(ctx context.Context, rt *runtime, id int64) (*client.Task, error) {
-	current, err := rt.client.GetTask(ctx, id)
+func runClaim(ctx context.Context, rt *runtime, id int64) (*client.Ticket, error) {
+	current, err := rt.client.GetTicket(ctx, id)
 	if err != nil {
 		return nil, err
 	}
-	progress := &steps{task: rt.cfg.FormatTaskID(current.Index)}
+	progress := &steps{ticket: rt.cfg.FormatTicketID(current.Index)}
 
 	bid, err := status.BucketID(status.InProgress, rt.cfg.Buckets)
 	if err != nil {
 		return nil, err
 	}
-	if err := rt.client.MoveTaskToBucket(ctx, rt.cfg.ProjectID, rt.cfg.ViewID, bid, id); err != nil {
+	if err := rt.client.MoveTicketToBucket(ctx, rt.cfg.ProjectID, rt.cfg.ViewID, bid, id); err != nil {
 		return nil, progress.fail("set bucket", err)
 	}
 	progress.done("set bucket")
 
 	// Checked up front: v2 answers a duplicate assignee with a plain 400.
-	if !taskAssignedTo(current, rt.cfg.Bot.UserID) {
+	if !ticketAssignedTo(current, rt.cfg.Bot.UserID) {
 		if err := rt.client.AddAssignee(ctx, id, rt.cfg.Bot.UserID); err != nil {
 			return nil, progress.fail("assign", err)
 		}
@@ -84,18 +84,18 @@ func runClaim(ctx context.Context, rt *runtime, id int64) (*client.Task, error) 
 
 	if branch := currentGitBranch(ctx); branch != "" {
 		title := branchLabel(branch)
-		if !taskHasLabel(current, title) {
+		if !ticketHasLabel(current, title) {
 			step := "label " + title
 			l, err := getOrCreateLabelByTitle(ctx, rt.client, title)
 			if err != nil {
 				return nil, progress.fail(step, err)
 			}
-			if err := rt.client.AddLabelToTask(ctx, id, l.ID); err != nil {
+			if err := rt.client.AddLabelToTicket(ctx, id, l.ID); err != nil {
 				return nil, progress.fail(step, err)
 			}
 			progress.done(step)
 		}
 	}
 
-	return rt.client.GetTask(ctx, id)
+	return rt.client.GetTicket(ctx, id)
 }

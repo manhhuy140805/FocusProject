@@ -40,8 +40,8 @@ import (
 type accessExpectation struct {
 	propfind, get, report, options, putUpdate, putCreate, del, delCollection int
 	// The colour's propstat status, or the response status if there is no multistatus.
-	proppatch                  int
-	allowTask, allowCollection string
+	proppatch                    int
+	allowTicket, allowCollection string
 }
 
 var (
@@ -50,7 +50,7 @@ var (
 		get:             200,
 		report:          207,
 		options:         200,
-		allowTask:       allowReadOnly,
+		allowTicket:     allowReadOnly,
 		allowCollection: allowReadOnly,
 		putUpdate:       403,
 		putCreate:       403,
@@ -63,7 +63,7 @@ var (
 		get:             200,
 		report:          207,
 		options:         200,
-		allowTask:       allowReadWrite,
+		allowTicket:     allowReadWrite,
 		allowCollection: allowCollectionWithColor,
 		putUpdate:       204,
 		putCreate:       201,
@@ -85,11 +85,11 @@ var (
 )
 
 // Writes run last so the reads see the fixture state.
-func assertAccess(t *testing.T, e *echo.Echo, username, project, taskUID, ownerUsername string, want accessExpectation) {
+func assertAccess(t *testing.T, e *echo.Echo, username, project, ticketUID, ownerUsername string, want accessExpectation) {
 	t.Helper()
 	auth := basicAuthHeader(username, fixturePassword)
 	collection := "/dav/projects/" + project
-	task := collection + "/" + taskUID + ".ics"
+	ticket := collection + "/" + ticketUID + ".ics"
 	as := map[string]string{"Authorization": auth}
 
 	propfind := caldavRequest(t, e, "PROPFIND", collection, PropfindCalendarCollectionProperties, map[string]string{
@@ -97,23 +97,23 @@ func assertAccess(t *testing.T, e *echo.Echo, username, project, taskUID, ownerU
 		"Depth":         "0",
 	})
 	assert.Equal(t, want.propfind, propfind.Code, "PROPFIND %s", collection)
-	propfind = caldavRequest(t, e, "PROPFIND", task, PropfindResourceProperties, map[string]string{
+	propfind = caldavRequest(t, e, "PROPFIND", ticket, PropfindResourceProperties, map[string]string{
 		"Authorization": auth,
 		"Depth":         "0",
 	})
-	assert.Equal(t, want.propfind, propfind.Code, "PROPFIND %s", task)
+	assert.Equal(t, want.propfind, propfind.Code, "PROPFIND %s", ticket)
 
 	for _, method := range []string{
 		http.MethodGet,
 		http.MethodHead,
 	} {
-		assert.Equal(t, want.get, caldavRequest(t, e, method, task, "", as).Code, "%s %s", method, task)
+		assert.Equal(t, want.get, caldavRequest(t, e, method, ticket, "", as).Code, "%s %s", method, ticket)
 		assert.Equal(t, want.get, caldavRequest(t, e, method, collection, "", as).Code, "%s %s", method, collection)
 	}
 	assert.Equal(t, want.report, caldavRequest(t, e, "REPORT", collection, ReportCalendarQuery, as).Code, "REPORT %s", collection)
 
 	for path, allow := range map[string]string{
-		task:       want.allowTask,
+		ticket:     want.allowTicket,
 		collection: want.allowCollection,
 	} {
 		options := caldavRequest(t, e, http.MethodOptions, path, "", as)
@@ -144,47 +144,47 @@ func assertAccess(t *testing.T, e *echo.Echo, username, project, taskUID, ownerU
 
 	ownerAs := map[string]string{"Authorization": basicAuthHeader(ownerUsername, fixturePassword)}
 	ownerGet := func() *httptest.ResponseRecorder {
-		return caldavRequest(t, e, http.MethodGet, task, "", ownerAs)
+		return caldavRequest(t, e, http.MethodGet, ticket, "", ownerAs)
 	}
 
 	updated := "Updated by " + username
-	update := caldavPUTWith(t, e, task, NewVTodo(taskUID, updated).Build(), as)
-	assert.Equal(t, want.putUpdate, update.Code, "PUT update %s", task)
+	update := caldavPUTWith(t, e, ticket, NewVTodo(ticketUID, updated).Build(), as)
+	assert.Equal(t, want.putUpdate, update.Code, "PUT update %s", ticket)
 	if want.putUpdate == http.StatusNoContent {
-		assert.Contains(t, ownerGet().Body.String(), "SUMMARY:"+updated, "PUT must change %s", task)
+		assert.Contains(t, ownerGet().Body.String(), "SUMMARY:"+updated, "PUT must change %s", ticket)
 	}
 	viaCollection := "Updated via collection by " + username
-	update = caldavPUTWith(t, e, collection, NewVTodo(taskUID, viaCollection).Build(), as)
+	update = caldavPUTWith(t, e, collection, NewVTodo(ticketUID, viaCollection).Build(), as)
 	assert.Equal(t, want.putUpdate, update.Code, "PUT update via %s", collection)
 	if want.putUpdate == http.StatusNoContent {
-		assert.Contains(t, ownerGet().Body.String(), "SUMMARY:"+viaCollection, "PUT via %s must change %s", collection, task)
+		assert.Contains(t, ownerGet().Body.String(), "SUMMARY:"+viaCollection, "PUT via %s must change %s", collection, ticket)
 	} else {
 		body := ownerGet().Body.String()
-		assert.NotContains(t, body, updated, "denied PUT must not change %s", task)
-		assert.NotContains(t, body, viaCollection, "denied PUT must not change %s", task)
+		assert.NotContains(t, body, updated, "denied PUT must not change %s", ticket)
+		assert.NotContains(t, body, viaCollection, "denied PUT must not change %s", ticket)
 	}
 
-	newUID := taskUID + "-new-" + username
-	newTask := collection + "/" + newUID + ".ics"
-	create := caldavPUTWith(t, e, newTask, NewVTodo(newUID, "Created").Build(), as)
+	newUID := ticketUID + "-new-" + username
+	newTicket := collection + "/" + newUID + ".ics"
+	create := caldavPUTWith(t, e, newTicket, NewVTodo(newUID, "Created").Build(), as)
 	assert.Equal(t, want.putCreate, create.Code, "PUT create in %s", collection)
 	newViaCollectionUID := newUID + "-c"
 	newViaCollection := collection + "/" + newViaCollectionUID + ".ics"
 	create = caldavPUTWith(t, e, collection, NewVTodo(newViaCollectionUID, "Created").Build(), as)
 	assert.Equal(t, want.putCreate, create.Code, "PUT create via %s", collection)
 	if want.putCreate == http.StatusCreated {
-		assert.Equal(t, http.StatusOK, caldavRequest(t, e, http.MethodGet, newTask, "", ownerAs).Code, "created %s", newTask)
+		assert.Equal(t, http.StatusOK, caldavRequest(t, e, http.MethodGet, newTicket, "", ownerAs).Code, "created %s", newTicket)
 		assert.Equal(t, http.StatusOK, caldavRequest(t, e, http.MethodGet, newViaCollection, "", ownerAs).Code, "created %s", newViaCollection)
 	} else {
-		db.AssertMissing(t, "tasks", map[string]interface{}{"uid": newUID})
-		db.AssertMissing(t, "tasks", map[string]interface{}{"uid": newViaCollectionUID})
+		db.AssertMissing(t, "tickets", map[string]interface{}{"uid": newUID})
+		db.AssertMissing(t, "tickets", map[string]interface{}{"uid": newViaCollectionUID})
 	}
 
-	assert.Equal(t, want.del, caldavRequest(t, e, http.MethodDelete, task, "", as).Code, "DELETE %s", task)
+	assert.Equal(t, want.del, caldavRequest(t, e, http.MethodDelete, ticket, "", as).Code, "DELETE %s", ticket)
 	if want.del == http.StatusNoContent {
-		assert.Equal(t, http.StatusNotFound, ownerGet().Code, "deleted %s", task)
+		assert.Equal(t, http.StatusNotFound, ownerGet().Code, "deleted %s", ticket)
 	} else {
-		assert.Equal(t, http.StatusOK, ownerGet().Code, "denied DELETE must keep %s", task)
+		assert.Equal(t, http.StatusOK, ownerGet().Code, "denied DELETE must keep %s", ticket)
 	}
 }
 
@@ -346,7 +346,7 @@ func TestAccessCollectionOnly(t *testing.T) {
 			assert.Equal(t, tc.want.allow, options.Header().Get("Allow"), "Allow")
 			create := caldavPUTWith(t, e, collection+"/access-create.ics", NewVTodo("access-create", "Created").Build(), map[string]string{"Authorization": auth})
 			assert.Equal(t, tc.want.putCreate, create.Code, "PUT create")
-			db.AssertMissing(t, "tasks", map[string]interface{}{"uid": "access-create"})
+			db.AssertMissing(t, "tickets", map[string]interface{}{"uid": "access-create"})
 		})
 	}
 }
@@ -378,9 +378,9 @@ func TestMissingAndUnreadableCollectionsAnswerAlike(t *testing.T) {
 		{method: "PROPFIND", body: PropfindCalendarCollectionProperties},
 		{method: "REPORT", body: ReportCalendarQuery},
 		{method: "PROPPATCH", body: proppatchIOSColor},
-		{method: http.MethodGet, suffix: "/task.ics"},
-		{method: http.MethodDelete, suffix: "/task.ics"},
-		{method: http.MethodPut, suffix: "/task.ics", body: NewVTodo("task", "Created").Build()},
+		{method: http.MethodGet, suffix: "/ticket.ics"},
+		{method: http.MethodDelete, suffix: "/ticket.ics"},
+		{method: http.MethodPut, suffix: "/ticket.ics", body: NewVTodo("ticket", "Created").Build()},
 	}
 
 	for _, tc := range tests {
@@ -413,14 +413,14 @@ func TestAccessForeignPrincipal(t *testing.T) {
 	}
 }
 
-// Neither URL names a collection and a task, so neither may fall back to a lookup by UID alone.
-func TestMalformedTaskURLs(t *testing.T) {
+// Neither URL names a collection and a ticket, so neither may fall back to a lookup by UID alone.
+func TestMalformedTicketURLs(t *testing.T) {
 	e := setupTestEnv(t)
 
 	// Without it a lookup of the empty UID finds nothing and the empty-UID case passes by accident.
 	s := db.NewSession()
-	_, err := s.Insert(&models.Task{
-		Title:       "Task without uid",
+	_, err := s.Insert(&models.Ticket{
+		Title:       "Ticket without uid",
 		ProjectID:   36,
 		Index:       999,
 		CreatedByID: testuser15.ID,
@@ -452,17 +452,17 @@ func TestMalformedTaskURLs(t *testing.T) {
 		})
 	}
 
-	assert.Equal(t, http.StatusOK, caldavGET(t, e, taskHref).Code, "the task must survive")
-	assert.NotContains(t, caldavGET(t, e, taskHref).Body.String(), "Overwritten")
+	assert.Equal(t, http.StatusOK, caldavGET(t, e, ticketHref).Code, "the ticket must survive")
+	assert.NotContains(t, caldavGET(t, e, ticketHref).Body.String(), "Overwritten")
 }
 
-// tasks.uid is not unique: a same-UID task in another project must not hide this one.
+// tickets.uid is not unique: a same-UID ticket in another project must not hide this one.
 func TestSameUIDInAnotherProject(t *testing.T) {
 	e := setupTestEnv(t)
 
 	s := db.NewSession()
-	_, err := s.Insert(&models.Task{
-		Title:       "Duplicate UID task",
+	_, err := s.Insert(&models.Ticket{
+		Title:       "Duplicate UID ticket",
 		UID:         "uid-caldav-test",
 		ProjectID:   38,
 		Index:       999,
@@ -475,30 +475,30 @@ func TestSameUIDInAnotherProject(t *testing.T) {
 	const duplicate = "/dav/projects/38/uid-caldav-test.ics"
 	rec := caldavGET(t, e, duplicate)
 	require.Equal(t, http.StatusOK, rec.Code, "Body:\n%s", rec.Body.String())
-	assert.Contains(t, rec.Body.String(), "SUMMARY:Duplicate UID task")
+	assert.Contains(t, rec.Body.String(), "SUMMARY:Duplicate UID ticket")
 
 	rec = caldavPROPFIND(t, e, duplicate, "0", PropfindDiscoveryProps)
 	require.Equal(t, http.StatusMultiStatus, rec.Code, "Body:\n%s", rec.Body.String())
-	assertDAVResponses(t, rec, []expectedDAVResponse{expectTask(duplicate, "Duplicate UID task")})
+	assertDAVResponses(t, rec, []expectedDAVResponse{expectTicket(duplicate, "Duplicate UID ticket")})
 
 	rec = caldavPUT(t, e, duplicate, NewVTodo("uid-caldav-test", "Duplicate updated").Build())
 	require.Equal(t, http.StatusNoContent, rec.Code, "Body:\n%s", rec.Body.String())
 	assert.Contains(t, caldavGET(t, e, duplicate).Body.String(), "SUMMARY:Duplicate updated")
 
-	original := caldavGET(t, e, taskHref).Body.String()
+	original := caldavGET(t, e, ticketHref).Body.String()
 	assert.Contains(t, original, "SUMMARY:Title Caldav Test")
 
 	require.Equal(t, http.StatusNoContent, caldavDELETE(t, e, duplicate).Code)
 	assert.Equal(t, http.StatusNotFound, caldavGET(t, e, duplicate).Code)
-	assert.Equal(t, http.StatusOK, caldavGET(t, e, taskHref).Code)
+	assert.Equal(t, http.StatusOK, caldavGET(t, e, ticketHref).Code)
 }
 
-// The filter's sort, which a same-UID task in a readable project can exploit, must not pick.
+// The filter's sort, which a same-UID ticket in a readable project can exploit, must not pick.
 func TestSameUIDInASortedSavedFilter(t *testing.T) {
 	e := setupTestEnv(t)
 
 	s := db.NewSession()
-	lower := &models.Task{
+	lower := &models.Ticket{
 		Title:       "Lower ID",
 		UID:         "dup-in-filter",
 		ProjectID:   36,
@@ -506,7 +506,7 @@ func TestSameUIDInASortedSavedFilter(t *testing.T) {
 		CreatedByID: testuser15.ID,
 		DueDate:     time.Date(2025, 1, 1, 0, 0, 0, 0, time.UTC),
 	}
-	higher := &models.Task{
+	higher := &models.Ticket{
 		Title:       "Higher ID",
 		UID:         "dup-in-filter",
 		ProjectID:   38,
@@ -520,7 +520,7 @@ func TestSameUIDInASortedSavedFilter(t *testing.T) {
 	require.NoError(t, err)
 	sf := &models.SavedFilter{
 		Title: "sorted caldav filter",
-		Filters: &models.TaskCollection{
+		Filters: &models.TicketCollection{
 			Filter: "due_date > '2023-01-01T00:00:00+00:00'",
 			SortBy: []string{"due_date"},
 		},
@@ -555,7 +555,7 @@ func TestWriteThroughAnotherProject(t *testing.T) {
 	const victim = "/dav/projects/6/cross-project.ics"
 	const viaWritable = "/dav/projects/7/cross-project.ics"
 
-	require.Equal(t, http.StatusCreated, caldavPUTWith(t, e, victim, NewVTodo("cross-project", "Read-only task").Build(), owner).Code)
+	require.Equal(t, http.StatusCreated, caldavPUTWith(t, e, victim, NewVTodo("cross-project", "Read-only ticket").Build(), owner).Code)
 
 	assert.Equal(t, http.StatusNotFound, caldavRequest(t, e, http.MethodDelete, viaWritable, "", user1).Code, "DELETE")
 	assert.Equal(t, http.StatusNotFound, caldavPUTWith(t, e, viaWritable, NewVTodo("cross-project", "Overwritten").Build(), user1).Code, "PUT")
@@ -563,13 +563,13 @@ func TestWriteThroughAnotherProject(t *testing.T) {
 
 	rec := caldavRequest(t, e, http.MethodGet, victim, "", owner)
 	require.Equal(t, http.StatusOK, rec.Code)
-	assert.Contains(t, rec.Body.String(), "SUMMARY:Read-only task")
+	assert.Contains(t, rec.Body.String(), "SUMMARY:Read-only ticket")
 }
 
-// A pseudo collection has no permissions: the task's project decides, creating is refused.
+// A pseudo collection has no permissions: the ticket's project decides, creating is refused.
 func TestAccessPerMethodFavorites(t *testing.T) {
 	const favorites = "/dav/projects/-1"
-	const task = favorites + "/uid-caldav-test.ics"
+	const ticket = favorites + "/uid-caldav-test.ics"
 	putHeaders := map[string]string{"Content-Type": "text/calendar; charset=utf-8"}
 
 	favorite := func(t *testing.T) {
@@ -579,7 +579,7 @@ func TestAccessPerMethodFavorites(t *testing.T) {
 		_, err := s.Insert(&models.Favorite{
 			EntityID: 40,
 			UserID:   testuser15.ID,
-			Kind:     models.FavoriteKindTask,
+			Kind:     models.FavoriteKindTicket,
 		})
 		require.NoError(t, err)
 		require.NoError(t, s.Commit())
@@ -589,15 +589,15 @@ func TestAccessPerMethodFavorites(t *testing.T) {
 		e := setupTestEnv(t)
 		favorite(t)
 
-		assert.Equal(t, http.StatusOK, caldavGET(t, e, task).Code)
-		options := caldavOPTIONS(t, e, task)
+		assert.Equal(t, http.StatusOK, caldavGET(t, e, ticket).Code)
+		options := caldavOPTIONS(t, e, ticket)
 		assert.Equal(t, http.StatusOK, options.Code)
 		assert.Equal(t, allowReadWrite, options.Header().Get("Allow"))
-		assert.Equal(t, http.StatusNoContent, caldavRequest(t, e, http.MethodPut, task, NewVTodo("uid-caldav-test", "Via favorites").Build(), putHeaders).Code)
-		assert.Contains(t, caldavGET(t, e, taskHref).Body.String(), "SUMMARY:Via favorites")
+		assert.Equal(t, http.StatusNoContent, caldavRequest(t, e, http.MethodPut, ticket, NewVTodo("uid-caldav-test", "Via favorites").Build(), putHeaders).Code)
+		assert.Contains(t, caldavGET(t, e, ticketHref).Body.String(), "SUMMARY:Via favorites")
 		assert.Equal(t, http.StatusForbidden, caldavRequest(t, e, http.MethodPut, favorites+"/new-favorite.ics", NewVTodo("new-favorite", "New").Build(), putHeaders).Code)
-		assert.Equal(t, http.StatusNoContent, caldavDELETE(t, e, task).Code)
-		assert.Equal(t, http.StatusNotFound, caldavGET(t, e, taskHref).Code)
+		assert.Equal(t, http.StatusNoContent, caldavDELETE(t, e, ticket).Code)
+		assert.Equal(t, http.StatusNotFound, caldavGET(t, e, ticketHref).Code)
 	})
 
 	t.Run("a favorite in an archived project", func(t *testing.T) {
@@ -605,20 +605,20 @@ func TestAccessPerMethodFavorites(t *testing.T) {
 		favorite(t)
 		archive(t, 36)
 
-		assert.Equal(t, http.StatusOK, caldavGET(t, e, task).Code)
-		assert.Equal(t, http.StatusForbidden, caldavRequest(t, e, http.MethodPut, task, NewVTodo("uid-caldav-test", "Via favorites").Build(), putHeaders).Code)
-		assert.Equal(t, http.StatusForbidden, caldavDELETE(t, e, task).Code)
-		assert.Equal(t, http.StatusOK, caldavGET(t, e, taskHref).Code)
+		assert.Equal(t, http.StatusOK, caldavGET(t, e, ticket).Code)
+		assert.Equal(t, http.StatusForbidden, caldavRequest(t, e, http.MethodPut, ticket, NewVTodo("uid-caldav-test", "Via favorites").Build(), putHeaders).Code)
+		assert.Equal(t, http.StatusForbidden, caldavDELETE(t, e, ticket).Code)
+		assert.Equal(t, http.StatusOK, caldavGET(t, e, ticketHref).Code)
 	})
 
-	t.Run("a task that is no favorite", func(t *testing.T) {
+	t.Run("a ticket that is no favorite", func(t *testing.T) {
 		e := setupTestEnv(t)
 
-		assert.Equal(t, http.StatusNotFound, caldavGET(t, e, task).Code)
-		assert.Equal(t, http.StatusNotFound, caldavPROPFIND(t, e, task, "0", PropfindResourceProperties).Code)
-		assert.Equal(t, http.StatusNotFound, caldavRequest(t, e, http.MethodPut, task, NewVTodo("uid-caldav-test", "Via favorites").Build(), putHeaders).Code)
-		assert.Equal(t, http.StatusNotFound, caldavDELETE(t, e, task).Code)
-		assert.NotContains(t, caldavGET(t, e, taskHref).Body.String(), "Via favorites")
+		assert.Equal(t, http.StatusNotFound, caldavGET(t, e, ticket).Code)
+		assert.Equal(t, http.StatusNotFound, caldavPROPFIND(t, e, ticket, "0", PropfindResourceProperties).Code)
+		assert.Equal(t, http.StatusNotFound, caldavRequest(t, e, http.MethodPut, ticket, NewVTodo("uid-caldav-test", "Via favorites").Build(), putHeaders).Code)
+		assert.Equal(t, http.StatusNotFound, caldavDELETE(t, e, ticket).Code)
+		assert.NotContains(t, caldavGET(t, e, ticketHref).Body.String(), "Via favorites")
 	})
 }
 
@@ -631,45 +631,45 @@ func archive(t *testing.T, projectID int64) {
 	require.NoError(t, s.Commit())
 }
 
-// A saved filter has no permissions: membership gates, the task's project decides, creating is refused.
+// A saved filter has no permissions: membership gates, the ticket's project decides, creating is refused.
 func TestAccessPerMethodSavedFilter(t *testing.T) {
 	putHeaders := map[string]string{"Content-Type": "text/calendar; charset=utf-8"}
 
-	const matchingTasks = "due_date > '2023-01-01T00:00:00+00:00'"
+	const matchingTickets = "due_date > '2023-01-01T00:00:00+00:00'"
 	const matchingNothing = "done = true"
 
 	t.Run("a member", func(t *testing.T) {
 		e := setupTestEnv(t)
-		filter := savedFilter(t, &testuser15, matchingTasks)
-		task := filter + "/uid-caldav-test.ics"
+		filter := savedFilter(t, &testuser15, matchingTickets)
+		ticket := filter + "/uid-caldav-test.ics"
 
-		assert.Equal(t, http.StatusOK, caldavGET(t, e, task).Code)
-		options := caldavOPTIONS(t, e, task)
+		assert.Equal(t, http.StatusOK, caldavGET(t, e, ticket).Code)
+		options := caldavOPTIONS(t, e, ticket)
 		assert.Equal(t, http.StatusOK, options.Code)
 		assert.Equal(t, allowReadWrite, options.Header().Get("Allow"))
 
-		multiget := caldavREPORT(t, e, filter, ReportCalendarMultiget(task))
+		multiget := caldavREPORT(t, e, filter, ReportCalendarMultiget(ticket))
 		require.Equal(t, http.StatusMultiStatus, multiget.Code)
 		responses := parseDAVResponses(t, multiget)
 		require.Len(t, responses, 1)
-		assert.Equal(t, task, responses[0].Href)
+		assert.Equal(t, ticket, responses[0].Href)
 		assert.Zero(t, responses[0].Status)
 
-		assert.Equal(t, http.StatusNoContent, caldavRequest(t, e, http.MethodPut, task, NewVTodo("uid-caldav-test", "Via filter").Due(time.Date(2024, 5, 6, 7, 8, 9, 0, time.UTC)).Build(), putHeaders).Code)
-		db.AssertExists(t, "tasks", map[string]interface{}{
+		assert.Equal(t, http.StatusNoContent, caldavRequest(t, e, http.MethodPut, ticket, NewVTodo("uid-caldav-test", "Via filter").Due(time.Date(2024, 5, 6, 7, 8, 9, 0, time.UTC)).Build(), putHeaders).Code)
+		db.AssertExists(t, "tickets", map[string]interface{}{
 			"id":         40,
 			"title":      "Via filter",
 			"project_id": 36,
 		}, false)
 		assert.Equal(t, http.StatusForbidden, caldavRequest(t, e, http.MethodPut, filter+"/new-in-filter.ics", NewVTodo("new-in-filter", "New").Build(), putHeaders).Code)
-		db.AssertMissing(t, "tasks", map[string]interface{}{"uid": "new-in-filter"})
-		assert.Equal(t, http.StatusNoContent, caldavDELETE(t, e, task).Code)
-		assert.Equal(t, http.StatusNotFound, caldavGET(t, e, taskHref).Code)
+		db.AssertMissing(t, "tickets", map[string]interface{}{"uid": "new-in-filter"})
+		assert.Equal(t, http.StatusNoContent, caldavDELETE(t, e, ticket).Code)
+		assert.Equal(t, http.StatusNotFound, caldavGET(t, e, ticketHref).Code)
 	})
 
 	t.Run("its members are listed under its own path", func(t *testing.T) {
 		e := setupTestEnv(t)
-		filter := savedFilter(t, &testuser15, matchingTasks)
+		filter := savedFilter(t, &testuser15, matchingTickets)
 
 		rec := caldavPROPFIND(t, e, filter, "1", PropfindResourceProperties)
 		require.Equal(t, http.StatusMultiStatus, rec.Code)
@@ -680,33 +680,33 @@ func TestAccessPerMethodSavedFilter(t *testing.T) {
 		assert.ElementsMatch(t, []string{
 			filter,
 			filter + "/uid-caldav-test.ics",
-			filter + "/uid-caldav-test-parent-task.ics",
-			filter + "/uid-caldav-test-parent-task-2.ics",
-			filter + "/uid-caldav-test-child-task.ics",
-			filter + "/uid-caldav-test-child-task-2.ics",
-			filter + "/uid-caldav-test-parent-task-another-list.ics",
-			filter + "/uid-caldav-test-child-task-another-list.ics",
+			filter + "/uid-caldav-test-parent-ticket.ics",
+			filter + "/uid-caldav-test-parent-ticket-2.ics",
+			filter + "/uid-caldav-test-child-ticket.ics",
+			filter + "/uid-caldav-test-child-ticket-2.ics",
+			filter + "/uid-caldav-test-parent-ticket-another-list.ics",
+			filter + "/uid-caldav-test-child-ticket-another-list.ics",
 		}, hrefs)
 	})
 
-	t.Run("a task it does not contain", func(t *testing.T) {
+	t.Run("a ticket it does not contain", func(t *testing.T) {
 		e := setupTestEnv(t)
 		filter := savedFilter(t, &testuser15, matchingNothing)
-		task := filter + "/uid-caldav-test.ics"
+		ticket := filter + "/uid-caldav-test.ics"
 
-		assert.Equal(t, http.StatusNotFound, caldavGET(t, e, task).Code)
-		assert.Equal(t, http.StatusNotFound, caldavPROPFIND(t, e, task, "0", PropfindResourceProperties).Code)
-		assert.Equal(t, http.StatusNotFound, caldavRequest(t, e, http.MethodPut, task, NewVTodo("uid-caldav-test", "Via filter").Build(), putHeaders).Code)
-		assert.Equal(t, http.StatusNotFound, caldavDELETE(t, e, task).Code)
-		multiget := parseDAVResponses(t, caldavREPORT(t, e, filter, ReportCalendarMultiget(task)))
+		assert.Equal(t, http.StatusNotFound, caldavGET(t, e, ticket).Code)
+		assert.Equal(t, http.StatusNotFound, caldavPROPFIND(t, e, ticket, "0", PropfindResourceProperties).Code)
+		assert.Equal(t, http.StatusNotFound, caldavRequest(t, e, http.MethodPut, ticket, NewVTodo("uid-caldav-test", "Via filter").Build(), putHeaders).Code)
+		assert.Equal(t, http.StatusNotFound, caldavDELETE(t, e, ticket).Code)
+		multiget := parseDAVResponses(t, caldavREPORT(t, e, filter, ReportCalendarMultiget(ticket)))
 		require.Len(t, multiget, 1)
 		assert.Equal(t, http.StatusNotFound, multiget[0].Status)
-		assertSummary(t, e, taskHref, "Title Caldav Test")
+		assertSummary(t, e, ticketHref, "Title Caldav Test")
 	})
 
-	t.Run("a task in a project its owner cannot read", func(t *testing.T) {
+	t.Run("a ticket in a project its owner cannot read", func(t *testing.T) {
 		e := setupTestEnv(t)
-		filter := savedFilter(t, &testuser1, matchingTasks)
+		filter := savedFilter(t, &testuser1, matchingTickets)
 		user1 := map[string]string{"Authorization": basicAuthHeader(testuser1.Username, fixturePassword)}
 
 		assert.Equal(t, http.StatusOK, caldavRequest(t, e, http.MethodOptions, filter, "", user1).Code)
@@ -722,13 +722,13 @@ func TestAccessPerMethodSavedFilter(t *testing.T) {
 		}
 	})
 
-	t.Run("a task in an archived project", func(t *testing.T) {
+	t.Run("a ticket in an archived project", func(t *testing.T) {
 		e := setupTestEnv(t)
-		filter := savedFilter(t, &testuser15, matchingTasks)
+		filter := savedFilter(t, &testuser15, matchingTickets)
 		archive(t, 36)
 
 		assert.Equal(t, http.StatusNotFound, caldavRequest(t, e, http.MethodPut, filter+"/uid-caldav-test.ics", NewVTodo("uid-caldav-test", "Via filter").Build(), putHeaders).Code)
-		assertSummary(t, e, taskHref, "Title Caldav Test")
+		assertSummary(t, e, ticketHref, "Title Caldav Test")
 	})
 }
 
@@ -756,7 +756,7 @@ func TestAccessArchivedParent(t *testing.T) {
 	rec := caldavPUTWith(t, e, "/dav/projects/21/archived-parent.ics", NewVTodo("archived-parent", "Created").Build(), user1)
 
 	assert.Equal(t, http.StatusForbidden, rec.Code)
-	db.AssertMissing(t, "tasks", map[string]interface{}{"uid": "archived-parent"})
+	db.AssertMissing(t, "tickets", map[string]interface{}{"uid": "archived-parent"})
 }
 
 // errReader fails the request the moment the handler reads the body.

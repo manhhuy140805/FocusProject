@@ -71,7 +71,7 @@ func TestConvertTodoistToVikunja(t *testing.T) {
 			ID:            id,
 			UserID:        "1855589",
 			ProjectID:     projectId,
-			Content:       "Task" + id,
+			Content:       "Ticket" + id,
 			Priority:      1,
 			ChildOrder:    1,
 			DateAdded:     time1,
@@ -151,7 +151,7 @@ func TestConvertTodoistToVikunja(t *testing.T) {
 				ID:         "400000110",
 				UserID:     "1855589",
 				ProjectID:  "396936926",
-				Content:    "Task with parent",
+				Content:    "Ticket with parent",
 				Priority:   2,
 				ParentID:   "400000006",
 				ChildOrder: 1,
@@ -162,7 +162,7 @@ func TestConvertTodoistToVikunja(t *testing.T) {
 				ID:            "400000106",
 				UserID:        "1855589",
 				ProjectID:     "396936926",
-				Content:       "Task400000106",
+				Content:       "Ticket400000106",
 				Priority:      1,
 				ParentID:      "",
 				ChildOrder:    1,
@@ -187,7 +187,7 @@ func TestConvertTodoistToVikunja(t *testing.T) {
 				ID:            "400000109",
 				UserID:        "1855589",
 				ProjectID:     "396936926",
-				Content:       "Task400000109",
+				Content:       "Ticket400000109",
 				Priority:      1,
 				ChildOrder:    1,
 				Checked:       true,
@@ -380,7 +380,7 @@ func TestConvertTodoistToVikunja(t *testing.T) {
 		},
 	}
 
-	expectedHierachie := []*models.ProjectWithTasksAndBuckets{
+	expectedHierachie := []*models.ProjectWithTicketsAndBuckets{
 		{
 			Project: models.Project{
 				ID:    1,
@@ -401,82 +401,82 @@ func TestConvertTodoistToVikunja(t *testing.T) {
 					Title: "Some Bucket",
 				},
 			},
-			Tasks: []*models.TaskWithComments{
+			Tickets: []*models.TicketWithComments{
 				{
-					Task: models.Task{
-						Title:       "Task400000000",
+					Ticket: models.Ticket{
+						Title:       "Ticket400000000",
 						Description: "Lorem Ipsum dolor sit amet",
 						Done:        false,
 						Created:     time1,
-						Reminders: []*models.TaskReminder{
+						Reminders: []*models.TicketReminder{
 							{Reminder: time.Date(2020, time.June, 15, 23, 59, 0, 0, time.UTC).In(config.GetTimeZone())},
 							{Reminder: time.Date(2020, time.June, 16, 7, 0, 0, 0, time.UTC).In(config.GetTimeZone())},
 						},
 					},
 				},
 				{
-					Task: models.Task{
-						Title:       "Task400000001",
+					Ticket: models.Ticket{
+						Title:       "Ticket400000001",
 						Description: "Lorem Ipsum dolor sit amet",
 						Done:        false,
 						Created:     time1,
 					},
 				},
 				{
-					Task: models.Task{
-						Title:   "Task400000002",
+					Ticket: models.Ticket{
+						Title:   "Ticket400000002",
 						Done:    false,
 						Created: time1,
-						Reminders: []*models.TaskReminder{
+						Reminders: []*models.TicketReminder{
 							{Reminder: time.Date(2020, time.July, 15, 7, 0, 0, 0, time.UTC).In(config.GetTimeZone())},
 						},
 					},
 				},
 				{
-					Task: models.Task{
-						Title:       "Task400000003",
+					Ticket: models.Ticket{
+						Title:       "Ticket400000003",
 						Description: "Lorem Ipsum dolor sit amet",
 						Done:        true,
 						DueDate:     dueTime,
 						Created:     time1,
 						DoneAt:      time3,
 						Labels:      vikunjaLabels,
-						Reminders: []*models.TaskReminder{
+						Reminders: []*models.TicketReminder{
 							{Reminder: time.Date(2020, time.June, 15, 7, 0, 0, 0, time.UTC).In(config.GetTimeZone())},
 						},
 					},
 				},
 				{
-					Task: models.Task{
-						Title:   "Task400000004",
+					Ticket: models.Ticket{
+						Title:   "Ticket400000004",
 						Done:    false,
 						Created: time1,
 						Labels:  vikunjaLabels,
 					},
 				},
 				{
-					Task: models.Task{
-						Title:   "Task400000005",
+					Ticket: models.Ticket{
+						Title:   "Ticket400000005",
 						Done:    true,
 						DueDate: dueTime,
 						Created: time1,
 						DoneAt:  time3,
-						Reminders: []*models.TaskReminder{
+						Reminders: []*models.TicketReminder{
 							{Reminder: time.Date(2020, time.June, 15, 7, 0, 0, 0, time.UTC).In(config.GetTimeZone())},
 						},
 					},
 				},
 				{
-					Task: models.Task{
-						Title:   "Task400000006",
+					Ticket: models.Ticket{
+						Title:   "Ticket400000006",
 						Done:    true,
 						DueDate: dueTime,
 						Created: time1,
 						DoneAt:  time3,
-						RelatedTasks: map[models.RelationKind][]*models.Task{
-							models.RelationKindSubtask: {
+						RelatedTickets: map[models.RelationKind][]*models.Ticket{
+							models.RelationKindSubticket: {
 								{
-									Title:    "Task with parent",
+									Title:    "Ticket with parent",
 									Done:     false,
 									Priority: 2,
 									Created:  time1,
@@ -487,8 +487,8 @@ func TestConvertTodoistToVikunja(t *testing.T) {
 					},
 				},
 				{
-					Task: models.Task{
-						Title:   "Task400000106",
+					Ticket: models.Ticket{
+						Title:   "Ticket400000106",
 						Done:    true,
 						DueDate: dueTimeWithTime,
 						Created: time1,
@@ -497,24 +497,24 @@ func TestConvertTodoistToVikunja(t *testing.T) {
 					},
 				},
 				{
-					Task: models.Task{
-						Title:   "Task400000107",
+					Ticket: models.Ticket{
+						Title:   "Ticket400000107",
 						Done:    true,
 						Created: time1,
 						DoneAt:  time3,
 					},
 				},
 				{
-					Task: models.Task{
-						Title:   "Task400000108",
+					Ticket: models.Ticket{
+						Title:   "Ticket400000108",
 						Done:    true,
 						Created: time1,
 						DoneAt:  time3,
 					},
 				},
 				{
-					Task: models.Task{
-						Title:    "Task400000109",
+					Ticket: models.Ticket{
+						Title:    "Ticket400000109",
 						Done:     true,
 						Created:  time1,
 						DoneAt:   time3,
@@ -531,36 +531,36 @@ func TestConvertTodoistToVikunja(t *testing.T) {
 				Description:     "Lorem Ipsum dolor sit amet 4\nLorem Ipsum dolor sit amet 5",
 				HexColor:        todoistColors["mint_green"],
 			},
-			Tasks: []*models.TaskWithComments{
+			Tickets: []*models.TicketWithComments{
 				{
-					Task: models.Task{
-						Title:   "Task400000007",
+					Ticket: models.Ticket{
+						Title:   "Ticket400000007",
 						Done:    false,
 						DueDate: dueTime,
 						Created: time1,
 					},
 				},
 				{
-					Task: models.Task{
-						Title:   "Task400000008",
+					Ticket: models.Ticket{
+						Title:   "Ticket400000008",
 						Done:    false,
 						DueDate: dueTime,
 						Created: time1,
 					},
 				},
 				{
-					Task: models.Task{
-						Title:   "Task400000009",
+					Ticket: models.Ticket{
+						Title:   "Ticket400000009",
 						Done:    false,
 						Created: time1,
-						Reminders: []*models.TaskReminder{
+						Reminders: []*models.TicketReminder{
 							{Reminder: time.Date(2020, time.June, 15, 7, 0, 0, 0, time.UTC).In(config.GetTimeZone())},
 						},
 					},
 				},
 				{
-					Task: models.Task{
-						Title:       "Task400000010",
+					Ticket: models.Ticket{
+						Title:       "Ticket400000010",
 						Description: "Lorem Ipsum dolor sit amet",
 						Done:        true,
 						Created:     time1,
@@ -568,12 +568,12 @@ func TestConvertTodoistToVikunja(t *testing.T) {
 					},
 				},
 				{
-					Task: models.Task{
-						Title:       "Task400000101",
+					Ticket: models.Ticket{
+						Title:       "Ticket400000101",
 						Description: "Lorem Ipsum dolor sit amet",
 						Done:        false,
 						Created:     time1,
-						Attachments: []*models.TaskAttachment{
+						Attachments: []*models.TicketAttachment{
 							{
 								File: &files.File{
 									Name: "file.md",
@@ -586,8 +586,8 @@ func TestConvertTodoistToVikunja(t *testing.T) {
 					},
 				},
 				{
-					Task: models.Task{
-						Title:   "Task400000102",
+					Ticket: models.Ticket{
+						Title:   "Ticket400000102",
 						Done:    false,
 						DueDate: dueTime,
 						Created: time1,
@@ -595,24 +595,24 @@ func TestConvertTodoistToVikunja(t *testing.T) {
 					},
 				},
 				{
-					Task: models.Task{
-						Title:   "Task400000103",
+					Ticket: models.Ticket{
+						Title:   "Ticket400000103",
 						Done:    false,
 						Created: time1,
 						Labels:  vikunjaLabels,
 					},
 				},
 				{
-					Task: models.Task{
-						Title:   "Task400000104",
+					Ticket: models.Ticket{
+						Title:   "Ticket400000104",
 						Done:    false,
 						Created: time1,
 						Labels:  vikunjaLabels,
 					},
 				},
 				{
-					Task: models.Task{
-						Title:   "Task400000105",
+					Ticket: models.Ticket{
+						Title:   "Ticket400000105",
 						Done:    false,
 						DueDate: dueTime,
 						Created: time1,
@@ -629,10 +629,10 @@ func TestConvertTodoistToVikunja(t *testing.T) {
 				HexColor:        todoistColors["mint_green"],
 				IsArchived:      true,
 			},
-			Tasks: []*models.TaskWithComments{
+			Tickets: []*models.TicketWithComments{
 				{
-					Task: models.Task{
-						Title:   "Task400000111",
+					Ticket: models.Ticket{
+						Title:   "Ticket400000111",
 						Done:    true,
 						Created: time1,
 						DoneAt:  time3,
@@ -654,7 +654,7 @@ func TestConvertTodoistToVikunja(t *testing.T) {
 		t.Errorf("converted todoist data = %v, want %v, diff: %v", hierachie, expectedHierachie, diff)
 	}
 
-	file, _, err := spool.OpenAttachment(hierachie[2].Tasks[4].Attachments[0])
+	file, _, err := spool.OpenAttachment(hierachie[2].Tickets[4].Attachments[0])
 	require.NoError(t, err)
 	require.NotNil(t, file)
 	defer file.Close()
@@ -677,7 +677,7 @@ func TestConvertTodoistToVikunjaWithBrokenAttachment(t *testing.T) {
 			{
 				ID:        "400000001",
 				ProjectID: "396936926",
-				Content:   "Task1",
+				Content:   "Ticket1",
 			},
 		},
 		Notes: []*note{
@@ -698,9 +698,9 @@ func TestConvertTodoistToVikunjaWithBrokenAttachment(t *testing.T) {
 	hierachie, err := convertTodoistToVikunja(testSync, make(map[string]*doneItem), nil)
 	require.NoError(t, err)
 	require.Len(t, hierachie, 2)
-	require.Len(t, hierachie[1].Tasks, 1)
-	assert.Empty(t, hierachie[1].Tasks[0].Attachments)
-	assert.Equal(t, "Lorem Ipsum dolor sit amet", hierachie[1].Tasks[0].Description)
+	require.Len(t, hierachie[1].Tickets, 1)
+	assert.Empty(t, hierachie[1].Tickets[0].Attachments)
+	assert.Equal(t, "Lorem Ipsum dolor sit amet", hierachie[1].Tickets[0].Description)
 }
 
 func TestConvertTodoistToVikunjaFailsOnSpoolError(t *testing.T) {
@@ -715,7 +715,7 @@ func TestConvertTodoistToVikunjaFailsOnSpoolError(t *testing.T) {
 			{
 				ID:        "400000001",
 				ProjectID: "396936926",
-				Content:   "Task1",
+				Content:   "Ticket1",
 			},
 		},
 		Notes: []*note{
@@ -762,7 +762,7 @@ func TestConvertTodoistToVikunjaSkipsFailedDownload(t *testing.T) {
 			{
 				ID:        "400000001",
 				ProjectID: "396936926",
-				Content:   "Task1",
+				Content:   "Ticket1",
 			},
 		},
 		Notes: []*note{
@@ -788,19 +788,19 @@ func TestConvertTodoistToVikunjaSkipsFailedDownload(t *testing.T) {
 	hierachie, err := convertTodoistToVikunja(testSync, make(map[string]*doneItem), spool)
 	require.NoError(t, err)
 	require.Len(t, hierachie, 2)
-	require.Len(t, hierachie[1].Tasks, 1)
-	assert.Empty(t, hierachie[1].Tasks[0].Attachments)
-	assert.Equal(t, "Lorem Ipsum dolor sit amet", hierachie[1].Tasks[0].Description)
+	require.Len(t, hierachie[1].Tickets, 1)
+	assert.Empty(t, hierachie[1].Tickets[0].Attachments)
+	assert.Equal(t, "Lorem Ipsum dolor sit amet", hierachie[1].Tickets[0].Description)
 }
 
 func TestConvertTodoistToVikunjaPreservesDescriptions(t *testing.T) {
 	// The Todoist v1 sync API returns a `description` field (markdown) on every
-	// item. It must become the task description, with notes appended after it.
+	// item. It must become the ticket description, with notes appended after it.
 	testSync := &sync{}
 	require.NoError(t, json.Unmarshal([]byte(`{
 		"projects": [{"id": "396936926", "name": "Project1"}],
 		"items": [
-			{"id": "400000001", "project_id": "396936926", "content": "With description and note", "description": "The task description"},
+			{"id": "400000001", "project_id": "396936926", "content": "With description and note", "description": "The ticket description"},
 			{"id": "400000002", "project_id": "396936926", "content": "With description only", "description": "Only a description"},
 			{"id": "400000003", "project_id": "396936926", "content": "With note only"}
 		],
@@ -813,18 +813,18 @@ func TestConvertTodoistToVikunjaPreservesDescriptions(t *testing.T) {
 	hierachie, err := convertTodoistToVikunja(testSync, make(map[string]*doneItem), nil)
 	require.NoError(t, err)
 	require.Len(t, hierachie, 2)
-	require.Len(t, hierachie[1].Tasks, 3)
+	require.Len(t, hierachie[1].Tickets, 3)
 
-	assert.Equal(t, "The task description\nA note", hierachie[1].Tasks[0].Description)
-	assert.Equal(t, "Only a description", hierachie[1].Tasks[1].Description)
+	assert.Equal(t, "The ticket description\nA note", hierachie[1].Tickets[0].Description)
+	assert.Equal(t, "Only a description", hierachie[1].Tickets[1].Description)
 	// Regression: without a description, notes alone still become the description.
-	assert.Equal(t, "A note", hierachie[1].Tasks[2].Description)
+	assert.Equal(t, "A note", hierachie[1].Tickets[2].Description)
 }
 
 func TestTodoistItemDecoding(t *testing.T) {
 	// The v1 sync API returns `description` on every item, the decoder must not
 	// silently drop it.
-	payload := `{"items": [{"id": "400000001", "content": "Task1", "description": "Some markdown description"}]}`
+	payload := `{"items": [{"id": "400000001", "content": "Ticket1", "description": "Some markdown description"}]}`
 	s := &sync{}
 	require.NoError(t, json.Unmarshal([]byte(payload), s))
 	require.Len(t, s.Items, 1)
@@ -884,7 +884,7 @@ func TestParseTodoistRepeat(t *testing.T) {
 		{name: "case insensitive", due: &dueDate{String: "Every Day", IsRecurring: true}, want: secondsPerDay},
 		{name: "time of day stripped", due: &dueDate{String: "every day at 9am", IsRecurring: true}, want: secondsPerDay},
 
-		// Tier 1 doesn't understand these, so the task stays non-repeating.
+		// Tier 1 doesn't understand these, so the ticket stays non-repeating.
 		{name: "specific weekday", due: &dueDate{String: "every monday", IsRecurring: true}, want: 0},
 		{name: "day of month", due: &dueDate{String: "every 27th", IsRecurring: true}, want: 0},
 		{name: "non-english", due: &dueDate{String: "cada día", IsRecurring: true}, want: 0},

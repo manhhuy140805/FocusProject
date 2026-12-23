@@ -70,7 +70,7 @@
 				}
 			}
 		},
-		"task": {
+		"ticket": {
 			"reminder": {
 				"subject": "\"%[1]s\" görevi için hatırlatma (%[2]s)",
 				"message": "\"%[1]s\" (%[2]s) görevin için küçük bir hatırlatma."
@@ -159,7 +159,7 @@
 			"have_nice_day": "Güzel bir gün dileriz!",
 			"copy_url": "Yukarıdaki buton çalışmıyorsa aşağıdaki bağlantıyı kopyalayıp tarayıcının adres çubuğuna yapıştırabilirsin:",
 			"actions": {
-				"open_task": "Görevi Vikunja'da Aç",
+				"open_ticket": "Görevi Vikunja'da Aç",
 				"open_vikunja": "Vikunja'yı Aç",
 				"open_project": "Projeyi Aç",
 				"open_team": "Ekibi Aç",
@@ -173,7 +173,7 @@
 				"left_comment": "%[1]s bir yorum bıraktı",
 				"mentioned_you_comment": "%[1]s bir yorumda senden bahsetti",
 				"mentioned_you": "%[1]s senden bahsetti",
-				"mentioned_you_new_task": "%[1]s yeni bir görevde senden bahsetti"
+				"mentioned_you_new_ticket": "%[1]s yeni bir görevde senden bahsetti"
 			}
 		}
 	},

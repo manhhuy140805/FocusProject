@@ -106,7 +106,7 @@
 								<XButton
 									icon="trash-alt"
 									danger
-									:aria-label="$t('task.label.delete.header')"
+									:aria-label="$t('ticket.label.delete.header')"
 									@click="showDeleteDialoge(labelEditLabel)"
 								/>
 							</div>
@@ -122,13 +122,13 @@
 			@submit="deleteLabel(labelToDelete)"
 		>
 			<template #header>
-				<span>{{ $t('task.label.delete.header') }}</span>
+				<span>{{ $t('ticket.label.delete.header') }}</span>
 			</template>
 
 			<template #text>
 				<p class="label-delete-text">
-					{{ $t('task.label.delete.text1') }}<br>
-					{{ $t('task.label.delete.text2') }}
+					{{ $t('ticket.label.delete.text1') }}<br>
+					{{ $t('ticket.label.delete.text2') }}
 				</p>
 			</template>
 		</Modal>

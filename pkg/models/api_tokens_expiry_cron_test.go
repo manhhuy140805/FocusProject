@@ -41,7 +41,7 @@ func TestCheckForExpiringAPITokens(t *testing.T) {
 			TokenSalt:      "salt1",
 			TokenHash:      "uniquehash7day",
 			TokenLastEight: "test1234",
-			APIPermissions: APIPermissions{"tasks": {"read"}},
+			APIPermissions: APIPermissions{"tickets": {"read"}},
 			ExpiresAt:      now.Add(6 * 24 * time.Hour),
 			OwnerID:        1,
 		}
@@ -68,7 +68,7 @@ func TestCheckForExpiringAPITokens(t *testing.T) {
 			TokenSalt:      "salt2",
 			TokenHash:      "uniquehash1day",
 			TokenLastEight: "test5678",
-			APIPermissions: APIPermissions{"tasks": {"read"}},
+			APIPermissions: APIPermissions{"tickets": {"read"}},
 			ExpiresAt:      now.Add(20 * time.Hour),
 			OwnerID:        1,
 		}
@@ -96,7 +96,7 @@ func TestCheckForExpiringAPITokens(t *testing.T) {
 			TokenSalt:      "salt3",
 			TokenHash:      "uniquehash30day",
 			TokenLastEight: "test9012",
-			APIPermissions: APIPermissions{"tasks": {"read"}},
+			APIPermissions: APIPermissions{"tickets": {"read"}},
 			ExpiresAt:      now.Add(30 * 24 * time.Hour),
 			OwnerID:        1,
 		}
@@ -126,7 +126,7 @@ func TestCheckForExpiringAPITokens(t *testing.T) {
 			TokenSalt:      "salt4",
 			TokenHash:      "uniquehashexpired",
 			TokenLastEight: "testexp1",
-			APIPermissions: APIPermissions{"tasks": {"read"}},
+			APIPermissions: APIPermissions{"tickets": {"read"}},
 			ExpiresAt:      now.Add(-24 * time.Hour),
 			OwnerID:        1,
 		}

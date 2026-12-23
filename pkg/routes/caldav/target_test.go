@@ -60,25 +60,25 @@ func requireNotFound(t *testing.T, err error) {
 }
 
 func TestResolveTarget(t *testing.T) {
-	t.Run("task", func(t *testing.T) {
+	t.Run("ticket", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 
-		// The task param is ignored: routers disagree on whether it arrives decoded.
-		got, err := resolveFor(t, resolveTask, "/dav/projects/36/uid-caldav-test", taskParams(36, "decoy"))
+		// The ticket param is ignored: routers disagree on whether it arrives decoded.
+		got, err := resolveFor(t, resolveTicket, "/dav/projects/36/uid-caldav-test", ticketParams(36, "decoy"))
 		require.NoError(t, err)
 		assert.Equal(t, "uid-caldav-test", got.uid)
 		assert.Equal(t, int64(36), got.collection.calendar.Project().ID)
 	})
 
 	// PostgreSQL refuses such text in a query instead of matching nothing.
-	t.Run("task UID with NUL or invalid UTF-8", func(t *testing.T) {
+	t.Run("ticket UID with NUL or invalid UTF-8", func(t *testing.T) {
 		db.LoadAndAssertFixtures(t)
 
 		for _, name := range []string{
 			"a%00b.ics",
 			"a%FFb.ics",
 		} {
-			_, err := resolveFor(t, resolveTask, "/dav/projects/36/"+name, taskParams(36, "decoy"))
+			_, err := resolveFor(t, resolveTicket, "/dav/projects/36/"+name, ticketParams(36, "decoy"))
 			requireNotFound(t, err)
 		}
 	})

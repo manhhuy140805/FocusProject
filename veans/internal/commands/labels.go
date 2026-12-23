@@ -60,10 +60,10 @@ func getOrCreateLabelByTitle(ctx context.Context, c *client.Client, title string
 	return created, nil
 }
 
-// findLabelOnTask returns the label with the given (already-normalized)
-// title attached to the task, or nil. Used by --label-remove to know which
+// findLabelOnTicket returns the label with the given (already-normalized)
+// title attached to the ticket, or nil. Used by --label-remove to know which
 // label ID to detach.
-func findLabelOnTask(t *client.Task, title string) *client.Label {
+func findLabelOnTicket(t *client.Ticket, title string) *client.Label {
 	for _, l := range t.Labels {
 		if l != nil && l.Title == title {
 			return l

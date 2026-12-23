@@ -65,7 +65,7 @@
 				}
 			}
 		},
-		"task": {
+		"ticket": {
 			"reminder": {
 				"subject": "Påminnelse om \"%[1]s\" (%[2]s)",
 				"message": "Det här är en vänlig påminnelse om uppgiften \"%[1]s\" (%[2])."

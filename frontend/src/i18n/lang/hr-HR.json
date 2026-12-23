@@ -80,7 +80,7 @@
 				"weekStartSunday": "Nedjelju",
 				"weekStartMonday": "Ponedjeljak",
 				"language": "Jezik",
-				"overdueTasksRemindersTime": "Vrijeme podsjetnika za zakašnjele zadatke putem e-pošte",
+				"overdueTicketsRemindersTime": "Vrijeme podsjetnika za zakašnjele zadatke putem e-pošte",
 				"filterUsedOnOverview": "Spremljeni filtar korišten na stranici pregleda"
 			},
 			"totp": {
@@ -273,7 +273,7 @@
 			"title": "Lista",
 			"add": "Dodaj",
 			"empty": "Ovaj projekt je trenutno prazan.",
-			"editTask": "Uredi zadatak"
+			"editTicket": "Uredi zadatak"
 		},
 		"gantt": {
 			"title": "Gantt",
@@ -491,8 +491,8 @@
 			"horizontalRuleTooltip": "Podijelite sekciju.",
 			"text": "Tekst",
 			"textTooltip": "Samo počnite tipkati tekst.",
-			"taskList": "Lista zadataka",
-			"taskListTooltip": "Pratite zadatke pomoću todo liste.",
+			"ticketList": "Lista zadataka",
+			"ticketListTooltip": "Pratite zadatke pomoću todo liste.",
 			"undo": "Poništi",
 			"redo": "Ponovi",
 			"placeholder": "Upišite tekst ili pritisnite '/' da vidite više opcija…",
@@ -574,7 +574,7 @@
 			}
 		}
 	},
-	"task": {
+	"ticket": {
 		"createSuccess": "Zadatak je uspješno kreiran.",
 		"doneSuccess": "Zadatak je uspješno označen kao obavljen.",
 		"undoneSuccess": "Zadatak je uspješno uklonjen iz izvršenih.",
@@ -586,7 +586,7 @@
 			"overdue": "Prikaži zakašnjele zadatke",
 			"fromuntil": "Zadaci od {from} do {until}",
 			"select": "Odaberi vremenski raspon",
-			"noTasks": "Ništa za napraviti — ugodan dan!"
+			"noTickets": "Ništa za napraviti — ugodan dan!"
 		},
 		"detail": {
 			"chooseDueDate": "Kliknite ovdje za postavljanje kranjeg datuma",
@@ -618,7 +618,7 @@
 			"labels": "Oznake",
 			"percentDone": "Napredak",
 			"priority": "Prioritet",
-			"relatedTasks": "Povezani zadaci",
+			"relatedTickets": "Povezani zadaci",
 			"reminders": "Podsjetnici",
 			"repeat": "Ponavljanja",
 			"startDate": "Početni datum",
@@ -629,14 +629,14 @@
 		"subscription": {
 			"subscribedProject": "Trenutno ste pretplaćeni na ovaj projekt i primat ćete obavijesti o promjenama.",
 			"notSubscribedProject": "Niste pretplaćeni na ovaj projekt i nećete primati obavijesti o promjenama.",
-			"subscribedTask": "Trenutno ste pretplaćeni na ovaj zadatak i primat ćete obavijesti o promjenama.",
-			"notSubscribedTask": "Niste pretplaćeni na ovaj zadatak i nećete primati obavijesti o promjenama.",
+			"subscribedTicket": "Trenutno ste pretplaćeni na ovaj zadatak i primat ćete obavijesti o promjenama.",
+			"notSubscribedTicket": "Niste pretplaćeni na ovaj zadatak i nećete primati obavijesti o promjenama.",
 			"subscribe": "Pretplati se",
 			"unsubscribe": "Otkaži Pretplatu",
 			"subscribeSuccessProject": "Sada ste pretplaćeni na ovaj projekt",
 			"unsubscribeSuccessProject": "Sada ste otkazali pretplatu na ovaj projekt",
-			"subscribeSuccessTask": "Sada ste pretplaćeni na ovaj zadatak",
-			"unsubscribeSuccessTask": "Sada ste otkazali pretplatu na ovaj zadatak"
+			"subscribeSuccessTicket": "Sada ste pretplaćeni na ovaj zadatak",
+			"unsubscribeSuccessTicket": "Sada ste otkazali pretplatu na ovaj zadatak"
 		},
 		"attachment": {
 			"title": "Privitci",

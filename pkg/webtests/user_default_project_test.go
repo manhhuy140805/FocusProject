@@ -49,7 +49,7 @@ func TestUserSettingsDefaultProject(t *testing.T) {
 					require.NoError(t, err)
 					require.NoError(t, s.Commit())
 				}
-				body := `{"overdue_tasks_reminders_time":"09:00","default_project_id":` + strconv.FormatInt(projectID, 10) + `}`
+				body := `{"overdue_tickets_reminders_time":"09:00","default_project_id":` + strconv.FormatInt(projectID, 10) + `}`
 				return apiTokenReq(e, api.method, api.path, userJWT(t, 1), body).Code
 			}
 

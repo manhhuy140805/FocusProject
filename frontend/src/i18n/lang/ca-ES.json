@@ -155,8 +155,8 @@
 				"discoverableByEmail": "Permet a altres usuaris afegir-me com a membre a equips o projectes quan busquen el meu correu electrònic complet",
 				"playSoundWhenDone": "Reprodueix un so en marcar tasques com a completades",
 				"allowIconChanges": "Mostra logotips especials en determinades dates",
-				"alwaysShowBucketTaskCount": "Mostra sempre el recompte de tasques als contenidors Kanban",
-				"defaultTaskRelationType": "Tipus de relació de tasca per defecte",
+				"alwaysShowBucketTicketCount": "Mostra sempre el recompte de tasques als contenidors Kanban",
+				"defaultTicketRelationType": "Tipus de relació de tasca per defecte",
 				"weekStart": "La setmana comença el",
 				"weekStartSunday": "Diumenge",
 				"weekStartMonday": "Dilluns",
@@ -169,7 +169,7 @@
 				"defaultProject": "Projecte per defecte",
 				"defaultView": "Vista per defecte",
 				"timezone": "Zona horària",
-				"overdueTasksRemindersTime": "Hora del correu de recordatori de tasques vençudes",
+				"overdueTicketsRemindersTime": "Hora del correu de recordatori de tasques vençudes",
 				"quickAddDefaultReminders": "Recordatoris per defecte per a l'addició ràpida",
 				"quickAddDefaultRemindersDescription": "Aquests recordatoris s'afegiran automàticament a cada tasca creada mitjançant Quick Add Magic que tingui una data de venciment.",
 				"quickAddDefaultRemindersHint": "Afegeix un o més recordatoris relatius a la data de venciment de la tasca. Deixa-ho en blanc per desactivar-los.",
@@ -198,7 +198,7 @@
 			},
 			"sections": {
 				"personalInformation": "Informació personal",
-				"taskAndNotifications": "Projectes i tasques",
+				"ticketAndNotifications": "Projectes i tasques",
 				"privacy": "Privadesa",
 				"localization": "Localització",
 				"appearance": "Aparença i comportament",
@@ -299,7 +299,7 @@
 				"presets": {
 					"title": "Valors predefinits ràpids",
 					"readOnly": "Només lectura",
-					"tasks": "Gestió de tasques",
+					"tickets": "Gestió de tasques",
 					"projects": "Gestió de projectes",
 					"fullAccess": "Accés complet"
 				},
@@ -414,7 +414,7 @@
 		"shared": "Projectes compartits",
 		"noDescriptionAvailable": "No hi ha cap descripció del projecte.",
 		"inboxTitle": "Safata d'entrada",
-		"myOpenTasksFilterTitle": "Les meves tasques obertes",
+		"myOpenTicketsFilterTitle": "Les meves tasques obertes",
 		"favorite": "Marca aquest projecte com a preferit",
 		"unfavorite": "Elimina aquest projecte dels preferits",
 		"openSettingsMenu": "Obre el menú de configuració del projecte",
@@ -543,8 +543,8 @@
 			"add": "Afegeix",
 			"addPlaceholder": "Afegeix una tasca…",
 			"empty": "Aquest projecte està buit actualment.",
-			"newTaskCta": "Crea una tasca.",
-			"editTask": "Edita la tasca",
+			"newTicketCta": "Crea una tasca.",
+			"editTicket": "Edita la tasca",
 			"sort": "Ordena"
 		},
 		"gantt": {
@@ -555,24 +555,24 @@
 			"day": "Dia",
 			"hour": "Hora",
 			"chartLabel": "Diagrama de Gantt del projecte",
-			"taskBarsForRow": "Barres de tasques per a la fila {rowId}",
-			"taskBarLabel": "Tasca: {task}. De {startDate} a {endDate}. {dateType}. Fes clic per editar i arrossega per moure.",
+			"ticketBarsForRow": "Barres de tasques per a la fila {rowId}",
+			"ticketBarLabel": "Tasca: {ticket}. De {startDate} a {endDate}. {dateType}. Fes clic per editar i arrossega per moure.",
 			"scheduledDates": "Dates programades",
 			"estimatedDates": "Dates estimades",
-			"resizeStartDate": "Canvia la data d'inici de la tasca {task}",
-			"resizeEndDate": "Canvia la data de finalització de la tasca {task}",
+			"resizeStartDate": "Canvia la data d'inici de la tasca {ticket}",
+			"resizeEndDate": "Canvia la data de finalització de la tasca {ticket}",
 			"timelineHeader": "Capçalera de la línia de temps amb mesos i dies",
 			"monthsRow": "Fila de mesos",
 			"daysRow": "Fila de dies",
 			"monthLabel": "Mes: {month}",
 			"dayLabel": "Dia: {date}, {weekday}",
 			"dayLabelToday": "Avui: {date}, {weekday}",
-			"taskAriaLabel": "Tasca: {task}",
-			"taskAriaLabelById": "Tasca {id}",
+			"ticketAriaLabel": "Tasca: {ticket}",
+			"ticketAriaLabelById": "Tasca {id}",
 			"partialDatesStart": "Només data d'inici (sense data de fi)",
 			"partialDatesEnd": "Només data de finalització (sense data d'inici)",
-			"expandGroup": "Expandeix el grup: {task}",
-			"collapseGroup": "Contrau el grup: {task}",
+			"expandGroup": "Expandeix el grup: {ticket}",
+			"collapseGroup": "Contrau el grup: {ticket}",
 			"toggleRelationArrows": "Mostra/amaga les fletxes de relació"
 		},
 		"table": {
@@ -591,9 +591,9 @@
 			"defaultBucketHint": "Quan es creen tasques sense especificar un contenidor, s'afegiran a aquest contenidor.",
 			"defaultBucketSavedSuccess": "El contenidor per defecte s'ha desat correctament.",
 			"deleteLast": "No pots eliminar l'últim contenidor.",
-			"addTaskPlaceholder": "Introdueix el nou títol de la tasca…",
-			"addTask": "Afegeix una tasca",
-			"addAnotherTask": "Afegeix una altra tasca",
+			"addTicketPlaceholder": "Introdueix el nou títol de la tasca…",
+			"addTicket": "Afegeix una tasca",
+			"addAnotherTicket": "Afegeix una altra tasca",
 			"addBucket": "Crea un contenidor",
 			"addBucketPlaceholder": "Introdueix el nou títol del contenidor…",
 			"deleteHeaderBucket": "Suprimeix el contenidor",
@@ -971,8 +971,8 @@
 			"horizontalRuleTooltip": "Divideix una secció.",
 			"text": "Text",
 			"textTooltip": "Simplement comença a escriure amb text pla.",
-			"taskList": "Llista de tasques",
-			"taskListTooltip": "Fes un seguiment de les tasques amb una llista de tasques pendents.",
+			"ticketList": "Llista de tasques",
+			"ticketListTooltip": "Fes un seguiment de les tasques amb una llista de tasques pendents.",
 			"undo": "Desfés",
 			"redo": "Refés",
 			"placeholder": "Escriu text o prem '/' per veure més opcions…",
@@ -1080,7 +1080,7 @@
 			}
 		}
 	},
-	"task": {
+	"ticket": {
 		"new": "Crea una tasca",
 		"createSuccess": "La tasca s'ha creat correctament.",
 		"bulkCreateUnexpectedResponse": "El servidor ha retornat un nombre inesperat de tasques creades.",
@@ -1099,7 +1099,7 @@
 			"overdue": "Mostra les tasques endarrerides",
 			"fromuntil": "Tasques de {from} fins a {until}",
 			"select": "Selecciona un interval de dates",
-			"noTasks": "No hi ha res a fer — Que tinguis un bon dia!",
+			"noTickets": "No hi ha res a fer — Que tinguis un bon dia!",
 			"filterByLabel": "Filtrant per l'etiqueta {label}",
 			"clearLabelFilter": "Neteja el filtre d'etiquetes",
 			"savedFilterIgnored": "El teu filtre d'inici desat no s'aplica quan veus les tasques per etiqueta."
@@ -1128,9 +1128,9 @@
 			"belongsToProject": "Aquesta tasca pertany al projecte '{project}'",
 			"back": "Torna al projecte",
 			"due": "Venciment {at}",
-			"closeTaskDetail": "Tanca el detall de la tasca",
+			"closeTicketDetail": "Tanca el detall de la tasca",
 			"title": "Detall de la tasca",
-			"markAsDone": "Marca '{task}' com a fet",
+			"markAsDone": "Marca '{ticket}' com a fet",
 			"scrollToBottom": "Desplaça't fins a la part inferior",
 			"actions": {
 				"timeTracking": "Registra el temps",
@@ -1152,7 +1152,7 @@
 			"percentDone": "Progrés",
 			"priority": "Prioritat",
 			"project": "Projecte",
-			"relatedTasks": "Tasques relacionades",
+			"relatedTickets": "Tasques relacionades",
 			"reminders": "Recordatoris",
 			"repeat": "Repetició",
 			"comment": "{count} comentari | {count} comentaris",
@@ -1164,18 +1164,18 @@
 			"doneAt": "Completat el"
 		},
 		"subscription": {
-			"subscribedTaskThroughProject": "Estàs subscrit a aquesta tasca a través del seu projecte. Si et dones de baixa aquí, només s'aturaran les notificacions d'aquesta tasca.",
+			"subscribedTicketThroughProject": "Estàs subscrit a aquesta tasca a través del seu projecte. Si et dones de baixa aquí, només s'aturaran les notificacions d'aquesta tasca.",
 			"subscribedProjectThroughParentProject": "Estàs subscrit a aquest projecte a través d'un projecte pare. Si et dones de baixa aquí, s'aturaran les notificacions d'aquest projecte i de tot el que conté.",
 			"subscribedProject": "Actualment estàs subscrit a aquest projecte i rebràs notificacions dels canvis.",
 			"notSubscribedProject": "No estàs subscrit a aquest projecte i no rebràs notificacions dels canvis.",
-			"subscribedTask": "Actualment estàs subscrit a aquesta tasca i rebràs notificacions dels canvis.",
-			"notSubscribedTask": "No estàs subscrit a aquesta tasca i no rebràs notificacions dels canvis.",
+			"subscribedTicket": "Actualment estàs subscrit a aquesta tasca i rebràs notificacions dels canvis.",
+			"notSubscribedTicket": "No estàs subscrit a aquesta tasca i no rebràs notificacions dels canvis.",
 			"subscribe": "Subscriu-te",
 			"unsubscribe": "Cancel·la la subscripció",
 			"subscribeSuccessProject": "Ara estàs subscrit a aquest projecte.",
 			"unsubscribeSuccessProject": "Ara t'has donat de baixa d'aquest projecte.",
-			"subscribeSuccessTask": "Ara estàs subscrit a aquesta tasca.",
-			"unsubscribeSuccessTask": "Ara t'has donat de baixa d'aquesta tasca."
+			"subscribeSuccessTicket": "Ara estàs subscrit a aquesta tasca.",
+			"unsubscribeSuccessTicket": "Ara t'has donat de baixa d'aquesta tasca."
 		},
 		"attachment": {
 			"title": "Adjunts",
@@ -1265,10 +1265,10 @@
 			"delete": "Suprimeix la relació de tasca",
 			"deleteText1": "Segur que vols suprimir aquesta relació de tasca?",
 			"select": "Selecciona un tipus de relació",
-			"taskRequired": "Selecciona una tasca o introdueix un títol de tasca nou.",
+			"ticketRequired": "Selecciona una tasca o introdueix un títol de tasca nou.",
 			"kinds": {
-				"subtask": "Subtasca | Subtasques",
-				"parenttask": "Tasca pare | Tasques pare",
+				"subticket": "Subtasca | Subtasques",
+				"parentticket": "Tasca pare | Tasques pare",
 				"related": "Tasca relacionada | Tasques relacionades",
 				"duplicateof": "Duplicat de | Duplicats de",
 				"duplicates": "Duplicats | Duplicats",
@@ -1394,7 +1394,7 @@
 		"toggleMenu": "Desplega/replega el menú",
 		"quickSearch": "Obre la barra de cerca/acció ràpida",
 		"then": "aleshores",
-		"task": {
+		"ticket": {
 			"title": "Pàgina de tasca",
 			"done": "Marca la tasca com a feta / no feta",
 			"doneAndBack": "Marca la tasca com a feta i torna enrere",
@@ -1440,12 +1440,12 @@
 		},
 		"gantt": {
 			"title": "Diagrama de Gantt",
-			"moveTaskLeft": "Mou la tasca a una data anterior",
-			"moveTaskRight": "Mou la tasca a una data posterior",
-			"expandTaskLeft": "Amplia la data d'inici de la tasca cap enrere",
-			"expandTaskRight": "Amplia la data de finalització de la tasca cap endavant",
-			"shrinkTaskLeft": "Redueix la tasca des de la data d'inici",
-			"shrinkTaskRight": "Redueix la tasca des de la data de finalització"
+			"moveTicketLeft": "Mou la tasca a una data anterior",
+			"moveTicketRight": "Mou la tasca a una data posterior",
+			"expandTicketLeft": "Amplia la data d'inici de la tasca cap enrere",
+			"expandTicketRight": "Amplia la data de finalització de la tasca cap endavant",
+			"shrinkTicketLeft": "Redueix la tasca des de la data d'inici",
+			"shrinkTicketRight": "Redueix la tasca des de la data de finalització"
 		}
 	},
 	"menu": {
@@ -1493,26 +1493,26 @@
 		"notLoggedIn": "Inicia primer la sessió a la finestra principal de Vikunja.",
 		"commands": "Ordres",
 		"placeholder": "Escriu una ordre o cerca…",
-		"tasks": "Tasques",
+		"tickets": "Tasques",
 		"projects": "Projectes",
 		"teams": "Equips",
 		"labels": "Etiquetes",
 		"newProject": "Introdueix el títol del nou projecte…",
-		"newTask": "Introdueix el títol de la nova tasca…",
+		"newTicket": "Introdueix el títol de la nova tasca…",
 		"newTeam": "Introdueix el nom de l'equip nou…",
-		"createTask": "Crea una tasca al projecte actual ({title})",
+		"createTicket": "Crea una tasca al projecte actual ({title})",
 		"createProject": "Crea un projecte",
 		"removePrefillDescription": "Elimina la descripció",
 		"results": "Sense resultats | {count} resultat | {count} resultats",
 		"resultTypes": {
 			"command": "Ordre",
-			"task": "Tasca",
+			"ticket": "Tasca",
 			"project": "Projecte",
 			"team": "Equip",
 			"label": "Etiqueta"
 		},
 		"cmds": {
-			"newTask": "Nova tasca",
+			"newTicket": "Nova tasca",
 			"newProject": "Projecte nou",
 			"newTeam": "Nou equip"
 		}
@@ -1653,8 +1653,8 @@
 		"logTime": "Registra el temps",
 		"editEntry": "Edita l'entrada",
 		"form": {
-			"task": "Tasca",
-			"taskSearch": "Cerca una tasca…",
+			"ticket": "Tasca",
+			"ticketSearch": "Cerca una tasca…",
 			"commentPlaceholder": "En què has treballat?",
 			"save": "Desa l'entrada",
 			"startTimer": "Comença el temporitzador",
@@ -1663,7 +1663,7 @@
 			"endsSpanningEntriesAt": "En iniciar aquest temporitzador, es finalitzaran les teves entrades de temps que se superposin a {time}."
 		},
 		"list": {
-			"emptyTask": "Encara no s'ha fet cap seguiment de temps per a aquesta tasca.",
+			"emptyTicket": "Encara no s'ha fet cap seguiment de temps per a aquesta tasca.",
 			"emptyFiltered": "No s'ha fet cap seguiment de temps per als filtres seleccionats.",
 			"total": "Total",
 			"pageTotal": "Total en aquesta pàgina",
@@ -1690,7 +1690,7 @@
 		"title": "Administració",
 		"labels": {
 			"users": "Usuaris",
-			"tasks": "Tasques"
+			"tickets": "Tasques"
 		},
 		"overview": {
 			"shares": "Comparticions",

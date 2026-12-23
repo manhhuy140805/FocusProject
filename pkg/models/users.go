@@ -26,7 +26,7 @@ import (
 // only carries id + username, so without a re-fetch notifications and emails render the
 // auto-generated username instead of the display name (#2720). Status errors (disabled/locked) are
 // swallowed because their user is still populated and some flows act on behalf of such accounts
-// (e.g. user deletion deletes that user's tasks); the partial principal is used as a last resort.
+// (e.g. user deletion deletes that user's tickets); the partial principal is used as a last resort.
 func doerFromAuth(s *xorm.Session, a web.Auth) *user.User {
 	if a == nil {
 		return nil

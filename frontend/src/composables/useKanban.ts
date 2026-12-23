@@ -2,12 +2,12 @@ import {computed, ref, toValue, watch, type MaybeRefOrGetter} from 'vue'
 import {useQuery} from '@tanstack/vue-query'
 import {klona} from 'klona/lite'
 import {kanbanQuery, type BucketResponse} from '@/client/queries/kanban'
-import type {TaskFilterParams} from '@/client/queries/tasks'
+import type {TicketFilterParams} from '@/client/queries/tickets'
 
 export function useKanban(
 	project: MaybeRefOrGetter<number>,
 	view: MaybeRefOrGetter<number>,
-	params: MaybeRefOrGetter<TaskFilterParams>,
+	params: MaybeRefOrGetter<TicketFilterParams>,
 ) {
 	const query = useQuery(computed(() => kanbanQuery(toValue(project), toValue(view), toValue(params))))
 	const dragBuckets = ref<BucketResponse[] | null>(null)
